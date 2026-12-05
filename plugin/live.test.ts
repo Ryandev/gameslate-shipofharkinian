@@ -1,0 +1,255 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { checkCatalogue, packViewsFor, type AssetOutput, type GameState, type InputFile } from '@gameslate/sdk';
+import { buildPlugin } from '@gameslate/sdk/build';
+import {
+    AssetSandbox,
+    InputSet,
+    inspectPlugin,
+    loadQuickJs,
+    readPluginManifest,
+    type BuiltAsset,
+    type InspectedPlugin,
+} from '@gameslate/sdk/host';
+import { zipSync } from 'fflate';
+import { beforeAll, describe, expect, it } from 'vitest';
+import twoShipPack from './2ship2harkinian/pack.js';
+import { twoShipPlugin } from './2ship2harkinian/source.js';
+import { shipOfHarkinianPlugin } from './ship-of-harkinian/source.js';
+import { zeldaExtractor } from './zelda/tools/assets.js';
+import { SOH_SHA } from './ship-of-harkinian/tools/build.js';
+import { CHECK_NOTES, withCheckNotes } from './ship-of-harkinian/tools/check-notes-asset.js';
+import { SOH_SOURCE_INPUT } from './ship-of-harkinian/tools/soh-source.js';
+import { SOH_TINY, sourceTarGz } from './ship-of-harkinian/fixtures/tarball.js';
+import { rooftopScene } from './zelda/tools/map/fixture-scene.js';
+import { gameMemoryOf, type FakeProcess } from './zelda/fake-process.js';
+
+/*
+ * The plugin as the core runs it: built with the sdk's builder, checked and loaded by the sdk's
+ * host (the core's own sandbox), and compared with the same code run natively.
+ */
+
+let plugin: InspectedPlugin;
+
+beforeAll(async () => {
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'shipofharkinian-'));
+    await buildPlugin({ srcDir: path.resolve(__dirname), outDir: out, testedWith: ['test'] });
+    const read = readPluginManifest(out);
+    if ('problem' in read) throw new Error(read.problem);
+    const inspected = inspectPlugin(await loadQuickJs(), out, read.manifest, {
+        coreVersion: 'test',
+        log: () => {},
+    });
+    if (typeof inspected === 'string') throw new Error(inspected);
+    plugin = inspected;
+}, 60_000);
+
+/* The title and file-select screens: gPlayState is null and the save context is still empty. */
+const menuProcess = (buildId: string | undefined): FakeProcess => ({
+    buildId: buildId ?? null,
+    moduleBase: 0n,
+    refreshMappings: () => undefined,
+    isValidRange: () => true,
+    resolveSymbol: name => ({ gSaveContext: 0x100000n, gPlayState: 0x200000n })[name] ?? null,
+    read: (_address, length) => new Uint8Array(length),
+});
+
+const withoutClock = (s: GameState | null | undefined) =>
+    s ? { ...s, provenance: { ...s.provenance, asOf: 0 } } : s;
+
+describe('in the sandbox', () => {
+    it('is accepted by the core, with no warnings, and every pack passes the contract', () => {
+        expect(plugin.warnings).toEqual([]);
+        expect(plugin.live.packs.map(p => p.id)).toEqual(['ship-of-harkinian', '2ship2harkinian']);
+        expect(plugin.assets?.games.sort()).toEqual(['2ship2harkinian', 'ship-of-harkinian']);
+        for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);
+    });
+
+    it.each([
+        ['ship-of-harkinian', shipOfHarkinianPlugin],
+        ['2ship2harkinian', twoShipPlugin],
+    ] as const)('reads %s menus exactly as natively', (gameId, native) => {
+        /* the first source for a game is the PC port's; the N64 cartridge's follows */
+        const boxed = plugin.live.sources.find(s => s.gameId === gameId);
+        const buildId = [...native.supportedBuildIds.keys()][0];
+        const fromBox = boxed?.createSession(gameMemoryOf(menuProcess(buildId)))?.poll();
+        expect(fromBox?.phase).toBe('menu');
+        expect(withoutClock(fromBox)).toEqual(
+            withoutClock(native.createSession(gameMemoryOf(menuProcess(buildId)))?.poll()),
+        );
+    });
+
+    it("computes Majora's Mask views exactly as the native pack does", () => {
+        const pack = plugin.live.packs.find(p => p.id === '2ship2harkinian');
+        const state: GameState = {
+            phase: 'in_stage',
+            provenance: { source: 'ram', asOf: 0 },
+            locationId: 'clock_town',
+            position: null,
+            inventory: [],
+            objectives: {},
+            flags: {},
+            difficulty: 'day_2',
+            counters: { clockMinutes: 600, heartContainers: 5 },
+        };
+        const views = pack && packViewsFor(pack, state);
+        expect(views).toEqual(packViewsFor(twoShipPack, state));
+        expect(views?.statusStrip).not.toBeNull();
+        expect(views?.timelines.length).toBeGreaterThan(0);
+    });
+});
+
+/* A square RGBA32 OTEX texture (version 0), opaque grey: 32 px like vanilla, or bigger (HD). */
+function otex32(px = 32, grey = VANILLA_GREY): Uint8Array {
+    const raw = new Uint8Array(80 + px * px * 4).fill(grey, 80);
+    const v = new DataView(raw.buffer);
+    raw.set([0x58, 0x45, 0x54, 0x4f], 4);
+    v.setUint32(64, 1, true);
+    v.setUint32(68, px, true);
+    v.setUint32(72, px, true);
+    v.setUint32(76, px * px * 4, true);
+    return raw;
+}
+
+const VANILLA_GREY = 128;
+const HD_GREY = 200;
+const BOW = 'icon_item_static_yar/gItemIconBowTex';
+const BOMBS = 'icon_item_static_yar/gItemIconBombTex';
+
+/* The binary outputs inlined, so a sandbox build compares with a native one. */
+const inlined = (built: BuiltAsset) =>
+    built.outputs.map(o =>
+        o.kind === 'image'
+            ? { ...o, pixels: [...(built.binaries[o.pixels] ?? [])] }
+            : o.kind === 'mesh'
+              ? { ...o, data: [...(built.binaries[o.data] ?? [])] }
+              : o,
+    );
+const nativeInlined = (outputs: AssetOutput[]) =>
+    outputs.map(o =>
+        o.kind === 'image'
+            ? { ...o, pixels: [...o.pixels] }
+            : o.kind === 'mesh'
+              ? { ...o, data: [...o.data] }
+              : o,
+    );
+
+const fileInput = (file: string, name: string): InputFile => {
+    const bytes = fs.readFileSync(file);
+    return { name, size: bytes.length, read: (o, l) => bytes.subarray(o, o + l) };
+};
+
+/* Each icon's id and the grey of its centre pixel (which texture it was drawn from). */
+const iconGreys = (outputs: BuiltAsset) =>
+    outputs.outputs
+        .map(o => {
+            if (o.kind !== 'image') return [o.kind];
+            const centre = (Math.floor(o.height / 2) * o.width + Math.floor(o.width / 2)) * 4;
+            return [o.id, outputs.binaries[o.pixels]?.[centre]];
+        })
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+
+/* Builds every asset of a Majora's Mask run in the sandbox and natively; returns the icons and
+ * the asset ids. */
+async function buildMmRun(dir: string, names: string[], pick: 'files' | 'folder') {
+    const inputs = new InputSet(
+        names.map(n => path.join(dir, n)),
+        pick === 'folder' ? dir : undefined,
+    );
+    const boxed = new AssetSandbox(await loadQuickJs(), {
+        name: 'shipofharkinian',
+        code: plugin.assets?.code ?? '',
+        inputs,
+        log: () => {},
+    });
+    const native = zeldaExtractor('mm');
+    const files = names.map(n => fileInput(path.join(dir, n), pick === 'folder' ? n : path.basename(n)));
+    try {
+        const list = boxed.list('2ship2harkinian', pick);
+        expect(list).toEqual(native.listAssets(files, pick));
+        /* every asset builds (the actor tokens find no models in these archives and draw nothing) */
+        for (const { id } of list.assets) {
+            expect(inlined(boxed.build('2ship2harkinian', id))).toEqual(
+                nativeInlined(native.buildAsset(id, files)),
+            );
+        }
+        return {
+            icons: iconGreys(boxed.build('2ship2harkinian', 'icons')),
+            ids: list.assets.map(a => a.id),
+        };
+    } finally {
+        boxed.dispose();
+        inputs.close();
+    }
+}
+
+describe("Majora's Mask assets in the sandbox", () => {
+    /* QuickJS has no TextDecoder or TextEncoder (the archive reader used them and failed only there). */
+    it('builds the item icons from an archive', async () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'soh-icons-'));
+        fs.writeFileSync(path.join(dir, 'mm.o2r'), zipSync({ [BOW]: otex32() }));
+        const { icons } = await buildMmRun(dir, ['mm.o2r'], 'files');
+        expect(icons).toEqual([['heros_bow', VANILLA_GREY]]);
+    }, 60_000);
+
+    /* Regression: the job replaced a texture pack's HD icons with vanilla ones on the PC, since it
+     * never saw the port's mods/ folder. */
+    it("draws a texture pack's HD icon where it has one, and the base archive's elsewhere", async () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'soh-mods-'));
+        fs.mkdirSync(path.join(dir, 'mods'));
+        fs.writeFileSync(path.join(dir, 'mm.o2r'), zipSync({ [BOW]: otex32(), [BOMBS]: otex32() }));
+        fs.writeFileSync(
+            path.join(dir, 'mods/hd.o2r'),
+            zipSync({ [`alt/${BOW}`]: otex32(256, HD_GREY) }),
+        );
+        fs.writeFileSync(path.join(dir, 'mods/legacy.otr'), 'MPQ\x1a not a zip');
+        const { icons } = await buildMmRun(
+            dir,
+            ['mm.o2r', 'mods/hd.o2r', 'mods/legacy.otr'],
+            'folder',
+        );
+        expect(icons).toEqual([
+            ['bombs', VANILLA_GREY],
+            ['heros_bow', HD_GREY],
+        ]);
+    }, 60_000);
+
+    /* the maps use BigInt (half-even rounding) and typed-array views the interpreter must have */
+    it('builds a location map in the sandbox as it does natively', async () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'soh-map-'));
+        fs.writeFileSync(path.join(dir, 'mm.o2r'), zipSync(rooftopScene()));
+        const { ids } = await buildMmRun(dir, ['mm.o2r'], 'files');
+        expect(ids).toContain('map.clock_tower_rooftop');
+    }, 60_000);
+});
+
+/* "Closing the sandbox": the check notes moved from Node (extract.mjs) into the sandbox, which has
+ * no TextDecoder, Buffer or zlib; the tarball comes in as a download the core fetched. */
+describe('Ocarina of Time check notes in the sandbox', () => {
+    it('build from the downloaded source exactly as they do natively', async () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'soh-notes-'));
+        const tarball = path.join(dir, 'soh-source.tar.gz');
+        fs.writeFileSync(tarball, sourceTarGz(SOH_TINY, `Shipwright-${SOH_SHA}`));
+        const inputs = new InputSet([], undefined, [{ path: tarball, name: SOH_SOURCE_INPUT }]);
+        const boxed = new AssetSandbox(await loadQuickJs(), {
+            name: 'shipofharkinian',
+            code: plugin.assets?.code ?? '',
+            inputs,
+            log: () => {},
+        });
+        const native = withCheckNotes(zeldaExtractor('oot'));
+        const files = [fileInput(tarball, SOH_SOURCE_INPUT)];
+        try {
+            const list = boxed.list('ship-of-harkinian', 'folder');
+            expect(list).toEqual(native.listAssets(files, 'folder'));
+            expect(list.assets.map(a => a.id)).toEqual([CHECK_NOTES]);
+            const built = boxed.build('ship-of-harkinian', CHECK_NOTES);
+            expect(built.outputs).toEqual(native.buildAsset(CHECK_NOTES, files));
+            expect(built.outputs[0]?.kind).toBe('notes');
+        } finally {
+            boxed.dispose();
+            inputs.close();
+        }
+    }, 60_000);
+});

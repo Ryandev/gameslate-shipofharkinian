@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { MM_OWL_STATUES } from './data/masks.js';
+import { decodeTwoShipSnapshot } from './decode.js';
+import { mmSnapshot, woodfallSnapshot } from './fixtures/snapshots.js';
+
+describe('decodeTwoShipSnapshot', () => {
+    it('decodes Deku Link on the first night: place, clock phase, mask and form', () => {
+        const state = decodeTwoShipSnapshot(mmSnapshot());
+        expect(state.locationId).toBe('south_clock_town');
+        expect(state.difficulty).toBe('night_1');
+        expect(state.equipped).toBe('deku_mask');
+        expect(state.flags['form_deku']).toBe(true);
+        expect(state.stats?.['strayFairies']).toBe(1);
+        expect(decodeTwoShipSnapshot(woodfallSnapshot()).locationId).toBe('woodfall');
+    });
+
+    it('decodes side-quest progress: owls, temple fairies, Spider Houses, bottles, hearts, upgrades', () => {
+        const state = decodeTwoShipSnapshot({
+            ...mmSnapshot(),
+            isFirstCycle: 0,
+            day: 2,
+            isNight: 0,
+            playerForm: 4,
+            sceneId: 0x46, // Woodfall
+            healthCapacity: 0x80, // 8 hearts
+            questItems: (3 << 28) | (1 << 12) | (1 << 13) | (1 << 15), // 3 Heart Pieces + songs
+            invItems: [
+                0x01,
+                0x06,
+                ...Array<number>(16).fill(0xff),
+                0x12,
+                0x13,
+                0x14,
+                0xff,
+                0xff,
+                0xff,
+                ...Array<number>(24).fill(0xff),
+            ], // 3 Bottles in slots 18..20
+            invUpgrades: (2 << 0) | (2 << 3) | (1 << 12), // Large Quiver, Big Bomb Bag, Adult's Wallet
+            owlActivationFlags: (1 << 4) | (1 << 6) | (1 << 7), // Clock Town, Woodfall, Southern Swamp
+            skullTokenCount: (30 << 16) | 12, // 30 Swamp + 12 Oceanside Skulltulas
+            dungeonFairies: [15, 7, 3, 0],
+        });
+        expect(state.stats).toMatchObject({
+            heartContainers: 8,
+            heartPieces: 3,
+            bottlesOwned: 3,
+            quiverTier: 2,
+            bombBagTier: 2,
+            walletTier: 1,
+            owlFlags: (1 << 4) | (1 << 6) | (1 << 7),
+            swampSkulltulas: 30,
+            oceanSkulltulas: 12,
+            fairiesWoodfall: 15,
+        });
+        expect(MM_OWL_STATUES).toHaveLength(10);
+    });
+});

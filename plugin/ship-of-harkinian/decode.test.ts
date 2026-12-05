@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { decodeSohSnapshot } from './decode.js';
+import { sohSnapshot, waterTempleSnapshot } from './fixtures/snapshots.js';
+
+describe('decodeSohSnapshot', () => {
+    it('decodes adult Link in the Water Temple: age, items, keys, chests and heading', () => {
+        const state = decodeSohSnapshot(waterTempleSnapshot());
+        expect(state.locationId).toBe('water_temple');
+        expect(state.flags['is_adult']).toBe(true);
+        expect(state.inventory).toContain('iron_boots');
+        expect(state.stats?.['smallKeys']).toBe(2);
+        expect(state.stats?.['chestFlags']).toBe(32);
+        expect(state.position?.headingDeg).toBeCloseTo(180, 1);
+        expect(state.stats?.['heartContainers']).toBe(10); // 0xa0 / 16
+        expect(state.stats?.['heartPieces']).toBe(0);
+        expect(state.stats?.['isAdult']).toBe(1);
+    });
+
+    it('decodes hearts, Pieces of Heart and upgrade tiers', () => {
+        expect(decodeSohSnapshot(sohSnapshot()).stats).toMatchObject({
+            heartContainers: 3,
+            heartPieces: 3,
+            quiverTier: 2,
+            bombBagTier: 1,
+            walletTier: 2,
+            bulletBagTier: 1,
+            isAdult: 0,
+        });
+    });
+
+    /* Kokiri Forest "GS Know It All House" = params 0x4C02 -> byte 0x0C, bit 0x02 */
+    it('streams the Gold Skulltula token flags four bytes to a word', () => {
+        const state = decodeSohSnapshot({ ...sohSnapshot(), gsFlags: [0, 0, 0, 0x02, 0, 0] });
+        expect(state.stats?.['gsFlags3']).toBe(0x02);
+    });
+
+    /* Giant's Knife and Biggoron's Sword share an equipment bit; bgsFlag tells them apart */
+    it("tells the Giant's Knife from Biggoron's Sword", () => {
+        const knife = decodeSohSnapshot({ ...sohSnapshot(), invEquipment: 0x0004, bgsFlag: 0 });
+        expect(knife.inventory).toContain('giants_knife');
+        expect(knife.inventory).not.toContain('biggoron_sword');
+        const bgs = decodeSohSnapshot({ ...sohSnapshot(), invEquipment: 0x0004, bgsFlag: 1 });
+        expect(bgs.inventory).toContain('biggoron_sword');
+    });
+});

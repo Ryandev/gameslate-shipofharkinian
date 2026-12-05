@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.local.example
+verify/*.png
+.pnp.*
+.yarn/install-state.gz
+coverage/
+# yarn build --release release: the zip and published manifest the release workflow uploads
+release/

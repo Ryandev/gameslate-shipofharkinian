@@ -1,0 +1,1263 @@
+{
+  "schemaVersion": 1,
+  "gameId": "2ship2harkinian",
+  "requiresStateSchema": 1,
+  "title": "The Legend of Zelda: Majora's Mask",
+  "capabilities": [
+    "location",
+    "map_2d",
+    "objectives",
+    "inventory",
+    "stats",
+    "chat_chips"
+  ],
+  "difficulties": {
+    "day_1": {
+      "label": "Day 1",
+      "rank": 0
+    },
+    "night_1": {
+      "label": "Night 1",
+      "rank": 1
+    },
+    "day_2": {
+      "label": "Day 2",
+      "rank": 2
+    },
+    "night_2": {
+      "label": "Night 2",
+      "rank": 3
+    },
+    "day_3": {
+      "label": "Final Day",
+      "rank": 4
+    },
+    "night_3": {
+      "label": "Final Night",
+      "rank": 5
+    }
+  },
+  "locations": {
+    "south_clock_town": {
+      "name": "South Clock Town",
+      "act": "Clock Town",
+      "objectives": [
+        {
+          "id": "ocarina_reclaimed",
+          "label": "Reclaim the Ocarina of Time on the Clock Tower roof"
+        }
+      ]
+    },
+    "north_clock_town": {
+      "name": "North Clock Town",
+      "act": "Clock Town"
+    },
+    "east_clock_town": {
+      "name": "East Clock Town",
+      "act": "Clock Town"
+    },
+    "west_clock_town": {
+      "name": "West Clock Town",
+      "act": "Clock Town"
+    },
+    "laundry_pool": {
+      "name": "Laundry Pool",
+      "act": "Clock Town"
+    },
+    "astral_observatory": {
+      "name": "Astral Observatory",
+      "act": "Clock Town"
+    },
+    "termina_field": {
+      "name": "Termina Field",
+      "act": "Termina Overworld"
+    },
+    "road_to_southern_swamp": {
+      "name": "Road to Southern Swamp",
+      "act": "Swamp Region",
+      "objectives": [
+        {
+          "id": "odolwa",
+          "label": "Purify Woodfall & claim Odolwa's Remains"
+        }
+      ]
+    },
+    "southern_swamp": {
+      "name": "Southern Swamp",
+      "act": "Swamp Region",
+      "objectives": [
+        {
+          "id": "odolwa",
+          "label": "Purify Woodfall & claim Odolwa's Remains"
+        }
+      ]
+    },
+    "woods_of_mystery": {
+      "name": "Woods of Mystery",
+      "act": "Southern Swamp",
+      "objectives": [
+        {
+          "id": "saved_koume_goal",
+          "label": "Rescue Koume in the Woods of Mystery",
+          "completedByFlags": [
+            "saved_koume"
+          ]
+        },
+        {
+          "id": "odolwa",
+          "label": "Purify Woodfall & claim Odolwa's Remains"
+        }
+      ]
+    },
+    "deku_palace": {
+      "name": "Deku Palace",
+      "act": "Swamp Region",
+      "objectives": [
+        {
+          "id": "sonata_learned",
+          "label": "Sneak through the gardens & learn Sonata of Awakening",
+          "completedByItems": [
+            "song_sonata"
+          ]
+        },
+        {
+          "id": "odolwa",
+          "label": "Reach Woodfall & purify Woodfall Temple"
+        }
+      ]
+    },
+    "deku_kings_chamber": {
+      "name": "Deku King's Chamber",
+      "act": "Deku Palace",
+      "objectives": [
+        {
+          "id": "sonata_learned",
+          "label": "Learn Sonata of Awakening from the Monkey",
+          "completedByItems": [
+            "song_sonata"
+          ]
+        },
+        {
+          "id": "odolwa",
+          "label": "Rescue the Deku Princess from Woodfall Temple"
+        }
+      ]
+    },
+    "deku_shrine": {
+      "name": "Deku Shrine",
+      "act": "Deku Palace",
+      "objectives": [
+        {
+          "id": "mask_of_scents_claimed",
+          "label": "Keep up with the Deku Butler for the Mask of Scents",
+          "completedByItems": [
+            "mask_of_scents"
+          ]
+        }
+      ]
+    },
+    "swamp_spider_house": {
+      "name": "Swamp Spider House",
+      "act": "Southern Swamp",
+      "objectives": [
+        {
+          "id": "mask_of_truth_claimed",
+          "label": "Lift the Swamp Spider curse for the Mask of Truth",
+          "completedByItems": [
+            "mask_of_truth"
+          ]
+        }
+      ]
+    },
+    "woodfall": {
+      "name": "Woodfall",
+      "act": "Swamp Region",
+      "objectives": [
+        {
+          "id": "sonata_learned",
+          "label": "Learn Sonata of Awakening",
+          "completedByItems": [
+            "song_sonata"
+          ]
+        },
+        {
+          "id": "odolwa",
+          "label": "Raise Woodfall Temple & claim Odolwa's Remains"
+        }
+      ]
+    },
+    "woodfall_temple": {
+      "name": "Woodfall Temple",
+      "act": "Temple 1",
+      "objectives": [
+        {
+          "id": "heros_bow_claimed",
+          "label": "Claim the Hero's Bow",
+          "completedByItems": [
+            "heros_bow"
+          ]
+        },
+        {
+          "id": "odolwa",
+          "label": "Defeat Odolwa & rescue the Deku Princess"
+        }
+      ]
+    },
+    "odolwas_lair": {
+      "name": "Odolwa's Lair",
+      "act": "Woodfall Temple",
+      "objectives": [
+        {
+          "id": "odolwa",
+          "label": "Defeat Odolwa"
+        }
+      ]
+    },
+    "path_to_mountain_village": {
+      "name": "Path to Mountain Village",
+      "act": "Snowhead Region",
+      "objectives": [
+        {
+          "id": "goht",
+          "label": "End the endless winter at Snowhead"
+        }
+      ]
+    },
+    "mountain_village": {
+      "name": "Mountain Village",
+      "act": "Snowhead Region",
+      "objectives": [
+        {
+          "id": "goron_mask_claimed",
+          "label": "Obtain the Goron Mask",
+          "completedByItems": [
+            "goron_mask"
+          ]
+        },
+        {
+          "id": "goht",
+          "label": "End the endless winter at Snowhead"
+        }
+      ]
+    },
+    "mountain_smithy": {
+      "name": "Mountain Smithy",
+      "act": "Mountain Village"
+    },
+    "goron_graveyard": {
+      "name": "Goron Graveyard",
+      "act": "Mountain Village",
+      "objectives": [
+        {
+          "id": "goron_mask_claimed",
+          "label": "Heal Darmani's spirit for the Goron Mask",
+          "completedByItems": [
+            "goron_mask"
+          ]
+        },
+        {
+          "id": "goht",
+          "label": "End the endless winter at Snowhead"
+        }
+      ]
+    },
+    "path_to_goron_village": {
+      "name": "Twin Islands",
+      "act": "Snowhead Region",
+      "objectives": [
+        {
+          "id": "goron_mask_claimed",
+          "label": "Obtain the Goron Mask",
+          "completedByItems": [
+            "goron_mask"
+          ]
+        },
+        {
+          "id": "goron_lullaby_learned",
+          "label": "Learn the full Goron Lullaby",
+          "completedByItems": [
+            "song_goron_lullaby"
+          ]
+        },
+        {
+          "id": "goht",
+          "label": "Clear Snowhead Temple"
+        }
+      ]
+    },
+    "goron_racetrack": {
+      "name": "Goron Racetrack",
+      "act": "Twin Islands"
+    },
+    "goron_village": {
+      "name": "Goron Village",
+      "act": "Snowhead Region",
+      "objectives": [
+        {
+          "id": "goron_mask_claimed",
+          "label": "Obtain the Goron Mask",
+          "completedByItems": [
+            "goron_mask"
+          ]
+        },
+        {
+          "id": "goron_lullaby_learned",
+          "label": "Learn the full Goron Lullaby",
+          "completedByItems": [
+            "song_goron_lullaby"
+          ]
+        },
+        {
+          "id": "goht",
+          "label": "Clear Snowhead Temple"
+        }
+      ]
+    },
+    "goron_shrine": {
+      "name": "Goron Shrine",
+      "act": "Goron Village",
+      "objectives": [
+        {
+          "id": "goron_lullaby_learned",
+          "label": "Calm the Goron Elder's son with Goron Lullaby",
+          "completedByItems": [
+            "song_goron_lullaby"
+          ]
+        },
+        {
+          "id": "goht",
+          "label": "Reach Snowhead & defeat Goht"
+        }
+      ]
+    },
+    "goron_shop": {
+      "name": "Goron Shop",
+      "act": "Goron Shrine"
+    },
+    "path_to_snowhead": {
+      "name": "Path to Snowhead",
+      "act": "Snowhead Region",
+      "objectives": [
+        {
+          "id": "goht",
+          "label": "Cross the Snowhead chasms"
+        }
+      ]
+    },
+    "snowhead": {
+      "name": "Snowhead",
+      "act": "Snowhead Region",
+      "objectives": [
+        {
+          "id": "goron_lullaby_learned",
+          "label": "Learn Goron Lullaby",
+          "completedByItems": [
+            "song_goron_lullaby"
+          ]
+        },
+        {
+          "id": "goht",
+          "label": "Calm the blizzard giant & clear Snowhead Temple"
+        }
+      ]
+    },
+    "snowhead_temple": {
+      "name": "Snowhead Temple",
+      "act": "Temple 2",
+      "objectives": [
+        {
+          "id": "fire_arrows_claimed",
+          "label": "Claim the Fire Arrows",
+          "completedByItems": [
+            "fire_arrows"
+          ]
+        },
+        {
+          "id": "goht",
+          "label": "Ascend the central pillar & defeat Goht"
+        }
+      ]
+    },
+    "gohts_lair": {
+      "name": "Goht's Lair",
+      "act": "Snowhead Temple",
+      "objectives": [
+        {
+          "id": "goht",
+          "label": "Defeat Goht"
+        }
+      ]
+    },
+    "milk_road": {
+      "name": "Milk Road",
+      "act": "Western Region"
+    },
+    "gorman_track": {
+      "name": "Gorman Track",
+      "act": "Milk Road"
+    },
+    "romani_ranch": {
+      "name": "Romani Ranch",
+      "act": "Western Region"
+    },
+    "ranch_buildings": {
+      "name": "Mama's House & Barn",
+      "act": "Romani Ranch"
+    },
+    "cucco_shack": {
+      "name": "Cucco Shack",
+      "act": "Romani Ranch"
+    },
+    "doggy_racetrack": {
+      "name": "Doggy Racetrack",
+      "act": "Romani Ranch"
+    },
+    "great_bay_coast": {
+      "name": "Great Bay Coast",
+      "act": "Great Bay Region",
+      "objectives": [
+        {
+          "id": "zora_mask_claimed",
+          "label": "Heal Mikau for the Zora Mask",
+          "completedByItems": [
+            "zora_mask"
+          ]
+        },
+        {
+          "id": "bossa_nova_learned",
+          "label": "Recover all 7 Zora Eggs & learn New Wave Bossa Nova",
+          "completedByItems": [
+            "song_bossa_nova"
+          ]
+        },
+        {
+          "id": "gyorg",
+          "label": "Calm Great Bay & defeat Gyorg"
+        }
+      ]
+    },
+    "marine_research_lab": {
+      "name": "Marine Research Laboratory",
+      "act": "Great Bay Coast",
+      "objectives": [
+        {
+          "id": "bossa_nova_learned",
+          "label": "Hatch all 7 Zora Eggs & learn New Wave Bossa Nova",
+          "completedByItems": [
+            "song_bossa_nova"
+          ]
+        },
+        {
+          "id": "gyorg",
+          "label": "Board the Giant Turtle & clear Great Bay Temple"
+        }
+      ]
+    },
+    "fishermans_hut": {
+      "name": "Fisherman's Hut",
+      "act": "Great Bay Coast"
+    },
+    "oceanside_spider_house": {
+      "name": "Oceanside Spider House",
+      "act": "Great Bay Coast"
+    },
+    "pinnacle_rock": {
+      "name": "Pinnacle Rock",
+      "act": "Great Bay Region",
+      "objectives": [
+        {
+          "id": "bossa_nova_learned",
+          "label": "Defeat the Deep Pythons & rescue 3 Zora Eggs",
+          "completedByItems": [
+            "song_bossa_nova"
+          ]
+        },
+        {
+          "id": "gyorg",
+          "label": "Calm Great Bay & defeat Gyorg"
+        }
+      ]
+    },
+    "zora_cape": {
+      "name": "Zora Cape",
+      "act": "Great Bay Region",
+      "objectives": [
+        {
+          "id": "bossa_nova_learned",
+          "label": "Learn New Wave Bossa Nova",
+          "completedByItems": [
+            "song_bossa_nova"
+          ]
+        },
+        {
+          "id": "gyorg",
+          "label": "Awaken the Giant Turtle & clear Great Bay Temple"
+        }
+      ]
+    },
+    "waterfall_rapids": {
+      "name": "Waterfall Rapids",
+      "act": "Zora Cape"
+    },
+    "zora_hall": {
+      "name": "Zora Hall",
+      "act": "Great Bay Region"
+    },
+    "zora_hall_rooms": {
+      "name": "Zora Band Rooms",
+      "act": "Zora Hall"
+    },
+    "pirates_fortress": {
+      "name": "Pirates' Fortress",
+      "act": "Great Bay Region",
+      "objectives": [
+        {
+          "id": "hookshot_claimed",
+          "label": "Claim the Hookshot from the Beehive Room",
+          "completedByItems": [
+            "hookshot"
+          ]
+        },
+        {
+          "id": "bossa_nova_learned",
+          "label": "Rescue the 4 Pirates' Fortress Zora Eggs",
+          "completedByItems": [
+            "song_bossa_nova"
+          ]
+        },
+        {
+          "id": "gyorg",
+          "label": "Clear Great Bay Temple"
+        }
+      ]
+    },
+    "pirates_fortress_moat": {
+      "name": "Pirates' Fortress Moat",
+      "act": "Great Bay Region",
+      "objectives": [
+        {
+          "id": "gyorg",
+          "label": "Infiltrate Pirates' Fortress"
+        }
+      ]
+    },
+    "pirates_fortress_interior": {
+      "name": "Pirates' Fortress Interior",
+      "act": "Pirates' Fortress",
+      "objectives": [
+        {
+          "id": "hookshot_claimed",
+          "label": "Claim the Hookshot from the Beehive Room",
+          "completedByItems": [
+            "hookshot"
+          ]
+        },
+        {
+          "id": "bossa_nova_learned",
+          "label": "Rescue the 4 Pirates' Fortress Zora Eggs",
+          "completedByItems": [
+            "song_bossa_nova"
+          ]
+        },
+        {
+          "id": "gyorg",
+          "label": "Clear Great Bay Temple"
+        }
+      ]
+    },
+    "great_bay_temple": {
+      "name": "Great Bay Temple",
+      "act": "Temple 3",
+      "objectives": [
+        {
+          "id": "ice_arrows_claimed",
+          "label": "Claim the Ice Arrows",
+          "completedByItems": [
+            "ice_arrows"
+          ]
+        },
+        {
+          "id": "gyorg",
+          "label": "Reverse the water current & defeat Gyorg"
+        }
+      ]
+    },
+    "gyorgs_lair": {
+      "name": "Gyorg's Lair",
+      "act": "Great Bay Temple",
+      "objectives": [
+        {
+          "id": "gyorg",
+          "label": "Defeat Gyorg"
+        }
+      ]
+    },
+    "road_to_ikana": {
+      "name": "Road to Ikana",
+      "act": "Ikana Region",
+      "objectives": [
+        {
+          "id": "twinmold",
+          "label": "Cross into Ikana Canyon"
+        }
+      ]
+    },
+    "ikana_graveyard": {
+      "name": "Ikana Graveyard",
+      "act": "Ikana Region",
+      "objectives": [
+        {
+          "id": "captains_hat_claimed",
+          "label": "Defeat Captain Keeta for the Captain's Hat",
+          "completedByItems": [
+            "captains_hat"
+          ]
+        },
+        {
+          "id": "song_storms_learned",
+          "label": "Learn the Song of Storms beneath Day 1 grave",
+          "completedByItems": [
+            "song_storms"
+          ]
+        },
+        {
+          "id": "twinmold",
+          "label": "Conquer Stone Tower Temple"
+        }
+      ]
+    },
+    "beneath_the_graveyard": {
+      "name": "Beneath the Graveyard",
+      "act": "Ikana Graveyard"
+    },
+    "dampes_house": {
+      "name": "Beneath the Graveyard (Day 3)",
+      "act": "Ikana Graveyard"
+    },
+    "ikana_canyon": {
+      "name": "Ikana Canyon",
+      "act": "Ikana Region",
+      "objectives": [
+        {
+          "id": "twinmold",
+          "label": "Put Ikana's restless spirits to rest"
+        }
+      ]
+    },
+    "sakons_hideout": {
+      "name": "Sakon's Hideout",
+      "act": "Ikana Canyon"
+    },
+    "ghost_hut": {
+      "name": "Spirit House",
+      "act": "Ikana Canyon"
+    },
+    "music_box_house": {
+      "name": "Music Box House",
+      "act": "Ikana Canyon",
+      "objectives": [
+        {
+          "id": "gibdo_mask_claimed",
+          "label": "Heal Pamela's Father for the Gibdo Mask",
+          "completedByItems": [
+            "gibdo_mask"
+          ]
+        }
+      ]
+    },
+    "secret_shrine": {
+      "name": "Secret Shrine",
+      "act": "Ikana Canyon"
+    },
+    "beneath_the_well": {
+      "name": "Beneath the Well",
+      "act": "Ikana Mini-Dungeon",
+      "objectives": [
+        {
+          "id": "mirror_shield_mm_claimed",
+          "label": "Claim the Mirror Shield",
+          "completedByItems": [
+            "mirror_shield"
+          ]
+        }
+      ]
+    },
+    "ancient_castle_of_ikana": {
+      "name": "Ancient Castle of Ikana",
+      "act": "Ikana Mini-Dungeon",
+      "objectives": [
+        {
+          "id": "elegy_learned",
+          "label": "Defeat King Igos du Ikana & learn Elegy of Emptiness",
+          "completedByItems": [
+            "song_elegy"
+          ]
+        }
+      ]
+    },
+    "igos_du_ikanas_lair": {
+      "name": "Throne Room of Ikana",
+      "act": "Ancient Castle of Ikana",
+      "objectives": [
+        {
+          "id": "elegy_learned",
+          "label": "Defeat King Igos du Ikana & learn Elegy of Emptiness",
+          "completedByItems": [
+            "song_elegy"
+          ]
+        },
+        {
+          "id": "twinmold",
+          "label": "Climb Stone Tower & defeat Twinmold"
+        }
+      ]
+    },
+    "stone_tower": {
+      "name": "Stone Tower",
+      "act": "Ikana Region",
+      "objectives": [
+        {
+          "id": "elegy_learned",
+          "label": "Learn Elegy of Emptiness",
+          "completedByItems": [
+            "song_elegy"
+          ]
+        },
+        {
+          "id": "twinmold",
+          "label": "Climb Stone Tower & clear Stone Tower Temple"
+        }
+      ]
+    },
+    "stone_tower_inverted": {
+      "name": "Stone Tower (Inverted)",
+      "act": "Ikana Region",
+      "objectives": [
+        {
+          "id": "twinmold",
+          "label": "Enter Inverted Stone Tower Temple"
+        }
+      ]
+    },
+    "stone_tower_temple": {
+      "name": "Stone Tower Temple",
+      "act": "Temple 4 (Upright)",
+      "objectives": [
+        {
+          "id": "light_arrows_claimed",
+          "label": "Claim the Light Arrows",
+          "completedByItems": [
+            "light_arrows"
+          ]
+        },
+        {
+          "id": "twinmold",
+          "label": "Invert Stone Tower & defeat Twinmold"
+        }
+      ]
+    },
+    "stone_tower_temple_inverted": {
+      "name": "Inverted Stone Tower Temple",
+      "act": "Temple 4 (Inverted)",
+      "objectives": [
+        {
+          "id": "giants_mask_claimed",
+          "label": "Claim the Giant's Mask",
+          "completedByItems": [
+            "giants_mask"
+          ]
+        },
+        {
+          "id": "twinmold",
+          "label": "Defeat Twinmold"
+        }
+      ]
+    },
+    "twinmolds_lair": {
+      "name": "Twinmold's Lair",
+      "act": "Stone Tower Temple",
+      "objectives": [
+        {
+          "id": "twinmold",
+          "label": "Defeat Twinmold"
+        }
+      ]
+    },
+    "lost_woods_intro": {
+      "name": "Lost Woods",
+      "act": "Prologue"
+    },
+    "before_clock_town": {
+      "name": "Twisted Hallway",
+      "act": "Prologue"
+    },
+    "clock_tower_interior": {
+      "name": "Clock Tower Interior",
+      "act": "Clock Town"
+    },
+    "clock_tower_rooftop": {
+      "name": "Clock Tower Rooftop",
+      "act": "Final Midnight",
+      "objectives": [
+        {
+          "id": "ocarina_reclaimed",
+          "label": "Confront Skull Kid atop the Clock Tower"
+        }
+      ]
+    },
+    "mayors_residence": {
+      "name": "The Mayor's Residence",
+      "act": "East Clock Town"
+    },
+    "stock_pot_inn": {
+      "name": "Stock Pot Inn",
+      "act": "East Clock Town"
+    },
+    "milk_bar": {
+      "name": "Milk Bar Latte",
+      "act": "East Clock Town"
+    },
+    "honey_and_darlings": {
+      "name": "Honey & Darling's Shop",
+      "act": "East Clock Town"
+    },
+    "treasure_chest_shop": {
+      "name": "Treasure Chest Shop",
+      "act": "East Clock Town"
+    },
+    "town_shooting_gallery": {
+      "name": "Town Shooting Gallery",
+      "act": "East Clock Town"
+    },
+    "swamp_shooting_gallery": {
+      "name": "Swamp Shooting Gallery",
+      "act": "Swamp Region"
+    },
+    "tourist_information": {
+      "name": "Swamp Tourist Information",
+      "act": "Southern Swamp"
+    },
+    "magic_hags_potion_shop": {
+      "name": "Magic Hags' Potion Shop",
+      "act": "Southern Swamp"
+    },
+    "swordsmans_school": {
+      "name": "Swordsman's School",
+      "act": "West Clock Town"
+    },
+    "post_office": {
+      "name": "Post Office",
+      "act": "West Clock Town"
+    },
+    "trading_post": {
+      "name": "Trading Post",
+      "act": "West Clock Town"
+    },
+    "bomb_shop": {
+      "name": "Bomb Shop",
+      "act": "West Clock Town"
+    },
+    "curiosity_shop": {
+      "name": "Curiosity Shop",
+      "act": "West Clock Town"
+    },
+    "lottery_shop": {
+      "name": "Lottery Shop",
+      "act": "West Clock Town"
+    },
+    "deku_scrub_playground": {
+      "name": "Deku Scrub Playground",
+      "act": "North Clock Town"
+    },
+    "fairy_fountain": {
+      "name": "Great Fairy's Fountain",
+      "act": "Sanctuary"
+    },
+    "grottos": {
+      "name": "Hidden Grotto",
+      "act": "Underground"
+    },
+    "the_moon": {
+      "name": "The Moon",
+      "act": "Finale"
+    },
+    "moon_deku_trial": {
+      "name": "Moon — Deku Trial",
+      "act": "The Moon"
+    },
+    "moon_goron_trial": {
+      "name": "Moon — Goron Trial",
+      "act": "The Moon"
+    },
+    "moon_zora_trial": {
+      "name": "Moon — Zora Trial",
+      "act": "The Moon"
+    },
+    "moon_link_trial": {
+      "name": "Moon — Link Trial",
+      "act": "The Moon"
+    },
+    "majoras_lair": {
+      "name": "Majora's Lair",
+      "act": "Finale"
+    },
+    "giants_chamber": {
+      "name": "Chamber of the Four Giants",
+      "act": "Sacred Realm"
+    },
+    "file_select": {
+      "name": "File Select",
+      "act": "Main Menu"
+    },
+    "great_bay_cutscene": {
+      "name": "Great Bay Turtle",
+      "act": "Zora Cape"
+    },
+    "cutscene_scene": {
+      "name": "Cutscene",
+      "act": "Event"
+    }
+  },
+  "items": {
+    "ocarina_of_time": {
+      "name": "Ocarina of Time",
+      "category": "item"
+    },
+    "kokiri_sword": {
+      "name": "Kokiri Sword",
+      "category": "equipment"
+    },
+    "razor_sword": {
+      "name": "Razor Sword",
+      "category": "equipment"
+    },
+    "gilded_sword": {
+      "name": "Gilded Sword",
+      "category": "equipment"
+    },
+    "fierce_deity_sword": {
+      "name": "Double Helix Sword",
+      "category": "equipment"
+    },
+    "heros_shield": {
+      "name": "Hero's Shield",
+      "category": "equipment"
+    },
+    "mirror_shield": {
+      "name": "Mirror Shield",
+      "category": "equipment"
+    },
+    "heros_bow": {
+      "name": "Hero's Bow",
+      "category": "item"
+    },
+    "fire_arrows": {
+      "name": "Fire Arrows",
+      "category": "item"
+    },
+    "ice_arrows": {
+      "name": "Ice Arrows",
+      "category": "item"
+    },
+    "light_arrows": {
+      "name": "Light Arrows",
+      "category": "item"
+    },
+    "bombs": {
+      "name": "Bombs",
+      "category": "item"
+    },
+    "bombchu": {
+      "name": "Bombchu",
+      "category": "item"
+    },
+    "deku_stick": {
+      "name": "Deku Stick",
+      "category": "item"
+    },
+    "deku_nut": {
+      "name": "Deku Nut",
+      "category": "item"
+    },
+    "magic_beans": {
+      "name": "Magic Beans",
+      "category": "item"
+    },
+    "powder_keg": {
+      "name": "Powder Keg",
+      "category": "item"
+    },
+    "pictograph_box": {
+      "name": "Pictograph Box",
+      "category": "item"
+    },
+    "lens_of_truth": {
+      "name": "Lens of Truth",
+      "category": "item"
+    },
+    "hookshot": {
+      "name": "Hookshot",
+      "category": "item"
+    },
+    "great_fairys_sword": {
+      "name": "Great Fairy's Sword",
+      "category": "item"
+    },
+    "bottle": {
+      "name": "Bottle",
+      "category": "bottle"
+    },
+    "deku_princess": {
+      "name": "Deku Princess (Bottled)",
+      "category": "bottle"
+    },
+    "spring_water": {
+      "name": "Spring Water",
+      "category": "bottle"
+    },
+    "hot_spring_water": {
+      "name": "Hot Spring Water",
+      "category": "bottle"
+    },
+    "zora_egg": {
+      "name": "Zora Egg",
+      "category": "bottle"
+    },
+    "gold_dust": {
+      "name": "Gold Dust",
+      "category": "bottle"
+    },
+    "magical_mushroom": {
+      "name": "Magical Mushroom",
+      "category": "bottle"
+    },
+    "seahorse": {
+      "name": "Seahorse",
+      "category": "bottle"
+    },
+    "chateau_romani": {
+      "name": "Chateau Romani",
+      "category": "bottle"
+    },
+    "moons_tear": {
+      "name": "Moon's Tear",
+      "category": "trade"
+    },
+    "land_title_deed": {
+      "name": "Land Title Deed",
+      "category": "trade"
+    },
+    "swamp_title_deed": {
+      "name": "Swamp Title Deed",
+      "category": "trade"
+    },
+    "mountain_title_deed": {
+      "name": "Mountain Title Deed",
+      "category": "trade"
+    },
+    "ocean_title_deed": {
+      "name": "Ocean Title Deed",
+      "category": "trade"
+    },
+    "room_key": {
+      "name": "Stock Pot Inn Key",
+      "category": "quest"
+    },
+    "letter_to_mama": {
+      "name": "Special Delivery to Mama",
+      "category": "quest"
+    },
+    "letter_to_kafei": {
+      "name": "Letter to Kafei",
+      "category": "quest"
+    },
+    "pendant_of_memories": {
+      "name": "Pendant of Memories",
+      "category": "quest"
+    },
+    "deku_mask": {
+      "name": "Deku Mask",
+      "category": "transformation"
+    },
+    "goron_mask": {
+      "name": "Goron Mask",
+      "category": "transformation"
+    },
+    "zora_mask": {
+      "name": "Zora Mask",
+      "category": "transformation"
+    },
+    "fierce_deity_mask": {
+      "name": "Fierce Deity's Mask",
+      "category": "transformation"
+    },
+    "postmans_hat": {
+      "name": "Postman's Hat",
+      "category": "mask"
+    },
+    "all_night_mask": {
+      "name": "All-Night Mask",
+      "category": "mask"
+    },
+    "blast_mask": {
+      "name": "Blast Mask",
+      "category": "mask"
+    },
+    "stone_mask": {
+      "name": "Stone Mask",
+      "category": "mask"
+    },
+    "great_fairys_mask": {
+      "name": "Great Fairy's Mask",
+      "category": "mask"
+    },
+    "keaton_mask": {
+      "name": "Keaton Mask",
+      "category": "mask"
+    },
+    "bremen_mask": {
+      "name": "Bremen Mask",
+      "category": "mask"
+    },
+    "bunny_hood": {
+      "name": "Bunny Hood",
+      "category": "mask"
+    },
+    "don_geros_mask": {
+      "name": "Don Gero's Mask",
+      "category": "mask"
+    },
+    "mask_of_scents": {
+      "name": "Mask of Scents",
+      "category": "mask"
+    },
+    "romanis_mask": {
+      "name": "Romani's Mask",
+      "category": "mask"
+    },
+    "circus_leaders_mask": {
+      "name": "Circus Leader's Mask",
+      "category": "mask"
+    },
+    "kafeis_mask": {
+      "name": "Kafei's Mask",
+      "category": "mask"
+    },
+    "couples_mask": {
+      "name": "Couple's Mask",
+      "category": "mask"
+    },
+    "mask_of_truth": {
+      "name": "Mask of Truth",
+      "category": "mask"
+    },
+    "kamaros_mask": {
+      "name": "Kamaro's Mask",
+      "category": "mask"
+    },
+    "gibdo_mask": {
+      "name": "Gibdo Mask",
+      "category": "mask"
+    },
+    "garos_mask": {
+      "name": "Garo's Mask",
+      "category": "mask"
+    },
+    "captains_hat": {
+      "name": "Captain's Hat",
+      "category": "mask"
+    },
+    "giants_mask": {
+      "name": "Giant's Mask",
+      "category": "mask"
+    },
+    "remains_odolwa": {
+      "name": "Odolwa's Remains",
+      "category": "remains"
+    },
+    "remains_goht": {
+      "name": "Goht's Remains",
+      "category": "remains"
+    },
+    "remains_gyorg": {
+      "name": "Gyorg's Remains",
+      "category": "remains"
+    },
+    "remains_twinmold": {
+      "name": "Twinmold's Remains",
+      "category": "remains"
+    },
+    "song_time": {
+      "name": "Song of Time",
+      "category": "song"
+    },
+    "song_healing": {
+      "name": "Song of Healing",
+      "category": "song"
+    },
+    "song_epona": {
+      "name": "Epona's Song",
+      "category": "song"
+    },
+    "song_soaring": {
+      "name": "Song of Soaring",
+      "category": "song"
+    },
+    "song_storms": {
+      "name": "Song of Storms",
+      "category": "song"
+    },
+    "song_sonata": {
+      "name": "Sonata of Awakening",
+      "category": "song"
+    },
+    "song_goron_lullaby": {
+      "name": "Goron Lullaby",
+      "category": "song"
+    },
+    "song_lullaby_intro": {
+      "name": "Goron Lullaby Intro",
+      "category": "song"
+    },
+    "song_bossa_nova": {
+      "name": "New Wave Bossa Nova",
+      "category": "song"
+    },
+    "song_elegy": {
+      "name": "Elegy of Emptiness",
+      "category": "song"
+    },
+    "song_oath": {
+      "name": "Oath to Order",
+      "category": "song"
+    },
+    "bombers_notebook": {
+      "name": "Bombers' Notebook",
+      "category": "quest"
+    },
+    "dungeon_map": {
+      "name": "Dungeon Map",
+      "category": "dungeon"
+    },
+    "compass": {
+      "name": "Compass",
+      "category": "dungeon"
+    },
+    "boss_key": {
+      "name": "Boss Key",
+      "category": "dungeon"
+    }
+  },
+  "chips": [
+    {
+      "id": "mm-mask-check",
+      "label": "❖ Which mask or song helps here?",
+      "prompt": "Based on my current location, transformation masks, songs, and current day/night in the 3-day cycle, what mask, song, or step should I use next without spoiling unreached areas?"
+    },
+    {
+      "id": "mm-cycle-safety",
+      "label": "↺ What persists if I play Song of Time now?",
+      "prompt": "Based on my current inventory and progress, remind me what I'll keep vs lose if I reset the 3-day cycle with the Song of Time right now."
+    }
+  ]
+}

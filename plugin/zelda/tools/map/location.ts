@@ -1,0 +1,142 @@
+import type { FloorplanDrawing, LocationMetaSchema, MapLandmark, MapLayer } from '@gameslate/sdk';
+import type { z } from 'zod';
+import type { ZeldaGame } from '../icons.js';
+import type { SceneSpec } from '../data/specs.js';
+import { affineMatrix, computeAffine, inBounds, VIEW_H, VIEW_W } from './affine.js';
+import type { Affine } from './affine.js';
+import { calibrationLandmarks, pickCalibrationTriple } from './calibration.js';
+import { layerDrawing } from './floorplan.js';
+import { sceneGeometry } from './geometry.js';
+import type { SceneGeom } from './geometry.js';
+import { planLayers, roomsByHeight } from './layers.js';
+import type { LayerPlan } from './layers.js';
+import { mmExitPins, mmHeartPieces } from './mm-pins.js';
+import { PIN_MARGIN, roomPins } from './room-pins.js';
+import type { SceneData } from './scene-data.js';
+
+/* One location's map: each layer's floorplan, and the location entry that places them. */
+
+type LocationMeta = z.infer<typeof LocationMetaSchema>;
+
+const HYSTERESIS_MS = 500;
+/* Zelda's yaw 0 faces +z, which the map draws downward */
+const HEADING_OFFSET_DEG = 180;
+const HEADING_SIGN = -1;
+
+/** One layer: its plan, how it frames the world, its manifest entry and its floorplan. */
+export interface BuiltLayer {
+    plan: LayerPlan;
+    affine: Affine;
+    layer: MapLayer;
+    drawing: FloorplanDrawing;
+}
+
+export interface LocationMap {
+    location: LocationMeta;
+    layers: BuiltLayer[];
+}
+
+/**
+ * The layer a pin goes on: of the layers whose canvas shows it, the first (in priority order)
+ * whose height band holds it, else the first; none when no layer's canvas shows it (a grotto's
+ * exit lies in another grotto's frame).
+ */
+export function layerForPin(
+    layers: readonly BuiltLayer[],
+    [x, y, z]: MapLandmark['world'],
+): BuiltLayer | undefined {
+    const showing = layers.filter(l => inBounds(l.affine, x, z, PIN_MARGIN));
+    const holds = (r: [number, number]) => r[0] <= y && y <= r[1];
+    return showing.find(l => holds(l.plan.yRange)) ?? showing[0];
+}
+
+interface Ctx {
+    game: ZeldaGame;
+    spec: SceneSpec;
+    data: SceneData;
+    scene: SceneGeom;
+    sceneAffine: Affine;
+    refY: number;
+}
+
+function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number): BuiltLayer {
+    const affine = plan.ownAffine ?? ctx.sceneAffine;
+    const loopsOf = (r: number) => ctx.scene.rooms.get(r)?.loops ?? [];
+    const inLayer = new Set(plan.rooms);
+    const ghosts = plan.ownAffine ? [] : [...ctx.scene.rooms.keys()].filter(r => !inLayer.has(r));
+    const drawing = layerDrawing({
+        affine,
+        waterLoops: plan.ownAffine ? [] : ctx.scene.waterLoops,
+        ghostRooms: ghosts.map(loopsOf),
+        rooms: plan.rooms.map(loopsOf),
+    });
+    const triple = pickCalibrationTriple({
+        affine,
+        layerRooms: plan.rooms,
+        rooms: [...ctx.scene.rooms],
+        refY: ctx.refY,
+    });
+    const pins = roomPins({
+        game: ctx.game,
+        sceneKey: ctx.spec.scene,
+        actors: ctx.data.actors,
+        rooms: plan.rooms,
+        inBounds: (wx, wz, margin) => inBounds(affine, wx, wz, margin),
+    });
+    const layer: MapLayer = {
+        id: plan.id,
+        name: plan.name,
+        priority,
+        rooms: plan.rooms,
+        yRange: plan.yRange,
+        svg: `maps/${plan.id}.svg`,
+        affine: affineMatrix(affine),
+        headingOffsetDeg: HEADING_OFFSET_DEG,
+        headingSign: HEADING_SIGN,
+        landmarks: [...calibrationLandmarks(triple), ...pins],
+    };
+    return { plan, layer, drawing, affine };
+}
+
+/* MM's exits and Pieces of Heart, each on the layer its height falls in */
+function placeMmPins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
+    const extra: MapLandmark[] = [
+        ...mmExitPins(ctx.data.collision, ctx.data.exits),
+        ...mmHeartPieces(ctx.data.actors),
+    ];
+    for (const pin of extra) layerForPin(layers, pin.world)?.layer.landmarks.push(pin);
+}
+
+/** Undefined when the scene has no floor to draw. */
+export function buildLocationMap(
+    game: ZeldaGame,
+    spec: SceneSpec,
+    data: SceneData,
+): LocationMap | undefined {
+    const allRooms = [...data.actors.keys()];
+    const scene = sceneGeometry(data.collision, data.roomBoxes, allRooms);
+    if (!scene) return undefined;
+    const lowest = roomsByHeight(scene)[0];
+    const ctx: Ctx = {
+        game,
+        spec,
+        data,
+        scene,
+        sceneAffine: computeAffine(scene.bounds),
+        refY: lowest ? lowest[1].medY : 0,
+    };
+    const plans = planLayers(spec.id, scene);
+    const layers = plans.map((plan, i) => buildLayer(ctx, plan, i + 1));
+    if (game === 'mm') placeMmPins(ctx, layers);
+    const location: LocationMeta = {
+        name: spec.name,
+        act: spec.act,
+        map: {
+            viewBox: [VIEW_W, VIEW_H],
+            hysteresisMs: HYSTERESIS_MS,
+            layers: layers.map(l => l.layer),
+        },
+    };
+    if (spec.objectives?.length) location.objectives = spec.objectives;
+    return { location, layers };
+}

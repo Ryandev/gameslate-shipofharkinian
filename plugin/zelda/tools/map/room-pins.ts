@@ -1,0 +1,175 @@
+import type { MapLandmark } from '@gameslate/sdk';
+import type { ZeldaGame } from '../icons.js';
+import {
+    MM_CHEST_GI_LABELS,
+    MM_ENEMY_ACTOR_LABELS,
+    MM_NPC_ACTOR_LABELS,
+    OOT_CHEST_GI_LABELS,
+    OOT_ENEMY_ACTOR_LABELS,
+    OOT_NPC_ACTOR_LABELS,
+} from '../data/actor-labels.js';
+import type { ChestLabel } from '../data/specs.js';
+import { roundTo } from './affine.js';
+import type { ActorSpawn } from './scene-commands.js';
+
+/* Map pins for the chests, Gold Skulltulas, enemies and NPCs spawned in a layer's rooms. */
+
+interface ActorPin extends ChestLabel {
+    spoilerFree: boolean;
+    chestFlag?: number;
+    gsFlag?: { index: number; mask: number };
+}
+
+const OOT_EN_BOX = 0x000a;
+const OOT_EN_SW = 0x0095;
+const OOT_EN_FIREFLY = 0x0013;
+const OOT_EN_ZF = 0x0025;
+const OOT_EN_RD = 0x0090;
+const OOT_EN_WF = 0x01af;
+const OOT_EN_AM = 0x0054;
+const MM_OBJ_WARPSTONE = 0x0223;
+const MM_EN_BOX = 0x0006;
+const MM_EN_ELFORG = 0x01b0;
+const MM_EN_FIREFLY = 0x000c;
+/* MM actor entries carry rotation flags above the id */
+export const MM_ACTOR_ID_MASK = 0x1fff;
+/** The scene whose two rupee chests get their own names. */
+const MM_SOUTH_CLOCK_TOWN_SCENE = 'Z2_CLOCKTOWER';
+
+/** Pins this close (px) to the canvas edge are left off. */
+export const PIN_MARGIN = 22;
+const CREATURE_DEDUP_DIST = 24;
+const OBJECT_DEDUP_DIST = 16;
+
+const enemy = (label: string): ActorPin => ({ label, kind: 'enemy', spoilerFree: false });
+const npc = (label: string): ActorPin => ({ label, kind: 'npc', spoilerFree: true });
+
+function keese(params: number): ActorPin {
+    const t = params & 0x7;
+    return enemy(t === 1 ? 'Fire Keese' : t === 4 ? 'Ice Keese' : 'Keese');
+}
+
+function chest(labels: ReadonlyMap<number, ChestLabel>, params: number): ActorPin | undefined {
+    const found = labels.get((params >> 5) & 0x7f);
+    return found && { ...found, spoilerFree: false, chestFlag: params & 0x1f };
+}
+
+function goldSkulltula(params: number): ActorPin {
+    /* the token flag (EnSw): gsFlags byte ((params & 0x1F00) >> 8) - 1, bit params & 0xFF */
+    const area = ((params & 0x1f00) >> 8) - 1;
+    const pin: ActorPin = { label: 'Gold Skulltula', kind: 'poi', spoilerFree: false };
+    if (area >= 0 && params & 0xff) pin.gsFlag = { index: area, mask: params & 0xff };
+    return pin;
+}
+
+function fromTables(
+    aid: number,
+    enemies: ReadonlyMap<number, string>,
+    npcs: ReadonlyMap<number, string>,
+): ActorPin | undefined {
+    const e = enemies.get(aid);
+    if (e !== undefined) return enemy(e);
+    const n = npcs.get(aid);
+    return n === undefined ? undefined : npc(n);
+}
+
+function classifyOotActor(aid: number, params: number): ActorPin | undefined {
+    switch (aid) {
+        case OOT_EN_BOX:
+            return chest(OOT_CHEST_GI_LABELS, params);
+        case OOT_EN_SW:
+            return params & 0xe000 ? goldSkulltula(params) : enemy('Skullwalltula');
+        case OOT_EN_FIREFLY:
+            return keese(params);
+        case OOT_EN_ZF:
+            return enemy((params & 0xff) === 0xfe ? 'Dinolfos' : 'Lizalfos');
+        case OOT_EN_RD:
+            return enemy((params & 0xff) >= 0xfe ? 'Gibdo' : 'ReDead');
+        case OOT_EN_WF:
+            return enemy((params & 0xff) === 1 ? 'White Wolfos' : 'Wolfos');
+        case OOT_EN_AM:
+            /* params 0 is the movable statue; anything else is a hostile Armos */
+            return params !== 0 ? enemy('Armos') : undefined;
+        default:
+            return fromTables(aid, OOT_ENEMY_ACTOR_LABELS, OOT_NPC_ACTOR_LABELS);
+    }
+}
+
+/* South Clock Town's two rupee chests share item ids with others, so they get their own names */
+const CLOCKTOWER_CHESTS = new Map<number, string>([
+    [0x04, 'Red Rupee Chest (Straw Roof)'],
+    [0x05, 'Purple Rupee Chest (Festival Tower)'],
+]);
+
+function classifyMmChest(sceneKey: string, params: number): ActorPin | undefined {
+    const special =
+        sceneKey === MM_SOUTH_CLOCK_TOWN_SCENE
+            ? CLOCKTOWER_CHESTS.get((params >> 5) & 0x7f)
+            : undefined;
+    if (special === undefined) return chest(MM_CHEST_GI_LABELS, params);
+    return { label: special, kind: 'poi', spoilerFree: false, chestFlag: params & 0x1f };
+}
+
+function classifyMmActor(sceneKey: string, aid: number, params: number): ActorPin | undefined {
+    switch (aid) {
+        case MM_OBJ_WARPSTONE:
+            return { label: 'Owl Statue', kind: 'entry', spoilerFree: true };
+        case MM_EN_BOX:
+            return classifyMmChest(sceneKey, params);
+        case MM_EN_ELFORG:
+            return { label: 'Stray Fairy', kind: 'poi', spoilerFree: false };
+        case MM_EN_FIREFLY:
+            return keese(params);
+        default:
+            return fromTables(aid, MM_ENEMY_ACTOR_LABELS, MM_NPC_ACTOR_LABELS);
+    }
+}
+
+export function classifyActor(
+    game: ZeldaGame,
+    sceneKey: string,
+    actor: ActorSpawn,
+): ActorPin | undefined {
+    return game === 'oot'
+        ? classifyOotActor(actor.id, actor.params)
+        : classifyMmActor(sceneKey, actor.id & MM_ACTOR_ID_MASK, actor.params);
+}
+
+export interface RoomPinsInput {
+    game: ZeldaGame;
+    sceneKey: string;
+    /** each room's actor list */
+    actors: ReadonlyMap<number, readonly ActorSpawn[]>;
+    rooms: readonly number[];
+    inBounds: (wx: number, wz: number, margin: number) => boolean;
+}
+
+/** Same label within `dist` of a pin already placed (pins hold rounded positions). */
+const isDuplicate = (pins: readonly MapLandmark[], label: string, a: ActorSpawn, dist: number) =>
+    pins.some(p => p.label === label && Math.hypot(a.x - p.world[0], a.z - p.world[2]) < dist);
+
+export function roomPins({ game, sceneKey, actors, rooms, inBounds }: RoomPinsInput): MapLandmark[] {
+    const pins: MapLandmark[] = [];
+    for (const r of rooms) {
+        (actors.get(r) ?? []).forEach((a, idx) => {
+            if (!inBounds(a.x, a.z, PIN_MARGIN)) return;
+            const actor = classifyActor(game, sceneKey, a);
+            if (!actor) return;
+            const { label, kind, spoilerFree, chestFlag, gsFlag } = actor;
+            const dist =
+                kind === 'enemy' || kind === 'npc' ? CREATURE_DEDUP_DIST : OBJECT_DEDUP_DIST;
+            if (isDuplicate(pins, label, a, dist)) return;
+            const pin: MapLandmark = {
+                id: `act_r${r}_${idx}`,
+                label,
+                world: [roundTo(a.x, 1), roundTo(a.y, 1), roundTo(a.z, 1)],
+                kind,
+                spoilerFree,
+            };
+            if (chestFlag !== undefined) pin.chestFlag = chestFlag;
+            if (gsFlag !== undefined) pin.gsFlag = gsFlag;
+            pins.push(pin);
+        });
+    }
+    return pins;
+}

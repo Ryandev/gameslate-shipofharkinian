@@ -1,0 +1,32 @@
+{
+  "name": "gameslate-shipofharkinian",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GameSlate plugin for Ocarina of Time and Majora's Mask: Ship of Harkinian, 2 Ship 2 Harkinian and the N64 cartridges in an emulator.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "gameslate-plugin build plugin --out dist/shipofharkinian --tested-with 2.3.0",
+    "validate": "gameslate-plugin validate dist/shipofharkinian",
+    "support": "gameslate-plugin support plugin --built dist/shipofharkinian",
+    "check": "yarn typecheck && yarn test && yarn build && yarn validate && yarn support",
+    "registry:build": "vite-node tools/zelda-registry/build-registry.ts",
+    "check-notes": "vite-node tools/check-notes.ts",
+    "postinstall": "git config core.hooksPath .githooks || true"
+  },
+  "dependencies": {
+    "@gameslate/sdk": "^0.3.19",
+    "fflate": "0.8.2",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@vitest/coverage-v8": "2.1.9",
+    "typescript": "~5.7.0",
+    "vite-node": "2.1.9",
+    "vitest": "~2.1.8"
+  },
+  "packageManager": "yarn@4.14.1"
+}

@@ -1,0 +1,210 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+    FloorplanDrawingSchema,
+    LocationMetaSchema,
+    signedTriangleArea2D,
+    worldToMapPoint,
+    type MapLandmark,
+    type MapLayer,
+} from '@gameslate/sdk';
+import { describe, expect, it } from 'vitest';
+import { MM_SCENES } from '../data/mm-scenes.js';
+import { OOT_SCENES } from '../data/oot-scenes.js';
+import type { ZeldaGame } from '../icons.js';
+import { O2rArchive } from '../o2r.js';
+import { buildLocationMap } from './location.js';
+import type { LocationMap } from './location.js';
+import { readSceneData } from './scene-data.js';
+
+/*
+ * Every location's map built from the player's own archives, checked as the app will use it.
+ * Gated on the archives (local tier, never committed):
+ *   ZELDA_OOT_O2R / ZELDA_MM_O2R   the ports' oot.o2r and mm.o2r
+ *   ZELDA_REFERENCE_REGISTRY       optional: a registry folder holding the maps published before
+ *                                  the extractor (games/<id>/manifest.json), to compare with
+ */
+
+const ARCHIVES: Record<ZeldaGame, string | undefined> = {
+    oot: process.env['ZELDA_OOT_O2R'],
+    mm: process.env['ZELDA_MM_O2R'],
+};
+const REFERENCE = process.env['ZELDA_REFERENCE_REGISTRY'];
+const GAME_IDS: Record<ZeldaGame, string> = { oot: 'ship-of-harkinian', mm: '2ship2harkinian' };
+
+function openArchive(file: string): O2rArchive {
+    const fd = fs.openSync(file, 'r');
+    return O2rArchive.open({
+        name: path.basename(file),
+        size: fs.fstatSync(fd).size,
+        read: (offset, length) => {
+            const out = new Uint8Array(length);
+            fs.readSync(fd, out, 0, length, offset);
+            return out;
+        },
+    });
+}
+
+const built = new Map<ZeldaGame, Map<string, LocationMap>>();
+
+/* every location's map, built once per game when a test first asks */
+function buildAll(game: ZeldaGame): Map<string, LocationMap> {
+    const ready = built.get(game);
+    if (ready) return ready;
+    const file = ARCHIVES[game];
+    if (!file) throw new Error(`no archive for ${game}`);
+    const base = openArchive(file);
+    const out = new Map<string, LocationMap>();
+    for (const spec of game === 'oot' ? OOT_SCENES : MM_SCENES) {
+        const data = readSceneData(base, game, spec.scene);
+        if (!data) throw new Error(`${file} has no scene ${spec.scene}`);
+        const map = buildLocationMap(game, spec, data);
+        if (!map) throw new Error(`${spec.scene} has no floor`);
+        out.set(spec.id, map);
+    }
+    built.set(game, out);
+    return out;
+}
+
+const layersOf = (maps: Map<string, LocationMap>, locId: string): MapLayer[] =>
+    maps.get(locId)?.location.map?.layers ?? [];
+const pinsOf = (maps: Map<string, LocationMap>, locId: string): MapLandmark[] =>
+    layersOf(maps, locId).flatMap(l => l.landmarks.filter(lm => lm.kind !== 'calibration'));
+const uvOf = (layer: MapLayer, lm: MapLandmark) =>
+    worldToMapPoint(layer, { x: lm.world[0], y: lm.world[1], z: lm.world[2], headingDeg: 0 });
+
+function checkLayer(game: string, layer: MapLayer): void {
+    expect(layer.landmarks.length).toBeGreaterThanOrEqual(3);
+    for (const lm of layer.landmarks) {
+        const p = uvOf(layer, lm);
+        const at = `${game}:${layer.id}:${lm.id}`;
+        expect(p.u, `${at} u`).toBeGreaterThan(15);
+        expect(p.u, `${at} u`).toBeLessThan(1000 - 15);
+        expect(p.v, `${at} v`).toBeGreaterThan(15);
+        expect(p.v, `${at} v`).toBeLessThan(950 - 15);
+    }
+    const [l0, l1, l2] = layer.landmarks;
+    if (!l0 || !l1 || !l2) throw new Error(`${layer.id} has under 3 landmarks`);
+    const worldArea = signedTriangleArea2D(
+        { x: l0.world[0], y: l0.world[2] },
+        { x: l1.world[0], y: l1.world[2] },
+        { x: l2.world[0], y: l2.world[2] },
+    );
+    const [uv0, uv1, uv2] = [uvOf(layer, l0), uvOf(layer, l1), uvOf(layer, l2)];
+    const svgArea = signedTriangleArea2D(
+        { x: uv0.u, y: uv0.v },
+        { x: uv1.u, y: uv1.v },
+        { x: uv2.u, y: uv2.v },
+    );
+    expect(Math.abs(svgArea), `Collinear landmarks on ${layer.id}`).toBeGreaterThan(150);
+    expect(Math.sign(svgArea), `Mirrored orientation on ${layer.id}`).toBe(Math.sign(worldArea));
+}
+
+const referenceLocations = (game: ZeldaGame): Record<string, { map?: { layers: MapLayer[] } }> =>
+    REFERENCE
+        ? JSON.parse(
+              fs.readFileSync(path.join(REFERENCE, 'games', GAME_IDS[game], 'manifest.json'), 'utf8'),
+          ).locations
+        : {};
+
+/* the reference's pins this build lacks or places differently, as "location:pin" */
+function referenceMisses(game: ZeldaGame, maps: Map<string, LocationMap>, prefix: string) {
+    const misses: string[] = [];
+    for (const [locId, loc] of Object.entries(referenceLocations(game))) {
+        const ours = new Map(pinsOf(maps, locId).map(p => [p.id, p]));
+        for (const pin of loc.map?.layers.flatMap(l => l.landmarks) ?? []) {
+            if (!pin.id.startsWith(prefix)) continue;
+            const mine = ours.get(pin.id);
+            const same =
+                mine?.label === pin.label &&
+                mine.world.every((v, i) => Math.abs(v - (pin.world[i] ?? NaN)) < 0.051);
+            if (!same) misses.push(`${locId}:${pin.id}`);
+        }
+    }
+    return misses.sort();
+}
+
+describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA_OOT_O2R", () => {
+    const maps = () => buildAll('oot');
+
+    it('builds a valid map for every location, its pins on screen and calibrated', () => {
+        for (const map of maps().values()) {
+            LocationMetaSchema.parse(map.location);
+            for (const l of map.layers) {
+                FloorplanDrawingSchema.parse(l.drawing);
+                checkLayer('oot', l.layer);
+            }
+        }
+    });
+
+    it("draws the Water Temple's floors with Zelda's yaw turned for the screen", () => {
+        const [layer] = layersOf(maps(), 'water_temple');
+        if (!layer) throw new Error('no Water Temple map');
+        expect(layersOf(maps(), 'water_temple').length).toBeGreaterThanOrEqual(2);
+        /* yaw 0 faces south (down the map), 90 east, 180 north, 270 west */
+        const at = (headingDeg: number) =>
+            worldToMapPoint(layer, { x: 0, y: 0, z: 0, headingDeg }).screenHeadingDeg;
+        expect(at(0)).toBeCloseTo(180, 1);
+        expect(at(90)).toBeCloseTo(90, 1);
+        expect(at(180)).toBeCloseTo(0, 1);
+        expect(at(270)).toBeCloseTo(270, 1);
+    });
+
+    it("pins the Water Temple's key chests and enemies", () => {
+        const pins = pinsOf(maps(), 'water_temple');
+        for (const label of ['Small Key Chest', 'Boss Key Chest']) {
+            expect(
+                pins.some(p => p.label === label && p.kind === 'objective' && p.chestFlag !== undefined),
+                label,
+            ).toBe(true);
+        }
+        expect(pins.some(p => p.kind === 'enemy')).toBe(true);
+    });
+
+    it.skipIf(!REFERENCE)('carries the published maps’ actor pins', () => {
+        /* two enemies fell just inside the old frames' edges and just outside these */
+        expect(referenceMisses('oot', maps(), 'act_')).toEqual([
+            'jabu_jabu:act_r3_3',
+            'shadow_temple:act_r5_0',
+        ]);
+    });
+});
+
+describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_O2R", () => {
+    const maps = () => buildAll('mm');
+
+    it('builds a valid map for every location, its pins on screen and calibrated', () => {
+        for (const map of maps().values()) {
+            LocationMetaSchema.parse(map.location);
+            for (const l of map.layers) {
+                FloorplanDrawingSchema.parse(l.drawing);
+                checkLayer('mm', l.layer);
+            }
+        }
+    });
+
+    it('pins Stray Fairies, Owl Statues and the NPCs of the Woods of Mystery', () => {
+        expect(pinsOf(maps(), 'woodfall_temple').some(p => p.label === 'Stray Fairy')).toBe(true);
+        const owls = [...maps().keys()]
+            .flatMap(id => pinsOf(maps(), id))
+            .filter(p => p.label === 'Owl Statue' && p.kind === 'entry' && p.spoilerFree);
+        expect(owls.length).toBeGreaterThanOrEqual(5);
+        const npcs = pinsOf(maps(), 'woods_of_mystery').filter(p => p.kind === 'npc');
+        expect(npcs.some(p => p.label === 'Koume' && p.id.startsWith('act_r7_'))).toBe(true);
+        expect(npcs.some(p => p.label === 'Monkey')).toBe(true);
+    });
+
+    it('pins the exits and the freestanding Pieces of Heart', () => {
+        const all = [...maps().keys()].flatMap(id => pinsOf(maps(), id));
+        expect(all.filter(p => p.kind === 'exit').length).toBeGreaterThanOrEqual(270);
+        expect(all.filter(p => p.id.startsWith('hp_')).length).toBe(17);
+    });
+
+    it.skipIf(!REFERENCE)('carries every published actor pin, exit and Piece of Heart', () => {
+        expect(referenceMisses('mm', maps(), 'act_')).toEqual([]);
+        expect(referenceMisses('mm', maps(), 'ex_')).toEqual([]);
+        expect(referenceMisses('mm', maps(), 'hp_')).toEqual([]);
+        /* the one other published pin was placed by hand on a moving platform (not derivable) */
+        expect(referenceMisses('mm', maps(), 'grotto_')).toEqual(['deku_palace:grotto_bean_seller']);
+    });
+});

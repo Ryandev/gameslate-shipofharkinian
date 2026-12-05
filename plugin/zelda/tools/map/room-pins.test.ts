@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { classifyActor, roomPins } from './room-pins.js';
+import type { ActorSpawn } from './scene-commands.js';
+
+const actor = (id: number, params = 0, x = 0, z = 0): ActorSpawn => ({ id, x, y: 5, z, params });
+const label = (game: 'oot' | 'mm', a: ActorSpawn, scene = 'S') => classifyActor(game, scene, a);
+
+describe('classifyActor', () => {
+    it("labels OoT chests by their item and keeps the chest's flag", () => {
+        /* En_Box params: item << 5 | flag */
+        expect(label('oot', actor(0x000a, (0x3f << 5) | 7))).toEqual({
+            label: 'Boss Key Chest',
+            kind: 'objective',
+            spoilerFree: false,
+            chestFlag: 7,
+        });
+        expect(label('oot', actor(0x000a, 0x7f << 5))).toBeUndefined();
+    });
+
+    it("gives an OoT Gold Skulltula its token's flag, and a plain one none", () => {
+        expect(label('oot', actor(0x0095, 0xad02))?.gsFlag).toEqual({ index: 0x0c, mask: 0x02 });
+        expect(label('oot', actor(0x0095, 0xad00))).toEqual({
+            label: 'Gold Skulltula',
+            kind: 'poi',
+            spoilerFree: false,
+        });
+        expect(label('oot', actor(0x0095, 0x0002))?.label).toBe('Skullwalltula');
+    });
+
+    it('tells OoT variants apart by their params', () => {
+        expect(label('oot', actor(0x0013, 1))?.label).toBe('Fire Keese');
+        expect(label('oot', actor(0x0013, 4))?.label).toBe('Ice Keese');
+        expect(label('oot', actor(0x0025, 0xfe))?.label).toBe('Dinolfos');
+        expect(label('oot', actor(0x0090, 0xff))?.label).toBe('Gibdo');
+        expect(label('oot', actor(0x01af, 1))?.label).toBe('White Wolfos');
+        expect(label('oot', actor(0x0054, 0))).toBeUndefined();
+        expect(label('oot', actor(0x0054, 1))?.label).toBe('Armos');
+    });
+
+    it("reads an MM actor's id under its rotation flags", () => {
+        expect(label('mm', actor(0x0223 | 0x4000))).toEqual({
+            label: 'Owl Statue',
+            kind: 'entry',
+            spoilerFree: true,
+        });
+        expect(label('mm', actor(0x01b0 | 0x2000))?.label).toBe('Stray Fairy');
+    });
+
+    it("names South Clock Town's two rupee chests", () => {
+        const red = actor(0x0006, 0x04 << 5);
+        expect(label('mm', red, 'Z2_CLOCKTOWER')?.label).toBe('Red Rupee Chest (Straw Roof)');
+        expect(label('mm', red, 'Z2_TOWN')?.label).toBe('Red Rupee Chest (20)');
+    });
+});
+
+describe('roomPins', () => {
+    const actors = new Map([
+        [0, [actor(0x0013, 0, 0, 0), actor(0x0013, 0, 10, 10), actor(0x0013, 0, 100, 0)]],
+        [1, [actor(0x0002, 0, 5000, 0), actor(0x0002, 0, 50, 0), actor(0x7fff)]],
+    ]);
+    const pins = roomPins({
+        game: 'oot',
+        sceneKey: 'S',
+        actors,
+        rooms: [0, 1, 2],
+        inBounds: x => x < 1000,
+    });
+
+    it("pins each room's actors by room and list index, leaving out those off the map", () => {
+        expect(pins.map(p => [p.id, p.label, p.world])).toEqual([
+            ['act_r0_0', 'Keese', [0, 5, 0]],
+            ['act_r0_2', 'Keese', [100, 5, 0]],
+            ['act_r1_1', 'Stalfos', [50, 5, 0]],
+        ]);
+    });
+});

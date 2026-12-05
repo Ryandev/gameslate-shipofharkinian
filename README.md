@@ -1,0 +1,66 @@
+# gameslate-shipofharkinian
+
+A [GameSlate](https://www.npmjs.com/package/@gameslate/sdk) plugin for The Legend of Zelda:
+Ocarina of Time and Majora's Mask, read live from the Harbour Masters PC ports (Ship of Harkinian,
+2 Ship 2 Harkinian) and from the N64 cartridges in an emulator, which share the ports' packs. Each
+game's folder under `plugin/<game-id>/` carries its own `README.md` with YAML frontmatter
+validated against `GameSupportSchema`; `plugin/zelda/` holds the code both games share.
+
+```bash
+yarn install
+yarn check   # typecheck, tests (in the core's own sandbox), build, validate, support matrix
+```
+
+Built against `@gameslate/sdk` ^0.3.17.
+
+## Support Matrix
+
+<!-- gameslate:support-table:start -->
+
+| Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
+|---|---|---|---|---|---|---|---|
+| [The Legend of Zelda: Ocarina of Time](plugin/ship-of-harkinian/README.md) | `0cd3fd52…` (live), `CZLE.2` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (4), chips, hints, wayfind UI |
+| [The Legend of Zelda: Majora's Mask](plugin/2ship2harkinian/README.md) | `6d7eb103…` (live), `NZSE.0` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (5), timeline, chips, hints, wayfind UI |
+
+<!-- gameslate:support-table:end -->
+
+## Maps & Local Extraction
+
+Everything drawn from the game's files is built on the player's PC from their own `oot.o2r` /
+`mm.o2r` (and texture packs in `mods/`), via the cog's build button or `gameslate extract-assets
+<game-id>`, inside GameSlate's QuickJS asset sandbox: item icons, actor tokens, and each
+location's map. A map (`map.<location>`) is traced from the scene's collision: the walkable floors
+outlined room by room (rooms from the room meshes' extents), split into floors by height, with the
+water, map frames, calibration points and pins for the actors the room files spawn (chests, Gold
+Skulltulas, Stray Fairies, Owl Statues, enemies, NPCs), plus Majora's Mask's exits and freestanding
+Pieces of Heart. Its layers' top-down renders and 3D meshes are `render.<location>`. Ocarina of Time's per-check notes are built in the same sandbox from Ship of Harkinian's source
+at the pinned commit, which the manifest declares as the `soh-source` download: GameSlate fetches
+it (sha256-checked) on the player's PC when the build needs it (`yarn check-notes --tarball FILE
+--out FILE` runs the same step by hand). Nothing from a game file is committed to this repository.
+
+## Registry Data
+
+`plugin/registry/games/<game-id>/` holds what this repository writes itself: location names,
+areas and objectives, items, chat chips and hints (`manifest.json`, `hints.json`), from the tables
+in `plugin/zelda/tools/data/` and `tools/zelda-registry/data/`. `yarn registry:build` rewrites
+them, and `tools/zelda-registry/registry.test.ts` fails when they're out of step. The maps aren't
+here: the extractor builds them locally and the core merges them over this entry.
+
+`plugin/zelda/tools/map/archive.test.ts` builds every map from your own archives when
+`ZELDA_OOT_O2R` / `ZELDA_MM_O2R` name them (see `.env.local.example`), and otherwise skips.
+
+## Running Verify Routes
+
+`verify/*.json` specs drive an N64 cartridge from boot to a known moment and check GameSlate's
+live state:
+
+```sh
+export GAMESLATE=/path/to/gameslate/dist/gameslate.mjs
+export GOPHER64=/path/to/gopher64
+export N64_ROMS=/path/to/your/roms
+GAMESLATE_PLUGINS_DIR=$PWD/dist node "$GAMESLATE" &
+yarn dlx -p @gameslate/sdk gameslate-plugin verify verify/oot-n64-links-house.json
+```
+
+The PC ports' struct offsets come from `tools/probes/*.c`, compiled against each port's headers
+at the pinned tag (and the zeldaret decompilations for the cartridges); see each probe's header.

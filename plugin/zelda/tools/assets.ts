@@ -1,0 +1,241 @@
+import type { AssetList, AssetOutput, InputFile, InputPick } from '@gameslate/sdk';
+import type { AssetExtractor } from '@gameslate/sdk/plugin';
+import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS } from './data/actor-tables.js';
+import { MM_SCENES } from './data/mm-scenes.js';
+import { OOT_SCENES } from './data/oot-scenes.js';
+import type { SceneSpec } from './data/specs.js';
+import { affineMatrix, VIEW_H, VIEW_W } from './map/affine.js';
+import { buildLocationMap } from './map/location.js';
+import type { LocationMap } from './map/location.js';
+import { hasScene, readSceneData } from './map/scene-data.js';
+import { iconFrom, iconPaths, type ZeldaGame } from './icons.js';
+import { modelTriangles } from './display-list.js';
+import { actorModel } from './model.js';
+import { renderToken } from './token.js';
+import { renderLayer } from './map-render.js';
+import { buildMesh } from './mesh.js';
+import { ZeldaResources } from './resources.js';
+import {
+    collisionSubfloor,
+    entryDisplayLists,
+    roomFiles,
+    sceneDir,
+    type Batch,
+    type LayerTask,
+} from './scene.js';
+import { walkEntry } from './scene-walk.js';
+
+/*
+ * The Zelda ports' assets, built in the core's sandbox from the player's archives (oot.o2r /
+ * mm.o2r and the texture packs in mods/): item icons, actor tokens, and for each location its
+ * map (floorplans, pins and layers, from the scene's collision and actor lists) and the layers'
+ * top-down renders and meshes.
+ */
+
+const ICONS = 'icons';
+const ACTOR = 'actor.';
+const MAP = 'map.';
+const RENDER = 'render.';
+
+const archiveName = (game: ZeldaGame) => `${game}.o2r`;
+
+function findArchive(inputs: readonly InputFile[], game: ZeldaGame): InputFile | undefined {
+    return inputs.find(f => f.name === archiveName(game));
+}
+
+function buildIcons(resources: ZeldaResources, game: ZeldaGame): AssetOutput[] {
+    const outputs: AssetOutput[] = [];
+    for (const [item, at] of iconPaths(resources.base, game)) {
+        const found = resources.read(at);
+        const icon = found ? iconFrom(found.raw, found.fromMod) : null;
+        if (!icon) continue;
+        outputs.push({
+            kind: 'image',
+            id: item,
+            purpose: 'icon',
+            encoding: { format: 'webp', lossless: true },
+            ...icon,
+        });
+    }
+    return outputs;
+}
+
+const actorTable = (game: ZeldaGame) => (game === 'oot' ? OOT_ACTOR_OBJECTS : MM_ACTOR_OBJECTS);
+
+/* One actor's map token (`actors/<slug>.webp`), drawn from its model in its idle pose. Each actor
+ * is its own asset: its own time budget in the sandbox, and rebuilt only when it changes. */
+function buildActor(resources: ZeldaResources, game: ZeldaGame, slug: string): AssetOutput[] {
+    const entry = actorTable(game)[slug];
+    if (!entry) throw new Error(`no actor ${slug}`);
+    const model = actorModel(resources.base, entry[0], entry[1], game);
+    const token = model && renderToken(resources, modelTriangles(resources, model));
+    if (!token) return [];
+    return [
+        {
+            kind: 'image',
+            id: slug,
+            purpose: 'actor',
+            encoding: { format: 'webp', lossless: true },
+            ...token,
+        },
+    ];
+}
+
+const scenesOf = (game: ZeldaGame): readonly SceneSpec[] =>
+    game === 'oot' ? OOT_SCENES : MM_SCENES;
+
+function specOf(game: ZeldaGame, locId: string): SceneSpec {
+    const spec = scenesOf(game).find(s => s.id === locId);
+    if (!spec) throw new Error(`no location ${locId}`);
+    return spec;
+}
+
+/* a location's map; undefined when its scene has no floor to draw */
+function locationMap(resources: ZeldaResources, game: ZeldaGame, locId: string) {
+    const spec = specOf(game, locId);
+    const data = readSceneData(resources.base, game, spec.scene);
+    if (!data) throw new Error(`${resources.base.name} has no scene ${spec.scene}`);
+    return { spec, map: buildLocationMap(game, spec, data) };
+}
+
+/* One location's map: each layer's floorplan (`maps/<layer>.svg`) and the location entry. */
+function buildMap(resources: ZeldaResources, game: ZeldaGame, locId: string): AssetOutput[] {
+    const { map } = locationMap(resources, game, locId);
+    if (!map) return [];
+    return [
+        ...map.layers.map(
+            (l): AssetOutput => ({ kind: 'floorplan', id: l.layer.id, drawing: l.drawing }),
+        ),
+        { kind: 'location', id: locId, location: map.location },
+    ];
+}
+
+/** What the renderer needs of one map layer. */
+export function layerTask(sceneKey: string, map: LocationMap, index: number): LayerTask {
+    const built = map.layers[index];
+    if (!built) throw new Error(`no layer ${index}`);
+    const single = map.layers.length === 1;
+    return {
+        id: built.layer.id,
+        sceneKey,
+        rooms: built.plan.rooms,
+        yRange: single ? null : built.plan.yRange,
+        wholeScene: single || built.plan.rooms.length === 0,
+        affine: affineMatrix(built.affine),
+        viewBox: [VIEW_W, VIEW_H],
+    };
+}
+
+/* One location's layers drawn from the scene's own meshes: renders, atlases and meshes. */
+function buildRenders(resources: ZeldaResources, game: ZeldaGame, locId: string): AssetOutput[] {
+    const { spec, map } = locationMap(resources, game, locId);
+    if (!map) return [];
+    return map.layers.flatMap((_, i) => buildLayer(resources, layerTask(spec.scene, map, i)));
+}
+
+/* A layer's triangle batches in drawing order: a whole scene's collision underlay first, then
+ * each entry list's triangles, translucent batches last. */
+function layerBatches(resources: ZeldaResources, task: LayerTask): Batch[] {
+    const base = resources.base;
+    const rooms = roomFiles(base, task.sceneKey, task.rooms);
+    if (!rooms.length) return [];
+    const dir = sceneDir(base, task.sceneKey) ?? `scenes/nonmq/${task.sceneKey}/`;
+    const sceneAnyTex =
+        [...base.paths()]
+            .filter(p => p.startsWith(dir) && p.includes('Tex_') && !p.includes('TLUT'))
+            .sort()[0] ?? null;
+    const batches: Batch[] = [];
+    if (task.wholeScene) {
+        const sub = collisionSubfloor(base, task.sceneKey);
+        if (sub.length) batches.push({ translucent: false, tris: sub });
+    }
+    const ctx = { res: resources, sceneAnyTex, words: new Map(), vertices: new Map() };
+    for (const dl of entryDisplayLists(base, task, rooms)) {
+        const batch = walkEntry(ctx, dl);
+        if (batch) batches.push(batch);
+    }
+    /* stable: opaque before translucent, each in walk order */
+    return [...batches.filter(b => !b.translucent), ...batches.filter(b => b.translucent)];
+}
+
+/** One map layer: its top-down render (`maps/<id>.webp`) and WebGL mesh with its atlas. */
+export function buildLayer(resources: ZeldaResources, task: LayerTask): AssetOutput[] {
+    const batches = layerBatches(resources, task);
+    if (!batches.length) return [];
+    const band: [number, number] | null = task.yRange
+        ? [task.yRange[0] - 45, task.yRange[1] + 45]
+        : null;
+    const outputs: AssetOutput[] = [];
+    const mesh = buildMesh(resources, batches, band);
+    if (mesh) {
+        outputs.push(
+            {
+                kind: 'image',
+                id: task.id,
+                purpose: 'atlas',
+                encoding: { format: 'webp', quality: 88 },
+                ...mesh.atlas,
+            },
+            { kind: 'mesh', id: task.id, data: mesh.mesh, atlas: task.id },
+        );
+    }
+    const render = renderLayer(resources, task, batches);
+    if (render) {
+        outputs.push({
+            kind: 'image',
+            id: task.id,
+            purpose: 'map',
+            encoding: { format: 'webp', quality: 88 },
+            ...render,
+        });
+    }
+    return outputs;
+}
+
+export function zeldaExtractor(game: ZeldaGame): AssetExtractor {
+    /* one run's archives, opened once (their directories and path index are large) */
+    let opened: { key: string; resources: ZeldaResources } | null = null;
+    const resourcesFor = (inputs: readonly InputFile[], file: InputFile) => {
+        /* the sandbox hands each call new file objects for the same files */
+        const key = inputs.map(f => `${f.name}:${f.size}`).join('|');
+        if (opened?.key !== key)
+            opened = { key, resources: ZeldaResources.open(inputs, game, file) };
+        return opened.resources;
+    };
+    /* every location whose scene the archive has: its map, then its renders */
+    const mapAssets = (resources: ZeldaResources) =>
+        scenesOf(game)
+            .filter(s => hasScene(resources.base, s.scene))
+            .flatMap(s => [
+                { id: `${MAP}${s.id}`, label: `Map: ${s.name}` },
+                { id: `${RENDER}${s.id}`, label: `Map render: ${s.name}` },
+            ]);
+    return {
+        listAssets(inputs: readonly InputFile[], _pick: InputPick): AssetList {
+            const file = findArchive(inputs, game);
+            if (!file) return { assets: [], notes: [`no ${archiveName(game)} in these files`] };
+            return {
+                assets: [
+                    { id: ICONS, label: 'Item icons' },
+                    ...Object.keys(actorTable(game))
+                        .sort()
+                        .map(slug => ({ id: `${ACTOR}${slug}`, label: `Token: ${slug}` })),
+                    ...mapAssets(resourcesFor(inputs, file)),
+                ],
+                notes: [],
+            };
+        },
+        buildAsset(id: string, inputs: readonly InputFile[]): AssetOutput[] {
+            const file = findArchive(inputs, game);
+            if (!file) throw new Error(`no ${archiveName(game)} in these files`);
+            const resources = resourcesFor(inputs, file);
+            if (id === ICONS) return buildIcons(resources, game);
+            if (id.startsWith(ACTOR)) return buildActor(resources, game, id.slice(ACTOR.length));
+            if (id.startsWith(MAP)) return buildMap(resources, game, id.slice(MAP.length));
+            if (id.startsWith(RENDER)) {
+                return buildRenders(resources, game, id.slice(RENDER.length));
+            }
+            throw new Error(`no asset ${id}`);
+        },
+    };
+}

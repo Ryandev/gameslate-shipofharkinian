@@ -1,0 +1,126 @@
+import { computeAffine } from './affine.js';
+import type { Affine } from './affine.js';
+import type { RoomGeom, SceneGeom } from './geometry.js';
+
+/* A scene's rooms split into floor layers by their median height. */
+
+export interface LayerPlan {
+    id: string;
+    name: string;
+    rooms: number[];
+    yRange: [number, number];
+    /** Set when the layer is framed on its own rooms rather than the whole scene. */
+    ownAffine?: Affine;
+}
+
+export type RoomEntry = [number, RoomGeom];
+
+/** The location whose rooms are separate grottos, each its own layer. */
+export const GROTTOS_LOCATION = 'grottos';
+
+const GROTTO_Y_PAD = 300;
+const SINGLE_Y_PAD = 500;
+const FLOOR_Y_PAD = 120;
+const MIN_MULTI_FLOOR_SPAN = 260;
+const MIN_MULTI_FLOOR_ROOMS = 6;
+const MIN_FLOOR_GAP = 160;
+const MAX_SPLITS = 2;
+
+const byNumber = (a: number, b: number): number => a - b;
+const sortedNumbers = (xs: Iterable<number>): number[] => [...new Set(xs)].sort(byNumber);
+
+function at<T>(xs: readonly T[], i: number): T {
+    const v = xs[i < 0 ? xs.length + i : i];
+    if (v === undefined) throw new Error(`index ${i} out of range (length ${xs.length})`);
+    return v;
+}
+
+/** Rooms in room order, stably sorted by median height. */
+export const roomsByHeight = (scene: SceneGeom): RoomEntry[] =>
+    [...scene.rooms].sort((a, b) => a[1].medY - b[1].medY);
+
+function mergeUnassigned(layers: LayerPlan[], allRooms: number[], assigned: Set<number>): void {
+    const unassigned = sortedNumbers(allRooms.filter(r => !assigned.has(r)));
+    const first = layers[0];
+    if (unassigned.length && first) first.rooms = [...first.rooms, ...unassigned].sort(byNumber);
+}
+
+function planGrottos(locId: string, scene: SceneGeom): LayerPlan[] {
+    const layers: LayerPlan[] = [];
+    const assigned = new Set<number>();
+    for (const [r, room] of scene.rooms) {
+        assigned.add(r);
+        layers.push({
+            id: `${locId}-r${r}`,
+            name: `Grotto ${r + 1}`,
+            rooms: [r],
+            yRange: [Math.trunc(room.minY - GROTTO_Y_PAD), Math.trunc(room.maxY + GROTTO_Y_PAD)],
+            ownAffine: computeAffine(room.extent),
+        });
+    }
+    mergeUnassigned(layers, scene.allRooms, assigned);
+    return layers;
+}
+
+function planSingle(locId: string, scene: SceneGeom, ys: number[]): LayerPlan[] {
+    const rooms = sortedNumbers([...scene.allRooms, ...scene.rooms.keys()]);
+    const yLo = ys.length ? at(ys, 0) : 0;
+    const yHi = ys.length ? at(ys, -1) : 0;
+    return [
+        {
+            id: `${locId}-main`,
+            name: 'Main Floor',
+            rooms,
+            yRange: [Math.trunc(yLo - SINGLE_Y_PAD), Math.trunc(yHi + SINGLE_Y_PAD)],
+        },
+    ];
+}
+
+/** Indexes where the biggest height jumps (≥ MIN_FLOOR_GAP) between consecutive rooms fall. */
+function floorSplits(ys: number[]): number[] {
+    const gaps: Array<[number, number]> = [];
+    for (let i = 2; i < ys.length - 2; i++) {
+        const diff = at(ys, i) - at(ys, i - 1);
+        if (diff >= MIN_FLOOR_GAP) gaps.push([diff, i]);
+    }
+    gaps.sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+    const splits = gaps
+        .slice(0, MAX_SPLITS)
+        .map(g => g[1])
+        .sort(byNumber);
+    return splits.length ? splits : [Math.floor(ys.length / 2)];
+}
+
+const TWO_FLOOR_NAMES = ['Lower Floors', 'Upper Floors'];
+const THREE_FLOOR_NAMES = ['Lower Floors (B1/1F)', 'Mid Floors (2F)', 'Upper Floors (3F+)'];
+
+function planFloors(locId: string, scene: SceneGeom, sorted: RoomEntry[]): LayerPlan[] {
+    const ys = sorted.map(e => e[1].medY);
+    const bounds = [0, ...floorSplits(ys), sorted.length];
+    const nLayers = bounds.length - 1;
+    const names = nLayers === 2 ? TWO_FLOOR_NAMES : THREE_FLOOR_NAMES;
+    const layers: LayerPlan[] = [];
+    const assigned = new Set<number>();
+    for (let li = nLayers - 1; li >= 0; li--) {
+        const sub = sorted.slice(bounds[li], bounds[li + 1]);
+        const rooms = sub.map(e => e[0]).sort(byNumber);
+        rooms.forEach(r => assigned.add(r));
+        const yLo = Math.trunc(Math.min(...sub.map(e => e[1].minY)) - FLOOR_Y_PAD);
+        const yHi = Math.trunc(Math.max(...sub.map(e => e[1].maxY)) + FLOOR_Y_PAD);
+        layers.push({ id: `${locId}-l${li + 1}`, name: at(names, li), rooms, yRange: [yLo, yHi] });
+    }
+    mergeUnassigned(layers, scene.allRooms, assigned);
+    return layers;
+}
+
+/** The layers, top priority first: grottos one each, a flat scene one, else up to three floors. */
+export function planLayers(locId: string, scene: SceneGeom): LayerPlan[] {
+    const sorted = roomsByHeight(scene);
+    const ys = sorted.map(e => e[1].medY);
+    const ySpan = ys.length ? at(ys, -1) - at(ys, 0) : 0;
+    if (locId === GROTTOS_LOCATION && sorted.length > 1) return planGrottos(locId, scene);
+    if (ySpan < MIN_MULTI_FLOOR_SPAN || sorted.length < MIN_MULTI_FLOOR_ROOMS) {
+        return planSingle(locId, scene, ys);
+    }
+    return planFloors(locId, scene, sorted);
+}
