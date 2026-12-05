@@ -6,6 +6,8 @@
  * aren't pin labels). Checked against zeldaret/oot 62a67e2fecc66386f054973d9557dc327da90e30
  * (`include/item.h`, `include/tables/actor_table.h`, each overlay's Description) and zeldaret/mm
  * c632c7afa7c1501e44cff42e5f45f8ef14d40b69 (`include/z64item.h`, `include/tables/actor_table.h`).
+ * An overlay with no Description is checked against its code (its Navi enemy id, the types its
+ * header enumerates, where its text and flags place it) and the character's Zelda Wiki page.
  * `actor-labels.test.ts` pins every chest id to its enum name: change both together.
  */
 import type { ChestLabel } from './specs.js';
@@ -110,7 +112,7 @@ export const OOT_ENEMY_ACTOR_LABELS: ReadonlyMap<number, string> = new Map([
     [0x0121, 'Freezard'],
     [0x0175, 'Big Poe'],
     [0x018c, 'Stinger'],
-    [0x0197, 'Gerudo Fighter'],
+    [0x0197, 'Gerudo Thief'],
     [0x01af, 'Wolfos'],
     [0x01b0, 'Stalchild'],
     [0x01c0, 'Guay'],
@@ -229,12 +231,11 @@ export const OOT_NPC_ACTOR_LABELS: ReadonlyMap<number, string> = new Map([
     [0x016c, 'Graveyard Boy'],
     [0x016d, 'Mido'],
     [0x016e, 'Townsperson'],
-    [0x0178, 'Castle Guard'],
+    [0x0178, 'Hylian Soldier'],
     [0x0179, 'Princess Zelda'],
     [0x017b, 'Pierre (Scarecrow)'],
     [0x017c, 'Treasure Chest Man'],
     [0x0186, 'Gerudo Guard'],
-    [0x0188, 'Cursed Rich Man'],
     [0x0189, 'Skulltula Family'],
     [0x0192, 'Deku Scrub'],
     [0x0195, 'Business Scrub'],

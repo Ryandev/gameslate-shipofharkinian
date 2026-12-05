@@ -28,8 +28,18 @@ describe('classifyActor', () => {
     });
 
     it('tells OoT variants apart by their params', () => {
+        /* En_Firefly types 0 and 1 burn, 2 and 3 are plain, 4 is ice */
+        expect(label('oot', actor(0x0013, 0))?.label).toBe('Fire Keese');
         expect(label('oot', actor(0x0013, 1))?.label).toBe('Fire Keese');
+        expect(label('oot', actor(0x0013, 2))?.label).toBe('Keese');
+        expect(label('oot', actor(0x0013, 0x8003))?.label).toBe('Keese');
         expect(label('oot', actor(0x0013, 4))?.label).toBe('Ice Keese');
+        expect(label('oot', actor(0x0188, 0))).toEqual({
+            label: 'Cursed Rich Man',
+            kind: 'npc',
+            spoilerFree: true,
+        });
+        expect(label('oot', actor(0x0188, 5))?.label).toBe('Cursed Son');
         expect(label('oot', actor(0x0025, 0xfe))?.label).toBe('Dinolfos');
         expect(label('oot', actor(0x0090, 0xff))?.label).toBe('Gibdo');
         expect(label('oot', actor(0x01af, 1))?.label).toBe('White Wolfos');
@@ -44,6 +54,8 @@ describe('classifyActor', () => {
             spoilerFree: true,
         });
         expect(label('mm', actor(0x01b0 | 0x2000))?.label).toBe('Stray Fairy');
+        expect(label('mm', actor(0x000c, 0))?.label).toBe('Fire Keese');
+        expect(label('mm', actor(0x000c, 2))?.label).toBe('Keese');
     });
 
     it("names South Clock Town's two rupee chests", () => {
@@ -55,7 +67,7 @@ describe('classifyActor', () => {
 
 describe('roomPins', () => {
     const actors = new Map([
-        [0, [actor(0x0013, 0, 0, 0), actor(0x0013, 0, 10, 10), actor(0x0013, 0, 100, 0)]],
+        [0, [actor(0x0013, 2, 0, 0), actor(0x0013, 2, 10, 10), actor(0x0013, 2, 100, 0)]],
         [1, [actor(0x0002, 0, 5000, 0), actor(0x0002, 0, 50, 0), actor(0x7fff)]],
     ]);
     const pins = roomPins({

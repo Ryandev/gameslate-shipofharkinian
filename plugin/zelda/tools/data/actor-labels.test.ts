@@ -8,6 +8,7 @@ import {
     OOT_NPC_ACTOR_LABELS,
 } from './actor-labels.js';
 import type { ChestLabel } from './specs.js';
+import { getOotEnemyLabel, getOotNpcLabel } from '../../../ship-of-harkinian/actors.js';
 
 /*
  * Each chest's get-item id, the decomp's `GetItemID` name for it, and the label that names that
@@ -85,7 +86,7 @@ describe.each(GAMES)('%s chest labels', (_game, labels, items) => {
     });
 });
 
-/* Labels that once named characters from the other game, checked against each overlay's Description. */
+/* Labels that once named the wrong character, checked against each overlay's Description or code. */
 describe('actor labels name the decomp actor', () => {
     const rows: [number, string, ReadonlyMap<number, string>][] = [
         [0x00b6, 'Muscle Block', OOT_ENEMY_ACTOR_LABELS], // En_Brob
@@ -93,11 +94,33 @@ describe('actor labels name the decomp actor', () => {
         [0x01a6, "Carpenter's Son", OOT_NPC_ACTOR_LABELS], // En_Hs2
         [0x019a, 'Cucco Chaser', OOT_NPC_ACTOR_LABELS], // En_Niw_Girl
         [0x01ac, 'Dancing Couple', OOT_NPC_ACTOR_LABELS], // En_Tg
+        [0x0197, 'Gerudo Thief', OOT_ENEMY_ACTOR_LABELS], // En_GeldB, NAVI_ENEMY_GERUDO_THIEF
+        [0x0178, 'Hylian Soldier', OOT_NPC_ACTOR_LABELS], // En_Heishi4, Kakariko and Market
         [0x0065, 'Mad Jelly & Gekko', MM_ENEMY_ACTOR_LABELS], // En_Bigslime
         [0x0201, "Goron Elder's Son", MM_NPC_ACTOR_LABELS], // En_Gk
         [0x0244, 'Juggler', MM_NPC_ACTOR_LABELS], // En_Ja
     ];
     it.each(rows)('actor %d is %s', (id, label, labels) => {
         expect(labels.get(id)).toBe(label);
+    });
+});
+
+/* The map's labels and the live table's must name an actor alike. */
+describe('OoT map and live labels agree', () => {
+    it.each([...OOT_NPC_ACTOR_LABELS])('NPC %d is %s live too', (id, label) => {
+        expect(getOotNpcLabel(id, 0)).toBe(label);
+    });
+
+    it.each([
+        [0x0197, 'Gerudo Thief'],
+        [0x00ec, 'Spike'],
+    ])('enemy %d is %s live too', (id, label) => {
+        expect(OOT_ENEMY_ACTOR_LABELS.get(id)).toBe(label);
+        expect(getOotEnemyLabel(id, 0)).toBe(label);
+    });
+
+    it("tells the cursed rich man from his sons (En_Ssh params)", () => {
+        expect(getOotNpcLabel(0x0188, 0)).toBe('Cursed Rich Man');
+        expect(getOotNpcLabel(0x0188, 3)).toBe('Cursed Son');
     });
 });

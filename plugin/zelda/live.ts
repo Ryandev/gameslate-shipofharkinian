@@ -25,13 +25,17 @@ export function labelActor(
     return typeof label === 'function' ? label(params) : (label ?? null);
 }
 
-/* En_Firefly (Keese) params & 7 picks the element in both games. */
-const KEESE_FIRE = 1;
+/*
+ * En_Firefly (Keese) params & 7 picks the type in both games (OoT z_en_firefly.h, MM
+ * KeeseMainType): 0 and 1 burn, 2 and 3 are plain, 4 is ice. A burning Keese that loses its
+ * flame becomes type 2 or 3 in OoT, so the live label follows it.
+ */
+const KEESE_LAST_FIRE_TYPE = 1;
 const KEESE_ICE = 4;
 export function keeseLabel(params: number): string {
-    const element = params & 0x7;
-    if (element === KEESE_FIRE) return 'Fire Keese';
-    if (element === KEESE_ICE) return 'Ice Keese';
+    const type = params & 0x7;
+    if (type <= KEESE_LAST_FIRE_TYPE) return 'Fire Keese';
+    if (type === KEESE_ICE) return 'Ice Keese';
     return 'Keese';
 }
 
@@ -237,11 +241,11 @@ export function readNpcs(
     reader: GameMemory,
     heads: readonly bigint[],
     layout: ActorLayout,
-    label: (actorId: number) => string | null,
+    label: (actorId: number, params: number) => string | null,
 ): NpcActor[] {
     return walkActorLists(reader, heads, {
         layout,
-        label: actorId => label(actorId),
+        label,
         idPrefix: 'npc_',
         maxSteps: NPC_LIST_STEPS,
         isDuplicate: isNearSameLabel,

@@ -9,6 +9,8 @@ import {
     OOT_NPC_ACTOR_LABELS,
 } from '../data/actor-labels.js';
 import type { ChestLabel } from '../data/specs.js';
+import { cursedFamilyLabel } from '../../../ship-of-harkinian/actors.js';
+import { keeseLabel } from '../../live.js';
 import { roundTo } from './affine.js';
 import type { ActorSpawn } from './scene-commands.js';
 
@@ -27,6 +29,7 @@ const OOT_EN_ZF = 0x0025;
 const OOT_EN_RD = 0x0090;
 const OOT_EN_WF = 0x01af;
 const OOT_EN_AM = 0x0054;
+const OOT_EN_SSH = 0x0188;
 const MM_OBJ_WARPSTONE = 0x0223;
 const MM_EN_BOX = 0x0006;
 const MM_EN_ELFORG = 0x01b0;
@@ -43,11 +46,6 @@ const OBJECT_DEDUP_DIST = 16;
 
 const enemy = (label: string): ActorPin => ({ label, kind: 'enemy', spoilerFree: false });
 const npc = (label: string): ActorPin => ({ label, kind: 'npc', spoilerFree: true });
-
-function keese(params: number): ActorPin {
-    const t = params & 0x7;
-    return enemy(t === 1 ? 'Fire Keese' : t === 4 ? 'Ice Keese' : 'Keese');
-}
 
 function chest(labels: ReadonlyMap<number, ChestLabel>, params: number): ActorPin | undefined {
     const found = labels.get((params >> 5) & 0x7f);
@@ -80,7 +78,7 @@ function classifyOotActor(aid: number, params: number): ActorPin | undefined {
         case OOT_EN_SW:
             return params & 0xe000 ? goldSkulltula(params) : enemy('Skullwalltula');
         case OOT_EN_FIREFLY:
-            return keese(params);
+            return enemy(keeseLabel(params));
         case OOT_EN_ZF:
             return enemy((params & 0xff) === 0xfe ? 'Dinolfos' : 'Lizalfos');
         case OOT_EN_RD:
@@ -90,6 +88,8 @@ function classifyOotActor(aid: number, params: number): ActorPin | undefined {
         case OOT_EN_AM:
             /* params 0 is the movable statue; anything else is a hostile Armos */
             return params !== 0 ? enemy('Armos') : undefined;
+        case OOT_EN_SSH:
+            return npc(cursedFamilyLabel(params));
         default:
             return fromTables(aid, OOT_ENEMY_ACTOR_LABELS, OOT_NPC_ACTOR_LABELS);
     }
@@ -119,7 +119,7 @@ function classifyMmActor(sceneKey: string, aid: number, params: number): ActorPi
         case MM_EN_ELFORG:
             return { label: 'Stray Fairy', kind: 'poi', spoilerFree: false };
         case MM_EN_FIREFLY:
-            return keese(params);
+            return enemy(keeseLabel(params));
         default:
             return fromTables(aid, MM_ENEMY_ACTOR_LABELS, MM_NPC_ACTOR_LABELS);
     }

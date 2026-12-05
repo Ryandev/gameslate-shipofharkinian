@@ -29,6 +29,7 @@ interface FakeActor {
     next: bigint;
     live?: boolean;
     room?: number;
+    params?: number;
 }
 
 function fakeReaderProcess(actors: FakeActor[], head: bigint): FakeProcess {
@@ -40,6 +41,7 @@ function fakeReaderProcess(actors: FakeActor[], head: bigint): FakeProcess {
         const b = Buffer.alloc(LAYOUT.bytes);
         b.writeUInt16LE(a.id, LAYOUT.id);
         b.writeInt8(a.room ?? 2, LAYOUT.room);
+        b.writeUInt16LE(a.params ?? 0, LAYOUT.params);
         b.writeFloatLE(a.x, LAYOUT.worldPos);
         b.writeFloatLE(5, LAYOUT.worldPos + 4);
         b.writeFloatLE(a.z, LAYOUT.worldPos + 8);
@@ -90,6 +92,21 @@ describe('Zelda actor lists', () => {
         expect(npcs.map(n => n.id)).toEqual(['npc_300000', 'npc_300200']);
         expect(npcs[1]).not.toHaveProperty('roomId');
     });
+
+    it("hands each NPC's params to the label, so one actor can name several characters", () => {
+        const reader = fakeReader(
+            [
+                { at: 0x400000n, id: 8, x: 0, z: 0, next: 0x400100n, params: 0 },
+                { at: 0x400100n, id: 8, x: 90, z: 0, next: 0n, params: 3 },
+            ],
+            0x400000n,
+        );
+        const byParams = (_id: number, params: number) => (params === 0 ? 'Father' : 'Son');
+        expect(readNpcs(reader, [HEAD], LAYOUT, byParams).map(n => n.label)).toEqual([
+            'Father',
+            'Son',
+        ]);
+    });
 });
 
 describe('actor labels', () => {
@@ -98,9 +115,11 @@ describe('actor labels', () => {
             [0x13, keeseLabel],
             [0x2, 'Stalfos'],
         ]);
+        expect(labelActor(table, 0x13, 0)).toBe('Fire Keese');
         expect(labelActor(table, 0x13, 1)).toBe('Fire Keese');
         expect(labelActor(table, 0x13, 4)).toBe('Ice Keese');
-        expect(labelActor(table, 0x13, 0)).toBe('Keese');
+        expect(labelActor(table, 0x13, 2)).toBe('Keese');
+        expect(labelActor(table, 0x13, 3)).toBe('Keese');
         expect(labelActor(table, 0x2, 0)).toBe('Stalfos');
         expect(labelActor(table, 0x99, 0)).toBeNull();
     });

@@ -60,11 +60,19 @@ const OOT_ENEMY_LABELS: ReadonlyMap<number, ActorLabel> = new Map<number, ActorL
     [0x0175, 'Big Poe'],
     [0x017a, 'Ganon'],
     [0x018c, 'Stinger'],
-    [0x0197, 'Gerudo Fighter'],
+    [0x0197, 'Gerudo Thief'],
     [0x01af, params => ((params & 0xff) === 1 ? 'White Wolfos' : 'Wolfos')],
     [0x01b0, 'Stalchild'],
     [0x01c0, 'Guay'],
 ]);
+
+/*
+ * En_Ssh is the whole cursed family in the House of Skulltula: params 0 is the father, 1-5 the
+ * sons, each freed at params * 10 Gold Skulltula tokens (z_en_ssh.c, ENSSH_FATHER).
+ */
+export const cursedFamilyLabel = (params: number): string =>
+    params === 0 ? 'Cursed Rich Man' : 'Cursed Son';
+const OOT_EN_SSH = 0x0188;
 
 export const OOT_NPC_LABELS: Record<number, string> = {
     0x000b: 'Great Fairy',
@@ -113,12 +121,11 @@ export const OOT_NPC_LABELS: Record<number, string> = {
     0x016c: 'Graveyard Boy',
     0x016d: 'Mido',
     0x016e: 'Townsperson',
-    0x0178: 'Castle Guard',
+    0x0178: 'Hylian Soldier',
     0x0179: 'Princess Zelda',
     0x017b: 'Pierre (Scarecrow)',
     0x017c: 'Treasure Chest Man',
     0x0186: 'Gerudo Guard',
-    0x0188: 'Cursed Rich Man',
     0x0189: 'Skulltula Family',
     0x0192: 'Deku Scrub',
     0x0195: 'Business Scrub',
@@ -143,6 +150,7 @@ export function getOotEnemyLabel(actorId: number, params: number): string | null
     return labelActor(OOT_ENEMY_LABELS, actorId, params);
 }
 
-export function getOotNpcLabel(actorId: number): string | null {
+export function getOotNpcLabel(actorId: number, params: number): string | null {
+    if (actorId === OOT_EN_SSH) return cursedFamilyLabel(params);
     return OOT_NPC_LABELS[actorId] ?? null;
 }
