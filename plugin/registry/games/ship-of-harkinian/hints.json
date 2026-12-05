@@ -20,9 +20,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Mido won't let anyone pass toward the Great Deku Tree unarmed — check the fenced training plateau in the south of the village.",
-        "2": "Crawl through the small hole at the Kokiri Training Center to find the Kokiri Sword, and gather 40 Rupees for a Deku Shield at the shop.",
-        "3": "Head up the southern slope in Kokiri Forest, crawl through the tunnel in the wall, dodge the rolling boulder to open the chest for the Kokiri Sword, and buy the Deku Shield for 40 Rupees at the Kokiri Shop."
+        "1": "Mido won't let you near the Great Deku Tree unarmed. The village's training area hides one.",
+        "2": "In the training area of Kokiri Forest, crawl through the small hole in the wall. A short maze beyond it leads to a chest with the Kokiri Sword.",
+        "3": "Crawl through the hole in the training area, keep clear of the boulder that rolls around the little maze, and open the chest at the far end for the Kokiri Sword. You'll also want the Deku Shield from the Kokiri Shop, which costs 40 Rupees."
       }
     },
     {
@@ -45,9 +45,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "You have your sword, now gather 40 Rupees around the village (try jumping across the water stepping stones or checking behind houses) for a shield.",
-        "2": "Buy the Deku Shield for 40 Rupees at the Kokiri Shop, equip both Sword and Shield, and speak to Mido on the eastern path.",
-        "3": "Collect blue Rupees (behind Mido's house and hopping across the river stones), buy the Deku Shield in the Kokiri Shop, equip it on the Equipment subscreen, and talk to Mido."
+        "1": "A sword alone won't move Mido: he also wants to see a shield. Look around the village for Rupees.",
+        "2": "A Deku Shield costs 40 Rupees at the Kokiri Shop. Equip it along with the sword before you talk to Mido again.",
+        "3": "Collect 40 Rupees around Kokiri Forest, buy the shield at the Kokiri Shop, equip both pieces, then go back to Mido on the path to the Great Deku Tree."
       }
     },
     {
@@ -69,9 +69,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "With sword and shield equipped, Mido will step aside on the eastern trail to the Great Deku Tree.",
-        "2": "Speak to Mido guarding the eastern tunnel, clear the Deku Babas for Deku Sticks, and approach the Great Deku Tree.",
-        "3": "Equip both the Kokiri Sword and Deku Shield, talk to Mido on the east path of Kokiri Forest, and walk up to the Great Deku Tree."
+        "1": "Equipped with sword and shield, you can get past Mido now.",
+        "2": "Talk to Mido where he blocks the path with both the sword and the shield equipped, and he'll let you through to the Great Deku Tree.",
+        "3": "Equip both your sword and your Deku Shield, speak to Mido on the path he guards, and walk on until you reach the Great Deku Tree, then go in."
       }
     },
     {
@@ -90,9 +90,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Climb the central trunk ladders to find the dungeon's ranged weapon before worrying about the thick floor web below.",
-        "2": "On 2F, enter the side door, step on the timer switch to raise the platforms, and claim the Fairy Slingshot — shoot the ladder down to exit!",
-        "3": "Climb the vines/ladder to 2F, clear the Scrub room to reach the Slingshot chest, then look up above the exit door and shoot the hanging ladder with your Slingshot."
+        "1": "The dungeon's item waits on an upper floor of the big central room. Climb before you worry about the web in the middle.",
+        "2": "Follow the ladder and vines up from the first room. The Fairy Slingshot is on the second floor; timed floor switches there move things for a few seconds.",
+        "3": "Climb the ladder and vines to the second floor of the central chamber and look through its side rooms for the Fairy Slingshot chest. A cowardly Deku Scrub up there also has a tip about landing safely after a long drop."
       }
     },
     {
@@ -114,9 +114,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Gravity and fire break thick floor webs — and down in the basement, three Deku Scrubs guard a numeric order secret.",
-        "2": "Leap from 3F squarely onto the central 1F web to drop into B1; in the basement chamber before the boss, deflect the three Scrubs' nuts in order **2 – 3 – 1**!",
-        "3": "Jump from the high 3F ledge onto the center of the 1F spiderweb, light a Deku Stick in B1 to burn the lower web, dive under the spiked log roller, and hit the three Scrub brothers in order Middle (2), Right (3), Left (1) to open Gohma's door."
+        "1": "Thick webs give way to weight from high up, or to fire. Down below, three Deku Scrubs only yield when hit in the right order.",
+        "2": "Drop from the third floor onto the web over the central pit to break through. Below, carry fire on a Deku Stick to burn the next web. The three Scrubs before Gohma's door go down middle, then right, then left.",
+        "3": "Jump from the third floor onto the web over the central pit, light a Deku Stick to burn the web blocking the door below, hold up your shield to get under the spiked roller, then drop through the last web. Knock the three Scrubs' nuts back at them in the order middle, right, left to open the boss door."
       }
     },
     {
@@ -143,9 +143,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Now that you hold the Kokiri's Emerald, head north across Hyrule Field to Hyrule Castle to meet the Princess.",
-        "2": "Speak to Malon at the Market/Castle Vine wall to get the Weird Egg, wait until morning for it to hatch, wake Talon at the castle moat, and push the milk crates to slip past the courtyard guards.",
-        "3": "Wake Talon by the castle waterway with the hatched Cucco, climb the milk crates into the moat, sneak past the daytime courtyard guards into Princess Zelda's garden, and learn Zelda's Lullaby."
+        "1": "With the Kokiri's Emerald in hand, go to Hyrule Castle. The princess wants to meet you, though the guards won't make it easy.",
+        "2": "Malon, on the road up to the castle, gives you the Weird Egg. Once it hatches into a Cucco at dawn, use it to wake Talon, her father, who has nodded off near the castle. A hidden passage then leads into the courtyard.",
+        "3": "Take the Weird Egg from Malon, let it hatch at sunrise, and wake Talon with the Cucco. Get into the castle grounds by the hidden route, slip past the guards to Princess Zelda in the courtyard, and Impa teaches you Zelda's Lullaby when you leave."
       }
     },
     {
@@ -169,9 +169,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Listen closely to the volume of the flute music at each Lost Woods tunnel doorway — louder music marks the true path.",
-        "2": "Follow Right, Left, Right, Left, Straight, Left, Right through the Lost Woods to reach Sacred Forest Meadow and learn Saria's Song.",
-        "3": "Enter the Lost Woods from Kokiri Forest and take tunnels Right -> Left -> Right -> Left -> Straight -> Left -> Right, defeat the Wolfos at Sacred Forest Meadow's gate, and meet Saria."
+        "1": "Saria's music drifts through the Lost Woods. At each fork, the doorway it sounds loudest from is the right one.",
+        "2": "Follow the music through the hollow logs of the Lost Woods to the Sacred Forest Meadow at the far north of the woods, where Saria teaches you her song.",
+        "3": "From Kokiri Forest, enter the Lost Woods and keep choosing the doorway the music is loudest from. A Wolfos appears in front of the Meadow's gate: defeat it to open the gate, then cross the Meadow to Saria and learn Saria's Song."
       }
     },
     {
@@ -197,9 +197,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Show Zelda's Letter to the guard at Kakariko's Death Mountain gate, then bring some lively forest music to the grumpy Goron leader downstairs.",
-        "2": "Stand on the rug at the bottom of Goron City, play Zelda's Lullaby to open Darunia's door, then play Saria's Song for Darunia to earn the Goron's Bracelet.",
-        "3": "Descend to the bottom floor of Goron City, play Zelda's Lullaby on the royal crest rug, enter Darunia's chamber, and play Saria's Song so he gives you the Goron's Bracelet to lift Bomb Flowers."
+        "1": "The guard at Kakariko's gate to Death Mountain will let you climb once he sees Zelda's Letter. Darunia, the Gorons' leader, wants cheering up with music.",
+        "2": "Darunia has shut himself in his room at the bottom of Goron City; Zelda's Lullaby opens the door. Saria's Song puts him in a good mood, and he gives you the Goron's Bracelet.",
+        "3": "Show Zelda's Letter at Kakariko's gate, climb to Goron City and go down to its lowest floor. Play Zelda's Lullaby outside Darunia's door, then play Saria's Song for him. The Goron's Bracelet he gives you lets you pull up Bomb Flowers."
       }
     },
     {
@@ -219,9 +219,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Toss a Bomb Flower from the ledge above Dodongo's Cavern to clear the boulder, then watch for eyes in the giant skull that react to explosives.",
-        "2": "Inside Dodongo's Cavern, navigate the two levels to earn the Bomb Bag, then drop Bombs into both eye sockets of the giant Dodongo skull from the upper bridge.",
-        "3": "Once you claim the Bomb Bag on 2F, cross the upper wooden bridge above the giant skull in the main hall and drop a Bomb into each eye socket so the jaw opens to King Dodongo."
+        "1": "A boulder blocks Dodongo's Cavern. The Bomb Flowers you can now pick up will deal with it.",
+        "2": "Blow the boulder away with a Bomb Flower to get in. Inside, the giant Dodongo skull in the main chamber opens its mouth only once both of its eyes have seen red.",
+        "3": "Clear the entrance with a Bomb Flower, use more of them to break walls inside, and pick up the Bomb Bag. Then put a bomb in each eye of the giant skull in the main chamber: its mouth opens on the way to King Dodongo."
       }
     },
     {
@@ -248,9 +248,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Follow the river east of Hyrule Field using Bombs on the boulders, play Zelda's Lullaby at the waterfall, and test your diving skills.",
-        "2": "Win the Zora's Domain diving game for the Silver Scale, dive through the underwater tunnel to Lake Hylia for Ruto's Letter, and show it to King Zora (plus catch a Fish in a bottle!).",
-        "3": "Play Zelda's Lullaby on the crest before the waterfall, win the Silver Scale from the waterfall diving Zora, dive into the underwater warp to Lake Hylia to grab the sunken bottle with Ruto's Letter, show it to King Zora, and offer a Bottled Fish in front of Lord Jabu-Jabu."
+        "1": "Follow Zora's River upstream to the waterfall. A song of the royal family opens the way in, and a Zora diving game is worth winning.",
+        "2": "Play Zelda's Lullaby at the waterfall to enter Zora's Domain. Win the diving game there for the Silver Scale, then look in Lake Hylia's waters for a message in a bottle from Princess Ruto.",
+        "3": "Play Zelda's Lullaby at the waterfall, collect every Rupee in the Zora diving game for the Silver Scale, and dive for the bottled letter from Princess Ruto in Lake Hylia (an underwater passage links it to Zora's Domain). Show the letter to King Zora, then empty a bottled Fish in front of Lord Jabu-Jabu in Zora's Fountain so he swallows you."
       }
     },
     {
@@ -269,9 +269,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Princess Ruto can weigh down heavy switches you can't press alone — carry her with you until you find the Boomerang!",
-        "2": "Carry Ruto onto twin weight switches on the upper floor, claim the Boomerang in the east wing, and use it to sever every ceiling tentacle blocking the passages.",
-        "3": "Drop down with Ruto, carry her into the upper rooms to hold switches while you grab the Boomerang, defeat the three parasitic tentacles (Red, Green, Blue), and lower Ruto onto the central platform."
+        "1": "Princess Ruto is in here and won't leave until she finds what she came for. Carry her along.",
+        "2": "Find the Boomerang inside Jabu-Jabu: it makes short work of the jellyfish and the tentacles that block the passages.",
+        "3": "Carry Ruto with you, take the Boomerang from its chest, and use it to cut down the tentacles that bar the way on. In the large room with the central platform, throw Ruto up onto it so she can claim the Zora's Sapphire."
       }
     },
     {
@@ -294,9 +294,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "With all three Spiritual Stones in hand, head to Hyrule Castle's drawbridge and onward to the Temple of Time.",
-        "2": "Dive into the Hyrule Castle moat where Ganondorf threw the Ocarina of Time, then play the Song of Time at the Temple of Time altar.",
-        "3": "Retrieve the sunken Ocarina of Time from the castle moat, enter the Temple of Time, play the Song of Time before the Door of Time, and pull the Master Sword from its pedestal."
+        "1": "Holding all three Spiritual Stones, return to the castle town. Princess Zelda tries to leave you something as she flees.",
+        "2": "As Zelda rides out of town she throws the Ocarina of Time into the moat by the drawbridge. Dive for it, then play the Song of Time in the Temple of Time.",
+        "3": "Dive into the moat for the Ocarina of Time, then in the Temple of Time play the Song of Time at the altar: the Door of Time opens, and the Master Sword waits in its pedestal beyond."
       }
     },
     {
@@ -319,9 +319,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Before braving the haunted woods as an Adult, visit Kakariko Graveyard at night (or pull back the grave with flowers) to race the ghost of the gravekeeper.",
-        "2": "Pull back Dampe's grave in Kakariko Graveyard, keep up with Dampe's ghost through the flame-throwing tunnels to win the Hookshot, and play the Song of Time on the blue block behind him!",
-        "3": "Enter Dampe's grave on the left side of Kakariko Graveyard, follow Dampe closely to claim the Hookshot chest, then exit via the Song of Time block into the Windmill (where you can also learn the Song of Storms!)."
+        "1": "Dampé the gravekeeper has passed on, but his diary in his hut says a treasure waits for whoever comes to his grave.",
+        "2": "Move Dampé's tombstone, on the graveyard's west side, and go down. His ghost challenges you to a race: keep up and the Hookshot is yours.",
+        "3": "Read the diary in Dampé's hut, then pull back his tombstone on the graveyard's west side. Follow the ghost all the way through the tunnels to win the Hookshot. Racing him again and finishing within a minute earns a Piece of Heart, and the Kakariko Windmill is where you learn the Song of Storms."
       }
     },
     {
@@ -346,9 +346,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Don't forget the very first room of the Forest Temple — look high up among the climbable vines right at the entrance for an easy-to-miss Small Key!",
-        "2": "Use the Hookshot to reach the Forest Temple balcony, grab the entrance-tree Small Key, earn the Fairy Bow mid-dungeon, and shoot the glowing eye switches to untwist the corridors and hunt all four Poe Sisters.",
-        "3": "Collect the Small Key atop the vines in Room 0, defeat the Stalfos pair for the Fairy Bow, shoot the twisted-hallway eye switches to rotate the rooms, extinguish all four Poe Sisters (Meg spins once when real!), and ride the central elevator to Phantom Ganon."
+        "1": "Don't leave the temple's first room in a hurry: a Small Key is hidden in it.",
+        "2": "Search the entrance room for its Small Key, beat the Stalfos for the Fairy Bow, and use the bow on eye switches. Each of the four Poe Sisters you defeat lights a torch in the central room.",
+        "3": "Find the Small Key in the first room, defeat the three Stalfos that guard the Fairy Bow, and shoot eye switches to open the way on. Defeat Joelle, Beth, Amy and Meg so all four torches in the central room burn, then go down to the basement and Phantom Ganon."
       }
     },
     {
@@ -369,9 +369,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Stop the rolling Goron inside Goron City with a well-timed Bomb to get heat-resistant gear and open the secret Crater passage.",
-        "2": "Stop Link the Goron with a Bomb to receive the Goron Tunic, pull the statue in Darunia's room to reach Death Mountain Crater (learn Bolero of Fire), and rescue the imprisoned Gorons inside the Fire Temple to reach the Megaton Hammer.",
-        "3": "Wear the Goron Tunic in Death Mountain Crater, enter the Fire Temple, free each caged Goron for Small Keys, run the narrow curved upper ledge on 5F before the timer expires to claim the Megaton Hammer, and smash the central totem pillar down to 1F to reach Volvagia."
+        "1": "One Goron is still rolling around Goron City. Stop him and he'll give you something to survive the heat.",
+        "2": "Halt Darunia's son, also named Link, with a well-placed Bomb and he gives you the Goron Tunic. A passage from Darunia's room leads into Death Mountain Crater, where Sheik teaches you the Bolero of Fire.",
+        "3": "Wear the Goron Tunic in the crater and inside the temple. Free the Gorons locked in cells as you go (they hand over keys), and beat the Flare Dancer for the Megaton Hammer, which smashes obstacles and opens new paths to Volvagia."
       }
     },
     {
@@ -392,9 +392,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Zora's Domain is frozen solid — cross the floating icebergs in Zora's Fountain into the Ice Cavern and bottle some Blue Fire!",
-        "2": "Navigate the Ice Cavern using silver rupees, defeat the White Wolfos for the Iron Boots (and learn Serenade of Water), and bottle extra Blue Fire to thaw King Zora for the Zora Tunic.",
-        "3": "Collect Blue Fire in Empty Bottles inside the Ice Cavern to melt red ice barriers, open the final chest for the Iron Boots, and pour Blue Fire on King Zora in Zora's Domain to receive the free Zora Tunic."
+        "1": "Zora's Domain is frozen. Past it, the Ice Cavern in Zora's Fountain holds a cold blue fire worth carrying in a bottle.",
+        "2": "Bottle the Blue Fire in the Ice Cavern to melt Red Ice, and defeat the White Wolfos for the Iron Boots. Sheik then teaches you the Serenade of Water.",
+        "3": "Collect Blue Fire in empty bottles to melt the Red Ice inside the Ice Cavern, beat the White Wolfos for the Iron Boots, and learn the Serenade of Water from Sheik. Take some Blue Fire back to thaw King Zora: he gives you the Zora Tunic."
       }
     },
     {
@@ -417,9 +417,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Stuck one Small Key short in the Water Temple? Almost everyone misses the hidden shaft beneath the floating block inside the **central tower** when you raise the water to the middle level!",
-        "2": "Three water levels control the temple (1F bottom with Ruto, 2F inside central tower, 3F top west wall). When raising water inside the central tower, sink with Iron Boots under the rising floating block for the hidden key, and defeat Dark Link on 3F for the Longshot!",
-        "3": "Equip Iron Boots + Zora Tunic. Cycle water levels via Zelda's Lullaby (1F east tunnel -> 2F central tower -> 3F west ledge). Don't miss: (1) key under the floating block inside the central tower at mid-water, and (2) bombable cracked wall on B1/1F north passage. After getting the Longshot past Dark Link, play Song of Time behind the Longshot chest to reach the whirlpool river and Boss Key."
+        "1": "Short of a Small Key in the Water Temple? Search the central tower thoroughly: one of its keys is famously easy to miss.",
+        "2": "Zelda's Lullaby, played at the special marks on the walls, raises and lowers the water and opens up new areas around the central hub room. Wear the Iron Boots and Zora Tunic for the deep parts.",
+        "3": "Get in with the Iron Boots and Hookshot, then change the water level with Zelda's Lullaby at each wall mark. Check every level of the central tower for keys. Dark Link guards the Longshot, and the Longshot is what you need against Morpha."
       }
     },
     {
@@ -441,9 +441,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "To pierce Shadow Temple illusions, play the Song of Storms inside the Kakariko Windmill as Adult, then return as **Child Link** to enter the drained Bottom of the Well!",
-        "2": "Grab the Lens of Truth from Dead Hand in the Bottom of the Well (as Child), then as Adult light all torches atop the Graveyard ledge with Din's Fire to enter the Shadow Temple and claim the Hover Boots.",
-        "3": "With Lens of Truth + Nocturne of Shadow + Din's Fire, open the Shadow Temple in the back of the Graveyard, defeat Dead Hand early for the Hover Boots, use Lens of Truth to spot invisible spinning scythes and platforms, and shoot the Bomb Flowers beside the giant statue on the ferry deck to cross to Bongo Bongo."
+        "1": "The Shadow Temple needs the Lens of Truth, and Dead Hand keeps it in the well below Kakariko, which only a child can get into.",
+        "2": "As an adult, the man in the Kakariko Windmill teaches you the Song of Storms. Go back as a child and play it inside the Windmill to drain the well. Dead Hand at the bottom gives you the Lens of Truth.",
+        "3": "With the Lens of Truth and the Nocturne of Shadow, warp to the ledge behind the graveyard and light every torch at once with Din's Fire to open the Shadow Temple. The Lens shows hidden walls and floors, and Dead Hand inside guards the Hover Boots."
       }
     },
     {
@@ -465,9 +465,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "The Spirit Temple requires *both* eras — cross the Haunted Wasteland with Longshot + Lens of Truth, learn Requiem of Spirit at the Colossus, and return first as Child Link!",
-        "2": "Free the 4 carpenters in Thieves' Hideout for the Gerudo Card, cross the Wasteland following the Poe guide with Lens of Truth, complete the left wing of Spirit Temple as Child for the Silver Gauntlets, then return as Adult for the Mirror Shield!",
-        "3": "Warp back via Requiem of Spirit as Child Link to crawl through the west Spirit Temple wing and claim the Silver Gauntlets; return as Adult to push the heavy block into the right wing, claim the Mirror Shield, and reflect sunlight onto the giant central statue's face to reach Twinrova."
+        "1": "The Spirit Temple has a child's half and an adult's half. Getting there first means crossing the Haunted Wasteland.",
+        "2": "Crossing the river of sand takes either the Longshot or the Hover Boots, and the Lens of Truth reveals the ghost who guides you through the rest. After your first visit Sheik teaches you the Requiem of Spirit, so you can come back as a child.",
+        "3": "As a child, crawl through the small hole into the west wing and find the Silver Gauntlets. Back as an adult, the gauntlets let you move the big block in the east wing. Beat the Iron Knuckle there for the Mirror Shield, which reflects light onto the temple's Sun Switches."
       }
     },
     {
@@ -487,9 +487,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Explore all kitchen and upper fortress doorways in Gerudo's Fortress to rescue the four imprisoned carpenters — then test your skills in the Gerudo Training Ground!",
-        "2": "Stun patrolling Gerudo guards from afar with the Fairy Bow or Hookshot, defeat each Gerudo dual-blade fighter in Thieves' Hideout for cell keys to earn the Gerudo Membership Card, and pay 10 Rupees at the Training Ground gate to hunt 7–9 keys for the Ice Arrows.",
-        "3": "Rescue all four carpenters inside Thieves' Hideout to earn the Gerudo Card (unlocking Haunted Wasteland + Horseback Archery); inside Gerudo Training Ground, bring Silver Gauntlets, Lens of Truth, Hookshot, and Megaton Hammer to collect the ring of Small Keys and open the central vault for the Ice Arrows."
+        "1": "Four carpenters are locked in cells around Gerudo's Fortress. Free them, and an optional training ground opens to you.",
+        "2": "Arrows stun the guards on patrol. At each carpenter's cell a Gerudo Thief steps out to fight you, and beating her drops the key to the cell. With all four free you get the Gerudo Membership Card.",
+        "3": "The card opens the Haunted Wasteland, horseback archery and the Gerudo Training Ground, which charges an entry fee. Inside you'll need the Fairy Bow, Hookshot, Megaton Hammer and Iron Boots (the Lens of Truth, Silver Gauntlets and Hover Boots help). Seven of its nine locked doors stand between you and the Ice Arrows."
       }
     },
     {
@@ -509,9 +509,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Once the Kakariko Windmill drains the town well, climb down as **Child Link** and check suspicious north walls!",
-        "2": "Walk straight through the fake skull painting at the north end of the Bottom of the Well's outer ring, play Zelda's Lullaby at the Triforce seal to lower the water, then drop into the drained front trench!",
-        "3": "As Child Link inside Bottom of the Well, pass through the illusion wall on the north side, play Zelda's Lullaby on the royal crest to drain the water, crawl through the newly drained entrance trench into Dead Hand's lair, let his hands grab you so he lowers his head, and defeat him for the Lens of Truth."
+        "1": "Once the windmill has drained the well, climb down as a child and don't trust every wall.",
+        "2": "Some walls and floors down here are illusions. Zelda's Lullaby, played on the Triforce mark in the central chamber, drains the flooded parts of the first floor.",
+        "3": "Play Zelda's Lullaby on the Triforce mark to drain the water so you can explore the remainder of that floor. When you find Dead Hand, let one of its hands grab you, break free and slash its face when it comes close. Defeating it earns the Lens of Truth."
       }
     },
     {
@@ -537,9 +537,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Dispel all six elemental barriers inside Ganon's Castle (check the Shadow barrier with Lens of Truth and grab the Golden Gauntlets to lift the exterior monolith too!).",
-        "2": "Clear each of the six sage trial rooms using Light Arrows on the barrier orbs (grab the Golden Gauntlets inside the Shadow Trial), then climb Ganon's Tower to face Ganondorf with Dead Man's Volley.",
-        "3": "Destroy all six barrier cores in Inside Ganon's Castle, ascend Ganon's Tower, knock Ganondorf's single-orb lightning blasts back with your sword before striking him with Light Arrows, escape the collapsing tower with Zelda, and roll between Ganon's legs to strike his tail!"
+        "1": "Six barriers seal Ganon's tower, one for each trial in the castle.",
+        "2": "Clear each trial and shoot its source with a Light Arrow. The Golden Gauntlets in the Shadow trial lift the black pillar in front of the Light trial, and the one outside the castle too.",
+        "3": "Complete all six trials so the barrier falls, then climb the tower. Against Ganondorf, bat his energy ball back with your sword until it stuns him. During the escape, stay with Zelda: she opens the way out, and you have three minutes."
       }
     },
     {
@@ -576,9 +576,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Keep an ear out for the scratching sound of Gold Skulltulas at night and plant Magic Beans in soft soil patches as Child Link for Adult shortcuts & Pieces of Heart!",
-        "2": "Play Song of Storms near circles of stones or single trees to open hidden Grottos, stand on Triforce crests inside Great Fairy's Fountains to play Zelda's Lullaby for magic/upgrades, and visit Kakariko's House of Skulltula at 10/20/30/40/50 tokens.",
-        "3": "Plant Magic Beans in all 10 soft soil spots as Child Link, play Sun's Song to hunt nighttime Gold Skulltulas, claim upgrades at all six Great Fairy's Fountains, and complete the Adult trade sequence at Death Mountain summit for the unbreakable Biggoron's Sword."
+        "1": "Gold Skulltulas, Magic Beans in soft soil and Great Fairy's Fountains are scattered all over Hyrule.",
+        "2": "Magic Beans planted in soft soil grow into rides to places you can't otherwise reach. Cursed men in the Kakariko House of Skulltula reward you as your token count grows, and a Great Fairy appears with a spell or upgrade if you play Zelda's Lullaby on her fountain's mark.",
+        "3": "Hunt Gold Skulltulas by day and night (the Sun's Song switches between them) and take the tokens to the House of Skulltula, visit each Great Fairy's Fountain, plant every Magic Bean, and follow the adult trading chain for Biggoron's Sword. The Song of Storms opens some hidden grottos."
       }
     },
     {
@@ -596,9 +596,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Visit Lon Lon Ranch as Child Link to wake Talon for a Super Cucco game (Empty Bottle!) and speak to Malon by the corral with your Ocarina out!",
-        "2": "Learn Epona's Song from Malon as Child Link, push the milk crates inside the back Lon Lon storage tower for a Piece of Heart, and race Ingo twice on Epona as Adult Link to win your horse!",
-        "3": "As Child Link: find the 3 Super Cuccos in Talon's house for a Bottle of Milk, crawl into the southwest storage shed for a Piece of Heart, and pull out your Ocarina before Malon to learn Epona's Song. As Adult Link: pay 10 Rupees at the corral, play Epona's Song, and beat Ingo twice to leap the outer ranch wall."
+        "1": "Lon Lon Ranch is worth a visit as a child: Talon has a game, and Malon is singing a song worth learning.",
+        "2": "As a child, find Talon's three Super Cuccos for a bottle of Lon Lon Milk, and learn Epona's Song from Malon. The storage tower at the back hides a Piece of Heart.",
+        "3": "As an adult, pay Ingo 10 Rupees for a ride, then race him for a horse. Win, and he stakes Epona on a second race. Beat him again to keep her, and jump the closed gate to get out."
       }
     },
     {
@@ -619,9 +619,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Play Zelda's Lullaby at the lightning-struck Royal Family's Tomb at the back of Kakariko Graveyard to learn a song that freezes the undead!",
-        "2": "Pull back headstones with flowers in front of them: one holds a free Hylian Shield, another holds a ReDead chest after playing Sun's Song, and the Royal Family's Tomb teaches the Sun's Song!",
-        "3": "Stand on the Triforce crest in front of the Royal Family's Tomb and play Zelda's Lullaby, cross the bat/ReDead chambers to read the royal inscription for the Sun's Song, and pull back the flower-marked graves in the yard for a Hylian Shield and Piece of Heart."
+        "1": "Between the Composer Brothers' graves, the royal tomb at the graveyard's far end holds a song that can freeze the undead.",
+        "2": "Play Zelda's Lullaby on the Triforce mark in front of the Royal Family's Tomb and go in. The Sun's Song is carved at the end, and graves with flowers in front can be pulled back.",
+        "3": "Learn the Sun's Song in the Royal Family's Tomb: it turns day to night and back, and stops ReDeads and Gibdos in their tracks. Pull back the flower-marked graves too: one has a chest with a Hylian Shield."
       }
     },
     {
@@ -648,9 +648,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Town shops and minigames hide key upgrades: Lens of Truth guarantees victory in the nighttime Treasure Chest Game, and Bombchu Bowling awards a Bigger Bomb Bag!",
-        "2": "Return Richard the white dog to the Back Alley lady at night for a Piece of Heart, sell all four masks from the Happy Mask Shop to unlock the Mask of Truth, and dive to the bottom of the Lakeside Laboratory pool with the Golden Scale!",
-        "3": "Win the Shooting Gallery & Bombchu Bowling upgrades, use Lens of Truth in the Market Treasure Chest Game at night for a Piece of Heart, catch a 10-pound lunker at the Child Fishing Pond for the Golden Scale, and dive to touch the bottom of the Lakeside Laboratory pool."
+        "1": "Castle Town's games pay out well: the Treasure Chest game, Bombchu Bowling and the shooting gallery all have prizes worth having.",
+        "2": "At night, return a runaway dog named Richard to his owner for a Piece of Heart. The Lens of Truth shows what's inside the Treasure Chest game's chests. Finish the Happy Mask Shop's trading run to borrow the Mask of Truth.",
+        "3": "Play the Treasure Chest game at night with the Lens of Truth, try Bombchu Bowling for a Piece of Heart or a Bomb Bag upgrade, and at the fishing pond land a record fish: a child gets a Piece of Heart, an adult the Golden Scale. With the Golden Scale, dive until you touch the floor of the pool in the Lakeside Laboratory for another Piece of Heart."
       }
     },
     {
@@ -675,9 +675,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Watch the boss's core vulnerability using the dungeon item you just earned — and during the final tower collapse, stay close to Zelda so she can unlock each sealed gate!",
-        "2": "Stun eyes or cores with your dungeon weapon (Slingshot, Bombs, Boomerang, Bow, Megaton Hammer, Longshot, Mirror Shield, Lens + Bow), and during Ganon's Tower collapse defeat the two Stalfos on the bridge quickly before the 3-minute timer runs out!",
-        "3": "Match each boss with its temple item; against Ganondorf, volley single energy orbs back and loose a Light Arrow before jumping across to slash him, follow Zelda down the collapsing stairs, and roll under Ganon's legs (or stun his face with Light Arrows) to strike his glowing tail."
+        "1": "Each boss falls to the item you found in its dungeon. At the very end, stay close to Zelda.",
+        "2": "Slingshot for Gohma, Bombs for King Dodongo, Boomerang for Barinade, Fairy Bow for Phantom Ganon, Megaton Hammer for Volvagia, Longshot for Morpha, Lens of Truth for Bongo Bongo and Mirror Shield for Twinrova.",
+        "3": "Against Ganondorf, return his energy ball with your sword until it stuns him. After the tower falls you have three minutes to get out with Zelda, who opens the barred doors. Against Ganon, stun him with a Light Arrow to the face and strike his tail."
       }
     },
     {
@@ -698,9 +698,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Watch Queen Gohma's eye — it changes colour right before she's vulnerable.",
-        "2": "When Gohma's eye glows red, hit it with the Fairy Slingshot to knock her down, then slash her eye while she's stunned.",
-        "3": "Look up to find Gohma on the ceiling, wait for her eye to turn red, stun her with a Slingshot shot to the eye, then attack with the Kokiri Sword; clear the Gohma Larvae quickly between rounds."
+        "1": "Watch Queen Gohma's eye: its colour tells you when she can be hurt.",
+        "2": "When her eye turns red, a Slingshot shot to it knocks her down. Hit her with your sword while she's stunned.",
+        "3": "Look up: Gohma starts on the ceiling. Wait for her eye to go red, shoot it with the Slingshot, then use the Kokiri Sword while she's down. Clear away the small Gohma she leaves behind."
       }
     },
     {
@@ -718,9 +718,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "King Dodongo breathes in deeply before attacking — that open mouth is an invitation.",
-        "2": "Throw or drop a Bomb into King Dodongo's mouth while he inhales, then strike him with your sword while he's stunned.",
-        "3": "When King Dodongo starts inhaling for his fire breath, toss a Bomb (or Bomb Flower) into his mouth, slash him while he's dazed, and stay clear of his rolling charge around the lava pit."
+        "1": "King Dodongo takes a deep breath before he breathes fire. That's your opening.",
+        "2": "While he inhales, throw a Bomb or a Bomb Flower into his mouth, then hit him with your sword while he's down.",
+        "3": "Each time he starts to inhale, toss a Bomb (or a Bomb Flower from the room) into his mouth, slash him while he's stunned, and get out of the way when he curls up and rolls around the arena."
       }
     },
     {
@@ -741,9 +741,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Barinade hangs from the ceiling by its roots — cut its connections first.",
-        "2": "Use the Boomerang to sever the tentacles attaching Barinade to the ceiling, then knock away the orbiting Bari jellies before striking its core.",
-        "3": "Boomerang the three roots holding Barinade, stun it with the Boomerang when it spins, pick off the circling jellyfish, and slash the exposed body; repeat until it falls."
+        "1": "Barinade hangs from the ceiling. Cut it loose first.",
+        "2": "Use the Boomerang to sever the three tendrils that hold Barinade to the ceiling, then deal with the Bari jellyfish around it.",
+        "3": "Cut the three tendrils with the Boomerang, then destroy the ten Bari that protect it. When it spins around the room, stun it with the Boomerang and attack its body while it sits on the floor."
       }
     },
     {
@@ -764,9 +764,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "The Poe Sisters hide inside the temple's paintings — your new ranged weapon draws them out.",
-        "2": "Shoot each Poe Sister's portrait with the Fairy Bow to make her appear; one portrait is a sliding block puzzle instead of a target.",
-        "3": "Fire an arrow into Joelle's and Beth's paintings when you're lined up with them, solve Amy's block-picture puzzle by pushing blocks into place, then defeat each sister and return to the central room to face Meg and her decoys."
+        "1": "Four Poe Sisters have the temple's flames. The Fairy Bow is your best tool against them.",
+        "2": "Each sister you beat relights one of the torches in the central room. One of them waits behind a block puzzle rather than a painting.",
+        "3": "Shoot the sisters' paintings with the Fairy Bow to draw them out, solve the block puzzle to reach Amy, and defeat each one. With three torches lit, Meg appears in the central room surrounded by copies of herself."
       }
     },
     {
@@ -784,9 +784,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Only one of the riders charging out of the paintings is real — watch which one keeps coming.",
-        "2": "Shoot Phantom Ganon with the Fairy Bow when he rides out of the real painting, then bat his energy balls back with your sword in the second phase.",
-        "3": "Stand in the centre, ignore the decoy that turns away, and arrow the real Phantom Ganon as he leaves the painting; once he flies, rally his energy shots back with your sword until one hits, then slash him on the ground."
+        "1": "Phantom Ganon rides out of the paintings with copies. Only one of them is real.",
+        "2": "The real rider is lighter in colour than the copies. Shoot him with the Fairy Bow as he comes out of his painting.",
+        "3": "Arrow the lighter rider as he leaves his painting. Once he takes to the air, hit his energy balls back with your sword (an empty bottle works too) until one stuns him, then strike him while he's on the ground."
       }
     },
     {
@@ -811,9 +811,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "The fiery dancer can't be hurt while its flames are spinning — pull its core out first.",
-        "2": "Use the Hookshot on the Flare Dancer when it stops moving to strip its flames, then attack the small core before it reignites.",
-        "3": "Wait for the Flare Dancer to pause, Hookshot it to pull out the core, chase the core down with your sword, and repeat; it guards the way to the Megaton Hammer."
+        "1": "You can't touch the Flare Dancer while it's on fire. Separate its core from the flames.",
+        "2": "The Hookshot, the Megaton Hammer or a Bomb knocks the core out of its fiery body. Then chase the core and hit it with your sword.",
+        "3": "Pull the core out with the Hookshot, corner it as it runs from you, and slash it before it jumps back into its flames. One Flare Dancer guards the Megaton Hammer."
       }
     },
     {
@@ -834,9 +834,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Volvagia surfaces from the lava holes — be ready with something heavy.",
-        "2": "When Volvagia pokes its head out of a hole, smash it with the Megaton Hammer, then slash it while it's stunned.",
-        "3": "Watch which lava pit Volvagia emerges from, hit its head with the Megaton Hammer, follow up with sword strikes, and dodge the falling rocks when it flies overhead."
+        "1": "Volvagia comes up through the holes in the arena floor. Something heavy will knock it back.",
+        "2": "Hit Volvagia on the head with the Megaton Hammer when it rises from a hole, then slash it while it's stunned.",
+        "3": "Watch which pit Volvagia comes out of, hammer its head after it swings its mane, and follow up with your sword or more hammer blows. When it flies up and brings rocks down, keep moving."
       }
     },
     {
@@ -858,9 +858,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "The shadow in the misty room copies every sword move you make.",
-        "2": "Dark Link mirrors your sword attacks — a different weapon such as Din's Fire or the Megaton Hammer gets past his guard.",
-        "3": "In the island room with the tree, don't trade sword slashes with Dark Link; use Din's Fire or the Megaton Hammer, and claim the Longshot from the chest behind him."
+        "1": "The figure in the misty room is your own reflection, and it reacts to whatever you do.",
+        "2": "Dark Link copies your moves and blocks most of your attacks. When you do hit him he sinks into the floor and comes back up behind you.",
+        "3": "He starts out almost see-through and turns more aggressive as he becomes solid, so don't let the fight drag on. Beating him opens the way to the Longshot."
       }
     },
     {
@@ -881,9 +881,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Morpha is the water itself — its weak spot is the small core moving inside.",
-        "2": "Longshot Morpha's nucleus out of the water tentacle, then slash it before it slips back in.",
-        "3": "Stay on the outer platforms away from the tentacles, Longshot the nucleus out of a water tentacle, and hit it with your sword until it shrinks away for good."
+        "1": "Morpha is the water itself. Its weak spot is the small red core inside.",
+        "2": "Use the Longshot to pull Morpha's nucleus out of its water tentacle, then hit it with your sword before it slips back.",
+        "3": "Keep out of the tentacles' reach (they grab you and throw you at the spiked walls), Longshot the nucleus out of a tentacle, and slash it until Morpha is gone."
       }
     },
     {
@@ -904,9 +904,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "There's a ferry deep inside the temple — a royal song gets it moving.",
-        "2": "Stand on the Triforce mark on the boat and play Zelda's Lullaby to sail it across the river.",
-        "3": "Ride the boat by playing Zelda's Lullaby on its Triforce symbol, fight off the Stalfos during the crossing, then shoot the Bomb Flowers by the statue at the far side to knock a bridge into place."
+        "1": "Deep in the temple a ferry waits for the right song.",
+        "2": "Play Zelda's Lullaby on the Triforce mark aboard the boat to set it moving.",
+        "3": "Board the ferry, play Zelda's Lullaby on its Triforce mark, and be ready to fight while it carries you across."
       }
     },
     {
@@ -927,9 +927,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Bongo Bongo is invisible without the right tool, and its hands must be dealt with first.",
-        "2": "Use the Lens of Truth to see Bongo Bongo, stun both hands with arrows or the Hookshot, then shoot its eye.",
-        "3": "Keep the Lens of Truth active, freeze both drumming hands with arrows (or Hookshot), then fire at the exposed eye and slash it while it's down; Hover Boots keep you steady on the bouncing drum."
+        "1": "Bongo Bongo is invisible, and its hands need dealing with first.",
+        "2": "Bongo Bongo only shows up through the Lens of Truth. Disable both hands with your sword, the Longshot or the Fairy Bow, then go for its eye.",
+        "3": "Keep the Lens of Truth on, stop both hands while they're open, and when Bongo Bongo charges, hit its eye. Strike it again while it's stunned, and keep clear of the poisonous water around the drum."
       }
     },
     {
@@ -950,9 +950,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "Some doors in the desert temple only open when touched by sunlight.",
-        "2": "Reflect light onto the sun emblems with the Mirror Shield to open sealed doors and move the light beams.",
-        "3": "Stand in a beam of sunlight with the Mirror Shield and aim the reflection at the sun-face emblems; the final one is the giant statue's face in the main hall."
+        "1": "Some doors in this temple only open for sunlight.",
+        "2": "Catch a beam of light on the Mirror Shield and turn it onto a Sun Switch to open sealed doors.",
+        "3": "Stand in a beam of light with the Mirror Shield up and aim the reflection at each Sun Switch. Some open the way, while others are traps that bring enemies."
       }
     },
     {
@@ -973,9 +973,9 @@
       "reveals": [],
       "isPlotSpoiler": false,
       "tiers": {
-        "1": "The witch sisters each fire a different element — make them hit each other.",
-        "2": "Use the Mirror Shield to bounce Koume's fire at Kotake and Kotake's ice at Koume; once they merge, absorb three blasts of one element and release it back.",
-        "3": "Phase 1: reflect each sister's beam at the other. Phase 2: soak up three shots of the same element with the Mirror Shield (a mixed hit resets it), then aim the charged blast at Twinrova and slash her while she's down."
+        "1": "The two witches fire different elements. Turn each one's magic against the other.",
+        "2": "Block Koume's fire and Kotake's ice with the Mirror Shield and aim the beam at the other sister. Once they merge, the shield soaks up their blasts.",
+        "3": "First reflect each sister's beam into the other. When they become Twinrova, take three blasts of the same element on the Mirror Shield, then release the charged beam at her and attack while she's stunned. A blast of the other element in between ruins the charge."
       }
     }
   ]
