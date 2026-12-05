@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import {
+    MM_CHEST_GI_LABELS,
+    MM_NPC_ACTOR_LABELS,
+    MM_ENEMY_ACTOR_LABELS,
+    OOT_CHEST_GI_LABELS,
+    OOT_ENEMY_ACTOR_LABELS,
+    OOT_NPC_ACTOR_LABELS,
+} from './actor-labels.js';
+import type { ChestLabel } from './specs.js';
+
+/*
+ * Each chest's get-item id, the decomp's `GetItemID` name for it, and the label that names that
+ * item. Copied by hand from zeldaret/oot 62a67e2f `include/item.h` and zeldaret/mm c632c7af
+ * `include/z64item.h`; the decomps aren't a dependency, so this table is the check.
+ */
+const OOT_CHEST_ITEMS: [number, string, string][] = [
+    [0x03, 'GI_BOMBCHUS_10', 'Bombchu Chest'],
+    [0x04, 'GI_BOW', 'Fairy Bow Chest'],
+    [0x05, 'GI_SLINGSHOT', 'Fairy Slingshot Chest'],
+    [0x06, 'GI_BOOMERANG', 'Boomerang Chest'],
+    [0x08, 'GI_HOOKSHOT', 'Hookshot Chest'],
+    [0x09, 'GI_LONGSHOT', 'Longshot Chest'],
+    [0x0a, 'GI_LENS_OF_TRUTH', 'Lens of Truth Chest'],
+    [0x0d, 'GI_HAMMER', 'Megaton Hammer Chest'],
+    [0x16, 'GI_MAGIC_BEAN', 'Magic Bean Chest'],
+    [0x1f, 'GI_ODD_MUSHROOM', 'Odd Mushroom Chest'],
+    [0x27, 'GI_SWORD_KOKIRI', 'Kokiri Sword Chest'],
+    [0x29, 'GI_SHIELD_DEKU', 'Deku Shield Chest'],
+    [0x2a, 'GI_SHIELD_HYLIAN', 'Hylian Shield Chest'],
+    [0x2b, 'GI_SHIELD_MIRROR', 'Mirror Shield Chest'],
+    [0x2e, 'GI_BOOTS_IRON', 'Iron Boots Chest'],
+    [0x2f, 'GI_BOOTS_HOVER', 'Hover Boots Chest'],
+    [0x32, 'GI_BOMB_BAG_20', 'Bomb Bag Chest'],
+    [0x35, 'GI_SILVER_GAUNTLETS', 'Silver Gauntlets Chest'],
+    [0x36, 'GI_GOLD_GAUNTLETS', 'Golden Gauntlets Chest'],
+    [0x3e, 'GI_HEART_PIECE', 'Piece of Heart Chest'],
+    [0x3f, 'GI_BOSS_KEY', 'Boss Key Chest'],
+    [0x40, 'GI_COMPASS', 'Compass Chest'],
+    [0x41, 'GI_DUNGEON_MAP', 'Dungeon Map Chest'],
+    [0x42, 'GI_SMALL_KEY', 'Small Key Chest'],
+    [0x55, 'GI_RUPEE_PURPLE', 'Purple Rupee Chest (50)'],
+    [0x56, 'GI_RUPEE_GOLD', 'Gold Rupee Chest (200)'],
+    [0x59, 'GI_ARROW_ICE', 'Ice Arrow Chest'],
+];
+
+const MM_CHEST_ITEMS: [number, string, string][] = [
+    [0x02, 'GI_RUPEE_BLUE', 'Blue Rupee Chest (5)'],
+    [0x04, 'GI_RUPEE_RED', 'Red Rupee Chest (20)'],
+    [0x05, 'GI_RUPEE_PURPLE', 'Purple Rupee Chest (50)'],
+    [0x06, 'GI_RUPEE_SILVER', 'Silver Rupee Chest (100)'],
+    [0x0c, 'GI_HEART_PIECE', 'Piece of Heart Chest'],
+    [0x11, 'GI_STRAY_FAIRY', 'Stray Fairy Chest'],
+    [0x1a, 'GI_BOMBCHUS_10', 'Bombchu Chest'],
+    /* MM's get-item table gives ITEM_BOW for GI_QUIVER_30 (z_player.c): this chest is the bow. */
+    [0x22, 'GI_QUIVER_30', "Hero's Bow Chest"],
+    [0x25, 'GI_ARROW_FIRE', 'Fire Arrow Chest'],
+    [0x26, 'GI_ARROW_ICE', 'Ice Arrow Chest'],
+    [0x27, 'GI_ARROW_LIGHT', 'Light Arrow Chest'],
+    [0x33, 'GI_SHIELD_MIRROR', 'Mirror Shield Chest'],
+    [0x35, 'GI_MAGIC_BEANS', 'Magic Bean Chest'],
+    [0x3c, 'GI_KEY_SMALL', 'Small Key Chest'],
+    [0x3d, 'GI_KEY_BOSS', 'Boss Key Chest'],
+    [0x3e, 'GI_MAP', 'Dungeon Map Chest'],
+    [0x3f, 'GI_COMPASS', 'Compass Chest'],
+    [0x41, 'GI_HOOKSHOT', 'Hookshot Chest'],
+    [0x42, 'GI_LENS_OF_TRUTH', 'Lens of Truth Chest'],
+    [0x5a, 'GI_BOTTLE', 'Empty Bottle Chest'],
+    [0x7c, 'GI_MASK_CAPTAIN', "Captain's Hat Chest"],
+    [0x7d, 'GI_MASK_GIANT', "Giant's Mask Chest"],
+];
+
+const GAMES: [string, ReadonlyMap<number, ChestLabel>, [number, string, string][]][] = [
+    ['oot', OOT_CHEST_GI_LABELS, OOT_CHEST_ITEMS],
+    ['mm', MM_CHEST_GI_LABELS, MM_CHEST_ITEMS],
+];
+
+describe.each(GAMES)('%s chest labels', (_game, labels, items) => {
+    it.each(items)('get-item %d (%s) is labelled %s', (id, _gi, label) => {
+        expect(labels.get(id)?.label).toBe(label);
+    });
+
+    it('every labelled chest id has a decomp row', () => {
+        expect([...labels.keys()].sort((a, b) => a - b)).toEqual(items.map(([id]) => id));
+    });
+});
+
+/* Labels that once named characters from the other game, checked against each overlay's Description. */
+describe('actor labels name the decomp actor', () => {
+    const rows: [number, string, ReadonlyMap<number, string>][] = [
+        [0x00b6, 'Muscle Block', OOT_ENEMY_ACTOR_LABELS], // En_Brob
+        [0x013f, "Carpenter's Son", OOT_NPC_ACTOR_LABELS], // En_Hs
+        [0x01a6, "Carpenter's Son", OOT_NPC_ACTOR_LABELS], // En_Hs2
+        [0x019a, 'Cucco Chaser', OOT_NPC_ACTOR_LABELS], // En_Niw_Girl
+        [0x01ac, 'Dancing Couple', OOT_NPC_ACTOR_LABELS], // En_Tg
+        [0x0065, 'Mad Jelly & Gekko', MM_ENEMY_ACTOR_LABELS], // En_Bigslime
+        [0x0201, "Goron Elder's Son", MM_NPC_ACTOR_LABELS], // En_Gk
+        [0x0244, 'Juggler', MM_NPC_ACTOR_LABELS], // En_Ja
+    ];
+    it.each(rows)('actor %d is %s', (id, label, labels) => {
+        expect(labels.get(id)).toBe(label);
+    });
+});

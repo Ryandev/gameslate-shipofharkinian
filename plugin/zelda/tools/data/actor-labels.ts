@@ -1,4 +1,13 @@
-/* Map pin labels for actors and chest contents, by actor id and get-item id. */
+/*
+ * Map pin labels for actors and chest contents, by actor id and get-item id.
+ *
+ * A hand copy: the labels are ours, and the ids are the decomps' `GetItemID` and actor-table
+ * values, which the plugin can't import (the decomps aren't a build dependency, and their names
+ * aren't pin labels). Checked against zeldaret/oot 62a67e2fecc66386f054973d9557dc327da90e30
+ * (`include/item.h`, `include/tables/actor_table.h`, each overlay's Description) and zeldaret/mm
+ * c632c7afa7c1501e44cff42e5f45f8ef14d40b69 (`include/z64item.h`, `include/tables/actor_table.h`).
+ * `actor-labels.test.ts` pins every chest id to its enum name: change both together.
+ */
 import type { ChestLabel } from './specs.js';
 
 export const OOT_CHEST_GI_LABELS: ReadonlyMap<number, ChestLabel> = new Map([
@@ -10,10 +19,10 @@ export const OOT_CHEST_GI_LABELS: ReadonlyMap<number, ChestLabel> = new Map([
     [0x09, { label: 'Longshot Chest', kind: 'objective' }],
     [0x0a, { label: 'Lens of Truth Chest', kind: 'objective' }],
     [0x0d, { label: 'Megaton Hammer Chest', kind: 'objective' }],
-    [0x16, { label: 'Bomb Bag Chest', kind: 'objective' }],
-    [0x1f, { label: 'Gold Rupee Chest (200)', kind: 'poi' }],
+    [0x16, { label: 'Magic Bean Chest', kind: 'poi' }],
+    [0x1f, { label: 'Odd Mushroom Chest', kind: 'poi' }],
     [0x27, { label: 'Kokiri Sword Chest', kind: 'objective' }],
-    [0x29, { label: 'Hylian Shield Chest', kind: 'poi' }],
+    [0x29, { label: 'Deku Shield Chest', kind: 'poi' }],
     [0x2a, { label: 'Hylian Shield Chest', kind: 'poi' }],
     [0x2b, { label: 'Mirror Shield Chest', kind: 'objective' }],
     [0x2e, { label: 'Iron Boots Chest', kind: 'objective' }],
@@ -38,19 +47,19 @@ export const MM_CHEST_GI_LABELS: ReadonlyMap<number, ChestLabel> = new Map([
     [0x06, { label: 'Silver Rupee Chest (100)', kind: 'poi' }],
     [0x0c, { label: 'Piece of Heart Chest', kind: 'objective' }],
     [0x11, { label: 'Stray Fairy Chest', kind: 'poi' }],
-    [0x1a, { label: 'Empty Bottle Chest', kind: 'objective' }],
+    [0x1a, { label: 'Bombchu Chest', kind: 'poi' }],
     [0x22, { label: "Hero's Bow Chest", kind: 'objective' }],
     [0x25, { label: 'Fire Arrow Chest', kind: 'objective' }],
     [0x26, { label: 'Ice Arrow Chest', kind: 'objective' }],
     [0x27, { label: 'Light Arrow Chest', kind: 'objective' }],
     [0x33, { label: 'Mirror Shield Chest', kind: 'objective' }],
-    [0x35, { label: 'Bombchu Chest', kind: 'poi' }],
+    [0x35, { label: 'Magic Bean Chest', kind: 'poi' }],
     [0x3c, { label: 'Small Key Chest', kind: 'objective' }],
     [0x3d, { label: 'Boss Key Chest', kind: 'objective' }],
     [0x3e, { label: 'Dungeon Map Chest', kind: 'poi' }],
     [0x3f, { label: 'Compass Chest', kind: 'poi' }],
     [0x41, { label: 'Hookshot Chest', kind: 'objective' }],
-    [0x42, { label: 'Bomb Bag Chest', kind: 'objective' }],
+    [0x42, { label: 'Lens of Truth Chest', kind: 'objective' }],
     [0x5a, { label: 'Empty Bottle Chest', kind: 'objective' }],
     [0x7c, { label: "Captain's Hat Chest", kind: 'objective' }],
     [0x7d, { label: "Giant's Mask Chest", kind: 'objective' }],
@@ -89,7 +98,7 @@ export const OOT_ENEMY_ACTOR_LABELS: ReadonlyMap<number, string> = new Map([
     [0x0091, 'Poe Sister'],
     [0x0099, 'Flare Dancer'],
     [0x00a4, 'Dead Hand'],
-    [0x00b6, 'Tentacle'],
+    [0x00b6, 'Muscle Block'],
     [0x00c5, 'Shellblade'],
     [0x00c6, 'Big Octo'],
     [0x00dd, 'Like Like'],
@@ -130,7 +139,7 @@ export const MM_ENEMY_ACTOR_LABELS: ReadonlyMap<number, string> = new Map([
     [0x004c, 'ReDead / Gibdo'],
     [0x0050, 'Skullwalltula'],
     [0x0064, 'Shellblade'],
-    [0x0065, 'Gekko'],
+    [0x0065, 'Mad Jelly & Gekko'],
     [0x006c, 'Like Like'],
     [0x0084, 'Iron Knuckle'],
     [0x008d, 'Flying Pot'],
@@ -203,7 +212,7 @@ export const OOT_NPC_ACTOR_LABELS: ReadonlyMap<number, string> = new Map([
     [0x013c, 'Cucco Lady'],
     [0x013d, 'Medigoron'],
     [0x013e, 'Bean Seller'],
-    [0x013f, 'Grog'],
+    [0x013f, "Carpenter's Son"],
     [0x0142, 'Castle Guard'],
     [0x0146, 'Saria'],
     [0x0149, 'Potion Granny'],
@@ -229,10 +238,10 @@ export const OOT_NPC_ACTOR_LABELS: ReadonlyMap<number, string> = new Map([
     [0x0189, 'Skulltula Family'],
     [0x0192, 'Deku Scrub'],
     [0x0195, 'Business Scrub'],
-    [0x019a, 'Fado'],
+    [0x019a, 'Cucco Chaser'],
     [0x01a4, 'Townsperson'],
-    [0x01a6, 'Grog'],
-    [0x01ac, 'Honey & Darling'],
+    [0x01a6, "Carpenter's Son"],
+    [0x01ac, 'Dancing Couple'],
     [0x01ad, 'Townsperson'],
     [0x01ae, 'Goron'],
     [0x01b8, 'Poe Collector'],
@@ -304,7 +313,7 @@ export const MM_NPC_ACTOR_LABELS: ReadonlyMap<number, string> = new Map([
     [0x01fc, 'Deku Princess'],
     [0x01fd, 'Biggoron'],
     [0x01ff, 'Gabora'],
-    [0x0201, 'Goron Baby'],
+    [0x0201, "Goron Elder's Son"],
     [0x0202, 'Anju'],
     [0x0205, 'Seahorse'],
     [0x020b, 'Townsperson'],
@@ -324,7 +333,7 @@ export const MM_NPC_ACTOR_LABELS: ReadonlyMap<number, string> = new Map([
     [0x0241, 'Evan'],
     [0x0242, 'Goron'],
     [0x0243, "Anju's Grandma"],
-    [0x0244, 'Gorman Troupe'],
+    [0x0244, 'Juggler'],
     [0x0247, 'Composer Bro.'],
     [0x0248, 'Guru-Guru'],
     [0x024a, 'Shiro'],
