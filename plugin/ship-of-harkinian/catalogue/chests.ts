@@ -1,7 +1,12 @@
 import type { ChestItem } from '../../zelda/chests.js';
 import { equipmentItems } from '../../zelda/chests.js';
 
-/* Registry chest pin labels → the item that chest gives in a vanilla seed. */
+/*
+ * Registry chest pin labels → the item that chest gives in a vanilla seed. Only items owned for
+ * good once found count: the Deku Shield, Magic Bean and Odd Mushroom chests get no row, as the
+ * shield is sold and burns, beans are sold and planted, and the mushroom is traded on. Those
+ * pins take their status from the scene's chest flags (the `chests` collectible set) alone.
+ */
 export const CHEST_ITEMS: ChestItem[] = [
     { chest: 'Fairy Bow Chest', items: ['fairy_bow'] },
     { chest: 'Fairy Slingshot Chest', items: ['slingshot'] },

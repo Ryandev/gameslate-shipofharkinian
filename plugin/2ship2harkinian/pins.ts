@@ -31,6 +31,7 @@ const SPIDER_HOUSES: Array<[string, string]> = [
     ['oceanside_spider_house', 'oceanSkulltulas'],
 ];
 
+/* Items owned for good once found; Bombchu and Magic Bean chests hold consumables, so get no row. */
 const CHEST_ITEMS: ChestItem[] = [
     { chest: "Hero's Bow Chest", items: ['heros_bow'] },
     { chest: 'Hookshot Chest', items: ['hookshot'] },
