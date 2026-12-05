@@ -2,10 +2,11 @@ import type { ChestItem } from '../../zelda/chests.js';
 import { equipmentItems } from '../../zelda/chests.js';
 
 /*
- * Registry chest pin labels → the item that chest gives in a vanilla seed. Only items owned for
- * good once found count: the Deku Shield, Magic Bean and Odd Mushroom chests get no row, as the
- * shield is sold and burns, beans are sold and planted, and the mushroom is traded on. Those
- * pins take their status from the scene's chest flags (the `chests` collectible set) alone.
+ * Chest pin labels → the item that chest gives in a vanilla seed. Only an item that stays owned
+ * once found, and comes from nowhere else, counts: the Deku Shield, Hylian Shield, Magic Bean and
+ * Odd Mushroom chests get no row, as shields are sold (and burn or get eaten), beans are sold and
+ * planted, and the mushroom is traded on. Those pins take their status from the chest flag alone.
+ * The Fire and Light Arrows come from no chest (an Item_Etcetera at Lake Hylia, Zelda's gift).
  */
 export const CHEST_ITEMS: ChestItem[] = [
     { chest: 'Fairy Bow Chest', items: ['fairy_bow'] },
@@ -16,15 +17,12 @@ export const CHEST_ITEMS: ChestItem[] = [
     { chest: 'Lens of Truth Chest', items: ['lens_of_truth'] },
     { chest: 'Megaton Hammer Chest', items: ['megaton_hammer'] },
     { chest: 'Kokiri Sword Chest', items: ['kokiri_sword'] },
-    { chest: 'Hylian Shield Chest', items: ['hylian_shield'] },
     { chest: 'Mirror Shield Chest', items: ['mirror_shield'] },
     { chest: 'Iron Boots Chest', items: ['iron_boots'] },
     { chest: 'Hover Boots Chest', items: ['hover_boots'] },
     { chest: 'Silver Gauntlets Chest', items: ['silver_gauntlets', 'golden_gauntlets'] },
     { chest: 'Golden Gauntlets Chest', items: ['golden_gauntlets'] },
-    { chest: 'Fire Arrow Chest', items: ['fire_arrows'] },
     { chest: 'Ice Arrow Chest', items: ['ice_arrows'] },
-    { chest: 'Light Arrow Chest', items: ['light_arrows'] },
 ];
 
 export const EQUIPMENT = equipmentItems({

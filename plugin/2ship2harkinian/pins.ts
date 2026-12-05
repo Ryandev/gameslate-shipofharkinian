@@ -31,13 +31,15 @@ const SPIDER_HOUSES: Array<[string, string]> = [
     ['oceanside_spider_house', 'oceanSkulltulas'],
 ];
 
-/* Items owned for good once found; Bombchu and Magic Bean chests hold consumables, so get no row. */
-const CHEST_ITEMS: ChestItem[] = [
+/*
+ * Items owned for good once found; Bombchu and Magic Bean chests hold consumables, so get no row.
+ * Link starts MM with the Kokiri Sword, so no chest gives it.
+ */
+export const CHEST_ITEMS: ChestItem[] = [
     { chest: "Hero's Bow Chest", items: ['heros_bow'] },
     { chest: 'Hookshot Chest', items: ['hookshot'] },
     { chest: 'Lens of Truth Chest', items: ['lens_of_truth'] },
     { chest: 'Mirror Shield Chest', items: ['mirror_shield'] },
-    { chest: 'Kokiri Sword Chest', items: ['kokiri_sword'] },
     { chest: 'Fire Arrow Chest', items: ['fire_arrows'] },
     { chest: 'Ice Arrow Chest', items: ['ice_arrows'] },
     { chest: 'Light Arrow Chest', items: ['light_arrows'] },

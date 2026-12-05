@@ -6,10 +6,12 @@ import {
     evaluate,
     getCollectibleStatus,
     getMissionStatus,
+    isPinCollected,
     variantShuffling,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import pack from './pack.js';
+import { classifyActor } from '../zelda/tools/map/room-pins.js';
 
 function snapshot(overrides: Partial<SohRawSnapshot> = {}): SohRawSnapshot {
     return {
@@ -186,6 +188,21 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
             collectedBy: { bit: { set: 'chests', index: 93 * 4 + 1, mask: 0x02 } },
         };
         expect(getCollectibleStatus(entry, state)).toBe('collected');
+    });
+
+    it("gives the Hylian Shield chest its status from the chest's flag, not from owning a shield", () => {
+        /* an En_Box holding GI_SHIELD_HYLIAN (0x2a) with chest flag 6 */
+        const params = (0x2a << 5) | 6;
+        const pin = classifyActor('oot', 'S', { id: 0x000a, x: 0, y: 0, z: 0, params });
+        expect(pin).toMatchObject({ label: 'Hylian Shield Chest', chestFlag: 6 });
+        /* the shield is sold in shops, so owning one says nothing about the chest */
+        const bought = decodeSohSnapshot(snapshot({ invEquipment: 0x0020 }));
+        expect(bought.inventory).toContain('hylian_shield');
+        const ref = { id: 'c', label: 'Hylian Shield Chest' };
+        expect(isPinCollected(ref, pack.catalogue.pinRules ?? [], bought)).toBe(false);
+        /* the app marks a pin opened when its chestFlag bit is set in stats.chestFlags */
+        const opened = decodeSohSnapshot(snapshot({ chestFlags: 1 << 6 }));
+        expect(((opened.stats?.['chestFlags'] ?? 0) >>> 6) & 1).toBe(1);
     });
 
     it('leaves collectibles untracked when an old wrapper does not stream the flag sets', () => {
