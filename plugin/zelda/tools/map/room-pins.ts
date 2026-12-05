@@ -9,7 +9,7 @@ import {
     OOT_NPC_ACTOR_LABELS,
 } from '../data/actor-labels.js';
 import type { ChestLabel } from '../data/specs.js';
-import { cursedFamilyLabel } from '../../../ship-of-harkinian/actors.js';
+import { findOotNpcParamLabel } from '../../../ship-of-harkinian/actors.js';
 import { keeseLabel } from '../../live.js';
 import { roundTo } from './affine.js';
 import type { ActorSpawn } from './scene-commands.js';
@@ -29,7 +29,6 @@ const OOT_EN_ZF = 0x0025;
 const OOT_EN_RD = 0x0090;
 const OOT_EN_WF = 0x01af;
 const OOT_EN_AM = 0x0054;
-const OOT_EN_SSH = 0x0188;
 const MM_OBJ_WARPSTONE = 0x0223;
 const MM_EN_BOX = 0x0006;
 const MM_EN_ELFORG = 0x01b0;
@@ -88,10 +87,11 @@ function classifyOotActor(aid: number, params: number): ActorPin | undefined {
         case OOT_EN_AM:
             /* params 0 is the movable statue; anything else is a hostile Armos */
             return params !== 0 ? enemy('Armos') : undefined;
-        case OOT_EN_SSH:
-            return npc(cursedFamilyLabel(params));
-        default:
+        default: {
+            const byParams = findOotNpcParamLabel(aid, params);
+            if (byParams !== undefined) return npc(byParams);
             return fromTables(aid, OOT_ENEMY_ACTOR_LABELS, OOT_NPC_ACTOR_LABELS);
+        }
     }
 }
 

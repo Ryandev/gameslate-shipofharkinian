@@ -66,13 +66,21 @@ const OOT_ENEMY_LABELS: ReadonlyMap<number, ActorLabel> = new Map<number, ActorL
     [0x01c0, 'Guay'],
 ]);
 
-/*
- * En_Ssh is the whole cursed family in the House of Skulltula: params 0 is the father, 1-5 the
- * sons, each freed at params * 10 Gold Skulltula tokens (z_en_ssh.c, ENSSH_FATHER).
- */
-export const cursedFamilyLabel = (params: number): string =>
-    params === 0 ? 'Cursed Rich Man' : 'Cursed Son';
-const OOT_EN_SSH = 0x0188;
+/* En_Go2's GoronType is params & 0x1F (z_en_go2.h); one type is Biggoron. */
+const GORON_TYPE_MASK = 0x1f;
+const GORON_DMT_BIGGORON = 2;
+
+/* NPC actors that play several characters, told apart by params. Used by the map pins too. */
+const OOT_NPC_PARAM_LABELS = new Map<number, (params: number) => string>([
+    /* En_Ssh: the cursed family in the House of Skulltula, params 0 the father and 1-5 the sons,
+     * each freed at params * 10 Gold Skulltula tokens (z_en_ssh.c, ENSSH_FATHER) */
+    [0x0188, params => (params === 0 ? 'Cursed Rich Man' : 'Cursed Son')],
+    [0x01ae, params => ((params & GORON_TYPE_MASK) === GORON_DMT_BIGGORON ? 'Biggoron' : 'Goron')],
+]);
+
+export function findOotNpcParamLabel(actorId: number, params: number): string | undefined {
+    return OOT_NPC_PARAM_LABELS.get(actorId)?.(params);
+}
 
 export const OOT_NPC_LABELS: Record<number, string> = {
     0x000b: 'Great Fairy',
@@ -134,7 +142,6 @@ export const OOT_NPC_LABELS: Record<number, string> = {
     0x01a6: "Carpenter's Son",
     0x01ac: 'Dancing Couple',
     0x01ad: 'Townsperson',
-    0x01ae: 'Goron',
     0x01b8: 'Poe Collector',
     0x01bc: 'Carpenter',
     0x01bf: 'Poe Guide',
@@ -151,6 +158,5 @@ export function getOotEnemyLabel(actorId: number, params: number): string | null
 }
 
 export function getOotNpcLabel(actorId: number, params: number): string | null {
-    if (actorId === OOT_EN_SSH) return cursedFamilyLabel(params);
-    return OOT_NPC_LABELS[actorId] ?? null;
+    return findOotNpcParamLabel(actorId, params) ?? OOT_NPC_LABELS[actorId] ?? null;
 }

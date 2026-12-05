@@ -40,6 +40,9 @@ describe('classifyActor', () => {
             spoilerFree: true,
         });
         expect(label('oot', actor(0x0188, 5))?.label).toBe('Cursed Son');
+        /* En_Go2 GoronType is params & 0x1F; type 2 is Biggoron */
+        expect(label('oot', actor(0x01ae, (5 << 10) | 2))?.label).toBe('Biggoron');
+        expect(label('oot', actor(0x01ae, 7))?.label).toBe('Goron');
         expect(label('oot', actor(0x0025, 0xfe))?.label).toBe('Dinolfos');
         expect(label('oot', actor(0x0090, 0xff))?.label).toBe('Gibdo');
         expect(label('oot', actor(0x01af, 1))?.label).toBe('White Wolfos');

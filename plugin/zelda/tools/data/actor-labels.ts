@@ -244,7 +244,6 @@ export const OOT_NPC_ACTOR_LABELS: ReadonlyMap<number, string> = new Map([
     [0x01a6, "Carpenter's Son"],
     [0x01ac, 'Dancing Couple'],
     [0x01ad, 'Townsperson'],
-    [0x01ae, 'Goron'],
     [0x01b8, 'Poe Collector'],
     [0x01bc, 'Carpenter'],
     [0x01bf, 'Poe Guide'],

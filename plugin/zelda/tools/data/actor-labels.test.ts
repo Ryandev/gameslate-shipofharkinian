@@ -123,4 +123,9 @@ describe('OoT map and live labels agree', () => {
         expect(getOotNpcLabel(0x0188, 0)).toBe('Cursed Rich Man');
         expect(getOotNpcLabel(0x0188, 3)).toBe('Cursed Son');
     });
+
+    it('tells Biggoron from the other Gorons (En_Go2 GoronType)', () => {
+        expect(getOotNpcLabel(0x01ae, 2)).toBe('Biggoron');
+        expect(getOotNpcLabel(0x01ae, 0)).toBe('Goron');
+    });
 });
