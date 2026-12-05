@@ -196,7 +196,7 @@ export function zeldaExtractor(game: ZeldaGame): AssetExtractor {
     /* one run's archives, opened once (their directories and path index are large) */
     let opened: { key: string; resources: ZeldaResources } | null = null;
     const resourcesFor = (inputs: readonly InputFile[], file: InputFile) => {
-        /* the sandbox hands each call new file objects for the same files */
+        /* keyed on names and sizes, which also hold across runs that hand over new file objects */
         const key = inputs.map(f => `${f.name}:${f.size}`).join('|');
         if (opened?.key !== key)
             opened = { key, resources: ZeldaResources.open(inputs, game, file) };
