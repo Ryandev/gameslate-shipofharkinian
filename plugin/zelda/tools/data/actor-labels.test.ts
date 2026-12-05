@@ -9,6 +9,7 @@ import {
 } from './actor-labels.js';
 import type { ChestLabel } from './specs.js';
 import { getOotEnemyLabel, getOotNpcLabel } from '../../../ship-of-harkinian/actors.js';
+import { classifyActor } from '../map/room-pins.js';
 
 /*
  * Each chest's get-item id, the decomp's `GetItemID` name for it, and the label that names that
@@ -111,12 +112,18 @@ describe('OoT map and live labels agree', () => {
         expect(getOotNpcLabel(id, 0)).toBe(label);
     });
 
-    it.each([
-        [0x0197, 'Gerudo Thief'],
-        [0x00ec, 'Spike'],
-    ])('enemy %d is %s live too', (id, label) => {
-        expect(OOT_ENEMY_ACTOR_LABELS.get(id)).toBe(label);
-        expect(getOotEnemyLabel(id, 0)).toBe(label);
+    /* what the map pins for an actor (its params-reading branches included) against the live label */
+    const mapLabel = (id: number, params: number) =>
+        classifyActor('oot', 'S', { id, x: 0, y: 0, z: 0, params })?.label ?? null;
+
+    /* the table plus the enemies room-pins labels in their own params-reading branches */
+    const BRANCHED = [0x0013, 0x0025, 0x0054, 0x0090, 0x01af];
+    const enemies = [...OOT_ENEMY_ACTOR_LABELS.keys(), ...BRANCHED];
+
+    it.each(enemies)('enemy %d is named alike on the map and live', id => {
+        for (const params of [0, 1, 2]) {
+            expect(getOotEnemyLabel(id, params)).toBe(mapLabel(id, params));
+        }
     });
 
     it("tells the cursed rich man from his sons (En_Ssh params)", () => {
@@ -125,7 +132,7 @@ describe('OoT map and live labels agree', () => {
     });
 
     it('tells Biggoron from the other Gorons (En_Go2 GoronType)', () => {
-        expect(getOotNpcLabel(0x01ae, 2)).toBe('Biggoron');
+        expect(getOotNpcLabel(0x01ae, (5 << 10) | 2)).toBe('Biggoron');
         expect(getOotNpcLabel(0x01ae, 0)).toBe('Goron');
     });
 });

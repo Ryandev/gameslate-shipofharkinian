@@ -25,16 +25,27 @@ export function labelActor(
     return typeof label === 'function' ? label(params) : (label ?? null);
 }
 
-/*
- * En_Firefly (Keese) params & 7 picks the type in both games (OoT z_en_firefly.h, MM
- * KeeseMainType): 0 and 1 burn, 2 and 3 are plain, 4 is ice. A burning Keese that loses its
- * flame becomes type 2 or 3 in OoT, so the live label follows it.
- */
-const KEESE_LAST_FIRE_TYPE = 1;
+/* En_Firefly (Keese): bit 15 makes it invisible, the rest of params is its type. */
+const KEESE_TYPE_MASK = 0x7fff;
 const KEESE_ICE = 4;
-export function keeseLabel(params: number): string {
-    const type = params & 0x7;
-    if (type <= KEESE_LAST_FIRE_TYPE) return 'Fire Keese';
+
+/*
+ * OoT (z_en_firefly.h): types 0 and 1 burn, 2 and 3 are plain, 4 is ice. A burning Keese that
+ * loses its flame becomes type 2 or 3, so the live label follows it.
+ */
+const OOT_KEESE_LAST_FIRE_TYPE = 1;
+export function ootKeeseLabel(params: number): string {
+    const type = params & KEESE_TYPE_MASK;
+    if (type <= OOT_KEESE_LAST_FIRE_TYPE) return 'Fire Keese';
+    if (type === KEESE_ICE) return 'Ice Keese';
+    return 'Keese';
+}
+
+/* MM (KeeseMainType, EnFirefly_Init): only type 0 burns and only 4 is ice; anything else is plain. */
+const MM_KEESE_FIRE = 0;
+export function mmKeeseLabel(params: number): string {
+    const type = params & KEESE_TYPE_MASK;
+    if (type === MM_KEESE_FIRE) return 'Fire Keese';
     if (type === KEESE_ICE) return 'Ice Keese';
     return 'Keese';
 }

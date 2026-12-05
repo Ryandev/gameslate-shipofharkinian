@@ -190,7 +190,7 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
         expect(getCollectibleStatus(entry, state)).toBe('collected');
     });
 
-    it("gives the Hylian Shield chest its status from the chest's flag, not from owning a shield", () => {
+    it('gives the Hylian Shield chest pin its chest flag, streams that flag, and ignores a bought shield', () => {
         /* an En_Box holding GI_SHIELD_HYLIAN (0x2a) with chest flag 6 */
         const params = (0x2a << 5) | 6;
         const pin = classifyActor('oot', 'S', { id: 0x000a, x: 0, y: 0, z: 0, params });

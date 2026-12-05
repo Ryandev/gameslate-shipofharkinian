@@ -1,5 +1,5 @@
 import type { ActorLabel } from '../zelda/live.js';
-import { keeseLabel, labelActor } from '../zelda/live.js';
+import { labelActor, mmKeeseLabel } from '../zelda/live.js';
 
 /* Live enemy labels by actor id; a function picks the variant from the actor's params. */
 const MM_ENEMY_LABELS: ReadonlyMap<number, ActorLabel> = new Map<number, ActorLabel>([
@@ -7,7 +7,7 @@ const MM_ENEMY_LABELS: ReadonlyMap<number, ActorLabel> = new Map<number, ActorLa
     [0x0008, 'Octorok'],
     [0x000a, 'Wallmaster'],
     [0x000b, 'Dodongo'],
-    [0x000c, keeseLabel],
+    [0x000c, mmKeeseLabel],
     [0x0012, 'Tektite'],
     [0x0014, 'Peahat'],
     [0x0019, 'Dinolfos'],

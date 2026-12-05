@@ -58,7 +58,9 @@ describe('classifyActor', () => {
         });
         expect(label('mm', actor(0x01b0 | 0x2000))?.label).toBe('Stray Fairy');
         expect(label('mm', actor(0x000c, 0))?.label).toBe('Fire Keese');
+        expect(label('mm', actor(0x000c, 1))?.label).toBe('Keese');
         expect(label('mm', actor(0x000c, 2))?.label).toBe('Keese');
+        expect(label('mm', actor(0x000c, 4))?.label).toBe('Ice Keese');
     });
 
     it("names South Clock Town's two rupee chests", () => {

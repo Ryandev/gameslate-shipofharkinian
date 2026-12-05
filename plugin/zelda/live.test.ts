@@ -1,7 +1,7 @@
 import { gameMemoryOf, type FakeProcess } from './fake-process.js';
 import { describe, expect, it } from 'vitest';
 import type { ActorLabel, ActorLayout } from './live.js';
-import { keeseLabel, labelActor, PC_X64, readEnemies, readNpcs, zeldaPosition } from './live.js';
+import { labelActor, mmKeeseLabel, ootKeeseLabel, PC_X64, readEnemies, readNpcs, zeldaPosition } from './live.js';
 
 /* The plugin's view of the fake process (what the core hands a session). */
 const fakeReader = (...args: Parameters<typeof fakeReaderProcess>) =>
@@ -112,7 +112,7 @@ describe('Zelda actor lists', () => {
 describe('actor labels', () => {
     it('picks a variant from params', () => {
         const table = new Map<number, ActorLabel>([
-            [0x13, keeseLabel],
+            [0x13, ootKeeseLabel],
             [0x2, 'Stalfos'],
         ]);
         expect(labelActor(table, 0x13, 0)).toBe('Fire Keese');
@@ -122,6 +122,14 @@ describe('actor labels', () => {
         expect(labelActor(table, 0x13, 3)).toBe('Keese');
         expect(labelActor(table, 0x2, 0)).toBe('Stalfos');
         expect(labelActor(table, 0x99, 0)).toBeNull();
+    });
+
+    it("reads MM's Keese types exactly: only 0 burns, only 4 is ice", () => {
+        expect(mmKeeseLabel(0)).toBe('Fire Keese');
+        expect(mmKeeseLabel(1)).toBe('Keese');
+        expect(mmKeeseLabel(0x8000)).toBe('Fire Keese');
+        expect(mmKeeseLabel(0x8004)).toBe('Ice Keese');
+        expect(mmKeeseLabel(3)).toBe('Keese');
     });
 });
 

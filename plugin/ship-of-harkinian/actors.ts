@@ -1,5 +1,5 @@
 import type { ActorLabel } from '../zelda/live.js';
-import { keeseLabel, labelActor } from '../zelda/live.js';
+import { labelActor, ootKeeseLabel } from '../zelda/live.js';
 
 /* Live enemy labels by actor id; a function picks the variant from the actor's params. */
 const OOT_ENEMY_LABELS: ReadonlyMap<number, ActorLabel> = new Map<number, ActorLabel>([
@@ -8,7 +8,7 @@ const OOT_ENEMY_LABELS: ReadonlyMap<number, ActorLabel> = new Map<number, ActorL
     [0x000e, 'Octorok'],
     [0x0011, 'Wallmaster'],
     [0x0012, 'Dodongo'],
-    [0x0013, keeseLabel],
+    [0x0013, ootKeeseLabel],
     [0x001b, 'Tektite'],
     [0x001c, 'Leever'],
     [0x001d, 'Peahat'],
@@ -26,7 +26,8 @@ const OOT_ENEMY_LABELS: ReadonlyMap<number, ActorLabel> = new Map<number, ActorL
     [0x003a, 'Stinger'],
     [0x004b, 'Moblin'],
     [0x0052, 'Phantom Ganon'],
-    [0x0054, 'Armos'],
+    /* En_Am params 0 is the pushable statue (ARMOS_STATUE), which isn't an enemy */
+    [0x0054, params => (params === 0 ? null : 'Armos')],
     [0x0055, 'Deku Baba'],
     [0x0060, 'Mad Scrub'],
     [0x0063, 'Bari'],

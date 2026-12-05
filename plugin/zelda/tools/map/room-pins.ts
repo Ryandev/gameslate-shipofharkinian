@@ -10,7 +10,7 @@ import {
 } from '../data/actor-labels.js';
 import type { ChestLabel } from '../data/specs.js';
 import { findOotNpcParamLabel } from '../../../ship-of-harkinian/actors.js';
-import { keeseLabel } from '../../live.js';
+import { mmKeeseLabel, ootKeeseLabel } from '../../live.js';
 import { roundTo } from './affine.js';
 import type { ActorSpawn } from './scene-commands.js';
 
@@ -77,7 +77,7 @@ function classifyOotActor(aid: number, params: number): ActorPin | undefined {
         case OOT_EN_SW:
             return params & 0xe000 ? goldSkulltula(params) : enemy('Skullwalltula');
         case OOT_EN_FIREFLY:
-            return enemy(keeseLabel(params));
+            return enemy(ootKeeseLabel(params));
         case OOT_EN_ZF:
             return enemy((params & 0xff) === 0xfe ? 'Dinolfos' : 'Lizalfos');
         case OOT_EN_RD:
@@ -119,7 +119,7 @@ function classifyMmActor(sceneKey: string, aid: number, params: number): ActorPi
         case MM_EN_ELFORG:
             return { label: 'Stray Fairy', kind: 'poi', spoilerFree: false };
         case MM_EN_FIREFLY:
-            return enemy(keeseLabel(params));
+            return enemy(mmKeeseLabel(params));
         default:
             return fromTables(aid, MM_ENEMY_ACTOR_LABELS, MM_NPC_ACTOR_LABELS);
     }
