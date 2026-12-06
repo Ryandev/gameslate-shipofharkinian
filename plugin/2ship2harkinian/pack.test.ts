@@ -130,14 +130,20 @@ describe('2ship2harkinian pack ↔ decoder', () => {
 
     /* Regression: an unread inventory read as "0/20 masks" in the notebook and to the AI. */
     it('claims no mask counts or rewards when the inventory is not read', () => {
-        const { inventory: _unread, ...state } = decodeTwoShipSnapshot(snapshot({ day: 2 }));
-        const [bombers] = pack.ui?.timelines?.(state) ?? [];
-        expect(bombers?.subtitle ?? '').not.toMatch(/masks/);
-        expect(bombers?.entries.some(e => e.status === 'done')).toBe(false);
-        expect((pack.describeState?.(state) ?? []).join('\n')).not.toMatch(/masks|Giants/);
         const invItems = [0x37, ...Array<number>(47).fill(0xff)]; /* Kafei's Mask */
         const read = decodeTwoShipSnapshot(snapshot({ day: 2, invItems }));
+        const { inventory: _unread, ...unread } = read;
+        const aroma = (state: GameState) =>
+            pack.ui
+                ?.timelines?.(state)[0]
+                ?.entries.find(e => e.id === 'kafeis_mask_aroma')?.status;
+        expect(aroma(read)).toBe('done');
+        expect(aroma(unread)).toBeDefined();
+        expect(aroma(unread)).not.toBe('done');
         expect(pack.ui?.timelines?.(read)[0]?.subtitle).toMatch(/1\/20 masks/);
+        expect(pack.ui?.timelines?.(unread)[0]?.subtitle ?? '').not.toMatch(/masks/);
+        expect((pack.describeState?.(read) ?? []).join('\n')).toMatch(/1\/20 masks/);
+        expect((pack.describeState?.(unread) ?? []).join('\n')).not.toMatch(/masks|Giants/);
     });
 
     it('derives chapter steps from songs and remains', () => {

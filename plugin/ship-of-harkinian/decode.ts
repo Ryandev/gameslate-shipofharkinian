@@ -3,8 +3,10 @@ import {
     healthFraction,
     magicFraction,
     meterCounters,
-    zeldaHeldItems,
+    noSaveRead,
+    readsPlayersSave,
     zeldaPosition,
+    type ZeldaSaveFields,
 } from '../zelda/live.js';
 import { OOT_ITEM_IDS, OOT_QUEST_BITS, OOT_SCENE_IDS } from './ids.js';
 
@@ -273,11 +275,23 @@ function locationFor(phase: GamePhase, sceneNum: number): string {
     return OOT_SCENE_IDS[sceneNum] ?? `scene_0x${sceneNum.toString(16)}`;
 }
 
-export function decodeSohSnapshot(snap: SohRawSnapshot): GameState {
-    const phase = phaseFor(snap);
+function saveFields(snap: SohRawSnapshot): ZeldaSaveFields {
     const equipped = OOT_ITEM_IDS[snap.equippedButton0] ?? null;
     const items = inventoryFor(snap, equipped);
     const counters = countersFor(snap);
+    return {
+        counters,
+        flagSets: buildFlagSets(snap),
+        stats: legacyStats(snap, counters),
+        inventory: Array.from(items),
+        equipped,
+        objectives: objectivesFor(items),
+        flags: flagsFor(snap, items),
+    };
+}
+
+export function decodeSohSnapshot(snap: SohRawSnapshot): GameState {
+    const phase = phaseFor(snap);
     return {
         phase,
         provenance: { source: 'ram', asOf: snap.timestamp, frame: snap.frame },
@@ -287,11 +301,6 @@ export function decodeSohSnapshot(snap: SohRawSnapshot): GameState {
         position: zeldaPosition(snap.pos, snap.yawU16, snap.roomId, phase),
         ...(snap.enemies !== undefined ? { enemies: snap.enemies } : {}),
         ...(snap.npcs !== undefined ? { npcs: snap.npcs } : {}),
-        counters,
-        flagSets: buildFlagSets(snap),
-        stats: legacyStats(snap, counters),
-        ...zeldaHeldItems(items, equipped, phase),
-        objectives: objectivesFor(items),
-        flags: flagsFor(snap, items),
+        ...(readsPlayersSave(phase) ? saveFields(snap) : noSaveRead()),
     };
 }

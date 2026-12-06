@@ -3,8 +3,10 @@ import {
     healthFraction,
     magicFraction,
     meterCounters,
-    zeldaHeldItems,
+    noSaveRead,
+    readsPlayersSave,
     zeldaPosition,
+    type ZeldaSaveFields,
 } from '../zelda/live.js';
 import { MM_ITEM_IDS, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
 
@@ -236,12 +238,24 @@ function legacyStats(
     };
 }
 
-export function decodeTwoShipSnapshot(snap: TwoShipRawSnapshot): GameState {
-    const phase = phaseFor(snap);
-    const day = Math.max(1, Math.min(3, snap.day || 1));
+function saveFields(snap: TwoShipRawSnapshot): ZeldaSaveFields {
     const equipped = FORM_MASKS.get(snap.playerForm) ?? MM_ITEM_IDS[snap.equippedBtn0] ?? null;
     const items = inventoryFor(snap, equipped);
     const counters = countersFor(snap);
+    return {
+        counters,
+        ...owlFlagSets(snap.owlActivationFlags),
+        stats: legacyStats(snap, counters),
+        inventory: Array.from(items),
+        equipped,
+        objectives: objectivesFor(items),
+        flags: flagsFor(snap, items),
+    };
+}
+
+export function decodeTwoShipSnapshot(snap: TwoShipRawSnapshot): GameState {
+    const phase = phaseFor(snap);
+    const day = Math.max(1, Math.min(3, snap.day || 1));
     return {
         phase,
         provenance: { source: 'ram', asOf: snap.timestamp, frame: snap.frame },
@@ -251,11 +265,6 @@ export function decodeTwoShipSnapshot(snap: TwoShipRawSnapshot): GameState {
         position: zeldaPosition(snap.pos, snap.yawU16, snap.roomId, phase),
         ...(snap.enemies !== undefined ? { enemies: snap.enemies } : {}),
         ...(snap.npcs !== undefined ? { npcs: snap.npcs } : {}),
-        counters,
-        ...owlFlagSets(snap.owlActivationFlags),
-        stats: legacyStats(snap, counters),
-        ...zeldaHeldItems(items, equipped, phase),
-        objectives: objectivesFor(items),
-        flags: flagsFor(snap, items),
+        ...(readsPlayersSave(phase) ? saveFields(snap) : noSaveRead()),
     };
 }

@@ -1,6 +1,6 @@
-import { evaluate } from '@gameslate/sdk';
+import { evaluate, getObjectiveStatus, type ObjectiveMeta } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { decodeSohSnapshot } from './decode.js';
+import { decodeSohSnapshot, type SohRawSnapshot } from './decode.js';
 import { sohSnapshot, waterTempleSnapshot } from './fixtures/snapshots.js';
 
 describe('decodeSohSnapshot', () => {
@@ -46,16 +46,29 @@ describe('decodeSohSnapshot', () => {
 });
 
 /* gSaveContext.gameMode 1 is the title (its attract demo), 2 the file select: not the player's file. */
-describe('what Link holds', () => {
+describe("the player's save", () => {
+    /* Water Temple Link, holding the Kokiri Emerald (quest bit 18) as well */
+    const withEmerald = (over: Partial<SohRawSnapshot> = {}) =>
+        decodeSohSnapshot({
+            ...waterTempleSnapshot(),
+            questItems: waterTempleSnapshot().questItems | (1 << 18),
+            ...over,
+        });
+    const emerald: ObjectiveMeta = { id: 'emerald', label: "Obtain the Kokiri's Emerald" };
+
     it.each([
         ['on the title', { gameMode: 1 }],
         ['on the file select', { gameMode: 2 }],
         ['with no valid save', { hasValidSave: false }],
-    ])('is left out %s: unread, not empty', (_, over) => {
-        const state = decodeSohSnapshot({ ...waterTempleSnapshot(), ...over });
-        expect(state).not.toHaveProperty('inventory');
-        expect(state).not.toHaveProperty('equipped');
+    ])('is not read %s: unread, not empty or false', (_, over) => {
+        const state = withEmerald(over);
+        for (const field of ['inventory', 'equipped', 'counters', 'stats', 'flagSets']) {
+            expect(state).not.toHaveProperty(field);
+        }
         expect(evaluate({ has: 'iron_boots' }, state)).toBe('unknown');
+        expect(state.objectives).toEqual({});
+        expect(state.flags).toEqual({});
+        expect(getObjectiveStatus(emerald, state, false)).not.toBe('complete');
     });
 
     it.each([
@@ -63,8 +76,11 @@ describe('what Link holds', () => {
         ['paused', { pauseState: 1 }],
         ['in a screen transition', { inTransition: true }],
     ])('is read %s', (_, over) => {
-        const state = decodeSohSnapshot({ ...waterTempleSnapshot(), ...over });
+        const state = withEmerald(over);
         expect(state.inventory).toContain('iron_boots');
-        expect(state).toHaveProperty('equipped');
+        expect(state.equipped).toBe('master_sword');
+        expect(state.counters?.['heartContainers']).toBe(10);
+        expect(state.flags['deku_tree_clear']).toBe(true);
+        expect(getObjectiveStatus(emerald, state, false)).toBe('complete');
     });
 });

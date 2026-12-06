@@ -287,17 +287,24 @@ export function zeldaPosition(
 }
 
 /*
- * What Link holds, as the state reports it. On the title (its attract demo) and the file select
- * the save context isn't the player's file, so the list is left out: unread, not empty.
+ * Whether the save context is the player's file. On the title (its attract demo) and the file
+ * select it isn't, so nothing read from it (items, counters, objectives, flags) goes in the
+ * state: unread, not empty or false.
  */
-export function zeldaHeldItems(
-    items: ReadonlySet<string>,
-    equipped: string | null,
-    phase: GamePhase,
-): Pick<GameState, 'inventory' | 'equipped'> {
-    if (phase === 'title' || phase === 'menu') return {};
-    return { inventory: Array.from(items), equipped };
-}
+export const readsPlayersSave = (phase: GamePhase): boolean =>
+    phase !== 'title' && phase !== 'menu';
+
+/* What the state says outside the player's save: no objectives or flags read. */
+export const noSaveRead = (): Pick<GameState, 'objectives' | 'flags'> => ({
+    objectives: {},
+    flags: {},
+});
+
+/** The GameState fields a Zelda decoder reads from the player's save. */
+export type ZeldaSaveFields = Pick<
+    GameState,
+    'counters' | 'flagSets' | 'stats' | 'inventory' | 'equipped' | 'objectives' | 'flags'
+>;
 
 const clampUnit = (v: number): number => Math.max(0, Math.min(1, Math.round(v * 100) / 100));
 

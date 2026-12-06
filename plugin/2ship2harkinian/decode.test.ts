@@ -1,7 +1,7 @@
-import { evaluate } from '@gameslate/sdk';
+import { evaluate, getObjectiveStatus, type ObjectiveMeta } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { MM_OWL_STATUES } from './data/masks.js';
-import { decodeTwoShipSnapshot } from './decode.js';
+import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from './decode.js';
 import { mmSnapshot, woodfallSnapshot } from './fixtures/snapshots.js';
 
 describe('decodeTwoShipSnapshot', () => {
@@ -59,16 +59,29 @@ describe('decodeTwoShipSnapshot', () => {
 });
 
 /* gSaveContext.gameMode 1 is the title, 2 the file select; neither save context is the player's file. */
-describe('what Link holds', () => {
+describe("the player's save", () => {
+    /* Deku Link on the first night, holding Odolwa's Remains (quest bit 0) as well */
+    const withRemains = (over: Partial<TwoShipRawSnapshot> = {}) =>
+        decodeTwoShipSnapshot({
+            ...mmSnapshot(),
+            questItems: mmSnapshot().questItems | 1,
+            ...over,
+        });
+    const odolwa: ObjectiveMeta = { id: 'odolwa', label: 'Defeat Odolwa' };
+
     it.each([
         ['on the title', { gameMode: 1 }],
         ['on the file select', { gameMode: 2 }],
         ['with no valid save', { hasValidSave: false }],
-    ])('is left out %s: unread, not empty', (_, over) => {
-        const state = decodeTwoShipSnapshot({ ...mmSnapshot(), ...over });
-        expect(state).not.toHaveProperty('inventory');
-        expect(state).not.toHaveProperty('equipped');
+    ])('is not read %s: unread, not empty or false', (_, over) => {
+        const state = withRemains(over);
+        for (const field of ['inventory', 'equipped', 'counters', 'stats', 'flagSets']) {
+            expect(state).not.toHaveProperty(field);
+        }
         expect(evaluate({ has: 'deku_mask' }, state)).toBe('unknown');
+        expect(state.objectives).toEqual({});
+        expect(state.flags).toEqual({});
+        expect(getObjectiveStatus(odolwa, state, false)).not.toBe('complete');
     });
 
     it.each([
@@ -76,8 +89,11 @@ describe('what Link holds', () => {
         ['paused', { pauseState: 1 }],
         ['in a screen transition', { inTransition: true }],
     ])('is read %s', (_, over) => {
-        const state = decodeTwoShipSnapshot({ ...mmSnapshot(), ...over });
+        const state = withRemains(over);
         expect(state.inventory).toContain('deku_mask');
         expect(state.equipped).toBe('deku_mask');
+        expect(state.counters).toHaveProperty('heartContainers');
+        expect(state.flags['woodfall_cleared']).toBe(true);
+        expect(getObjectiveStatus(odolwa, state, false)).toBe('complete');
     });
 });
