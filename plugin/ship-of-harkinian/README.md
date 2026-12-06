@@ -26,7 +26,7 @@ map:
     npcs: tokens
     rivalsOrPlayers: none
   pins:
-    exits: true
+    exits: false
     collectiblesOrItems: true
     objectives: true
     pointsOfInterest: false
@@ -59,13 +59,13 @@ panels:
 
 - **Native PC (`0cd3fd52…`)**: Ship of Harkinian 9.1.2 (`soh.elf` on Linux x64), offsets verified via `tools/probes/probe-soh.c` against SoH's headers.
 - **N64 Emulator (`CZLE.2`)**: US 1.2 ROM (`source-n64.ts`), offsets verified via `probe-oot-n64.c`.
-- **Local Asset Extraction (`gameslate extract-assets ship-of-harkinian`)**: Reads the player's `.o2r` archive(s) and optional HD texture packs (preferring loaded HD packs and falling back to original `.o2r` textures) to generate textured 2D floorplans, `GS3D` 3D scene meshes + texture atlases, 4K item icons, top-down actor tokens, and (from the `soh-source` download, SoH's source at the pinned commit) `notes/check-notes.json` logic notes. Schematic floorplans in the plugin's `registry/` serve as an immediate fallback before extraction runs.
+- **Local Asset Extraction (`gameslate extract-assets ship-of-harkinian`)**: Reads the player's `.o2r` archive(s) and optional HD texture packs (preferring loaded HD packs and falling back to original `.o2r` textures) to generate textured 2D floorplans, `GS3D` 3D scene meshes + texture atlases, 4K item icons, top-down actor tokens, and (from the `soh-source` download, SoH's source at the pinned commit) `notes/check-notes.json` logic notes. The committed registry (`plugin/registry/games/ship-of-harkinian/`) holds location names and objectives but no maps: the map appears once extraction has run.
 
 ## Map
 
 - **Geometry & Camera**: Textured top-down floorplans and full 3D scene meshes (`3d_mesh`) with multi-floor layer switching (`multi_floor`), pan/zoom, two-finger 2D rotation, and two-finger vertical tilt to inspect 3D room geometry.
 - **Live Entities**: Link's position, heading, and room/floor, plus live enemies and NPCs rendered as top-down actor tokens (`actors/<id>.webp`) outlined in red (hostile) or green (friendly/NPC).
-- **Pins & Wayfinding**: Exits, chests, Gold Skulltulas, Pieces of Heart, dungeon keys/maps/compasses, custom player map notes, automatic hiding/ticking of collected chests & Skulltulas (`gs` and `chest:*` flag sets), and multi-suggestion wayfinding HUD trails.
+- **Pins & Wayfinding**: Chests (Piece of Heart, Small Key, Boss Key, Dungeon Map and Compass chests among them), Gold Skulltulas, enemies and NPCs where they spawn, custom player map notes, automatic hiding/ticking of collected chests & Skulltulas (`gs` and `chest:*` flag sets), and multi-suggestion wayfinding HUD trails.
 
 ## Vitals, Inventory, Missions & Reference
 
@@ -74,9 +74,17 @@ panels:
 - **Missions & Collectibles**: Split **Main Quests** (Spiritual Stones, Master Sword, Medallions, Ganon's Castle) and **Side Quests** (Biggoron Sword, Happy Mask Shop, Epona, Gerudo's Fortress & Ice Arrows, Fire Arrows, Silver & Golden Scale, Sun's Song, Song of Storms), plus checklists for Gold Skulltulas, Pieces of Heart, and Chests.
 - **Reference & AI**: Ocarina melodies, Warp Songs, Child/Adult item compatibility, Time Travel notes, trade-sequence situational chips, and curated 3-tier hints with wayfind action buttons.
 
-## Known Gaps
+## Limitations
 
-- Only Ship of Harkinian 9.1.2 Linux x64 and N64 US 1.2 (`CZLE.2`) have verified offset tables; US 1.0/1.1 ROMs and Windows SoH builds are not yet probed.
+- **Not tracked:** 7 of the 34 Pieces of Heart in the checklist: the Tektite Grotto's freestanding one, the child fishing prize, the 1000-point horseback archery prize, the Lost Dog, the 50-token Gold Skulltula reward and the two frog prizes on Zora's River. Grottos share one scene's collect flags, and the others are rewards SoH's check list ties to no chest, collect or `ItemGetInf` flag (`heartTrack`, `tools/build.ts`).
+- **Not shown:** until the player builds the assets, there is no map (the registry has none), and the Gold Skulltula, Piece of Heart and Chest checklists are empty: they come from `notes/check-notes.json`, built on the player's PC from SoH's source.
+- **Not shown:** Pieces of Heart outside chests (freestanding ones and rewards) have no map pin; only Piece of Heart chests are pinned. The checklist still lists them (`zelda/tools/map/room-pins.ts`; `placeMmPins` in `zelda/tools/map/location.ts` pins freestanding ones for Majora's Mask only).
+- **Not shown:** exits have no pins: only Majora's Mask maps get exit pins (`placeMmPins`, `zelda/tools/map/location.ts`).
+- **Not shown:** chests whose contents the pin table doesn't name, among them the green, blue and red rupee chests, have no map pin; the Chests checklist still lists all 179 (`OOT_CHEST_GI_LABELS`, `zelda/tools/data/actor-labels.ts`).
+- **Not shown:** an actor within 22 px of the floorplan's edge gets no pin (`PIN_MARGIN`, `zelda/tools/map/room-pins.ts`).
+- **Not shown:** other players aren't on the map, and there are no timelines (front matter: `rivalsOrPlayers: none`, `timelines: false`).
+- **Can be wrong:** on a Master Quest file, the checklists list the vanilla dungeons' chests and Gold Skulltulas: the notes take only SoH's vanilla checks (`isVanilla`, `tools/build.ts`).
+- **Not supported:** builds other than Ship of Harkinian 9.1.2 on Linux x64 and the N64 US 1.2 ROM (`CZLE.2`): US 1.0/1.1 ROMs and Windows SoH builds are not yet probed.
 
 ## Verification
 

@@ -74,10 +74,15 @@ panels:
 - **Missions & Timeline**: Split **Main Quests** (Four Regions + Moon) and **Side Quests** (20 masks & notebook events), **Owl Statues** collectibles checklist, and a live **Bombers' Notebook** schedule timeline (`ui.timelines`) marking events `now`, `soon`, `missed`, `later`, or `done` against the current 3-day clock.
 - **Reference & AI**: Utility & Temple Ocarina melodies, Song of Time persistence table, transformation abilities, Bank/Smithy thresholds, curated 3-tier hints, and multi-wayfind nudge buttons.
 
-## Known Gaps
+## Limitations
 
-- Only 2S2H 4.0.2 Linux x64 and N64 US (`NZSE.0`) are probed; Japanese/PAL N64 revisions and Windows 2S2H builds are not yet supported.
-- Freestanding Piece of Heart pins (`mmHeartPieces`) are plain points of interest: no collection flag hides them once taken.
+- **Not tracked:** every freestanding Piece of Heart pin (`mmHeartPieces`) is a plain point of interest: no collection flag hides it once taken.
+- **Not tracked:** a temple's Stray Fairy pins show as collected only once all 15 of that temple's fairies are found; each fairy isn't tracked on its own (`TEMPLE_FAIRY_COUNTER`, `pins.ts`).
+- **Not tracked:** a Spider House's Skulltula pins show as collected only once all 30 of its tokens are found; each token isn't tracked on its own (`SPIDER_HOUSES`, `pins.ts`).
+- **Not shown:** chests whose contents the pin table doesn't name have no map pin (`MM_CHEST_GI_LABELS`, `../zelda/tools/data/actor-labels.ts`).
+- **Not shown:** an actor within 22 px of the floorplan's edge gets no pin (`PIN_MARGIN`, `../zelda/tools/map/room-pins.ts`).
+- **Not shown:** other players aren't on the map (front matter: `rivalsOrPlayers: none`).
+- **Not supported:** builds other than 2S2H 4.0.2 on Linux x64 and the N64 US ROM (`NZSE.0`): Japanese/PAL N64 revisions and Windows 2S2H builds are not yet probed.
 
 ## Verification
 
