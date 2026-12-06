@@ -29,6 +29,7 @@ map:
     exits: true
     collectiblesOrItems: true
     objectives: true
+    pointsOfInterest: true
     autoHideCollected: true
     customNotes: true
     wayfinding: true
@@ -76,6 +77,7 @@ panels:
 ## Known Gaps
 
 - Only 2S2H 4.0.2 Linux x64 and N64 US (`NZSE.0`) are probed; Japanese/PAL N64 revisions and Windows 2S2H builds are not yet supported.
+- Freestanding Piece of Heart pins (`mmHeartPieces`) are plain points of interest: no collection flag hides them once taken.
 
 ## Verification
 
