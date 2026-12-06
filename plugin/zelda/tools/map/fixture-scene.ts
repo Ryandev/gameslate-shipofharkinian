@@ -165,13 +165,13 @@ export function rooftopScene(): Record<string, Uint8Array> {
     const room0 = squareFloor(0, 0, 1000, 0, 0);
     const room1 = squareFloor(1200, 0, 800, 0, 4);
     const pond = squareFloor(1300, 300, 200, -200, 8);
-    const wall = {
+    const wall: Pick<FixtureCollision, 'vertices' | 'polys'> = {
         vertices: [
             [400, 0, 0],
             [600, 0, 0],
             [500, 150, 0],
-        ] as Array<[number, number, number]>,
-        polys: [{ surface: 1, vertices: [12, 13, 14] as [number, number, number], normalY: 0 }],
+        ],
+        polys: [{ surface: 1, vertices: [12, 13, 14], normalY: 0 }],
     };
     const collision = collisionFile({
         vertices: [...room0.vertices, ...room1.vertices, ...pond.vertices, ...wall.vertices],
