@@ -5,7 +5,7 @@ import { decodeOtex, readOtexSize, type RgbaImage } from './otex.js';
 import { fitWithin } from './resample.js';
 import type { ZeldaGame } from './icons.js';
 import { ByteBoundedCache } from './byte-cache.js';
-import { latin1 } from '../../shared/latin1.js';
+import { Bytes } from '@gameslate/sdk';
 
 /* per cache: both together leave most of the sandbox's ~1 GB heap to the render itself */
 const TEXTURE_CACHE_BYTES = 192 * 1024 * 1024;
@@ -43,7 +43,7 @@ function portSettings(inputs: readonly InputFile[], game: ZeldaGame): PortSettin
     let json: unknown;
     try {
         /* the keys read here are ASCII, so UTF-8 elsewhere in the file doesn't matter */
-        json = JSON.parse(latin1(file.read(0, file.size)));
+        json = JSON.parse(new Bytes(file.read(0, file.size)).toString('latin1'));
     } catch {
         /* the port rewrites its settings while running; the Python ignores an unreadable one too */
         return none;

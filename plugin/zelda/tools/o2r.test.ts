@@ -19,6 +19,37 @@ function inputFrom(file: string): InputFile {
 }
 const fixture = (name: string) => inputFrom(path.join(__dirname, '../fixtures', name));
 
+/* a zip of one central-directory entry (no data) named by `name`, with general-purpose `flags` */
+function oneEntryZip(name: Uint8Array, flags: number): InputFile {
+    const central = new Uint8Array(46 + name.length);
+    const c = new DataView(central.buffer);
+    c.setUint32(0, 0x02014b50, true);
+    c.setUint16(8, flags, true);
+    c.setUint16(28, name.length, true);
+    central.set(name, 46);
+    const eocd = new DataView(new ArrayBuffer(22));
+    eocd.setUint32(0, 0x06054b50, true);
+    eocd.setUint16(8, 1, true);
+    eocd.setUint16(10, 1, true);
+    eocd.setUint32(12, central.length, true);
+    const bytes = Buffer.concat([central, new Uint8Array(eocd.buffer)]);
+    return { name: 'names.o2r', size: bytes.length, read: (o, l) => bytes.subarray(o, o + l) };
+}
+
+const UTF8_FLAG = 0x0800;
+
+describe('O2rArchive entry names', () => {
+    it.each<[string, number[], number, string | RegExp]>([
+        ['ASCII, no flag', [...Buffer.from('textures/a')], 0, 'textures/a'],
+        ['non-ASCII, no flag', [...Buffer.from('bad'), 0xff], 0, /neither ASCII nor flagged UTF-8/],
+        ['UTF-8, flagged', [0xc3, 0xa9], UTF8_FLAG, '\u00e9'],
+    ])('%s', (_, name, flags, expected) => {
+        const open = () => [...O2rArchive.open(oneEntryZip(Uint8Array.from(name), flags)).paths()];
+        if (expected instanceof RegExp) expect(open).toThrow(expected);
+        else expect(open()).toEqual([expected]);
+    });
+});
+
 describe('O2rArchive', () => {
     it('lists and reads stored and deflated resources, past an archive comment', () => {
         const archive = O2rArchive.open(fixture('o2r-small.zip'));

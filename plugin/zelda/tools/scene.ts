@@ -1,5 +1,5 @@
 import type { O2rArchive } from './o2r.js';
-import { latin1 } from '../../shared/latin1.js';
+import { Bytes } from '@gameslate/sdk';
 
 /*
  * A map layer's geometry in the player's archive, as render_layer_task found it in the retired
@@ -89,7 +89,7 @@ export function entryDisplayLists(
     for (const room of rooms) {
         const raw = base.read(room);
         if (!raw) continue;
-        for (const m of latin1(raw).matchAll(SCENE_DL)) add(m[0]);
+        for (const m of new Bytes(raw).toString('latin1').matchAll(SCENE_DL)) add(m[0]);
     }
     if (task.wholeScene) for (const dl of SCENE_EXTRA_DLS[task.sceneKey] ?? []) add(dl);
     return [...seen];
@@ -148,7 +148,7 @@ function collisionOf(base: O2rArchive, sceneKey: string) {
     const prefix = dir ? `${dir}${sceneKey}CollisionHeader_` : null;
     const file = prefix ? [...base.paths()].find(p => p.startsWith(prefix)) : undefined;
     const raw = file ? base.read(file) : undefined;
-    if (!raw || raw.length < 88 || latin1(raw.subarray(4, 8)) !== 'LOCO')
+    if (!raw || raw.length < 88 || new Bytes(raw).toString('latin1', 4, 8) !== 'LOCO')
         return null;
     const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
     const numVtx = view.getUint32(76, true);

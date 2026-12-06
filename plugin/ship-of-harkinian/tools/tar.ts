@@ -5,7 +5,7 @@
  * downloader used.
  */
 import { decodeUtf8 } from '../../shared/utf8.js';
-import { latin1 } from '../../shared/latin1.js';
+import { Bytes } from '@gameslate/sdk';
 
 const BLOCK_BYTES = 512;
 const PAX_HEADER = 'x';
@@ -48,7 +48,7 @@ function parsePax(data: Uint8Array, into: Map<string, string>): void {
     let pos = 0;
     while (pos < data.length) {
         const space = data.indexOf(0x20, pos);
-        const length = space < 0 ? NaN : parseInt(latin1(data.subarray(pos, space)), 10);
+        const length = space < 0 ? NaN : parseInt(new Bytes(data).toString('latin1', pos, space), 10);
         if (!(length > 0)) throw new Error('malformed pax header');
         const record = decodeUtf8(data.subarray(space + 1, pos + length - 1));
         const eq = record.indexOf('=');

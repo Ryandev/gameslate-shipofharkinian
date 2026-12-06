@@ -5,7 +5,7 @@
  * Python version's optional downscale is left to the caller.
  */
 
-import { latin1 } from '../../shared/latin1.js';
+import { Bytes } from '@gameslate/sdk';
 
 export interface RgbaImage {
     width: number;
@@ -108,7 +108,7 @@ const READERS: Record<number, Reader> = {
 /** The header fields, or null when this isn't an OTEX resource with sane dimensions. */
 function readHeader(raw: Uint8Array) {
     if (raw.length < HEADER_V0_BYTES) return null;
-    if (latin1(raw.subarray(4, 8)) !== MAGIC) return null;
+    if (new Bytes(raw).toString('latin1', 4, 8) !== MAGIC) return null;
     const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
     const v1 = view.getUint32(8, true) >= 1 && raw.length >= HEADER_V1_BYTES;
     const width = view.getUint32(FIELDS_AT + 4, true);
@@ -127,7 +127,7 @@ function readHeader(raw: Uint8Array) {
 /** A texture's width and height from its header (both versions keep them at 68 and 72), as the
  * Python reads a vanilla texture's size; null when it isn't an OTEX resource. */
 export function readOtexSize(raw: Uint8Array): { width: number; height: number } | null {
-    if (raw.length < 80 || latin1(raw.subarray(4, 8)) !== 'XETO') return null;
+    if (raw.length < 80 || new Bytes(raw).toString('latin1', 4, 8) !== 'XETO') return null;
     const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
     return { width: view.getUint32(68, true), height: view.getUint32(72, true) };
 }

@@ -1,6 +1,5 @@
 import type { O2rArchive } from './o2r.js';
-import { extent } from '@gameslate/sdk';
-import { latin1 } from '../../shared/latin1.js';
+import { Bytes, extent } from '@gameslate/sdk';
 
 /*
  * An actor's model in its idle pose, as triangles: render_actor_token_task's first half in
@@ -97,11 +96,11 @@ export interface Triangle {
 
 const HEADER = 64;
 export const magicOf = (raw: Uint8Array | undefined) =>
-    raw && raw.length >= 8 ? latin1(raw.subarray(4, 8)) : '';
+    raw && raw.length >= 8 ? new Bytes(raw).toString('latin1', 4, 8) : '';
 
 /* the ASCII paths in a resource matching `pattern` (the Python's re.findall over bytes) */
 function asciiPaths(bytes: Uint8Array, pattern: RegExp): string[] {
-    return [...latin1(bytes).matchAll(pattern)].map(m => m[0]);
+    return [...new Bytes(bytes).toString('latin1').matchAll(pattern)].map(m => m[0]);
 }
 
 interface Limb {
@@ -123,7 +122,7 @@ function limbPaths(skel: Uint8Array): string[] {
             const len = view.getUint32(pos, true);
             pos += 4;
             if (len === 0 || pos + len > skel.length) break;
-            out.push(latin1(skel.subarray(pos, pos + len)));
+            out.push(new Bytes(skel).toString('latin1', pos, pos + len));
             pos += len;
         }
     }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actorModel } from './model.js';
+import { actorModel, transform } from './model.js';
 import type { O2rArchive } from './o2r.js';
 
 /* more than the sandbox's 65535 call arguments: a spread over these would fail there */
@@ -34,12 +34,15 @@ function limb(): Uint8Array {
     return resource('BLSO', body);
 }
 
-/* OANM type 0: one datum (0), then `joints` joints whose three indices all point at it */
-function animation(joints: number): Uint8Array {
+/* OANM type 0: one datum, then `joints` joints whose three indices all point at it, or past it
+ * at index `badIndex` */
+function animation(joints: number, datum: number, badIndex?: number): Uint8Array {
     const body = new Uint8Array(16 + joints * 6);
     const view = new DataView(body.buffer);
     view.setUint32(6, 1, true);
+    view.setInt16(10, datum, true);
     view.setUint32(12, joints, true);
+    if (badIndex !== undefined) view.setUint16(16 + badIndex * 2, 1, true);
     return resource('MNAO', body);
 }
 
@@ -63,14 +66,20 @@ describe('actorModel', () => {
         expect(actorModel(base, 'object_big', null, 'oot')?.calls.map(c => c.dl)).toEqual([DL]);
     });
 
-    it(`poses from an idle animation of ${MANY} joint indices`, () => {
+    /* the root limb sits at the pose's root translation (all three read from the one datum) */
+    it.each<[string, number | undefined, [number, number, number]]>([
+        ['every index in range: posed', undefined, [100, 100, 100]],
+        ['one index past the data: unposed', MANY - 1, [0, 0, 0]],
+    ])(`an idle animation of ${MANY} joint indices, %s`, (_, badIndex, rootAt) => {
         const limbPath = `${DIR}/gBodyLimb`;
         const base = archive({
-            [`${DIR}/gIdleAnim`]: animation(MANY / 3),
+            [`${DIR}/gIdleAnim`]: animation(MANY / 3, 100, badIndex),
             [`${DIR}/gSkel`]: skeleton(limbPath),
             [limbPath]: limb(),
             [DL]: resource('TLDO', new Uint8Array()),
         });
-        expect(actorModel(base, 'object_big', null, 'oot')?.calls.map(c => c.dl)).toEqual([DL]);
+        const calls = actorModel(base, 'object_big', null, 'oot')?.calls ?? [];
+        expect(calls.map(c => c.dl)).toEqual([DL]);
+        expect(calls.map(c => transform(c.matrix, 0, 0, 0))).toEqual([rootAt]);
     });
 });
