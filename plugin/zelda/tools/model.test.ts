@@ -46,6 +46,13 @@ function animation(joints: number, datum: number, badIndex?: number): Uint8Array
     return resource('MNAO', body);
 }
 
+/* `raw` with the u32 at body offset `at` set to `value` */
+function withU32(raw: Uint8Array, at: number, value: number): Uint8Array {
+    const out = raw.slice();
+    new DataView(out.buffer).setUint32(HEADER + at, value, true);
+    return out;
+}
+
 function archive(files: Record<string, Uint8Array>): O2rArchive {
     const fake = {
         paths: () => Object.keys(files),
@@ -84,6 +91,10 @@ describe('actorModel', () => {
         expect(posedBy(animation(MANY / 3, 100))).toEqual([[100, 100, 100]]);
     });
 
+    it('poses past a stray index in a joint the pose never reads', () => {
+        expect(posedBy(animation(MANY / 3, 100, MANY - 1))).toEqual([[100, 100, 100]]);
+    });
+
     it.each<[string, Uint8Array | undefined]>([
         ['no animation', undefined],
         ["another type's animation (Link's)", resource('MNAO', Uint8Array.of(1, 0, 0, 0))],
@@ -92,10 +103,32 @@ describe('actorModel', () => {
     });
 
     it.each<[string, Uint8Array, string]>([
-        ['an index past its values', animation(MANY / 3, 100, MANY - 1), 'index 1 of 1 values'],
+        ["an index past its values in the root's joint", animation(3, 100, 0), 'index 1 of 1 values'],
+        ['values past its end', withU32(animation(1, 100), 6, 1000), '1000 values'],
+        ['no joints', animation(0, 100), '0 joints'],
         ['joints past its end', animation(1, 100).subarray(0, HEADER + 18), '1 joints'],
-        ['too short to read', resource('MNAO', new Uint8Array(8)), '8 bytes'],
+        ['too short for its fields', resource('MNAO', new Uint8Array(8)), '8 bytes'],
+        ['too short for its type', resource('MNAO', new Uint8Array(2)), '2 bytes'],
     ])('refuses a damaged animation: %s', (_, anim, what) => {
         expect(() => posedBy(anim)).toThrow(`${DIR}/gIdleAnim: damaged animation (${what})`);
+    });
+
+    it("refuses an animation it listed but can't read", () => {
+        const files: Record<string, Uint8Array> = {
+            [`${DIR}/gIdleAnim`]: animation(1, 100),
+            [`${DIR}/gSkel`]: skeleton(LIMB),
+            [LIMB]: limb(),
+        };
+        let animReads = 0;
+        const flaky = {
+            paths: () => Object.keys(files),
+            has: (p: string) => p in files,
+            /* the first read (for its magic) works, the next one fails */
+            read: (p: string) =>
+                p === `${DIR}/gIdleAnim` && animReads++ > 0 ? undefined : files[p],
+        };
+        expect(() =>
+            actorModel(flaky as unknown as O2rArchive, 'object_big', null, 'oot'),
+        ).toThrow(`${DIR}/gIdleAnim is listed but can't be read`);
     });
 });

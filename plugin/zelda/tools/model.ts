@@ -1,5 +1,5 @@
 import type { O2rArchive } from './o2r.js';
-import { Bytes, extent } from '@gameslate/sdk';
+import { Bytes } from '@gameslate/sdk';
 
 /*
  * An actor's model in its idle pose, as triangles: render_actor_token_task's first half in
@@ -165,14 +165,15 @@ function idlePose(anim: { path: string; raw: Uint8Array } | undefined, limbs: nu
     const jointCount = view.getUint32(10 + dataCount * 2, true);
     if (jointCount < 1 || 14 + dataCount * 2 + jointCount * 6 > body.length)
         throw damaged(`${jointCount} joints`);
-    const idx = Array.from({ length: jointCount * 3 }, (_, i) =>
+    /* the root joint, then one per limb: a stray index in a joint past those changes nothing */
+    const posed = Math.min(limbs, jointCount - 1);
+    const idx = Array.from({ length: (posed + 1) * 3 }, (_, i) =>
         view.getUint16(14 + dataCount * 2 + i * 2, true),
     );
-    const maxIndex = extent(idx, 'animation joint indices').max;
-    if (maxIndex >= dataCount) throw damaged(`index ${maxIndex} of ${dataCount} values`);
+    for (const i of idx) if (i >= dataCount) throw damaged(`index ${i} of ${dataCount} values`);
     const at = (i: number) => data(idx[i] ?? 0);
     root = [at(0), at(1), at(2)];
-    for (let k = 0; k < Math.min(limbs, jointCount - 1); k++) {
+    for (let k = 0; k < posed; k++) {
         rots[k] = [at((k + 1) * 3), at((k + 1) * 3 + 1), at((k + 1) * 3 + 2)];
     }
     return { root, rots };
@@ -260,9 +261,9 @@ function poseSkeleton(
     if (!skel) return;
     const anims = files.filter(f => magic.get(f) === 'MNAO');
     const animPath = anims.find(a => /(Idle|Wait|Stand|Float|Hover|Fly|Walk)/i.test(a)) ?? anims[0];
-    const limbs = limbPaths(base.read(skel)?.subarray(HEADER) ?? new Uint8Array())
+    const limbs = limbPaths(getFile(base, skel).subarray(HEADER))
         .filter(p => base.has(p))
-        .map(p => readLimb(base.read(p) ?? new Uint8Array(HEADER + 8)));
+        .map(p => readLimb(getFile(base, p)));
     if (actor.game === 'oot' && actor.objectDir === 'object_box')
         ootChestLimbs(files, actor.variant, limbs);
     const anim =

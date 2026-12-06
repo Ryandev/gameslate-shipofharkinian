@@ -50,6 +50,8 @@ function portSettings(inputs: readonly InputFile[], game: ZeldaGame): PortSettin
             cause: err,
         });
     }
+    /* the port writes CVars only once a setting is saved (libultraship ConsoleVariable::Save), so
+     * a fresh file has none, nor a Mods entry per pack: the port's defaults are what it runs on */
     const cvars = objectAt(json, 'CVars');
     /* SoH: CVAR_SETTING("AltAssets"), default on; 2Ship's is left as the Python leaves it */
     const useAlt = !(game === 'oot' && objectAt(cvars, 'gSettings')?.['AltAssets'] === 0);

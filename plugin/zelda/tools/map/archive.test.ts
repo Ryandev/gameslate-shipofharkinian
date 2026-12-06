@@ -9,9 +9,11 @@ import {
     type MapLayer,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS } from '../data/actor-tables.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { ZeldaGame } from '../icons.js';
+import { actorModel } from '../model.js';
 import { O2rArchive } from '../o2r.js';
 import { buildLocationMap } from './location.js';
 import type { LocationMap } from './location.js';
@@ -206,5 +208,24 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
         expect(referenceMisses('mm', maps(), 'hp_')).toEqual([]);
         /* the one other published pin was placed by hand on a moving platform (not derivable) */
         expect(referenceMisses('mm', maps(), 'grotto_')).toEqual(['deku_palace:grotto_bean_seller']);
+    });
+});
+
+/* every actor token's model from the real archive: a damaged-animation throw would drop a token */
+describe.each<[ZeldaGame, Readonly<Record<string, readonly [string, string | null]>>]>([
+    ['oot', OOT_ACTOR_OBJECTS],
+    ['mm', MM_ACTOR_OBJECTS],
+])('%s actor models from the archive', (game, table) => {
+    it.skipIf(!ARCHIVES[game])('poses every actor without a throw', () => {
+        const base = openArchive(ARCHIVES[game] ?? '');
+        const failed: string[] = [];
+        for (const [slug, [objectDir, variant]] of Object.entries(table)) {
+            try {
+                actorModel(base, objectDir, variant, game);
+            } catch (err) {
+                failed.push(`${slug}: ${err instanceof Error ? err.message : String(err)}`);
+            }
+        }
+        expect(failed).toEqual([]);
     });
 });
