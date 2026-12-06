@@ -1,3 +1,5 @@
+import { latin1 } from '../../../shared/latin1.js';
+
 /* A cursor over a resource's little-endian fields; reading past the end throws (RangeError). */
 export class Reader {
     private readonly view: DataView;
@@ -46,7 +48,7 @@ export class Reader {
     str(): string {
         const n = this.i32();
         if (n < 0 || this.at + n > this.bytes.length) throw new RangeError(`string of ${n} bytes`);
-        const s = String.fromCharCode(...this.bytes.subarray(this.at, this.at + n));
+        const s = latin1(this.bytes.subarray(this.at, this.at + n));
         this.at += n;
         return s;
     }

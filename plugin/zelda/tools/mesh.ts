@@ -148,8 +148,8 @@ function addTriangle(
     translucent: boolean,
     slice: [number, number] | null,
 ): void {
-    const ys = t.v.map(v => v.y);
-    if (slice && (Math.max(...ys) < slice[0] || Math.min(...ys) > slice[1])) return;
+    const [a, b, c] = t.v;
+    if (slice && (Math.max(a.y, b.y, c.y) < slice[0] || Math.min(a.y, b.y, c.y) > slice[1])) return;
     const sun = sunOf(t);
     if (sun === null) return;
     const rect = g.atlas.rect(t.tex, t.tlut);

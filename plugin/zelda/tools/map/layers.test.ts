@@ -59,4 +59,13 @@ describe('planLayers', () => {
         expect(layers[1]?.ownAffine).toEqual({ scale: 2.1, tx: -2020, ty: 180 });
         expect(layers[0]?.yRange).toEqual([-310, 310]);
     });
+
+    it('frames floors of more rooms than the sandbox call-argument limit (65535)', () => {
+        const heights = Array.from({ length: 300_000 }, (_, i) => (i < 150_000 ? 0 : 1000));
+        const layers = planLayers('huge', scene(heights));
+        expect(layers.map(l => [l.id, l.rooms.length, l.yRange])).toEqual([
+            ['huge-l2', 150_000, [870, 1130]],
+            ['huge-l1', 150_000, [-130, 130]],
+        ]);
+    });
 });

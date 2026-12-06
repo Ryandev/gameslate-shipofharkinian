@@ -126,4 +126,21 @@ describe('pickCalibrationTriple', () => {
             ['Sector R0', 0, 40],
         ]);
     });
+
+    it('takes floor corners past the sandbox call-argument limit (65535)', () => {
+        /* 300,000 corners, all but the last three on the room's centre */
+        const corners: Array<[number, number]> = Array.from({ length: 300_000 }, () => [0, 0]);
+        corners.push([-50, 0], [50, 0], [0, 40]);
+        const triple = pickCalibrationTriple({
+            affine: IDENTITY_ISH,
+            layerRooms: [0],
+            rooms: [[0, room(0, 0, [corners])]],
+            refY: 10,
+        });
+        expect(triple.map(p => [p.x, p.z])).toEqual([
+            [-50, 0],
+            [50, 0],
+            [0, 40],
+        ]);
+    });
 });

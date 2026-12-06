@@ -1,6 +1,7 @@
 import { computeAffine } from './affine.js';
 import type { Affine } from './affine.js';
 import type { RoomGeom, SceneGeom } from './geometry.js';
+import { extent } from '@gameslate/sdk';
 
 /* A scene's rooms split into floor layers by their median height. */
 
@@ -105,8 +106,8 @@ function planFloors(locId: string, scene: SceneGeom, sorted: RoomEntry[]): Layer
         const sub = sorted.slice(bounds[li], bounds[li + 1]);
         const rooms = sub.map(e => e[0]).sort(byNumber);
         rooms.forEach(r => assigned.add(r));
-        const yLo = Math.trunc(Math.min(...sub.map(e => e[1].minY)) - FLOOR_Y_PAD);
-        const yHi = Math.trunc(Math.max(...sub.map(e => e[1].maxY)) + FLOOR_Y_PAD);
+        const yLo = Math.trunc(extent(sub.map(e => e[1].minY), 'floor room minYs').min - FLOOR_Y_PAD);
+        const yHi = Math.trunc(extent(sub.map(e => e[1].maxY), 'floor room maxYs').max + FLOOR_Y_PAD);
         layers.push({ id: `${locId}-l${li + 1}`, name: at(names, li), rooms, yRange: [yLo, yHi] });
     }
     mergeUnassigned(layers, scene.allRooms, assigned);

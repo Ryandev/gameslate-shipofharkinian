@@ -64,6 +64,12 @@ describe('TarReader', () => {
         expect(() => read(archive.subarray(0, length), 64, want)).toThrow(/truncated/);
     });
 
+    it('fails loud on a pax header with no record length, however long', () => {
+        /* 300,000 bytes: past the sandbox's 65535 call arguments */
+        const tar = Buffer.concat([...tarMember('pax', 'x', '1'.repeat(300_000)), Buffer.alloc(1024)]);
+        expect(() => read(tar, 1 << 20)).toThrow('malformed pax header');
+    });
+
     it('fails loud on a name that is not UTF-8', () => {
         const name = Buffer.concat([Buffer.from('bad'), Buffer.from([0xff])]).toString('latin1');
         const tar = Buffer.concat([...tarMember(name, '0', 'x'), Buffer.alloc(1024)]);

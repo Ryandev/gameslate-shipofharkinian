@@ -195,7 +195,7 @@ function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
             Math.floor(Math.max(0, snap.healthCapacity) / HEALTH_UNITS_PER_HEART),
         ),
         heartPieces: (snap.questItems >>> 28) & 0x0f,
-        bottlesOwned: snap.invItems.slice(...BOTTLE_SLOTS).filter(v => v !== EMPTY_ITEM_SLOT)
+        bottlesOwned: snap.invItems.slice(BOTTLE_SLOTS[0], BOTTLE_SLOTS[1]).filter(v => v !== EMPTY_ITEM_SLOT)
             .length,
         quiverTier: upg & 0x07,
         bombBagTier: (upg >>> 3) & 0x07,

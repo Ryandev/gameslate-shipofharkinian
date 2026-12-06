@@ -1,4 +1,5 @@
 import { Reader } from './reader.js';
+import { latin1 } from '../../../shared/latin1.js';
 
 /*
  * A scene's collision header (O2R "LOCO"), as the ports' resource factories read it: after the
@@ -91,7 +92,7 @@ function readWaterBox(r: Reader): WaterBox {
 }
 
 export function readCollision(bytes: Uint8Array): Collision {
-    if (String.fromCharCode(...bytes.subarray(4, 8)) !== LOCO) {
+    if (latin1(bytes.subarray(4, 8)) !== LOCO) {
         throw new Error('not a collision header (LOCO)');
     }
     const r = new Reader(bytes, RESOURCE_HEADER_BYTES);

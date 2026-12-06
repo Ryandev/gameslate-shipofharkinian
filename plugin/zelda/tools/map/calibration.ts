@@ -2,6 +2,7 @@ import type { MapLandmark } from '@gameslate/sdk';
 import { inBounds, roundTo, toU, toV } from './affine.js';
 import type { Affine } from './affine.js';
 import type { RoomEntry } from './layers.js';
+import { append } from '@gameslate/sdk';
 
 /*
  * Every layer carries three calibration landmarks spread as widely as possible over the canvas,
@@ -107,11 +108,11 @@ export function pickCalibrationTriple({ affine, layerRooms, rooms, refY }: Calib
         .map(([r, room]) => ({ x: room.cx, y: room.medY, z: room.cz, label: `Room ${r}` }));
     let found = bestTriple(affine, pts);
     if (!found || found.area < ROOM_CENTRE_MIN_AREA) {
-        pts.push(...sectorPoints(affine, layerEntries));
+        append(pts, sectorPoints(affine, layerEntries));
         found = bestTriple(affine, pts);
     }
     if (!found || found.area < SECTOR_MIN_AREA) {
-        pts.push(...sectorPoints(affine, rooms));
+        append(pts, sectorPoints(affine, rooms));
         found = bestTriple(affine, pts);
     }
     if (!found || found.area < SECTOR_MIN_AREA) return fixedTriple(affine, refY);

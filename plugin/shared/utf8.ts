@@ -29,6 +29,7 @@ export function decodeUtf8(bytes: Uint8Array): string {
     const parts: string[] = [];
     const units: number[] = [];
     const flush = () => {
+        /* spread-ok: flushed at CHUNK_UNITS (8192), so at most 8193 code units */
         parts.push(String.fromCharCode(...units));
         units.length = 0;
     };

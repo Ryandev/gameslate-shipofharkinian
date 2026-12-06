@@ -55,8 +55,8 @@ const UTF8_FLAG = 0x0800;
  * refused rather than read differently from the Python renderer.
  */
 function entryName(bytes: Uint8Array, utf8: boolean, archive: string): string {
-    if (bytes.every(b => b < 0x80)) return String.fromCharCode(...bytes);
-    if (!utf8) throw new Error(`${archive}: an entry name is neither ASCII nor flagged UTF-8`);
+    if (!utf8 && bytes.some(b => b >= 0x80))
+        throw new Error(`${archive}: an entry name is neither ASCII nor flagged UTF-8`);
     let out = '';
     for (let i = 0; i < bytes.length;) {
         const b = bytes[i] ?? 0;

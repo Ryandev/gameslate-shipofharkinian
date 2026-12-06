@@ -1,4 +1,6 @@
 import type { O2rArchive } from './o2r.js';
+import { extent } from '@gameslate/sdk';
+import { latin1 } from '../../shared/latin1.js';
 
 /*
  * An actor's model in its idle pose, as triangles: render_actor_token_task's first half in
@@ -95,15 +97,11 @@ export interface Triangle {
 
 const HEADER = 64;
 export const magicOf = (raw: Uint8Array | undefined) =>
-    raw && raw.length >= 8 ? String.fromCharCode(...raw.subarray(4, 8)) : '';
+    raw && raw.length >= 8 ? latin1(raw.subarray(4, 8)) : '';
 
 /* the ASCII paths in a resource matching `pattern` (the Python's re.findall over bytes) */
 function asciiPaths(bytes: Uint8Array, pattern: RegExp): string[] {
-    let text = '';
-    for (let i = 0; i < bytes.length; i += 0x2000) {
-        text += String.fromCharCode(...bytes.subarray(i, i + 0x2000));
-    }
-    return [...text.matchAll(pattern)].map(m => m[0]);
+    return [...latin1(bytes).matchAll(pattern)].map(m => m[0]);
 }
 
 interface Limb {
@@ -125,7 +123,7 @@ function limbPaths(skel: Uint8Array): string[] {
             const len = view.getUint32(pos, true);
             pos += 4;
             if (len === 0 || pos + len > skel.length) break;
-            out.push(String.fromCharCode(...skel.subarray(pos, pos + len)));
+            out.push(latin1(skel.subarray(pos, pos + len)));
             pos += len;
         }
     }
@@ -164,7 +162,7 @@ function idlePose(raw: Uint8Array | undefined, limbs: number) {
     const idx = Array.from({ length: jointCount * 3 }, (_, i) =>
         view.getUint16(14 + dataCount * 2 + i * 2, true),
     );
-    if (Math.max(...idx) >= dataCount) return { root, rots };
+    if (extent(idx, 'animation joint indices').max >= dataCount) return { root, rots };
     const at = (i: number) => data(idx[i] ?? 0);
     root = [at(0), at(1), at(2)];
     for (let k = 0; k < Math.min(limbs, jointCount - 1); k++) {

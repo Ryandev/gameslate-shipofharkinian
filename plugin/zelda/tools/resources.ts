@@ -5,6 +5,7 @@ import { decodeOtex, readOtexSize, type RgbaImage } from './otex.js';
 import { fitWithin } from './resample.js';
 import type { ZeldaGame } from './icons.js';
 import { ByteBoundedCache } from './byte-cache.js';
+import { latin1 } from '../../shared/latin1.js';
 
 /* per cache: both together leave most of the sandbox's ~1 GB heap to the render itself */
 const TEXTURE_CACHE_BYTES = 192 * 1024 * 1024;
@@ -35,22 +36,13 @@ const objectAt = (value: unknown, key: string): Record<string, unknown> | null =
         : null;
 };
 
-/* Bytes as text, in chunks (a spread of a whole file can pass the engine's argument limit). The
- * keys read here are ASCII, so UTF-8 elsewhere in the file doesn't matter. */
-export function latin1(bytes: Uint8Array): string {
-    let out = '';
-    for (let i = 0; i < bytes.length; i += 0x2000) {
-        out += String.fromCharCode(...bytes.subarray(i, i + 0x2000));
-    }
-    return out;
-}
-
 function portSettings(inputs: readonly InputFile[], game: ZeldaGame): PortSettings {
     const file = inputs.find(f => f.name === CONFIG[game]);
     const none = { useAlt: true, disabledMods: new Set<string>() };
     if (!file) return none;
     let json: unknown;
     try {
+        /* the keys read here are ASCII, so UTF-8 elsewhere in the file doesn't matter */
         json = JSON.parse(latin1(file.read(0, file.size)));
     } catch {
         /* the port rewrites its settings while running; the Python ignores an unreadable one too */

@@ -13,6 +13,7 @@ import {
     pySplit,
     pyStrip,
 } from '../../shared/py-text.js';
+import { append } from '@gameslate/sdk';
 
 export type Need = string | boolean | null;
 
@@ -277,7 +278,7 @@ export function exprToNeeds(exprs: readonly string[]): string[][] | null {
     const alts: NeedSet[] = [];
     for (const e of exprs) {
         try {
-            alts.push(...dnf(parseLogicExpr(tokenize(e))));
+            append(alts, dnf(parseLogicExpr(tokenize(e))));
         } catch (err) {
             if (!(err instanceof TokensExhausted)) throw err;
         }

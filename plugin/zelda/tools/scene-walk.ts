@@ -1,5 +1,6 @@
 import type { ZeldaResources } from './resources.js';
 import type { Batch, SceneTriangle, SceneVertex } from './scene.js';
+import { latin1 } from '../../shared/latin1.js';
 
 /*
  * A layer's display lists walked into triangle batches, as render_layer_task's walk_dl does: raw
@@ -14,7 +15,7 @@ const MAX_DEPTH = 18;
 
 /* OVTX vertices with their colours, raw */
 function parseSceneVertices(raw: Uint8Array | undefined): SceneVertex[] | null {
-    if (!raw || raw.length < 72 || String.fromCharCode(...raw.subarray(4, 8)) !== 'RRAO')
+    if (!raw || raw.length < 72 || latin1(raw.subarray(4, 8)) !== 'RRAO')
         return null;
     const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
     const count = view.getUint32(68, true);
@@ -83,7 +84,7 @@ function wordsOf(ctx: LayerWalk, dl: string): Uint32Array | null {
     if (known !== undefined) return known;
     const raw = ctx.res.base.has(dl) ? ctx.res.base.read(dl) : undefined;
     let words: Uint32Array | null = null;
-    if (raw && raw.length >= 72 && String.fromCharCode(...raw.subarray(4, 8)) === 'TLDO') {
+    if (raw && raw.length >= 72 && latin1(raw.subarray(4, 8)) === 'TLDO') {
         const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
         words = Uint32Array.from({ length: Math.floor((raw.length - 72) / 4) }, (_, i) =>
             view.getUint32(72 + i * 4, true),
