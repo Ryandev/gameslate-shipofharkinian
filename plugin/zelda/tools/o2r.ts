@@ -57,16 +57,17 @@ const UTF8_FLAG = 0x0800;
 function entryName(bytes: Uint8Array, utf8: boolean, archive: string): string {
     if (!utf8 && bytes.some(b => b >= 0x80))
         throw new Error(`${archive}: an entry name is neither ASCII nor flagged UTF-8`);
-    let out = '';
+    /* pieces joined once: `+=` a char at a time is quadratic in QuickJS */
+    const chars: string[] = [];
     for (let i = 0; i < bytes.length;) {
         const b = bytes[i] ?? 0;
         const extra = b >= 0xf0 ? 3 : b >= 0xe0 ? 2 : b >= 0xc0 ? 1 : 0;
         let cp = extra === 0 ? b : b & (0x3f >> extra);
         for (let k = 1; k <= extra; k++) cp = (cp << 6) | ((bytes[i + k] ?? 0) & 0x3f);
-        out += String.fromCodePoint(cp);
+        chars.push(String.fromCodePoint(cp));
         i += extra + 1;
     }
-    return out;
+    return chars.join('');
 }
 
 const view = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength);

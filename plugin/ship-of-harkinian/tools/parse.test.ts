@@ -1,7 +1,7 @@
 /* Hand-written C++ in the shape of the SoH source (SoH has no licence: never paste its code here). */
 import { describe, expect, it } from 'vitest';
 import { calls, parseLocations, parseLogic, parseSceneTable, shape, splitArgs } from './parse.js';
-import { runInSandbox } from '../../shared/sandbox-run.js';
+import { runInSandbox } from '@gameslate/sdk/build';
 
 describe('splitArgs', () => {
     it.each<[string, string[]]>([

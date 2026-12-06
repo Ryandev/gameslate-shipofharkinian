@@ -8,7 +8,7 @@ import {
     pyRound,
     pyStr,
 } from './py.js';
-import { runInSandbox } from './sandbox-run.js';
+import { runInSandbox } from '@gameslate/sdk/build';
 
 /* Golden values printed by CPython 3 (repr, round(v,2), round(v,1), round(v), :.1f, :.2f). */
 const GOLDEN: Array<[number, string, string, string, number, string, string]> = [
