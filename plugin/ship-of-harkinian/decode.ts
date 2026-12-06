@@ -1,5 +1,11 @@
 import type { EnemyActor, GamePhase, GameState, NpcActor, ObjectiveStatus } from '@gameslate/sdk';
-import { healthFraction, magicFraction, meterCounters, zeldaPosition } from '../zelda/live.js';
+import {
+    healthFraction,
+    magicFraction,
+    meterCounters,
+    zeldaHeldItems,
+    zeldaPosition,
+} from '../zelda/live.js';
 import { OOT_ITEM_IDS, OOT_QUEST_BITS, OOT_SCENE_IDS } from './ids.js';
 
 /* What the memory source reads each tick, already split into plain fields (see source.ts). */
@@ -284,8 +290,7 @@ export function decodeSohSnapshot(snap: SohRawSnapshot): GameState {
         counters,
         flagSets: buildFlagSets(snap),
         stats: legacyStats(snap, counters),
-        inventory: Array.from(items),
-        equipped,
+        ...zeldaHeldItems(items, equipped, phase),
         objectives: objectivesFor(items),
         flags: flagsFor(snap, items),
     };

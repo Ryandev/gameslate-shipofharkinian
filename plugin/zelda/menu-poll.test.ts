@@ -26,4 +26,12 @@ describe.each<[string, GamePlugin]>([
         expect(state?.phase).toBe('menu');
         expect(state?.locationId).toBe('file_select');
     });
+
+    /* the empty save context there is no one's inventory: unread, so "not tracked", not "nothing" */
+    it('leaves the inventory out', () => {
+        const state = plugin.createSession(gameMemoryOf(fakeMenuProcess()))?.poll();
+        expect(state).toBeTruthy();
+        expect(state).not.toHaveProperty('inventory');
+        expect(state).not.toHaveProperty('equipped');
+    });
 });

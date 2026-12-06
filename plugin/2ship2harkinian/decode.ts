@@ -1,5 +1,11 @@
 import type { EnemyActor, GamePhase, GameState, NpcActor, ObjectiveStatus } from '@gameslate/sdk';
-import { healthFraction, magicFraction, meterCounters, zeldaPosition } from '../zelda/live.js';
+import {
+    healthFraction,
+    magicFraction,
+    meterCounters,
+    zeldaHeldItems,
+    zeldaPosition,
+} from '../zelda/live.js';
 import { MM_ITEM_IDS, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
 
 /* What the memory source reads each tick, already split into plain fields (see source.ts). */
@@ -248,8 +254,7 @@ export function decodeTwoShipSnapshot(snap: TwoShipRawSnapshot): GameState {
         counters,
         ...owlFlagSets(snap.owlActivationFlags),
         stats: legacyStats(snap, counters),
-        inventory: Array.from(items),
-        equipped,
+        ...zeldaHeldItems(items, equipped, phase),
         objectives: objectivesFor(items),
         flags: flagsFor(snap, items),
     };

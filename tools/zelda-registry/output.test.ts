@@ -100,6 +100,7 @@ describe('the Zelda registry data', () => {
         expect(dpGoals.length).toBe(2);
         const [sonataGoal, bossGoal] = dpGoals;
         if (!sonataGoal || !bossGoal) throw new Error('no Deku Palace goals');
+        if (!state.inventory) throw new Error('an in-play snapshot reads the inventory');
         const withSonata = { ...state, inventory: [...state.inventory, 'song_sonata'] };
         const shuffled = (s: GameState) => variantShuffling(s, mmPack.catalogue) === 'shuffled';
         const rando = { ...withSonata, variant: 'randomizer' };

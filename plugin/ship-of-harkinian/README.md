@@ -76,6 +76,7 @@ panels:
 
 ## Limitations
 
+- **Not tracked:** on the title screen and the file select the inventory and the equipped item read "Not tracked": the save context there isn't the player's file (`zeldaHeldItems`, `zelda/live.ts`).
 - **Not tracked:** 7 of the 34 Pieces of Heart in the checklist: the Tektite Grotto's freestanding one, the child fishing prize, the 1000-point horseback archery prize, the Lost Dog, the 50-token Gold Skulltula reward and the two frog prizes on Zora's River. Grottos share one scene's collect flags, and the others are rewards SoH's check list ties to no chest, collect or `ItemGetInf` flag (`heartTrack`, `tools/build.ts`).
 - **Not shown:** until the player builds the assets, there is no map (the registry has none), and the Gold Skulltula, Piece of Heart and Chest checklists are empty: they come from `notes/check-notes.json`, built on the player's PC from SoH's source.
 - **Not shown:** Pieces of Heart outside chests (freestanding ones and rewards) have no map pin; only Piece of Heart chests are pinned. The checklist still lists them (`zelda/tools/map/room-pins.ts`; `placeMmPins` in `zelda/tools/map/location.ts` pins freestanding ones for Majora's Mask only).

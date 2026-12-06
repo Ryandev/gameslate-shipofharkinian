@@ -9,6 +9,7 @@ import type {
     CatalogueCounter,
     EnemyActor,
     GamePhase,
+    GameState,
     NpcActor,
     Position3D,
 } from '@gameslate/sdk';
@@ -283,6 +284,19 @@ export function zeldaPosition(
         headingDeg: round1(yawDeg),
         roomId: roomId !== undefined && roomId >= 0 ? roomId : undefined,
     };
+}
+
+/*
+ * What Link holds, as the state reports it. On the title (its attract demo) and the file select
+ * the save context isn't the player's file, so the list is left out: unread, not empty.
+ */
+export function zeldaHeldItems(
+    items: ReadonlySet<string>,
+    equipped: string | null,
+    phase: GamePhase,
+): Pick<GameState, 'inventory' | 'equipped'> {
+    if (phase === 'title' || phase === 'menu') return {};
+    return { inventory: Array.from(items), equipped };
 }
 
 const clampUnit = (v: number): number => Math.max(0, Math.min(1, Math.round(v * 100) / 100));

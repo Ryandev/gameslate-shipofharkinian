@@ -41,8 +41,7 @@ describe("Majora's Mask 3-Day Clock & Bomber's Schedule", () => {
         expect(sched.currentDayNum).toBe(2);
         expect(sched.clockText).toBe('3:36 PM');
         expect(sched.hoursUntilMoonfall).toBeCloseTo(38.4, 1); // Day 2 3:36 PM -> 38.4h until Dawn of Day 4
-        expect(sched.regularMasksOwned).toBe(2); // kafeis_mask + blast_mask
-        expect(sched.transformationMasksOwned).toBe(1); // deku_mask
+        expect(sched.owned).toEqual({ regularMasks: 2, transformationMasks: 1, bossRemains: 0 }); // kafeis_mask + blast_mask; deku_mask
         expect(MM_PAUSE_MASK_GRID_24).toHaveLength(24);
         for (const mId of MM_PAUSE_MASK_GRID_24) {
             expect(MM_MASK_GUIDE[mId], `Missing mask guide for ${mId}`).toBeDefined();
@@ -61,9 +60,19 @@ describe("Majora's Mask 3-Day Clock & Bomber's Schedule", () => {
         const kafeiHideout = entry('kafei_pendant_day2');
         expect(kafeiHideout.timingStatus).toBe('active_now');
         expect(kafeiHideout.isHere).toBe(true);
-        expect(kafeiHideout.obtained).toBe(false);
-        expect(entry('sakon_robbery').obtained).toBe(true);
+        expect(kafeiHideout.reward).toBe('missing');
+        expect(entry('sakon_robbery').reward).toBe('obtained');
         expect(entry('cremia_milk_escort').timingStatus).toBe('tonight');
+    });
+});
+
+describe('the Bombers\' schedule without an inventory read', () => {
+    /* On the title and file select the inventory is left out: unknown, so no reward reads as missing. */
+    it('marks every reward untracked and counts nothing', () => {
+        const { inventory: _unread, ...state } = decodeTwoShipSnapshot(mmSnapshot());
+        const sched = evaluateMmBomberSchedule(state);
+        expect(sched.owned).toBeNull();
+        expect(new Set(sched.entries.map(e => e.reward))).toEqual(new Set(['untracked']));
     });
 });
 

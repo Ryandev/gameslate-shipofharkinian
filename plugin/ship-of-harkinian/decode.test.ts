@@ -1,3 +1,4 @@
+import { evaluate } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { decodeSohSnapshot } from './decode.js';
 import { sohSnapshot, waterTempleSnapshot } from './fixtures/snapshots.js';
@@ -41,5 +42,29 @@ describe('decodeSohSnapshot', () => {
         expect(knife.inventory).not.toContain('biggoron_sword');
         const bgs = decodeSohSnapshot({ ...sohSnapshot(), invEquipment: 0x0004, bgsFlag: 1 });
         expect(bgs.inventory).toContain('biggoron_sword');
+    });
+});
+
+/* gSaveContext.gameMode 1 is the title (its attract demo), 2 the file select: not the player's file. */
+describe('what Link holds', () => {
+    it.each([
+        ['on the title', { gameMode: 1 }],
+        ['on the file select', { gameMode: 2 }],
+        ['with no valid save', { hasValidSave: false }],
+    ])('is left out %s: unread, not empty', (_, over) => {
+        const state = decodeSohSnapshot({ ...waterTempleSnapshot(), ...over });
+        expect(state).not.toHaveProperty('inventory');
+        expect(state).not.toHaveProperty('equipped');
+        expect(evaluate({ has: 'iron_boots' }, state)).toBe('unknown');
+    });
+
+    it.each([
+        ['in play', {}],
+        ['paused', { pauseState: 1 }],
+        ['in a screen transition', { inTransition: true }],
+    ])('is read %s', (_, over) => {
+        const state = decodeSohSnapshot({ ...waterTempleSnapshot(), ...over });
+        expect(state.inventory).toContain('iron_boots');
+        expect(state).toHaveProperty('equipped');
     });
 });

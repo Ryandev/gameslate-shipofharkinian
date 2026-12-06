@@ -8,7 +8,7 @@ import {
     isPinCollected,
     isPinHidden,
 } from '@gameslate/sdk';
-import { variantShuffling } from '@gameslate/sdk';
+import { variantShuffling, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { shortMaskName } from './catalogue.js';
 import pack from './pack.js';
@@ -54,6 +54,12 @@ function snapshot(overrides: Partial<TwoShipRawSnapshot> = {}): TwoShipRawSnapsh
     };
 }
 
+/* The items a decoded state holds; these snapshots are in play, so the list is read. */
+function held(s: GameState): string[] {
+    if (!s.inventory) throw new Error('an in-play snapshot reads the inventory');
+    return s.inventory;
+}
+
 /** Everything the decoder can put in `inventory`, across item/mask slots and quest bits. */
 function emittableItemIds(): Set<string> {
     const ids = new Set<string>();
@@ -61,16 +67,16 @@ function emittableItemIds(): Set<string> {
     for (let i = 0; i < codes.length; i += 48) {
         const chunk = codes.slice(i, i + 48);
         const invItems = [...chunk, ...Array<number>(48 - chunk.length).fill(0xff)];
-        decodeTwoShipSnapshot(snapshot({ invItems })).inventory.forEach(id => ids.add(id));
+        held(decodeTwoShipSnapshot(snapshot({ invItems }))).forEach(id => ids.add(id));
     }
-    decodeTwoShipSnapshot(snapshot({ questItems: 0x00ffffff })).inventory.forEach(id =>
+    held(decodeTwoShipSnapshot(snapshot({ questItems: 0x00ffffff }))).forEach(id =>
         ids.add(id),
     );
     /* sword/shield levels live in equipsMask nibbles; dungeon items in dungeonItemsByte */
     for (const equipsMask of [0x01, 0x02, 0x03, 0x10, 0x20]) {
-        decodeTwoShipSnapshot(snapshot({ equipsMask })).inventory.forEach(id => ids.add(id));
+        held(decodeTwoShipSnapshot(snapshot({ equipsMask }))).forEach(id => ids.add(id));
     }
-    decodeTwoShipSnapshot(snapshot({ dungeonItemsByte: 0x07 })).inventory.forEach(id =>
+    held(decodeTwoShipSnapshot(snapshot({ dungeonItemsByte: 0x07 }))).forEach(id =>
         ids.add(id),
     );
     return ids;
@@ -120,6 +126,18 @@ describe('2ship2harkinian pack ↔ decoder', () => {
         expect(strip?.tone).toBe('warning');
         const [bombers] = pack.ui?.timelines?.(state) ?? [];
         expect(bombers?.entries.length).toBeGreaterThan(5);
+    });
+
+    /* Regression: an unread inventory read as "0/20 masks" in the notebook and to the AI. */
+    it('claims no mask counts or rewards when the inventory is not read', () => {
+        const { inventory: _unread, ...state } = decodeTwoShipSnapshot(snapshot({ day: 2 }));
+        const [bombers] = pack.ui?.timelines?.(state) ?? [];
+        expect(bombers?.subtitle ?? '').not.toMatch(/masks/);
+        expect(bombers?.entries.some(e => e.status === 'done')).toBe(false);
+        expect((pack.describeState?.(state) ?? []).join('\n')).not.toMatch(/masks|Giants/);
+        const invItems = [0x37, ...Array<number>(47).fill(0xff)]; /* Kafei's Mask */
+        const read = decodeTwoShipSnapshot(snapshot({ day: 2, invItems }));
+        expect(pack.ui?.timelines?.(read)[0]?.subtitle).toMatch(/1\/20 masks/);
     });
 
     it('derives chapter steps from songs and remains', () => {

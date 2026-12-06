@@ -47,17 +47,21 @@ const TIMING: Record<
 
 function timelines(state: GameState): TimelineView[] {
     const s = evaluateMmBomberSchedule(state);
+    /* the mask count only when the inventory is read: 0/20 would claim the masks are missing */
+    const subtitle = [s.clockText, s.owned && `${s.owned.regularMasks}/20 masks`]
+        .filter(Boolean)
+        .join(' · ');
     return [
         {
             id: 'bombers_notebook',
             title: "Bombers' Notebook",
-            subtitle: `${s.clockText ? `${s.clockText} · ` : ''}${s.regularMasksOwned}/20 masks`,
+            ...(subtitle ? { subtitle } : {}),
             entries: s.entries.map(e => ({
                 id: e.id,
                 title: e.title,
                 when: `${e.timeLabel} · ${e.locationLabel}`,
                 detail: `${e.rewardLabel}. ${e.summary}`,
-                status: e.obtained ? 'done' : TIMING[e.timingStatus],
+                status: e.reward === 'obtained' ? 'done' : TIMING[e.timingStatus],
                 ask: `How do I complete "${e.title}" (${e.timeLabel}, ${e.locationLabel}) for the ${e.rewardLabel}?`,
             })),
         },
@@ -70,9 +74,11 @@ function describeState(state: GameState): string[] {
     facts.push(
         `it is ${PHASE_LABEL[s.currentPhase]}${s.clockText ? ` at ${s.clockText}` : ''}, ${s.hoursUntilMoonfall.toFixed(1)} hours until the moon falls`,
     );
-    facts.push(
-        `${s.regularMasksOwned}/20 masks, ${s.transformationMasksOwned}/4 transformation masks, ${s.bossRemainsOwned}/4 Giants freed`,
-    );
+    if (s.owned) {
+        facts.push(
+            `${s.owned.regularMasks}/20 masks, ${s.owned.transformationMasks}/4 transformation masks, ${s.owned.bossRemains}/4 Giants freed`,
+        );
+    }
     const hearts = readCounter(state, 'heartContainers');
     if (hearts !== undefined) facts.push(`${hearts} heart containers`);
     return facts;

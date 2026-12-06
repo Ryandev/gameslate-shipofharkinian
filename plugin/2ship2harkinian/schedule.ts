@@ -3,6 +3,7 @@ import { readCounter } from '@gameslate/sdk';
 import type {
     EvaluatedMmScheduleEntry,
     MmCyclePhase,
+    MmRewardStatus,
     MmScheduleEntry,
     MmTimingStatus,
 } from './data/bombers.js';
@@ -100,7 +101,8 @@ function timingFor(ev: MmScheduleEntry, clock: CycleClock): MmTimingStatus {
 }
 
 function compareEntries(a: EvaluatedMmScheduleEntry, b: EvaluatedMmScheduleEntry): number {
-    if (a.obtained !== b.obtained) return a.obtained ? 1 : -1;
+    const aDone = a.reward === 'obtained';
+    if (aDone !== (b.reward === 'obtained')) return aDone ? 1 : -1;
     const rank = STATUS_RANK[a.timingStatus] - STATUS_RANK[b.timingStatus];
     if (rank !== 0) return rank;
     if (a.isHere !== b.isHere) return a.isHere ? -1 : 1;
@@ -114,16 +116,34 @@ export interface MmBomberScheduleView {
     clockText: string | null;
     hoursUntilMoonfall: number;
     cycleProgressPct: number;
-    regularMasksOwned: number;
-    transformationMasksOwned: number;
-    bossRemainsOwned: number;
+    /** the counts the inventory gives, or null when it isn't read (unknown, not zero) */
+    owned: MmOwnedCounts | null;
     entries: EvaluatedMmScheduleEntry[];
+}
+
+export interface MmOwnedCounts {
+    regularMasks: number;
+    transformationMasks: number;
+    bossRemains: number;
+}
+
+function rewardFor(ev: MmScheduleEntry, held: ReadonlySet<string> | null): MmRewardStatus {
+    if (!held) return 'untracked';
+    return ev.completedByItems.some(id => held.has(id)) ? 'obtained' : 'missing';
+}
+
+function ownedCounts(held: ReadonlySet<string>): MmOwnedCounts {
+    return {
+        regularMasks: MM_REGULAR_MASKS.filter(m => held.has(m)).length,
+        transformationMasks: MM_TRANSFORMATION_MASKS.filter(m => held.has(m)).length,
+        bossRemains: MM_BOSS_REMAINS.filter(r => held.has(r.id)).length,
+    };
 }
 
 export function evaluateMmBomberSchedule(state: GameState): MmBomberScheduleView {
     const clock = readCycleClock(state);
     const { currentDayNum, isNightNow, clockMin } = clock;
-    const invSet = new Set(state.inventory);
+    const held = state.inventory ? new Set(state.inventory) : null;
 
     const halfDayElapsed = clockMin !== undefined ? toHalfDayOffset(clockMin, isNightNow) : 0;
     const elapsedTotalMin =
@@ -132,7 +152,7 @@ export function evaluateMmBomberSchedule(state: GameState): MmBomberScheduleView
 
     const entries = MM_BOMBER_SCHEDULE.map(ev => ({
         ...ev,
-        obtained: ev.completedByItems.some(id => invSet.has(id)),
+        reward: rewardFor(ev, held),
         isHere: state.locationId === ev.locationId,
         timingStatus: timingFor(ev, clock),
     })).sort(compareEntries);
@@ -147,9 +167,7 @@ export function evaluateMmBomberSchedule(state: GameState): MmBomberScheduleView
             100,
             Math.max(0, Math.round((elapsedTotalMin / CYCLE_MINUTES) * 100)),
         ),
-        regularMasksOwned: MM_REGULAR_MASKS.filter(m => invSet.has(m)).length,
-        transformationMasksOwned: MM_TRANSFORMATION_MASKS.filter(m => invSet.has(m)).length,
-        bossRemainsOwned: MM_BOSS_REMAINS.filter(r => invSet.has(r.id)).length,
+        owned: held ? ownedCounts(held) : null,
         entries,
     };
 }

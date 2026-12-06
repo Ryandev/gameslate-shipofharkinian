@@ -22,8 +22,11 @@ export interface MmScheduleEntry {
 export type MmTimingStatus =
     'active_now' | 'upcoming' | 'active_phase' | 'tonight' | 'passed' | 'other_day';
 
+/** `untracked` when the inventory isn't read (title, file select): unknown, not missing. */
+export type MmRewardStatus = 'obtained' | 'missing' | 'untracked';
+
 export interface EvaluatedMmScheduleEntry extends MmScheduleEntry {
-    obtained: boolean;
+    reward: MmRewardStatus;
     isHere: boolean;
     timingStatus: MmTimingStatus;
 }

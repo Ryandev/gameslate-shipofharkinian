@@ -1,3 +1,4 @@
+import { evaluate } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { MM_OWL_STATUES } from './data/masks.js';
 import { decodeTwoShipSnapshot } from './decode.js';
@@ -54,5 +55,29 @@ describe('decodeTwoShipSnapshot', () => {
             fairiesWoodfall: 15,
         });
         expect(MM_OWL_STATUES).toHaveLength(10);
+    });
+});
+
+/* gSaveContext.gameMode 1 is the title, 2 the file select; neither save context is the player's file. */
+describe('what Link holds', () => {
+    it.each([
+        ['on the title', { gameMode: 1 }],
+        ['on the file select', { gameMode: 2 }],
+        ['with no valid save', { hasValidSave: false }],
+    ])('is left out %s: unread, not empty', (_, over) => {
+        const state = decodeTwoShipSnapshot({ ...mmSnapshot(), ...over });
+        expect(state).not.toHaveProperty('inventory');
+        expect(state).not.toHaveProperty('equipped');
+        expect(evaluate({ has: 'deku_mask' }, state)).toBe('unknown');
+    });
+
+    it.each([
+        ['in play', {}],
+        ['paused', { pauseState: 1 }],
+        ['in a screen transition', { inTransition: true }],
+    ])('is read %s', (_, over) => {
+        const state = decodeTwoShipSnapshot({ ...mmSnapshot(), ...over });
+        expect(state.inventory).toContain('deku_mask');
+        expect(state.equipped).toBe('deku_mask');
     });
 });

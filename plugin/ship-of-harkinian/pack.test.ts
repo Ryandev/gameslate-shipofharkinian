@@ -1,3 +1,4 @@
+import type { GameState } from '@gameslate/sdk';
 import type { SohRawSnapshot } from './decode.js';
 import { decodeSohSnapshot } from './decode.js';
 import { OOT_ITEM_IDS } from './ids.js';
@@ -47,6 +48,12 @@ function snapshot(overrides: Partial<SohRawSnapshot> = {}): SohRawSnapshot {
     };
 }
 
+/* The items a decoded state holds; these snapshots are in play, so the list is read. */
+function held(s: GameState): string[] {
+    if (!s.inventory) throw new Error('an in-play snapshot reads the inventory');
+    return s.inventory;
+}
+
 /** Everything the decoder can put in `inventory`, across item slots, quest bits and equipment. */
 function emittableItemIds(): Set<string> {
     const ids = new Set<string>();
@@ -54,28 +61,28 @@ function emittableItemIds(): Set<string> {
     for (let i = 0; i < itemCodes.length; i += 24) {
         const chunk = itemCodes.slice(i, i + 24);
         const invItems = [...chunk, ...Array<number>(24 - chunk.length).fill(0xff)];
-        decodeSohSnapshot(snapshot({ invItems })).inventory.forEach(id => ids.add(id));
+        held(decodeSohSnapshot(snapshot({ invItems }))).forEach(id => ids.add(id));
     }
     const allQuestBits = 0x00ffffff;
     for (const bgsFlag of [0, 1]) {
         const s = decodeSohSnapshot(
             snapshot({ questItems: allQuestBits, invEquipment: 0xffff, bgsFlag }),
         );
-        s.inventory.forEach(id => ids.add(id));
+        held(s).forEach(id => ids.add(id));
     }
     /* strength upgrade levels 1..3 (bits 6..8) and scale levels 1..2 (bits 9..11) */
     for (const level of [1, 2, 3]) {
-        decodeSohSnapshot(snapshot({ invUpgrades: level << 6 })).inventory.forEach(id =>
+        held(decodeSohSnapshot(snapshot({ invUpgrades: level << 6 }))).forEach(id =>
             ids.add(id),
         );
     }
     for (const level of [1, 2]) {
-        decodeSohSnapshot(snapshot({ invUpgrades: level << 9 })).inventory.forEach(id =>
+        held(decodeSohSnapshot(snapshot({ invUpgrades: level << 9 }))).forEach(id =>
             ids.add(id),
         );
     }
     /* dungeon items only exist inside a dungeon scene (0x00 = Deku Tree) */
-    decodeSohSnapshot(snapshot({ sceneNum: 0, dungeonItemsByte: 0x07 })).inventory.forEach(id =>
+    held(decodeSohSnapshot(snapshot({ sceneNum: 0, dungeonItemsByte: 0x07 }))).forEach(id =>
         ids.add(id),
     );
     return ids;
