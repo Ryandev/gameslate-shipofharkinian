@@ -91,8 +91,12 @@ describe('actorModel', () => {
         expect(posedBy(animation(MANY / 3, 100))).toEqual([[100, 100, 100]]);
     });
 
-    it('poses past a stray index in a joint the pose never reads', () => {
-        expect(posedBy(animation(MANY / 3, 100, MANY - 1))).toEqual([[100, 100, 100]]);
+    it.each([
+        ['the last joint', MANY - 1],
+        /* joint 2's x: the first index past the one limb's pose */
+        ['the first unposed joint', 6],
+    ])('poses past a stray index in %s, which the pose never reads', (_, badIndex) => {
+        expect(posedBy(animation(MANY / 3, 100, badIndex))).toEqual([[100, 100, 100]]);
     });
 
     it.each<[string, Uint8Array | undefined]>([
@@ -104,6 +108,8 @@ describe('actorModel', () => {
 
     it.each<[string, Uint8Array, string]>([
         ["an index past its values in the root's joint", animation(3, 100, 0), 'index 1 of 1 values'],
+        /* joint 1's z: the last index the one limb's pose reads */
+        ['an index past its values in the last posed joint', animation(3, 100, 5), 'index 1 of 1 values'],
         ['values past its end', withU32(animation(1, 100), 6, 1000), '1000 values'],
         ['no joints', animation(0, 100), '0 joints'],
         ['joints past its end', animation(1, 100).subarray(0, HEADER + 18), '1 joints'],

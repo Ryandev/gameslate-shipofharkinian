@@ -8,7 +8,7 @@ import {
     type MapLandmark,
     type MapLayer,
 } from '@gameslate/sdk';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS } from '../data/actor-tables.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
@@ -34,8 +34,15 @@ const ARCHIVES: Record<ZeldaGame, string | undefined> = {
 const REFERENCE = process.env['ZELDA_REFERENCE_REGISTRY'];
 const GAME_IDS: Record<ZeldaGame, string> = { oot: 'ship-of-harkinian', mm: '2ship2harkinian' };
 
+/* the descriptors the archives read through, closed once the file's tests are done */
+const openFds: number[] = [];
+afterAll(() => {
+    for (const fd of openFds.splice(0)) fs.closeSync(fd);
+});
+
 function openArchive(file: string): O2rArchive {
     const fd = fs.openSync(file, 'r');
+    openFds.push(fd);
     return O2rArchive.open({
         name: path.basename(file),
         size: fs.fstatSync(fd).size,
@@ -211,12 +218,12 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
     });
 });
 
-/* every actor token's model from the real archive: a damaged-animation throw would drop a token */
+/* every actor token's model selection and posing from the real archive (not its drawing) */
 describe.each<[ZeldaGame, Readonly<Record<string, readonly [string, string | null]>>]>([
     ['oot', OOT_ACTOR_OBJECTS],
     ['mm', MM_ACTOR_OBJECTS],
 ])('%s actor models from the archive', (game, table) => {
-    it.skipIf(!ARCHIVES[game])('poses every actor without a throw', () => {
+    it.skipIf(!ARCHIVES[game])("selects and poses every actor's model without a throw", () => {
         const base = openArchive(ARCHIVES[game] ?? '');
         const failed: string[] = [];
         for (const [slug, [objectDir, variant]] of Object.entries(table)) {
