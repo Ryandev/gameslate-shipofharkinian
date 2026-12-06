@@ -1,6 +1,7 @@
 /* Hand-written C++ in the shape of the SoH source (SoH has no licence: never paste its code here). */
 import { describe, expect, it } from 'vitest';
 import { calls, parseLocations, parseLogic, parseSceneTable, shape, splitArgs } from './parse.js';
+import { runInSandbox } from '../../shared/sandbox-run.js';
 
 describe('splitArgs', () => {
     it.each<[string, string[]]>([
@@ -98,4 +99,20 @@ describe('parseLogic', () => {
             ['RC_C', ['f(1, 2),x']],
         ]);
     });
+});
+
+describe('splitArgs in the sandbox', () => {
+    /* QuickJS copies a string whole on every `+=`, so an argument built a char at a time is
+     * quadratic there; Node is linear, so only the sandbox shows it */
+    const ARG_CHARS = 2_000_000;
+    it(`splits an argument list of ${ARG_CHARS} chars within the budget`, async () => {
+        const result = await runInSandbox(
+            `import { splitArgs } from './parse.ts';
+const args = splitArgs('a, f(' + 'x,'.repeat(${ARG_CHARS / 2}) + '), "c, d"');
+globalThis.result = args.map(a => a.length);`,
+            __dirname,
+            20_000,
+        );
+        expect(result).toEqual([1, ARG_CHARS + 3, 6]);
+    }, 60_000);
 });

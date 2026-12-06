@@ -111,18 +111,20 @@ const ESCAPES: Record<string, string> = {
     '\f': '\\f',
 };
 
+/* pieces joined once: `+=` a char at a time is quadratic in QuickJS */
 function jsonString(s: string, ensureAscii: boolean): string {
-    let out = '"';
+    const parts = ['"'];
     for (let i = 0; i < s.length; i++) {
         const ch = s.charAt(i);
         const code = s.charCodeAt(i);
         const esc = ESCAPES[ch];
-        if (esc !== undefined) out += esc;
+        if (esc !== undefined) parts.push(esc);
         else if (code < 0x20 || (ensureAscii && code > 0x7e))
-            out += `\\u${code.toString(16).padStart(4, '0')}`;
-        else out += ch;
+            parts.push(`\\u${code.toString(16).padStart(4, '0')}`);
+        else parts.push(ch);
     }
-    return `${out}"`;
+    parts.push('"');
+    return parts.join('');
 }
 
 export interface PyJsonOptions {

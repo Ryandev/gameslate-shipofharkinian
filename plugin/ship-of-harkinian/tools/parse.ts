@@ -53,22 +53,21 @@ export function parseSceneTable(text: string): Map<string, SceneInfo> {
 export function splitArgs(s: string): string[] {
     const args: string[] = [];
     let depth = 0;
-    let cur = '';
+    let start = 0;
     let inStr = false;
-    for (const ch of s) {
+    /* each argument is sliced out, not built up: `+=` a char at a time is quadratic in QuickJS */
+    for (let i = 0; i < s.length; i++) {
+        const ch = s.charAt(i);
         if (ch === '"') inStr = !inStr;
-        if (!inStr) {
-            if (ch === '(' || ch === '{') depth++;
-            else if (ch === ')' || ch === '}') depth--;
-            else if (ch === ',' && depth === 0) {
-                args.push(pyStrip(cur));
-                cur = '';
-                continue;
-            }
+        if (inStr) continue;
+        if (ch === '(' || ch === '{') depth++;
+        else if (ch === ')' || ch === '}') depth--;
+        else if (ch === ',' && depth === 0) {
+            args.push(pyStrip(s.slice(start, i)));
+            start = i + 1;
         }
-        cur += ch;
     }
-    if (cur !== '') args.push(pyStrip(cur));
+    if (start < s.length) args.push(pyStrip(s.slice(start)));
     return args;
 }
 

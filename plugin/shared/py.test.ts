@@ -8,6 +8,7 @@ import {
     pyRound,
     pyStr,
 } from './py.js';
+import { runInSandbox } from './sandbox-run.js';
 
 /* Golden values printed by CPython 3 (repr, round(v,2), round(v,1), round(v), :.1f, :.2f). */
 const GOLDEN: Array<[number, string, string, string, number, string, string]> = [
@@ -82,4 +83,21 @@ describe('pyHtmlEscape', () => {
             '&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&#x27;s&lt;/a&gt;',
         );
     });
+});
+
+describe('pyJsonDumps in the sandbox', () => {
+    /* QuickJS copies a string whole on every `+=`, so a string escaped a char at a time is
+     * quadratic there; Node is linear, so only the sandbox shows it */
+    const TEXT_CHARS = 2_000_000;
+    it(`escapes a string of ${TEXT_CHARS} chars within the budget`, async () => {
+        const result = await runInSandbox(
+            `import { pyJsonDumps } from './py.ts';
+const text = 'ab"\\u00e9'.repeat(${TEXT_CHARS / 4});
+const out = pyJsonDumps(text);
+globalThis.result = [out.length, out.slice(0, 15)];`,
+            __dirname,
+            20_000,
+        );
+        expect(result).toEqual([2 + (TEXT_CHARS / 4) * 10, '"ab\\"\\u00e9ab\\"']);
+    }, 60_000);
 });
