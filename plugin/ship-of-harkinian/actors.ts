@@ -1,5 +1,6 @@
 import type { ActorLabel } from '../zelda/live.js';
 import { labelActor, ootKeeseLabel } from '../zelda/live.js';
+import { OOT_NPC_ACTOR_LABELS } from '../zelda/tools/data/actor-labels.js';
 
 /* Live enemy labels by actor id; a function picks the variant from the actor's params. */
 const OOT_ENEMY_LABELS: ReadonlyMap<number, ActorLabel> = new Map<number, ActorLabel>([
@@ -83,81 +84,11 @@ export function findOotNpcParamLabel(actorId: number, params: number): string | 
     return OOT_NPC_PARAM_LABELS.get(actorId)?.(params);
 }
 
-export const OOT_NPC_LABELS: Record<number, string> = {
-    0x000b: 'Great Fairy',
-    0x0029: 'Princess Zelda',
-    0x003d: 'Shopkeeper',
-    0x0048: 'Sheik',
-    0x004d: 'Princess Zelda',
-    0x0084: 'Talon',
-    0x0085: 'Dampe',
-    0x008f: 'Castle Guard',
-    0x0098: 'Darunia',
-    0x00a1: 'Princess Ruto',
-    0x00a6: 'Rauru',
-    0x00b3: 'Castle Guard',
-    0x00c1: 'Shooting-Gallery Operator',
-    0x00c3: 'Nabooru',
-    0x00cb: 'Ingo',
-    0x00cc: 'Koume & Kotake',
-    0x00d2: 'Princess Ruto',
-    0x00d9: 'Malon',
-    0x00e7: 'Malon',
-    0x0115: 'Skull Kid',
-    0x011a: 'Business Scrub',
-    0x0122: "Dampe's Ghost",
-    0x0124: 'Diving Zora',
-    0x0132: 'Carpenter Boss',
-    0x0133: 'Carpenter',
-    0x0138: 'Gerudo Guard',
-    0x013c: 'Cucco Lady',
-    0x013d: 'Medigoron',
-    0x013e: 'Bean Seller',
-    0x013f: "Carpenter's Son",
-    0x0142: 'Castle Guard',
-    0x0146: 'Saria',
-    0x0149: 'Potion Granny',
-    0x014a: 'Lakeside Scientist',
-    0x014b: 'Bowling Girl',
-    0x014d: 'Kaepora Gaebora',
-    0x0152: 'Goron',
-    0x0153: 'Windmill Man',
-    0x0162: 'Running Man',
-    0x0163: 'Kokiri',
-    0x0164: 'King Zora',
-    0x0167: 'Rooftop Man',
-    0x016a: 'Carpet Merchant',
-    0x016c: 'Graveyard Boy',
-    0x016d: 'Mido',
-    0x016e: 'Townsperson',
-    0x0178: 'Hylian Soldier',
-    0x0179: 'Princess Zelda',
-    0x017b: 'Pierre (Scarecrow)',
-    0x017c: 'Treasure Chest Man',
-    0x0186: 'Gerudo Guard',
-    0x0189: 'Skulltula Family',
-    0x0192: 'Deku Scrub',
-    0x0195: 'Business Scrub',
-    0x019a: 'Cucco Chaser',
-    0x01a4: 'Townsperson',
-    0x01a6: "Carpenter's Son",
-    0x01ac: 'Dancing Couple',
-    0x01ad: 'Townsperson',
-    0x01b8: 'Poe Collector',
-    0x01bc: 'Carpenter',
-    0x01bf: 'Poe Guide',
-    0x01c5: 'Malon',
-    0x01c9: 'Pierre (Scarecrow)',
-    0x01ca: 'Bonooru (Scarecrow)',
-    0x01ce: 'Zora',
-    0x01d0: 'Gerudo Official',
-    0x01d3: 'Princess Zelda',
-    0x01d4: 'Running Man',
-};
 export function getOotEnemyLabel(actorId: number, params: number): string | null {
     return labelActor(OOT_ENEMY_LABELS, actorId, params);
 }
 
 export function getOotNpcLabel(actorId: number, params: number): string | null {
-    return findOotNpcParamLabel(actorId, params) ?? OOT_NPC_LABELS[actorId] ?? null;
+    /* one table for the map pins and the live labels, so the two can't name an NPC differently */
+    return findOotNpcParamLabel(actorId, params) ?? OOT_NPC_ACTOR_LABELS.get(actorId) ?? null;
 }
