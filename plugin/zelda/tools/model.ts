@@ -145,23 +145,31 @@ function readLimb(raw: Uint8Array): Limb {
     };
 }
 
-/* OANM (type 0): frame 0's root translation and each limb's rotation */
-function idlePose(raw: Uint8Array | undefined, limbs: number) {
+/*
+ * OANM (type 0): frame 0's root translation and each limb's rotation. With no animation, or one of
+ * another type (Link's, curves: not read here), the skeleton keeps its bind pose, which is real.
+ */
+function idlePose(anim: { path: string; raw: Uint8Array } | undefined, limbs: number) {
     const rots: Array<[number, number, number]> = Array.from({ length: limbs }, () => [0, 0, 0]);
     let root: [number, number, number] = [0, 0, 0];
-    const body = raw?.subarray(HEADER);
-    if (!body || body.length < 16) return { root, rots };
+    if (!anim) return { root, rots };
+    const body = anim.raw.subarray(HEADER);
+    const damaged = (what: string) => new Error(`${anim.path}: damaged animation (${what})`);
+    if (body.length < 4) throw damaged(`${body.length} bytes`);
     const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
-    const type = view.getUint32(0, true);
+    if (view.getUint32(0, true) !== 0) return { root, rots };
+    if (body.length < 16) throw damaged(`${body.length} bytes`);
     const dataCount = view.getUint32(6, true);
-    if (type !== 0 || 14 + dataCount * 2 > body.length) return { root, rots };
+    if (14 + dataCount * 2 > body.length) throw damaged(`${dataCount} values`);
     const data = (i: number) => view.getInt16(10 + i * 2, true);
     const jointCount = view.getUint32(10 + dataCount * 2, true);
-    if (jointCount < 1 || 14 + dataCount * 2 + jointCount * 6 > body.length) return { root, rots };
+    if (jointCount < 1 || 14 + dataCount * 2 + jointCount * 6 > body.length)
+        throw damaged(`${jointCount} joints`);
     const idx = Array.from({ length: jointCount * 3 }, (_, i) =>
         view.getUint16(14 + dataCount * 2 + i * 2, true),
     );
-    if (extent(idx, 'animation joint indices').max >= dataCount) return { root, rots };
+    const maxIndex = extent(idx, 'animation joint indices').max;
+    if (maxIndex >= dataCount) throw damaged(`index ${maxIndex} of ${dataCount} values`);
     const at = (i: number) => data(idx[i] ?? 0);
     root = [at(0), at(1), at(2)];
     for (let k = 0; k < Math.min(limbs, jointCount - 1); k++) {
@@ -178,6 +186,13 @@ export interface ActorModel {
     mouthTex: string | null;
     anyTex: string | null;
     tlut: string | null;
+}
+
+/* a file the archive lists (its magic was read from it) */
+function getFile(base: O2rArchive, path: string): Uint8Array {
+    const raw = base.read(path);
+    if (!raw) throw new Error(`${path} is listed but can't be read`);
+    return raw;
 }
 
 /** The object's files (sorted, as the Python lists them), with each one's resource magic. */
@@ -244,13 +259,15 @@ function poseSkeleton(
     const skel = files.find(f => magic.get(f) === 'LKSO');
     if (!skel) return;
     const anims = files.filter(f => magic.get(f) === 'MNAO');
-    const anim = anims.find(a => /(Idle|Wait|Stand|Float|Hover|Fly|Walk)/i.test(a)) ?? anims[0];
+    const animPath = anims.find(a => /(Idle|Wait|Stand|Float|Hover|Fly|Walk)/i.test(a)) ?? anims[0];
     const limbs = limbPaths(base.read(skel)?.subarray(HEADER) ?? new Uint8Array())
         .filter(p => base.has(p))
         .map(p => readLimb(base.read(p) ?? new Uint8Array(HEADER + 8)));
     if (actor.game === 'oot' && actor.objectDir === 'object_box')
         ootChestLimbs(files, actor.variant, limbs);
-    const { root, rots } = idlePose(anim ? base.read(anim) : undefined, limbs.length);
+    const anim =
+        animPath === undefined ? undefined : { path: animPath, raw: getFile(base, animPath) };
+    const { root, rots } = idlePose(anim, limbs.length);
     const visited = new Set<number>();
     const walk = (idx: number, parent: Mat4): void => {
         const limb = limbs[idx];

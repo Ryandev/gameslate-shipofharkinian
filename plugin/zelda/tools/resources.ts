@@ -38,15 +38,17 @@ const objectAt = (value: unknown, key: string): Record<string, unknown> | null =
 
 function portSettings(inputs: readonly InputFile[], game: ZeldaGame): PortSettings {
     const file = inputs.find(f => f.name === CONFIG[game]);
-    const none = { useAlt: true, disabledMods: new Set<string>() };
-    if (!file) return none;
+    /* no settings file: the port runs on its defaults, so these are the real settings */
+    if (!file) return { useAlt: true, disabledMods: new Set<string>() };
     let json: unknown;
     try {
         /* the keys read here are ASCII, so UTF-8 elsewhere in the file doesn't matter */
         json = JSON.parse(new Bytes(file.read(0, file.size)).toString('latin1'));
-    } catch {
-        /* the port rewrites its settings while running; the Python ignores an unreadable one too */
-        return none;
+    } catch (err) {
+        /* a half-written or broken file may switch packs off: defaults would be a guess */
+        throw new Error(`${file.name} isn't readable JSON (if the game was saving it, run again)`, {
+            cause: err,
+        });
     }
     const cvars = objectAt(json, 'CVars');
     /* SoH: CVAR_SETTING("AltAssets"), default on; 2Ship's is left as the Python leaves it */

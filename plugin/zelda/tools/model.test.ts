@@ -66,20 +66,36 @@ describe('actorModel', () => {
         expect(actorModel(base, 'object_big', null, 'oot')?.calls.map(c => c.dl)).toEqual([DL]);
     });
 
-    /* the root limb sits at the pose's root translation (all three read from the one datum) */
-    it.each<[string, number | undefined, [number, number, number]]>([
-        ['every index in range: posed', undefined, [100, 100, 100]],
-        ['one index past the data: unposed', MANY - 1, [0, 0, 0]],
-    ])(`an idle animation of ${MANY} joint indices, %s`, (_, badIndex, rootAt) => {
-        const limbPath = `${DIR}/gBodyLimb`;
-        const base = archive({
-            [`${DIR}/gIdleAnim`]: animation(MANY / 3, 100, badIndex),
-            [`${DIR}/gSkel`]: skeleton(limbPath),
-            [limbPath]: limb(),
+    const LIMB = `${DIR}/gBodyLimb`;
+    const posedBy = (anim: Uint8Array | undefined) => {
+        const files: Record<string, Uint8Array> = {
+            [`${DIR}/gSkel`]: skeleton(LIMB),
+            [LIMB]: limb(),
             [DL]: resource('TLDO', new Uint8Array()),
-        });
-        const calls = actorModel(base, 'object_big', null, 'oot')?.calls ?? [];
+        };
+        if (anim) files[`${DIR}/gIdleAnim`] = anim;
+        const calls = actorModel(archive(files), 'object_big', null, 'oot')?.calls ?? [];
         expect(calls.map(c => c.dl)).toEqual([DL]);
-        expect(calls.map(c => transform(c.matrix, 0, 0, 0))).toEqual([rootAt]);
+        /* the root limb sits at the pose's root translation (all three read from the one datum) */
+        return calls.map(c => transform(c.matrix, 0, 0, 0));
+    };
+
+    it(`poses from an idle animation of ${MANY} joint indices`, () => {
+        expect(posedBy(animation(MANY / 3, 100))).toEqual([[100, 100, 100]]);
+    });
+
+    it.each<[string, Uint8Array | undefined]>([
+        ['no animation', undefined],
+        ["another type's animation (Link's)", resource('MNAO', Uint8Array.of(1, 0, 0, 0))],
+    ])('keeps the bind pose with %s', (_, anim) => {
+        expect(posedBy(anim)).toEqual([[0, 0, 0]]);
+    });
+
+    it.each<[string, Uint8Array, string]>([
+        ['an index past its values', animation(MANY / 3, 100, MANY - 1), 'index 1 of 1 values'],
+        ['joints past its end', animation(1, 100).subarray(0, HEADER + 18), '1 joints'],
+        ['too short to read', resource('MNAO', new Uint8Array(8)), '8 bytes'],
+    ])('refuses a damaged animation: %s', (_, anim, what) => {
+        expect(() => posedBy(anim)).toThrow(`${DIR}/gIdleAnim: damaged animation (${what})`);
     });
 });

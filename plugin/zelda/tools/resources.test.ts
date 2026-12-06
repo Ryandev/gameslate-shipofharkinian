@@ -56,10 +56,16 @@ describe('ZeldaResources', () => {
         expect(text(r.read('tex/nut'))).toBe('base nut');
     });
 
-    it('treats an unreadable settings file as none, as the Python does', () => {
+    it("uses the port's defaults with no settings file", () => {
+        expect(text(ZeldaResources.open([base, packA], 'oot', base).read('tex/sword'))).toBe(
+            'pack a alt sword',
+        );
+    });
+
+    it('refuses an unreadable settings file: its switches would be guessed', () => {
         const broken = file('shipofharkinian.json', new TextEncoder().encode('{ half written'));
-        expect(text(ZeldaResources.open([broken, base], 'oot', base).read('tex/nut'))).toBe(
-            'base alt nut',
+        expect(() => ZeldaResources.open([broken, base], 'oot', base)).toThrow(
+            "shipofharkinian.json isn't readable JSON (if the game was saving it, run again)",
         );
     });
 });
