@@ -96,7 +96,7 @@ export const OOT_NPC_LABELS: Record<number, string> = {
     0x00a1: 'Princess Ruto',
     0x00a6: 'Rauru',
     0x00b3: 'Castle Guard',
-    0x00c1: 'Shooting Gallery Man',
+    0x00c1: 'Shooting-Gallery Operator',
     0x00c3: 'Nabooru',
     0x00cb: 'Ingo',
     0x00cc: 'Koume & Kotake',

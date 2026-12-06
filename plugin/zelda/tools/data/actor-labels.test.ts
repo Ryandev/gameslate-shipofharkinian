@@ -87,7 +87,8 @@ describe.each(GAMES)('%s chest labels', (_game, labels, items) => {
     });
 });
 
-/* Labels that once named the wrong character, checked against each overlay's Description or code. */
+/* Labels that once named the wrong character, checked against each overlay's Description or code
+ * (or, with neither naming it, the character's Zelda Wiki page). */
 describe('actor labels name the decomp actor', () => {
     const rows: [number, string, ReadonlyMap<number, string>][] = [
         [0x00b6, 'Muscle Block', OOT_ENEMY_ACTOR_LABELS], // En_Brob
@@ -100,6 +101,7 @@ describe('actor labels name the decomp actor', () => {
         [0x0065, 'Mad Jelly & Gekko', MM_ENEMY_ACTOR_LABELS], // En_Bigslime
         [0x0201, "Goron Elder's Son", MM_NPC_ACTOR_LABELS], // En_Gk
         [0x0244, 'Juggler', MM_NPC_ACTOR_LABELS], // En_Ja
+        [0x00c1, 'Shooting-Gallery Operator', OOT_NPC_ACTOR_LABELS], // En_Syateki_Man, Zelda Wiki
     ];
     it.each(rows)('actor %d is %s', (id, label, labels) => {
         expect(labels.get(id)).toBe(label);
