@@ -77,6 +77,7 @@ panels:
 ## Limitations
 
 - **Not tracked:** on the title screen and the file select the inventory, the equipped item, the counters (hearts, rupees, upgrades), the objectives and the flags read "Not tracked": the save context there isn't the player's file (`readsPlayersSave`, `zelda/live.ts`).
+- **Not tracked:** in a Randomizer file, holding a Spiritual Stone or Medallion doesn't mark its dungeon's objective done: there the item could come from anywhere. The registry's `completedByItems` decide those objectives, not the decoder (`OOT_OBJECTIVE_ITEMS`, `zelda/tools/data/objective-items.ts`).
 - **Not tracked:** 7 of the 34 Pieces of Heart in the checklist: the Tektite Grotto's freestanding one, the child fishing prize, the 1000-point horseback archery prize, the Lost Dog, the 50-token Gold Skulltula reward and the two frog prizes on Zora's River. Grottos share one scene's collect flags, and the others are rewards SoH's check list ties to no chest, collect or `ItemGetInf` flag (`heartTrack`, `tools/build.ts`).
 - **Not shown:** until the player builds the assets, there is no map (the registry has none), and the Gold Skulltula, Piece of Heart and Chest checklists are empty: they come from `notes/check-notes.json`, built on the player's PC from SoH's source.
 - **Not shown:** Pieces of Heart outside chests (freestanding ones and rewards) have no map pin; only Piece of Heart chests are pinned. The checklist still lists them (`zelda/tools/map/room-pins.ts`; `placeMmPins` in `zelda/tools/map/location.ts` pins freestanding ones for Majora's Mask only).
@@ -84,6 +85,7 @@ panels:
 - **Not shown:** chests whose contents the pin table doesn't name, among them the green, blue and red rupee chests, have no map pin; the Chests checklist still lists all 179 (`OOT_CHEST_GI_LABELS`, `zelda/tools/data/actor-labels.ts`).
 - **Not shown:** an actor within 22 px of the floorplan's edge gets no pin (`PIN_MARGIN`, `zelda/tools/map/room-pins.ts`).
 - **Not shown:** other players aren't on the map, and there are no timelines (front matter: `rivalsOrPlayers: none`, `timelines: false`).
+- **Can be wrong:** a map built by a plugin before `completedByItems` lists the Stone and Medallion objectives without them, so they read incomplete with the item held until the assets are rebuilt (the extracted map's objectives replace the registry's).
 - **Can be wrong:** on a Master Quest file, the checklists list the vanilla dungeons' chests and Gold Skulltulas: the notes take only SoH's vanilla checks (`isVanilla`, `tools/build.ts`).
 - **Not supported:** builds other than Ship of Harkinian 9.1.2 on Linux x64 and the N64 US 1.2 ROM (`CZLE.2`): US 1.0/1.1 ROMs and Windows SoH builds are not yet probed.
 

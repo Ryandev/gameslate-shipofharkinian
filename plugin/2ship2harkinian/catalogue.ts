@@ -15,6 +15,7 @@ import {
     MM_QUICK_REFERENCE_CARDS,
 } from './schedule.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
+import { MM_COUNTER_ROW } from '../zelda/counter-row.js';
 import { METER_COUNTERS } from '../zelda/live.js';
 
 /* "Mask of Truth" → "Truth", "Postman's Hat" → "Postman": the slot shows the distinguishing word. */
@@ -89,6 +90,8 @@ export const counters: CatalogueCounter[] = [
     { id: 'rupees', label: 'Rupees' },
     { id: 'swampSkulltulas', label: 'Swamp Spider House', icon: 'gold_skulltula', max: 30 },
     { id: 'oceanSkulltulas', label: 'Oceanside Spider House', icon: 'gold_skulltula', max: 30 },
+    /* the Spider House the player is in: the counter row's Skulltulas */
+    { id: 'skulltulas', label: 'Gold Skulltulas here', icon: 'gold_skulltula', max: 30 },
     { id: 'fairiesWoodfall', label: 'Woodfall Fairies', max: 15 },
     { id: 'fairiesSnowhead', label: 'Snowhead Fairies', max: 15 },
     { id: 'fairiesGreatBay', label: 'Great Bay Fairies', max: 15 },
@@ -270,6 +273,7 @@ export const catalogue: Catalogue = {
     ],
     items,
     counters,
+    counterRow: MM_COUNTER_ROW,
     flagSets: ['owls'],
     inventoryLayouts: [
         {

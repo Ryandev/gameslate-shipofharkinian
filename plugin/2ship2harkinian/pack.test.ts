@@ -98,7 +98,7 @@ describe('2ship2harkinian pack ↔ decoder', () => {
     it('every catalogue counter is emitted by the decoder', () => {
         const state = decodeTwoShipSnapshot(snapshot());
         /* skulltulas/swamp/ocean counts only exist inside the spider houses */
-        const sceneOnly = new Set(['swampSkulltulas', 'oceanSkulltulas']);
+        const sceneOnly = new Set(['skulltulas', 'swampSkulltulas', 'oceanSkulltulas']);
         const missing = pack.catalogue.counters
             .map(c => c.id)
             .filter(id => !sceneOnly.has(id) && state.counters?.[id] === undefined);

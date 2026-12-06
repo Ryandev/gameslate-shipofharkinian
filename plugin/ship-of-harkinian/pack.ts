@@ -1,6 +1,7 @@
 import type { Catalogue, CatalogueChip, CollectibleSet, GamePack, GameState } from '@gameslate/sdk';
 import { readCounter } from '@gameslate/sdk';
 import { chestItemRules, DUNGEON_ITEM_RULES } from '../zelda/chests.js';
+import { OOT_COUNTER_ROW } from '../zelda/counter-row.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';
 import { counters, inventoryLayouts, items, TRADE_SEQUENCE } from './catalogue/items.js';
 import { missions } from './catalogue/missions.js';
@@ -65,6 +66,7 @@ export const catalogue: Catalogue = {
     counters,
     flagSets: ['gs', 'itemGetInf'],
     inventoryLayouts,
+    counterRow: OOT_COUNTER_ROW,
     missions,
     collectibles,
     reference,

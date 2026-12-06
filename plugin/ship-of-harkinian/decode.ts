@@ -1,4 +1,4 @@
-import type { EnemyActor, GamePhase, GameState, NpcActor, ObjectiveStatus } from '@gameslate/sdk';
+import type { EnemyActor, GamePhase, GameState, NpcActor } from '@gameslate/sdk';
 import {
     healthFraction,
     magicFraction,
@@ -173,24 +173,6 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
     };
 }
 
-/* Quest objectives done once their item is held. */
-const OBJECTIVE_ITEMS: ReadonlyArray<readonly [string, string]> = [
-    ['emerald', 'kokiri_emerald'],
-    ['ruby', 'goron_ruby'],
-    ['sapphire', 'zora_sapphire'],
-    ['forest_medallion', 'medallion_forest'],
-    ['fire_medallion', 'medallion_fire'],
-    ['water_medallion', 'medallion_water'],
-    ['shadow_medallion', 'medallion_shadow'],
-    ['spirit_medallion', 'medallion_spirit'],
-];
-
-function objectivesFor(items: Set<string>): Record<string, ObjectiveStatus> {
-    return Object.fromEntries(
-        OBJECTIVE_ITEMS.map(([id, item]) => [id, items.has(item) ? 'complete' : 'incomplete']),
-    );
-}
-
 const FIRST_BOTTLE_ITEM = 0x14;
 const LAST_BOTTLE_ITEM = 0x20;
 
@@ -285,7 +267,8 @@ function saveFields(snap: SohRawSnapshot): ZeldaSaveFields {
         stats: legacyStats(snap, counters),
         inventory: Array.from(items),
         equipped,
-        objectives: objectivesFor(items),
+        /* the stones and medallions are the registry's completedByItems: the sdk decides */
+        objectives: {},
         flags: flagsFor(snap, items),
     };
 }

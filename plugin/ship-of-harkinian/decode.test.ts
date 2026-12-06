@@ -1,6 +1,7 @@
-import { evaluate, getObjectiveStatus, type ObjectiveMeta } from '@gameslate/sdk';
+import { evaluate, getObjectiveStatus } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { decodeSohSnapshot, type SohRawSnapshot } from './decode.js';
+import { OOT_SCENES } from '../zelda/tools/data/oot-scenes.js';
 import { sohSnapshot, waterTempleSnapshot } from './fixtures/snapshots.js';
 
 describe('decodeSohSnapshot', () => {
@@ -54,7 +55,9 @@ describe("the player's save", () => {
             questItems: waterTempleSnapshot().questItems | (1 << 18),
             ...over,
         });
-    const emerald: ObjectiveMeta = { id: 'emerald', label: "Obtain the Kokiri's Emerald" };
+    /* the objective as the registry and the extracted maps list it: the Emerald completes it */
+    const emerald = OOT_SCENES.flatMap(s => s.objectives ?? []).find(o => o.id === 'emerald');
+    if (!emerald) throw new Error('no emerald objective');
 
     it.each([
         ['on the title', { gameMode: 1 }],
@@ -68,7 +71,8 @@ describe("the player's save", () => {
         expect(evaluate({ has: 'iron_boots' }, state)).toBe('unknown');
         expect(state.objectives).toEqual({});
         expect(state.flags).toEqual({});
-        expect(getObjectiveStatus(emerald, state, false)).not.toBe('complete');
+        /* the decoder reports no objectives: the sdk can't tell, so unknown, not incomplete */
+        expect(getObjectiveStatus(emerald, state, false)).toBe('unknown');
     });
 
     it.each([
@@ -81,6 +85,10 @@ describe("the player's save", () => {
         expect(state.equipped).toBe('master_sword');
         expect(state.counters?.['heartContainers']).toBe(10);
         expect(state.flags['deku_tree_clear']).toBe(true);
+        /* the registry's completedByItems decide it, not the decoder */
+        expect(state.objectives).toEqual({});
         expect(getObjectiveStatus(emerald, state, false)).toBe('complete');
+        const without = withEmerald({ ...over, questItems: waterTempleSnapshot().questItems & ~(1 << 18) });
+        expect(getObjectiveStatus(emerald, without, false)).toBe('incomplete');
     });
 });

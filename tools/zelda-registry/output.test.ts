@@ -6,6 +6,7 @@ import {
     getObjectiveStatus,
     HintGraphSchema,
     isPinCollected,
+    objectivesById,
     variantShuffling,
     type GameState,
     type MapLandmark,
@@ -13,6 +14,9 @@ import {
 import { describe, expect, it } from 'vitest';
 import mmPack from '../../plugin/2ship2harkinian/pack.js';
 import { decodeTwoShipSnapshot } from '../../plugin/2ship2harkinian/decode.js';
+import { decodeSohSnapshot } from '../../plugin/ship-of-harkinian/decode.js';
+import { waterTempleSnapshot } from '../../plugin/ship-of-harkinian/fixtures/snapshots.js';
+import { MM_OBJECTIVE_ITEMS, OOT_OBJECTIVE_ITEMS } from '../../plugin/zelda/tools/data/objective-items.js';
 import { MM_SCENE_IDS } from '../../plugin/2ship2harkinian/ids.js';
 import { OOT_SCENE_IDS } from '../../plugin/ship-of-harkinian/ids.js';
 import { mmSnapshot } from '../../plugin/2ship2harkinian/fixtures/snapshots.js';
@@ -27,6 +31,8 @@ import { roomPins } from '../../plugin/zelda/tools/map/room-pins.js';
  */
 
 const REGISTRY_DIR = path.resolve(__dirname, '../../plugin/registry');
+/* gSaveContext.gameMode on the title screen */
+const TITLE = 1;
 const readJson = (file: string): unknown =>
     JSON.parse(fs.readFileSync(path.join(REGISTRY_DIR, file), 'utf8'));
 
@@ -108,6 +114,41 @@ describe('the Zelda registry data', () => {
         expect(getObjectiveStatus(bossGoal, withSonata, shuffled(withSonata))).toBe('incomplete');
         expect(getObjectiveStatus(sonataGoal, rando, shuffled(rando))).toBe('incomplete');
     });
+
+    /* The decoders report no objectives: the registry's completedByItems decide the stones,
+     * medallions, Ocarina and Remains, and on the title (no save read) they can't be known. */
+    it.each([
+        [
+            'Ocarina of Time',
+            sohManifest,
+            OOT_OBJECTIVE_ITEMS,
+            decodeSohSnapshot({ ...waterTempleSnapshot(), gameMode: TITLE }),
+            decodeSohSnapshot(waterTempleSnapshot()),
+        ],
+        [
+            "Majora's Mask",
+            mmManifest,
+            MM_OBJECTIVE_ITEMS,
+            decodeTwoShipSnapshot({ ...mmSnapshot(), gameMode: TITLE }),
+            decodeTwoShipSnapshot(mmSnapshot()),
+        ],
+    ] as const)(
+        '%s: item objectives read unknown on the title, and follow the item in play',
+        (_, manifest, table, title, inPlay) => {
+            const objectives = objectivesById(manifest);
+            for (const [id, item] of Object.entries(table)) {
+                const meta = objectives.get(id);
+                if (!meta) throw new Error(`no objective ${id}`);
+                expect(getObjectiveStatus(meta, title, false), id).toBe('unknown');
+                const others = (inPlay.inventory ?? []).filter(i => i !== item);
+                const held = { ...inPlay, inventory: [...others, item] };
+                expect(getObjectiveStatus(meta, held, false), id).toBe('complete');
+                expect(getObjectiveStatus(meta, { ...inPlay, inventory: others }, false), id).toBe(
+                    'incomplete',
+                );
+            }
+        },
+    );
 
     it('has hints whose locations and items all exist, on every location with a map', () => {
         for (const [manifest, graph] of [

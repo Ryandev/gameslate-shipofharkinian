@@ -1,7 +1,8 @@
 /* Majora's Mask locations (names, areas, objectives, scene folders) and items: our own tables. */
 import type { ExtraLocationSpec, ItemSpec, SceneSpec } from './specs.js';
+import { MM_OBJECTIVE_ITEMS, withObjectiveItems } from './objective-items.js';
 
-export const MM_SCENES: readonly SceneSpec[] = [
+const SCENES: readonly SceneSpec[] = [
     {
         id: 'south_clock_town',
         name: 'South Clock Town',
@@ -680,6 +681,11 @@ export const MM_SCENES: readonly SceneSpec[] = [
         scene: 'Z2_KYOJINNOMA',
     },
 ];
+
+export const MM_SCENES: readonly SceneSpec[] = withObjectiveItems(
+    SCENES,
+    MM_OBJECTIVE_ITEMS,
+);
 
 export const MM_EXTRA_LOCATIONS: readonly ExtraLocationSpec[] = [
     { id: 'file_select', name: 'File Select', act: 'Main Menu' },

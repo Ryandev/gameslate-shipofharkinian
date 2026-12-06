@@ -44,7 +44,10 @@
       "objectives": [
         {
           "id": "ocarina_reclaimed",
-          "label": "Reclaim the Ocarina of Time on the Clock Tower roof"
+          "label": "Reclaim the Ocarina of Time on the Clock Tower roof",
+          "completedByItems": [
+            "ocarina_of_time"
+          ]
         }
       ]
     },
@@ -78,7 +81,10 @@
       "objectives": [
         {
           "id": "odolwa",
-          "label": "Purify Woodfall & claim Odolwa's Remains"
+          "label": "Purify Woodfall & claim Odolwa's Remains",
+          "completedByItems": [
+            "remains_odolwa"
+          ]
         }
       ]
     },
@@ -88,7 +94,10 @@
       "objectives": [
         {
           "id": "odolwa",
-          "label": "Purify Woodfall & claim Odolwa's Remains"
+          "label": "Purify Woodfall & claim Odolwa's Remains",
+          "completedByItems": [
+            "remains_odolwa"
+          ]
         }
       ]
     },
@@ -105,7 +114,10 @@
         },
         {
           "id": "odolwa",
-          "label": "Purify Woodfall & claim Odolwa's Remains"
+          "label": "Purify Woodfall & claim Odolwa's Remains",
+          "completedByItems": [
+            "remains_odolwa"
+          ]
         }
       ]
     },
@@ -122,7 +134,10 @@
         },
         {
           "id": "odolwa",
-          "label": "Reach Woodfall & purify Woodfall Temple"
+          "label": "Reach Woodfall & purify Woodfall Temple",
+          "completedByItems": [
+            "remains_odolwa"
+          ]
         }
       ]
     },
@@ -139,7 +154,10 @@
         },
         {
           "id": "odolwa",
-          "label": "Rescue the Deku Princess from Woodfall Temple"
+          "label": "Rescue the Deku Princess from Woodfall Temple",
+          "completedByItems": [
+            "remains_odolwa"
+          ]
         }
       ]
     },
@@ -182,7 +200,10 @@
         },
         {
           "id": "odolwa",
-          "label": "Raise Woodfall Temple & claim Odolwa's Remains"
+          "label": "Raise Woodfall Temple & claim Odolwa's Remains",
+          "completedByItems": [
+            "remains_odolwa"
+          ]
         }
       ]
     },
@@ -199,7 +220,10 @@
         },
         {
           "id": "odolwa",
-          "label": "Defeat Odolwa & rescue the Deku Princess"
+          "label": "Defeat Odolwa & rescue the Deku Princess",
+          "completedByItems": [
+            "remains_odolwa"
+          ]
         }
       ]
     },
@@ -209,7 +233,10 @@
       "objectives": [
         {
           "id": "odolwa",
-          "label": "Defeat Odolwa"
+          "label": "Defeat Odolwa",
+          "completedByItems": [
+            "remains_odolwa"
+          ]
         }
       ]
     },
@@ -219,7 +246,10 @@
       "objectives": [
         {
           "id": "goht",
-          "label": "End the endless winter at Snowhead"
+          "label": "End the endless winter at Snowhead",
+          "completedByItems": [
+            "remains_goht"
+          ]
         }
       ]
     },
@@ -236,7 +266,10 @@
         },
         {
           "id": "goht",
-          "label": "End the endless winter at Snowhead"
+          "label": "End the endless winter at Snowhead",
+          "completedByItems": [
+            "remains_goht"
+          ]
         }
       ]
     },
@@ -257,7 +290,10 @@
         },
         {
           "id": "goht",
-          "label": "End the endless winter at Snowhead"
+          "label": "End the endless winter at Snowhead",
+          "completedByItems": [
+            "remains_goht"
+          ]
         }
       ]
     },
@@ -281,7 +317,10 @@
         },
         {
           "id": "goht",
-          "label": "Clear Snowhead Temple"
+          "label": "Clear Snowhead Temple",
+          "completedByItems": [
+            "remains_goht"
+          ]
         }
       ]
     },
@@ -309,7 +348,10 @@
         },
         {
           "id": "goht",
-          "label": "Clear Snowhead Temple"
+          "label": "Clear Snowhead Temple",
+          "completedByItems": [
+            "remains_goht"
+          ]
         }
       ]
     },
@@ -326,7 +368,10 @@
         },
         {
           "id": "goht",
-          "label": "Reach Snowhead & defeat Goht"
+          "label": "Reach Snowhead & defeat Goht",
+          "completedByItems": [
+            "remains_goht"
+          ]
         }
       ]
     },
@@ -340,7 +385,10 @@
       "objectives": [
         {
           "id": "goht",
-          "label": "Cross the Snowhead chasms"
+          "label": "Cross the Snowhead chasms",
+          "completedByItems": [
+            "remains_goht"
+          ]
         }
       ]
     },
@@ -357,7 +405,10 @@
         },
         {
           "id": "goht",
-          "label": "Calm the blizzard giant & clear Snowhead Temple"
+          "label": "Calm the blizzard giant & clear Snowhead Temple",
+          "completedByItems": [
+            "remains_goht"
+          ]
         }
       ]
     },
@@ -374,7 +425,10 @@
         },
         {
           "id": "goht",
-          "label": "Ascend the central pillar & defeat Goht"
+          "label": "Ascend the central pillar & defeat Goht",
+          "completedByItems": [
+            "remains_goht"
+          ]
         }
       ]
     },
@@ -384,7 +438,10 @@
       "objectives": [
         {
           "id": "goht",
-          "label": "Defeat Goht"
+          "label": "Defeat Goht",
+          "completedByItems": [
+            "remains_goht"
+          ]
         }
       ]
     },
@@ -432,7 +489,10 @@
         },
         {
           "id": "gyorg",
-          "label": "Calm Great Bay & defeat Gyorg"
+          "label": "Calm Great Bay & defeat Gyorg",
+          "completedByItems": [
+            "remains_gyorg"
+          ]
         }
       ]
     },
@@ -449,7 +509,10 @@
         },
         {
           "id": "gyorg",
-          "label": "Board the Giant Turtle & clear Great Bay Temple"
+          "label": "Board the Giant Turtle & clear Great Bay Temple",
+          "completedByItems": [
+            "remains_gyorg"
+          ]
         }
       ]
     },
@@ -474,7 +537,10 @@
         },
         {
           "id": "gyorg",
-          "label": "Calm Great Bay & defeat Gyorg"
+          "label": "Calm Great Bay & defeat Gyorg",
+          "completedByItems": [
+            "remains_gyorg"
+          ]
         }
       ]
     },
@@ -491,7 +557,10 @@
         },
         {
           "id": "gyorg",
-          "label": "Awaken the Giant Turtle & clear Great Bay Temple"
+          "label": "Awaken the Giant Turtle & clear Great Bay Temple",
+          "completedByItems": [
+            "remains_gyorg"
+          ]
         }
       ]
     },
@@ -527,7 +596,10 @@
         },
         {
           "id": "gyorg",
-          "label": "Clear Great Bay Temple"
+          "label": "Clear Great Bay Temple",
+          "completedByItems": [
+            "remains_gyorg"
+          ]
         }
       ]
     },
@@ -537,7 +609,10 @@
       "objectives": [
         {
           "id": "gyorg",
-          "label": "Infiltrate Pirates' Fortress"
+          "label": "Infiltrate Pirates' Fortress",
+          "completedByItems": [
+            "remains_gyorg"
+          ]
         }
       ]
     },
@@ -561,7 +636,10 @@
         },
         {
           "id": "gyorg",
-          "label": "Clear Great Bay Temple"
+          "label": "Clear Great Bay Temple",
+          "completedByItems": [
+            "remains_gyorg"
+          ]
         }
       ]
     },
@@ -578,7 +656,10 @@
         },
         {
           "id": "gyorg",
-          "label": "Reverse the water current & defeat Gyorg"
+          "label": "Reverse the water current & defeat Gyorg",
+          "completedByItems": [
+            "remains_gyorg"
+          ]
         }
       ]
     },
@@ -588,7 +669,10 @@
       "objectives": [
         {
           "id": "gyorg",
-          "label": "Defeat Gyorg"
+          "label": "Defeat Gyorg",
+          "completedByItems": [
+            "remains_gyorg"
+          ]
         }
       ]
     },
@@ -598,7 +682,10 @@
       "objectives": [
         {
           "id": "twinmold",
-          "label": "Cross into Ikana Canyon"
+          "label": "Cross into Ikana Canyon",
+          "completedByItems": [
+            "remains_twinmold"
+          ]
         }
       ]
     },
@@ -622,7 +709,10 @@
         },
         {
           "id": "twinmold",
-          "label": "Conquer Stone Tower Temple"
+          "label": "Conquer Stone Tower Temple",
+          "completedByItems": [
+            "remains_twinmold"
+          ]
         }
       ]
     },
@@ -640,7 +730,10 @@
       "objectives": [
         {
           "id": "twinmold",
-          "label": "Put Ikana's restless spirits to rest"
+          "label": "Put Ikana's restless spirits to rest",
+          "completedByItems": [
+            "remains_twinmold"
+          ]
         }
       ]
     },
@@ -708,7 +801,10 @@
         },
         {
           "id": "twinmold",
-          "label": "Climb Stone Tower & defeat Twinmold"
+          "label": "Climb Stone Tower & defeat Twinmold",
+          "completedByItems": [
+            "remains_twinmold"
+          ]
         }
       ]
     },
@@ -725,7 +821,10 @@
         },
         {
           "id": "twinmold",
-          "label": "Climb Stone Tower & clear Stone Tower Temple"
+          "label": "Climb Stone Tower & clear Stone Tower Temple",
+          "completedByItems": [
+            "remains_twinmold"
+          ]
         }
       ]
     },
@@ -735,7 +834,10 @@
       "objectives": [
         {
           "id": "twinmold",
-          "label": "Enter Inverted Stone Tower Temple"
+          "label": "Enter Inverted Stone Tower Temple",
+          "completedByItems": [
+            "remains_twinmold"
+          ]
         }
       ]
     },
@@ -752,7 +854,10 @@
         },
         {
           "id": "twinmold",
-          "label": "Invert Stone Tower & defeat Twinmold"
+          "label": "Invert Stone Tower & defeat Twinmold",
+          "completedByItems": [
+            "remains_twinmold"
+          ]
         }
       ]
     },
@@ -769,7 +874,10 @@
         },
         {
           "id": "twinmold",
-          "label": "Defeat Twinmold"
+          "label": "Defeat Twinmold",
+          "completedByItems": [
+            "remains_twinmold"
+          ]
         }
       ]
     },
@@ -779,7 +887,10 @@
       "objectives": [
         {
           "id": "twinmold",
-          "label": "Defeat Twinmold"
+          "label": "Defeat Twinmold",
+          "completedByItems": [
+            "remains_twinmold"
+          ]
         }
       ]
     },
@@ -801,7 +912,10 @@
       "objectives": [
         {
           "id": "ocarina_reclaimed",
-          "label": "Confront Skull Kid atop the Clock Tower"
+          "label": "Confront Skull Kid atop the Clock Tower",
+          "completedByItems": [
+            "ocarina_of_time"
+          ]
         }
       ]
     },

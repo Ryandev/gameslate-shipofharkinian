@@ -1,5 +1,6 @@
-import { evaluate, getObjectiveStatus, type ObjectiveMeta } from '@gameslate/sdk';
+import { evaluate, getObjectiveStatus } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { MM_SCENES } from '../zelda/tools/data/mm-scenes.js';
 import { MM_OWL_STATUES } from './data/masks.js';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from './decode.js';
 import { mmSnapshot, woodfallSnapshot } from './fixtures/snapshots.js';
@@ -67,7 +68,9 @@ describe("the player's save", () => {
             questItems: mmSnapshot().questItems | 1,
             ...over,
         });
-    const odolwa: ObjectiveMeta = { id: 'odolwa', label: 'Defeat Odolwa' };
+    /* the objective as the registry and the extracted maps list it: the Remains complete it */
+    const odolwa = MM_SCENES.flatMap(s => s.objectives ?? []).find(o => o.id === 'odolwa');
+    if (!odolwa) throw new Error('no odolwa objective');
 
     it.each([
         ['on the title', { gameMode: 1 }],
@@ -81,7 +84,8 @@ describe("the player's save", () => {
         expect(evaluate({ has: 'deku_mask' }, state)).toBe('unknown');
         expect(state.objectives).toEqual({});
         expect(state.flags).toEqual({});
-        expect(getObjectiveStatus(odolwa, state, false)).not.toBe('complete');
+        /* the decoder reports no objectives: the sdk can't tell, so unknown, not incomplete */
+        expect(getObjectiveStatus(odolwa, state, false)).toBe('unknown');
     });
 
     it.each([
@@ -94,6 +98,10 @@ describe("the player's save", () => {
         expect(state.equipped).toBe('deku_mask');
         expect(state.counters).toHaveProperty('heartContainers');
         expect(state.flags['woodfall_cleared']).toBe(true);
+        /* the registry's completedByItems decide it, not the decoder */
+        expect(state.objectives).toEqual({});
         expect(getObjectiveStatus(odolwa, state, false)).toBe('complete');
+        const without = decodeTwoShipSnapshot({ ...mmSnapshot(), ...over });
+        expect(getObjectiveStatus(odolwa, without, false)).toBe('incomplete');
     });
 });

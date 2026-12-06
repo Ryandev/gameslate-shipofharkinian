@@ -1,4 +1,4 @@
-import type { EnemyActor, GamePhase, GameState, NpcActor, ObjectiveStatus } from '@gameslate/sdk';
+import type { EnemyActor, GamePhase, GameState, NpcActor } from '@gameslate/sdk';
 import {
     healthFraction,
     magicFraction,
@@ -152,20 +152,6 @@ function flagsFor(snap: TwoShipRawSnapshot, items: Set<string>): Record<string, 
     };
 }
 
-const OBJECTIVE_ITEMS: ReadonlyArray<readonly [string, string]> = [
-    ['ocarina_reclaimed', 'ocarina_of_time'],
-    ['odolwa', 'remains_odolwa'],
-    ['goht', 'remains_goht'],
-    ['gyorg', 'remains_gyorg'],
-    ['twinmold', 'remains_twinmold'],
-];
-
-function objectivesFor(items: Set<string>): Record<string, ObjectiveStatus> {
-    return Object.fromEntries(
-        OBJECTIVE_ITEMS.map(([id, item]) => [id, items.has(item) ? 'complete' : 'incomplete']),
-    );
-}
-
 function fairyCounters(fairies: TwoShipRawSnapshot['dungeonFairies']): Record<string, number> {
     if (!fairies) return {};
     return {
@@ -248,7 +234,8 @@ function saveFields(snap: TwoShipRawSnapshot): ZeldaSaveFields {
         stats: legacyStats(snap, counters),
         inventory: Array.from(items),
         equipped,
-        objectives: objectivesFor(items),
+        /* the Ocarina and the Remains are the registry's completedByItems: the sdk decides */
+        objectives: {},
         flags: flagsFor(snap, items),
     };
 }

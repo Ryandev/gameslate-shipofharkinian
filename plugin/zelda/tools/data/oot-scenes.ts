@@ -1,7 +1,8 @@
 /* Ocarina of Time locations (names, areas, objectives, scene folders) and items: our own tables. */
 import type { ExtraLocationSpec, ItemSpec, SceneSpec } from './specs.js';
+import { OOT_OBJECTIVE_ITEMS, withObjectiveItems } from './objective-items.js';
 
-export const OOT_SCENES: readonly SceneSpec[] = [
+const SCENES: readonly SceneSpec[] = [
     {
         id: 'deku_tree',
         name: 'Inside the Deku Tree',
@@ -471,6 +472,11 @@ export const OOT_SCENES: readonly SceneSpec[] = [
     { id: 'fishing_pond', name: 'Fishing Pond', act: 'Lake Hylia', scene: 'turibori_scene' },
     { id: 'carpenters_tent', name: "Carpenters' Tent", act: 'Gerudo Valley', scene: 'tent_scene' },
 ];
+
+export const OOT_SCENES: readonly SceneSpec[] = withObjectiveItems(
+    SCENES,
+    OOT_OBJECTIVE_ITEMS,
+);
 
 export const OOT_EXTRA_LOCATIONS: readonly ExtraLocationSpec[] = [
     { id: 'file_select', name: 'File Select', act: 'Main Menu' },
