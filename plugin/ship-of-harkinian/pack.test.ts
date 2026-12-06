@@ -205,6 +205,22 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
         expect(((opened.stats?.['chestFlags'] ?? 0) >>> 6) & 1).toBe(1);
     });
 
+    /*
+     * No item row by design (catalogue/chests.ts, 107ced1): the shield is sold and burns, beans are
+     * sold and planted, the mushroom is traded on. Each pin's status is its chest flag.
+     */
+    it.each<[string, number, string, Partial<SohRawSnapshot>]>([
+        ['Deku Shield Chest', 0x29, 'deku_shield', { invEquipment: 0x0010 }],
+        ['Magic Bean Chest', 0x16, 'magic_beans', { invItems: [0x10, ...Array<number>(23).fill(0xff)] }],
+        ['Odd Mushroom Chest', 0x1f, 'odd_mushroom', { invItems: [0x30, ...Array<number>(23).fill(0xff)] }],
+    ])('gives the %s pin its chest flag and ignores the item owned', (label, gi, item, owning) => {
+        const pin = classifyActor('oot', 'S', { id: 0x000a, x: 0, y: 0, z: 0, params: (gi << 5) | 9 });
+        expect(pin).toMatchObject({ label, chestFlag: 9 });
+        const owned = decodeSohSnapshot(snapshot(owning));
+        expect(owned.inventory).toContain(item);
+        expect(isPinCollected({ id: 'c', label }, pack.catalogue.pinRules ?? [], owned)).toBe(false);
+    });
+
     it('leaves collectibles untracked when an old wrapper does not stream the flag sets', () => {
         const state = decodeSohSnapshot(snapshot());
         const entry = {
