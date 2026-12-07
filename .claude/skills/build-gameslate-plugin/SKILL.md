@@ -1101,7 +1101,11 @@ the plugin repos) in the same change as the fix. The next game should not have t
   until the player rebuilds them (gameslate-n64, 2026-12-06). When a category's pin `context`
   ends with the answer (how a secret opens), set its `cardSentences` (sdk 0.3.28) to the leading
   sentences the spot card may show; the AI still gets all of it. The core keys on no category
-  id (Doom's `secrets`, 2026-12-06). Emit those leading sentences for every pin, even when the
+  id (Doom's `secrets`, 2026-12-06). A category's `icon` is one of the sdk's `PIN_GLYPHS` (sdk
+  0.3.36), the glyphs the web draws; the schema refuses any other. A glyph that isn't there
+  (Conker wanted `flag`) is a core release first, sdk and web together; only then may a plugin
+  name it, depending on that sdk version, because an older core rejects every pack of a plugin
+  whose catalogue names a glyph it doesn't know. Emit those leading sentences for every pin, even when the
   fact behind one is missing: a Doom secret with no pin to place it by dropped its "where"
   sentence, so a two-sentence card showed how it opens. A sentence ends at `.`, `?` or `!`
   before a space.
@@ -1846,8 +1850,9 @@ the plugin repos) in the same change as the fix. The next game should not have t
   it), so "is placement n still out" is one slot read, with no record of its own. Check the slot
   still holds that placement before trusting it: a freed slot is reused by script spawns. Stream a
   fingerprint of the slot's start position (1..255, 0 for empty) per placement, and let the pin
-  test equality with its own fingerprint, built from `bit` conditions (each set bit, plus `not`
-  of the clear ones) (gameslate-n64, 2026-12-06).
+  test equality with its own fingerprint as one `{ byte: { set, index, eq } }` condition (sdk
+  0.3.36; before it, a fingerprint took up to 9 `bit` nodes, each set bit plus `not` of the
+  clear ones) (gameslate-n64, 2026-12-06).
 - **A camera that follows an object, not the player, marks a scripted level.** SSSV's camera
   follows the player (`followType` 1) everywhere but Evo's Escape, where it follows a rig object
   and the script drives the animals from the controller: no variable names the animal steered,
