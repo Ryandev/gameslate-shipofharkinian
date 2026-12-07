@@ -12,6 +12,7 @@
     "validate": "gameslate-plugin validate dist/shipofharkinian",
     "support": "gameslate-plugin support plugin --built dist/shipofharkinian",
     "check": "yarn typecheck && yarn test && yarn build && yarn validate && yarn support",
+    "check-and-commit": "node tools/check-and-commit.mjs",
     "registry:build": "vite-node tools/zelda-registry/build-registry.ts",
     "check-notes": "vite-node tools/check-notes.ts",
     "postinstall": "git config core.hooksPath .githooks || true"

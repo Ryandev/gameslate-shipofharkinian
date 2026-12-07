@@ -8,7 +8,8 @@ validated against `GameSupportSchema`; `plugin/zelda/` holds the code both games
 
 ```bash
 yarn install
-yarn check   # typecheck, tests (in the core's own sandbox), build, validate, support matrix
+yarn run check # typecheck, tests (in the core's own sandbox), build, validate, support matrix
+yarn check-and-commit -m "type(scope): description" <path>...   # the check, then a commit of only those paths, on exit 0
 ```
 
 Built against `@gameslate/sdk` ^0.3.34.
