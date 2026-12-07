@@ -108,11 +108,16 @@ describe('the Zelda registry data', () => {
         if (!sonataGoal || !bossGoal) throw new Error('no Deku Palace goals');
         if (!state.inventory) throw new Error('an in-play snapshot reads the inventory');
         const withSonata = { ...state, inventory: [...state.inventory, 'song_sonata'] };
-        const shuffled = (s: GameState) => variantShuffling(s, mmPack.catalogue) === 'shuffled';
+        const shuffled = (s: GameState) => variantShuffling(s, mmPack.catalogue) !== 'plain';
         const rando = { ...withSonata, variant: 'randomizer' };
         expect(getObjectiveStatus(sonataGoal, withSonata, shuffled(withSonata))).toBe('complete');
         expect(getObjectiveStatus(bossGoal, withSonata, shuffled(withSonata))).toBe('incomplete');
-        expect(getObjectiveStatus(sonataGoal, rando, shuffled(rando))).toBe('incomplete');
+        /* in a Randomizer the song could come from anywhere: holding it, or not, proves nothing
+         * (sdk 0.3.36: unknown, shown "Not tracked") */
+        expect(getObjectiveStatus(sonataGoal, rando, shuffled(rando))).toBe('unknown');
+        expect(getObjectiveStatus(sonataGoal, { ...rando, inventory: state.inventory }, true)).toBe(
+            'unknown',
+        );
     });
 
     /* The decoders report no objectives: the registry's completedByItems decide the stones,
