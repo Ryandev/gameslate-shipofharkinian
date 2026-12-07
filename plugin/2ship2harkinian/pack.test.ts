@@ -175,6 +175,18 @@ describe('2ship2harkinian clock', () => {
         expect(pack.ui?.statusStrip?.(state)?.detail).toBe('6:30 AM');
     });
 
+    /* Regression: on the title the notebook timed its events and the AI was told "it is Day 1" */
+    it('times no notebook event and tells the AI no day on the title or file select', () => {
+        for (const gameMode of [1, 2]) {
+            const state = decodeTwoShipSnapshot(snapshot({ gameMode, day: 2 }));
+            expect(pack.ui?.timelines?.(state)).toEqual([]);
+            expect((pack.describeState?.(state) ?? []).join('\n')).not.toMatch(/Day|Night|moon/);
+        }
+        const play = decodeTwoShipSnapshot(snapshot({ day: 2 }));
+        expect(pack.ui?.timelines?.(play)).toHaveLength(1);
+        expect((pack.describeState?.(play) ?? []).join('\n')).toMatch(/it is Day 2/);
+    });
+
     it('shows no clock on the title or file-select screen', () => {
         const state = { ...decodeTwoShipSnapshot(snapshot()), counters: { clockMinutes: 0 } };
         expect(pack.ui?.statusStrip?.({ ...state, phase: 'menu' })).toBeNull();

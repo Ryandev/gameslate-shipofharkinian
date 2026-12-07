@@ -76,7 +76,7 @@ panels:
 
 ## Limitations
 
-- **Not tracked:** on the title screen and the file select the inventory, the equipped item, the counters (hearts, rupees, upgrades), the objectives and the flags read "Not tracked": the save context there isn't the player's file (`readsPlayersSave`, `zelda/live.ts`). There the Bombers' Notebook marks no reward done and gives no mask count (`evaluateMmBomberSchedule`, `schedule.ts`).
+- **Not tracked:** on the title screen and the file select the inventory, the equipped item, the counters (hearts, rupees, upgrades), the objectives and the flags read "Not tracked": the save context there isn't the player's file (`readsPlayersSave`, `zelda/live.ts`). There the day and night, and whether the file is a Randomizer one, aren't given either (`cycleFields`, `decode.ts`), so the Bombers' Notebook is left out and the AI isn't told a day (`timelines`, `describeState`, `pack.ts`).
 - **Not tracked:** in a Randomizer file, holding the Ocarina or a boss's Remains doesn't mark its objective done: there the item could come from anywhere. The registry's `completedByItems` decide those objectives, not the decoder (`MM_OBJECTIVE_ITEMS`, `zelda/tools/data/objective-items.ts`).
 - **Not tracked:** every freestanding Piece of Heart pin (`mmHeartPieces`) is a plain point of interest: no collection flag hides it once taken.
 - **Not tracked:** a temple's Stray Fairy pins show as collected only once all 15 of that temple's fairies are found; each fairy isn't tracked on its own (`TEMPLE_FAIRY_COUNTER`, `pins.ts`).

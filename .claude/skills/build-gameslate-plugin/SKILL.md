@@ -1381,6 +1381,11 @@ the plugin repos) in the same change as the fix. The next game should not have t
   `gMenuCurrentMode == MENU_MODE_DEMO` marks it, and the live run caught it reading `in_stage`.
   When the enum lives in a `.c` file the header probe can't reach, name the value in the source
   with that citation.
+  Reading as the title covers `difficulty` and `variant` too: a quest id, clock or save type read
+  from a save context that isn't the player's file is the demo's, so leave both fields out there
+  (an absent one evaluates unknown), and make the views that take a day or phase from them (a
+  timeline, `describeState`) skip it rather than default to day 1 (SoH's quest id, 2S2H's clock,
+  2026-12-07).
 - **A map loads over several frames: find the game's "hold the screen" test.** Donkey Kong 64 sets
   the new map, then spends 30 or more frames loading behind a black screen with the player at a
   placeholder (700, 0, 70) and the game mode already back to play. Only the main loop's own test,

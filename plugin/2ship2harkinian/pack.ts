@@ -46,6 +46,8 @@ const TIMING: Record<
 };
 
 function timelines(state: GameState): TimelineView[] {
+    /* no cycle phase read (the title, the file select): every entry's timing would be a guess */
+    if (state.difficulty === undefined) return [];
     const s = evaluateMmBomberSchedule(state);
     /* the mask count only when the inventory is read: 0/20 would claim the masks are missing */
     const subtitle = [s.clockText, s.owned && `${s.owned.regularMasks}/20 masks`]
@@ -71,9 +73,10 @@ function timelines(state: GameState): TimelineView[] {
 function describeState(state: GameState): string[] {
     const facts: string[] = [];
     const s = evaluateMmBomberSchedule(state);
-    facts.push(
-        `it is ${PHASE_LABEL[s.currentPhase]}${s.clockText ? ` at ${s.clockText}` : ''}, ${s.hoursUntilMoonfall.toFixed(1)} hours until the moon falls`,
-    );
+    if (state.difficulty !== undefined)
+        facts.push(
+            `it is ${PHASE_LABEL[s.currentPhase]}${s.clockText ? ` at ${s.clockText}` : ''}, ${s.hoursUntilMoonfall.toFixed(1)} hours until the moon falls`,
+        );
     if (s.owned) {
         facts.push(
             `${s.owned.regularMasks}/20 masks, ${s.owned.transformationMasks}/4 transformation masks, ${s.owned.bossRemains}/4 Giants freed`,

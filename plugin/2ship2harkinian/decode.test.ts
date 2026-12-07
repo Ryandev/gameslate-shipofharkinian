@@ -88,6 +88,25 @@ describe("the player's save", () => {
         expect(getObjectiveStatus(odolwa, state, false)).toBe('unknown');
     });
 
+    /* Regression: the title's clock and save type read as the player's cycle phase and variant */
+    it.each([
+        ['on the title', { gameMode: 1 }],
+        ['on the file select', { gameMode: 2 }],
+        ['with no valid save', { hasValidSave: false }],
+    ])('gives no cycle phase or variant %s', (_, over) => {
+        const state = withRemains({ ...over, day: 3, isNight: 1 });
+        expect(state).not.toHaveProperty('difficulty');
+        expect(state).not.toHaveProperty('variant');
+        expect(evaluate({ difficulty: 'night_3' }, state)).toBe('unknown');
+    });
+
+    it('reads the cycle phase in play', () => {
+        expect(withRemains({ day: 3, isNight: 1 })).toMatchObject({
+            difficulty: 'night_3',
+            variant: 'vanilla',
+        });
+    });
+
     it.each([
         ['in play', {}],
         ['paused', { pauseState: 1 }],

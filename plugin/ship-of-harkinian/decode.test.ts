@@ -75,6 +75,26 @@ describe("the player's save", () => {
         expect(getObjectiveStatus(emerald, state, false)).toBe('unknown');
     });
 
+    /* Regression: the title's quest id (its demo save) read as the player's quest and variant */
+    it.each([
+        ['on the title', { gameMode: 1 }],
+        ['on the file select', { gameMode: 2 }],
+        ['with no valid save', { hasValidSave: false }],
+    ])('gives no quest %s: no difficulty or variant', (_, over) => {
+        const state = withEmerald({ ...over, questId: 1 });
+        expect(state).not.toHaveProperty('difficulty');
+        expect(state).not.toHaveProperty('variant');
+        expect(evaluate({ variant: 'master_quest' }, state)).toBe('unknown');
+    });
+
+    it('reads the quest from the save in play', () => {
+        expect(withEmerald({ questId: 1 })).toMatchObject({
+            difficulty: 'master_quest',
+            variant: 'master_quest',
+        });
+        expect(withEmerald({ questId: 2 }).variant).toBe('randomizer');
+    });
+
     it.each([
         ['in play', {}],
         ['paused', { pauseState: 1 }],

@@ -110,6 +110,13 @@ function variantFor(questId: number): 'randomizer' | 'master_quest' | 'vanilla' 
     return 'vanilla';
 }
 
+function questFields(questId: number): Pick<GameState, 'difficulty' | 'variant'> {
+    return {
+        difficulty: questId === QUEST_MASTER ? 'master_quest' : 'normal',
+        variant: variantFor(questId),
+    };
+}
+
 function addEquipment(items: Set<string>, snap: SohRawSnapshot): void {
     if (snap.invEquipment & 0x0001) items.add('kokiri_sword');
     if (snap.invEquipment & 0x0002) items.add('master_sword');
@@ -279,8 +286,8 @@ export function decodeSohSnapshot(snap: SohRawSnapshot): GameState {
         phase,
         provenance: { source: 'ram', asOf: snap.timestamp, frame: snap.frame },
         locationId: locationFor(phase, snap.sceneNum),
-        difficulty: snap.questId === QUEST_MASTER ? 'master_quest' : 'normal',
-        variant: variantFor(snap.questId),
+        /* the quest id is the save's: on the title and file select it isn't the player's quest */
+        ...(readsPlayersSave(phase) ? questFields(snap.questId) : {}),
         position: zeldaPosition(snap.pos, snap.yawU16, snap.roomId, phase),
         ...(snap.enemies !== undefined ? { enemies: snap.enemies } : {}),
         ...(snap.npcs !== undefined ? { npcs: snap.npcs } : {}),

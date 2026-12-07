@@ -224,6 +224,14 @@ function legacyStats(
     };
 }
 
+function cycleFields(snap: TwoShipRawSnapshot): Pick<GameState, 'difficulty' | 'variant'> {
+    const day = Math.max(1, Math.min(3, snap.day || 1));
+    return {
+        difficulty: snap.isNight ? `night_${day}` : `day_${day}`,
+        variant: snap.saveType === SAVETYPE_RANDOMIZER ? 'randomizer' : 'vanilla',
+    };
+}
+
 function saveFields(snap: TwoShipRawSnapshot): ZeldaSaveFields {
     const equipped = FORM_MASKS.get(snap.playerForm) ?? MM_ITEM_IDS[snap.equippedBtn0] ?? null;
     const items = inventoryFor(snap, equipped);
@@ -242,13 +250,12 @@ function saveFields(snap: TwoShipRawSnapshot): ZeldaSaveFields {
 
 export function decodeTwoShipSnapshot(snap: TwoShipRawSnapshot): GameState {
     const phase = phaseFor(snap);
-    const day = Math.max(1, Math.min(3, snap.day || 1));
     return {
         phase,
         provenance: { source: 'ram', asOf: snap.timestamp, frame: snap.frame },
         locationId: locationFor(phase, snap.sceneId),
-        difficulty: snap.isNight ? `night_${day}` : `day_${day}`,
-        variant: snap.saveType === SAVETYPE_RANDOMIZER ? 'randomizer' : 'vanilla',
+        /* the clock and the save type are the save's: on the title and file select not the player's */
+        ...(readsPlayersSave(phase) ? cycleFields(snap) : {}),
         position: zeldaPosition(snap.pos, snap.yawU16, snap.roomId, phase),
         ...(snap.enemies !== undefined ? { enemies: snap.enemies } : {}),
         ...(snap.npcs !== undefined ? { npcs: snap.npcs } : {}),
