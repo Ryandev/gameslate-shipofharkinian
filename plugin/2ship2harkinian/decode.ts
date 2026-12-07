@@ -224,10 +224,22 @@ function legacyStats(
     };
 }
 
+/*
+ * save.day 0 is the new cycle before the Dawn of the First Day, which the game itself treats as day 1
+ * (BombersNotebook's CURRENT_DAY_CLAMP_MIN_1, z_play_hireso.c; En_Test4 moves it to 1, z_en_test4.c).
+ * 4 is the moon crash (Interface_StartMoonCrash, z_parameter.c) and 9 the credits (z_demo.c): no
+ * day of the cycle, so no phase.
+ */
+function cycleDay(day: number): 1 | 2 | 3 | undefined {
+    if (day === 0 || day === 1) return 1;
+    if (day === 2 || day === 3) return day;
+    return undefined;
+}
+
 function cycleFields(snap: TwoShipRawSnapshot): Pick<GameState, 'difficulty' | 'variant'> {
-    const day = Math.max(1, Math.min(3, snap.day || 1));
+    const day = cycleDay(snap.day);
     return {
-        difficulty: snap.isNight ? `night_${day}` : `day_${day}`,
+        ...(day !== undefined ? { difficulty: snap.isNight ? `night_${day}` : `day_${day}` } : {}),
         variant: snap.saveType === SAVETYPE_RANDOMIZER ? 'randomizer' : 'vanilla',
     };
 }

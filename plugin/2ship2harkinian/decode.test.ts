@@ -100,6 +100,19 @@ describe("the player's save", () => {
         expect(evaluate({ difficulty: 'night_3' }, state)).toBe('unknown');
     });
 
+    /* Regression: the clamp showed the moon crash (day 4) and the credits (day 9) as the Final Day */
+    it.each([
+        [0, 'day_1'],
+        [1, 'day_1'],
+        [2, 'day_2'],
+        [3, 'day_3'],
+        [4, undefined],
+        [9, undefined],
+        [-1, undefined],
+    ])('reads save.day %i in play as %s', (day, phase) => {
+        expect(withRemains({ day, isNight: 0 }).difficulty).toBe(phase);
+    });
+
     it('reads the cycle phase in play', () => {
         expect(withRemains({ day: 3, isNight: 1 })).toMatchObject({
             difficulty: 'night_3',
