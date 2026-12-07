@@ -399,9 +399,20 @@ six-entry pointer table by ids 13 to 17, running into the French and German form
 string, so those ids have no name to take and stay numbered. A ROM-gated test must compare values
 the ROM decides (dereference the pointers and check the strings), not two expressions of the same
 address. An id whose name depends on the level (Body Harvest's 10: Tri-Spinner, Starburst,
-Lightning Gun, Disruptor, none on the Comet) keeps one item with a generic label ("Alien weapon"):
-one item per level would leave grid cells that never fill and a count over cells that can't be
-held. Give the AI the level's name in `describeState` (2026-12-06).
+Lightning Gun, Disruptor, none on the Comet) was one item with a generic label ("Alien weapon"),
+since one plain slot per level left grid cells that never fill and a count over cells that can't
+be held. Since sdk 0.3.37 give each name its own item and a per-level slot,
+`{ id, when: { at: level } }`: a slot whose `when` is unmet isn't drawn and isn't counted, an
+unknown one is drawn not tracked and left out of the count ("1/1 · 1 not tracked"), and a grid
+with no slot left (the Comet, when the weapon has a grid of its own) is left out. An item on
+several levels takes one slot, `when: { any: [{ at: a }, { at: b }] }`: the contract refuses an
+item twice in one grid. Such a plugin requires `@gameslate/sdk` ^0.3.37, since an older core
+rejects all its packs. Give the AI the level's name in `describeState` too (2026-12-06). The
+decoder then streams the per-level id (`carried_10_greece`), so the grid's cell fills. A level the
+name table has nothing for keeps the plain id with a cell of its own (`when: { at: 'comet' }`), not
+no cell: an inventory kept in save data (Body Harvest's `weaponSlots`) may carry the weapon into
+it. Test the grid per level with the sdk's `layoutSlotViews` (which cells each level draws), not
+just the slot list (gameslate-n64, 2026-12-07).
 
 **Reading:** read whole blocks (the save struct in one read) where the values sit together.
 Sample with `seqlockSample(readFrameCounter, readPayload)` (from `@gameslate/sdk/plugin`) so a
@@ -1381,6 +1392,10 @@ the plugin repos) in the same change as the fix. The next game should not have t
   `gMenuCurrentMode == MENU_MODE_DEMO` marks it, and the live run caught it reading `in_stage`.
   When the enum lives in a `.c` file the header probe can't reach, name the value in the source
   with that citation.
+  Reading as the title covers `locationId` and `difficulty` too: `locationId` is required, so
+  give the title a place id of its own (`title`, one that can't name a level), drop the demo's
+  skill, and give any chip with no `when` a `{ not: { at: 'title' } }` so it doesn't ask about
+  "the exit of title" (Doom, gameslate-idtech1, 2026-12-07).
   Reading as the title covers `difficulty` and `variant` too: a quest id, clock or save type read
   from a save context that isn't the player's file is the demo's, so leave both fields out there
   (an absent one evaluates unknown), and make the views that take a day or phase from them (a
@@ -1505,6 +1520,13 @@ the plugin repos) in the same change as the fix. The next game should not have t
   a loop. Treat a broken link as a race: walk again once from the head, and throw only if the
   second walk breaks too. Test both with a memory whose link is broken on the first walk only,
   and on both.
+- **A walk cap is a broken list, not the list.** A circular list that hasn't come back to its
+  head by the cap (or links to null, or loops past the head) is unread: return unknown and log
+  why with `GameMemory.log`, never the items walked so far. Read the cap live from the count the
+  game allocates the nodes by (Perfect Dark's `player->equipmaxitems`, `invInit`, offset probed
+  with `offsetof`) rather than a literal, refuse a count the game can't set, walk a broken list
+  once more before giving up (the previous pitfall), and test a full list that closes on the
+  cap's last item beside one item longer (gameslate-perfectdark, 2026-12-07).
 - **Draw a map with the game's own spoiler rules.** Doom 64's automap draws a line flagged
   `ML_HIDEAUTOMAPTRIGGER` as the wall or step it is built as: colouring it by its special put
   the hidden secret exit on the map in purple. Before giving a line or pin a colour from what it
@@ -1724,11 +1746,14 @@ the plugin repos) in the same change as the fix. The next game should not have t
   their own ids (`greece.mission-4`), `section` the level's name, `done` the completion bit, and
   `availableWhen: { all: [{ at: level }, { any: [active bit, completed bit] }] }`: the words are the
   current level's alone, so `at` keeps other levels' missions off the list (their bits are another
-  level's missions), and a mission not yet started stays hidden instead of reading Active. The
-  panel has no failed state: a failed mission drops out (its active bit clears), so tell the AI
-  in `describeState`. Count each level's missions from the ROM's stream into one committed table
-  that a ROM-gated census checks, and bound the AI's bit reader by it: Body Harvest's level end sets
-  all 32 completion bits. Before planning a `labels` asset, check the game has titles at all: Body
+  level's missions), and a mission not yet started stays hidden instead of reading Active. A
+  mission the game failed gets `failed: <the condition the game records>` (sdk 0.3.37; the plugin
+  then requires `@gameslate/sdk` ^0.3.37, since an older core rejects all its packs): the panel
+  tags it Failed while `done` is unmet, and a done mission stays done. Before it, Body Harvest's
+  failed missions dropped out of the list (`availableWhen` needed the active bit), so key
+  `availableWhen` on started, completed or failed, and set `failed`. Count each level's missions
+  from the ROM's stream into one committed table that a ROM-gated census checks, and bound the
+  AI's bit reader by it: Body Harvest's level end sets all 32 completion bits. Before planning a `labels` asset, check the game has titles at all: Body
   Harvest's US mission streams hold no text but three slots of the game's empty-description
   placeholder (a slot starting 0x6E), so its
   missions stay "Mission N", with a gated test that finds no text (2026-12-06).
