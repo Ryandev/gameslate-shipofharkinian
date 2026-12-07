@@ -85,7 +85,6 @@ panels:
 - **Not shown:** chests whose contents the pin table doesn't name, among them the green, blue and red rupee chests, have no map pin; the Chests checklist still lists all 179 (`OOT_CHEST_GI_LABELS`, `zelda/tools/data/actor-labels.ts`).
 - **Not shown:** an actor within 22 px of the floorplan's edge gets no pin (`PIN_MARGIN`, `zelda/tools/map/room-pins.ts`).
 - **Not shown:** other players aren't on the map, and there are no timelines (front matter: `rivalsOrPlayers: none`, `timelines: false`).
-- **Can be wrong:** a map built by a plugin before `completedByItems` lists the Stone and Medallion objectives without them, so they read incomplete with the item held until the assets are rebuilt (the extracted map's objectives replace the registry's).
 - **Can be wrong:** on a Master Quest file, the checklists list the vanilla dungeons' chests and Gold Skulltulas: the notes take only SoH's vanilla checks (`isVanilla`, `tools/build.ts`).
 - **Not supported:** builds other than Ship of Harkinian 9.1.2 on Linux x64 and the N64 US 1.2 ROM (`CZLE.2`): US 1.0/1.1 ROMs and Windows SoH builds are not yet probed.
 

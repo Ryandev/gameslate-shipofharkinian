@@ -56,4 +56,32 @@ describe('Zelda hint gating', () => {
             'mm-woodfall-raise',
         );
     });
+
+    /* Odolwa's Remains complete the objective (its completedByItems), so a hint for an undone
+     * Woodfall goes once they're held, though the decoder reports no objectives. */
+    it("hides MM's Woodfall hints once Odolwa's Remains are held", () => {
+        const woodfall = decodeTwoShipSnapshot(woodfallSnapshot());
+        if (!woodfall.inventory) throw new Error('an in-play snapshot reads the inventory');
+        const odolwaHints = MM_HINTS.filter(h => h.objectivesIncomplete?.includes('odolwa'));
+        const ids = (state: typeof woodfall) =>
+            filterHintGraph(mmHints, state, 2, { shuffled: false, objectives: mmObjectives }).map(
+                h => h.id,
+            );
+        expect(ids(woodfall)).toContain('mm-woodfall-raise');
+        expect(odolwaHints.map(h => h.id)).toContain('mm-woodfall-raise');
+        const done = { ...woodfall, inventory: [...woodfall.inventory, 'remains_odolwa'] };
+        expect(ids(done).filter(id => odolwaHints.some(h => h.id === id))).toEqual([]);
+    });
+});
+
+/* An objective id a hint names that the manifest lacks reads unknown, so the hint would never
+ * show: every one must be an objective the manifest lists. */
+describe.each([
+    ['ship-of-harkinian', OOT_HINTS, sohObjectives],
+    ['2ship2harkinian', MM_HINTS, mmObjectives],
+] as const)('%s hints name only objectives the manifest lists', (_game, hints, objectives) => {
+    it.each(hints.map(h => [h.id, h] as const))('%s', (_id, h) => {
+        const named = [...(h.objectivesIncomplete ?? []), ...(h.objectivesComplete ?? [])];
+        expect(named.filter(id => !objectives.has(id))).toEqual([]);
+    });
 });

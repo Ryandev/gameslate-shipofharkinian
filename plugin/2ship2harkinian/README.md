@@ -84,7 +84,6 @@ panels:
 - **Not shown:** chests whose contents the pin table doesn't name have no map pin (`MM_CHEST_GI_LABELS`, `../zelda/tools/data/actor-labels.ts`).
 - **Not shown:** an actor within 22 px of the floorplan's edge gets no pin (`PIN_MARGIN`, `../zelda/tools/map/room-pins.ts`).
 - **Not shown:** other players aren't on the map (front matter: `rivalsOrPlayers: none`).
-- **Can be wrong:** a map built by a plugin before `completedByItems` lists the Ocarina and Remains objectives without them, so they read incomplete with the item held until the assets are rebuilt (the extracted map's objectives replace the registry's).
 - **Not supported:** builds other than 2S2H 4.0.2 on Linux x64 and the N64 US ROM (`NZSE.0`): Japanese/PAL N64 revisions and Windows 2S2H builds are not yet probed.
 
 ## Verification
