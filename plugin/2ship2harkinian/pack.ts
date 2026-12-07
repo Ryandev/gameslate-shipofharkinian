@@ -21,7 +21,8 @@ const PHASE_LABEL: Record<MmCyclePhase, string> = {
 function statusStrip(state: GameState): StatusStripView | null {
     /* On the title and file-select screens there is no cycle yet: a clock there would be noise. */
     if (state.phase === 'title' || state.phase === 'menu') return null;
-    if (readCounter(state, 'clockMinutes') === undefined && !state.difficulty) return null;
+    /* no day of the cycle read (the moon crash, the credits): a phase here would be a guess */
+    if (state.difficulty === undefined) return null;
     const s = evaluateMmBomberSchedule(state);
     return {
         label: PHASE_LABEL[s.currentPhase],

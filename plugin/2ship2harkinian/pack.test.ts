@@ -187,6 +187,14 @@ describe('2ship2harkinian clock', () => {
         expect((pack.describeState?.(play) ?? []).join('\n')).toMatch(/it is Day 2/);
     });
 
+    /* Regression: after the moon crash (save day 4) the strip fell back to "Day 1" from the clock alone */
+    it('shows no day once the moon has crashed', () => {
+        const crashed = decodeTwoShipSnapshot(snapshot({ day: 4 }));
+        expect(crashed).not.toHaveProperty('difficulty');
+        expect(pack.ui?.statusStrip?.({ ...crashed, counters: { clockMinutes: 6 * 60 } })).toBeNull();
+        expect(pack.ui?.timelines?.(crashed)).toEqual([]);
+    });
+
     it('shows no clock on the title or file-select screen', () => {
         const state = { ...decodeTwoShipSnapshot(snapshot()), counters: { clockMinutes: 0 } };
         expect(pack.ui?.statusStrip?.({ ...state, phase: 'menu' })).toBeNull();
