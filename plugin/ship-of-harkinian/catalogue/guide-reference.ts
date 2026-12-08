@@ -88,7 +88,7 @@ const secrets: ReferenceEntry[] = [
         id: 'great_fairy_farores',
         title: 'Farore’s Wind',
         summary: 'A spell: set a warp point in a dungeon and return to it.',
-        notes: ['Zora’s Fountain: bomb the grey boulder on the small wooded patch east of the entrance.'],
+        notes: ['Zora’s Fountain: a bombable boulder hides the way in; play Zelda’s Lullaby inside.'],
         done: { has: 'farores_wind' },
         needs: ['bombs', 'song_lullaby'],
     },
