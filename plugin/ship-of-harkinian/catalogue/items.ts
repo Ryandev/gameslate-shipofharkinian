@@ -1,4 +1,10 @@
-import type { CatalogueCounter, CatalogueItem, CatalogueLayout } from '@gameslate/sdk';
+import type {
+    CatalogueCounter,
+    CatalogueItem,
+    CatalogueLayout,
+    CatalogueSlot,
+    Condition,
+} from '@gameslate/sdk';
 import { METER_COUNTERS } from '../../zelda/live.js';
 
 /*
@@ -266,6 +272,56 @@ export const counters: CatalogueCounter[] = [
     { id: 'isAdult', label: 'Age', display: { '0': 'Child', '1': 'Adult' } },
 ];
 
+/*
+ * The subscreen's own layout. One slot per place in the game's grid: where the save holds only the
+ * newest of an upgrade chain (decode.ts), each stage is a slot drawn only while it's the one held,
+ * the first stage also while none is.
+ */
+function chain(...ids: string[]): CatalogueSlot[] {
+    return ids.map((id, i) => {
+        const later = ids.slice(i + 1).map(has => ({ has }));
+        const notLater: Condition = { not: { any: later } };
+        if (i === 0) return later.length ? { id, when: notLater } : id;
+        return { id, when: later.length ? { all: [{ has: id }, notLater] } : { has: id } };
+    });
+}
+
+const SUBSCREEN_ITEMS: CatalogueSlot[] = [
+    'deku_stick',
+    'deku_nut',
+    'bombs',
+    'fairy_bow',
+    'fire_arrows',
+    'dins_fire',
+    'slingshot',
+    ...chain('ocarina_fairy', 'ocarina_time'),
+    'bombchu',
+    ...chain('hookshot', 'longshot'),
+    'ice_arrows',
+    'farores_wind',
+    'boomerang',
+    'lens_of_truth',
+    'magic_beans',
+    'megaton_hammer',
+    'light_arrows',
+    'nayrus_love',
+];
+
+const SUBSCREEN_EQUIPMENT: CatalogueSlot[] = [
+    'kokiri_sword',
+    'master_sword',
+    'biggoron_sword',
+    'deku_shield',
+    'hylian_shield',
+    'mirror_shield',
+    'goron_tunic',
+    'zora_tunic',
+    'iron_boots',
+    'hover_boots',
+    ...chain('gorons_bracelet', 'silver_gauntlets', 'golden_gauntlets'),
+    ...chain('silver_scale', 'golden_scale'),
+];
+
 export const inventoryLayouts: CatalogueLayout[] = [
     {
         kind: 'counters',
@@ -281,6 +337,8 @@ export const inventoryLayouts: CatalogueLayout[] = [
             'bulletBagTier',
         ],
     },
+    { kind: 'slotGrid', id: 'items', title: 'Items', columns: 6, slots: SUBSCREEN_ITEMS },
+    { kind: 'slotGrid', id: 'equipment', title: 'Equipment', columns: 6, slots: SUBSCREEN_EQUIPMENT },
     {
         kind: 'slotGrid',
         id: 'stones',
