@@ -1,10 +1,13 @@
 import type { GameState, ReferenceEntry } from '@gameslate/sdk';
 import {
+    GameManifestSchema,
     createEvaluationContext,
     findNextStep,
     getReferenceEntryStatus,
     getStepStatus,
 } from '@gameslate/sdk';
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GUIDE_REFERENCE } from './catalogue/guide-reference.js';
 import { walkthrough } from './catalogue/walkthrough.js';
@@ -101,5 +104,24 @@ describe('the OoT guide on an adult save', () => {
     ])('looks for %s/%s on the %s map', (chapterId, stepId, scene) => {
         const chapter = walkthrough.chapters.find(c => c.id === chapterId);
         expect(step(chapterId, stepId).locationId ?? chapter?.locationId).toBe(scene);
+    });
+});
+
+describe('the guide’s places', () => {
+    const manifest = GameManifestSchema.parse(
+        JSON.parse(
+            fs.readFileSync(
+                path.resolve(__dirname, '../registry/games/ship-of-harkinian/manifest.json'),
+                'utf8',
+            ),
+        ),
+    );
+    const named = [
+        ...walkthrough.chapters.flatMap(c => [c.locationId, ...c.steps.map(s => s.locationId)]),
+        ...GUIDE_REFERENCE.flatMap(s => s.entries.map(e => e.locationId)),
+    ].filter(id => id !== undefined);
+
+    it.each([...new Set(named)])('%s is a location in the registry', id => {
+        expect(Object.keys(manifest.locations)).toContain(id);
     });
 });

@@ -246,7 +246,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'master_sword',
                     title: 'Draw the Master Sword',
-                    text: 'Pull it free and you wake seven years later. Sheik’s Prelude of Light brings you back here from anywhere; returning the sword makes you a child again.',
+                    text: 'Pull it free and you wake seven years later. Returning the sword to its pedestal makes you a child again, for places only a child can reach.',
                     done: { has: 'master_sword' },
                 },
             ],
@@ -281,7 +281,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'phantom_ganon',
                     title: 'Defeat Phantom Ganon',
-                    text: 'Only one rider from the paintings is real: shoot that one. On foot, bat his energy ball back with your sword until it hits him.',
+                    text: 'Only one rider from the paintings is real: shoot that one. On foot, bat his energy ball back with your sword until it hits him. Back at the Temple of Time, Sheik teaches the Prelude of Light, a way back there from anywhere.',
                     done: { has: 'medallion_forest' },
                     needs: ['fairy_bow'],
                 },
@@ -295,7 +295,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'goron_tunic',
                     title: 'Get the Goron Tunic',
-                    text: 'Goron City is empty but for one rolling Goron: stop him with a bomb. Darunia’s son gives you the tunic and opens his father’s room.',
+                    text: 'Goron City is empty but for one rolling Goron: stop him with a bomb. He is Darunia’s son, and gives you the tunic.',
                     done: { has: 'goron_tunic' },
                     needs: ['bombs'],
                 },
