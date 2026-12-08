@@ -52,9 +52,12 @@ const OBJECT_DEDUP_DIST = 16;
 const enemy = (label: string): ActorPin => ({ label, kind: 'enemy', spoilerFree: false });
 const npc = (label: string): ActorPin => ({ label, kind: 'npc', spoilerFree: true });
 
-function chest(labels: ReadonlyMap<number, ChestLabel>, params: number): ActorPin | undefined {
-    const found = labels.get((params >> 5) & 0x7f);
-    return found && { ...found, spoilerFree: false, chestFlag: params & 0x1f };
+/* a chest whose item the table doesn't name (rupees, hearts, ammo) is still a check with a flag */
+const UNNAMED_CHEST: ChestLabel = { label: 'Chest', kind: 'poi' };
+
+function chest(labels: ReadonlyMap<number, ChestLabel>, params: number): ActorPin {
+    const found = labels.get((params >> 5) & 0x7f) ?? UNNAMED_CHEST;
+    return { ...found, spoilerFree: false, chestFlag: params & 0x1f };
 }
 
 function goldSkulltula(params: number): ActorPin {
@@ -107,7 +110,7 @@ const CLOCKTOWER_CHESTS = new Map<number, string>([
     [0x05, 'Purple Rupee Chest (Festival Tower)'],
 ]);
 
-function classifyMmChest(sceneKey: string, params: number): ActorPin | undefined {
+function classifyMmChest(sceneKey: string, params: number): ActorPin {
     const special =
         sceneKey === MM_SOUTH_CLOCK_TOWN_SCENE
             ? CLOCKTOWER_CHESTS.get((params >> 5) & 0x7f)
@@ -148,6 +151,8 @@ export interface RoomPinsInput {
     sceneNum: number;
     /** each room's actor list */
     actors: ReadonlyMap<number, readonly ActorSpawn[]>;
+    /** each room's actors in its other setups (`SceneData.otherSetupActors`) */
+    otherSetupActors: ReadonlyMap<number, readonly ActorSpawn[]>;
     rooms: readonly number[];
     inBounds: (wx: number, wz: number, margin: number) => boolean;
 }
@@ -181,7 +186,7 @@ function trackedPin(
     return undefined;
 }
 
-export function roomPins(input: RoomPinsInput): MapLandmark[] {
+function mainSetupPins(input: RoomPinsInput): MapLandmark[] {
     const { game, sceneKey, actors, rooms, inBounds } = input;
     const pins: MapLandmark[] = [];
     for (const r of rooms) {
@@ -189,7 +194,7 @@ export function roomPins(input: RoomPinsInput): MapLandmark[] {
             if (!inBounds(a.x, a.z, PIN_MARGIN)) return;
             const actor = classifyActor(game, sceneKey, a);
             if (!actor) return;
-            const { label, kind, spoilerFree } = actor;
+            const { label, kind } = actor;
             const dist =
                 kind === 'enemy' || kind === 'npc' ? CREATURE_DEDUP_DIST : OBJECT_DEDUP_DIST;
             if (isDuplicate(pins, label, a, dist)) return;
@@ -198,13 +203,43 @@ export function roomPins(input: RoomPinsInput): MapLandmark[] {
             const taken = tracked !== undefined && pins.some(p => p.id === tracked.id);
             pins.push({
                 id: tracked === undefined ? actorId : taken ? `${tracked.id}_${actorId}` : tracked.id,
-                label,
-                world: [roundTo(a.x, 1), roundTo(a.y, 1), roundTo(a.z, 1)],
-                kind,
-                spoilerFree,
+                ...pinBody(actor, a),
                 ...(tracked ? { collectedBy: tracked.collectedBy } : {}),
             });
         });
     }
     return pins;
+}
+
+const pinBody = ({ label, kind, spoilerFree }: ActorPin, a: ActorSpawn) => ({
+    label,
+    world: [roundTo(a.x, 1), roundTo(a.y, 1), roundTo(a.z, 1)] satisfies MapLandmark['world'],
+    kind,
+    spoilerFree,
+});
+
+/*
+ * Only the chests and tokens of the other setups (OoT's night and adult ones) are pinned: they
+ * are checks the player can still find, known by their flag. Their enemies and NPCs belong to
+ * another age or time of day, so they stay off. A flag already pinned is the same check.
+ */
+function otherSetupPins(input: RoomPinsInput, pins: readonly MapLandmark[]): MapLandmark[] {
+    const { game, sceneKey, otherSetupActors, rooms, inBounds } = input;
+    const ids = new Set(pins.map(p => p.id));
+    const out: MapLandmark[] = [];
+    for (const r of rooms) {
+        for (const a of otherSetupActors.get(r) ?? []) {
+            const actor = inBounds(a.x, a.z, PIN_MARGIN) && classifyActor(game, sceneKey, a);
+            const tracked = actor ? trackedPin(input, actor) : undefined;
+            if (!actor || !tracked || ids.has(tracked.id)) continue;
+            ids.add(tracked.id);
+            out.push({ id: tracked.id, ...pinBody(actor, a), collectedBy: tracked.collectedBy });
+        }
+    }
+    return out;
+}
+
+export function roomPins(input: RoomPinsInput): MapLandmark[] {
+    const pins = mainSetupPins(input);
+    return [...pins, ...otherSetupPins(input, pins)];
 }

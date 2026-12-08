@@ -58,9 +58,17 @@ const actorList = (b: Bytes, actors: readonly FixtureActor[]): Bytes => {
     return b;
 };
 
-/** A room file: an actor list, then a few commands the reader skips. */
-export function roomFile(game: ZeldaGame, actors: readonly FixtureActor[]): Uint8Array {
-    const b = new Bytes().header('ROOM').u32(4);
+/** A room file: an actor list, then a few commands the reader skips, and any alternate headers. */
+export function roomFile(
+    game: ZeldaGame,
+    actors: readonly FixtureActor[],
+    alternateHeaders: readonly string[] = [],
+): Uint8Array {
+    const b = new Bytes().header('ROOM').u32(alternateHeaders.length > 0 ? 5 : 4);
+    if (alternateHeaders.length > 0) {
+        b.u32(0x18).u32(alternateHeaders.length);
+        for (const h of alternateHeaders) b.str(h);
+    }
     b.u32(0x08);
     b.zeros(game === 'mm' ? 6 : 5);
     actorList(b.u32(0x01), actors);

@@ -48,6 +48,7 @@ const mmPins = (actors: Array<{ id: number; params: number }>): MapLandmark[] =>
         sceneKey: 'Z2_21MITURINMAE',
         sceneNum: 0x46,
         actors: new Map([[0, actors.map((a, i) => ({ ...a, x: i * 100, y: 0, z: 0 }))]]),
+        otherSetupActors: new Map(),
         rooms: [0],
         inBounds: () => true,
     });

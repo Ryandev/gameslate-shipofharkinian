@@ -83,6 +83,7 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number): BuiltLayer {
         sceneKey: ctx.spec.scene,
         sceneNum: ctx.sceneNum,
         actors: ctx.data.actors,
+        otherSetupActors: ctx.data.otherSetupActors,
         rooms: plan.rooms,
         inBounds: (wx, wz, margin) => inBounds(affine, wx, wz, margin),
     });

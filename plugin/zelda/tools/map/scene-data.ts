@@ -14,6 +14,8 @@ export interface SceneData {
     collision: Collision;
     /** room number → its actor list (the room file's main header) */
     actors: Map<number, ActorSpawn[]>;
+    /** room number → its actors in the other setups the player walks in (`PLAYED_SETUPS`) */
+    otherSetupActors: Map<number, ActorSpawn[]>;
     /** the scene's exit list */
     exits: number[];
     /** room number → the extent of the room's drawn vertices (rooms with none are left out) */
@@ -69,6 +71,21 @@ function sceneFolder(base: O2rArchive, sceneKey: string): string | undefined {
 export const hasScene = (base: O2rArchive, sceneKey: string): boolean =>
     sceneFolder(base, sceneKey) !== undefined;
 
+/*
+ * The alternate headers a room is played in, besides its main one. OoT's setups 1-3 are child
+ * night, adult day and adult night (night Gold Skulltulas, adult-only chests); later ones are
+ * cutscenes. MM keeps to its main headers: its alternate ones haven't been surveyed for what
+ * they hold.
+ */
+const PLAYED_SETUPS: Record<ZeldaGame, number> = { oot: 3, mm: 0 };
+
+function otherSetupsOf(base: O2rArchive, game: ZeldaGame, headers: readonly string[]): ActorSpawn[] {
+    return headers
+        .slice(0, PLAYED_SETUPS[game])
+        .filter(h => h !== '')
+        .flatMap(h => readSceneCommands(mustRead(base, h), game).actors);
+}
+
 function mustRead(base: O2rArchive, path: string): Uint8Array {
     const bytes = base.read(path);
     if (!bytes) throw new Error(`${base.name} has no ${path}`);
@@ -87,9 +104,12 @@ export function readSceneData(
     if (!scene.collision) throw new Error(`${sceneKey} names no collision`);
     const files = filesIn(base, dir);
     const actors = new Map<number, ActorSpawn[]>();
+    const otherSetupActors = new Map<number, ActorSpawn[]>();
     const roomBoxes = new Map<number, Box>();
     scene.rooms.forEach((room, n) => {
-        actors.set(n, readSceneCommands(mustRead(base, room), game).actors);
+        const main = readSceneCommands(mustRead(base, room), game);
+        actors.set(n, main.actors);
+        otherSetupActors.set(n, otherSetupsOf(base, game, main.alternateHeaders));
         const vertices = files
             .filter(f => f.startsWith(`${room}Vtx_`))
             .flatMap(f => readVertexPositions(mustRead(base, f)));
@@ -99,6 +119,7 @@ export function readSceneData(
     return {
         collision: readCollision(mustRead(base, scene.collision)),
         actors,
+        otherSetupActors,
         exits: scene.exits,
         roomBoxes,
     };

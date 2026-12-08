@@ -5,7 +5,7 @@ import { Reader } from './reader.js';
  * A scene or room resource (O2R "scene" commands): after the 64-byte resource header, a u32
  * count, then each command as an i32 id and its fields. The layouts are the ports' resource
  * factories' (2 Ship 2 Harkinian's are CC0; the file format itself is a fact). Only the room list,
- * actor list and exit list are kept; every other command is read past, so an unknown one or a
+ * actor list, exit list and alternate headers are kept; every other command is read past, so an unknown one or a
  * length that doesn't end the file means the format isn't what this expects, and it throws.
  */
 
@@ -29,6 +29,8 @@ export interface SceneCommands {
     exits: number[];
     /** 0x03: the collision header's resource path (in a scene file) */
     collision?: string;
+    /** 0x18: the alternate headers' resource paths, by setup from 1 ('' for a setup without one) */
+    alternateHeaders: string[];
 }
 
 type Skip = (r: Reader, game: ZeldaGame) => void;
@@ -112,7 +114,6 @@ const SKIPS: Readonly<Record<number, Skip | Readonly<Record<ZeldaGame, Skip>>>> 
             throw new Error('command 0x17 in an MM scene');
         },
     },
-    0x18: strings,
     0x19: { oot: fixed(5), mm: fixed(0) },
     0x1a: r => void r.str(),
     0x1b: counted(16),
@@ -129,6 +130,7 @@ const CMD_ACTORS = 0x01;
 const CMD_COLLISION = 0x03;
 const CMD_ROOMS = 0x04;
 const CMD_EXITS = 0x13;
+const CMD_ALTERNATE_HEADERS = 0x18;
 
 function readActors(r: Reader): ActorSpawn[] {
     const out: ActorSpawn[] = [];
@@ -155,7 +157,7 @@ function readRooms(r: Reader): string[] {
 /** The commands of one scene or room resource. Throws on anything it can't read to the end. */
 export function readSceneCommands(bytes: Uint8Array, game: ZeldaGame): SceneCommands {
     const r = new Reader(bytes, RESOURCE_HEADER_BYTES);
-    const out: SceneCommands = { rooms: [], actors: [], exits: [] };
+    const out: SceneCommands = { rooms: [], actors: [], exits: [], alternateHeaders: [] };
     for (let n = r.u32(); n > 0; n--) {
         const id = r.i32();
         if (id === CMD_ACTORS) out.actors = readActors(r);
@@ -163,6 +165,8 @@ export function readSceneCommands(bytes: Uint8Array, game: ZeldaGame): SceneComm
         else if (id === CMD_ROOMS) out.rooms = readRooms(r);
         else if (id === CMD_COLLISION) out.collision = r.str();
         else if (id === CMD_EXITS) out.exits = Array.from({ length: r.u32() }, () => r.u16());
+        else if (id === CMD_ALTERNATE_HEADERS)
+            out.alternateHeaders = Array.from({ length: r.u32() }, () => r.str());
         else {
             const skip = SKIPS[id];
             if (!skip) throw new Error(`unknown scene command 0x${id.toString(16)}`);

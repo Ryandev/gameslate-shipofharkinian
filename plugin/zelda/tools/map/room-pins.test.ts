@@ -14,7 +14,19 @@ describe('classifyActor', () => {
             spoilerFree: false,
             chestFlag: 7,
         });
-        expect(label('oot', actor(0x000a, 0x7f << 5))).toBeUndefined();
+    });
+
+    it.each([
+        ['oot', 0x000a, 0x48],
+        ['mm', 0x0006, 0x01],
+    ] as const)('pins a %s chest whose item the table does not name as a Chest, with its flag', (game, id, gi) => {
+        /* a Recovery Heart chest (OoT GI 0x48) or a Green Rupee one (MM GI 0x01): checks too */
+        expect(label(game, actor(id, (gi << 5) | 4))).toEqual({
+            label: 'Chest',
+            kind: 'poi',
+            spoilerFree: false,
+            chestFlag: 4,
+        });
     });
 
     it("gives an OoT Gold Skulltula its token's flag, and a plain one none", () => {
@@ -80,6 +92,7 @@ describe('roomPins', () => {
         sceneKey: 'S',
         sceneNum: 0x05,
         actors,
+        otherSetupActors: new Map(),
         rooms: [0, 1, 2],
         inBounds: x => x < 1000,
     });
@@ -123,6 +136,7 @@ describe('roomPins', () => {
                 sceneKey: 'S',
                 sceneNum: 5,
                 actors: new Map([[0, spawns]]),
+                otherSetupActors: new Map(),
                 rooms: [0],
                 inBounds: () => true,
             });
@@ -130,5 +144,27 @@ describe('roomPins', () => {
         expect(one([a])[0]).not.toHaveProperty('chestFlag');
         /* the same flag again, far off: its own id */
         expect(one([a, { ...a, x: 500 }]).map(p => p.id)).toEqual([id, `${id}_act_r0_1`]);
+    });
+
+    it("pins the chests and tokens of a room's other setups once, and none of their creatures", () => {
+        const chest = (flag: number, x: number) => actor(0x000a, (0x48 << 5) | flag, x);
+        const nightToken = actor(0x0095, 0xb104, 300);
+        const pins = roomPins({
+            game: 'oot',
+            sceneKey: 'S',
+            sceneNum: 0x52,
+            actors: new Map([[0, [chest(1, 0)]]]),
+            /* the main setup's chest again (moved), a night token, a Stalfos, one off the map */
+            otherSetupActors: new Map([
+                [0, [chest(1, 40), nightToken, actor(0x0002, 0, 500), chest(2, 5000)]],
+            ]),
+            rooms: [0],
+            inBounds: x => x < 1000,
+        });
+        expect(pins.map(p => [p.id, p.label, p.world[0]])).toEqual([
+            ['chest_1', 'Chest', 0],
+            ['gs_16_4', 'Gold Skulltula', 300],
+        ]);
+        expect(pins[1]?.collectedBy).toEqual({ bit: { set: 'gs', index: 16, mask: 4 } });
     });
 });

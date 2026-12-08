@@ -207,6 +207,7 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
             sceneKey: 'S',
             sceneNum: 0x55,
             actors: new Map([[0, [{ id: 0x000a, x: 0, y: 0, z: 0, params }]]]),
+            otherSetupActors: new Map(),
             rooms: [0],
             inBounds: () => true,
         });

@@ -14,6 +14,7 @@ describe('readSceneCommands', () => {
                 rooms: ['r0', 'r1'],
                 exits: [0x1234, 7],
                 actors: [],
+                alternateHeaders: [],
             });
         }
     });
@@ -23,6 +24,11 @@ describe('readSceneCommands', () => {
         expect(readSceneCommands(room, 'mm').actors).toEqual([
             { id: 0x2223, x: -5, y: 10, z: 300, params: 0xfe01 },
         ]);
+    });
+
+    it("reads a room's alternate headers, by setup, an empty one kept in its place", () => {
+        const room = roomFile('oot', [], ['night', '', 'adultNight']);
+        expect(readSceneCommands(room, 'oot').alternateHeaders).toEqual(['night', '', 'adultNight']);
     });
 
     it('reads each game its own way where their commands differ', () => {
