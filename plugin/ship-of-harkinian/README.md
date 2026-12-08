@@ -44,7 +44,7 @@ panels:
     main: true
     side: true
     collectibles: true
-  reference: [songs, warp_songs, age_items, time_travel]
+  reference: [songs, warp_songs, weapons, tools, equipment, secrets, age_items, time_travel]
   timelines: false
   ai:
     stateFacts: true
@@ -72,6 +72,8 @@ panels:
 - **Vitals**: Hearts, magic meter, wallet/rupees, small keys, Gold Skulltula count, and bottles owned; Child vs Adult age and Vanilla / Master Quest / Randomizer variants (`randomizer` suppresses curated spoilers).
 - **Inventory**: Complete 1:1 C-item, spell, equipment, upgrade, mask, and trade-item catalogue with Spiritual Stones & Sage Medallions slot grids and extracted HD icons.
 - **Missions & Collectibles**: Split **Main Quests** (Spiritual Stones, Master Sword, Medallions, Ganon's Castle) and **Side Quests** (Biggoron Sword, Happy Mask Shop, Epona, Gerudo's Fortress & Ice Arrows, Fire Arrows, Silver & Golden Scale, Sun's Song, Song of Storms), plus checklists for Gold Skulltulas, Pieces of Heart, and Chests.
+- **Walkthrough** (top of Missions, sdk 0.4.1): the child era so far, in six chapters from Kokiri Forest to Jabu-Jabu, in our own words. Each step is ticked off from the save where the decoder reads it (items, songs, `showed_mido`, `deku_tree_clear`, `dodongo_opened`, `king_zora_moved` and the other named flags); steps with nothing to read stay untracked and the next-step card passes over them. Key-item steps link their chest's pin (`chest_<flag>`, the flag from SoH's location table).
+- **Reference guide** (sdk 0.4.1): Weapons, Tools and Equipment rows with the extracted icon, what each does, where to find it, and Show on map for chest items; Secrets (Great Fairies, Gold Skulltulas, Pieces of Heart, Biggoron's Sword, the Scarecrow's Song, the river frogs). Details open on tap.
 - **Reference & AI**: Ocarina melodies, Warp Songs, Child/Adult item compatibility, Time Travel notes, trade-sequence situational chips, and curated 3-tier hints with wayfind action buttons.
 
 ## Limitations
@@ -87,7 +89,9 @@ panels:
 - **Not shown:** an actor within 22 px of the floorplan's edge gets no pin (`PIN_MARGIN`, `zelda/tools/map/room-pins.ts`).
 - **Not shown:** when two chest or Gold Skulltula actors on one map share a flag (one chest placed in two rooms; a chest or token of a night or adult setup takes no second pin for a flag already pinned), the second pin's card has no check-notes title or "Needs:" line: notes are keyed by `chest_<flag>` / `gs_<byte>_<mask>`, and the second pin's id gets its actor's suffix to stay unique (`trackedPin`, `zelda/tools/map/room-pins.ts`). It is still tracked by the same flag.
 - **Not shown:** other players aren't on the map, and there are no timelines (front matter: `rivalsOrPlayers: none`, `timelines: false`).
+- **Not shown:** the walkthrough covers the child era only (Kokiri Forest to Jabu-Jabu); the adult chapters aren't written yet (`catalogue/walkthrough.ts`).
 - **Can be wrong:** on a Master Quest file, the checklists list the vanilla dungeons' chests and Gold Skulltulas: the notes take only SoH's vanilla checks (`isVanilla`, `tools/build.ts`).
+- **Can be wrong:** the walkthrough and the Reference guide describe the vanilla game. On a Randomizer file an item may be anywhere, and Master Quest dungeons are laid out differently, so their steps and "where to find it" can mislead (`catalogue/walkthrough.ts`, `catalogue/guide-reference.ts`).
 - **Not supported:** builds other than Ship of Harkinian 9.1.2 on Linux x64 and the N64 US 1.2 ROM (`CZLE.2`): US 1.0/1.1 ROMs and Windows SoH builds are not yet probed.
 
 ## Verification

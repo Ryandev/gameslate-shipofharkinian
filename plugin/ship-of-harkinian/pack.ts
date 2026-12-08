@@ -6,6 +6,7 @@ import { ZELDA_ICON_RULES } from '../zelda/icons.js';
 import { counters, inventoryLayouts, items, TRADE_SEQUENCE } from './catalogue/items.js';
 import { missions } from './catalogue/missions.js';
 import { reference } from './catalogue/reference.js';
+import { walkthrough } from './catalogue/walkthrough.js';
 import { CHEST_ITEMS, EQUIPMENT } from './catalogue/chests.js';
 
 /*
@@ -71,6 +72,7 @@ export const catalogue: Catalogue = {
     missions,
     collectibles,
     reference,
+    walkthrough,
     chips,
     pinRules: [...DUNGEON_ITEM_RULES, ...chestItemRules(CHEST_ITEMS), ...ZELDA_ICON_RULES],
 };

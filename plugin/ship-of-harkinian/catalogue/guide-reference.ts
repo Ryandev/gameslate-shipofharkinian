@@ -1,0 +1,145 @@
+import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+
+/*
+ * The guide's Reference: what each item does and where it is, and the secrets worth finding.
+ * Our own words, cut from the git-ignored private/oot/master.md and checked with
+ * `gameslate-plugin overlap`. Where an item comes from is SoH's own location table
+ * (location_list.cpp, the vanilla item of each check); a chest's pin is `chest_<flag>` on the
+ * map of the scene that table names (the Spirit Temple's hand chests are Desert Colossus's).
+ */
+type Where = { pinId: string; locationId: string };
+const chest = (flag: number, locationId: string): Where => ({ pinId: `chest_${flag}`, locationId });
+
+function item(
+    id: string,
+    title: string,
+    summary: string,
+    where: string,
+    extra: Partial<ReferenceEntry> = {},
+): ReferenceEntry {
+    return { id, title, item: id, summary, notes: [where], ...extra };
+}
+
+const weapons: ReferenceEntry[] = [
+    item('deku_stick', 'Deku Stick', 'A club that snaps after a few hits, and a torch: light it at a flame to burn webs or carry fire to an unlit torch.', 'Withered Deku Babas drop them; the Kokiri shop sells them.'),
+    item('deku_nut', 'Deku Nut', 'Thrown, it bursts in a flash that stuns most enemies around you.', 'From Deku Babas and grass, or the Kokiri shop.'),
+    item('slingshot', 'Fairy Slingshot', 'Child only. Fires seeds at eye switches, hanging targets and far-off enemies.', 'A chest inside the Deku Tree, on the second level.', chest(1, 'deku_tree')),
+    item('boomerang', 'Boomerang', 'Child only. Stuns enemies, cuts tentacles and fetches items out of reach.', 'A chest inside Jabu-Jabu’s Belly, once Ruto is with you.', chest(1, 'jabu_jabu')),
+    item('bombs', 'Bombs', 'Breaks cracked walls, boulders and blocked doorways; lights distant torches too.', 'The Bomb Bag is a chest in Dodongo’s Cavern. Bigger bags: the rolling Goron in Goron City (child) and Bombchu Bowling.', chest(4, 'dodongos_cavern')),
+    item('bombchu', 'Bombchu', 'A bomb that runs along floors and up walls before it blows: for targets you can’t walk to.', 'Bombchu Bowling and the shop in the market’s back alley.'),
+    item('fairy_bow', 'Fairy Bow', 'Adult only. Arrows for eye switches, distant enemies and, once found, magic arrows.', 'A chest in the Forest Temple. Bigger quivers: the Kakariko shooting gallery and horseback archery at Gerudo’s Fortress.', chest(12, 'forest_temple')),
+    item('fire_arrows', 'Fire Arrows', 'Arrows that set things alight: far torches, webs, red ice.', 'Lake Hylia, once the lake is full again: stand above the Water Temple entrance and shoot the rising sun.'),
+    item('ice_arrows', 'Ice Arrows', 'Arrows that freeze enemies in place.', 'At the end of the Gerudo Training Ground’s maze.', chest(12, 'gerudo_training_ground')),
+    item('light_arrows', 'Light Arrows', 'The one weapon that hurts Ganondorf.', 'Zelda gives them to you in the Temple of Time once all six Sages are awake.'),
+    item('megaton_hammer', 'Megaton Hammer', 'Adult only. Flattens rusty switches, cracked floors and stone pillars.', 'A chest in the Fire Temple.', chest(5, 'fire_temple')),
+];
+
+const tools: ReferenceEntry[] = [
+    item('ocarina_fairy', 'Fairy Ocarina', 'Plays the songs you learn.', 'Saria gives it to you as you leave Kokiri Forest.'),
+    item('ocarina_time', 'Ocarina of Time', 'The royal ocarina: with it, the Song of Time opens the Door of Time.', 'Zelda throws it into the moat outside the castle town as she flees; dive for it.'),
+    item('hookshot', 'Hookshot', 'Adult only. Pulls you to wood and hook targets, and grabs far items.', 'Dampé’s grave in the Kakariko graveyard: race his ghost to the end of the tunnel.', chest(0, 'windmill_dampes_grave')),
+    item('longshot', 'Longshot', 'The Hookshot with twice the reach.', 'In the Water Temple, after you beat your own shadow.', chest(7, 'water_temple')),
+    item('lens_of_truth', 'Lens of Truth', 'Shows hidden walls, holes and invisible enemies while magic lasts.', 'Bottom of the Well, under Kakariko (child).', chest(3, 'bottom_of_the_well')),
+    item('bottle', 'Bottle', 'Holds fairies, potions, fish, bugs, Blue Fire and more.', 'Four in all: Ruto’s letter, Anju in Kakariko (find her loose Cuccos as a child), Talon’s Cucco game at Lon Lon Ranch, and ten Big Poes sold at the market guard house.'),
+    item('magic_beans', 'Magic Beans', 'Plant one in soft soil as a child; as an adult it grows into a floating platform.', 'A man on Zora’s River sells them; the price climbs with each.'),
+];
+
+const equipment: ReferenceEntry[] = [
+    item('kokiri_sword', 'Kokiri Sword', 'Your first blade.', 'A chest in Kokiri Forest, past the training hill’s crawlspace.', chest(0, 'kokiri_forest')),
+    item('master_sword', 'Master Sword', 'The blade of evil’s bane. Pulling it, or putting it back, moves you across seven years.', 'The pedestal behind the Door of Time.'),
+    item('deku_shield', 'Deku Shield', 'Wooden: blocks attacks and bounces nuts, but fire burns it up.', 'The Kokiri shop, 40 rupees.'),
+    item('hylian_shield', 'Hylian Shield', 'Metal and fireproof. Too big to use as a child except by crouching behind it.', 'A grave in Kakariko’s graveyard you can pull back, or the market bazaar.'),
+    item('mirror_shield', 'Mirror Shield', 'Reflects light beams onto sun switches and returns some magic attacks.', 'The Spirit Temple, on one of the great statue’s hands.', chest(9, 'desert_colossus')),
+    item('goron_tunic', 'Goron Tunic', 'Keeps you from burning up in great heat.', 'Stop the rolling Goron in Goron City as an adult (a bomb does it), or the Goron shop.'),
+    item('zora_tunic', 'Zora Tunic', 'Lets you breathe underwater.', 'King Zora, once you thaw him with Blue Fire from the Ice Cavern.'),
+    item('iron_boots', 'Iron Boots', 'Sink to the bottom and walk there; nothing pushes you around.', 'At the end of the Ice Cavern.', chest(2, 'ice_cavern')),
+    item('hover_boots', 'Hover Boots', 'Run on air for a moment: across gaps, over sand and water.', 'The Shadow Temple, after Dead Hand.', chest(7, 'shadow_temple')),
+    item('gorons_bracelet', 'Goron’s Bracelet', 'Lift Bomb Flowers.', 'Darunia in Goron City, for Saria’s Song.'),
+    item('silver_gauntlets', 'Silver Gauntlets', 'Lift and shift heavy silver rocks and blocks.', 'The child’s route through the Spirit Temple, on one of the great statue’s hands.', chest(11, 'desert_colossus')),
+    item('golden_gauntlets', 'Golden Gauntlets', 'Lift the largest black pillars.', 'The Shadow trial inside Ganon’s Castle.', chest(5, 'inside_ganons_castle')),
+    item('silver_scale', 'Silver Scale', 'Dive twice as deep.', 'The diving game by King Zora’s waterfall (child).'),
+    item('golden_scale', 'Golden Scale', 'Dive deeper still.', 'Land a record fish at the Lake Hylia fishing pond as an adult.'),
+    item('stone_of_agony', 'Stone of Agony', 'Rumbles when a hidden grotto is near.', 'House of Skulltula in Kakariko, for 20 Gold Skulltula tokens.'),
+    item('gerudo_card', 'Gerudo’s Membership Card', 'Lets you through the fortress gate and into the training ground.', 'The Gerudo give it to you once all four carpenters are free.'),
+];
+
+const secrets: ReferenceEntry[] = [
+    {
+        id: 'great_fairy_magic',
+        title: 'Great Fairy of Power',
+        summary: 'Magic, and a stronger spin attack.',
+        notes: ['Death Mountain’s peak: bomb the wall up there and play Zelda’s Lullaby on the crest inside.'],
+        needs: ['bombs', 'song_lullaby'],
+    },
+    {
+        id: 'great_fairy_dins',
+        title: 'Din’s Fire',
+        summary: 'A spell: a ring of fire around you.',
+        notes: ['Behind a boulder on the road to Hyrule Castle: bomb it, crawl in, play Zelda’s Lullaby.'],
+        done: { has: 'dins_fire' },
+        needs: ['bombs', 'song_lullaby'],
+    },
+    {
+        id: 'great_fairy_farores',
+        title: 'Farore’s Wind',
+        summary: 'A spell: set a warp point in a dungeon and return to it.',
+        notes: ['Zora’s Fountain: bomb the grey boulder on the small wooded patch east of the entrance.'],
+        done: { has: 'farores_wind' },
+        needs: ['bombs', 'song_lullaby'],
+    },
+    {
+        id: 'great_fairy_nayrus',
+        title: 'Nayru’s Love',
+        summary: 'A spell: a crystal shield that blocks all damage for a while.',
+        notes: ['Desert Colossus: bomb the cracked rock wall and play Zelda’s Lullaby.'],
+        done: { has: 'nayrus_love' },
+        needs: ['bombs', 'song_lullaby'],
+    },
+    {
+        id: 'gold_skulltulas',
+        title: 'Gold Skulltulas',
+        summary: '100 hidden spiders; their tokens buy rewards at the House of Skulltula.',
+        notes: [
+            'Many come out only at night; others are behind bombable walls or soft soil. Rewards: a bigger wallet at 10, the Stone of Agony at 20, a bigger wallet again at 30, Bombchus at 40, a Piece of Heart at 50.',
+        ],
+        done: { counter: 'skulltulas', gte: 100 },
+    },
+    {
+        id: 'hearts',
+        title: 'Pieces of Heart',
+        summary: 'Four make a new heart: 36 are hidden around Hyrule.',
+        notes: ['Minigames, grottos, high ledges and people’s favours. Every boss also leaves a Heart Container.'],
+        done: { counter: 'heartContainers', gte: 20 },
+    },
+    {
+        id: 'biggoron',
+        title: 'Biggoron’s Sword',
+        summary: 'The strongest two-handed blade, at the end of a long trade chain.',
+        notes: ['Start as an adult with the Pocket Egg from Anju in Kakariko. The Missions tab tracks each trade.'],
+        done: { has: 'biggoron_sword' },
+    },
+    {
+        id: 'scarecrow',
+        title: 'Scarecrow’s Song',
+        summary: 'Your own tune, which calls a scarecrow to hookshot to.',
+        notes: ['Teach the scarecrows at Lake Hylia a tune as a child, then play it back to them as an adult.'],
+    },
+    {
+        id: 'frogs',
+        title: 'The frogs of Zora’s River',
+        summary: 'Each song you play for the frogs sitting on the river log earns rupees, and some earn a Piece of Heart.',
+        notes: ['Each new song you learn is worth another visit.'],
+    },
+];
+
+export const GUIDE_REFERENCE: ReferenceSection[] = [
+    { id: 'weapons', title: 'Weapons', entries: weapons },
+    { id: 'tools', title: 'Tools', entries: tools },
+    { id: 'equipment', title: 'Equipment', entries: equipment },
+    {
+        id: 'secrets',
+        title: 'Secrets',
+        intro: 'Optional, but worth the detour. Tap one to see where it is.',
+        entries: secrets,
+    },
+];

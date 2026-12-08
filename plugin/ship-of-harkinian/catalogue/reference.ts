@@ -1,4 +1,5 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import { GUIDE_REFERENCE } from './guide-reference.js';
 
 /* Ocarina buttons as glyph names the generic sequence renderer understands. */
 const SONGS: Array<{ id: string; title: string; notes: string[]; effect: string; warp?: boolean }> =
@@ -103,6 +104,7 @@ export const reference: ReferenceSection[] = [
         title: 'Warp Songs',
         entries: SONGS.filter(s => s.warp).map(songEntry),
     },
+    ...GUIDE_REFERENCE,
     {
         id: 'age_items',
         title: 'Child vs Adult Gear',
