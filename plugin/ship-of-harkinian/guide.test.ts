@@ -91,7 +91,23 @@ describe('the OoT guide on an adult save', () => {
         },
     );
 
-    it('points at Morpha: the first open step after the furthest one done', () => {
+    it('goes back for the Shadow Temple when the Spirit Temple came first', () => {
+        const spiritFirst: GameState = {
+            ...adult,
+            inventory: [
+                ...(adult.inventory ?? []),
+                'medallion_water',
+                'gerudo_card',
+                'song_requiem',
+                'mirror_shield',
+                'medallion_spirit',
+            ],
+        };
+        const next = findNextStep(walkthrough, spiritFirst, createEvaluationContext(catalogue, spiritFirst));
+        expect([next?.chapter.id, next?.step.id]).toEqual(['shadow_temple', 'nocturne']);
+    });
+
+    it('points at Morpha: the first open step in the first chapter not behind the player', () => {
         const next = findNextStep(walkthrough, adult, ctx);
         expect([next?.chapter.id, next?.step.id]).toEqual(['water_temple', 'morpha']);
     });
