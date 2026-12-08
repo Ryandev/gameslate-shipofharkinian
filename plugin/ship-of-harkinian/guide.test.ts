@@ -10,7 +10,7 @@ import { GUIDE_REFERENCE } from './catalogue/guide-reference.js';
 import { walkthrough } from './catalogue/walkthrough.js';
 import { catalogue } from './pack.js';
 
-/* an adult part way through: every child milestone passed, the shield burnt, items upgraded */
+/* an adult in the Water Temple: the child era, Forest and Fire behind them, the shield burnt, items upgraded */
 const adult: GameState = {
     phase: 'in_stage',
     provenance: { source: 'ram', asOf: 0 },
@@ -31,6 +31,18 @@ const adult: GameState = {
         'kokiri_emerald',
         'goron_ruby',
         'zora_sapphire',
+        'master_sword',
+        'song_time',
+        'medallion_light',
+        'song_minuet',
+        'fairy_bow',
+        'medallion_forest',
+        'goron_tunic',
+        'song_bolero',
+        'megaton_hammer',
+        'medallion_fire',
+        'iron_boots',
+        'zora_tunic',
     ],
     objectives: {},
     flags: {
@@ -76,8 +88,9 @@ describe('the OoT guide on an adult save', () => {
         },
     );
 
-    it('offers no child-era step once the child era is through', () => {
-        expect(findNextStep(walkthrough, adult, ctx)).toBeNull();
+    it('points at Morpha: the first open step after the furthest one done', () => {
+        const next = findNextStep(walkthrough, adult, ctx);
+        expect([next?.chapter.id, next?.step.id]).toEqual(['water_temple', 'morpha']);
     });
 
     /* a pin is looked up on the map of the step's location: the chapter's, unless the step says */
