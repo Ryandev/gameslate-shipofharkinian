@@ -26,7 +26,7 @@ describe('the counter row', () => {
             decodeSohSnapshot(waterTempleSnapshot()),
             [
                 ['Small Key', '02', false, SMALL_KEY],
-                ['Boss Key', '—', true, BOSS_KEY],
+                ['Boss Key', 'No', true, BOSS_KEY],
                 ['Skulltulas', '24', false, SKULLTULA],
             ],
         ],
@@ -44,7 +44,7 @@ describe('the counter row', () => {
             decodeSohSnapshot(sohSnapshot()),
             [
                 ['Small Key', '00', true, SMALL_KEY],
-                ['Boss Key', '—', true, BOSS_KEY],
+                ['Boss Key', 'No', true, BOSS_KEY],
                 ['Skulltulas', '00', true, SKULLTULA],
             ],
         ],
@@ -59,7 +59,7 @@ describe('the counter row', () => {
             decodeTwoShipSnapshot(mmSnapshot()),
             [
                 ['Small Key', '00', true, SMALL_KEY],
-                ['Boss Key', '—', true, BOSS_KEY],
+                ['Boss Key', 'No', true, BOSS_KEY],
                 ['Stray Fairies', '01', false, undefined],
             ],
         ],
@@ -68,7 +68,7 @@ describe('the counter row', () => {
             decodeTwoShipSnapshot({ ...mmSnapshot(), sceneId: 0x27, skullTokenCount: (5 << 16) | 9 }),
             [
                 ['Small Key', '00', true, SMALL_KEY],
-                ['Boss Key', '—', true, BOSS_KEY],
+                ['Boss Key', 'No', true, BOSS_KEY],
                 ['Skulltulas', '05', false, SKULLTULA],
                 ['Stray Fairies', '01', false, undefined],
             ],

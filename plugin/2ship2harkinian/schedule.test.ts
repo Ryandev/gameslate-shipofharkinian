@@ -35,7 +35,7 @@ describe("Majora's Mask 3-Day Clock & Bomber's Schedule", () => {
             yawU16: 0,
         });
 
-        expect(state.stats?.['clockMinutes']).toBe(936);
+        expect(state.counters?.['clockMinutes']).toBe(936);
         const sched = evaluateMmBomberSchedule(state);
         expect(sched.currentPhase).toBe('day_2');
         expect(sched.currentDayNum).toBe(2);

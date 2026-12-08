@@ -10,7 +10,13 @@ import {
 } from '../data/actor-labels.js';
 import type { ChestLabel } from '../data/specs.js';
 import { findOotNpcParamLabel } from '../../../ship-of-harkinian/actors.js';
-import { mmKeeseLabel, ootKeeseLabel } from '../../live.js';
+import {
+    gsCollectedBy,
+    mmChestCollectedBy,
+    mmKeeseLabel,
+    ootChestCollectedBy,
+    ootKeeseLabel,
+} from '../../live.js';
 import { roundTo } from './affine.js';
 import type { ActorSpawn } from './scene-commands.js';
 
@@ -138,6 +144,8 @@ export function classifyActor(
 export interface RoomPinsInput {
     game: ZeldaGame;
     sceneKey: string;
+    /** the scene number its chest flags belong to (`getSceneNumber`) */
+    sceneNum: number;
     /** each room's actor list */
     actors: ReadonlyMap<number, readonly ActorSpawn[]>;
     rooms: readonly number[];
@@ -148,27 +156,54 @@ export interface RoomPinsInput {
 const isDuplicate = (pins: readonly MapLandmark[], label: string, a: ActorSpawn, dist: number) =>
     pins.some(p => p.label === label && Math.hypot(a.x - p.world[0], a.z - p.world[2]) < dist);
 
-export function roomPins({ game, sceneKey, actors, rooms, inBounds }: RoomPinsInput): MapLandmark[] {
+/*
+ * A chest's or token's pin is known by its flag, so the check notes (built from Ship of
+ * Harkinian's own source, which knows flags, not actor lists) can name it; a second actor with
+ * the same flag on one map keeps a unique id.
+ */
+function trackedPin(
+    { game, sceneNum }: Pick<RoomPinsInput, 'game' | 'sceneNum'>,
+    { chestFlag, gsFlag }: ActorPin,
+): Pick<MapLandmark, 'id' | 'collectedBy'> | undefined {
+    if (chestFlag !== undefined) {
+        const collectedBy =
+            game === 'oot'
+                ? ootChestCollectedBy(sceneNum, chestFlag)
+                : mmChestCollectedBy(sceneNum, chestFlag);
+        return { id: `chest_${chestFlag}`, collectedBy };
+    }
+    if (gsFlag !== undefined) {
+        return {
+            id: `gs_${gsFlag.index}_${gsFlag.mask}`,
+            collectedBy: gsCollectedBy(gsFlag.index, gsFlag.mask),
+        };
+    }
+    return undefined;
+}
+
+export function roomPins(input: RoomPinsInput): MapLandmark[] {
+    const { game, sceneKey, actors, rooms, inBounds } = input;
     const pins: MapLandmark[] = [];
     for (const r of rooms) {
         (actors.get(r) ?? []).forEach((a, idx) => {
             if (!inBounds(a.x, a.z, PIN_MARGIN)) return;
             const actor = classifyActor(game, sceneKey, a);
             if (!actor) return;
-            const { label, kind, spoilerFree, chestFlag, gsFlag } = actor;
+            const { label, kind, spoilerFree } = actor;
             const dist =
                 kind === 'enemy' || kind === 'npc' ? CREATURE_DEDUP_DIST : OBJECT_DEDUP_DIST;
             if (isDuplicate(pins, label, a, dist)) return;
-            const pin: MapLandmark = {
-                id: `act_r${r}_${idx}`,
+            const actorId = `act_r${r}_${idx}`;
+            const tracked = trackedPin(input, actor);
+            const taken = tracked !== undefined && pins.some(p => p.id === tracked.id);
+            pins.push({
+                id: tracked === undefined ? actorId : taken ? `${tracked.id}_${actorId}` : tracked.id,
                 label,
                 world: [roundTo(a.x, 1), roundTo(a.y, 1), roundTo(a.z, 1)],
                 kind,
                 spoilerFree,
-            };
-            if (chestFlag !== undefined) pin.chestFlag = chestFlag;
-            if (gsFlag !== undefined) pin.gsFlag = gsFlag;
-            pins.push(pin);
+                ...(tracked ? { collectedBy: tracked.collectedBy } : {}),
+            });
         });
     }
     return pins;

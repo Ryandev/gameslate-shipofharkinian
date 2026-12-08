@@ -1,6 +1,7 @@
 import { evaluate, getObjectiveStatus } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { decodeSohSnapshot, type SohRawSnapshot } from './decode.js';
+import { gsCollectedBy, ootChestCollectedBy } from '../zelda/live.js';
 import { OOT_SCENES } from '../zelda/tools/data/oot-scenes.js';
 import { sohSnapshot, waterTempleSnapshot } from './fixtures/snapshots.js';
 
@@ -10,16 +11,19 @@ describe('decodeSohSnapshot', () => {
         expect(state.locationId).toBe('water_temple');
         expect(state.flags['is_adult']).toBe(true);
         expect(state.inventory).toContain('iron_boots');
-        expect(state.stats?.['smallKeys']).toBe(2);
-        expect(state.stats?.['chestFlags']).toBe(32);
+        expect(state.counters?.['smallKeys']).toBe(2);
+        expect(evaluate(ootChestCollectedBy(5, 5), state)).toBe('met');
+        expect(evaluate(ootChestCollectedBy(5, 4), state)).toBe('unmet');
         expect(state.position?.headingDeg).toBeCloseTo(180, 1);
-        expect(state.stats?.['heartContainers']).toBe(10); // 0xa0 / 16
-        expect(state.stats?.['heartPieces']).toBe(0);
-        expect(state.stats?.['isAdult']).toBe(1);
+        expect(state.counters?.['heartContainers']).toBe(10); // 0xa0 / 16
+        expect(state.counters?.['heartPieces']).toBe(0);
+        expect(state.counters?.['isAdult']).toBe(1);
+        /* contract 4: no `stats` copy of the counters and flag sets */
+        expect(state).not.toHaveProperty('stats');
     });
 
     it('decodes hearts, Pieces of Heart and upgrade tiers', () => {
-        expect(decodeSohSnapshot(sohSnapshot()).stats).toMatchObject({
+        expect(decodeSohSnapshot(sohSnapshot()).counters).toMatchObject({
             heartContainers: 3,
             heartPieces: 3,
             quiverTier: 2,
@@ -33,7 +37,8 @@ describe('decodeSohSnapshot', () => {
     /* Kokiri Forest "GS Know It All House" = params 0x4C02 -> byte 0x0C, bit 0x02 */
     it('streams the Gold Skulltula token flags four bytes to a word', () => {
         const state = decodeSohSnapshot({ ...sohSnapshot(), gsFlags: [0, 0, 0, 0x02, 0, 0] });
-        expect(state.stats?.['gsFlags3']).toBe(0x02);
+        expect(state.flagSets?.['gs']?.[12]).toBe(0x02);
+        expect(evaluate(gsCollectedBy(12, 0x02), state)).toBe('met');
     });
 
     /* Giant's Knife and Biggoron's Sword share an equipment bit; bgsFlag tells them apart */
@@ -65,7 +70,7 @@ describe("the player's save", () => {
         ['with no valid save', { hasValidSave: false }],
     ])('is not read %s: unread, not empty or false', (_, over) => {
         const state = withEmerald(over);
-        for (const field of ['inventory', 'equipped', 'counters', 'stats', 'flagSets']) {
+        for (const field of ['inventory', 'equipped', 'counters', 'flagSets']) {
             expect(state).not.toHaveProperty(field);
         }
         expect(evaluate({ has: 'iron_boots' }, state)).toBe('unknown');

@@ -12,7 +12,7 @@ import {
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import pack from './pack.js';
-import { classifyActor } from '../zelda/tools/map/room-pins.js';
+import { classifyActor, roomPins } from '../zelda/tools/map/room-pins.js';
 
 function snapshot(overrides: Partial<SohRawSnapshot> = {}): SohRawSnapshot {
     return {
@@ -198,18 +198,27 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
     });
 
     it('gives the Hylian Shield chest pin its chest flag, streams that flag, and ignores a bought shield', () => {
-        /* an En_Box holding GI_SHIELD_HYLIAN (0x2a) with chest flag 6 */
+        /* an En_Box holding GI_SHIELD_HYLIAN (0x2a) with chest flag 6, in scene 0x55 */
         const params = (0x2a << 5) | 6;
         const pin = classifyActor('oot', 'S', { id: 0x000a, x: 0, y: 0, z: 0, params });
         expect(pin).toMatchObject({ label: 'Hylian Shield Chest', chestFlag: 6 });
+        const [mapPin] = roomPins({
+            game: 'oot',
+            sceneKey: 'S',
+            sceneNum: 0x55,
+            actors: new Map([[0, [{ id: 0x000a, x: 0, y: 0, z: 0, params }]]]),
+            rooms: [0],
+            inBounds: () => true,
+        });
+        if (!mapPin) throw new Error('no chest pin');
+        const rules = pack.catalogue.pinRules ?? [];
         /* the shield is sold in shops, so owning one says nothing about the chest */
         const bought = decodeSohSnapshot(snapshot({ invEquipment: 0x0020 }));
         expect(bought.inventory).toContain('hylian_shield');
-        const ref = { id: 'c', label: 'Hylian Shield Chest' };
-        expect(isPinCollected(ref, pack.catalogue.pinRules ?? [], bought)).toBe(false);
-        /* the app marks a pin opened when its chestFlag bit is set in stats.chestFlags */
-        const opened = decodeSohSnapshot(snapshot({ chestFlags: 1 << 6 }));
-        expect(((opened.stats?.['chestFlags'] ?? 0) >>> 6) & 1).toBe(1);
+        expect(isPinCollected(mapPin, rules, bought)).toBe(false);
+        /* the app marks the pin opened when that scene's chest flag 6 is set (contract 4) */
+        const sceneChest = Array.from({ length: 101 }, (_, n) => (n === 0x55 ? 1 << 6 : 0));
+        expect(isPinCollected(mapPin, rules, decodeSohSnapshot(snapshot({ sceneChest })))).toBe(true);
     });
 
     /*
@@ -278,5 +287,13 @@ describe('the phase when a cutscene scene setup outlives its cutscene', () => {
     ])('%s', (_, flags, phase) => {
         const snap = snapshot({ hasValidSave: true, sceneSetupIndex: OPENING_SETUP, ...flags });
         expect(decodeSohSnapshot(snap).phase).toBe(phase);
+    });
+});
+
+describe('ship-of-harkinian pin notes', () => {
+    /* sdk 0.4.0: the core reads the map's pin notes only from the file the catalogue names */
+    it('names the notes file its collectible sets load from', () => {
+        const sources = pack.catalogue.collectibles.flatMap(c => c.localSource?.file ?? []);
+        expect(new Set(sources)).toEqual(new Set([pack.catalogue.pinNotes?.file]));
     });
 });

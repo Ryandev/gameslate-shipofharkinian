@@ -12,6 +12,8 @@ import { variantShuffling, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { shortMaskName } from './catalogue.js';
 import pack from './pack.js';
+import { twoShipPlugin } from './source.js';
+import { mmChestSet } from '../zelda/live.js';
 
 function snapshot(overrides: Partial<TwoShipRawSnapshot> = {}): TwoShipRawSnapshot {
     return {
@@ -166,10 +168,9 @@ describe('shortMaskName', () => {
 });
 
 describe('2ship2harkinian clock', () => {
-    it('reads the clock from v2 counters, not only the v1 stats alias', () => {
+    it('reads the clock from the counters', () => {
         const state = {
             ...decodeTwoShipSnapshot(snapshot()),
-            stats: {},
             counters: { clockMinutes: 6 * 60 + 30 },
         };
         expect(pack.ui?.statusStrip?.(state)?.detail).toBe('6:30 AM');
@@ -254,5 +255,13 @@ describe('the phase when the player has no control', () => {
         ['a build that reads neither (2Ship PC today)', {}, 'in_stage'],
     ])('%s', (_, flags, phase) => {
         expect(decodeTwoShipSnapshot(snapshot({ hasValidSave: true, ...flags })).phase).toBe(phase);
+    });
+});
+
+describe('2ship2harkinian wrapper gaps', () => {
+    /* a wrapper from before contract 4 sends no chests:<scene>: the daemon fills them by prefix */
+    it("lists the chests' prefix, which every scene's chest set starts with", () => {
+        const prefixes = twoShipPlugin.wrapperMayOmit?.flagSetPrefixes ?? [];
+        expect(prefixes.some(p => mmChestSet(0x6f).startsWith(p))).toBe(true);
     });
 });

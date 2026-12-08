@@ -1,5 +1,6 @@
 import { evaluate, getObjectiveStatus } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { mmChestCollectedBy, mmChestSet } from '../zelda/live.js';
 import { MM_SCENES } from '../zelda/tools/data/mm-scenes.js';
 import { MM_OWL_STATUES } from './data/masks.js';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from './decode.js';
@@ -12,7 +13,9 @@ describe('decodeTwoShipSnapshot', () => {
         expect(state.difficulty).toBe('night_1');
         expect(state.equipped).toBe('deku_mask');
         expect(state.flags['form_deku']).toBe(true);
-        expect(state.stats?.['strayFairies']).toBe(1);
+        expect(state.counters?.['strayFairies']).toBe(1);
+        /* contract 4: no `stats` copy of the counters */
+        expect(state).not.toHaveProperty('stats');
         expect(decodeTwoShipSnapshot(woodfallSnapshot()).locationId).toBe('woodfall');
     });
 
@@ -43,19 +46,29 @@ describe('decodeTwoShipSnapshot', () => {
             skullTokenCount: (30 << 16) | 12, // 30 Swamp + 12 Oceanside Skulltulas
             dungeonFairies: [15, 7, 3, 0],
         });
-        expect(state.stats).toMatchObject({
+        expect(state.counters).toMatchObject({
             heartContainers: 8,
             heartPieces: 3,
             bottlesOwned: 3,
             quiverTier: 2,
             bombBagTier: 2,
             walletTier: 1,
-            owlFlags: (1 << 4) | (1 << 6) | (1 << 7),
             swampSkulltulas: 30,
             oceanSkulltulas: 12,
             fairiesWoodfall: 15,
         });
+        expect(state.flagSets?.['owls']).toEqual([0xd0, 0x00]);
         expect(MM_OWL_STATUES).toHaveLength(10);
+    });
+
+    /* contract 4: the current scene's chest word is its own flag set, which the chest pins read;
+     * a chest of another scene reads unknown, not this scene's bit */
+    it("streams the current scene's chest word as that scene's set", () => {
+        const state = decodeTwoShipSnapshot({ ...mmSnapshot(), sceneId: 0x1b, chestFlags: 1 << 9 });
+        expect(state.flagSets?.[mmChestSet(0x1b)]).toEqual([0x00, 0x02, 0x00, 0x00]);
+        expect(evaluate(mmChestCollectedBy(0x1b, 9), state)).toBe('met');
+        expect(evaluate(mmChestCollectedBy(0x1b, 8), state)).toBe('unmet');
+        expect(evaluate(mmChestCollectedBy(0x46, 9), state)).toBe('unknown');
     });
 });
 
@@ -78,7 +91,7 @@ describe("the player's save", () => {
         ['with no valid save', { hasValidSave: false }],
     ])('is not read %s: unread, not empty or false', (_, over) => {
         const state = withRemains(over);
-        for (const field of ['inventory', 'equipped', 'counters', 'stats', 'flagSets']) {
+        for (const field of ['inventory', 'equipped', 'counters', 'flagSets']) {
             expect(state).not.toHaveProperty(field);
         }
         expect(evaluate({ has: 'deku_mask' }, state)).toBe('unknown');

@@ -1,6 +1,7 @@
 import { Bytes } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
+import { mmChestSet } from '../zelda/live.js';
 import { TWOSHIP_CONTROL_4_0_2, TWOSHIP_OFFSETS_4_0_2 } from './offsets.js';
 import { MM_N64_CONTROL, MM_N64_OFFSETS, MM_N64_SYMBOLS } from './offsets-n64.js';
 import { twoShipPlugin } from './source.js';
@@ -109,7 +110,7 @@ describe("Majora's Mask builds", () => {
         expect(state?.position).toMatchObject({ x: 100, z: -200, roomId: 1 });
         expect(state?.variant).toBe('vanilla');
         /* the save's tail (cycle flags, after the gap): the chest opened this cycle */
-        expect(state?.stats).toMatchObject({ chestFlags: 0b100 });
+        expect(state?.flagSets?.[mmChestSet(0x6f)]).toEqual([0b100, 0, 0, 0]);
     });
 
     it('ignores the N64 PlayState pointer once gameplay has ended (another state runs it)', () => {

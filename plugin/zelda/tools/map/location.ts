@@ -12,6 +12,7 @@ import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
 import { mmExitPins, mmHeartPieces } from './mm-pins.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
+import { getSceneNumber } from './scene-numbers.js';
 import type { SceneData } from './scene-data.js';
 
 /* One location's map: each layer's floorplan, and the location entry that places them. */
@@ -57,6 +58,7 @@ interface Ctx {
     scene: SceneGeom;
     sceneAffine: Affine;
     refY: number;
+    sceneNum: number;
 }
 
 function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number): BuiltLayer {
@@ -79,6 +81,7 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number): BuiltLayer {
     const pins = roomPins({
         game: ctx.game,
         sceneKey: ctx.spec.scene,
+        sceneNum: ctx.sceneNum,
         actors: ctx.data.actors,
         rooms: plan.rooms,
         inBounds: (wx, wz, margin) => inBounds(affine, wx, wz, margin),
@@ -124,6 +127,7 @@ export function buildLocationMap(
         scene,
         sceneAffine: computeAffine(scene.bounds),
         refY: lowest ? lowest[1].medY : 0,
+        sceneNum: getSceneNumber(game, spec),
     };
     const plans = planLayers(spec.id, scene);
     const layers = plans.map((plan, i) => buildLayer(ctx, plan, i + 1));

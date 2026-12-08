@@ -1,10 +1,13 @@
 /*
- * Builds check-notes.json from the parsed SoH source: per-location chest/Gold Skulltula notes and
- * the collectible sets (Gold Skulltulas, Pieces of Heart, chests) in the @gameslate/sdk shape.
+ * Builds check-notes.json from the parsed SoH source: per-location chest/Gold Skulltula notes, by
+ * the id the map extractor gives their pins (zelda/tools/map/room-pins.ts), and the collectible
+ * sets (Gold Skulltulas, Pieces of Heart, chests) in the @gameslate/sdk shape.
  */
+import type { PinNote } from '@gameslate/sdk';
 import type { Location, SceneInfo } from './parse.js';
 import { exprToNeeds, humanize } from './needs.js';
 import { pyIntBase0, pyIntDecimal, pyRe } from '../../shared/py-text.js';
+import { gsCollectedBy, ootChestCollectedBy, type BitCondition } from '../../zelda/live.js';
 
 export const SOH_REPO = 'HarbourMasters/Shipwright';
 export const SOH_TAG = '9.1.2';
@@ -20,15 +23,10 @@ export interface SohParsed {
 /** locationId -> scene file key, in the order Python's dict held it. */
 export type LocMap = Map<string, string>;
 
-interface CheckNote {
-    name: string;
-    needs?: string[][];
-}
+type CheckNote = PinNote;
 
-interface SceneBucket {
-    chests: Map<string, CheckNote>;
-    gs: Map<string, CheckNote>;
-}
+/** A location's notes by pin id. */
+type LocationNotes = Map<string, CheckNote>;
 
 interface RawBase {
     name: string;
@@ -44,10 +42,6 @@ type RawTrack =
     | { track: 'untracked' };
 
 type RawEntry = RawBase & RawTrack;
-
-interface BitCondition {
-    bit: { set: string; index: number; mask: number };
-}
 
 export interface CollectibleEntry {
     id: string;
@@ -66,19 +60,26 @@ function withNeeds<T extends object>(entry: T, logic: Map<string, string[]>, rc:
     return needs === null ? entry : { ...entry, needs };
 }
 
-function buildLocations(parsed: SohParsed, locMap: LocMap): Map<string, SceneBucket> {
-    const byScene = new Map<string, SceneBucket>();
+/* The pin a chest or token check names, and its title on the spot card; other checks (hearts)
+ * have no pin of their own. */
+function notedPin(l: Location, scene: number): { id: string; name: string } | undefined {
+    if (l.kind === 'chest') return { id: `chest_${l.flag}`, name: l.name };
+    if (l.kind !== 'gs') return undefined;
+    const name = `Gold Skulltula · ${l.name.replace(/^GS\s+/, '')}`;
+    return { id: `gs_${gsArea(l, scene)}_${l.flag}`, name };
+}
+
+function buildLocations(parsed: SohParsed, locMap: LocMap): Map<string, LocationNotes> {
+    const byScene = new Map<string, LocationNotes>();
     for (const l of parsed.locs) {
-        const sc = isVanilla(l) ? parsed.scenes.get(l.scene)?.key : undefined;
-        if (!sc) continue;
-        const entry = withNeeds<CheckNote>({ name: l.name }, parsed.logic, l.rc);
-        const bucket = byScene.get(sc) ?? { chests: new Map(), gs: new Map() };
-        byScene.set(sc, bucket);
-        const notes = l.kind === 'chest' ? bucket.chests : bucket.gs;
-        const key = String(l.flag);
-        if (!notes.has(key)) notes.set(key, entry);
+        const sc = isVanilla(l) ? parsed.scenes.get(l.scene) : undefined;
+        const pin = sc && notedPin(l, sc.num);
+        if (!sc || !pin) continue;
+        const notes = byScene.get(sc.key) ?? new Map<string, CheckNote>();
+        byScene.set(sc.key, notes);
+        if (!notes.has(pin.id)) notes.set(pin.id, withNeeds<CheckNote>({ name: pin.name }, parsed.logic, l.rc));
     }
-    const locations = new Map<string, SceneBucket>();
+    const locations = new Map<string, LocationNotes>();
     for (const [lid, sc] of locMap) {
         const bucket = byScene.get(sc);
         if (bucket) locations.set(lid, bucket);
@@ -110,11 +111,14 @@ const AREA_LITERAL = /^(?:0x[0-9A-Fa-f]+|\p{Nd}+)$/u;
 const ITEM_GET_INF = pyRe('ItemGetInf\\(({d}+)\\)');
 
 /* gsFlags byte = the explicit GSToken area argument after the name, else the scene number. */
-function gsTrack(l: Location, scene: number): RawTrack {
+function gsArea(l: Location, scene: number): number {
     const ni = l.args.findIndex(a => a.startsWith('"'));
     const tail = l.args.slice(ni + 1).filter(a => AREA_LITERAL.test(a));
-    const area = tail[0] === undefined ? scene : pyIntBase0(tail[0]);
-    return { track: 'gs', area, mask: l.flag };
+    return tail[0] === undefined ? scene : pyIntBase0(tail[0]);
+}
+
+function gsTrack(l: Location, scene: number): RawTrack {
+    return { track: 'gs', area: gsArea(l, scene), mask: l.flag };
 }
 
 /* Grottos share one scene's collect flags, so their hearts are tracked another way. */
@@ -171,9 +175,10 @@ function bit(set: string, flagBit: number, byteOffset = 0): BitCondition {
 function collectedBy(raw: RawEntry): BitCondition | undefined {
     switch (raw.track) {
         case 'gs':
-            return { bit: { set: 'gs', index: raw.area, mask: raw.mask } };
+            return gsCollectedBy(raw.area, raw.mask);
         case 'chest':
-            return bit('chests', raw.flag, raw.scene * SCENE_FLAG_BYTES);
+            /* the map's chest pins use the same one (room-pins.ts), so a pin matches its entry */
+            return ootChestCollectedBy(raw.scene, raw.flag);
         case 'collect':
             return bit('collect', raw.flag, raw.scene * SCENE_FLAG_BYTES);
         case 'itemGetInf':
@@ -221,7 +226,7 @@ export interface CheckNotes {
     schemaVersion: number;
     gameId: string;
     source: { repo: string; tag: string; sha: string };
-    locations: Map<string, SceneBucket>;
+    locations: Map<string, LocationNotes>;
     collectibleSets: {
         gs: CollectibleEntry[];
         hearts: CollectibleEntry[];
@@ -233,7 +238,7 @@ export function buildCheckNotes(parsed: SohParsed, locMap: LocMap): CheckNotes {
     const sceneToLoc = firstLocationPerScene(locMap);
     const col = buildCollectibles(parsed, sceneToLoc);
     return {
-        schemaVersion: 3,
+        schemaVersion: 4,
         gameId: 'ship-of-harkinian',
         source: { repo: SOH_REPO, tag: SOH_TAG, sha: SOH_SHA },
         locations: buildLocations(parsed, locMap),

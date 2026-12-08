@@ -105,8 +105,7 @@ const CLOCK_TOWN_FAIRY_SLOT = 4;
 const FORM_HUMAN = 4;
 /* Scenes with permanent/cycle scene flag entries. */
 const FLAGGED_SCENES = 120;
-/* Within a scene flag entry: chest word at +0, collect word at +16. */
-const COLLECT_WORD = 16;
+/* A scene flag entry: chest word at +0 (the collect word at +16 isn't read). */
 const SCENE_FLAG_ENTRY_BYTES = 20;
 
 type Fields = ReturnType<typeof fieldsOf>;
@@ -120,7 +119,6 @@ interface LiveFields {
     inTransition?: boolean;
     playerInCutscene?: boolean;
     liveChestFlags: number;
-    liveCollectFlags0: number;
     pos: { x: number; y: number; z: number } | null;
     yawU16: number;
     enemies: Snapshot['enemies'];
@@ -134,7 +132,6 @@ const NO_LIVE: LiveFields = {
     pauseState: 0,
     csState: 0,
     liveChestFlags: 0,
-    liveCollectFlags0: 0,
     pos: null,
     yawU16: 0,
     enemies: undefined,
@@ -158,7 +155,6 @@ function readPlayScalars(reader: GameMemory, b: MmBuild, at: (off: number) => bi
         pauseState: (pause?.u16(0) ?? 0) | (debug?.u16(0) ?? 0),
         csState: reader.read(at(b.play.csState), 1)?.readUInt8(0) ?? 0,
         liveChestFlags: read(b.play.actorFlagsChest, 4)?.u32(0) ?? 0,
-        liveCollectFlags0: read(b.play.actorFlagsCollect, 4)?.u32(0) ?? 0,
     };
 }
 
@@ -229,28 +225,21 @@ interface Save {
     inTail(field: number): number;
 }
 
-/** The current scene's chest and first collect word: permanent | this cycle | live. */
+/** The current scene's chest word: permanent | this cycle | live. */
 function sceneFlags(
     b: MmBuild,
     s: Save,
     sceneId: number,
     live: LiveFields,
-): Pick<Snapshot, 'chestFlags' | 'collectFlags0'> {
+): Pick<Snapshot, 'chestFlags'> {
     let chest = live.liveChestFlags;
-    let collect = live.liveCollectFlags0;
     if (sceneId >= 0 && sceneId < FLAGGED_SCENES) {
         const perm = b.save.permSceneFlags + sceneId * b.save.permSceneStride;
-        if (perm + SCENE_FLAG_ENTRY_BYTES <= s.head.length) {
-            chest |= s.h.u32(perm);
-            collect |= s.h.u32(perm + COLLECT_WORD);
-        }
+        if (perm + SCENE_FLAG_ENTRY_BYTES <= s.head.length) chest |= s.h.u32(perm);
         const cycle = s.inTail(b.save.cycleSceneFlags) + sceneId * b.save.cycleSceneStride;
-        if (cycle >= 0 && cycle + SCENE_FLAG_ENTRY_BYTES <= s.tailLength) {
-            chest |= s.t.u32(cycle);
-            collect |= s.t.u32(cycle + COLLECT_WORD);
-        }
+        if (cycle >= 0 && cycle + SCENE_FLAG_ENTRY_BYTES <= s.tailLength) chest |= s.t.u32(cycle);
     }
-    return { chestFlags: chest >>> 0, collectFlags0: collect >>> 0 };
+    return { chestFlags: chest >>> 0 };
 }
 
 function dungeonFields(

@@ -38,7 +38,7 @@ describe('the check-notes asset', () => {
         expect(() => ex.buildAsset(CHECK_NOTES, [])).toThrow(/no downloads\/soh-source/);
     });
 
-    it('builds notes/check-notes.json exactly as the Python tool wrote it', () => {
+    it('builds notes/check-notes.json exactly as the golden file', () => {
         const outputs = ex.buildAsset(CHECK_NOTES, [source]);
         expect(outputs).toEqual([{ kind: 'notes', id: CHECK_NOTES, json: golden }]);
         for (const o of outputs) AssetOutputSchema.parse(o);

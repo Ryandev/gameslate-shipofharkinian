@@ -1,5 +1,5 @@
 {
- "schemaVersion": 3,
+ "schemaVersion": 4,
  "gameId": "ship-of-harkinian",
  "source": {
   "repo": "HarbourMasters/Shipwright",
@@ -8,80 +8,51 @@
  },
  "locations": {
   "alpha": {
-   "chests": {
-    "10": {
-     "name": "Alpha Chest",
-     "needs": [
-      [
-       "Child",
-       "Boomerang"
-      ]
+   "chest_10": {
+    "name": "Alpha Chest",
+    "needs": [
+     [
+      "Child",
+      "Boomerang"
      ]
-    }
+    ]
    },
-   "gs": {
-    "1": {
-     "name": "GS Alpha Tree"
-    },
-    "0": {
-     "name": "Untracked Heart"
-    }
+   "gs_19_1": {
+    "name": "Gold Skulltula · Alpha Tree"
    }
   },
   "beta": {
-   "chests": {
-    "3": {
-     "name": "Beta Heart Chest"
-    }
+   "chest_3": {
+    "name": "Beta Heart Chest"
    },
-   "gs": {
-    "4": {
-     "name": "GS Beta Wall",
-     "needs": [
-      [
-       "Hookshot"
-      ],
-      [
-       "Adult",
-       "at night"
-      ]
+   "gs_1_4": {
+    "name": "Gold Skulltula · Beta Wall",
+    "needs": [
+     [
+      "Hookshot"
+     ],
+     [
+      "Adult",
+      "at night"
      ]
-    },
-    "30": {
-     "name": "Beta Ledge Heart",
-     "needs": []
-    },
-    "0": {
-     "name": "Npc Heart"
-    }
+    ]
    }
   },
   "beta2": {
-   "chests": {
-    "3": {
-     "name": "Beta Heart Chest"
-    }
+   "chest_3": {
+    "name": "Beta Heart Chest"
    },
-   "gs": {
-    "4": {
-     "name": "GS Beta Wall",
-     "needs": [
-      [
-       "Hookshot"
-      ],
-      [
-       "Adult",
-       "at night"
-      ]
+   "gs_1_4": {
+    "name": "Gold Skulltula · Beta Wall",
+    "needs": [
+     [
+      "Hookshot"
+     ],
+     [
+      "Adult",
+      "at night"
      ]
-    },
-    "30": {
-     "name": "Beta Ledge Heart",
-     "needs": []
-    },
-    "0": {
-     "name": "Npc Heart"
-    }
+    ]
    }
   }
  },

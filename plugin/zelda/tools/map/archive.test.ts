@@ -120,13 +120,15 @@ const referenceLocations = (game: ZeldaGame): Record<string, { map?: { layers: M
 function referenceMisses(game: ZeldaGame, maps: Map<string, LocationMap>, prefix: string) {
     const misses: string[] = [];
     for (const [locId, loc] of Object.entries(referenceLocations(game))) {
-        const ours = new Map(pinsOf(maps, locId).map(p => [p.id, p]));
+        const ours = pinsOf(maps, locId);
         for (const pin of loc.map?.layers.flatMap(l => l.landmarks) ?? []) {
             if (!pin.id.startsWith(prefix)) continue;
-            const mine = ours.get(pin.id);
-            const same =
-                mine?.label === pin.label &&
-                mine.world.every((v, i) => Math.abs(v - (pin.world[i] ?? NaN)) < 0.051);
+            /* by place and label: chests and tokens are named by their flag since contract 4 */
+            const same = ours.some(
+                mine =>
+                    mine.label === pin.label &&
+                    mine.world.every((v, i) => Math.abs(v - (pin.world[i] ?? NaN)) < 0.051),
+            );
             if (!same) misses.push(`${locId}:${pin.id}`);
         }
     }
@@ -163,7 +165,7 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
         const pins = pinsOf(maps(), 'water_temple');
         for (const label of ['Small Key Chest', 'Boss Key Chest']) {
             expect(
-                pins.some(p => p.label === label && p.kind === 'objective' && p.chestFlag !== undefined),
+                pins.some(p => p.label === label && p.kind === 'objective' && p.collectedBy !== undefined),
                 label,
             ).toBe(true);
         }

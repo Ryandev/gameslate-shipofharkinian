@@ -2,8 +2,9 @@
  * OoT per-check notes (local only), built on the player's PC from Ship of Harkinian's own source:
  * parses the pinned SoH files and writes check-notes.json's text for the LAN-only web UI. Runs in
  * the core's sandbox. Ported from the retired tools/oot_check_notes.py, byte-identical to its
- * output (the soh-tiny golden).
+ * output until contract 4 keyed the location notes by pin id (the soh-tiny golden).
  */
+import { PinNotesFileSchema } from '@gameslate/sdk';
 import { pyJsonDumps } from '../../shared/py.js';
 import { decodeUtf8 } from '../../shared/utf8.js';
 import { OOT_SCENE_KEYS } from '../../zelda/tools/data/scene-keys.js';
@@ -51,7 +52,12 @@ export function toLocMap(record: Record<string, string>): LocMap {
     return new Map(entries);
 }
 
-/** check-notes.json's text: Python's json.dumps(indent=1, ensure_ascii=False) and a newline. */
+/**
+ * check-notes.json's text: Python's json.dumps(indent=1, ensure_ascii=False) and a newline.
+ * Checked against the core's pin notes schema, so a build the core can't read fails here.
+ */
 export function checkNotesJson(parsed: SohParsed, locMap: LocMap): string {
-    return `${pyJsonDumps(buildCheckNotes(parsed, locMap), { indent: 1, ensureAscii: false })}\n`;
+    const text = `${pyJsonDumps(buildCheckNotes(parsed, locMap), { indent: 1, ensureAscii: false })}\n`;
+    PinNotesFileSchema.parse(JSON.parse(text));
+    return text;
 }

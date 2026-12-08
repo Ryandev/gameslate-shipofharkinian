@@ -1,8 +1,7 @@
 import type { EnemyActor, GamePhase, GameState, NpcActor } from '@gameslate/sdk';
 import {
-    healthFraction,
-    magicFraction,
     meterCounters,
+    mmChestSet,
     noSaveRead,
     readsPlayersSave,
     zeldaPosition,
@@ -49,7 +48,6 @@ export interface TwoShipRawSnapshot {
     smallKeys: number;
     strayFairies: number;
     chestFlags?: number;
-    collectFlags0?: number;
     weekEventReg: number[];
     pos: { x: number; y: number; z: number } | null;
     yawU16: number;
@@ -202,26 +200,19 @@ function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
     };
 }
 
-/* sOwlWarpEntrancesForMods bits 0..9 as two little-endian bytes */
-function owlFlagSets(owls: number | undefined): Pick<GameState, 'flagSets'> {
-    return owls === undefined ? {} : { flagSets: { owls: [owls & 0xff, (owls >>> 8) & 0x03] } };
-}
+const u32Bytes = (w: number): number[] => [w & 0xff, (w >>> 8) & 0xff, (w >>> 16) & 0xff, w >>> 24];
 
-/* @deprecated v1 bag: the pre-v3 UI still reads these keys; removed once it's gone. */
-function legacyStats(
-    snap: TwoShipRawSnapshot,
-    counters: Record<string, number>,
-): Record<string, number> {
-    return {
-        health: healthFraction(snap.health, snap.healthCapacity),
-        magic: magicFraction(snap.magicLevel, snap.magic, snap.magicCapacity),
-        ...counters,
-        ...(snap.owlActivationFlags !== undefined
-            ? { owlFlags: snap.owlActivationFlags & 0x3ff }
-            : {}),
-        ...(snap.chestFlags !== undefined ? { chestFlags: snap.chestFlags } : {}),
-        ...(snap.collectFlags0 !== undefined ? { collectFlags0: snap.collectFlags0 } : {}),
+/* owls: sOwlWarpEntrancesForMods bits 0..9 as two little-endian bytes; the current scene's chest
+ * word (permanent | this cycle | live) as its own set, which the chest pins read */
+function flagSetsFor(snap: TwoShipRawSnapshot): Pick<GameState, 'flagSets'> {
+    const owls = snap.owlActivationFlags;
+    const sets: Record<string, number[]> = {
+        ...(owls === undefined ? {} : { owls: [owls & 0xff, (owls >>> 8) & 0x03] }),
+        ...(snap.chestFlags === undefined
+            ? {}
+            : { [mmChestSet(snap.sceneId)]: u32Bytes(snap.chestFlags >>> 0) }),
     };
+    return Object.keys(sets).length > 0 ? { flagSets: sets } : {};
 }
 
 /*
@@ -250,8 +241,7 @@ function saveFields(snap: TwoShipRawSnapshot): ZeldaSaveFields {
     const counters = countersFor(snap);
     return {
         counters,
-        ...owlFlagSets(snap.owlActivationFlags),
-        stats: legacyStats(snap, counters),
+        ...flagSetsFor(snap),
         inventory: Array.from(items),
         equipped,
         /* the Ocarina and the Remains are the registry's completedByItems: the sdk decides */

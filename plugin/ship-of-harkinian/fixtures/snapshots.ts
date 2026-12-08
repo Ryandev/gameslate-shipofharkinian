@@ -59,7 +59,8 @@ export const waterTempleSnapshot = (): SohRawSnapshot => ({
     questItems: (1 << 0) | (1 << 1) | (1 << 18) | (1 << 19) | (1 << 20), // Forest+Fire+3 Stones
     dungeonItemsByte: 0x06, // Compass + Map
     smallKeys: 2,
-    chestFlags: 1 << 5,
+    /* the Water Temple's (scene 5) chest flag 5 opened */
+    sceneChest: Array.from({ length: 101 }, (_, scene) => (scene === 5 ? 1 << 5 : 0)),
     eventChkInf: Array<number>(14).fill(0),
     pos: { x: 120, y: 460, z: -80 },
     yawU16: 0x8000, // North

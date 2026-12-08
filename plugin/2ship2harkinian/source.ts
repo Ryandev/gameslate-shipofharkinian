@@ -1,5 +1,5 @@
 import type { GamePlugin } from '@gameslate/sdk/plugin';
-import { MIN_HEAP_POINTER, PC_X64, readPtrAt } from '../zelda/live.js';
+import { MIN_HEAP_POINTER, MM_CHEST_SET_PREFIX, PC_X64, readPtrAt } from '../zelda/live.js';
 import { createMmSession, type MmBuild } from './mm-reader.js';
 import {
     TWOSHIP_CONTROL_4_0_2,
@@ -27,7 +27,12 @@ export const twoShipPlugin: GamePlugin = {
     capabilities: ['location', 'map_2d', 'objectives', 'inventory', 'stats', 'chat_chips'],
     supportedBuildIds: TWOSHIP_SUPPORTED_BUILDS,
     executableHints: ['2s2h.elf'],
-    wrapperMayOmitStats: ['clockMinutes', 'owlFlags'],
+    /* a wrapper from before contract 4 sends no chests:<scene> (mmChestSet) */
+    wrapperMayOmit: {
+        counters: ['clockMinutes'],
+        flagSets: ['owls'],
+        flagSetPrefixes: [MM_CHEST_SET_PREFIX],
+    },
 
     createSession(reader) {
         const saveAt = reader.resolveSymbol('gSaveContext');

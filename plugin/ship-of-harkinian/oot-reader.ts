@@ -207,7 +207,7 @@ function sceneFlagWords(
     f: Fields,
     sceneNum: number,
     live: LiveFields,
-): Pick<Snapshot, 'sceneChest' | 'sceneCollect' | 'chestFlags'> {
+): Pick<Snapshot, 'sceneChest' | 'sceneCollect'> {
     const O = b.save;
     const base = (scene: number): number => O.sceneFlags + scene * O.sceneFlagsStride;
     const sceneChest = words(
@@ -224,13 +224,11 @@ function sceneFlagWords(
     );
     const hasPlay = live !== NO_LIVE;
     const inSavedScene = sceneNum >= 0 && sceneNum < SAVED_SCENES;
-    const savedChest = inSavedScene ? (sceneChest[sceneNum] ?? 0) : 0;
-    const liveChest = live.liveChestFlags;
     if (hasPlay && inSavedScene) {
-        sceneChest[sceneNum] = ((sceneChest[sceneNum] ?? 0) | liveChest) >>> 0;
+        sceneChest[sceneNum] = ((sceneChest[sceneNum] ?? 0) | live.liveChestFlags) >>> 0;
         sceneCollect[sceneNum] = ((sceneCollect[sceneNum] ?? 0) | live.liveCollectFlags) >>> 0;
     }
-    return { sceneChest, sceneCollect, chestFlags: (savedChest | liveChest) >>> 0 };
+    return { sceneChest, sceneCollect };
 }
 
 function dungeonFields(

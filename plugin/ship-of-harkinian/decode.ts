@@ -1,7 +1,5 @@
 import type { EnemyActor, GamePhase, GameState, NpcActor } from '@gameslate/sdk';
 import {
-    healthFraction,
-    magicFraction,
     meterCounters,
     noSaveRead,
     readsPlayersSave,
@@ -50,7 +48,6 @@ export interface SohRawSnapshot {
     questItems: number;
     dungeonItemsByte: number;
     smallKeys: number;
-    chestFlags?: number;
     eventChkInf: number[];
     pos: { x: number; y: number; z: number } | null;
     yawU16: number;
@@ -234,31 +231,6 @@ function buildFlagSets(snap: SohRawSnapshot): Record<string, number[]> {
     return sets;
 }
 
-const nonZeroWords = (words: number[] | undefined, key: (i: number) => string) =>
-    Object.fromEntries((words ?? []).flatMap((w, i) => (w ? [[key(i), w >>> 0]] : [])));
-
-/* @deprecated v1 bag: the pre-v3 UI still reads these keys; removed once it's gone. */
-function legacyStats(
-    snap: SohRawSnapshot,
-    counters: Record<string, number>,
-): Record<string, number> {
-    return {
-        health: healthFraction(snap.health, snap.healthCapacity),
-        magic: magicFraction(snap.magicLevel, snap.magic, snap.magicCapacity),
-        ...counters,
-        ...(snap.chestFlags !== undefined ? { chestFlags: snap.chestFlags } : {}),
-        ...(snap.gsFlags
-            ? Object.fromEntries(snap.gsFlags.map((w, i) => [`gsFlags${i}`, w >>> 0]))
-            : {}),
-        ...nonZeroWords(snap.sceneChest, i => `sc${i}ch`),
-        ...nonZeroWords(snap.sceneCollect, i => `sc${i}co`),
-        ...(snap.itemGetInf
-            ? Object.fromEntries(snap.itemGetInf.map((w, i) => [`itemGetInf${i}`, w]))
-            : {}),
-        ...(snap.sceneChest ? { sceneNum: snap.sceneNum } : {}),
-    };
-}
-
 function locationFor(phase: GamePhase, sceneNum: number): string {
     if (phase === 'title' || phase === 'menu') return 'file_select';
     return OOT_SCENE_IDS[sceneNum] ?? `scene_0x${sceneNum.toString(16)}`;
@@ -271,7 +243,6 @@ function saveFields(snap: SohRawSnapshot): ZeldaSaveFields {
     return {
         counters,
         flagSets: buildFlagSets(snap),
-        stats: legacyStats(snap, counters),
         inventory: Array.from(items),
         equipped,
         /* the stones and medallions are the registry's completedByItems: the sdk decides */

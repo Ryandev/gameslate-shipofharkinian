@@ -57,6 +57,7 @@ const chips: CatalogueChip[] = [
 ];
 
 export const catalogue: Catalogue = {
+    pinNotes: { file: LOCAL_NOTES },
     variants: [
         { id: 'vanilla', label: 'Vanilla' },
         { id: 'master_quest', label: 'Master Quest' },

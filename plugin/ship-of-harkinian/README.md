@@ -65,7 +65,7 @@ panels:
 
 - **Geometry & Camera**: Textured top-down floorplans and full 3D scene meshes (`3d_mesh`) with multi-floor layer switching (`multi_floor`), pan/zoom, two-finger 2D rotation, and two-finger vertical tilt to inspect 3D room geometry.
 - **Live Entities**: Link's position, heading, and room/floor, plus live enemies and NPCs rendered as top-down actor tokens (`actors/<id>.webp`) outlined in red (hostile) or green (friendly/NPC).
-- **Pins & Wayfinding**: Chests (Piece of Heart, Small Key, Boss Key, Dungeon Map and Compass chests among them), Gold Skulltulas, enemies and NPCs where they spawn, custom player map notes, automatic hiding/ticking of collected chests & Skulltulas (`gs` and `chest:*` flag sets), and multi-suggestion wayfinding HUD trails.
+- **Pins & Wayfinding**: Chests (Piece of Heart, Small Key, Boss Key, Dungeon Map and Compass chests among them), Gold Skulltulas, enemies and NPCs where they spawn, custom player map notes, automatic hiding/ticking of collected chests & Skulltulas (`gs` and `chests` flag sets), and multi-suggestion wayfinding HUD trails.
 
 ## Vitals, Inventory, Missions & Reference
 
@@ -84,6 +84,7 @@ panels:
 - **Not shown:** exits have no pins: only Majora's Mask maps get exit pins (`placeMmPins`, `zelda/tools/map/location.ts`).
 - **Not shown:** chests whose contents the pin table doesn't name, among them the green, blue and red rupee chests, have no map pin; the Chests checklist still lists all 179 (`OOT_CHEST_GI_LABELS`, `zelda/tools/data/actor-labels.ts`).
 - **Not shown:** an actor within 22 px of the floorplan's edge gets no pin (`PIN_MARGIN`, `zelda/tools/map/room-pins.ts`).
+- **Not shown:** when two chest or Gold Skulltula actors on one map share a flag (one chest placed in two scene setups), the second pin's card has no check-notes title or "Needs:" line: notes are keyed by `chest_<flag>` / `gs_<byte>_<mask>`, and the second pin's id gets its actor's suffix to stay unique (`trackedPin`, `zelda/tools/map/room-pins.ts`). It is still tracked by the same flag.
 - **Not shown:** other players aren't on the map, and there are no timelines (front matter: `rivalsOrPlayers: none`, `timelines: false`).
 - **Can be wrong:** on a Master Quest file, the checklists list the vanilla dungeons' chests and Gold Skulltulas: the notes take only SoH's vanilla checks (`isVanilla`, `tools/build.ts`).
 - **Not supported:** builds other than Ship of Harkinian 9.1.2 on Linux x64 and the N64 US 1.2 ROM (`CZLE.2`): US 1.0/1.1 ROMs and Windows SoH builds are not yet probed.

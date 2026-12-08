@@ -7,6 +7,7 @@ import type { GameMemory } from '@gameslate/sdk/plugin';
 import type {
     Bytes,
     CatalogueCounter,
+    Condition,
     EnemyActor,
     GamePhase,
     GameState,
@@ -303,7 +304,7 @@ export const noSaveRead = (): Pick<GameState, 'objectives' | 'flags'> => ({
 /** The GameState fields a Zelda decoder reads from the player's save. */
 export type ZeldaSaveFields = Pick<
     GameState,
-    'counters' | 'flagSets' | 'stats' | 'inventory' | 'equipped' | 'objectives' | 'flags'
+    'counters' | 'flagSets' | 'inventory' | 'equipped' | 'objectives' | 'flags'
 >;
 
 const clampUnit = (v: number): number => Math.max(0, Math.min(1, Math.round(v * 100) / 100));
@@ -347,3 +348,32 @@ export const METER_COUNTERS = [
     { id: 'healthPct', label: 'Health', role: 'health', max: 100, format: 'percent' },
     { id: 'magicPct', label: 'Magic', role: 'magic', max: 100, format: 'percent' },
 ] as const satisfies CatalogueCounter[];
+
+/** A condition on one bit of a flag set. */
+export type BitCondition = Extract<Condition, { bit: unknown }>;
+
+/* a chest flag's byte and bit within its scene's u32 word, streamed little-endian */
+const chestBit = (set: string, wordByte: number, flag: number): BitCondition => ({
+    bit: { set, index: wordByte + (flag >> 3), mask: 1 << (flag & 7) },
+});
+const SCENE_FLAG_BYTES = 4;
+
+/** An OoT chest's opened bit: the decoder streams every scene's chest word, 4 bytes a scene. */
+export const ootChestCollectedBy = (scene: number, flag: number): BitCondition =>
+    chestBit('chests', scene * SCENE_FLAG_BYTES, flag);
+
+/**
+ * MM's reader reads only the current scene's chest word, so it streams it named for that scene:
+ * a chest of another scene reads unknown rather than this scene's bit.
+ */
+export const MM_CHEST_SET_PREFIX = 'chests:';
+export const mmChestSet = (scene: number): string => `${MM_CHEST_SET_PREFIX}${scene}`;
+
+/** An MM chest's opened bit, in its scene's `mmChestSet`. */
+export const mmChestCollectedBy = (scene: number, flag: number): BitCondition =>
+    chestBit(mmChestSet(scene), 0, flag);
+
+/** An OoT Gold Skulltula token's bit: byte `index` of gsFlags. */
+export const gsCollectedBy = (index: number, mask: number): BitCondition => ({
+    bit: { set: 'gs', index, mask },
+});

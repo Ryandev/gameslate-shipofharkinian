@@ -1,7 +1,9 @@
 /*
  * End to end over hand-written fixtures in SoH's shape (fixtures/soh-tiny), read out of a source
  * tarball as the core hands it in. The golden file was written by tools/oot_check_notes.py from
- * the same fixtures, so this pins byte-identical output.
+ * the same fixtures; since contract 4 (sdk 0.4.0) its location notes are keyed by pin id
+ * (`chest_<flag>`, `gs_<byte>_<mask>`, hearts left out), regenerated once and checked by hand.
+ * The collectible sets are still the Python's, byte for byte.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -16,7 +18,7 @@ const tinyLocMap = () =>
     toLocMap(JSON.parse(readFileSync(path.join(SOH_TINY, 'locmap.json'), 'utf8')));
 
 describe('check notes from the source tarball', () => {
-    it('match the Python output byte for byte', () => {
+    it('match the golden file byte for byte', () => {
         expect(checkNotesJson(readSohSource(readSohTarball(tarball())), tinyLocMap())).toBe(
             readFileSync(path.join(SOH_TINY, 'check-notes.golden.txt'), 'utf8'),
         );

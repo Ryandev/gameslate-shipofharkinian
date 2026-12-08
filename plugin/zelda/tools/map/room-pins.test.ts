@@ -78,6 +78,7 @@ describe('roomPins', () => {
     const pins = roomPins({
         game: 'oot',
         sceneKey: 'S',
+        sceneNum: 0x05,
         actors,
         rooms: [0, 1, 2],
         inBounds: x => x < 1000,
@@ -89,5 +90,45 @@ describe('roomPins', () => {
             ['act_r0_2', 'Keese', [100, 5, 0]],
             ['act_r1_1', 'Stalfos', [50, 5, 0]],
         ]);
+    });
+
+    /* contract 4: chests and tokens are collected by a flag-set condition, and named by their
+     * flag so the check notes can find them */
+    it.each([
+        [
+            'an OoT chest',
+            'oot',
+            actor(0x000a, (0x3f << 5) | 9),
+            'chest_9',
+            { bit: { set: 'chests', index: 5 * 4 + 1, mask: 0x02 } },
+        ],
+        [
+            'an MM chest, in its scene\'s own set',
+            'mm',
+            actor(0x0006, (0x04 << 5) | 3),
+            'chest_3',
+            { bit: { set: 'chests:5', index: 0, mask: 0x08 } },
+        ],
+        [
+            'an OoT Gold Skulltula',
+            'oot',
+            actor(0x0095, 0xad02),
+            'gs_12_2',
+            { bit: { set: 'gs', index: 12, mask: 0x02 } },
+        ],
+    ] as const)('pins %s by its flag', (_what, game, a, id, collectedBy) => {
+        const one = (spawns: ActorSpawn[]) =>
+            roomPins({
+                game,
+                sceneKey: 'S',
+                sceneNum: 5,
+                actors: new Map([[0, spawns]]),
+                rooms: [0],
+                inBounds: () => true,
+            });
+        expect(one([a])).toMatchObject([{ id, collectedBy }]);
+        expect(one([a])[0]).not.toHaveProperty('chestFlag');
+        /* the same flag again, far off: its own id */
+        expect(one([a, { ...a, x: 500 }]).map(p => p.id)).toEqual([id, `${id}_act_r0_1`]);
     });
 });
