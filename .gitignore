@@ -9,3 +9,5 @@ verify/*.png
 coverage/
 # yarn build --release release: the zip and published manifest the release workflow uploads
 release/
+# guides and saves read for fact-checking, and drafts built from them: local only (data-licensing.md)
+private/
