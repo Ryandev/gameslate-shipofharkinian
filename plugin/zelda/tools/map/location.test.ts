@@ -72,6 +72,17 @@ describe('a location map from a scene', () => {
         ]);
     });
 
+    it("pins a chest from a room's other setups", () => {
+        /* an En_Box (MM id 6) holding a Red Rupee (GI 0x04), chest flag 3, in room 0's other setup */
+        const chest = { id: 0x0006, x: 500, y: 0, z: 500, params: (0x04 << 5) | 3 };
+        const withSetup = buildLocationMap('mm', spec, {
+            ...data,
+            otherSetupActors: new Map([[0, [chest]]]),
+        });
+        const pins = withSetup?.location.map?.layers[0]?.landmarks ?? [];
+        expect(pins.find(p => p.id === 'chest_3')).toMatchObject({ label: 'Red Rupee Chest (20)' });
+    });
+
     it("carries the location's objectives when it has some", () => {
         expect(map.location.objectives).toEqual(spec.objectives);
         expect(spec.objectives?.length).toBeGreaterThan(0);

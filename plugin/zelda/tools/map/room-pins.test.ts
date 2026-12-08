@@ -154,9 +154,19 @@ describe('roomPins', () => {
             sceneKey: 'S',
             sceneNum: 0x52,
             actors: new Map([[0, [chest(1, 0)]]]),
-            /* the main setup's chest again (moved), a night token, a Stalfos, one off the map */
+            /* the main setup's chest again (moved), a night token placed in two setups, a
+             * Stalfos, one off the map */
             otherSetupActors: new Map([
-                [0, [chest(1, 40), nightToken, actor(0x0002, 0, 500), chest(2, 5000)]],
+                [
+                    0,
+                    [
+                        chest(1, 40),
+                        nightToken,
+                        { ...nightToken, x: 320 },
+                        actor(0x0002, 0, 500),
+                        chest(2, 5000),
+                    ],
+                ],
             ]),
             rooms: [0],
             inBounds: x => x < 1000,
