@@ -24,7 +24,8 @@ export const walkthrough: Walkthrough = {
                     id: 'deku_shield',
                     title: 'Buy the Deku Shield',
                     text: 'It costs 40 rupees at the shop by the water. Cut grass, check behind houses, hop the stepping stones and open the chests in Mido’s house to raise it, then equip the shield.',
-                    done: { has: 'deku_shield' },
+                    /* the shield can burn: once Mido lets you by, it's served its purpose */
+                    done: { any: [{ has: 'deku_shield' }, { flag: 'showed_mido' }] },
                 },
                 {
                     id: 'show_mido',
@@ -77,7 +78,7 @@ export const walkthrough: Walkthrough = {
                     id: 'fairy_ocarina',
                     title: 'Say goodbye to Saria',
                     text: 'She waits on the bridge at the village exit with a parting gift: the Fairy Ocarina.',
-                    done: { has: 'ocarina_fairy' },
+                    done: { any: [{ has: 'ocarina_fairy' }, { has: 'ocarina_time' }] },
                 },
                 {
                     id: 'malon_egg',
@@ -132,7 +133,13 @@ export const walkthrough: Walkthrough = {
                     id: 'gorons_bracelet',
                     title: 'Cheer up Darunia',
                     text: 'His door is on Goron City’s lowest floor and opens to Zelda’s Lullaby. Play Saria’s Song to him for the Goron’s Bracelet, which lets you pick Bomb Flowers.',
-                    done: { has: 'gorons_bracelet' },
+                    done: {
+                        any: [
+                            { has: 'gorons_bracelet' },
+                            { has: 'silver_gauntlets' },
+                            { has: 'golden_gauntlets' },
+                        ],
+                    },
                     needs: ['song_lullaby', 'song_saria'],
                 },
                 {

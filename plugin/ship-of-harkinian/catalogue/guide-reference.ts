@@ -8,6 +8,11 @@ import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
  * map of the scene that table names (the Spirit Temple's hand chests are Desert Colossus's).
  */
 type Where = { pinId: string; locationId: string };
+
+/* the save shows only the newest of an upgraded item, so owning the upgrade means you have this */
+const orUpgrade = (id: string, ...upgrades: string[]): Partial<ReferenceEntry> => ({
+    done: { any: [id, ...upgrades].map(has => ({ has })) },
+});
 const chest = (flag: number, locationId: string): Where => ({ pinId: `chest_${flag}`, locationId });
 
 function item(
@@ -35,9 +40,9 @@ const weapons: ReferenceEntry[] = [
 ];
 
 const tools: ReferenceEntry[] = [
-    item('ocarina_fairy', 'Fairy Ocarina', 'Plays the songs you learn.', 'Saria gives it to you as you leave Kokiri Forest.'),
+    item('ocarina_fairy', 'Fairy Ocarina', 'Plays the songs you learn.', 'Saria gives it to you as you leave Kokiri Forest.', orUpgrade('ocarina_fairy', 'ocarina_time')),
     item('ocarina_time', 'Ocarina of Time', 'The royal ocarina: with it, the Song of Time opens the Door of Time.', 'Zelda throws it into the moat outside the castle town as she flees; dive for it.'),
-    item('hookshot', 'Hookshot', 'Adult only. Pulls you to wood and hook targets, and grabs far items.', 'Dampé’s grave in the Kakariko graveyard: race his ghost to the end of the tunnel.', chest(0, 'windmill_dampes_grave')),
+    item('hookshot', 'Hookshot', 'Adult only. Pulls you to wood and hook targets, and grabs far items.', 'Dampé’s grave in the Kakariko graveyard: race his ghost to the end of the tunnel.', { ...chest(0, 'windmill_dampes_grave'), ...orUpgrade('hookshot', 'longshot') }),
     item('longshot', 'Longshot', 'The Hookshot with twice the reach.', 'In the Water Temple, after you beat your own shadow.', chest(7, 'water_temple')),
     item('lens_of_truth', 'Lens of Truth', 'Shows hidden walls, holes and invisible enemies while magic lasts.', 'Bottom of the Well, under Kakariko (child).', chest(3, 'bottom_of_the_well')),
     item('bottle', 'Bottle', 'Holds fairies, potions, fish, bugs, Blue Fire and more.', 'Four in all: Ruto’s letter, Anju in Kakariko (find her loose Cuccos as a child), Talon’s Cucco game at Lon Lon Ranch, and ten Big Poes sold at the market guard house.'),
@@ -54,10 +59,10 @@ const equipment: ReferenceEntry[] = [
     item('zora_tunic', 'Zora Tunic', 'Lets you breathe underwater.', 'King Zora, once you thaw him with Blue Fire from the Ice Cavern.'),
     item('iron_boots', 'Iron Boots', 'Sink to the bottom and walk there; nothing pushes you around.', 'At the end of the Ice Cavern.', chest(2, 'ice_cavern')),
     item('hover_boots', 'Hover Boots', 'Run on air for a moment: across gaps, over sand and water.', 'The Shadow Temple, after Dead Hand.', chest(7, 'shadow_temple')),
-    item('gorons_bracelet', 'Goron’s Bracelet', 'Lift Bomb Flowers.', 'Darunia in Goron City, for Saria’s Song.'),
-    item('silver_gauntlets', 'Silver Gauntlets', 'Lift and shift heavy silver rocks and blocks.', 'The child’s route through the Spirit Temple, on one of the great statue’s hands.', chest(11, 'desert_colossus')),
+    item('gorons_bracelet', 'Goron’s Bracelet', 'Lift Bomb Flowers.', 'Darunia in Goron City, for Saria’s Song.', orUpgrade('gorons_bracelet', 'silver_gauntlets', 'golden_gauntlets')),
+    item('silver_gauntlets', 'Silver Gauntlets', 'Lift and shift heavy silver rocks and blocks.', 'The child’s route through the Spirit Temple, on one of the great statue’s hands.', { ...chest(11, 'desert_colossus'), ...orUpgrade('silver_gauntlets', 'golden_gauntlets') }),
     item('golden_gauntlets', 'Golden Gauntlets', 'Lift the largest black pillars.', 'The Shadow trial inside Ganon’s Castle.', chest(5, 'inside_ganons_castle')),
-    item('silver_scale', 'Silver Scale', 'Dive twice as deep.', 'The diving game by King Zora’s waterfall (child).'),
+    item('silver_scale', 'Silver Scale', 'Dive twice as deep.', 'The diving game by King Zora’s waterfall (child).', orUpgrade('silver_scale', 'golden_scale')),
     item('golden_scale', 'Golden Scale', 'Dive deeper still.', 'Land a record fish at the Lake Hylia fishing pond as an adult.'),
     item('stone_of_agony', 'Stone of Agony', 'Rumbles when a hidden grotto is near.', 'House of Skulltula in Kakariko, for 20 Gold Skulltula tokens.'),
     item('gerudo_card', 'Gerudo’s Membership Card', 'Lets you through the fortress gate and into the training ground.', 'The Gerudo give it to you once all four carpenters are free.'),

@@ -1,0 +1,82 @@
+import type { GameState, ReferenceEntry } from '@gameslate/sdk';
+import {
+    createEvaluationContext,
+    findNextStep,
+    getReferenceEntryStatus,
+    getStepStatus,
+} from '@gameslate/sdk';
+import { describe, expect, it } from 'vitest';
+import { GUIDE_REFERENCE } from './catalogue/guide-reference.js';
+import { walkthrough } from './catalogue/walkthrough.js';
+import { catalogue } from './pack.js';
+
+/* an adult part way through: every child milestone passed, the shield burnt, items upgraded */
+const adult: GameState = {
+    phase: 'in_stage',
+    provenance: { source: 'ram', asOf: 0 },
+    locationId: 'water_temple',
+    position: null,
+    inventory: [
+        'kokiri_sword',
+        'slingshot',
+        'boomerang',
+        'bombs',
+        'bottle',
+        'ocarina_time',
+        'longshot',
+        'silver_gauntlets',
+        'golden_scale',
+        'song_lullaby',
+        'song_saria',
+        'kokiri_emerald',
+        'goron_ruby',
+        'zora_sapphire',
+    ],
+    objectives: {},
+    flags: {
+        showed_mido: true,
+        deku_tree_clear: true,
+        zeldas_letter_obtained: true,
+        dodongo_opened: true,
+        dodongo_clear: true,
+        king_zora_moved: true,
+        jabu_clear: true,
+    },
+    counters: {},
+};
+const ctx = createEvaluationContext(catalogue, adult);
+
+function step(chapterId: string, stepId: string) {
+    const found = walkthrough.chapters
+        .find(c => c.id === chapterId)
+        ?.steps.find(s => s.id === stepId);
+    if (!found) throw new Error(`no step ${chapterId}/${stepId}`);
+    return found;
+}
+
+function entry(id: string): ReferenceEntry {
+    const found = GUIDE_REFERENCE.flatMap(s => s.entries).find(e => e.id === id);
+    if (!found) throw new Error(`no reference entry ${id}`);
+    return found;
+}
+
+describe('the OoT guide on an adult save', () => {
+    it.each([
+        ['kokiri_forest', 'deku_shield'],
+        ['hyrule_castle', 'fairy_ocarina'],
+        ['death_mountain', 'gorons_bracelet'],
+    ])('counts %s/%s done though the save shows only what replaced it', (chapter, id) => {
+        expect(getStepStatus(step(chapter, id), adult, ctx)).toBe('done');
+    });
+
+    it.each(['ocarina_fairy', 'hookshot', 'gorons_bracelet', 'silver_scale'])(
+        'says the player has %s when they hold its upgrade',
+        id => {
+            expect(getReferenceEntryStatus(entry(id), adult, ctx)).toBe('done');
+        },
+    );
+
+    it('offers no child-era step once the child era is through', () => {
+        expect(findNextStep(walkthrough, adult, ctx)).toBeNull();
+    });
+});
