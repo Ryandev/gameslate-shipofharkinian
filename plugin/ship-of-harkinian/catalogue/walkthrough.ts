@@ -44,7 +44,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'slingshot',
                     title: 'Climb to the Fairy Slingshot',
-                    text: 'Climb the central hall and follow the ledge to the second-level door. Bounce the scrub’s nuts back with your shield, then cross on the platform that crumbles behind you.',
+                    text: 'Climb the central hall and follow the ledge to the second-level door. Bounce the scrub’s nuts back with your shield, then ride the floating platform across (or drop down and climb the vines) to the chest.',
                     done: { has: 'slingshot' },
                     pinId: 'chest_1',
                 },
