@@ -214,6 +214,7 @@ export const walkthrough: Walkthrough = {
                     text: 'Princess Ruto won’t leave without her stone. Carry her through (set her down on switches); the Boomerang cuts tentacles and stuns.',
                     done: { has: 'boomerang' },
                     pinId: 'chest_1',
+                    locationId: 'jabu_jabu',
                 },
                 {
                     id: 'barinade',

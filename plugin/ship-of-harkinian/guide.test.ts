@@ -79,4 +79,14 @@ describe('the OoT guide on an adult save', () => {
     it('offers no child-era step once the child era is through', () => {
         expect(findNextStep(walkthrough, adult, ctx)).toBeNull();
     });
+
+    /* a pin is looked up on the map of the step's location: the chapter's, unless the step says */
+    it.each([
+        ['deku_tree', 'slingshot', 'deku_tree'],
+        ['dodongos_cavern', 'bomb_bag', 'dodongos_cavern'],
+        ['jabu_jabu', 'boomerang', 'jabu_jabu'],
+    ])('looks for %s/%s on the %s map', (chapterId, stepId, scene) => {
+        const chapter = walkthrough.chapters.find(c => c.id === chapterId);
+        expect(step(chapterId, stepId).locationId ?? chapter?.locationId).toBe(scene);
+    });
 });
