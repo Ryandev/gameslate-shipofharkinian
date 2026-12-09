@@ -194,9 +194,10 @@ export const OOT_ICON_SYMBOLS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Icons the extractor derives from another: the warp songs' notes, each in its temple's colour,
- * as the game's quest screen tells them apart. The colours are ours, picked to match the
- * medallions; the note is the player's own texture, multiplied by the colour.
+ * Icons the extractor derives from another: each song's note in its own colour, so twelve notes
+ * can be told apart. The warp songs take their temple's (picked to match the medallions), the
+ * others colours none of those use. The colours are ours; the note is the player's own texture,
+ * multiplied by the colour.
  */
 export const OOT_TINTED_ICONS: Readonly<
     Record<string, { from: string; rgb: readonly [number, number, number] }>
@@ -207,4 +208,10 @@ export const OOT_TINTED_ICONS: Readonly<
     song_note_spirit: { from: 'song_note', rgb: [255, 160, 60] },
     song_note_shadow: { from: 'song_note', rgb: [184, 110, 255] },
     song_note_light: { from: 'song_note', rgb: [255, 226, 80] },
+    song_note_lullaby: { from: 'song_note', rgb: [255, 138, 216] },
+    song_note_epona: { from: 'song_note', rgb: [214, 150, 100] },
+    song_note_saria: { from: 'song_note', rgb: [120, 240, 190] },
+    song_note_sun: { from: 'song_note', rgb: [255, 214, 150] },
+    song_note_time: { from: 'song_note', rgb: [90, 224, 255] },
+    song_note_storms: { from: 'song_note', rgb: [150, 166, 188] },
 };

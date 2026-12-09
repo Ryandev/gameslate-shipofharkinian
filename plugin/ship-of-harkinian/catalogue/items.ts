@@ -120,8 +120,14 @@ const songNames: Record<(typeof SONG_IDS)[number], string> = {
     song_prelude: 'Prelude of Light',
 };
 
-/* each warp song's note in its temple's colour, as the quest screen tells them apart */
-const WARP_NOTE: Partial<Record<(typeof SONG_IDS)[number], string>> = {
+/* each song's note in its own colour (the warp songs in their temple's), so they tell apart */
+const SONG_NOTE: Record<(typeof SONG_IDS)[number], string> = {
+    song_lullaby: 'song_note_lullaby',
+    song_epona: 'song_note_epona',
+    song_saria: 'song_note_saria',
+    song_sun: 'song_note_sun',
+    song_time: 'song_note_time',
+    song_storms: 'song_note_storms',
     song_minuet: 'song_note_forest',
     song_bolero: 'song_note_fire',
     song_serenade: 'song_note_water',
@@ -133,7 +139,7 @@ const WARP_NOTE: Partial<Record<(typeof SONG_IDS)[number], string>> = {
 const songs: CatalogueItem[] = SONG_IDS.map(id => ({
     id,
     label: songNames[id],
-    icon: WARP_NOTE[id] ?? 'song_note',
+    icon: SONG_NOTE[id],
     category: 'song',
 }));
 

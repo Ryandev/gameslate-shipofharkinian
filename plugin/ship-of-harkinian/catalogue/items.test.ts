@@ -134,17 +134,12 @@ describe("the theme's logo", () => {
 describe('song icons', () => {
     const songs = catalogue.items.filter(i => i.category === 'song');
 
-    it('gives each warp song its own note, and the others the plain one', () => {
-        const warps = songs.filter(s => s.icon !== 'song_note');
-        expect(warps.map(s => s.id)).toEqual([
-            'song_minuet',
-            'song_bolero',
-            'song_serenade',
-            'song_requiem',
-            'song_nocturne',
-            'song_prelude',
-        ]);
-        expect(new Set(warps.map(s => s.icon)).size).toBe(6);
+    it('gives every song a note of its own colour', () => {
+        expect(songs).toHaveLength(12);
+        expect(new Set(songs.map(s => s.icon)).size).toBe(12);
+        expect(songs.map(s => s.icon)).not.toContain('song_note');
+        const colours = Object.values(OOT_TINTED_ICONS).map(t => t.rgb.join(','));
+        expect(new Set(colours).size).toBe(colours.length);
     });
 
     /* a tinted icon is derived from one the extractor reads, else it's never built */
