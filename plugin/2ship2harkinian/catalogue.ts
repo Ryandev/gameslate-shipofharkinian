@@ -45,10 +45,12 @@ const remains: CatalogueItem[] = MM_BOSS_REMAINS.map(r => ({
 
 /* Songs plus the two time variants, which unlock with the Song of Time. */
 const songIds = [...new Set(MM_OCARINA_SONGS.map(s => s.unlockedBy ?? s.id))];
+/* each song's note in its own colour (MM_TINTED_ICONS), so the Quest page's slots differ */
+export const songNote = (id: string) => `song_note_${id.replace(/^song_/, '')}`;
 const songs: CatalogueItem[] = songIds.map(id => ({
     id,
     label: MM_OCARINA_SONGS.find(s => s.id === id)?.name ?? id,
-    icon: 'song_note',
+    icon: songNote(id),
     category: 'song',
 }));
 
@@ -240,6 +242,8 @@ const missions: CatalogueMission[] = [
 const songEntry = (s: (typeof MM_OCARINA_SONGS)[number]) => ({
     id: s.id,
     title: s.name,
+    /* a time variant has no item of its own: its slot is the Song of Time's */
+    item: s.unlockedBy ?? s.id,
     sequence: s.notes.map(n => n.toLowerCase()),
     notes: [s.effect],
     ...(s.unlockedBy ? { badge: 'Time variant' } : {}),
@@ -251,11 +255,13 @@ const reference: ReferenceSection[] = [
         id: 'songs_utility',
         title: 'Time & Utility Melodies',
         defaultOpen: true,
+        slots: { columns: 6 },
         entries: MM_OCARINA_SONGS.filter(s => s.category === 'utility').map(songEntry),
     },
     {
         id: 'songs_story',
         title: 'Temple Awakening & Story',
+        slots: { columns: 6 },
         entries: MM_OCARINA_SONGS.filter(s => s.category === 'story').map(songEntry),
     },
     ...MM_QUICK_REFERENCE_CARDS.map(card => ({

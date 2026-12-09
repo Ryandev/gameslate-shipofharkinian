@@ -1,4 +1,10 @@
-import type { GamePack, GameState, StatusStripView, TimelineView } from '@gameslate/sdk';
+import type {
+    GamePack,
+    GameState,
+    PackTheme,
+    StatusStripView,
+    TimelineView,
+} from '@gameslate/sdk';
 import { readCounter } from '@gameslate/sdk';
 import { catalogue } from './catalogue.js';
 import type { EvaluatedMmScheduleEntry, MmCyclePhase } from './schedule.js';
@@ -88,6 +94,45 @@ function describeState(state: GameState): string[] {
     return facts;
 }
 
+/*
+ * Termina's night: a deep violet app, the pause screen's gold pages as Ocarina of Time's, the
+ * moon's amber as what's picked. Green still says done; the tabs in the game's own icons (the
+ * app's stand in until the player's assets are built). No logo: its texture isn't verified.
+ */
+export const theme: PackTheme = {
+    colors: {
+        appBg: '#0d0b14',
+        panelBg: '#110e1a',
+        mapBg: '#14111d',
+        surface: '#1d1724',
+        surfaceSubtle: '#272030',
+        border: '#3a3046',
+        borderStrong: '#5a4a62',
+        ink: '#f3ecdc',
+        muted: '#c6bcc9',
+        accent: '#d9a441',
+        secondary: '#3fa35b',
+        activeBg: '#d9a441',
+        activeInk: '#1d1724',
+        trim: '#d9a441',
+        pageTop: '#dcc88c',
+        pageBottom: '#947b43',
+        pageRim: '#8a7444',
+        cursor: '#ffe14a',
+        highlight: '#ff7a6b',
+    },
+    headingFont: 'cinzel',
+    frame: 'page',
+    tabTitles: { inventory: 'Items', reference: 'Quest' },
+    tabIcons: {
+        map: 'dungeon_map',
+        inventory: 'deku_mask',
+        missions: 'bombers_notebook',
+        reference: 'song_note',
+        chat: 'bottle',
+    },
+};
+
 const pack: GamePack = {
     id: '2ship2harkinian',
     title: "The Legend of Zelda: Majora's Mask (2 Ship 2 Harkinian)",
@@ -96,6 +141,7 @@ const pack: GamePack = {
     world: { unitsPerMeter: 20 },
     describeState,
     ui: { statusStrip, timelines },
+    theme,
 };
 
 export default pack;

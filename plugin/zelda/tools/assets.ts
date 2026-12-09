@@ -8,7 +8,7 @@ import { affineMatrix, VIEW_H, VIEW_W } from './map/affine.js';
 import { buildLocationMap } from './map/location.js';
 import type { LocationMap } from './map/location.js';
 import { hasScene, readSceneData } from './map/scene-data.js';
-import { OOT_TINTED_ICONS } from './data/icon-tables.js';
+import { MM_TINTED_ICONS, OOT_TINTED_ICONS } from './data/icon-tables.js';
 import { iconFrom, iconPaths, tintIcon, type ZeldaGame } from './icons.js';
 import type { RgbaImage } from './otex.js';
 import { modelTriangles } from './display-list.js';
@@ -52,8 +52,8 @@ function buildIcons(resources: ZeldaResources, game: ZeldaGame): AssetOutput[] {
         const icon = found ? iconFrom(found.raw, found.fromMod) : null;
         if (!icon) continue;
         outputs.push(iconOutput(item, icon));
-        if (game !== 'oot') continue;
-        for (const [id, tint] of Object.entries(OOT_TINTED_ICONS)) {
+        const tinted = game === 'oot' ? OOT_TINTED_ICONS : MM_TINTED_ICONS;
+        for (const [id, tint] of Object.entries(tinted)) {
             if (tint.from === item) outputs.push(iconOutput(id, tintIcon(icon, tint.rgb)));
         }
     }

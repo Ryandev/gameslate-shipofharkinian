@@ -215,3 +215,23 @@ export const OOT_TINTED_ICONS: Readonly<
     song_note_time: { from: 'song_note', rgb: [90, 224, 255] },
     song_note_storms: { from: 'song_note', rgb: [150, 166, 188] },
 };
+
+/**
+ * Majora's Mask's songs, tinted the same way: the four temple songs take their region's colour
+ * (Woodfall's green, Snowhead's frost, Great Bay's blue, Ikana's desert orange), the Oath the
+ * moon's violet, the rest colours none of those use. The colours are ours.
+ */
+export const MM_TINTED_ICONS: Readonly<
+    Record<string, { from: string; rgb: readonly [number, number, number] }>
+> = {
+    song_note_sonata: { from: 'song_note', rgb: [92, 214, 92] },
+    song_note_goron_lullaby: { from: 'song_note', rgb: [222, 238, 255] },
+    song_note_bossa_nova: { from: 'song_note', rgb: [84, 150, 255] },
+    song_note_elegy: { from: 'song_note', rgb: [255, 160, 60] },
+    song_note_oath: { from: 'song_note', rgb: [184, 110, 255] },
+    song_note_time: { from: 'song_note', rgb: [90, 224, 255] },
+    song_note_healing: { from: 'song_note', rgb: [255, 138, 216] },
+    song_note_soaring: { from: 'song_note', rgb: [120, 240, 190] },
+    song_note_epona: { from: 'song_note', rgb: [214, 150, 100] },
+    song_note_storms: { from: 'song_note', rgb: [150, 166, 188] },
+};
