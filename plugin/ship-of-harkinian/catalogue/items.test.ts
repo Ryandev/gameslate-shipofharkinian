@@ -91,24 +91,10 @@ describe("the item guide, shown on the inventory's slots", () => {
     });
 });
 
-describe("the theme's icons", () => {
-    /* an icon the extractor doesn't know is never built, and its tab or header keeps nothing */
-    it.each(['game_logo', 'dungeon_map', 'kokiri_sword', 'kokiri_emerald', 'song_note', 'bottle_fairy'])(
-        '%s is one the extractor builds',
-        id => {
-            expect(Object.keys(OOT_ICON_SYMBOLS)).toContain(id);
-        },
-    );
-
-    it('names only those', () => {
-        const theme = sohPack.theme;
-        expect([theme?.logo, ...Object.values(theme?.tabIcons ?? {})]).toEqual([
-            'game_logo',
-            'dungeon_map',
-            'kokiri_sword',
-            'kokiri_emerald',
-            'song_note',
-            'bottle_fairy',
-        ]);
+describe("the theme's logo", () => {
+    /* an icon the extractor doesn't know is never built, and the header keeps nothing */
+    it('is one the extractor builds', () => {
+        expect(sohPack.theme?.logo).toBe('game_logo');
+        expect(Object.keys(OOT_ICON_SYMBOLS)).toContain('game_logo');
     });
 });

@@ -63,36 +63,35 @@ export const BOTTLES: CollectibleEntry[] = [
     },
 ];
 
-/* Hyrule's look: parchment, Kokiri green, a forest-dark tab bar, Triforce-gold trim round the
- * cards as on the game's menus, headings in Roman capitals like the title's, and the game's own
- * icons on the tabs (Navi's fairy for the chat) */
+/* Hyrule's pause menu, in dark (docs/game-skins.md in the core): gold pages lit from above in a
+ * dark rim, text on dark plates, a forest-green accent, Roman-capital headings like the title's,
+ * and plates turning between panels, titled in our own words (the menu's titles are the game's
+ * text). The logo comes from the player's files. */
 const theme: PackTheme = {
     colors: {
-        appBg: '#efe8d5',
-        panelBg: '#f3eddd',
-        mapBg: '#e5dcc5',
-        surface: '#fbf8ef',
-        surfaceSubtle: '#e8e0ca',
-        border: '#d5c9ab',
-        borderStrong: '#b6a77f',
-        ink: '#1e2a20',
-        muted: '#6a6855',
-        accent: '#2f6b3a',
-        secondary: '#3b8a4b',
-        activeBg: '#22402a',
-        activeInk: '#f3e2a6',
-        trim: '#b8902f',
+        appBg: '#0b0f0d',
+        panelBg: '#0e1310',
+        mapBg: '#111814',
+        surface: '#1c1810',
+        surfaceSubtle: '#26211a',
+        border: '#3a3222',
+        borderStrong: '#5a4a22',
+        ink: '#f6efd8',
+        muted: '#c9bf9f',
+        accent: '#4fb36a',
+        secondary: '#3fa35b',
+        activeBg: '#c8a24a',
+        activeInk: '#1c1810',
+        trim: '#c8a24a',
+        pageTop: '#dcc88c',
+        pageBottom: '#947b43',
+        pageRim: '#8a7444',
     },
     logo: 'game_logo',
     headingFont: 'cinzel',
-    frame: 'trimmed',
-    tabIcons: {
-        map: 'dungeon_map',
-        inventory: 'kokiri_sword',
-        missions: 'kokiri_emerald',
-        reference: 'song_note',
-        chat: 'bottle_fairy',
-    },
+    frame: 'page',
+    nav: 'plates',
+    tabTitles: { inventory: 'Items', reference: 'Quest' },
 };
 
 const collectibles: CollectibleSet[] = [
