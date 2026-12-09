@@ -148,9 +148,14 @@ function inPauseOrder(entries: ReferenceEntry[], order: readonly string[]): Refe
     return [...entries].sort((a, b) => at(a) - at(b));
 }
 
+/** Each item's entry, shown when its inventory slot is tapped (the catalogue's itemGuide). */
+export const ITEM_GUIDE: ReferenceEntry[] = [
+    ...inPauseOrder([...weapons, ...tools], PAUSE_SCREEN_ORDER.items),
+    ...inPauseOrder(equipment, PAUSE_SCREEN_ORDER.equipment),
+];
+
+/* items live on their inventory slots (ITEM_GUIDE); Ref keeps what the inventory can't show */
 export const GUIDE_REFERENCE: ReferenceSection[] = [
-    { id: 'items', title: 'Items', entries: inPauseOrder([...weapons, ...tools], PAUSE_SCREEN_ORDER.items) },
-    { id: 'equipment', title: 'Equipment', entries: inPauseOrder(equipment, PAUSE_SCREEN_ORDER.equipment) },
     {
         id: 'secrets',
         title: 'Secrets',

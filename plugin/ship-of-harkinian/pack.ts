@@ -15,6 +15,7 @@ import { counters, inventoryLayouts, items, TRADE_SEQUENCE } from './catalogue/i
 import { missions } from './catalogue/missions.js';
 import { reference } from './catalogue/reference.js';
 import { walkthrough } from './catalogue/walkthrough.js';
+import { ITEM_GUIDE } from './catalogue/guide-reference.js';
 import { CHEST_ITEMS, EQUIPMENT } from './catalogue/chests.js';
 
 /*
@@ -125,6 +126,7 @@ export const catalogue: Catalogue = {
     missions,
     collectibles,
     reference,
+    itemGuide: ITEM_GUIDE,
     walkthrough,
     chips,
     pinRules: [...DUNGEON_ITEM_RULES, ...chestItemRules(CHEST_ITEMS), ...ZELDA_ICON_RULES],

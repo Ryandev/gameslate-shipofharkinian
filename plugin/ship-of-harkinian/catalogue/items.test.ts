@@ -1,4 +1,4 @@
-import { GUIDE_REFERENCE } from './guide-reference.js';
+import { GUIDE_REFERENCE, ITEM_GUIDE } from './guide-reference.js';
 import type { CatalogueLayout, GameState } from '@gameslate/sdk';
 import { createEvaluationContext, layoutSlotViews } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
@@ -67,12 +67,24 @@ describe('counter icons', () => {
     });
 });
 
-describe("the guide's Ref follows the pause screen", () => {
-    it('has Items and Equipment, as the game does, in its order', () => {
-        const ids = GUIDE_REFERENCE.map(s => s.id);
-        expect(ids.slice(0, 2)).toEqual(['items', 'equipment']);
-        const items = GUIDE_REFERENCE[0]?.entries.map(e => e.item) ?? [];
-        expect(items.slice(0, 6)).toEqual(['deku_stick', 'deku_nut', 'bombs', 'fairy_bow', 'fire_arrows', 'slingshot']);
-        expect(items.indexOf('hookshot')).toBeLessThan(items.indexOf('boomerang'));
+describe("the item guide, shown on the inventory's slots", () => {
+    const slotted = new Set(
+        inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' ? l.slots.map(s => (typeof s === 'string' ? s : s.id)) : [])),
+    );
+
+    it("follows the pause screen's order", () => {
+        const ids = ITEM_GUIDE.map(e => e.item);
+        expect(ids.slice(0, 6)).toEqual(['deku_stick', 'deku_nut', 'bombs', 'fairy_bow', 'fire_arrows', 'slingshot']);
+        expect(ids.indexOf('hookshot')).toBeLessThan(ids.indexOf('boomerang'));
+        expect(ids.indexOf('golden_scale')).toBeLessThan(ids.indexOf('stone_of_agony'));
+    });
+
+    /* text on an item with no slot would never be seen, now that Ref has no item sections */
+    it.each(ITEM_GUIDE.map(e => e.item))('%s has a slot to tap', id => {
+        expect(slotted).toContain(id);
+    });
+
+    it('leaves Items and Equipment out of Ref', () => {
+        expect(GUIDE_REFERENCE.map(s => s.id)).toEqual(['secrets']);
     });
 });

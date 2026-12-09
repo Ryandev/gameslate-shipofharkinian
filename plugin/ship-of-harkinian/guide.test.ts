@@ -9,7 +9,7 @@ import {
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { GUIDE_REFERENCE } from './catalogue/guide-reference.js';
+import { GUIDE_REFERENCE, ITEM_GUIDE } from './catalogue/guide-reference.js';
 import { walkthrough } from './catalogue/walkthrough.js';
 import { catalogue } from './pack.js';
 
@@ -70,7 +70,7 @@ function step(chapterId: string, stepId: string) {
 }
 
 function entry(id: string): ReferenceEntry {
-    const found = GUIDE_REFERENCE.flatMap(s => s.entries).find(e => e.id === id);
+    const found = [...ITEM_GUIDE, ...GUIDE_REFERENCE.flatMap(s => s.entries)].find(e => e.id === id);
     if (!found) throw new Error(`no reference entry ${id}`);
     return found;
 }
@@ -184,7 +184,7 @@ describe('the guide’s places', () => {
     );
     const named = [
         ...walkthrough.chapters.flatMap(c => [c.locationId, ...c.steps.map(s => s.locationId)]),
-        ...GUIDE_REFERENCE.flatMap(s => s.entries.map(e => e.locationId)),
+        ...[...ITEM_GUIDE, ...GUIDE_REFERENCE.flatMap(s => s.entries)].map(e => e.locationId),
     ].filter(id => id !== undefined);
 
     it.each([...new Set(named)])('%s is a location in the registry', id => {

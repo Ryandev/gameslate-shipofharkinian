@@ -305,6 +305,8 @@ const SUBSCREEN_ITEMS: CatalogueSlot[] = [
     'megaton_hammer',
     'light_arrows',
     'nayrus_love',
+    /* the game's row of four bottles: one slot, held with any (the Bottles card counts them) */
+    'bottle',
 ];
 
 const SUBSCREEN_EQUIPMENT: CatalogueSlot[] = [
@@ -359,4 +361,6 @@ export const inventoryLayouts: CatalogueLayout[] = [
         columns: 6,
         slots: medallions.map(i => i.id),
     },
+    /* the quest screen's other two items */
+    { kind: 'slotGrid', id: 'quest', title: 'Quest Items', columns: 3, slots: ['stone_of_agony', 'gerudo_card'] },
 ];
