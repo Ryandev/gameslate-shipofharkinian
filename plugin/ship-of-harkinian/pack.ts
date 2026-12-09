@@ -86,6 +86,8 @@ const theme: PackTheme = {
         pageTop: '#dcc88c',
         pageBottom: '#947b43',
         pageRim: '#8a7444',
+        cursor: '#ffe14a',
+        highlight: '#ff7a6b',
     },
     logo: 'game_logo',
     headingFont: 'cinzel',

@@ -23,7 +23,12 @@ function item(
     where: string,
     extra: Partial<ReferenceEntry> = {},
 ): ReferenceEntry {
-    return { id, title, item: id, summary, notes: [where], ...extra };
+    return { id, title, item: id, summary, where, uses: usesOf(summary), ...extra };
+}
+
+/* a detail lists what an item is for one use a line: the summary's sentences, without the stops */
+function usesOf(summary: string): string[] {
+    return summary.split(/(?<=\.)\s+/).map(s => s.replace(/\.$/, ''));
 }
 
 const weapons: ReferenceEntry[] = [
