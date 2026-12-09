@@ -1,6 +1,6 @@
 {
   "name": "gameslate-shipofharkinian",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
   "description": "GameSlate plugin for Ocarina of Time and Majora's Mask: Ship of Harkinian, 2 Ship 2 Harkinian and the N64 cartridges in an emulator.",
   "type": "module",
@@ -18,7 +18,7 @@
     "postinstall": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
-    "@gameslate/sdk": "^0.4.0",
+    "@gameslate/sdk": "^0.4.1",
     "fflate": "0.8.2",
     "zod": "^3.24.1"
   },
