@@ -8,7 +8,9 @@ import { affineMatrix, VIEW_H, VIEW_W } from './map/affine.js';
 import { buildLocationMap } from './map/location.js';
 import type { LocationMap } from './map/location.js';
 import { hasScene, readSceneData } from './map/scene-data.js';
-import { iconFrom, iconPaths, type ZeldaGame } from './icons.js';
+import { OOT_TINTED_ICONS } from './data/icon-tables.js';
+import { iconFrom, iconPaths, tintIcon, type ZeldaGame } from './icons.js';
+import type { RgbaImage } from './otex.js';
 import { modelTriangles } from './display-list.js';
 import { actorModel } from './model.js';
 import { renderToken } from './token.js';
@@ -49,16 +51,22 @@ function buildIcons(resources: ZeldaResources, game: ZeldaGame): AssetOutput[] {
         const found = resources.read(at);
         const icon = found ? iconFrom(found.raw, found.fromMod) : null;
         if (!icon) continue;
-        outputs.push({
-            kind: 'image',
-            id: item,
-            purpose: 'icon',
-            encoding: { format: 'webp', lossless: true },
-            ...icon,
-        });
+        outputs.push(iconOutput(item, icon));
+        if (game !== 'oot') continue;
+        for (const [id, tint] of Object.entries(OOT_TINTED_ICONS)) {
+            if (tint.from === item) outputs.push(iconOutput(id, tintIcon(icon, tint.rgb)));
+        }
     }
     return outputs;
 }
+
+const iconOutput = (id: string, icon: RgbaImage): AssetOutput => ({
+    kind: 'image',
+    id,
+    purpose: 'icon',
+    encoding: { format: 'webp', lossless: true },
+    ...icon,
+});
 
 const actorTable = (game: ZeldaGame) => (game === 'oot' ? OOT_ACTOR_OBJECTS : MM_ACTOR_OBJECTS);
 

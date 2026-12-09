@@ -192,3 +192,19 @@ export const OOT_ICON_SYMBOLS: Readonly<Record<string, string>> = {
     zora_sapphire: 'gQuestIconZoraSapphireTex',
     zora_tunic: 'gItemIconTunicZoraTex',
 };
+
+/**
+ * Icons the extractor derives from another: the warp songs' notes, each in its temple's colour,
+ * as the game's quest screen tells them apart. The colours are ours, picked to match the
+ * medallions; the note is the player's own texture, multiplied by the colour.
+ */
+export const OOT_TINTED_ICONS: Readonly<
+    Record<string, { from: string; rgb: readonly [number, number, number] }>
+> = {
+    song_note_forest: { from: 'song_note', rgb: [92, 214, 92] },
+    song_note_fire: { from: 'song_note', rgb: [240, 92, 64] },
+    song_note_water: { from: 'song_note', rgb: [84, 150, 255] },
+    song_note_spirit: { from: 'song_note', rgb: [255, 160, 60] },
+    song_note_shadow: { from: 'song_note', rgb: [184, 110, 255] },
+    song_note_light: { from: 'song_note', rgb: [255, 226, 80] },
+};

@@ -88,3 +88,15 @@ export function iconFrom(raw: Uint8Array, fromMod = false): RgbaImage | null {
     }
     return { width: ICON_PX, height: ICON_PX, pixels: canvas };
 }
+
+/** An icon multiplied by a colour: white turns the colour, black stays black, alpha is kept. */
+export function tintIcon(img: RgbaImage, rgb: readonly [number, number, number]): RgbaImage {
+    const pixels = new Uint8Array(img.pixels.length);
+    for (let i = 0; i < pixels.length; i += 4) {
+        for (let c = 0; c < 3; c++) {
+            pixels[i + c] = Math.round(((img.pixels[i + c] ?? 0) * (rgb[c] ?? 0)) / 255);
+        }
+        pixels[i + 3] = img.pixels[i + 3] ?? 0;
+    }
+    return { width: img.width, height: img.height, pixels };
+}

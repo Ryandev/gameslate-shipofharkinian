@@ -1,5 +1,5 @@
 import sohPack from '../pack.js';
-import { OOT_ICON_SYMBOLS } from '../../zelda/tools/data/icon-tables.js';
+import { OOT_ICON_SYMBOLS, OOT_TINTED_ICONS } from '../../zelda/tools/data/icon-tables.js';
 import { GUIDE_REFERENCE, ITEM_GUIDE } from './guide-reference.js';
 import type { CatalogueLayout, GameState } from '@gameslate/sdk';
 import { createEvaluationContext, layoutSlotViews } from '@gameslate/sdk';
@@ -128,5 +128,30 @@ describe("the theme's logo", () => {
         const icons = Object.values(sohPack.theme?.tabIcons ?? {});
         expect(icons).toHaveLength(5);
         for (const id of icons) expect(Object.keys(OOT_ICON_SYMBOLS)).toContain(id);
+    });
+});
+
+describe('song icons', () => {
+    const songs = catalogue.items.filter(i => i.category === 'song');
+
+    it('gives each warp song its own note, and the others the plain one', () => {
+        const warps = songs.filter(s => s.icon !== 'song_note');
+        expect(warps.map(s => s.id)).toEqual([
+            'song_minuet',
+            'song_bolero',
+            'song_serenade',
+            'song_requiem',
+            'song_nocturne',
+            'song_prelude',
+        ]);
+        expect(new Set(warps.map(s => s.icon)).size).toBe(6);
+    });
+
+    /* a tinted icon is derived from one the extractor reads, else it's never built */
+    it('names only icons the extractor builds', () => {
+        const built = new Set([...Object.keys(OOT_ICON_SYMBOLS), ...Object.keys(OOT_TINTED_ICONS)]);
+        for (const s of songs) expect(built).toContain(s.icon);
+        for (const t of Object.values(OOT_TINTED_ICONS))
+            expect(Object.keys(OOT_ICON_SYMBOLS)).toContain(t.from);
     });
 });
