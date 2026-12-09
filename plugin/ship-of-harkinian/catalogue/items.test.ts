@@ -123,4 +123,10 @@ describe("the theme's logo", () => {
         expect(sohPack.theme?.logo).toBe('game_logo');
         expect(Object.keys(OOT_ICON_SYMBOLS)).toContain('game_logo');
     });
+
+    it("names tab icons the extractor builds (else the app's icons stand in)", () => {
+        const icons = Object.values(sohPack.theme?.tabIcons ?? {});
+        expect(icons).toHaveLength(5);
+        for (const id of icons) expect(Object.keys(OOT_ICON_SYMBOLS)).toContain(id);
+    });
 });

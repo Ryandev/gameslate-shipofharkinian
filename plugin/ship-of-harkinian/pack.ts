@@ -89,8 +89,8 @@ export const BOTTLES: CollectibleEntry[] = [
 
 /* Hyrule's pause menu, in dark (docs/game-skins.md in the core): gold pages lit from above in a
  * dark rim, text on dark plates, a forest-green accent, Roman-capital headings like the title's,
- * and plates turning between panels, titled in our own words (the menu's titles are the game's
- * text). The logo comes from the player's files. */
+ * and the tabs named in our own words (the menu's titles are the game's text). The logo and the
+ * tabs' icons come from the player's files. */
 const theme: PackTheme = {
     colors: {
         appBg: '#0b0f0d',
@@ -116,8 +116,15 @@ const theme: PackTheme = {
     logo: 'game_logo',
     headingFont: 'cinzel',
     frame: 'page',
-    nav: 'plates',
     tabTitles: { inventory: 'Items', reference: 'Quest' },
+    /* the tabs in the game's own icons (the app's stand in until the player's assets are built) */
+    tabIcons: {
+        map: 'dungeon_map',
+        inventory: 'kokiri_sword',
+        missions: 'kokiri_emerald',
+        reference: 'song_note',
+        chat: 'bottle_fairy',
+    },
 };
 
 const collectibles: CollectibleSet[] = [
