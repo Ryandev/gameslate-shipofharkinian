@@ -6,6 +6,7 @@ import { createEvaluationContext, layoutSlotViews } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from '../pack.js';
 import { inventoryLayouts } from './items.js';
+import { reference } from './reference.js';
 
 function grid(id: string): Extract<CatalogueLayout, { kind: 'slotGrid' }> {
     const layout = inventoryLayouts.find(l => l.id === id);
@@ -78,7 +79,7 @@ describe("the item guide, shown on the inventory's slots", () => {
         const ids = ITEM_GUIDE.map(e => e.item);
         expect(ids.slice(0, 6)).toEqual(['deku_stick', 'deku_nut', 'bombs', 'fairy_bow', 'fire_arrows', 'slingshot']);
         expect(ids.indexOf('hookshot')).toBeLessThan(ids.indexOf('boomerang'));
-        expect(ids.indexOf('golden_scale')).toBeLessThan(ids.indexOf('stone_of_agony'));
+        expect(ids.at(-1)).toBe('golden_scale');
     });
 
     /* text on an item with no slot would never be seen, now that Ref has no item sections */
@@ -88,6 +89,31 @@ describe("the item guide, shown on the inventory's slots", () => {
 
     it('leaves Items and Equipment out of Ref', () => {
         expect(GUIDE_REFERENCE.map(s => s.id)).toEqual(['secrets']);
+    });
+});
+
+describe("Quest, drawn as the game's quest screen", () => {
+    const slotSections = reference.filter(s => s.slots);
+    const questIds = slotSections.flatMap(s => s.entries.map(e => e.item));
+    const inventoryIds = new Set(
+        inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' ? l.slots.map(s => (typeof s === 'string' ? s : s.id)) : [])),
+    );
+
+    it('holds the medallions, stones, songs and quest items, in that order, each once', () => {
+        expect(slotSections.map(s => s.id)).toEqual(['medallions', 'stones', 'songs', 'warp_songs', 'quest_items']);
+        expect(questIds).toHaveLength(6 + 3 + 12 + 2);
+        expect(new Set(questIds).size).toBe(questIds.length);
+    });
+
+    /* a thing is said in one place: Inventory has the item screens, Quest the quest screen */
+    it.each(questIds)('%s is on Quest only', id => {
+        expect(inventoryIds).not.toContain(id);
+        expect(ITEM_GUIDE.map(e => e.item)).not.toContain(id);
+    });
+
+    it.each(slotSections.flatMap(s => s.entries))('$id says where it is and what it is for', e => {
+        expect(e.where).toBeTruthy();
+        expect(e.uses?.length).toBeGreaterThan(0);
     });
 });
 

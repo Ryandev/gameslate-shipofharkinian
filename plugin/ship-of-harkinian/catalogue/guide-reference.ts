@@ -16,7 +16,7 @@ const orUpgrade = (id: string, ...upgrades: string[]): Partial<ReferenceEntry> =
 });
 const chest = (flag: number, locationId: string): Where => ({ pinId: `chest_${flag}`, locationId });
 
-function item(
+export function item(
     id: string,
     title: string,
     summary: string,
@@ -27,7 +27,7 @@ function item(
 }
 
 /* a detail lists what an item is for one use a line: the summary's sentences, without the stops */
-function usesOf(summary: string): string[] {
+export function usesOf(summary: string): string[] {
     return summary.split(/(?<=\.)\s+/).map(s => s.replace(/\.$/, ''));
 }
 
@@ -70,8 +70,6 @@ const equipment: ReferenceEntry[] = [
     item('golden_gauntlets', 'Golden Gauntlets', 'Lift the largest black pillars.', 'The Shadow trial inside Ganon’s Castle.', chest(5, 'inside_ganons_castle')),
     item('silver_scale', 'Silver Scale', 'Dive twice as deep.', 'The diving game by King Zora’s waterfall (child).', orUpgrade('silver_scale', 'golden_scale')),
     item('golden_scale', 'Golden Scale', 'Dive deeper still.', 'Land a record fish at the Lake Hylia fishing pond as an adult.'),
-    item('stone_of_agony', 'Stone of Agony', 'Rumbles when a hidden grotto is near.', 'House of Skulltula in Kakariko, for 20 Gold Skulltula tokens.'),
-    item('gerudo_card', 'Gerudo’s Membership Card', 'Lets you through the fortress gate and into the training ground.', 'The Gerudo give it to you once all four carpenters are free.'),
 ];
 
 const secrets: ReferenceEntry[] = [

@@ -347,20 +347,5 @@ export const inventoryLayouts: CatalogueLayout[] = [
     },
     { kind: 'slotGrid', id: 'items', title: 'Items', columns: 6, slots: SUBSCREEN_ITEMS },
     { kind: 'slotGrid', id: 'equipment', title: 'Equipment', columns: 6, slots: SUBSCREEN_EQUIPMENT },
-    {
-        kind: 'slotGrid',
-        id: 'stones',
-        title: 'Spiritual Stones',
-        columns: 3,
-        slots: stones.map(i => i.id),
-    },
-    {
-        kind: 'slotGrid',
-        id: 'medallions',
-        title: 'Sage Medallions',
-        columns: 6,
-        slots: medallions.map(i => i.id),
-    },
-    /* the quest screen's other two items */
-    { kind: 'slotGrid', id: 'quest', title: 'Quest Items', columns: 3, slots: ['stone_of_agony', 'gerudo_card'] },
+    /* the quest screen's stones, medallions and quest items are Quest's slot sections */
 ];

@@ -44,7 +44,7 @@ panels:
     main: true
     side: true
     collectibles: true
-  reference: [songs, warp_songs, secrets, age_items, time_travel]
+  reference: [medallions, stones, songs, warp_songs, quest_items, secrets, age_items, time_travel]
   timelines: false
   ai:
     stateFacts: true
@@ -70,10 +70,11 @@ panels:
 ## Vitals, Inventory, Missions & Reference
 
 - **Vitals**: Hearts, magic meter, wallet/rupees, small keys, Gold Skulltula count, and bottles owned; Child vs Adult age and Vanilla / Master Quest / Randomizer variants (`randomizer` suppresses curated spoilers).
-- **Inventory**: Complete 1:1 C-item, spell, equipment, upgrade, mask, and trade-item catalogue with Items and Equipment slot grids laid out like the game's subscreen (an upgrade chain, such as bracelet to gauntlets or Fairy Ocarina to Ocarina of Time, takes one slot showing the stage held), Spiritual Stones & Sage Medallions slot grids, and extracted HD icons.
+- **Inventory**: Complete 1:1 C-item, spell, equipment, upgrade, mask, and trade-item catalogue with Items and Equipment slot grids laid out like the game's subscreen (an upgrade chain, such as bracelet to gauntlets or Fairy Ocarina to Ocarina of Time, takes one slot showing the stage held), and extracted HD icons. The quest screen's things are on Quest.
 - **Missions & Collectibles**: Split **Main Quests** (Spiritual Stones, Master Sword, Medallions, Ganon's Castle) and **Side Quests** (Biggoron Sword, Happy Mask Shop, Epona, Gerudo's Fortress & Ice Arrows, Fire Arrows, Silver & Golden Scale, Sun's Song, Song of Storms), plus checklists for Gold Skulltulas, Pieces of Heart, and Chests.
 - **Walkthrough** (top of Missions, sdk 0.4.1): thirteen chapters from Kokiri Forest to Ganon's Castle, in our own words. Each step is ticked off from the save where the decoder reads it (items, songs, `showed_mido`, `deku_tree_clear`, `dodongo_opened`, `king_zora_moved` and the other named flags; in Ganon's Castle each trial's barrier, `forest_trial_clear` to `light_trial_clear` and `ganons_tower_barrier_dispelled`, from `eventChkInf` as SoH's z64save.h names them); steps with nothing to read stay untracked and the next-step card passes over them. The card looks in the first chapter whose final tracked step isn't done, so a burnt shield or an upgraded item doesn't send an adult back to the forest, and a temple skipped for a later one is still offered. Key-item steps link their chest's pin (`chest_<flag>`, the flag from SoH's location table).
-- **Item guide** (sdk 0.4.1, `itemGuide`): tapping an Items, Equipment or Quest Items slot shows what the item does, where to find it, what it needs, and Show on map for chest items. A Bottles card opens a checklist of the four bottles.
+- **Item guide** (sdk 0.4.1, `itemGuide`): tapping an Items or Equipment slot shows what the item does, where to find it, what it needs, and Show on map for chest items. A Bottles card opens a checklist of the four bottles.
+- **Quest** (Ref, slot sections): the quest screen's Sage Medallions, Spiritual Stones, songs (two rows, a song blank until learned) and Quest Items (Stone of Agony, Gerudo's card) as icon slots; a tap opens where it comes from and what it's for, and a song's notes.
 - **Reference guide** (sdk 0.4.1): Secrets (Great Fairies, Gold Skulltulas, Pieces of Heart, Biggoron's Sword, the Scarecrow's Song, the river frogs). Details open on tap.
 - **Reference & AI**: Ocarina melodies, Warp Songs, Child/Adult item compatibility, Time Travel notes, trade-sequence situational chips, and curated 3-tier hints with wayfind action buttons.
 

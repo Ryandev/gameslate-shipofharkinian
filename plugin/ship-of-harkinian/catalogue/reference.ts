@@ -1,50 +1,65 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
-import { GUIDE_REFERENCE } from './guide-reference.js';
+import { GUIDE_REFERENCE, usesOf } from './guide-reference.js';
+import { QUEST_ITEMS, QUEST_STATUS } from './quest-status.js';
 
 /* Ocarina buttons as glyph names the generic sequence renderer understands. */
-const SONGS: Array<{ id: string; title: string; notes: string[]; effect: string; warp?: boolean }> =
+const SONGS: Array<{
+    id: string;
+    title: string;
+    notes: string[];
+    effect: string;
+    where: string;
+    warp?: boolean;
+}> =
     [
         {
             id: 'song_lullaby',
             title: "Zelda's Lullaby",
             notes: ['left', 'up', 'right', 'left', 'up', 'right'],
             effect: "Activates Triforce floor crests, opens Zora's Waterfall, and summons Great Fairies.",
+            where: 'Impa, in Hyrule Castle’s courtyard, once you’ve met Zelda (child).',
         },
         {
             id: 'song_epona',
             title: "Epona's Song",
             notes: ['up', 'left', 'right', 'up', 'left', 'right'],
             effect: 'Calls Epona across Hyrule Field and yields fresh milk from cows.',
+            where: 'Malon, in Lon Lon Ranch’s corral during the day (child).',
         },
         {
             id: 'song_saria',
             title: "Saria's Song",
             notes: ['down', 'right', 'left', 'down', 'right', 'left'],
             effect: 'Speaks with Saria telepathically and cheers up Darunia in Goron City.',
+            where: 'Saria, in the Sacred Forest Meadow (child).',
         },
         {
             id: 'song_sun',
             title: "Sun's Song",
             notes: ['right', 'down', 'up', 'right', 'down', 'up'],
             effect: 'Toggles Hyrule between Day and Night and freezes nearby ReDeads/Gibdos.',
+            where: 'The Royal Family’s Tomb under Kakariko’s graveyard (child).',
         },
         {
             id: 'song_time',
             title: 'Song of Time',
             notes: ['right', 'a', 'down', 'right', 'a', 'down'],
-            effect: 'Opens the Door of Time and shifts blue Time Blocks.',
+            effect: 'Opens the Door of Time. Moves blue Time Blocks.',
+            where: 'Zelda leaves it with her ocarina in Castle Town’s moat, once you hold the three Spiritual Stones.',
         },
         {
             id: 'song_storms',
             title: 'Song of Storms',
             notes: ['a', 'down', 'up', 'a', 'down', 'up'],
             effect: 'Summons rain, drains the Kakariko Windmill well, and reveals grotto holes.',
+            where: 'The man in Kakariko’s windmill (adult).',
         },
         {
             id: 'song_minuet',
             title: 'Minuet of Forest',
             notes: ['a', 'up', 'left', 'right', 'left', 'right'],
-            effect: 'Warps to the Sacred Forest Meadow outside the Forest Temple.',
+            effect: 'Takes you to the Sacred Forest Meadow, by the Forest Temple.',
+            where: 'Sheik, in the Sacred Forest Meadow (adult).',
             warp: true,
         },
         {
@@ -52,6 +67,7 @@ const SONGS: Array<{ id: string; title: string; notes: string[]; effect: string;
             title: 'Bolero of Fire',
             notes: ['down', 'a', 'down', 'a', 'right', 'down', 'right', 'down'],
             effect: 'Warps to the Death Mountain Crater pedestal outside the Fire Temple.',
+            where: 'Sheik, at the entrance to Death Mountain Crater (adult).',
             warp: true,
         },
         {
@@ -59,6 +75,7 @@ const SONGS: Array<{ id: string; title: string; notes: string[]; effect: string;
             title: 'Serenade of Water',
             notes: ['a', 'down', 'right', 'right', 'left'],
             effect: 'Warps to Lake Hylia above the Water Temple.',
+            where: 'Sheik, at the end of the Ice Cavern (adult).',
             warp: true,
         },
         {
@@ -66,6 +83,7 @@ const SONGS: Array<{ id: string; title: string; notes: string[]; effect: string;
             title: 'Requiem of Spirit',
             notes: ['a', 'down', 'a', 'right', 'down', 'a'],
             effect: 'Warps to the Desert Colossus outside the Spirit Temple.',
+            where: 'Sheik, as you first reach the Desert Colossus.',
             warp: true,
         },
         {
@@ -73,6 +91,7 @@ const SONGS: Array<{ id: string; title: string; notes: string[]; effect: string;
             title: 'Nocturne of Shadow',
             notes: ['left', 'right', 'right', 'a', 'left', 'right', 'down'],
             effect: 'Warps to the Kakariko Graveyard ledge outside the Shadow Temple.',
+            where: 'Sheik, in Kakariko Village, once the Forest, Fire and Water Temples are done (adult).',
             warp: true,
         },
         {
@@ -80,30 +99,39 @@ const SONGS: Array<{ id: string; title: string; notes: string[]; effect: string;
             title: 'Prelude of Light',
             notes: ['up', 'right', 'up', 'right', 'left', 'up'],
             effect: 'Warps directly to the Temple of Time.',
+            where: 'Sheik, in the Temple of Time, once you hold the Forest Medallion (adult).',
             warp: true,
         },
     ];
 
+/* a song's slot stays blank until it's learned; "All" previews the rest */
 const songEntry = (s: (typeof SONGS)[number]): ReferenceEntry => ({
     id: s.id,
     title: s.title,
+    item: s.id,
     sequence: s.notes,
-    notes: [s.effect],
+    where: s.where,
+    uses: usesOf(s.effect),
     revealWhen: { has: s.id },
 });
 
+/* the quest screen first, as the game lays it out; then what it has no page for */
 export const reference: ReferenceSection[] = [
+    ...QUEST_STATUS,
     {
         id: 'songs',
         title: 'Ocarina Songs',
         defaultOpen: true,
+        slots: { columns: 6 },
         entries: SONGS.filter(s => !s.warp).map(songEntry),
     },
     {
         id: 'warp_songs',
         title: 'Warp Songs',
+        slots: { columns: 6 },
         entries: SONGS.filter(s => s.warp).map(songEntry),
     },
+    QUEST_ITEMS,
     ...GUIDE_REFERENCE,
     {
         id: 'age_items',
@@ -141,11 +169,11 @@ export const reference: ReferenceSection[] = [
                 rows: [
                     {
                         label: 'Child → Adult',
-                        detail: 'Draw the Master Sword from its pedestal behind the Door of Time.',
+                        detail: 'Behind the Door of Time, pull the sword from its stone.',
                     },
                     {
                         label: 'Adult → Child',
-                        detail: 'Return the Master Sword to the pedestal. Kept items carry over; age-locked ones just grey out.',
+                        detail: 'Set the sword back into its stone. Kept items carry over; age-locked ones just grey out.',
                     },
                     {
                         label: 'Quick Return',
