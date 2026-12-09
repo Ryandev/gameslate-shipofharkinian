@@ -1,7 +1,7 @@
 import { evaluate, getObjectiveStatus } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { decodeSohSnapshot, type SohRawSnapshot } from './decode.js';
-import { gsCollectedBy, ootChestCollectedBy } from '../zelda/live.js';
+import { gsCollectedBy, ootChestCollectedBy, ootRoomClearedBy, ootSwitchSetBy } from '../zelda/live.js';
 import { OOT_SCENES } from '../zelda/tools/data/oot-scenes.js';
 import { sohSnapshot, waterTempleSnapshot } from './fixtures/snapshots.js';
 
@@ -52,6 +52,35 @@ describe('decodeSohSnapshot', () => {
 });
 
 /* gSaveContext.gameMode 1 is the title (its attract demo), 2 the file select: not the player's file. */
+describe('what clears a room and keeps enemies away', () => {
+    const scenes = (scene: number, word: number) =>
+        Array.from({ length: 101 }, (_, s) => (s === scene ? word : 0));
+
+    it('streams room-clear and switch words so a pin can read them', () => {
+        const snap = { ...waterTempleSnapshot(), sceneClear: scenes(10, 1 << 9), sceneSwitch: scenes(10, 1 << 0x1a) };
+        const state = decodeSohSnapshot(snap);
+        expect(evaluate(ootRoomClearedBy(10, 9), state)).toBe('met');
+        expect(evaluate(ootRoomClearedBy(10, 8), state)).toBe('unmet');
+        expect(evaluate(ootSwitchSetBy(10, 0x1a), state)).toBe('met');
+        expect(evaluate(ootSwitchSetBy(11, 0x1a), state)).toBe('unmet');
+    });
+
+    it('leaves them unknown when the build has no verified offsets for them', () => {
+        const state = decodeSohSnapshot(waterTempleSnapshot());
+        expect(evaluate(ootRoomClearedBy(10, 9), state)).toBe('unknown');
+        expect(state.flags).not.toHaveProperty('double_defense');
+    });
+
+    it.each([
+        [{ doubleDefense: true }, 'double_defense', true],
+        [{ doubleDefense: false }, 'double_defense', false],
+        [{ ganonsTowerItems: 0x07 }, 'ganons_tower_boss_key', true],
+        [{ ganonsTowerItems: 0x06 }, 'ganons_tower_boss_key', false],
+    ])('reads %o as %s %s', (extra, flag, want) => {
+        expect(decodeSohSnapshot({ ...waterTempleSnapshot(), ...extra }).flags[flag]).toBe(want);
+    });
+});
+
 describe("Ganon's Castle", () => {
     const TRIALS = [
         ['forest_trial_clear', 0xbb],

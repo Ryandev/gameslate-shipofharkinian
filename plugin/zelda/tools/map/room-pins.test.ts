@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyActor, roomPins } from './room-pins.js';
+import { classifyActor, ootEnemyGoneWhen, roomPins } from './room-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 const actor = (id: number, params = 0, x = 0, z = 0): ActorSpawn => ({ id, x, y: 5, z, params });
@@ -176,5 +176,38 @@ describe('roomPins', () => {
             ['gs_16_4', 'Gold Skulltula', 300],
         ]);
         expect(pins[1]?.collectedBy).toEqual({ bit: { set: 'gs', index: 16, mask: 4 } });
+    });
+});
+
+describe('ootEnemyGoneWhen: when an enemy pin is gone, by the game’s spawn rules', () => {
+    const clear = (room: number) => ({ bit: { set: 'clears', index: 5 * 4 + (room >> 3), mask: 1 << (room & 7) } });
+    const sw = (flag: number) => ({ bit: { set: 'switches', index: 5 * 4 + (flag >> 3), mask: 1 << (flag & 7) } });
+
+    it.each([
+        ['a Stalfos (an enemy-category actor): its room cleared', actor(0x0002), clear(3)],
+        ['an Iron Knuckle with switch flag 0x1A: that flag', actor(0x0113, (0x1a << 8) | 0x02), sw(0x1a)],
+        ['an Iron Knuckle with no switch flag: its room cleared', actor(0x0113, (0xff << 8) | 0x02), clear(3)],
+        ['Nabooru (Iron Knuckle params 0, no flag): never', actor(0x0113, 0xff00), undefined],
+        ['an Iron Knuckle with a temporary flag (0x25): never, it isn’t saved', actor(0x0113, (0x25 << 8) | 0x02), undefined],
+        ['a Blade Trap (not an enemy-category actor): never', actor(0x0080), undefined],
+        ['a Leever (ACTORCAT_MISC): never', actor(0x001c), undefined],
+    ])('%s', (_, a, want) => {
+        expect(ootEnemyGoneWhen(5, 3, a)).toEqual(want);
+    });
+
+    it('puts the condition on the OoT enemy pin, and none on an NPC', () => {
+        const pins = roomPins({
+            game: 'oot',
+            sceneKey: 'S',
+            sceneNum: 5,
+            actors: new Map([[3, [actor(0x0002), actor(0x0113, (0x1a << 8) | 0x02, 300)]]]),
+            otherSetupActors: new Map(),
+            rooms: [3],
+            inBounds: () => true,
+        });
+        expect(pins.map(p => [p.label, p.hiddenWhen])).toEqual([
+            ['Stalfos', clear(3)],
+            ['Iron Knuckle', sw(0x1a)],
+        ]);
     });
 });

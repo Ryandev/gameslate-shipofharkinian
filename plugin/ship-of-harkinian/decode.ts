@@ -42,6 +42,13 @@ export interface SohRawSnapshot {
     /** Per-scene SavedSceneFlags chest/collect words (index = scene number), merged with live flags. */
     sceneChest?: number[];
     sceneCollect?: number[];
+    /** Per-scene SavedSceneFlags switch (swch) and room-clear words, the current scene's live. */
+    sceneSwitch?: number[];
+    sceneClear?: number[];
+    /** gSaveContext.isDoubleDefenseAcquired (the last Great Fairy's gift). */
+    doubleDefense?: boolean;
+    /** inventory.dungeonItems[SCENE_GANONS_TOWER]: bit 0 the tower's boss key. */
+    ganonsTowerItems?: number;
     /** gSaveContext.itemGetInf[4] (u16). */
     itemGetInf?: number[];
     invUpgrades: number;
@@ -68,6 +75,8 @@ const LINK_AGE_CHILD = 1;
 const EMPTY_ITEM_SLOT = 0xff;
 /* The dungeon scenes (Deku Tree .. Ganon's Castle) whose dungeon items show in the bag. */
 const LAST_DUNGEON_SCENE = 0x0d;
+/* DUNGEON_KEY_BOSS: bit 0 of a scene's dungeon items */
+const DUNGEON_BOSS_KEY_BIT = 0x01;
 
 /* gSaveContext.inventory.equipment bits → item ids (bit 0x0004 is handled with bgsFlag). */
 const EQUIPMENT_BITS: ReadonlyArray<readonly [number, string]> = [
@@ -193,6 +202,10 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
         paid_bunny_hood: ev(0x8f),
         has_boss_key: (snap.dungeonItemsByte & 0x01) !== 0,
         ...trialFlags(snap.eventChkInf),
+        ...(snap.doubleDefense !== undefined ? { double_defense: snap.doubleDefense } : {}),
+        ...(snap.ganonsTowerItems !== undefined
+            ? { ganons_tower_boss_key: (snap.ganonsTowerItems & DUNGEON_BOSS_KEY_BIT) !== 0 }
+            : {}),
     };
 }
 
@@ -243,6 +256,8 @@ function buildFlagSets(snap: SohRawSnapshot): Record<string, number[]> {
     const sets: Record<string, number[]> = {};
     if (snap.gsFlags) sets['gs'] = wordsToBytes(snap.gsFlags);
     if (snap.sceneChest) sets['chests'] = wordsToBytes(snap.sceneChest);
+    if (snap.sceneSwitch) sets['switches'] = wordsToBytes(snap.sceneSwitch);
+    if (snap.sceneClear) sets['clears'] = wordsToBytes(snap.sceneClear);
     if (snap.sceneCollect) sets['collect'] = wordsToBytes(snap.sceneCollect);
     if (snap.itemGetInf) {
         sets['itemGetInf'] = snap.itemGetInf.flatMap(w => [w & 0xff, (w >>> 8) & 0xff]);

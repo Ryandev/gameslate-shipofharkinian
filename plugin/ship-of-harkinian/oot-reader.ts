@@ -71,6 +71,13 @@ export interface OotControl {
     transTriggerStart: number;
 }
 
+/** Reads verified for some builds only (SoH): without them the fields are left out, so the flags
+ * they feed read unknown, not false. */
+export interface OotExtras {
+    save: { sceneFlagsSwitch: number; sceneFlagsClear: number; isDoubleDefenseAcquired: number };
+    play: { actorFlagsSwitch: number; actorFlagsClear: number };
+}
+
 export interface OotBuild {
     save: Record<SaveField, number>;
     play: Record<PlayField, number>;
@@ -80,6 +87,7 @@ export interface OotBuild {
     /** a PlayState must be mapped this far to cover the fields read from it */
     playBytes: number;
     control?: OotControl;
+    extras?: OotExtras;
 }
 
 /** Where a running game keeps its state. */
@@ -98,6 +106,8 @@ const ITEM_GET_INF_WORDS = 4;
 /* Scenes with SavedSceneFlags entries, and those with dungeon item/key slots. */
 const SAVED_SCENES = 101;
 const DUNGEON_SCENES = 19;
+/* SCENE_GANONS_TOWER: its dungeon items hold the tower's boss key (bit 0, DUNGEON_KEY_BOSS) */
+const GANONS_TOWER_SCENE = 10;
 
 type Fields = ReturnType<typeof fieldsOf>;
 
@@ -114,6 +124,8 @@ interface LiveFields {
     playerInCutscene?: boolean;
     liveChestFlags: number;
     liveCollectFlags: number;
+    liveSwitchFlags?: number;
+    liveClearFlags?: number;
     pos: { x: number; y: number; z: number } | null;
     yawU16: number;
     enemies: Snapshot['enemies'];
@@ -151,6 +163,13 @@ function readPlayScalars(reader: GameMemory, b: OotBuild, at: (off: number) => b
         csState: reader.read(at(b.play.csState), 1)?.readUInt8(0) ?? 0,
         liveChestFlags: readAt(reader, at(b.play.actorFlagsChest), 4, p)?.u32(0) ?? 0,
         liveCollectFlags: readAt(reader, at(b.play.actorFlagsCollect), 4, p)?.u32(0) ?? 0,
+        ...(b.extras
+            ? {
+                  liveSwitchFlags:
+                      readAt(reader, at(b.extras.play.actorFlagsSwitch), 4, p)?.u32(0) ?? 0,
+                  liveClearFlags: readAt(reader, at(b.extras.play.actorFlagsClear), 4, p)?.u32(0) ?? 0,
+              }
+            : {}),
     };
 }
 
@@ -231,6 +250,39 @@ function sceneFlagWords(
     return { sceneChest, sceneCollect };
 }
 
+/*
+ * Every scene's saved switch and room-clear words; the current scene's are the live ones, which
+ * the game copies back to the save as the player leaves (a flag can be cleared, so they replace).
+ */
+function spawnFlagWords(
+    b: OotBuild,
+    f: Fields,
+    sceneNum: number,
+    live: LiveFields,
+): Pick<Snapshot, 'sceneSwitch' | 'sceneClear'> {
+    const x = b.extras;
+    if (!x) return {};
+    const O = b.save;
+    const saved = (field: number) =>
+        words(i => f.u32(i), O.sceneFlags + field, SAVED_SCENES, O.sceneFlagsStride);
+    const sceneSwitch = saved(x.save.sceneFlagsSwitch);
+    const sceneClear = saved(x.save.sceneFlagsClear);
+    if (sceneNum >= 0 && sceneNum < SAVED_SCENES) {
+        if (live.liveSwitchFlags !== undefined) sceneSwitch[sceneNum] = live.liveSwitchFlags >>> 0;
+        if (live.liveClearFlags !== undefined) sceneClear[sceneNum] = live.liveClearFlags >>> 0;
+    }
+    return { sceneSwitch, sceneClear };
+}
+
+/** Save bytes a few flags read: Ganon's Tower's dungeon items (every build), double defense (extras). */
+function saveExtras(b: OotBuild, save: Bytes): Pick<Snapshot, 'ganonsTowerItems' | 'doubleDefense'> {
+    const x = b.extras;
+    return {
+        ganonsTowerItems: save.readUInt8(b.save.invDungeonItems + GANONS_TOWER_SCENE),
+        ...(x ? { doubleDefense: save.readUInt8(x.save.isDoubleDefenseAcquired) !== 0 } : {}),
+    };
+}
+
 function dungeonFields(
     b: OotBuild,
     save: Bytes,
@@ -306,6 +358,8 @@ function readSnapshot(
         ...(live.inTransition !== undefined ? { inTransition: live.inTransition } : {}),
         ...(live.playerInCutscene !== undefined ? { playerInCutscene: live.playerInCutscene } : {}),
         ...sceneFlagWords(b, f, sceneNum, live),
+        ...spawnFlagWords(b, f, sceneNum, live),
+        ...saveExtras(b, save),
         ...dungeonFields(b, save, sceneNum),
         pos: live.pos,
         yawU16: live.yawU16,

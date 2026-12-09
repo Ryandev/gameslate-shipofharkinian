@@ -362,6 +362,17 @@ const SCENE_FLAG_BYTES = 4;
 export const ootChestCollectedBy = (scene: number, flag: number): BitCondition =>
     chestBit('chests', scene * SCENE_FLAG_BYTES, flag);
 
+/** An OoT room's cleared bit (SavedSceneFlags.clear, one bit per room), streamed like the chests. */
+export const ootRoomClearedBy = (scene: number, room: number): BitCondition =>
+    chestBit('clears', scene * SCENE_FLAG_BYTES, room);
+
+/** An OoT switch flag below 0x20 (SavedSceneFlags.swch); 0x20 and up are temporary, never saved. */
+export const ootSwitchSetBy = (scene: number, flag: number): BitCondition =>
+    chestBit('switches', scene * SCENE_FLAG_BYTES, flag);
+
+/** OoT switch flags 0x00-0x1F are kept in the save; the rest last only while in the scene. */
+export const OOT_SAVED_SWITCH_FLAGS = 0x20;
+
 /**
  * MM's reader reads only the current scene's chest word, so it streams it named for that scene:
  * a chest of another scene reads unknown rather than this scene's bit.

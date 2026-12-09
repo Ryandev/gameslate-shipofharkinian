@@ -1,7 +1,12 @@
 import type { GamePlugin } from '@gameslate/sdk/plugin';
 import { MIN_HEAP_POINTER, PC_X64, readPtrAt } from '../zelda/live.js';
 import { createOotSession, type OotBuild } from './oot-reader.js';
-import { SOH_CONTROL_9_1_2, SOH_OFFSETS_9_1_2 as O, SOH_SUPPORTED_BUILDS } from './offsets.js';
+import {
+    SOH_CONTROL_9_1_2,
+    SOH_EXTRAS_9_1_2,
+    SOH_OFFSETS_9_1_2 as O,
+    SOH_SUPPORTED_BUILDS,
+} from './offsets.js';
 
 const SOH_9_1_2: OotBuild = {
     save: O.save,
@@ -10,6 +15,7 @@ const SOH_9_1_2: OotBuild = {
     saveBytes: 0x1430,
     playBytes: 0x21100,
     control: SOH_CONTROL_9_1_2,
+    extras: SOH_EXTRAS_9_1_2,
 };
 
 export const shipOfHarkinianPlugin: GamePlugin = {

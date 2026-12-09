@@ -28,3 +28,14 @@ P(flags1_blocking, PLAYER_STATE1_DEAD | PLAYER_STATE1_IN_CUTSCENE | PLAYER_STATE
 P(flags3_hookshot, PLAYER_STATE3_FLYING_WITH_HOOKSHOT);
 P(trans_trigger_start, TRANS_TRIGGER_START);
 P(sizeof_PlayState, sizeof(PlayState));
+
+/* 2026-12-09: the switch and room-clear words (saved and live) and double defense, for
+ * SOH_EXTRAS_9_1_2; reproduced alongside: actorCtx.flags.chest 0x2350, .collect 0x235c,
+ * SaveContext.sceneFlags 0xec, sizeof(SavedSceneFlags) 0x1c, bgsFlag 0x3e, dungeonItems 0xc0. */
+PS(actorFlagsSwitch, actorCtx.flags.swch);
+PS(actorFlagsClear, actorCtx.flags.clear);
+P(sceneFlagsSwitch, (int)offsetof(SavedSceneFlags, swch));
+P(sceneFlagsClear, (int)offsetof(SavedSceneFlags, clear));
+P(save_isDoubleDefenseAcquired, (int)offsetof(SaveContext, isDoubleDefenseAcquired));
+P(save_invDungeonItems, (int)offsetof(SaveContext, inventory.dungeonItems));
+P(scene_ganons_tower, SCENE_GANONS_TOWER);

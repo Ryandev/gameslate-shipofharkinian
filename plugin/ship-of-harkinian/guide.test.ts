@@ -162,8 +162,14 @@ describe("the OoT guide in Ganon's Castle", () => {
         expect(nextIn(state)).toEqual(['ganons_castle', 'light_trial']);
     });
 
-    it('has nothing tracked left once the last barrier is down', () => {
-        expect(nextIn(endGame({ ganons_tower_barrier_dispelled: true }))).toEqual([undefined, undefined]);
+    it('offers Ganondorf, which the game never saves, once the tower is climbed', () => {
+        const state = endGame({ ganons_tower_barrier_dispelled: true, ganons_tower_boss_key: true });
+        expect(nextIn(state)).toEqual(['ganons_castle', 'ganondorf']);
+    });
+
+    it('counts the last Great Fairy once the save has double defense', () => {
+        const state = endGame({ double_defense: true });
+        expect(getStepStatus(step('ganons_castle', 'last_great_fairy'), state, ctx)).toBe('done');
     });
 });
 

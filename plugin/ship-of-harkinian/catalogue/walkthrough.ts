@@ -500,6 +500,7 @@ export const walkthrough: Walkthrough = {
                     id: 'last_great_fairy',
                     title: 'Optional: the last Great Fairy',
                     text: 'Outside, left of the bridge, lift the stone pillar and play Zelda’s Lullaby in the fountain: your hearts take half damage from then on.',
+                    done: { flag: 'double_defense' },
                     needs: ['golden_gauntlets', 'song_lullaby'],
                 },
                 {
@@ -526,6 +527,7 @@ export const walkthrough: Walkthrough = {
                     id: 'tower',
                     title: 'Climb the tower',
                     text: 'Dinolfos; two Stalfos to beat close together for the boss key; two Iron Knuckles. Save before the last staircase: from Ganondorf on, a game over brings you back there.',
+                    done: { flag: 'ganons_tower_boss_key' },
                 },
                 {
                     id: 'ganondorf',
