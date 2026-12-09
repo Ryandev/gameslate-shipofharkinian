@@ -63,7 +63,9 @@ export const BOTTLES: CollectibleEntry[] = [
     },
 ];
 
-/* Hyrule's colours: parchment, Kokiri green, a forest-dark tab bar with Triforce gold */
+/* Hyrule's look: parchment, Kokiri green, a forest-dark tab bar, Triforce-gold trim round the
+ * cards as on the game's menus, headings in Roman capitals like the title's, and the game's own
+ * icons on the tabs (Navi's fairy for the chat) */
 const theme: PackTheme = {
     colors: {
         appBg: '#efe8d5',
@@ -79,8 +81,18 @@ const theme: PackTheme = {
         secondary: '#3b8a4b',
         activeBg: '#22402a',
         activeInk: '#f3e2a6',
+        trim: '#b8902f',
     },
     logo: 'game_logo',
+    headingFont: 'cinzel',
+    frame: 'trimmed',
+    tabIcons: {
+        map: 'dungeon_map',
+        inventory: 'kokiri_sword',
+        missions: 'kokiri_emerald',
+        reference: 'song_note',
+        chat: 'bottle_fairy',
+    },
 };
 
 const collectibles: CollectibleSet[] = [

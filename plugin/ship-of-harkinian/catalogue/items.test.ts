@@ -1,3 +1,5 @@
+import sohPack from '../pack.js';
+import { OOT_ICON_SYMBOLS } from '../../zelda/tools/data/icon-tables.js';
 import { GUIDE_REFERENCE, ITEM_GUIDE } from './guide-reference.js';
 import type { CatalogueLayout, GameState } from '@gameslate/sdk';
 import { createEvaluationContext, layoutSlotViews } from '@gameslate/sdk';
@@ -86,5 +88,27 @@ describe("the item guide, shown on the inventory's slots", () => {
 
     it('leaves Items and Equipment out of Ref', () => {
         expect(GUIDE_REFERENCE.map(s => s.id)).toEqual(['secrets']);
+    });
+});
+
+describe("the theme's icons", () => {
+    /* an icon the extractor doesn't know is never built, and its tab or header keeps nothing */
+    it.each(['game_logo', 'dungeon_map', 'kokiri_sword', 'kokiri_emerald', 'song_note', 'bottle_fairy'])(
+        '%s is one the extractor builds',
+        id => {
+            expect(Object.keys(OOT_ICON_SYMBOLS)).toContain(id);
+        },
+    );
+
+    it('names only those', () => {
+        const theme = sohPack.theme;
+        expect([theme?.logo, ...Object.values(theme?.tabIcons ?? {})]).toEqual([
+            'game_logo',
+            'dungeon_map',
+            'kokiri_sword',
+            'kokiri_emerald',
+            'song_note',
+            'bottle_fairy',
+        ]);
     });
 });
