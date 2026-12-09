@@ -58,7 +58,7 @@ describe('Ship of Harkinian: what keeps enemies away, and the end-game flags', (
         expect(evaluate(ootRoomClearedBy(11, 4), state)).toBe('met');
     });
 
-    it("reads double defense and Ganon's Tower's boss key from the save", () => {
+    it("OOT-04: reads double defense and Ganon's Tower's boss key from the save", () => {
         const { mem, memory } = process64();
         mem[SAVE + X.save.isDoubleDefenseAcquired] = 1;
         mem[SAVE + O.save.invDungeonItems + TOWER] = 0x01;

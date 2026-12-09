@@ -134,7 +134,7 @@ describe("the theme's logo", () => {
 describe('song icons', () => {
     const songs = catalogue.items.filter(i => i.category === 'song');
 
-    it('gives every song a note of its own colour', () => {
+    it('OOT-02: gives every song a note of its own colour', () => {
         expect(songs).toHaveLength(12);
         expect(new Set(songs.map(s => s.icon)).size).toBe(12);
         expect(songs.map(s => s.icon)).not.toContain('song_note');

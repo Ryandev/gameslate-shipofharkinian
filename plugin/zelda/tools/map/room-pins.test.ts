@@ -195,7 +195,7 @@ describe('ootEnemyGoneWhen: when an enemy pin is gone, by the game’s spawn rul
         expect(ootEnemyGoneWhen(5, 3, a)).toEqual(want);
     });
 
-    it('puts the condition on the OoT enemy pin, and none on an NPC', () => {
+    it('OOT-05: puts the condition on the OoT enemy pin, and none on an NPC', () => {
         const pins = roomPins({
             game: 'oot',
             sceneKey: 'S',

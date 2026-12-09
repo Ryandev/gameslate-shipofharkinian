@@ -98,7 +98,7 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
         expect(undeclared).toEqual([]);
     });
 
-    describe("the Poe collector's bottle, worked out from the count", () => {
+    describe("OOT-03: the Poe collector's bottle, worked out from the count", () => {
         const poe = pack.catalogue.collectibles
             ?.find(s => s.id === 'bottles')
             ?.entries?.find(e => e.id === 'bottle_poes');

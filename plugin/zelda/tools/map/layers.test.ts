@@ -32,7 +32,7 @@ describe('planLayers', () => {
         expect(planLayers('hut', scene([0, 1000, 2000, 3000, 4000]))).toHaveLength(1);
     });
 
-    it('splits at the biggest height jumps, top floor first, with unlisted rooms on it', () => {
+    it('OOT-01: splits at the biggest height jumps, top floor first, with unlisted rooms on it', () => {
         const layers = planLayers('temple', scene([0, 10, 20, 500, 510, 520, 1500, 1510, 1520], [...Array(10).keys()]));
         expect(layers.map(l => [l.id, l.name, l.rooms])).toEqual([
             ['temple-l3', '3F+', [6, 7, 8, 9]],

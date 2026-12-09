@@ -7,7 +7,7 @@ import pack from './pack.js';
 const built = new Set([...Object.keys(MM_ICON_RESOURCES), ...Object.keys(MM_TINTED_ICONS)]);
 
 describe("Majora's Mask's theme", () => {
-    it('draws the gold pages, as Ship of Harkinian does', () => {
+    it('MM-02: draws the gold pages, as Ship of Harkinian does', () => {
         expect(pack.theme?.frame).toBe('page');
         expect(pack.theme?.colors?.pageTop).toBeTruthy();
     });
@@ -29,7 +29,7 @@ describe("Majora's Mask's theme", () => {
 describe("Majora's Mask's song icons", () => {
     const songs = catalogue.items.filter(i => i.category === 'song');
 
-    it('gives every song a note of its own colour', () => {
+    it('MM-01: gives every song a note of its own colour', () => {
         expect(songs).toHaveLength(10);
         expect(new Set(songs.map(s => s.icon)).size).toBe(10);
         expect(songs.map(s => s.icon)).not.toContain('song_note');

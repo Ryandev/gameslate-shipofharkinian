@@ -167,7 +167,7 @@ describe("the OoT guide in Ganon's Castle", () => {
         expect(nextIn(state)).toEqual(['ganons_castle', 'ganondorf']);
     });
 
-    it('counts the last Great Fairy once the save has double defense', () => {
+    it('OOT-04: counts the last Great Fairy once the save has double defense', () => {
         const state = endGame({ double_defense: true });
         expect(getStepStatus(step('ganons_castle', 'last_great_fairy'), state, ctx)).toBe('done');
     });
