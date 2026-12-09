@@ -35,9 +35,9 @@ describe('planLayers', () => {
     it('splits at the biggest height jumps, top floor first, with unlisted rooms on it', () => {
         const layers = planLayers('temple', scene([0, 10, 20, 500, 510, 520, 1500, 1510, 1520], [...Array(10).keys()]));
         expect(layers.map(l => [l.id, l.name, l.rooms])).toEqual([
-            ['temple-l3', 'Upper Floors (3F+)', [6, 7, 8, 9]],
-            ['temple-l2', 'Mid Floors (2F)', [3, 4, 5]],
-            ['temple-l1', 'Lower Floors (B1/1F)', [0, 1, 2]],
+            ['temple-l3', '3F+', [6, 7, 8, 9]],
+            ['temple-l2', '2F', [3, 4, 5]],
+            ['temple-l1', 'B1/1F', [0, 1, 2]],
         ]);
         expect(layers[2]?.yRange).toEqual([-130, 150]);
     });
@@ -45,8 +45,8 @@ describe('planLayers', () => {
     it('halves the rooms when no jump is big enough', () => {
         const layers = planLayers('tower', scene([0, 100, 200, 300, 400, 500]));
         expect(layers.map(l => [l.name, l.rooms])).toEqual([
-            ['Upper Floors', [3, 4, 5]],
-            ['Lower Floors', [0, 1, 2]],
+            ['2F+', [3, 4, 5]],
+            ['B1/1F', [0, 1, 2]],
         ]);
     });
 

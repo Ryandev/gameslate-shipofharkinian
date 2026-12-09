@@ -92,8 +92,9 @@ function floorSplits(ys: number[]): number[] {
     return splits.length ? splits : [Math.floor(ys.length / 2)];
 }
 
-const TWO_FLOOR_NAMES = ['Lower Floors', 'Upper Floors'];
-const THREE_FLOOR_NAMES = ['Lower Floors (B1/1F)', 'Mid Floors (2F)', 'Upper Floors (3F+)'];
+/* Named as the games' own dungeon maps name floors (the maintainer, 2026-12-09): short, by level. */
+const TWO_FLOOR_NAMES = ['B1/1F', '2F+'];
+const THREE_FLOOR_NAMES = ['B1/1F', '2F', '3F+'];
 
 function planFloors(locId: string, scene: SceneGeom, sorted: RoomEntry[]): LayerPlan[] {
     const ys = sorted.map(e => e[1].medY);
