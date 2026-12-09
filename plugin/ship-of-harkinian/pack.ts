@@ -35,31 +35,55 @@ const itemGetInfBit = (flag: number): Condition => ({
  * The four bottles and the flag each giver sets (SoH 9.1.2's source): Talon, ITEMGETINF_TALON_BOTTLE
  * (z_en_ta.c); Anju to a child, ITEMGETINF_0C (z_en_niw_lady.c); Ruto's letter,
  * EVENTCHKINF_OBTAINED_RUTOS_LETTER (z_item_etcetera.c). The Poe collector (z_en_gb.c) sets no
- * flag, only the Poe points the reader doesn't read, so that one is untracked.
+ * flag, so his is worked out from the count: the game has these four bottles and no others, so
+ * the Poe bottle is held exactly when the bottles held outnumber the three flagged givers.
  */
+const TALON_BOTTLE = itemGetInfBit(0x02);
+const ANJU_BOTTLE = itemGetInfBit(0x0c);
+const RUTO_BOTTLE: Condition = { flag: 'rutos_letter_obtained' };
+const FLAGGED_BOTTLES = [TALON_BOTTLE, ANJU_BOTTLE, RUTO_BOTTLE];
+
+/* One case per set of flagged givers: those set, the rest not, and one bottle more than them. */
+function poeBottleHeld(): Condition {
+    const cases: Condition[] = [];
+    for (let mask = 0; mask < 1 << FLAGGED_BOTTLES.length; mask++) {
+        const set = FLAGGED_BOTTLES.filter((_, i) => mask & (1 << i));
+        const unset = FLAGGED_BOTTLES.filter((_, i) => !(mask & (1 << i)));
+        cases.push({
+            all: [
+                { counter: 'bottlesOwned', gte: set.length + 1 },
+                ...set,
+                ...unset.map(c => ({ not: c })),
+            ],
+        });
+    }
+    return { any: cases };
+}
+
 export const BOTTLES: CollectibleEntry[] = [
     {
         id: 'bottle_talon',
         name: 'Win Talon’s cucco game (child, after waking him at the castle)',
         locationName: 'Lon Lon Ranch',
-        collectedBy: itemGetInfBit(0x02),
+        collectedBy: TALON_BOTTLE,
     },
     {
         id: 'bottle_anju',
         name: 'Bring Anju her seven cuccos, as a child',
         locationName: 'Kakariko Village',
-        collectedBy: itemGetInfBit(0x0c),
+        collectedBy: ANJU_BOTTLE,
     },
     {
         id: 'bottle_ruto',
         name: 'Ruto’s letter: a bottle in the shallows by the lab, the one that moves King Zora',
         locationName: 'Lake Hylia',
-        collectedBy: { flag: 'rutos_letter_obtained' },
+        collectedBy: RUTO_BOTTLE,
     },
     {
         id: 'bottle_poes',
         name: 'Sell ten Big Poes to the Poe collector, as an adult',
         locationName: 'Market guard house',
+        collectedBy: poeBottleHeld(),
     },
 ];
 

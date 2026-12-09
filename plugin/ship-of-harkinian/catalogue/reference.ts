@@ -120,14 +120,14 @@ export const reference: ReferenceSection[] = [
     ...QUEST_STATUS,
     {
         id: 'songs',
-        title: 'Ocarina Songs',
+        title: 'Ocarina Other Songs',
         defaultOpen: true,
         slots: { columns: 6 },
         entries: SONGS.filter(s => !s.warp).map(songEntry),
     },
     {
         id: 'warp_songs',
-        title: 'Warp Songs',
+        title: 'Ocarina Warp Songs',
         slots: { columns: 6 },
         entries: SONGS.filter(s => s.warp).map(songEntry),
     },

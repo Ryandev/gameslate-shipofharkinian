@@ -98,6 +98,36 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
         expect(undeclared).toEqual([]);
     });
 
+    describe("the Poe collector's bottle, worked out from the count", () => {
+        const poe = pack.catalogue.collectibles
+            ?.find(s => s.id === 'bottles')
+            ?.entries?.find(e => e.id === 'bottle_poes');
+        /* itemGetInf byte 0: Talon is bit 2; byte 1: Anju is bit 4 (flag 0x0c) */
+        const at = (owned: number, talon: boolean, anju: boolean, ruto: boolean): GameState => ({
+            ...decodeSohSnapshot(snapshot({})),
+            counters: { bottlesOwned: owned },
+            flags: { rutos_letter_obtained: ruto },
+            flagSets: { itemGetInf: [talon ? 1 << 2 : 0, anju ? 1 << 4 : 0] },
+        });
+        it.each([
+            ['all four held', at(4, true, true, true), 'collected'],
+            ['three held, the three givers', at(3, true, true, true), 'missing'],
+            ['three held, Ruto not given', at(3, true, true, false), 'collected'],
+            ['one held, no giver', at(1, false, false, false), 'collected'],
+            ['one held, Talon', at(1, true, false, false), 'missing'],
+            ['none held', at(0, false, false, false), 'missing'],
+        ])('%s', (_, state, want) => {
+            if (!poe) throw new Error('no bottle_poes entry');
+            expect(getCollectibleStatus(poe, state)).toBe(want);
+        });
+        it("is untracked while the count isn't read", () => {
+            if (!poe) throw new Error('no bottle_poes entry');
+            expect(getCollectibleStatus(poe, { ...at(4, true, true, true), counters: {} })).toBe(
+                'untracked',
+            );
+        });
+    });
+
     it('counts owned bottles across bottle contents and tracks side-quest milestones', () => {
         const invItems = Array<number>(24).fill(0xff);
         invItems[18] = 0x14; /* empty bottle */

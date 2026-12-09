@@ -187,7 +187,8 @@ describe('the Bottles checklist', () => {
             ['bottle_talon', 'met'],
             ['bottle_anju', 'met'],
             ['bottle_ruto', 'met'],
-            ['bottle_poes', 'untracked'],
+            /* worked out from the count (pack.test.ts): this save holds none, so not his */
+            ['bottle_poes', 'unmet'],
         ]);
         expect(status(giverBits([0, 0, 0, 0], ev.map(() => 0))).slice(0, 3)).toEqual([
             ['bottle_talon', 'unmet'],
