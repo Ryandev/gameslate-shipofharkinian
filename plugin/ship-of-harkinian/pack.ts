@@ -88,9 +88,9 @@ export const BOTTLES: CollectibleEntry[] = [
 ];
 
 /* Hyrule's pause menu, in dark (docs/game-skins.md in the core): gold pages lit from above in a
- * dark rim, text on dark plates, a forest-green accent, Roman-capital headings like the title's,
- * and the tabs named in our own words (the menu's titles are the game's text). The logo and the
- * tabs' icons come from the player's files. */
+ * dark rim, text on dark plates, gold for what's selected and green for what's done,
+ * Roman-capital headings like the title's, and the tabs named in our own words (the menu's
+ * titles are the game's text). The logo and the tabs' icons come from the player's files. */
 const theme: PackTheme = {
     colors: {
         appBg: '#0b0f0d',
@@ -102,7 +102,8 @@ const theme: PackTheme = {
         borderStrong: '#5a4a22',
         ink: '#f6efd8',
         muted: '#c9bf9f',
-        accent: '#4fb36a',
+        /* what's selected is gold across the app, the map's buttons included; green says done */
+        accent: '#c8a24a',
         secondary: '#3fa35b',
         activeBg: '#c8a24a',
         activeInk: '#1c1810',
