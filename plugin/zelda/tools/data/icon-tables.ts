@@ -211,7 +211,7 @@ export const OOT_TINTED_ICONS: Readonly<
     song_note_lullaby: { from: 'song_note', rgb: [255, 138, 216] },
     song_note_epona: { from: 'song_note', rgb: [214, 150, 100] },
     song_note_saria: { from: 'song_note', rgb: [120, 240, 190] },
-    song_note_sun: { from: 'song_note', rgb: [255, 214, 150] },
+    song_note_sun: { from: 'song_note', rgb: [255, 246, 222] },
     song_note_time: { from: 'song_note', rgb: [90, 224, 255] },
     song_note_storms: { from: 'song_note', rgb: [150, 166, 188] },
 };
