@@ -138,6 +138,9 @@ export const OOT_ICON_SYMBOLS: Readonly<Record<string, string>> = {
     green_potion: 'gItemIconBottlePotionGreenTex',
     heart_container: 'gQuestIconHeartContainerTex',
     heart_piece: 'gQuestIconHeartPieceTex',
+    /* the title screen's shield-and-ZELDA logo (object_mag, drawn by EnMag at 160x160), shown in
+     * the app's header; the subtitle lines are separate textures, left out */
+    game_logo: 'gTitleZeldaShieldLogoTex',
     hookshot: 'gItemIconHookshotTex',
     hover_boots: 'gItemIconBootsHoverTex',
     hylian_shield: 'gItemIconShieldHylianTex',

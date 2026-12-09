@@ -6,6 +6,7 @@ import type {
     Condition,
     GamePack,
     GameState,
+    PackTheme,
 } from '@gameslate/sdk';
 import { readCounter } from '@gameslate/sdk';
 import { chestItemRules, DUNGEON_ITEM_RULES } from '../zelda/chests.js';
@@ -61,6 +62,26 @@ export const BOTTLES: CollectibleEntry[] = [
         locationName: 'Market guard house',
     },
 ];
+
+/* Hyrule's colours: parchment, Kokiri green, a forest-dark tab bar with Triforce gold */
+const theme: PackTheme = {
+    colors: {
+        appBg: '#efe8d5',
+        panelBg: '#f3eddd',
+        mapBg: '#e5dcc5',
+        surface: '#fbf8ef',
+        surfaceSubtle: '#e8e0ca',
+        border: '#d5c9ab',
+        borderStrong: '#b6a77f',
+        ink: '#1e2a20',
+        muted: '#6a6855',
+        accent: '#2f6b3a',
+        secondary: '#3b8a4b',
+        activeBg: '#22402a',
+        activeInk: '#f3e2a6',
+    },
+    logo: 'game_logo',
+};
 
 const collectibles: CollectibleSet[] = [
     {
@@ -156,6 +177,7 @@ const pack: GamePack = {
     catalogue,
     /* the N64 engines use roughly 20 world units per metre */
     world: { unitsPerMeter: 20 },
+    theme,
     describeState,
 };
 
