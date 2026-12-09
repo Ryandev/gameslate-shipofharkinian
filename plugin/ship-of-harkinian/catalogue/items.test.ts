@@ -1,3 +1,4 @@
+import { GUIDE_REFERENCE } from './guide-reference.js';
 import type { CatalogueLayout, GameState } from '@gameslate/sdk';
 import { createEvaluationContext, layoutSlotViews } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
@@ -63,5 +64,15 @@ describe('counter icons', () => {
         ['heartContainers', 'heart_container'],
     ])('%s draws %s', (id, icon) => {
         expect(catalogue.counters.find(c => c.id === id)?.icon).toBe(icon);
+    });
+});
+
+describe("the guide's Ref follows the pause screen", () => {
+    it('has Items and Equipment, as the game does, in its order', () => {
+        const ids = GUIDE_REFERENCE.map(s => s.id);
+        expect(ids.slice(0, 2)).toEqual(['items', 'equipment']);
+        const items = GUIDE_REFERENCE[0]?.entries.map(e => e.item) ?? [];
+        expect(items.slice(0, 6)).toEqual(['deku_stick', 'deku_nut', 'bombs', 'fairy_bow', 'fire_arrows', 'slingshot']);
+        expect(items.indexOf('hookshot')).toBeLessThan(items.indexOf('boomerang'));
     });
 });

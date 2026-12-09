@@ -44,7 +44,7 @@ panels:
     main: true
     side: true
     collectibles: true
-  reference: [songs, warp_songs, weapons, tools, equipment, secrets, age_items, time_travel]
+  reference: [songs, warp_songs, items, equipment, secrets, age_items, time_travel]
   timelines: false
   ai:
     stateFacts: true
@@ -79,6 +79,7 @@ panels:
 ## Limitations
 
 - **Not tracked:** on the title screen and the file select the inventory, the equipped item, the counters (hearts, rupees, upgrades), the objectives and the flags read "Not tracked", and the quest (vanilla, Master Quest or Randomizer) isn't given: the save context there isn't the player's file (`readsPlayersSave`, `zelda/live.ts`; `questFields`, `decode.ts`).
+- **Not tracked:** the Poe collector's bottle in the Bottles checklist: he sets no flag, only the Poe points, which the reader doesn't read (`BOTTLES`, `pack.ts`).
 - **Not tracked:** in a Randomizer file, holding a Spiritual Stone or Medallion doesn't mark its dungeon's objective done: there the item could come from anywhere. The registry's `completedByItems` decide those objectives, not the decoder (`OOT_OBJECTIVE_ITEMS`, `zelda/tools/data/objective-items.ts`).
 - **Not tracked:** 7 of the 34 Pieces of Heart in the checklist: the Tektite Grotto's freestanding one, the child fishing prize, the 1000-point horseback archery prize, the Lost Dog, the 50-token Gold Skulltula reward and the two frog prizes on Zora's River. Grottos share one scene's collect flags, and the others are rewards SoH's check list ties to no chest, collect or `ItemGetInf` flag (`heartTrack`, `tools/build.ts`).
 - **Not shown:** until the player builds the assets, there is no map (the registry has none), and the Gold Skulltula, Piece of Heart and Chest checklists are empty: they come from `notes/check-notes.json`, built on the player's PC from SoH's source.

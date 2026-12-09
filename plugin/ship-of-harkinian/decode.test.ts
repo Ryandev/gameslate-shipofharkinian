@@ -1,5 +1,6 @@
 import { evaluate, getObjectiveStatus } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { BOTTLES } from './pack.js';
 import { decodeSohSnapshot, type SohRawSnapshot } from './decode.js';
 import { gsCollectedBy, ootChestCollectedBy, ootRoomClearedBy, ootSwitchSetBy } from '../zelda/live.js';
 import { OOT_SCENES } from '../zelda/tools/data/oot-scenes.js';
@@ -168,5 +169,30 @@ describe("the player's save", () => {
         expect(getObjectiveStatus(emerald, state, false)).toBe('complete');
         const without = withEmerald({ ...over, questItems: waterTempleSnapshot().questItems & ~(1 << 18) });
         expect(getObjectiveStatus(emerald, without, false)).toBe('incomplete');
+    });
+});
+
+describe('the Bottles checklist', () => {
+    const giverBits = (itemGetInf: number[], eventChkInf?: number[]) => {
+        const base = waterTempleSnapshot();
+        return decodeSohSnapshot({ ...base, itemGetInf, eventChkInf: eventChkInf ?? base.eventChkInf });
+    };
+    const status = (state: ReturnType<typeof decodeSohSnapshot>) =>
+        BOTTLES.map(b => [b.id, b.collectedBy ? evaluate(b.collectedBy, state) : 'untracked']);
+
+    it('ticks each bottle off by its giver’s own flag', () => {
+        /* itemGetInf word 0: bit 0x02 Talon, bit 0x0C Anju; eventChkInf 0x31 Ruto's letter */
+        const ev = Array.from({ length: 14 }, (_, i) => (i === 3 ? 1 << 1 : 0));
+        expect(status(giverBits([(1 << 0x02) | (1 << 0x0c), 0, 0, 0], ev))).toEqual([
+            ['bottle_talon', 'met'],
+            ['bottle_anju', 'met'],
+            ['bottle_ruto', 'met'],
+            ['bottle_poes', 'untracked'],
+        ]);
+        expect(status(giverBits([0, 0, 0, 0], ev.map(() => 0))).slice(0, 3)).toEqual([
+            ['bottle_talon', 'unmet'],
+            ['bottle_anju', 'unmet'],
+            ['bottle_ruto', 'unmet'],
+        ]);
     });
 });

@@ -195,6 +195,8 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
         dodongo_clear: ev(0x25) || items.has('goron_ruby'),
         king_zora_moved: ev(0x33),
         jabu_clear: ev(0x37) || items.has('zora_sapphire'),
+        /* EVENTCHKINF_OBTAINED_RUTOS_LETTER: the bottle the letter comes in */
+        rutos_letter_obtained: ev(0x31),
         epona_obtained: ev(0x18),
         paid_keaton_mask: ev(0x8c),
         paid_skull_mask: ev(0x8d),

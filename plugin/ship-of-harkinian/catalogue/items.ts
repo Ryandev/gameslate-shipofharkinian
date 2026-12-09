@@ -322,6 +322,12 @@ const SUBSCREEN_EQUIPMENT: CatalogueSlot[] = [
     ...chain('silver_scale', 'golden_scale'),
 ];
 
+/** Item ids in the order the pause screen shows them (Items, then Equipment). */
+export const PAUSE_SCREEN_ORDER = {
+    items: SUBSCREEN_ITEMS.map(s => (typeof s === 'string' ? s : s.id)),
+    equipment: SUBSCREEN_EQUIPMENT.map(s => (typeof s === 'string' ? s : s.id)),
+};
+
 export const inventoryLayouts: CatalogueLayout[] = [
     {
         kind: 'counters',

@@ -1,4 +1,5 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import { PAUSE_SCREEN_ORDER } from './items.js';
 
 /*
  * The guide's Reference: what each item does and where it is, and the secrets worth finding.
@@ -137,10 +138,19 @@ const secrets: ReferenceEntry[] = [
     },
 ];
 
+/* the game's own two screens and their order; what a screen doesn't show (bottles, the Stone of
+ * Agony's quest slot) comes after, as written */
+function inPauseOrder(entries: ReferenceEntry[], order: readonly string[]): ReferenceEntry[] {
+    const at = (e: ReferenceEntry) => {
+        const i = order.indexOf(e.item ?? '');
+        return i < 0 ? order.length : i;
+    };
+    return [...entries].sort((a, b) => at(a) - at(b));
+}
+
 export const GUIDE_REFERENCE: ReferenceSection[] = [
-    { id: 'weapons', title: 'Weapons', entries: weapons },
-    { id: 'tools', title: 'Tools', entries: tools },
-    { id: 'equipment', title: 'Equipment', entries: equipment },
+    { id: 'items', title: 'Items', entries: inPauseOrder([...weapons, ...tools], PAUSE_SCREEN_ORDER.items) },
+    { id: 'equipment', title: 'Equipment', entries: inPauseOrder(equipment, PAUSE_SCREEN_ORDER.equipment) },
     {
         id: 'secrets',
         title: 'Secrets',

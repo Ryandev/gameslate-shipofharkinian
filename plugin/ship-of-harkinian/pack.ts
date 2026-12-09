@@ -1,4 +1,12 @@
-import type { Catalogue, CatalogueChip, CollectibleSet, GamePack, GameState } from '@gameslate/sdk';
+import type {
+    Catalogue,
+    CatalogueChip,
+    CollectibleEntry,
+    CollectibleSet,
+    Condition,
+    GamePack,
+    GameState,
+} from '@gameslate/sdk';
 import { readCounter } from '@gameslate/sdk';
 import { chestItemRules, DUNGEON_ITEM_RULES } from '../zelda/chests.js';
 import { OOT_COUNTER_ROW } from '../zelda/counter-row.js';
@@ -16,6 +24,43 @@ import { CHEST_ITEMS, EQUIPMENT } from './catalogue/chests.js';
  */
 const LOCAL_NOTES = 'notes/check-notes.json';
 
+/* itemGetInf flag f is byte f >> 3, bit f & 7 of the streamed set (decode.ts) */
+const itemGetInfBit = (flag: number): Condition => ({
+    bit: { set: 'itemGetInf', index: flag >> 3, mask: 1 << (flag & 7) },
+});
+
+/*
+ * The four bottles and the flag each giver sets (SoH 9.1.2's source): Talon, ITEMGETINF_TALON_BOTTLE
+ * (z_en_ta.c); Anju to a child, ITEMGETINF_0C (z_en_niw_lady.c); Ruto's letter,
+ * EVENTCHKINF_OBTAINED_RUTOS_LETTER (z_item_etcetera.c). The Poe collector (z_en_gb.c) sets no
+ * flag, only the Poe points the reader doesn't read, so that one is untracked.
+ */
+export const BOTTLES: CollectibleEntry[] = [
+    {
+        id: 'bottle_talon',
+        name: 'Win Talon’s cucco game (child, after waking him at the castle)',
+        locationName: 'Lon Lon Ranch',
+        collectedBy: itemGetInfBit(0x02),
+    },
+    {
+        id: 'bottle_anju',
+        name: 'Bring Anju her seven cuccos, as a child',
+        locationName: 'Kakariko Village',
+        collectedBy: itemGetInfBit(0x0c),
+    },
+    {
+        id: 'bottle_ruto',
+        name: 'Ruto’s letter: a bottle in the shallows by the lab, the one that moves King Zora',
+        locationName: 'Lake Hylia',
+        collectedBy: { flag: 'rutos_letter_obtained' },
+    },
+    {
+        id: 'bottle_poes',
+        name: 'Sell ten Big Poes to the Poe collector, as an adult',
+        locationName: 'Market guard house',
+    },
+];
+
 const collectibles: CollectibleSet[] = [
     {
         id: 'gold_skulltulas',
@@ -29,9 +74,17 @@ const collectibles: CollectibleSet[] = [
         id: 'pieces_of_heart',
         title: 'Pieces of Heart',
         noun: 'Piece of Heart',
-        icon: 'heart_container',
+        icon: 'heart_piece',
         counter: 'heartPieces',
         localSource: { file: LOCAL_NOTES, key: 'collectibleSets.hearts' },
+    },
+    {
+        id: 'bottles',
+        title: 'Bottles',
+        noun: 'bottle',
+        icon: 'bottle',
+        counter: 'bottlesOwned',
+        entries: BOTTLES,
     },
     {
         id: 'chests',

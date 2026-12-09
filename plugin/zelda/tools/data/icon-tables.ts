@@ -137,7 +137,7 @@ export const OOT_ICON_SYMBOLS: Readonly<Record<string, string>> = {
     gorons_bracelet: 'gItemIconGoronsBraceletTex',
     green_potion: 'gItemIconBottlePotionGreenTex',
     heart_container: 'gQuestIconHeartContainerTex',
-    heart_piece: 'gQuestIconPieceOfHeartTex',
+    heart_piece: 'gQuestIconHeartPieceTex',
     hookshot: 'gItemIconHookshotTex',
     hover_boots: 'gItemIconBootsHoverTex',
     hylian_shield: 'gItemIconShieldHylianTex',
