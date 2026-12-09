@@ -153,6 +153,24 @@ function checkEventBit(eventChkInf: number[], flagHex: number): boolean {
     return word !== undefined && ((word >> (flagHex & 0x0f)) & 1) !== 0;
 }
 
+/*
+ * Ganon's Castle: each trial's barrier, and the tower's once all six are down. SoH's z64save.h
+ * names them EVENTCHKINF_COMPLETED_<X>_TRIAL and EVENTCHKINF_DISPELLED_GANONS_TOWER_BARRIER;
+ * z_demo_kekkai.c reads them per barrier.
+ */
+function trialFlags(eventChkInf: number[]): Record<string, boolean> {
+    const ev = (flagHex: number): boolean => checkEventBit(eventChkInf, flagHex);
+    return {
+        forest_trial_clear: ev(0xbb),
+        water_trial_clear: ev(0xbc),
+        shadow_trial_clear: ev(0xbd),
+        fire_trial_clear: ev(0xbe),
+        light_trial_clear: ev(0xbf),
+        spirit_trial_clear: ev(0xad),
+        ganons_tower_barrier_dispelled: ev(0xc3),
+    };
+}
+
 function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, boolean> {
     const isChild = snap.linkAge === LINK_AGE_CHILD;
     const ev = (flagHex: number): boolean => checkEventBit(snap.eventChkInf, flagHex);
@@ -174,6 +192,7 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
         paid_spooky_mask: ev(0x8e),
         paid_bunny_hood: ev(0x8f),
         has_boss_key: (snap.dungeonItemsByte & 0x01) !== 0,
+        ...trialFlags(snap.eventChkInf),
     };
 }
 

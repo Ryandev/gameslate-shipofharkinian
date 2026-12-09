@@ -123,6 +123,50 @@ describe('the OoT guide on an adult save', () => {
     });
 });
 
+describe("the OoT guide in Ganon's Castle", () => {
+    const endGame = (trials: Record<string, boolean>): GameState => ({
+        ...adult,
+        locationId: 'inside_ganons_castle',
+        inventory: [
+            ...(adult.inventory ?? []),
+            'medallion_water',
+            'medallion_shadow',
+            'medallion_spirit',
+            'light_arrows',
+            'mirror_shield',
+            'lens_of_truth',
+            'hover_boots',
+        ],
+        flags: { ...adult.flags, ...trials },
+    });
+    const nextIn = (state: GameState) => {
+        const next = findNextStep(walkthrough, state, createEvaluationContext(catalogue, state));
+        return [next?.chapter.id, next?.step.id];
+    };
+
+    it('points at the first trial the save has not cleared', () => {
+        const state = endGame({ forest_trial_clear: true, water_trial_clear: true, spirit_trial_clear: false });
+        expect(nextIn(state)).toEqual(['ganons_castle', 'spirit_trial']);
+    });
+
+    it('points at the Light trial once only it is left', () => {
+        const state = endGame({
+            forest_trial_clear: true,
+            water_trial_clear: true,
+            spirit_trial_clear: true,
+            shadow_trial_clear: true,
+            fire_trial_clear: true,
+            light_trial_clear: false,
+            ganons_tower_barrier_dispelled: false,
+        });
+        expect(nextIn(state)).toEqual(['ganons_castle', 'light_trial']);
+    });
+
+    it('has nothing tracked left once the last barrier is down', () => {
+        expect(nextIn(endGame({ ganons_tower_barrier_dispelled: true }))).toEqual([undefined, undefined]);
+    });
+});
+
 describe('the guide’s places', () => {
     const manifest = GameManifestSchema.parse(
         JSON.parse(

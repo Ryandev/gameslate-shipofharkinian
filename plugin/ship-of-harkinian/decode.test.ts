@@ -52,6 +52,30 @@ describe('decodeSohSnapshot', () => {
 });
 
 /* gSaveContext.gameMode 1 is the title (its attract demo), 2 the file select: not the player's file. */
+describe("Ganon's Castle", () => {
+    const TRIALS = [
+        ['forest_trial_clear', 0xbb],
+        ['water_trial_clear', 0xbc],
+        ['shadow_trial_clear', 0xbd],
+        ['fire_trial_clear', 0xbe],
+        ['light_trial_clear', 0xbf],
+        ['spirit_trial_clear', 0xad],
+        ['ganons_tower_barrier_dispelled', 0xc3],
+    ] as const;
+
+    it.each(TRIALS)('reads %s from its own eventChkInf bit (%i), alone', (flag, bit) => {
+        const snap = waterTempleSnapshot();
+        snap.eventChkInf[bit >> 4] = 1 << (bit & 0x0f);
+        const flags = decodeSohSnapshot(snap).flags;
+        expect(TRIALS.filter(([f]) => flags[f]).map(([f]) => f)).toEqual([flag]);
+    });
+
+    it('reads every barrier still up on a fresh save', () => {
+        const flags = decodeSohSnapshot(waterTempleSnapshot()).flags;
+        expect(TRIALS.map(([f]) => flags[f])).toEqual(TRIALS.map(() => false));
+    });
+});
+
 describe("the player's save", () => {
     /* Water Temple Link, holding the Kokiri Emerald (quest bit 18) as well */
     const withEmerald = (over: Partial<SohRawSnapshot> = {}) =>
