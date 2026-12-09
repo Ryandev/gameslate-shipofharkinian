@@ -56,3 +56,12 @@ describe('the subscreen grids', () => {
         expect(ids).not.toContain('ocarina_fairy');
     });
 });
+
+describe('counter icons', () => {
+    it.each([
+        ['heartPieces', 'heart_piece'],
+        ['heartContainers', 'heart_container'],
+    ])('%s draws %s', (id, icon) => {
+        expect(catalogue.counters.find(c => c.id === id)?.icon).toBe(icon);
+    });
+});
