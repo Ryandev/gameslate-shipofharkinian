@@ -132,6 +132,11 @@ export function buildCartridgeIcons(
         const symbol = ref.split('/').pop() ?? ref;
         const place = places.get(symbol);
         if (!place) throw new Error(`the port's layouts don't place ${symbol}`);
+        /* a ref that names its file (`objects/object_mag/gX`) must get that file's texture,
+         * not a same-named one from another layout */
+        const file = ref.includes('/') ? ref.split('/').slice(-2)[0] : undefined;
+        if (file !== undefined && file !== place.file)
+            throw new Error(`${item} names ${file}, but the layouts place ${symbol} in ${place.file}`);
         const bytes = fileBytes(place.file).subarray(place.offset);
         const icon = fitIcon(decodeN64Texture(place.format, place.width, place.height, bytes));
         outputs.push(iconOutput(item, icon));

@@ -74,6 +74,22 @@ describe("Majora's Mask icons from the N64 cartridge (MM-03)", () => {
         expect(centre(out[1])).toEqual([40, 50, 60, 255]);
     });
 
+    it('has a layout file for every file an icon names (else the build stops on the PC)', () => {
+        /* a layout XML is named for its file, less the _yar of an archive */
+        const xmlNames = new Set(MM_LAYOUT.xmls.map(x => x.slice(x.lastIndexOf('/') + 1, -'.xml'.length)));
+        for (const ref of Object.values(MM_CARTRIDGE.icons)) {
+            const file = ref.split('/').slice(-2)[0] ?? '';
+            expect(xmlNames, ref).toContain(file.replace(/_yar$/, ''));
+        }
+    });
+
+    it('refuses an icon whose named file differs from where the layouts place it', () => {
+        const cart = scanCartridges([input(cartridge(), 'mm.z64')], MM_CARTRIDGE).cart;
+        if (!cart) throw new Error('no cartridge');
+        const g = { ...MM_CARTRIDGE, icons: { first: 'icon_item_24_static_yar/gA' }, tints: {} };
+        expect(() => buildCartridgeIcons(cart, g, sources())).toThrow(/names icon_item_24_static_yar/);
+    });
+
     it("reads only the layout files out of 2Ship's source tarball", () => {
         const members = [MM_LAYOUT.fileList, ...MM_LAYOUT.xmls].flatMap(p =>
             tarMember(`2ship2harkinian-99a989d/${p}`, '0', `<!-- ${p} -->`),
