@@ -13,8 +13,8 @@
   the rule that hides its pin. _(the maintainer, 2026-12-09: "Iron Knuckle still registering")_
 - **OOT-06** A player with the N64 cartridge (US 1.2) and no `oot.o2r` still gets the game's
   icons, logo and tab icons, read from the cartridge; where each sits comes from SoH's layouts
-  for that build, and nothing from the cartridge is committed. Maps still need the archive. (Not
-  offered as a source until the core can keep the maps a partial source doesn't build.)
+  for that build, and nothing from the cartridge is committed. Maps still need the archive. The ROM
+  folders are a `partial` source, so a build from them keeps the maps.
   _(the maintainer, 2026-12-09: "the game-skin for the n64 emulator version of OOT as well")_
 - **OOT-07** Items and equipment are described in one place, their inventory slot: Ref has no
   Items or Equipment section. _(the maintainer, 2026-12-09: "there's a lot of cross over between
