@@ -60,6 +60,7 @@ panels:
 - **Native PC (`6d7eb103…`)**: 2 Ship 2 Harkinian 4.0.2 (`2s2h.elf` on Linux x64), offsets verified via `tools/probes/probe-2ship.c`.
 - **N64 Emulator (`NZSE.0`)**: US ROM (`source-n64.ts`), offsets verified via `probe-mm-n64.c`.
 - **Local Asset Extraction (`gameslate extract-assets 2ship2harkinian`)**: Reads the player's `.o2r` archive(s) and loaded HD texture packs (falling back to base `.o2r` textures) to build textured 2D floorplans, 3D `GS3D` scene meshes + atlases, 4K mask/item icons, and top-down enemy/NPC actor tokens.
+- **Icons from the cartridge (MM-03, MM-04)**: without an `.o2r`, the item and mask icons, the title logo and the tab icons build from the US cartridge itself (`tools/cartridge-icons.ts`): its icon files are yar archives of Yaz0 blocks, placed by 2 Ship 2 Harkinian's layout XMLs (CC0) from the `2s2h-source` download. Maps still need the archive. The manifest doesn't offer the ROM folders yet (it waits for a published sdk with `partial` input locations).
 
 ## Map
 
