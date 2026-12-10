@@ -22,6 +22,7 @@ export const MM_LAYOUT = {
         'archives/icon_item_24_static.xml',
         'interface/icon_item_dungeon_static.xml',
         'interface/icon_item_field_static.xml',
+        'objects/object_mag.xml',
     ].map(x => XMLS + x),
 };
 const NEEDED = [MM_LAYOUT.fileList, ...MM_LAYOUT.xmls];

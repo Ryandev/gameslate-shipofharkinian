@@ -97,7 +97,8 @@ function describeState(state: GameState): string[] {
 /*
  * Termina's night: a deep violet app, the pause screen's gold pages as Ocarina of Time's, the
  * moon's amber as what's picked. Green still says done; the tabs in the game's own icons (the
- * app's stand in until the player's assets are built). No logo: its texture isn't verified.
+ * app's stand in until the player's assets are built), and the title screen's ZELDA logo (its
+ * archive path from 2Ship's object_mag.h, its pixels checked from the US cartridge).
  */
 export const theme: PackTheme = {
     colors: {
@@ -124,6 +125,7 @@ export const theme: PackTheme = {
     headingFont: 'cinzel',
     frame: 'page',
     tabTitles: { inventory: 'Items', reference: 'Quest' },
+    logo: 'game_logo',
     tabIcons: {
         map: 'dungeon_map',
         inventory: 'deku_mask',

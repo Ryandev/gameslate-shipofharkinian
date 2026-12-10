@@ -5,6 +5,8 @@
 
 /** Majora's Mask: item id → resource path in mm.o2r */
 export const MM_ICON_RESOURCES: Readonly<Record<string, string>> = {
+    /* the title screen's ZELDA logo, the header's (the theme's logo) */
+    game_logo: 'objects/object_mag/gTitleScreenZeldaLogoTex',
     all_night_mask: 'icon_item_static_yar/gItemIconAllNightMaskTex',
     blast_mask: 'icon_item_static_yar/gItemIconBlastMaskTex',
     bombchu: 'icon_item_static_yar/gItemIconBombchuTex',

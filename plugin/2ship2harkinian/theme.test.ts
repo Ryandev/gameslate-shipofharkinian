@@ -18,6 +18,11 @@ describe("Majora's Mask's theme", () => {
         for (const id of icons) expect(Object.keys(MM_ICON_RESOURCES)).toContain(id);
     });
 
+    it("MM-04: heads the bar with the title screen's logo, which the extractor builds", () => {
+        expect(pack.theme?.logo).toBe('game_logo');
+        expect(MM_ICON_RESOURCES.game_logo).toBe('objects/object_mag/gTitleScreenZeldaLogoTex');
+    });
+
     /* green says done everywhere: what's picked must not borrow it */
     it('keeps the selection colours apart from the green', () => {
         const c = pack.theme?.colors;

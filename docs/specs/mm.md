@@ -9,3 +9,5 @@
   2 Harkinian's layouts (CC0, downloaded on the player's PC), and nothing from the cartridge is
   committed. Maps still need the archive. (Not offered as a source until the core can keep the
   maps a partial source doesn't build, as OOT-06.) _(OOT-06 carried to Majora's Mask, 2026-12-10)_
+- **MM-04** The bar shows Majora's Mask's own logo (the title screen's ZELDA logo), as Ocarina
+  of Time shows its. _(the maintainer, 2026-12-09: "I'd like the game logo on the header bar")_
