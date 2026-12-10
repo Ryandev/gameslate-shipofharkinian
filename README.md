@@ -44,10 +44,7 @@ icons from the cartridge instead (`plugin/zelda/tools/cartridge/`): Ocarina of T
 (`CZLE.2`, placed by SoH's layouts in the `soh-source` download) and Majora's Mask US (`NZSE.0`,
 whose icon files are yar archives of Yaz0 blocks, placed by 2 Ship 2 Harkinian's layouts in the
 `2s2h-source` download, CC0). The files are read through the cartridge's file table; no offset
-is copied. Maps and tokens still need the port's archive. The manifest doesn't offer the ROM
-folders as a source yet: a complete build from them would drop the maps an archive build made.
-The core now lets a source be marked `partial` (it adds, never drops); the ROM folders follow
-once a published sdk carries that field.
+is copied. Maps and tokens still need the port's archive. The ROM folders are a `partial` source: a build from them adds the icons and drops nothing. **Needs a core with `partial` (sdk 0.4.2, core `bce7656`):** an older core ignores the field, and a build from the ROM folder would wipe the maps.
 
 ## Registry Data
 
