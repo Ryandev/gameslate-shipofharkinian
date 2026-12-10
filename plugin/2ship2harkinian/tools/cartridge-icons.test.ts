@@ -1,5 +1,5 @@
 import { gzipSync } from 'fflate';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AssetOutput, InputFile } from '@gameslate/sdk';
 import { tarMember } from '../../ship-of-harkinian/fixtures/tarball.js';
 import { buildCartridgeIcons, scanCartridges } from '../../zelda/tools/cartridge/icons.js';
@@ -63,6 +63,17 @@ const centre = (o: AssetOutput | undefined) =>
     o?.kind === 'image' ? [...o.pixels.subarray((64 * 128 + 64) * 4, (64 * 128 + 64) * 4 + 4)] : [];
 
 describe("Majora's Mask icons from the N64 cartridge (MM-03)", () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    /* the asset sandbox (QuickJS) has no TextDecoder: a real job failed on it, 2026-12-10 */
+    it('builds without TextDecoder, as in the sandbox', () => {
+        vi.stubGlobal('TextDecoder', undefined);
+        const cart = scanCartridges([input(cartridge(), 'mm.z64')], MM_CARTRIDGE).cart;
+        if (!cart) throw new Error('no cartridge');
+        const g = { ...MM_CARTRIDGE, icons: { first: 'icon_item_static_yar/gA' }, tints: {} };
+        expect(buildCartridgeIcons(cart, g, sources()).map(o => o.id)).toEqual(['first']);
+    });
+
     it('reads an icon from inside a yar archive, at its place in the joined blocks', () => {
         const cart = scanCartridges([input(cartridge(), 'mm.z64')], MM_CARTRIDGE).cart;
         expect(cart?.buildId).toBe('NZSE.0');
