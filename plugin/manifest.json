@@ -37,6 +37,13 @@
           "subfolders": ["mods"]
         }
       ],
+      "downloads": [
+        {
+          "id": "2s2h-source",
+          "url": "https://codeload.github.com/HarbourMasters/2ship2harkinian/tar.gz/99a989d7a697ee551b2ba8bcc12f6624ad2eabf0",
+          "sha256": "a2fb6b5d706e54498ba7afc381bdad00a5a804b3173d06d68f6f8a7dea337b6b"
+        }
+      ],
       "aliases": ["mm"],
       "builds": [
         { "id": "6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86", "name": "2s2h.elf" },

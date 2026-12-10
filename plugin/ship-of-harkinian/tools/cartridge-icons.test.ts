@@ -7,7 +7,6 @@ import {
     buildCartridgeIcons,
     CARTRIDGE_ICONS,
     CARTRIDGE_LAYOUTS,
-    LAYOUT_XMLS,
     parseTextureLayouts,
     withCartridgeIcons,
 } from './cartridge-icons.js';
@@ -44,7 +43,7 @@ const textures = SYMBOLS.map(
 const enc = (s: string) => new TextEncoder().encode(s);
 function sohFiles(xml = `<Root>\n<File Name="icon_item_static" Segment="8">\n${textures}\n</File>\n</Root>`) {
     const files = new Map<string, Uint8Array>([[layout?.fileList ?? '', enc('makerom\nicon_item_static\n')]]);
-    LAYOUT_XMLS.forEach((x, i) => files.set((layout?.xmlDir ?? '') + x, enc(i === 0 ? xml : '<Root></Root>')));
+    (layout?.xmls ?? []).forEach((x, i) => files.set(x, enc(i === 0 ? xml : '<Root></Root>')));
     return files;
 }
 const input = (bytes: Uint8Array, name: string): InputFile => ({
@@ -93,7 +92,7 @@ describe('icons from the N64 cartridge (OOT-06)', () => {
     });
 
     it('asks SoH’s source for every layout file it reads', () => {
-        const wanted = [layout.fileList, ...LAYOUT_XMLS.map(x => layout.xmlDir + x)];
+        const wanted = [layout.fileList, ...layout.xmls];
         expect(wanted.filter(w => !NEEDED_PREFIXES.some(p => w.startsWith(p)))).toEqual([]);
     });
 });

@@ -22,9 +22,10 @@ const HEADER_BYTES = 0x40;
 /* no N64 cartridge is bigger than 64 MB */
 const MAX_ROM_BYTES = 64 * 1024 * 1024;
 /* the file table's first entry, makerom (vrom 0-0x1060, uncompressed): found by search, so no
- * per-build address is kept; it sits in boot's data, within the first 64 KB */
+ * per-build address is kept; it sits in the first 256 KB (OoT's near 0x7960, Majora's Mask's
+ * further in) */
 const TABLE_FIRST = [0, 0x1060, 0, 0];
-const TABLE_SEARCH_BYTES = 0x10000;
+const TABLE_SEARCH_BYTES = 0x40000;
 const ENTRY_BYTES = 16;
 const MISSING = 0xffffffff;
 
