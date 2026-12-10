@@ -39,11 +39,13 @@ at the pinned commit, which the manifest declares as the `soh-source` download: 
 it (sha256-checked) on the player's PC when the build needs it (`yarn check-notes --tarball FILE
 --out FILE` runs the same step by hand). Nothing from a game file is committed to this repository.
 
-A player with only the N64 cartridge (Ocarina of Time US 1.2, `CZLE.2`, in a ROM folder the
-manifest lists) gets the icons, logo and tab icons from the cartridge instead: its Yaz0 files are
+A build whose files hold the N64 cartridge (Ocarina of Time US 1.2, `CZLE.2`) and no `oot.o2r`
+gets the icons, logo and tab icons from the cartridge instead: its Yaz0 files are
 read through its file table, and where each texture sits comes from SoH's layouts for that build
 (its extractor file list and texture XMLs, from the same `soh-source` download). Maps and tokens
-still need `oot.o2r`.
+still need `oot.o2r`. The manifest doesn't offer the ROM folders as a source yet: a complete
+build from them would drop the maps an `oot.o2r` build made, until the core can mark a source as
+building only part of a game's assets.
 
 ## Registry Data
 

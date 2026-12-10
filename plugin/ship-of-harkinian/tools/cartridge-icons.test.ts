@@ -108,8 +108,11 @@ describe('withCartridgeIcons', () => {
 
     it('keeps the archive’s assets when there is an archive', () => {
         const x = withCartridgeIcons(inner([{ id: 'icons', label: 'Item icons' }]));
-        expect(x.listAssets([rom, source], 'folder').assets.map(a => a.id)).toEqual(['icons']);
-        expect(x.buildAsset('icons', [rom, source])).toEqual([{ kind: 'notes', id: 'icons', json: 'archive' }]);
+        const o2r = input(new Uint8Array(1), 'oot.o2r');
+        expect(x.listAssets([o2r, rom, source], 'folder').assets.map(a => a.id)).toEqual(['icons']);
+        expect(x.buildAsset('icons', [o2r, rom, source])).toEqual([
+            { kind: 'notes', id: 'icons', json: 'archive' },
+        ]);
     });
 
     it('offers the icons from the cartridge when there is no archive', () => {
@@ -126,5 +129,33 @@ describe('withCartridgeIcons', () => {
         new DataView(other.buffer).setUint32(0, 0x80371240);
         other.set([...'NKTE'].map(c => c.charCodeAt(0)), 0x3b);
         expect(x.listAssets([input(other, 'mk64.z64'), source], 'folder').assets).toEqual([]);
+    });
+});
+
+describe('fails loud on what it cannot use (OOT-06)', () => {
+    const source = input(new Uint8Array(1), SOH_SOURCE_INPUT);
+    const empty: AssetExtractor = {
+        listAssets: () => ({ assets: [], notes: ['no oot.o2r in these files'] }),
+        buildAsset: () => [],
+    };
+
+    it('says why another Ocarina of Time build is not used', () => {
+        const us10 = cartridgeBytes();
+        us10[0x3f] = 0;
+        const list = withCartridgeIcons(empty).listAssets([input(us10, 'oot10.z64'), source], 'folder');
+        expect(list.assets).toEqual([]);
+        expect(list.notes.join(' ')).toMatch(/found Ocarina of Time CZLE\.0: .*CZLE\.2/);
+    });
+
+    it('refuses a texture whose place it cannot read, naming it', () => {
+        const bad = '<Root><File Name="f" Segment="8">\n<Texture Name="gX" Format="rgba32" Width="2" Height="2" Offset="oops"/>\n</File></Root>';
+        expect(() => parseTextureLayouts(bad)).toThrow(/gX in f: Offset "oops"/);
+        const unnamed = '<Root><File Name="f" Segment="8">\n<Texture Format="rgba32" Width="2" Height="2" Offset="0x0"/>\n</File></Root>';
+        expect(() => parseTextureLayouts(unnamed)).toThrow(/without a Name/);
+    });
+
+    it('refuses to read past the end of a cut-short dump', () => {
+        const c = cart();
+        expect(() => c.read(c.size - 2, 4)).toThrow(/ends at .*can't read 4 bytes/);
     });
 });

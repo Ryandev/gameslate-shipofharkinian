@@ -41,7 +41,7 @@ const RENDER = 'render.';
 
 const archiveName = (game: ZeldaGame) => `${game}.o2r`;
 
-function findArchive(inputs: readonly InputFile[], game: ZeldaGame): InputFile | undefined {
+export function findArchive(inputs: readonly InputFile[], game: ZeldaGame): InputFile | undefined {
     return inputs.find(f => f.name === archiveName(game));
 }
 

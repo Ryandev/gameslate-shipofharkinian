@@ -2,6 +2,7 @@ import type { AssetList, AssetOutput, InputFile, InputPick } from '@gameslate/sd
 import type { AssetExtractor } from '@gameslate/sdk/plugin';
 import { cartridgeFile, findFileTable, openCartridge, type Cartridge } from '../../zelda/tools/cartridge/rom.js';
 import { OOT_ICON_SYMBOLS, OOT_TINTED_ICONS } from '../../zelda/tools/data/icon-tables.js';
+import { findArchive } from '../../zelda/tools/assets.js';
 import { fitIcon, tintIcon } from '../../zelda/tools/icons.js';
 import { decodeN64Texture } from '../../zelda/tools/otex.js';
 import { readSohTarball, SOH_SOURCE_INPUT } from './soh-source.js';
@@ -51,22 +52,45 @@ export function parseTextureLayouts(xml: string): Map<string, TextureLayout> {
         for (const tex of block.matchAll(/<Texture ([^>]*)\/>/g)) {
             const attr = (name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(tex[1] ?? '')?.[1];
             const [name, format, width, height, offset] = ['Name', 'Format', 'Width', 'Height', 'Offset'].map(attr);
-            if (!name || !format || !width || !height || !offset) continue;
-            out.set(name, { file, offset: Number(offset), format, width: Number(width), height: Number(height) });
+            if (!name || !format) throw new Error(`a texture in ${file} without a Name or Format`);
+            /* a number Number() can't read would decode another texture's bytes: refuse it */
+            const whole = (label: string, v: string | undefined) => {
+                const n = Number(v);
+                if (!v || !Number.isInteger(n) || n < 0) throw new Error(`${name} in ${file}: ${label} "${v ?? ''}"`);
+                return n;
+            };
+            out.set(name, {
+                file,
+                offset: whole('Offset', offset),
+                format,
+                width: whole('Width', width),
+                height: whole('Height', height),
+            });
         }
     }
     return out;
 }
 
-/** The cartridge build's ROM, among the inputs: one SoH has layouts for, or undefined. */
-export function findCartridge(inputs: readonly InputFile[]): Cartridge | undefined {
+/* Ocarina of Time's game codes on the cartridge: CZLE (US), CZLJ (Japan), NZLP (Europe) */
+const OOT_CODE = /^(CZL[EJ]|NZLP)\./;
+
+/**
+ * The ROMs among the inputs: the cartridge SoH has layouts for, and the build ids of any other
+ * Ocarina of Time dumps, so a player with another build is told why it isn't used.
+ */
+export function scanCartridges(inputs: readonly InputFile[]): { cart?: Cartridge; otherBuilds: string[] } {
+    const otherBuilds: string[] = [];
     for (const f of inputs) {
         if (f.name.startsWith('downloads/')) continue;
         const cart = openCartridge(f);
-        if (cart && CARTRIDGE_LAYOUTS.has(cart.buildId)) return cart;
+        if (cart && CARTRIDGE_LAYOUTS.has(cart.buildId)) return { cart, otherBuilds };
+        if (cart && OOT_CODE.test(cart.buildId)) otherBuilds.push(cart.buildId);
     }
-    return undefined;
+    return { otherBuilds };
 }
+
+/** The cartridge SoH has layouts for, among the inputs, or undefined. */
+export const findCartridge = (inputs: readonly InputFile[]) => scanCartridges(inputs).cart;
 
 const text = (files: ReadonlyMap<string, Uint8Array>, path: string) => {
     const bytes = files.get(path);
@@ -87,8 +111,9 @@ export function buildCartridgeIcons(cart: Cartridge, sohFiles: ReadonlyMap<strin
     const fileBytes = (name: string) => {
         const index = order.indexOf(name);
         if (index < 0) throw new Error(`${name} isn't in ${layout.fileList}`);
-        if (!files.has(name)) files.set(name, cartridgeFile(cart, table, index));
-        return files.get(name) ?? new Uint8Array();
+        const bytes = files.get(name) ?? cartridgeFile(cart, table, index);
+        files.set(name, bytes);
+        return bytes;
     };
     const outputs: AssetOutput[] = [];
     for (const [item, symbol] of Object.entries(OOT_ICON_SYMBOLS)) {
@@ -122,14 +147,22 @@ export function withCartridgeIcons(extractor: AssetExtractor): AssetExtractor {
     return {
         listAssets(inputs: readonly InputFile[], pick: InputPick): AssetList {
             const list = extractor.listAssets(inputs, pick);
-            if (list.assets.length > 0 || !fromCartridge(inputs)) return list;
+            if (findArchive(inputs, 'oot')) return list;
+            const { otherBuilds } = scanCartridges(inputs);
+            if (!fromCartridge(inputs)) {
+                const builds = otherBuilds.map(
+                    b => `found Ocarina of Time ${b}: icons from the cartridge need the US 1.2 dump (${[...CARTRIDGE_LAYOUTS.keys()].join(', ')})`,
+                );
+                return { ...list, notes: [...list.notes, ...builds] };
+            }
             return {
                 assets: [{ id: CARTRIDGE_ICONS, label: 'Item icons (from the N64 cartridge)' }],
                 notes: [...list.notes, "maps need Ship of Harkinian's oot.o2r: from the cartridge, only the icons are built"],
             };
         },
         buildAsset(id: string, inputs: readonly InputFile[]): AssetOutput[] {
-            const archive = extractor.listAssets(inputs, 'folder').assets.length > 0;
+            /* the same test listAssets makes, by the archive's name, not by listing again */
+            const archive = findArchive(inputs, 'oot') !== undefined;
             if (id !== CARTRIDGE_ICONS || archive) return extractor.buildAsset(id, inputs);
             const cart = findCartridge(inputs);
             const tarball = source(inputs);

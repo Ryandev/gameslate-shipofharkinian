@@ -150,3 +150,22 @@ describe('song icons', () => {
             expect(Object.keys(OOT_ICON_SYMBOLS)).toContain(t.from);
     });
 });
+
+describe('what the maintainer decided for the pages (2026-12-09)', () => {
+    it('OOT-07: Ref has no Items or Equipment section; an item opens from its slot', () => {
+        expect(reference.map(s => s.id)).not.toContain('items');
+        expect(reference.map(s => s.id)).not.toContain('equipment');
+        expect(reference.flatMap(s => s.entries.map(e => e.title))).not.toContain('Hookshot');
+        expect(ITEM_GUIDE.map(e => e.title)).toContain('Hookshot');
+    });
+
+    it("OOT-08: the inventory's grids are the game's own pages, with no Tools split", () => {
+        const grids = inventoryLayouts.filter(l => l.kind === 'slotGrid').map(l => l.title);
+        expect(grids).toEqual(['Items', 'Equipment']);
+    });
+
+    it('OOT-09: both song sections say they are ocarina songs', () => {
+        const titles = reference.filter(s => ['songs', 'warp_songs'].includes(s.id)).map(s => s.title);
+        expect(titles).toEqual(['Ocarina Other Songs', 'Ocarina Warp Songs']);
+    });
+});

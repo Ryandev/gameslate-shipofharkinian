@@ -36,7 +36,9 @@ const orderOf = (head: Uint8Array): Order | null => ORDERS.get(u32(head, 0)) ?? 
 export interface Cartridge {
     /** `CZLE.2`: the header's game code and version */
     buildId: string;
-    /** `length` big-endian bytes from `offset` */
+    /** the dump's size in bytes */
+    size: number;
+    /** `length` big-endian bytes from `offset`; throws on a range past the end of the dump */
     read(offset: number, length: number): Uint8Array;
 }
 
@@ -47,6 +49,8 @@ export function openCartridge(file: InputFile): Cartridge | null {
     if (!order) return null;
     const step = order === 'z64' ? 1 : order === 'v64' ? 2 : 4;
     const read = (offset: number, length: number) => {
+        if (offset < 0 || length < 0 || offset + length > file.size)
+            throw new Error(`${file.name} ends at ${file.size}: can't read ${length} bytes at ${offset}`);
         /* a swapped dump is read in whole swap units, then cut to the range */
         const start = offset - (offset % step);
         const end = Math.min(file.size, Math.ceil((offset + length) / step) * step);
@@ -59,12 +63,12 @@ export function openCartridge(file: InputFile): Cartridge | null {
     const head = read(0, HEADER_BYTES);
     /* spread-ok: four header bytes */
     const code = String.fromCharCode(...head.subarray(GAME_CODE, GAME_CODE + 4));
-    return { buildId: `${code}.${head[VERSION] ?? 0}`, read };
+    return { buildId: `${code}.${head[VERSION] ?? 0}`, size: file.size, read };
 }
 
 /** Where the file table starts, found by its first entry; throws when it isn't there. */
 export function findFileTable(cart: Cartridge): number {
-    const area = cart.read(0, TABLE_SEARCH_BYTES);
+    const area = cart.read(0, Math.min(TABLE_SEARCH_BYTES, cart.size));
     for (let at = 0; at + ENTRY_BYTES * 2 <= area.length; at += ENTRY_BYTES) {
         if (TABLE_FIRST.every((v, i) => u32(area, at + i * 4) === v) && u32(area, at + 16) === 0x1060)
             return at;
