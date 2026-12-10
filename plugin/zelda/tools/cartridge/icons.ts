@@ -1,5 +1,6 @@
 import type { AssetList, AssetOutput, InputFile, InputPick } from '@gameslate/sdk';
 import type { AssetExtractor } from '@gameslate/sdk/plugin';
+import { decodeUtf8 } from '../../../shared/utf8.js';
 import { findArchive } from '../assets.js';
 import { fitIcon, tintIcon, type ZeldaGame } from '../icons.js';
 import { decodeN64Texture } from '../otex.js';
@@ -96,7 +97,7 @@ export function scanCartridges(
 const text = (files: ReadonlyMap<string, Uint8Array>, path: string) => {
     const bytes = files.get(path);
     if (!bytes) throw new Error(`the port's source has no ${path}`);
-    return new TextDecoder().decode(bytes);
+    return decodeUtf8(bytes);
 };
 
 /** Every icon the game names, and its tinted copies, from the cartridge. */
