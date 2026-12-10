@@ -105,6 +105,32 @@ const READERS: Record<number, Reader> = {
     9: (buf, n) => [n * 2, (i, out, o) => grey(out, o, buf[i * 2] ?? 0, buf[i * 2 + 1] ?? 0)],
 };
 
+/* the formats by the names texture layouts give them (`Format="rgba32"`) */
+const FORMAT_TYPE: ReadonlyMap<string, number> = new Map([
+    ['rgba32', RGBA32],
+    ['rgba16', 2],
+    ['i4', 5],
+    ['i8', 6],
+    ['ia4', 7],
+    ['ia8', 8],
+    ['ia16', 9],
+]);
+
+/**
+ * A raw N64 texture (a cartridge's bytes, no OTEX header) by its layout's format name; throws on
+ * a paletted or unknown format, or bytes too few for its size.
+ */
+export function decodeN64Texture(format: string, width: number, height: number, bytes: Uint8Array): RgbaImage {
+    const type = FORMAT_TYPE.get(format);
+    const n = width * height;
+    const reader = type === undefined ? undefined : READERS[type]?.(bytes, n, null);
+    if (!reader) throw new Error(`no decoder for ${format} textures`);
+    if (bytes.length < reader[0]) throw new Error(`${format} ${width}x${height}: ${bytes.length} of ${reader[0]} bytes`);
+    const pixels = new Uint8Array(n * 4);
+    for (let i = 0; i < n; i++) reader[1](i, pixels, i * 4);
+    return { width, height, pixels };
+}
+
 /** The header fields, or null when this isn't an OTEX resource with sane dimensions. */
 function readHeader(raw: Uint8Array) {
     if (raw.length < HEADER_V0_BYTES) return null;

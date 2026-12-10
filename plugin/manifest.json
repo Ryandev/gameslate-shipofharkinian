@@ -1,7 +1,7 @@
 {
   "id": "shipofharkinian",
   "name": "Ship of Harkinian & 2 Ship 2 Harkinian",
-  "version": "0.5.10",
+  "version": "0.5.11",
   "sdkApi": 4,
   "games": [
     {
@@ -12,6 +12,16 @@
           "label": "Ship of Harkinian's oot.o2r",
           "folders": ["~/Games/ShipOfHarkinan"],
           "subfolders": ["mods"]
+        },
+        {
+          "label": "Ocarina of Time (US 1.2) ROM, for icons without Ship of Harkinian: .z64, .v64 or .n64",
+          "folders": [
+            "~/ROMs/n64",
+            "~/roms/n64",
+            "~/Emulation/roms/n64",
+            "~/retrodeck/roms/n64",
+            "~/.local/share/chimera/content/n64"
+          ]
         }
       ],
       "downloads": [

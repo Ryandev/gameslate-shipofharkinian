@@ -1,4 +1,5 @@
 import type { PluginAssetsModule } from '@gameslate/sdk/plugin';
+import { withCartridgeIcons } from './ship-of-harkinian/tools/cartridge-icons.js';
 import { withCheckNotes } from './ship-of-harkinian/tools/check-notes-asset.js';
 import { zeldaExtractor } from './zelda/tools/assets.js';
 
@@ -7,7 +8,8 @@ import { zeldaExtractor } from './zelda/tools/assets.js';
 const plugin: PluginAssetsModule = {
     id: 'shipofharkinian',
     extractors: new Map([
-        ['ship-of-harkinian', () => withCheckNotes(zeldaExtractor('oot'))],
+        /* icons from the N64 cartridge when there's no oot.o2r (cartridge-icons.ts) */
+        ['ship-of-harkinian', () => withCheckNotes(withCartridgeIcons(zeldaExtractor('oot')))],
         ['2ship2harkinian', () => zeldaExtractor('mm')],
     ]),
 };

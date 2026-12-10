@@ -16,6 +16,12 @@ export const NEEDED_PREFIXES = [
     'soh/include/tables/scene_table.h',
     'soh/soh/Enhancements/randomizer/location_list.cpp',
     'soh/soh/Enhancements/randomizer/location_access/',
+    /* where the cartridge keeps its textures, for icons from the N64 ROM (cartridge-icons.ts) */
+    'soh/assets/extractor/filelists/ntsc_12_oot.txt',
+    'soh/assets/xml/N64_NTSC_12/textures/icon_item_static.xml',
+    'soh/assets/xml/N64_NTSC_12/textures/icon_item_24_static.xml',
+    'soh/assets/xml/N64_NTSC_12/textures/icon_item_dungeon_static.xml',
+    'soh/assets/xml/N64_NTSC_12/objects/object_mag.xml',
 ];
 const MIN_FILES = 3;
 /* each ranged read of the tarball, well under the sandbox's 64 MB read limit */

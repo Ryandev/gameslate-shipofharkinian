@@ -11,3 +11,7 @@
   _(the maintainer, 2026-12-09)_
 - **OOT-05** A beaten enemy that won't return (a cleared room, an Iron Knuckle's own flag) carries
   the rule that hides its pin. _(the maintainer, 2026-12-09: "Iron Knuckle still registering")_
+- **OOT-06** A player with the N64 cartridge (US 1.2) and no `oot.o2r` still gets the game's
+  icons, logo and tab icons, read from the cartridge; where each sits comes from SoH's layouts
+  for that build, and nothing from the cartridge is committed. Maps still need the archive.
+  _(the maintainer, 2026-12-09: "the game-skin for the n64 emulator version of OOT as well")_

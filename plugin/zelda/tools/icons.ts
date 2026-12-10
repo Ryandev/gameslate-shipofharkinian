@@ -72,7 +72,11 @@ export function resizeNearest(img: RgbaImage, width: number, height: number): Rg
  */
 export function iconFrom(raw: Uint8Array, fromMod = false): RgbaImage | null {
     const decoded = decodeOtex(raw);
-    if (!decoded) return null;
+    return decoded ? fitIcon(decoded, fromMod) : null;
+}
+
+/** A texture centred on the icon canvas: scaled to fit, nearest-neighbour unless from a mod. */
+export function fitIcon(decoded: RgbaImage, fromMod = false): RgbaImage {
     const tex = fitWithin(decoded, MAX_SOURCE_PX);
     if (tex.width === ICON_PX && tex.height === ICON_PX) return tex;
     const scale = Math.min(FIT_PX / tex.width, FIT_PX / tex.height);
