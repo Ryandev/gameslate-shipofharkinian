@@ -809,6 +809,39 @@ bundles; a package without a licence file fails the build) and copies the repo's
    it before committing; it caught that bug, and it shows a wrong offset at once. An icon ref
    that names its file (`object_mag/gX`) is checked against where the layout places it. A source
    that builds only icons must be a `partial` input location (§2), or a build from it drops maps.
+19. **Icons from a decomp's asset list (Super Mario 64 in gameslate-n64).** A decomp that
+   extracts its textures from the ROM lists where each one sits, per version (n64decomp/sm64's
+   `assets.json`: `[width, height, bytes, {us: [block start, offset inside the decompressed
+   block]}]`), and its source names them (`bin/segment2.c`'s `texture_hud_char_star`). Few
+   enough to pin (Mario Kart 64's `assets/*.json` give the same: block, offset, size, format and
+   palette per picture): write the offsets in, citing the decomp commit the plugin's addresses come from
+   and the names, and decode them from a real dump before committing. Look first at what is 2D at
+   all: Super Mario 64's caps, keys and logo are models, so its HUD's star, coin and head were all
+   there was. Test that every icon the pack names (theme `tabIcons`, counters' `icon`) is one the
+   extractor builds. A list read in order (Paper Mario's `tools/splat_ext/icon.yaml`: each
+   icon's format and size, back to back in one ROM block) gives offsets as sums of the sizes
+   before each; check the total lands exactly on the block's end (`splat.yaml`'s next segment)
+   before trusting any of them. Decode with gameslate-n64's `plugin/n64-texture.ts` (RGBA16, CI4,
+   CI8). For HUD pictures, start from the HUD's own code (Banjo-Kazooie's `src/core2/fx/*score.c`
+   names the asset each counter draws): the asset list's similar names (`SPRITE_LIVE_JIGGY`)
+   were the collectibles as characters, with eyes. A greyscale sprite the game tints as it draws
+   it has no colour of its own: leave it to the app's icon rather than guess the tint, unless the
+   drawing code sets the colour itself (Banjo-Kazooie's note: vertex colours under
+   G_CC_MODULATEIA in `common2score.c`), and then apply exactly that. When the
+   decomp's asset tool keeps a config that names every asset with its sha1 (Diddy Kong Racing's
+   `tools/dkr_assets_tool_extract.json`), find each picture's index on a real dump by that hash
+   rather than counting entries in the config. Before writing a `/*! Derived from */` header,
+   read the decomp's licence (`gh api repos/<owner>/<repo>/license`) and add the notice in the
+   same change: a header that cites a notice the file doesn't have is a broken claim. A picture that comes out striped on every other
+   row is stored line-swapped for the RDP: undo it only where the game's own flag says so
+   (DKR's RENDER_LINE_SWAP), with 8-byte halves for 32-bit pixels and 4-byte ones otherwise.
+20. **A theme from the game's own screens.** Run its attract demos (`gameslate drive attract`)
+   and sample the screens' main colours; a game whose demo shows only a pak prompt gets the
+   series' colours, said so in its comment. Give a game four seeds (a dark base, an accent, its
+   pages' top and bottom) and derive the rest in one helper (gameslate-n64's `n64-theme.ts`), with
+   a test holding every text pair to 4.5:1: a page that runs from light to mid-tone has no
+   lettering that reads at both ends, so keep each page in one tone range (nine games failed
+   that first). Never red or green as the accent: danger and done.
 
 ## 6. Tests
 
