@@ -6,7 +6,7 @@ describe('readSceneCommands', () => {
     it("reads a scene's collision, rooms and exits past the commands it skips", () => {
         for (const game of ['oot', 'mm'] as const) {
             const cmds = readSceneCommands(
-                sceneFile(game, { collision: 'col', rooms: ['r0', 'r1'], exits: [0x1234, 7] }),
+                sceneFile({ collision: 'col', rooms: ['r0', 'r1'], exits: [0x1234, 7] }),
                 game,
             );
             expect(cmds).toEqual({

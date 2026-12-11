@@ -12,7 +12,7 @@ const DIR = 'scenes/shared/test_scene/';
 function oneRoomScene(game: ZeldaGame): O2rArchive {
     const at = (x: number) => [{ id: 0x0095, pos: [x, 0, 0] as [number, number, number], params: 0 }];
     const files: Record<string, Uint8Array> = {
-        [`${DIR}test_scene`]: sceneFile(game, { collision: `${DIR}col`, rooms: [`${DIR}room_0`] }),
+        [`${DIR}test_scene`]: sceneFile({ collision: `${DIR}col`, rooms: [`${DIR}room_0`] }),
         [`${DIR}col`]: collisionFile({ ...squareFloor(0, 0, 1000, 0, 0), surfaces: [0] }),
         [`${DIR}room_0`]: roomFile(game, at(0), [`${DIR}set1`, '', `${DIR}set3`, `${DIR}set4`]),
         [`${DIR}set1`]: roomFile(game, at(1)),

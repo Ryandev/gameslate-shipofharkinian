@@ -84,7 +84,7 @@ export interface FixtureSceneFile {
 }
 
 /** A scene file: its collision, room list and exit list, among commands the reader skips. */
-export function sceneFile(game: ZeldaGame, scene: FixtureSceneFile): Uint8Array {
+export function sceneFile(scene: FixtureSceneFile): Uint8Array {
     const b = new Bytes().header('ROOM').u32(5);
     b.u32(0x03).str(scene.collision);
     b.u32(0x04).u32(scene.rooms.length);
@@ -188,7 +188,7 @@ export function rooftopScene(): Record<string, Uint8Array> {
         waterBoxes: [{ x: 1250, y: 0, z: 250, xLength: 300, zLength: 300 }],
     });
     return {
-        [`${ROOFTOP}Z2_OKUJOU`]: sceneFile('mm', {
+        [`${ROOFTOP}Z2_OKUJOU`]: sceneFile({
             collision: `${ROOFTOP}Z2_OKUJOUCollisionHeader_000000`,
             rooms: [`${ROOFTOP}Z2_OKUJOU_room_00`, `${ROOFTOP}Z2_OKUJOU_room_01`],
             exits: [TO_SOUTH_CLOCK_TOWN],
