@@ -8,14 +8,16 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { inputOf, SOH_TINY, sourceTarGz } from '../fixtures/tarball.js';
 import { SOH_SHA } from './build.js';
 import { checkNotesJson, OOT_LOC_MAP, readSohSource, toLocMap } from './notes.js';
 import { readSohTarball } from './soh-source.js';
 
+const LocMapJsonSchema = z.record(z.string(), z.string());
 const tarball = () => inputOf('downloads/soh-source', sourceTarGz(SOH_TINY, `Shipwright-${SOH_SHA}`));
 const tinyLocMap = () =>
-    toLocMap(JSON.parse(readFileSync(path.join(SOH_TINY, 'locmap.json'), 'utf8')));
+    toLocMap(LocMapJsonSchema.parse(JSON.parse(readFileSync(path.join(SOH_TINY, 'locmap.json'), 'utf8'))));
 
 describe('check notes from the source tarball', () => {
     it('match the golden file byte for byte', () => {
@@ -52,7 +54,7 @@ describe('check notes from the source tarball', () => {
 
 describe('loc maps', () => {
     it('rejects keys whose order JavaScript would change', () => {
-        expect(() => toLocMap(JSON.parse('{"b": "x", "7": "y"}'))).toThrow(/integer-like/);
+        expect(() => toLocMap(LocMapJsonSchema.parse(JSON.parse('{"b": "x", "7": "y"}')))).toThrow(/integer-like/);
     });
 
     it('maps every registry location the renderer draws, in its order', () => {

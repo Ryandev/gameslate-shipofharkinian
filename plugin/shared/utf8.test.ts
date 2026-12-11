@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { decodeUtf8 } from './utf8.js';
 
-/* The sandbox's decoder must agree with the strict TextDecoder Node has (and QuickJS doesn't). */
+/* The sandbox's decoder must agree with the strict TextDecoder Node has (and QuickJS doesn't).
+ * Both read 'error' when they refuse the bytes. */
 const strict = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-const reference = (bytes: Uint8Array): string | 'error' => {
+const reference = (bytes: Uint8Array): string => {
     try {
         return strict.decode(bytes);
     } catch {
         return 'error';
     }
 };
-const ours = (bytes: Uint8Array): string | 'error' => {
+const ours = (bytes: Uint8Array): string => {
     try {
         return decodeUtf8(bytes);
     } catch {

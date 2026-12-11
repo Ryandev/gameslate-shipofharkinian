@@ -3,6 +3,7 @@ import path from 'node:path';
 import { AssetOutputSchema, PluginManifestSchema } from '@gameslate/sdk';
 import type { AssetExtractor } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { inputOf, SOH_TINY, sourceTarGz } from '../fixtures/tarball.js';
 import { SOH_REPO, SOH_SHA } from './build.js';
 import { CHECK_NOTES, withCheckNotes } from './check-notes-asset.js';
@@ -14,7 +15,10 @@ const maps: AssetExtractor = {
     listAssets: () => ({ assets: [{ id: 'icons', label: 'Item icons' }], notes: ['no oot.o2r'] }),
     buildAsset: id => [{ kind: 'notes', id, json: '{}' }],
 };
-const locMap = toLocMap(JSON.parse(readFileSync(path.join(SOH_TINY, 'locmap.json'), 'utf8')));
+const LocMapJsonSchema = z.record(z.string(), z.string());
+const locMap = toLocMap(
+        LocMapJsonSchema.parse(JSON.parse(readFileSync(path.join(SOH_TINY, 'locmap.json'), 'utf8'))),
+    );
 const source = inputOf(SOH_SOURCE_INPUT, sourceTarGz(SOH_TINY, `Shipwright-${SOH_SHA}`));
 const golden = readFileSync(path.join(SOH_TINY, 'check-notes.golden.txt'), 'utf8');
 

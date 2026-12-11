@@ -7,11 +7,12 @@
   "license": "MIT",
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "lint:caps": "node tools/lint-caps.mjs",
     "test": "vitest run",
     "build": "gameslate-plugin build plugin --out dist/shipofharkinian --tested-with 2.3.0",
     "validate": "gameslate-plugin validate dist/shipofharkinian",
     "support": "gameslate-plugin support plugin --built dist/shipofharkinian",
-    "check": "yarn typecheck && yarn test && yarn build && yarn validate && yarn support",
+    "check": "yarn typecheck && yarn lint:caps && yarn test && yarn build && yarn validate && yarn support",
     "check-and-commit": "node tools/check-and-commit.mjs",
     "registry:build": "vite-node tools/zelda-registry/build-registry.ts",
     "check-notes": "vite-node tools/check-notes.ts",
@@ -23,9 +24,12 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9",
     "@types/node": "^22.10.0",
     "@vitest/coverage-v8": "2.1.9",
+    "eslint": "^9",
     "typescript": "~5.7.0",
+    "typescript-eslint": "^8",
     "vite-node": "2.1.9",
     "vitest": "~2.1.8"
   },

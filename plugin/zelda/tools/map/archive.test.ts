@@ -9,6 +9,7 @@ import {
     type MapLayer,
 } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS } from '../data/actor-tables.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
@@ -111,9 +112,13 @@ function checkLayer(game: string, layer: MapLayer): void {
 
 const referenceLocations = (game: ZeldaGame): Record<string, { map?: { layers: MapLayer[] } }> =>
     REFERENCE
-        ? JSON.parse(
-              fs.readFileSync(path.join(REFERENCE, 'games', GAME_IDS[game], 'manifest.json'), 'utf8'),
-          ).locations
+        ? z
+              .object({ locations: z.record(z.string(), LocationMetaSchema) })
+              .parse(
+                  JSON.parse(
+                      fs.readFileSync(path.join(REFERENCE, 'games', GAME_IDS[game], 'manifest.json'), 'utf8'),
+                  ),
+              ).locations
         : {};
 
 /* the reference's pins this build lacks or places differently, as "location:pin" */
