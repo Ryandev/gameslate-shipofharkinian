@@ -12,7 +12,7 @@ yarn run check # typecheck, lint caps, tests (in the core's own sandbox), build,
 yarn check-and-commit -m "type(scope): description" <path>...   # the check, then a commit of only those paths, on exit 0
 ```
 
-Built against `@gameslate/sdk` ^0.4.5. The agent skills in `.claude/skills/` are the how-to, and
+Built against `@gameslate/sdk` ^0.4.9. The agent skills in `.claude/skills/` are the how-to, and
 `.claude/rules/` the rules they cite.
 
 **Decided (the maintainer, 2026-12-12): no randomizer support.** The packs cover the plain games
@@ -42,8 +42,11 @@ water, map frames, calibration points and pins for the actors the room files spa
 Skulltulas, Stray Fairies, Owl Statues, enemies, NPCs), plus Majora's Mask's exits and freestanding
 Pieces of Heart. Each layer also gets a walk graph (`navs/<layer>.json`) for routing room to room:
 an area per room (its floor outlines at its floor height) and a link for each way through a door
-between two of the layer's rooms (the scene's transition actors), with what a locked door needs as
-the game decides it (`zelda/tools/map/door-rules.ts`, from the zeldaret decompilations). Its
+between two rooms (the scene's transition actors), with what a locked door needs as the game
+decides it (`zelda/tools/map/door-rules.ts`, from the zeldaret decompilations). A door, hall,
+hole or staircase between rooms on two floors is a link to the other floor's graph (`toLayer`,
+sdk 0.4.9), so a route goes up and down floors; **that needs a core on sdk >= 0.4.9** (an older
+one reads such a link as one within the floor: a wrong route). Its
 layers' top-down renders and 3D meshes are `render.<location>`. Ocarina of Time's per-check notes are built in the same sandbox from Ship of Harkinian's source
 at the pinned commit, which the manifest declares as the `soh-source` download: GameSlate fetches
 it (sha256-checked) on the player's PC when the build needs it (`yarn check-notes --tarball FILE

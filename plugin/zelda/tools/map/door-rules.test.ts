@@ -119,21 +119,32 @@ describe('En_Holl: halls and holes', () => {
     const OOT = DOOR_ACTORS.oot.enHoll;
     const MM = DOOR_ACTORS.mm.enHoll;
     const walk = [[...B2F, 'walk', undefined, undefined], [...F2B, 'walk', undefined, undefined]];
+    const drop = [[...F2B, 'drop', undefined, undefined]];
 
     it.each([
         ['OoT 0, a narrow hall', scene('oot', [door(OOT, 0 << 6)]), walk, 100],
         ['OoT 4, a hall', scene('oot', [door(OOT, 4 << 6)]), walk, 200],
-        ['OoT 2, a hole', scene('oot', [door(OOT, 2 << 6)]), walk, 120],
-        ['OoT 1, the large hole: down to the back room only', scene('oot', [door(OOT, 1 << 6)]), [[...F2B, 'drop', undefined, undefined]], 500],
+        /* MM-07, OOT-11: a hole's front room is above it (sides[0] when the player is higher):
+         * dropped through, never climbed by the data alone */
+        ['OoT 2, a hole: down to the back room only', scene('oot', [door(OOT, 2 << 6)]), drop, 120],
+        ['OoT 5, a covered hole: down to the back room only', scene('oot', [door(OOT, 5 << 6)]), drop, 120],
+        ['OoT 1, the large hole: down to the back room only', scene('oot', [door(OOT, 1 << 6)]), drop, 500],
         ['OoT 3, the switch hall', scene('oot', [door(OOT, (3 << 6) | 7)]), [[...B2F, 'walk', ootSwitchSetBy(SCENE, 7), LABELS.switch], [...F2B, 'walk', ootSwitchSetBy(SCENE, 7), LABELS.switch]], 200],
         ['MM 0, a hall', scene('mm', [door(MM, 0 << 7)]), walk, 150],
         ['MM 0, a hall in Ikana Canyon', scene('mm', [door(MM, 0 << 7)], 'Z2_IKANA'), walk, 280],
         ['MM 2, a transparent hall', scene('mm', [door(MM, 2 << 7)]), walk, 200],
-        ['MM 1, a hole', scene('mm', [door(MM, 1 << 7)]), walk, 120],
+        ['MM 1, a hole: down to the back room only', scene('mm', [door(MM, 1 << 7)]), drop, 120],
+        ['MM 3, a covered hole: down to the back room only', scene('mm', [door(MM, 3 << 7)]), drop, 120],
         ['MM 4, out of the scene', scene('mm', [door(MM, 4 << 7)]), [], 0],
     ])('%s', (_, s, expected, halfWidth) => {
         expect(ways(s)).toEqual(expected);
         expect(doorPlan(s, 0).halfWidth).toBe(halfWidth);
+    });
+
+    it("says a hole that could be climbed is only dropped through; OoT's large hole can't be", () => {
+        expect(doorPlan(scene('mm', [door(MM, 1 << 7)]), 0).unmodelled).toMatch(/way back up/);
+        expect(doorPlan(scene('oot', [door(OOT, 5 << 6)]), 0).unmodelled).toMatch(/way back up/);
+        expect(doorPlan(scene('oot', [door(OOT, 1 << 6)]), 0).unmodelled).toBeUndefined();
     });
 });
 

@@ -26,3 +26,6 @@
 - **OOT-10** A route on an Ocarina of Time map goes room to room through the doors, on each floor
   the map draws, built from the player's own `oot.o2r`; a locked door names what opens it, as the
   game decides it. _(the maintainer, 2026-12-12, issue #13: "then OoT")_
+- **OOT-11** A route on an Ocarina of Time map goes up and down floors where the game joins two
+  rooms on different floors, as MM-07: a door, a sloped hall, or a hole dropped through (down
+  only), from the scene data alone. _(the maintainer, 2026-12-12, issue #13)_

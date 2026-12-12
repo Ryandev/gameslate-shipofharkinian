@@ -4,10 +4,10 @@ import {
     FloorplanDrawingSchema,
     LocationMetaSchema,
     NavGraphSchema,
+    navGraphProblems,
     signedTriangleArea2D,
     worldToMapPoint,
     type MapLandmark,
-    type NavGraph,
     type MapLayer,
 } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -90,13 +90,14 @@ function checkLayer(game: string, layer: MapLayer): void {
     expect(Math.sign(svgArea), `Mirrored orientation on ${layer.id}`).toBe(Math.sign(worldArea));
 }
 
-/* a valid walk graph whose links join two of its own areas */
-function checkNav(graph: NavGraph): void {
-    expect(NavGraphSchema.parse(graph)).toEqual(graph);
-    for (const l of graph.links) {
-        expect(l.from).toBeLessThan(graph.areas.length);
-        expect(l.to).toBeLessThan(graph.areas.length);
-    }
+/* MM-07, OOT-11: valid walk graphs, keyed by the map's own layer ids, whose links all lead to
+ * an area that is there, on the same floor or another (the core's build fails otherwise) */
+function checkNavs(locId: string, map: LocationMap): void {
+    const ids = (map.location.map?.layers ?? []).map(l => l.id);
+    expect(map.layers.map(l => l.layer.id), locId).toEqual(ids);
+    for (const l of map.layers) expect(NavGraphSchema.parse(l.nav.graph)).toEqual(l.nav.graph);
+    const graphs = Object.fromEntries(map.layers.map(l => [l.layer.id, l.nav.graph]));
+    expect(navGraphProblems(graphs), locId).toEqual([]);
 }
 
 const referenceLocations = (game: ZeldaGame): Record<string, { map?: { layers: MapLayer[] } }> =>
@@ -133,13 +134,13 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
     const maps = () => buildAll('oot');
 
     it('builds a valid map for every location, its pins on screen and calibrated', () => {
-        for (const map of maps().values()) {
+        for (const [locId, map] of maps()) {
             LocationMetaSchema.parse(map.location);
             for (const l of map.layers) {
                 FloorplanDrawingSchema.parse(l.drawing);
                 checkLayer('oot', l.layer);
-                checkNav(l.nav.graph);
             }
+            checkNavs(locId, map);
         }
     });
 
@@ -180,13 +181,13 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
     const maps = () => buildAll('mm');
 
     it('builds a valid map for every location, its pins on screen and calibrated', () => {
-        for (const map of maps().values()) {
+        for (const [locId, map] of maps()) {
             LocationMetaSchema.parse(map.location);
             for (const l of map.layers) {
                 FloorplanDrawingSchema.parse(l.drawing);
                 checkLayer('mm', l.layer);
-                checkNav(l.nav.graph);
             }
+            checkNavs(locId, map);
         }
     });
 

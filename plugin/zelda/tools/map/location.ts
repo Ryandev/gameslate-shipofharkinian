@@ -11,7 +11,7 @@ import type { SceneGeom } from './geometry.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
 import { mmExitPins, mmHeartPieces } from './mm-pins.js';
-import { layerNavGraph, sceneCrossings } from './nav.js';
+import { sceneCrossings, sceneNavs } from './nav.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
 import { getSceneNumber } from './scene-numbers.js';
@@ -66,7 +66,7 @@ interface Ctx {
     crossings: PlacedCrossing[];
 }
 
-function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number): BuiltLayer {
+function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav): BuiltLayer {
     const affine = plan.ownAffine ?? ctx.sceneAffine;
     const loopsOf = (r: number) => ctx.scene.rooms.get(r)?.loops ?? [];
     const inLayer = new Set(plan.rooms);
@@ -104,7 +104,6 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number): BuiltLayer {
         headingSign: HEADING_SIGN,
         landmarks: [...calibrationLandmarks(triple), ...pins],
     };
-    const nav = layerNavGraph(ctx.scene.rooms, plan.rooms, ctx.crossings);
     return { plan, layer, drawing, affine, nav };
 }
 
@@ -139,7 +138,12 @@ export function buildLocationMap(
         crossings: sceneCrossings({ game, sceneNum, sceneKey: spec.scene, doors: data.transitionActors }),
     };
     const plans = planLayers(spec.id, scene);
-    const layers = plans.map((plan, i) => buildLayer(ctx, plan, i + 1));
+    const navs = sceneNavs(scene.rooms, plans, ctx.crossings);
+    const layers = plans.map((plan, i) => {
+        const nav = navs[i];
+        if (!nav) throw new Error(`no walk graph for ${plan.id}`);
+        return buildLayer(ctx, plan, i + 1, nav);
+    });
     if (game === 'mm') placeMmPins(ctx, layers);
     const location: LocationMeta = {
         name: spec.name,

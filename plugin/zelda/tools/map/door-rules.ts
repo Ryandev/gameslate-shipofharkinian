@@ -24,9 +24,13 @@ import type { TransitionActor } from './scene-commands.js';
  * - En_Door (z_en_door.c): a locked door needs its switch flag or a small key, from either side
  *   (EnDoor_SetupType, EnDoor_Idle); an ajar or a checkable one never opens; the rest just open.
  *   MM's day, night and schedule doors open by the clock, which a route doesn't model.
- * - En_Holl (z_en_holl.c): a loading hall or hole, walked or fallen through either way, except
- *   OoT's large down-only hole (EnHoll_VerticalDownBgCoverLarge loads only sides[1]) and its
- *   switch hall (EnHoll_HorizontalBgCoverSwitchFlag: open once its switch flag is set).
+ * - En_Holl (z_en_holl.c): a loading hall, walked through either way, except OoT's switch hall
+ *   (EnHoll_HorizontalBgCoverSwitchFlag: open once its switch flag is set); or a loading hole, whose
+ *   front room is the one above it (OoT EnHoll_VerticalBgCover and _VerticalInvisible, MM
+ *   EnHoll_VerticalIdle and _VerticalBgCoverIdle load sides[0] when the player is higher), dropped
+ *   through into the back room. OoT's large hole loads only sides[1]
+ *   (EnHoll_VerticalDownBgCoverLarge); the others could be climbed back up by a ladder, a vine or
+ *   a Deku Flower, which the scene data doesn't say, so no route climbs one.
  * - MM's Door_Spiral (z_door_spiral.c, z_player.c): a staircase that puts the player at another
  *   transition actor, the one its params name (params >> 10), in that one's front room.
  *
@@ -194,11 +198,21 @@ function enDoorRule(c: Ctx, type: number, flag: number, game: ZeldaGame): Rule |
     throw new Error(`an En_Door of type ${type} between rooms ${c.back} and ${c.front}`);
 }
 
+/* a loading hole: from the room above (the front) down into the back room only */
+const hole = (halfWidth: number, unmodelled?: string): Rule => ({
+    forward: 'never',
+    back: 'free',
+    kind: 'drop',
+    halfWidth,
+    ...(unmodelled ? { unmodelled } : {}),
+});
+const CLIMB_UNMODELLED = 'a hole a route only drops through: a way back up (a ladder, a vine, a Deku Flower) is not in the scene data';
+
 function ootHollRule(c: Ctx, type: number, flag: number): Rule {
     if (type === 0 || type === 6) return free('walk', OOT_NARROW_HALL_HALF_WIDTH);
     if (type === 4) return free('walk', OOT_HALL_HALF_WIDTH);
-    if (type === 2 || type === 5) return free('walk', HOLE_RADIUS);
-    if (type === 1) return { forward: 'never', back: 'free', kind: 'drop', halfWidth: OOT_DOWN_HOLE_RADIUS };
+    if (type === 2 || type === 5) return hole(HOLE_RADIUS, CLIMB_UNMODELLED);
+    if (type === 1) return hole(OOT_DOWN_HOLE_RADIUS);
     if (type === 3) {
         const sw = switchNeed(c, flag);
         return {
@@ -216,7 +230,7 @@ function mmHollRule(c: Ctx, type: number): Rule | null {
     if (type === 0)
         return free('walk', c.s.sceneKey === MM_IKANA_CANYON ? MM_IKANA_HALL_HALF_WIDTH : MM_HALL_HALF_WIDTH);
     if (type === 2) return free('walk', MM_TRANSPARENT_HALL_HALF_WIDTH);
-    if (type === 1 || type === 3) return free('walk', HOLE_RADIUS);
+    if (type === 1 || type === 3) return hole(HOLE_RADIUS, CLIMB_UNMODELLED);
     /* EN_HOLL_TYPE_SCENE_CHANGER: out of the scene */
     if (type === 4) return null;
     throw new Error(`an En_Holl of type ${type} between rooms ${c.back} and ${c.front}`);

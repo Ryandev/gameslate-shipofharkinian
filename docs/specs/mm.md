@@ -16,3 +16,8 @@
 - **MM-06** A locked door on a route names what opens it (a small key, the boss key, a switch, the
   room cleared of enemies), as the game decides it, and stops asking once the door is open.
   _(the maintainer, 2026-12-12, issue #13)_
+- **MM-07** A route on a Majora's Mask map goes up and down floors where the game joins two rooms
+  on different floors: a door (locked ones naming what opens them, as MM-06), a staircase, a
+  sloped hall, or a hole dropped through (down only). Only joins the scene data holds count;
+  none is guessed from the geometry. _(the maintainer, 2026-12-12, issue #13: Woodfall Temple's
+  small-key door between rooms 1 and 3, the door between 5 and 6 and its staircases first)_
