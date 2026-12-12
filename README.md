@@ -8,11 +8,12 @@ validated against `GameSupportSchema`; `plugin/zelda/` holds the code both games
 
 ```bash
 yarn install
-yarn run check # typecheck, tests (in the core's own sandbox), build, validate, support matrix
+yarn run check # typecheck, lint caps, tests (in the core's own sandbox), build, validate, support
 yarn check-and-commit -m "type(scope): description" <path>...   # the check, then a commit of only those paths, on exit 0
 ```
 
-Built against `@gameslate/sdk` ^0.3.34.
+Built against `@gameslate/sdk` ^0.4.5. The agent skills in `.claude/skills/` are the how-to, and
+`.claude/rules/` the rules they cite.
 
 ## Support Matrix
 
@@ -72,3 +73,17 @@ yarn dlx -p @gameslate/sdk gameslate-plugin verify verify/oot-n64-links-house.js
 
 The PC ports' struct offsets come from `tools/probes/*.c`, compiled against each port's headers
 at the pinned tag (and the zeldaret decompilations for the cartridges); see each probe's header.
+
+## Tests against your own files
+
+Tests that need a game's files (an archive, a ROM, a large made-up archive) run only when their
+variable is set, and the normal check skips them. `.env.local.example` lists every variable the
+repo reads: copy it to `.env.local` (git-ignored) and fill in your paths.
+
+## Release
+
+Bump the version in `package.json` and `plugin/manifest.json`, then push a `vX.Y.Z` tag. The release
+workflow runs the whole check, then uploads `shipofharkinian-X.Y.Z.zip`, its `.sha256` and
+`manifest.json`. Players add the plugin in GameSlate's settings (the cog, "Add plugin") with
+`https://github.com/<owner>/gameslate-shipofharkinian/releases/latest/download/manifest.json`, and
+GameSlate checks that URL for updates.
