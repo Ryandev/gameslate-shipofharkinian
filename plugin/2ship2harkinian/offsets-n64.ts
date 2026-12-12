@@ -67,7 +67,9 @@ export const MM_N64_OFFSETS = {
         propActorFirst: 0x1cfc,
         itemActionActorFirst: 0x1d08,
         bossActorFirst: 0x1d20,
+        actorFlagsSwitches: 0x1e58, // actorCtx.sceneFlags.switches
         actorFlagsChest: 0x1e68, // actorCtx.sceneFlags.chest
+        actorFlagsClearedRoom: 0x1e6c, // actorCtx.sceneFlags.clearedRoom
         actorFlagsCollect: 0x1e74, // actorCtx.sceneFlags.collectible
         csState: 0x1f2c, // csCtx.state
         pauseState: 0x16f1c, // pauseCtx.state

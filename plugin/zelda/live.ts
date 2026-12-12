@@ -384,6 +384,26 @@ export const mmChestSet = (scene: number): string => `${MM_CHEST_SET_PREFIX}${sc
 export const mmChestCollectedBy = (scene: number, flag: number): BitCondition =>
     chestBit(mmChestSet(scene), 0, flag);
 
+/**
+ * MM's live switch flags (actorCtx.sceneFlags.switches, 128 flags) and room-cleared flags
+ * (actorCtx.sceneFlags.clearedRoom, one bit per room) of the current scene only, each streamed
+ * named for that scene like the chests: another scene's door reads unknown, never this one's.
+ */
+export const MM_SWITCH_SET_PREFIX = 'switches:';
+export const MM_CLEAR_SET_PREFIX = 'clears:';
+export const mmSwitchSet = (scene: number): string => `${MM_SWITCH_SET_PREFIX}${scene}`;
+export const mmClearSet = (scene: number): string => `${MM_CLEAR_SET_PREFIX}${scene}`;
+/** MM's switch flags: 0x00-0x7F (four u32 words, streamed little-endian, so flag f is byte f>>3). */
+export const MM_SWITCH_FLAGS = 0x80;
+
+/** An MM switch flag of the current scene. */
+export const mmSwitchSetBy = (scene: number, flag: number): BitCondition =>
+    chestBit(mmSwitchSet(scene), 0, flag);
+
+/** An MM room's cleared bit, of the current scene. */
+export const mmRoomClearedBy = (scene: number, room: number): BitCondition =>
+    chestBit(mmClearSet(scene), 0, room);
+
 /** An OoT Gold Skulltula token's bit: byte `index` of gsFlags. */
 export const gsCollectedBy = (index: number, mask: number): BitCondition => ({
     bit: { set: 'gs', index, mask },

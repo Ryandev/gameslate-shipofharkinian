@@ -1,6 +1,6 @@
 import { evaluate, getObjectiveStatus } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { mmChestCollectedBy, mmChestSet } from '../zelda/live.js';
+import { mmChestCollectedBy, mmChestSet, mmRoomClearedBy, mmSwitchSetBy } from '../zelda/live.js';
 import { MM_SCENES } from '../zelda/tools/data/mm-scenes.js';
 import { MM_OWL_STATUES } from './data/masks.js';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from './decode.js';
@@ -69,6 +69,26 @@ describe('decodeTwoShipSnapshot', () => {
         expect(evaluate(mmChestCollectedBy(0x1b, 9), state)).toBe('met');
         expect(evaluate(mmChestCollectedBy(0x1b, 8), state)).toBe('unmet');
         expect(evaluate(mmChestCollectedBy(0x46, 9), state)).toBe('unknown');
+    });
+
+    /* MM-06: the map's doors read the scene's live switch and room-cleared words, each that
+     * scene's set, so an opened door stops asking; none outside gameplay (unknown, not "locked") */
+    it("streams the scene's live switch and room-cleared words as that scene's sets", () => {
+        const state = decodeTwoShipSnapshot({
+            ...mmSnapshot(),
+            sceneId: 0x1b,
+            switchFlags: [0, 1 << 29, 0, 1 << 31],
+            clearedRooms: 1 << 3,
+        });
+        expect(evaluate(mmSwitchSetBy(0x1b, 0x3d), state)).toBe('met');
+        expect(evaluate(mmSwitchSetBy(0x1b, 0x7f), state)).toBe('met');
+        expect(evaluate(mmSwitchSetBy(0x1b, 0x3c), state)).toBe('unmet');
+        expect(evaluate(mmRoomClearedBy(0x1b, 3), state)).toBe('met');
+        expect(evaluate(mmRoomClearedBy(0x1b, 2), state)).toBe('unmet');
+        expect(evaluate(mmSwitchSetBy(0x46, 0x3d), state)).toBe('unknown');
+        const outside = decodeTwoShipSnapshot({ ...mmSnapshot(), sceneId: 0x1b });
+        expect(evaluate(mmSwitchSetBy(0x1b, 0x3d), outside)).toBe('unknown');
+        expect(evaluate(mmRoomClearedBy(0x1b, 3), outside)).toBe('unknown');
     });
 });
 

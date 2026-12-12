@@ -23,3 +23,6 @@
   split. _(the maintainer, 2026-12-09: "the game doesn't have this split")_
 - **OOT-09** The song sections are "Ocarina Other Songs" and "Ocarina Warp Songs": both are
   ocarina songs. _(the maintainer, 2026-12-09)_
+- **OOT-10** A route on an Ocarina of Time map goes room to room through the doors, on each floor
+  the map draws, built from the player's own `oot.o2r`; a locked door names what opens it, as the
+  game decides it. _(the maintainer, 2026-12-12, issue #13: "then OoT")_

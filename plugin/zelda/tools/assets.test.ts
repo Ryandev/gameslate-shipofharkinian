@@ -37,6 +37,9 @@ describe('the Zelda extractor', () => {
         expect(location.location.map?.layers.map(l => l.svg)).toEqual(
             floorplans.map(id => `maps/${id}.svg`),
         );
+        /* MM-05: a walk graph for each layer, named as the layer (the core serves navs/<layer>.json) */
+        const navs = outputs.filter(o => o.kind === 'nav').map(o => o.id);
+        expect(navs).toEqual(floorplans);
     });
 
     it('renders each layer as its map frames it', () => {

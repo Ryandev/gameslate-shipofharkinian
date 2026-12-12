@@ -66,6 +66,7 @@ panels:
 
 - **Geometry & Camera**: Textured multi-floor 2D floorplans and tiltable 3D scene meshes (`3d_mesh`), supporting pan/zoom, two-finger rotation, and two-finger pitch/tilt.
 - **Live Entities**: Link's live position, heading, and room/floor, plus enemies and NPCs rendered with extracted top-down actor iconography (`tokens`) and hostile/friendly status rings.
+- **Routing**: each floor's walk graph (`navs/<layer>.json`, MM-05) routes room to room through the scene's doors (Door_Shutter, En_Door, the loading halls and holes, the staircases), one link each way a door can be crossed; a locked door names what opens it (MM-06): a small key or its switch flag once unlocked, the boss key, a switch, or the room cleared of enemies, read from the current scene's live `switches:<scene>` and `clears:<scene>` flag sets (`zelda/tools/map/door-rules.ts`, `nav.ts`). Rebuild the map in the cog to get it.
 - **Pins & Wayfinding**: Exits, Owl Statues, Stray Fairies, masks/heart pieces, custom map notes, automatic pin hiding by cycle day and collection bits (`owls`, `pinRules`), and multi-waypoint wayfinding HUD suggestions.
 
 ## Vitals, Inventory, Missions & Reference
@@ -83,10 +84,15 @@ panels:
 - **Not tracked:** every freestanding Piece of Heart pin (`mmHeartPieces`) is a plain point of interest: no collection flag hides it once taken.
 - **Not tracked:** a temple's Stray Fairy pins show as collected only once all 15 of that temple's fairies are found; each fairy isn't tracked on its own (`TEMPLE_FAIRY_COUNTER`, `pins.ts`).
 - **Not tracked:** a Spider House's Skulltula pins show as collected only once all 30 of its tokens are found; each token isn't tracked on its own (`SPIDER_HOUSES`, `pins.ts`).
+- **Not tracked:** a door's switch and room-cleared flags are streamed for the scene Link is in only (`switches:<scene>`, `clears:<scene>`, `flagSetsFor`, `decode.ts`): on another scene's map a locked door reads not tracked, so a route through it names its key. A small key and the boss key count those of the dungeon Link is in, so on another dungeon's map a route can pass a door Link couldn't open there.
 - **Not shown:** a chest's pin names its contents only for the items in `MM_CHEST_GI_LABELS` (`../zelda/tools/data/actor-labels.ts`); others read "Chest".
 - **Not shown:** pins come from each room's main setup only; its alternate setups aren't read (`PLAYED_SETUPS`, `../zelda/tools/map/scene-data.ts`).
 - **Not shown:** an actor within 22 px of the floorplan's edge gets no pin (`PIN_MARGIN`, `../zelda/tools/map/room-pins.ts`).
 - **Not shown:** other players aren't on the map (front matter: `rivalsOrPlayers: none`).
+- **Not shown:** a route doesn't cross between floors: a door, hall or staircase joining rooms on two of the map's floors has no link, since the core routes within one floor's graph (in Woodfall Temple the small-key door, the door to room 6 and both staircases). Scene exits have no link either: the scene beyond is another location's map. Such a leg is drawn straight (`layerNavGraph`, `zelda/tools/map/nav.ts`).
+- **Not shown:** doors come from each scene's main setup only; its alternate setups aren't read (Ikana Canyon's differ).
+- **Can be wrong:** a route is straight within a room (no in-room navmesh: the maintainer, 2026-12-12), so it can cut across a wall, a ledge or water inside one room; a room is one area at its floor's median height.
+- **Can be wrong:** doors that keep hours (the day, night and schedule doors of Clock Town's buildings, 14 between rooms) and the Secret Shrine's four doors that open from the back only with enough heart containers are routed as always open (`unmodelled`, `door-rules.ts`).
 - **Not supported:** randomizer files (the maintainer, 2026-12-12). Their variant reads as `unsupported`, which the catalogue doesn't declare, so the curated hints are withheld and an objective decided by an item reads not tracked, but a chest pin reads opened once its item is held, as in the vanilla game, which in a randomizer can be wrong (`cycleFields`, `decode.ts`; `chestItemRules`, `zelda/chests.ts`).
 - **Not supported:** builds other than 2S2H 4.0.2 on Linux x64 and the N64 US ROM (`NZSE.0`): Japanese/PAL N64 revisions and Windows 2S2H builds are not yet probed.
 

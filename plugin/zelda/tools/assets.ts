@@ -106,14 +106,16 @@ function locationMap(resources: ZeldaResources, game: ZeldaGame, locId: string) 
     return { spec, map: buildLocationMap(game, spec, data) };
 }
 
-/* One location's map: each layer's floorplan (`maps/<layer>.svg`) and the location entry. */
+/* One location's map: each layer's floorplan (`maps/<layer>.svg`) and walk graph
+ * (`navs/<layer>.json`), and the location entry. */
 function buildMap(resources: ZeldaResources, game: ZeldaGame, locId: string): AssetOutput[] {
     const { map } = locationMap(resources, game, locId);
     if (!map) return [];
     return [
-        ...map.layers.map(
-            (l): AssetOutput => ({ kind: 'floorplan', id: l.layer.id, drawing: l.drawing }),
-        ),
+        ...map.layers.flatMap((l): AssetOutput[] => [
+            { kind: 'floorplan', id: l.layer.id, drawing: l.drawing },
+            { kind: 'nav', id: l.layer.id, graph: l.nav.graph },
+        ]),
         { kind: 'location', id: locId, location: map.location },
     ];
 }

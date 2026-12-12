@@ -32,3 +32,9 @@ P(trans_trigger_start, TRANS_TRIGGER_START);
 P(trans_mode_off, TRANS_MODE_OFF);
 P(sizeof_Player, sizeof(Player));
 P(sizeof_PlayState, sizeof(PlayState));
+
+/* the door flags (plugin/zelda/tools/map/door-rules.ts reads them through the 2S2H reader):
+ * 9216, 9232 (offsets.ts actorFlagsChest, as a check), 9236 */
+PS(flagsSwitches, actorCtx.sceneFlags.switches);
+PS(flagsChest, actorCtx.sceneFlags.chest);
+PS(flagsClearedRoom, actorCtx.sceneFlags.clearedRoom);

@@ -71,7 +71,9 @@ PS(enemyFirst, actorCtx.actorLists[ACTORCAT_ENEMY].first);
 PS(propFirst, actorCtx.actorLists[ACTORCAT_PROP].first);
 PS(itemActionFirst, actorCtx.actorLists[ACTORCAT_ITEMACTION].first);
 PS(bossFirst, actorCtx.actorLists[ACTORCAT_BOSS].first);
+PS(flagsSwitches, actorCtx.sceneFlags.switches); /* 7768: the map's doors */
 PS(flagsChest, actorCtx.sceneFlags.chest);
+PS(flagsClearedRoom, actorCtx.sceneFlags.clearedRoom); /* 7788: the map's doors */
 PS(flagsCollect, actorCtx.sceneFlags.collectible);
 PS(csState, csCtx.state);
 PS(pauseState, pauseCtx.state);

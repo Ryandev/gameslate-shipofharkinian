@@ -14,9 +14,29 @@ describe('readSceneCommands', () => {
                 rooms: ['r0', 'r1'],
                 exits: [0x1234, 7],
                 actors: [],
+                transitionActors: [],
                 alternateHeaders: [],
             });
         }
+    });
+
+    it("reads a scene's transition actors, a side with no room as null", () => {
+        const door = { id: 0x1e, pos: [1100, -5, 400] as [number, number, number], rotY: -30849, params: 0x23d };
+        const cmds = readSceneCommands(
+            sceneFile({
+                collision: 'col',
+                rooms: ['r0', 'r1'],
+                doors: [
+                    { ...door, front: 1, back: 0 },
+                    { ...door, front: 0, back: 0xff },
+                ],
+            }),
+            'mm',
+        );
+        expect(cmds.transitionActors).toEqual([
+            { front: 1, back: 0, id: 0x1e, x: 1100, y: -5, z: 400, rotY: -30849, params: 0x23d },
+            { front: 0, back: null, id: 0x1e, x: 1100, y: -5, z: 400, rotY: -30849, params: 0x23d },
+        ]);
     });
 
     it("reads a room's actors (the start positions are not actors)", () => {

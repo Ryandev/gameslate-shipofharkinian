@@ -77,15 +77,34 @@ export function roomFile(
     return b.done();
 }
 
+/** A transition actor: the front and back rooms (-1 for none), id, position, rotY and params. */
+export interface FixtureDoor {
+    front: number;
+    back: number;
+    id: number;
+    pos: [number, number, number];
+    rotY: number;
+    params: number;
+}
+
 export interface FixtureSceneFile {
     collision: string;
     rooms: readonly string[];
     exits?: readonly number[];
+    doors?: readonly FixtureDoor[];
 }
 
-/** A scene file: its collision, room list and exit list, among commands the reader skips. */
+/** A scene file: its collision, room list, exit list and doors, among commands the reader skips. */
 export function sceneFile(scene: FixtureSceneFile): Uint8Array {
-    const b = new Bytes().header('ROOM').u32(5);
+    const b = new Bytes().header('ROOM').u32(scene.doors ? 6 : 5);
+    if (scene.doors) {
+        b.u32(0x0e).u32(scene.doors.length);
+        for (const d of scene.doors) {
+            b.u8(d.front).u8(0).u8(d.back).u8(0).u16(d.id);
+            for (const v of d.pos) b.u16(v);
+            b.u16(d.rotY).u16(d.params);
+        }
+    }
     b.u32(0x03).str(scene.collision);
     b.u32(0x04).u32(scene.rooms.length);
     for (const r of scene.rooms) b.str(r).zeros(8);
@@ -161,13 +180,24 @@ export function squareFloor(
 }
 
 const ROOFTOP = 'scenes/nonmq/Z2_OKUJOU/';
+/* MM's Door_Shutter, key-locked (type 4 in params bits 7-9), switch flag 0x3d; facing +x (90° in
+ * rotY bits 7-15), at the gap between the rooms */
+const ROOFTOP_LOCKED_DOOR: FixtureDoor = {
+    front: 1,
+    back: 0,
+    id: 0x001e,
+    pos: [1100, 0, 400],
+    rotY: 90 << 7,
+    params: (4 << 7) | 0x3d,
+};
 /** MM's entrance to South Clock Town, spawn 0 */
 export const TO_SOUTH_CLOCK_TOWN = 0x6c << 9;
 
 /**
  * A made-up Majora's Mask scene in the Clock Tower Rooftop's folder: two rooms side by side, a
- * pond in the second, an exit in the first's wall, and an Owl Statue, a Piece of Heart and a
- * Stray Fairy. Its files by archive path.
+ * pond in the second, an exit in the first's wall, an Owl Statue, a Piece of Heart and a Stray
+ * Fairy, and between the rooms a key-locked shutter (Door_Shutter type 4, switch flag 0x3d) facing
+ * +x, and a door out of the scene. Its files by archive path.
  */
 export function rooftopScene(): Record<string, Uint8Array> {
     const room0 = squareFloor(0, 0, 1000, 0, 0);
@@ -192,6 +222,7 @@ export function rooftopScene(): Record<string, Uint8Array> {
             collision: `${ROOFTOP}Z2_OKUJOUCollisionHeader_000000`,
             rooms: [`${ROOFTOP}Z2_OKUJOU_room_00`, `${ROOFTOP}Z2_OKUJOU_room_01`],
             exits: [TO_SOUTH_CLOCK_TOWN],
+            doors: [ROOFTOP_LOCKED_DOOR, { ...ROOFTOP_LOCKED_DOOR, front: 0, back: -1, pos: [500, 0, 0] }],
         }),
         [`${ROOFTOP}Z2_OKUJOUCollisionHeader_000000`]: collision,
         [`${ROOFTOP}Z2_OKUJOU_room_00`]: roomFile('mm', [

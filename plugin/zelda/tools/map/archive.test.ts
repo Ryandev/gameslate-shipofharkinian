@@ -3,9 +3,11 @@ import path from 'node:path';
 import {
     FloorplanDrawingSchema,
     LocationMetaSchema,
+    NavGraphSchema,
     signedTriangleArea2D,
     worldToMapPoint,
     type MapLandmark,
+    type NavGraph,
     type MapLayer,
 } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -15,7 +17,7 @@ import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { ZeldaGame } from '../icons.js';
 import { actorModel } from '../model.js';
-import { O2rArchive } from '../o2r.js';
+import { ARCHIVES, closeArchives, openArchive } from './archive-files.js';
 import { buildLocationMap } from './location.js';
 import type { LocationMap } from './location.js';
 import { readSceneData } from './scene-data.js';
@@ -28,32 +30,10 @@ import { readSceneData } from './scene-data.js';
  *                                  the extractor (games/<id>/manifest.json), to compare with
  */
 
-const ARCHIVES: Record<ZeldaGame, string | undefined> = {
-    oot: process.env['ZELDA_OOT_O2R'],
-    mm: process.env['ZELDA_MM_O2R'],
-};
 const REFERENCE = process.env['ZELDA_REFERENCE_REGISTRY'];
 const GAME_IDS: Record<ZeldaGame, string> = { oot: 'ship-of-harkinian', mm: '2ship2harkinian' };
 
-/* the descriptors the archives read through, closed once the file's tests are done */
-const openFds: number[] = [];
-afterAll(() => {
-    for (const fd of openFds.splice(0)) fs.closeSync(fd);
-});
-
-function openArchive(file: string): O2rArchive {
-    const fd = fs.openSync(file, 'r');
-    openFds.push(fd);
-    return O2rArchive.open({
-        name: path.basename(file),
-        size: fs.fstatSync(fd).size,
-        read: (offset, length) => {
-            const out = new Uint8Array(length);
-            fs.readSync(fd, out, 0, length, offset);
-            return out;
-        },
-    });
-}
+afterAll(closeArchives);
 
 const built = new Map<ZeldaGame, Map<string, LocationMap>>();
 
@@ -110,6 +90,15 @@ function checkLayer(game: string, layer: MapLayer): void {
     expect(Math.sign(svgArea), `Mirrored orientation on ${layer.id}`).toBe(Math.sign(worldArea));
 }
 
+/* a valid walk graph whose links join two of its own areas */
+function checkNav(graph: NavGraph): void {
+    expect(NavGraphSchema.parse(graph)).toEqual(graph);
+    for (const l of graph.links) {
+        expect(l.from).toBeLessThan(graph.areas.length);
+        expect(l.to).toBeLessThan(graph.areas.length);
+    }
+}
+
 const referenceLocations = (game: ZeldaGame): Record<string, { map?: { layers: MapLayer[] } }> =>
     REFERENCE
         ? z
@@ -149,6 +138,7 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
             for (const l of map.layers) {
                 FloorplanDrawingSchema.parse(l.drawing);
                 checkLayer('oot', l.layer);
+                checkNav(l.nav.graph);
             }
         }
     });
@@ -195,6 +185,7 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             for (const l of map.layers) {
                 FloorplanDrawingSchema.parse(l.drawing);
                 checkLayer('mm', l.layer);
+                checkNav(l.nav.graph);
             }
         }
     });

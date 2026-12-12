@@ -52,7 +52,10 @@ export const TWOSHIP_OFFSETS_4_0_2 = {
         propActorFirst: 0x21c8,
         itemActionActorFirst: 0x21e0,
         bossActorFirst: 0x2210,
+        /* actorCtx.sceneFlags.switches and .clearedRoom: tools/probes/probe-2ship.c */
+        actorFlagsSwitches: 0x2400,
         actorFlagsChest: 0x2410,
+        actorFlagsClearedRoom: 0x2414,
         actorFlagsCollect: 0x241c,
         csState: 0x2580,
         pauseState: 0x17ae8,

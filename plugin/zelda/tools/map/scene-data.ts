@@ -6,7 +6,7 @@ import { boxOf } from './floors.js';
 import type { Box } from './floors.js';
 import { Reader } from './reader.js';
 import { readSceneCommands } from './scene-commands.js';
-import type { ActorSpawn } from './scene-commands.js';
+import type { ActorSpawn, TransitionActor } from './scene-commands.js';
 
 /* What a map needs from one scene's files in the archive. */
 
@@ -16,6 +16,8 @@ export interface SceneData {
     actors: Map<number, ActorSpawn[]>;
     /** room number → its actors in the other setups the player walks in (`PLAYED_SETUPS`) */
     otherSetupActors: Map<number, ActorSpawn[]>;
+    /** the scene's doors between rooms (its transition actors) */
+    transitionActors: TransitionActor[];
     /** the scene's exit list */
     exits: number[];
     /** room number → the extent of the room's drawn vertices (rooms with none are left out) */
@@ -120,6 +122,7 @@ export function readSceneData(
         collision: readCollision(mustRead(base, scene.collision)),
         actors,
         otherSetupActors,
+        transitionActors: scene.transitionActors,
         exits: scene.exits,
         roomBoxes,
     };

@@ -10,3 +10,9 @@
   committed. Maps still need the archive. The ROM folders are a `partial` source, as OOT-06. _(OOT-06 carried to Majora's Mask, 2026-12-10)_
 - **MM-04** The bar shows Majora's Mask's own logo (the title screen's ZELDA logo), as Ocarina
   of Time shows its. _(the maintainer, 2026-12-09: "I'd like the game logo on the header bar")_
+- **MM-05** A route on a Majora's Mask map goes room to room through the doors, on each floor the
+  map draws, built from the player's own `mm.o2r` by the map build. _(the maintainer, 2026-12-12,
+  issue #13: "room-to-room routing over doors … Majora's Mask first")_
+- **MM-06** A locked door on a route names what opens it (a small key, the boss key, a switch, the
+  room cleared of enemies), as the game decides it, and stops asking once the door is open.
+  _(the maintainer, 2026-12-12, issue #13)_

@@ -1,5 +1,6 @@
 import type { InputFile } from '@gameslate/sdk';
-import { LocationMetaSchema } from '@gameslate/sdk';
+import { LocationMetaSchema, NavGraphSchema } from '@gameslate/sdk';
+import { mmSwitchSetBy } from '../../live.js';
 import { zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { MM_SCENES } from '../data/mm-scenes.js';
@@ -20,6 +21,8 @@ const archive = (files: Record<string, Uint8Array>): O2rArchive => {
 };
 
 const spec = MM_SCENES.find(s => s.id === 'clock_tower_rooftop');
+/* zeldaret/mm scene_table.h */
+const SCENE_OKUJOU = 0x19;
 
 describe('a location map from a scene', () => {
     if (!spec) throw new Error('no clock_tower_rooftop location');
@@ -90,6 +93,22 @@ describe('a location map from a scene', () => {
         expect(none?.location).not.toHaveProperty('objectives');
     });
 
+    it('walks room to room: an area per room at its floor, and the locked door both ways', () => {
+        const nav = map.layers[0]?.nav;
+        expect(NavGraphSchema.parse(nav?.graph)).toEqual(nav?.graph);
+        expect(nav?.rooms).toEqual([0, 1]);
+        expect(nav?.graph.areas.map(a => a.floor)).toEqual([0, 0]);
+        const key = {
+            any: [mmSwitchSetBy(SCENE_OKUJOU, 0x3d), { counter: 'smallKeys', gte: 1 }],
+        };
+        /* the door faces +x, so its opening runs along z, 20 either side; the door out of the
+         * scene has no link */
+        expect(nav?.graph.links).toEqual([
+            { from: 0, to: 1, a: [1100, 420], b: [1100, 380], kind: 'door', requires: key, requiresLabel: 'a small key' },
+            { from: 1, to: 0, a: [1100, 420], b: [1100, 380], kind: 'door', requires: key, requiresLabel: 'a small key' },
+        ]);
+    });
+
     it('is undefined for a scene the archive lacks', () => {
         expect(readSceneData(archive(rooftopScene()), 'mm', 'Z2_SEA')).toBeUndefined();
     });
@@ -111,6 +130,7 @@ describe('layerForPin', () => {
             landmarks: [],
         },
         drawing: { width: 1, height: 1, background: '#000000', layers: [] },
+        nav: { graph: { schemaVersion: 1, areas: [], links: [] }, rooms: [] },
     });
     const top = layer('top', [500, 900]);
     const low = layer('low', [-100, 600]);

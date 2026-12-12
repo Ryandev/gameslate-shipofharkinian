@@ -1,7 +1,7 @@
 import { Bytes } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
-import { mmChestSet } from '../zelda/live.js';
+import { mmChestSet, mmClearSet, mmSwitchSet } from '../zelda/live.js';
 import { TWOSHIP_CONTROL_4_0_2, TWOSHIP_OFFSETS_4_0_2 } from './offsets.js';
 import { MM_N64_CONTROL, MM_N64_OFFSETS, MM_N64_SYMBOLS } from './offsets-n64.js';
 import { twoShipPlugin } from './source.js';
@@ -52,6 +52,9 @@ function memoryOf(build: {
     v.setUint32(at(build.play) + p.stateFrames, 500, le);
     v.setInt16(at(build.play) + p.sceneId, 0x6f, le);
     v.setInt8(at(build.play) + p.curRoomNum, 1);
+    /* the scene's live door flags: switch 0x3d (word 1, bit 29) and room 3 cleared */
+    v.setUint32(at(build.play) + p.actorFlagsSwitches + 4, 1 << 29, le);
+    v.setUint32(at(build.play) + p.actorFlagsClearedRoom, 1 << 3, le);
     ptr(build.play + p.playerActorFirst, build.link);
     v.setFloat32(at(build.link) + a.worldPos, 100, le);
     v.setFloat32(at(build.link) + a.worldPos + 8, -200, le);
@@ -111,6 +114,11 @@ describe("Majora's Mask builds", () => {
         expect(state?.variant).toBe('vanilla');
         /* the save's tail (cycle flags, after the gap): the chest opened this cycle */
         expect(state?.flagSets?.[mmChestSet(0x6f)]).toEqual([0b100, 0, 0, 0]);
+        /* the live door flags, streamed little-endian: flag 0x3d is byte 7, bit 5 */
+        const switches = new Array<number>(16).fill(0);
+        switches[7] = 1 << 5;
+        expect(state?.flagSets?.[mmSwitchSet(0x6f)]).toEqual(switches);
+        expect(state?.flagSets?.[mmClearSet(0x6f)]).toEqual([1 << 3, 0, 0, 0]);
     });
 
     it('ignores the N64 PlayState pointer once gameplay has ended (another state runs it)', () => {

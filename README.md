@@ -40,7 +40,11 @@ location's map. A map (`map.<location>`) is traced from the scene's collision: t
 outlined room by room (rooms from the room meshes' extents), split into floors by height, with the
 water, map frames, calibration points and pins for the actors the room files spawn (chests, Gold
 Skulltulas, Stray Fairies, Owl Statues, enemies, NPCs), plus Majora's Mask's exits and freestanding
-Pieces of Heart. Its layers' top-down renders and 3D meshes are `render.<location>`. Ocarina of Time's per-check notes are built in the same sandbox from Ship of Harkinian's source
+Pieces of Heart. Each layer also gets a walk graph (`navs/<layer>.json`) for routing room to room:
+an area per room (its floor outlines at its floor height) and a link for each way through a door
+between two of the layer's rooms (the scene's transition actors), with what a locked door needs as
+the game decides it (`zelda/tools/map/door-rules.ts`, from the zeldaret decompilations). Its
+layers' top-down renders and 3D meshes are `render.<location>`. Ocarina of Time's per-check notes are built in the same sandbox from Ship of Harkinian's source
 at the pinned commit, which the manifest declares as the `soh-source` download: GameSlate fetches
 it (sha256-checked) on the player's PC when the build needs it (`yarn check-notes --tarball FILE
 --out FILE` runs the same step by hand). Nothing from a game file is committed to this repository.

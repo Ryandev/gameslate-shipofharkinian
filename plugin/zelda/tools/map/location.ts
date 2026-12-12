@@ -11,6 +11,8 @@ import type { SceneGeom } from './geometry.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
 import { mmExitPins, mmHeartPieces } from './mm-pins.js';
+import { layerNavGraph, sceneCrossings } from './nav.js';
+import type { LayerNav, PlacedCrossing } from './nav.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
 import { getSceneNumber } from './scene-numbers.js';
 import type { SceneData } from './scene-data.js';
@@ -30,6 +32,8 @@ export interface BuiltLayer {
     affine: Affine;
     layer: MapLayer;
     drawing: FloorplanDrawing;
+    /** where the player can walk on it, room to room */
+    nav: LayerNav;
 }
 
 export interface LocationMap {
@@ -59,6 +63,7 @@ interface Ctx {
     sceneAffine: Affine;
     refY: number;
     sceneNum: number;
+    crossings: PlacedCrossing[];
 }
 
 function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number): BuiltLayer {
@@ -99,7 +104,8 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number): BuiltLayer {
         headingSign: HEADING_SIGN,
         landmarks: [...calibrationLandmarks(triple), ...pins],
     };
-    return { plan, layer, drawing, affine };
+    const nav = layerNavGraph(ctx.scene.rooms, plan.rooms, ctx.crossings);
+    return { plan, layer, drawing, affine, nav };
 }
 
 /* MM's exits and Pieces of Heart, each on the layer its height falls in */
@@ -121,6 +127,7 @@ export function buildLocationMap(
     const scene = sceneGeometry(data.collision, data.roomBoxes, allRooms);
     if (!scene) return undefined;
     const lowest = roomsByHeight(scene)[0];
+    const sceneNum = getSceneNumber(game, spec);
     const ctx: Ctx = {
         game,
         spec,
@@ -128,7 +135,8 @@ export function buildLocationMap(
         scene,
         sceneAffine: computeAffine(scene.bounds),
         refY: lowest ? lowest[1].medY : 0,
-        sceneNum: getSceneNumber(game, spec),
+        sceneNum,
+        crossings: sceneCrossings({ game, sceneNum, sceneKey: spec.scene, doors: data.transitionActors }),
     };
     const plans = planLayers(spec.id, scene);
     const layers = plans.map((plan, i) => buildLayer(ctx, plan, i + 1));

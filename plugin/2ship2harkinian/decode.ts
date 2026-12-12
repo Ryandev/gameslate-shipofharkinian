@@ -2,6 +2,8 @@ import type { EnemyActor, GamePhase, GameState, NpcActor } from '@gameslate/sdk'
 import {
     meterCounters,
     mmChestSet,
+    mmClearSet,
+    mmSwitchSet,
     noSaveRead,
     readsPlayersSave,
     zeldaPosition,
@@ -48,6 +50,10 @@ export interface TwoShipRawSnapshot {
     smallKeys: number;
     strayFairies: number;
     chestFlags?: number;
+    /** in gameplay: the scene's live switch words (actorCtx.sceneFlags.switches) */
+    switchFlags?: number[];
+    /** in gameplay: the scene's live room-cleared word (actorCtx.sceneFlags.clearedRoom) */
+    clearedRooms?: number;
     weekEventReg: number[];
     pos: { x: number; y: number; z: number } | null;
     yawU16: number;
@@ -205,7 +211,8 @@ function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
 const u32Bytes = (w: number): number[] => [w & 0xff, (w >>> 8) & 0xff, (w >>> 16) & 0xff, w >>> 24];
 
 /* owls: sOwlWarpEntrancesForMods bits 0..9 as two little-endian bytes; the current scene's chest
- * word (permanent | this cycle | live) as its own set, which the chest pins read */
+ * word (permanent | this cycle | live) as its own set, which the chest pins read; in gameplay the
+ * scene's live switch and room-cleared words, each its own set, which the map's doors read */
 function flagSetsFor(snap: TwoShipRawSnapshot): Pick<GameState, 'flagSets'> {
     const owls = snap.owlActivationFlags;
     const sets: Record<string, number[]> = {
@@ -213,6 +220,12 @@ function flagSetsFor(snap: TwoShipRawSnapshot): Pick<GameState, 'flagSets'> {
         ...(snap.chestFlags === undefined
             ? {}
             : { [mmChestSet(snap.sceneId)]: u32Bytes(snap.chestFlags >>> 0) }),
+        ...(snap.switchFlags === undefined
+            ? {}
+            : { [mmSwitchSet(snap.sceneId)]: snap.switchFlags.flatMap(w => u32Bytes(w >>> 0)) }),
+        ...(snap.clearedRooms === undefined
+            ? {}
+            : { [mmClearSet(snap.sceneId)]: u32Bytes(snap.clearedRooms >>> 0) }),
     };
     return Object.keys(sets).length > 0 ? { flagSets: sets } : {};
 }

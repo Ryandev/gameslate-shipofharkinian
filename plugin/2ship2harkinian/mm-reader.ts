@@ -58,7 +58,9 @@ type PlayField =
     | 'propActorFirst'
     | 'itemActionActorFirst'
     | 'bossActorFirst'
+    | 'actorFlagsSwitches'
     | 'actorFlagsChest'
+    | 'actorFlagsClearedRoom'
     | 'actorFlagsCollect'
     | 'csState'
     | 'pauseState'
@@ -119,6 +121,10 @@ interface LiveFields {
     inTransition?: boolean;
     playerInCutscene?: boolean;
     liveChestFlags: number;
+    /** the scene's live switch words (four u32), null outside gameplay */
+    switchFlags: number[] | null;
+    /** the scene's live room-cleared word, null outside gameplay */
+    clearedRooms: number | null;
     pos: { x: number; y: number; z: number } | null;
     yawU16: number;
     enemies: Snapshot['enemies'];
@@ -132,11 +138,30 @@ const NO_LIVE: LiveFields = {
     pauseState: 0,
     csState: 0,
     liveChestFlags: 0,
+    switchFlags: null,
+    clearedRooms: null,
     pos: null,
     yawU16: 0,
     enemies: undefined,
     npcs: undefined,
 };
+
+const SWITCH_WORDS = 4;
+
+/* the switch and room-cleared words the doors read; an unreadable one is left out (unknown) */
+function doorFlags(
+    read: (off: number, n: number) => Fields | null,
+    b: MmBuild,
+): Pick<LiveFields, 'switchFlags' | 'clearedRooms'> {
+    const switches = read(b.play.actorFlagsSwitches, SWITCH_WORDS * 4);
+    const cleared = read(b.play.actorFlagsClearedRoom, 4);
+    return {
+        switchFlags: switches
+            ? Array.from({ length: SWITCH_WORDS }, (_, i) => switches.u32(i * 4))
+            : null,
+        clearedRooms: cleared ? cleared.u32(0) : null,
+    };
+}
 
 /** PlayState's own fields: scene, room, pause/cutscene state and the live flag words. */
 function readPlayScalars(reader: GameMemory, b: MmBuild, at: (off: number) => bigint) {
@@ -155,6 +180,7 @@ function readPlayScalars(reader: GameMemory, b: MmBuild, at: (off: number) => bi
         pauseState: (pause?.u16(0) ?? 0) | (debug?.u16(0) ?? 0),
         csState: reader.read(at(b.play.csState), 1)?.readUInt8(0) ?? 0,
         liveChestFlags: read(b.play.actorFlagsChest, 4)?.u32(0) ?? 0,
+        ...doorFlags(read, b),
     };
 }
 
@@ -349,6 +375,8 @@ function readSnapshot(
         ...(live.playerInCutscene !== undefined ? { playerInCutscene: live.playerInCutscene } : {}),
         ...dungeonFields(b, head, sceneId),
         ...sceneFlags(b, s, sceneId, live),
+        ...(live.switchFlags ? { switchFlags: live.switchFlags } : {}),
+        ...(live.clearedRooms !== null ? { clearedRooms: live.clearedRooms } : {}),
         pos: live.pos,
         yawU16: live.yawU16,
         enemies: live.enemies,
