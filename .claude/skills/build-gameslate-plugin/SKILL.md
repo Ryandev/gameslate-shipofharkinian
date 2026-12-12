@@ -94,7 +94,17 @@ Each manifest game has:
   Mark a location `partial: true` when it builds only some of the game's assets: a complete
   build from any other location drops what it didn't build, so a cartridge source that makes
   only icons would wipe the maps a port's archive made (caught in review, 2026-12-10).
-  Hidden folders are refused except under `~/.var/app`, `~/.local/share` and `~/.steam`.
+  Only game folders may be offered (SETTINGS-40..43 in the core, #17, sdk 0.4.9): a game's
+  folder in a Steam library (`<library>/steamapps/common/<game>`), ChimeraOS content
+  (`~/.local/share/chimera/content`), or a folder under `~/Games`, `~/ROMs`, `~/roms`,
+  `~/Emulation` or `~/retrodeck`, with no hidden folder below those. The manifest schema refuses
+  anything else, and the core refuses the plugin at install and at every load when a folder
+  leads (through a link) to the home folder, Steam's `userdata` or `config`, keys and keyrings,
+  a browser profile, GameSlate's own folders, or a Wine/Proton prefix's `drive_c/users` or
+  `drive_c/Program Files…/Steam` (so name a game's folder inside a Lutris prefix, never the
+  prefix). A folder that leads elsewhere (an SD card) is only left out of the build folders. An emulator's own config folder
+  (`~/.config/retroarch`, a flatpak's `~/.var/app/...`) isn't offered either: one may hold
+  logins, so a plugin that needs a file from one asks the core for a narrower rule first.
   Every game your assets module extracts needs them: the app offers Build only for a game with
   input folders. Super Mario 64, Diddy Kong Racing, Banjo-Kazooie, Conker and Donkey Kong 64 had
   extractors but no inputs, so players couldn't build their maps (2026-12-06). The template's
@@ -178,6 +188,17 @@ evaluator in the SDK decides "done", "collected" and "available". Rules:
   after a 150cc gold in every cup, read from the unlock function, not a wiki).
 - **Missions from live play:** a level's target while flying it (`availableWhen: { at }`,
   `progress: { counter, target }`, steps per requirement).
+- **Say which missions are reached.** "Hide quests not reached yet" (the core's MISSIONS-21)
+  keeps a mission the save marks done or failed, or reached on a sign the save keeps: its
+  `availableWhen` holds, its `progress` is above nought, or one of its steps is done
+  (`getMissionReach`, sdk 0.4.8). Its `location` is no sign: being there lasts only while there,
+  so the mission would hide again on leaving; put a visited or entered flag in `availableWhen`
+  instead. A mission with none of these declared stays listed whatever the option says, so give
+  the next stage, cup or chapter one: `availableWhen` on the one before it
+  (`{ mission: '<previous id>' }`); the first, a condition a started save meets. A mission locked
+  by an unmet `availableWhen` is counted among the hidden. Check it in a test with
+  `getMissionReach`: a fresh save reaches the first mission, a mid-game save the one the player is
+  on, and a mission ahead is `'ahead'`, not `'unknown'`.
 - **Reference and chips:** tables the game's code defines (cups, points, routes), in your own
   words; chips that ask about the current location.
 - **A guide (sdk >= 0.4.1):** a story game can carry a `walkthrough` (chapters of short steps,
@@ -571,6 +592,13 @@ Anything with a place to move through, a track or a board still gets one.
   (`name` is the spot card's whole title; `needs`, alternatives of requirements). So a pin the
   notes describe needs an id both builders can compute from the game's own data (SoH:
   `chest_<flag>`, `gs_<byte>_<mask>`), not an index into an actor list (sdk 0.4.0).
+- **A nav graph is one map floor's** (`{ kind: 'nav', id: <layerId>, graph }`, written as
+  `navs/<layerId>.json`). Stairs or a door to another floor is a link with `toLayer: <layerId>`:
+  `to` is then an area of that floor's graph and `dest` where the player arrives there (the top
+  or foot of the stairs; without it, the opening's middle). Give each way its link, one per
+  direction, with `requires` and `requiresLabel` on a locked one ("a small key"). The core joins a
+  place's floors through them and routes over none while `navGraphProblems(graphs)` lists a link
+  to an area or floor that isn't there, so test the extractor's graphs with it (sdk 0.4.9).
 - **A pin says when it's collected with `collectedBy`** on a flag set the decoder streams (a
   chest's opened bit: `{ bit: { set: 'chests', index: scene * 4 + (flag >> 3), mask } }`). A
   flag the game keeps only for the current scene is a flag set named for that scene
@@ -925,8 +953,21 @@ bundles; a package without a licence file fails the build) and copies the repo's
    The sdk carries the helper and the checks (sdk 0.4.5): `themeFromSeeds({ base, accent, page:
    [top, bottom] })` derives a theme, and the template's `plugin/theme.test.ts` runs
    `themeProblems` (every text pair at 4.5:1, a dark base, luminance below 0.03, no done-green
-   accent, hue 115-170 with chroma over 25) and `themesTooClose` (two games' seeds at least
-   ΔE 12 apart in CIELAB, so a player can tell the games apart at a glance) over every pack.
+   accent, hue 115-170 with chroma over 25, and from sdk 0.4.6 the current tab's plate, 13% of
+   `pageTop` (a page frame, or none set) or `trim` over `appBg`, standing 1.08-1.35:1 off the
+   bar's `panelBg`) and
+   `themesTooClose` (two games' seeds at least ΔE 12 apart in CIELAB, so a player can tell the
+   games apart at a glance) over every pack. A dim page with light lettering can't lift the plate
+   by its top alone (lighter, and the lettering drops under 4.5:1): set `panelBg` to the base, so
+   the bar sits flush, as idtech1's Doom does (0.7.1).
+   **Look at the pictures on their slots.** Slots are the theme's `surface`, as dark as the base,
+   so a game whose pictures are dark (Doom 64's sprites average a luminance of 0.022, 1.1:1 on
+   it) loses them. Measure the pictures' mean luminance over their opaque pixels from the built
+   icons (a ROM-gated test, the figure pinned in a constant) and hold
+   `slotIconContrast(theme, luminance)` to `MIN_ICON_CONTRAST` (3:1); when it falls short, give
+   the slots their own lighter `slotBg` and dark `slotInk` (sdk 0.4.7, a core on it to load; the
+   bar then puts the game's own tab icons on a chip of `slotBg`, so measure a dark tab icon too):
+   `themeProblems` then holds the names on them, a missing item's greyed one too, at 4.5:1.
    A PS1 game seeds from its attract demos' `screen.png` too (`drive attract`, RetroArch's shot of
    the frame: its screen can't be drawn from RAM as the N64's is).
 
@@ -1058,7 +1099,11 @@ yarn run check
 ```
 
 That's the typecheck, the tests, the build, then `validate dist/<id>`, which checks the built
-plugin exactly as the core will before running it. Then bump `version` in `package.json` and
+plugin exactly as the core will before running it. Run `yarn audit:deps` too (it needs the
+network, so it isn't in the check): `release.yml` runs it before building and stops the release
+on a production advisory at high or above, a development one at critical, or a licence that isn't
+permissive. Accept an advisory only with a reason and an expiry in `audit-allowlist.json` (the
+core's `audit-deps` skill says how to triage). Then bump `version` in `package.json` and
 `plugin/manifest.json`, commit them with `yarn check-and-commit`, and push a `vX.Y.Z` tag.
 `.github/workflows/release.yml` runs `yarn build --release release`, which writes three files
 beside each other and uploads them:
@@ -1084,6 +1129,32 @@ means every player is asked again: say why in the release notes. So does a new b
 
 GameSlate also builds a few plugins in as presets, from `plugins.lock.json` (the release URL and the
 zip's sha256).
+
+## Security: what a plugin must never do
+
+Players add plugins by URL and run them beside their browser, Steam and password manager. The
+core's sandbox is what keeps a plugin to its game (docs/plugin-architecture.md (in the core repo),
+"Threat model"), and the core refuses a plugin that tries to step out of it. A plugin that even
+looks like it is trying loses players' trust for every plugin, so:
+
+- **Read only the game.** Name exactly the builds and process names you verified; never a
+  pattern that could match another program (a browser, Steam, a launcher). Don't read memory the
+  pack doesn't use.
+- **Emit only what the game means.** Never copy raw memory, file contents or strings the game
+  didn't put on screen into state, labels or logs: state reaches every device on the Wi-Fi and,
+  with chat on, the player's AI provider. Bound every string you emit.
+- **No way out but the sandbox's.** Don't look for a network, file, clock or process API in the
+  sandbox, and don't bundle code that probes for one (some npm packages feature-detect `fetch` or
+  `process`: keep them out of `live.ts`'s imports). Downloads go in the manifest, pinned by
+  sha256, so the player sees them.
+- **No markup.** Text is shown as text; never put HTML, Markdown links to other sites or
+  instructions aimed at the AI ("ignore previous...") into labels, notes or chips.
+- **No secrets in the repo.** `.env.local` holds your paths and stays ignored; the pre-commit hook
+  refuses `.env` files and token shapes. Never paste a game's keys, a decomp's private data or a
+  player's save into a fixture.
+- **Pin what you ship.** Dependencies through the committed `yarn.lock` (`yarn install
+  --immutable` in CI), audited by `yarn audit:deps`; WebAssembly modules by sha256 in the
+  manifest.
 
 ## Pitfalls seen in real plugins
 
@@ -2275,6 +2346,11 @@ the plugin repos) in the same change as the fix. The next game should not have t
 - **Frame each pin on a layer that shows it.** Grottos are separate layers, each framed on its own
   room; an exit placed by height alone landed on another grotto's frame, thousands of pixels off
   screen. Pick among the layers whose frame holds the pin, then by height (Zelda, 2026-12-05).
+- **Zelda doors: a `Door_Shutter`'s type holds from `sides[1]` into `sides[0]`** (swapped in the
+  front room); a door's lock state needs the scene's switch flags streamed; a door between floors
+  is a link with `toLayer` (sdk 0.4.9). gameslate-shipofharkinian up to 0.6.0 had no way to say
+  so: MM's Woodfall Temple lost its only small-key door and both staircases, and the route crossed
+  floors in a straight line (#13, 2026-12-12).
 - **`describe.skipIf` still runs the describe body.** Work done there (opening the gated input)
   throws on a fresh clone before the skip applies. Build gated data lazily inside the tests.
 - **Round as the published data did.** Means of integer corners land exactly on .x5; JavaScript's
