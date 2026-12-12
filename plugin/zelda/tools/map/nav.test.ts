@@ -46,8 +46,10 @@ const way = (from: number, to: number, kind: NavLink['kind'], extra: Partial<Pla
 });
 
 /** Each floor's links, by floor id. */
-const linksOf = (crossings: PlacedCrossing[]) =>
-    Object.fromEntries(sceneNavs(ROOMS, LAYERS, crossings).map((n, i) => [LAYERS[i]?.id, n.graph.links]));
+const linksOf = (crossings: PlacedCrossing[]): Record<string, NavLink[]> =>
+    Object.fromEntries(
+        sceneNavs(ROOMS, LAYERS, crossings).map((n, i): [string, NavLink[]] => [LAYERS[i]?.id ?? '?', n.graph.links]),
+    );
 
 /* MM-07, OOT-11: a way between rooms on two floors goes in its own floor's graph, naming the other */
 describe('sceneNavs: ways through between floors', () => {
