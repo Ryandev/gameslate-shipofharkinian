@@ -15,6 +15,11 @@ yarn check-and-commit -m "type(scope): description" <path>...   # the check, the
 Built against `@gameslate/sdk` ^0.4.5. The agent skills in `.claude/skills/` are the how-to, and
 `.claude/rules/` the rules they cite.
 
+**Decided (the maintainer, 2026-12-12): no randomizer support.** The packs cover the plain games
+(and OoT's Master Quest). A randomizer save reads as a variant the catalogues don't declare
+(`unsupported`), so the core withholds the curated hints and reads item-decided objectives as
+unknown; chest pins still go by the items held, as in the plain game, and can be wrong there. The core records the call in `docs/plugin-architecture.md`.
+
 ## Support Matrix
 
 <!-- gameslate:support-table:start -->

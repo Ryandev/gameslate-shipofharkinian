@@ -181,10 +181,11 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
     });
 
     /* Regression guard: an undeclared variant withholds every curated hint. */
-    it('declares every variant the decoder emits; only the randomizer is shuffled', () => {
+    /* No randomizer support (2026-12-12): a randomizer save's quest is unknown, never plain. */
+    it('declares every variant the decoder emits; another quest is unknown', () => {
         const shuffling = (questId: number) =>
             variantShuffling(decodeSohSnapshot(snapshot({ questId })), pack.catalogue);
-        expect([0, 1, 2].map(shuffling)).toEqual(['plain', 'plain', 'shuffled']);
+        expect([0, 1, 2].map(shuffling)).toEqual(['plain', 'plain', 'unknown']);
     });
 
     it('reports health and magic as percents, and no magic before the meter is found', () => {

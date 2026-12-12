@@ -37,7 +37,7 @@ export const shipOfHarkinianPlugin: GamePlugin = {
                     ? play
                     : null;
             },
-            /* SoH's own field: vanilla, Master Quest or randomizer */
+            /* SoH's own field: vanilla, Master Quest or another quest (a randomizer save) */
             questId: () => reader.read(saveAt + BigInt(O.save.shipQuestId), 1)?.readUInt8(0) ?? 0,
         });
     },

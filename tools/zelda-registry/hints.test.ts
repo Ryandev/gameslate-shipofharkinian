@@ -26,7 +26,7 @@ const sohObjectives = objectivesById(gameManifest(OOT));
 const mmObjectives = objectivesById(gameManifest(MM));
 
 describe('Zelda hint gating', () => {
-    it('gates OoT hints by place and age, and hides them all in a randomizer', () => {
+    it('gates OoT hints by place and age, and hides them all on an unknown quest', () => {
         const state = decodeSohSnapshot(waterTempleSnapshot());
         const ids = filterHintGraph(sohHints, state, 2, { shuffled: false, objectives: sohObjectives }).map(h => h.id);
         expect(ids).toContain('oot-water-temple');
@@ -38,9 +38,10 @@ describe('Zelda hint gating', () => {
                 h => h.id,
             ),
         ).not.toContain('oot-water-temple');
-        const rando = { ...state, variant: 'randomizer' };
-        const shuffled = variantShuffling(rando, sohPack.catalogue) !== 'plain';
-        expect(filterHintGraph(sohHints, rando, 3, { shuffled, objectives: sohObjectives })).toEqual([]);
+        /* a randomizer save (unsupported) decodes to an undeclared variant */
+        const unknownQuest = decodeSohSnapshot({ ...waterTempleSnapshot(), questId: 2 });
+        const shuffled = variantShuffling(unknownQuest, sohPack.catalogue) !== 'plain';
+        expect(filterHintGraph(sohHints, unknownQuest, 3, { shuffled, objectives: sohObjectives })).toEqual([]);
     });
 
     it('gates MM hints by cycle, form and songs learned', () => {

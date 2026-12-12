@@ -182,7 +182,6 @@ export const catalogue: Catalogue = {
     variants: [
         { id: 'vanilla', label: 'Vanilla' },
         { id: 'master_quest', label: 'Master Quest' },
-        { id: 'randomizer', label: 'Randomizer', shuffled: true },
     ],
     items: [...items, ...EQUIPMENT],
     counters,

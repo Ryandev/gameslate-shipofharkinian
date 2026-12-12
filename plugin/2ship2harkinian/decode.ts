@@ -59,7 +59,9 @@ export interface TwoShipRawSnapshot {
 const GAMEMODE_TITLE = 1;
 const GAMEMODE_FILE_SELECT = 2;
 const GAMEMODE_END_CREDITS = 3;
-const SAVETYPE_RANDOMIZER = 1;
+/* SaveType: only the plain game's saves are supported; a randomizer save (1) isn't */
+const SAVETYPE_NORMAL = 0;
+const UNSUPPORTED_VARIANT = 'unsupported';
 const EMPTY_ITEM_SLOT = 0xff;
 /* PlayerForm values */
 const FORM_FIERCE_DEITY = 0;
@@ -231,7 +233,9 @@ function cycleFields(snap: TwoShipRawSnapshot): Pick<GameState, 'difficulty' | '
     const day = cycleDay(snap.day);
     return {
         ...(day !== undefined ? { difficulty: snap.isNight ? `night_${day}` : `day_${day}` } : {}),
-        variant: snap.saveType === SAVETYPE_RANDOMIZER ? 'randomizer' : 'vanilla',
+        /* another save type (a randomizer save) reads as a variant the catalogue doesn't declare:
+         * unknown to the core, which withholds curated hints, where none would read as plain */
+        variant: snap.saveType === SAVETYPE_NORMAL ? 'vanilla' : UNSUPPORTED_VARIANT,
     };
 }
 

@@ -77,9 +77,8 @@ panels:
 
 ## Limitations
 
-- **Not tracked:** on the title screen and the file select the inventory, the equipped item, the counters (hearts, rupees, upgrades), the objectives and the flags read "Not tracked": the save context there isn't the player's file (`readsPlayersSave`, `zelda/live.ts`). There the day and night, and whether the file is a Randomizer one, aren't given either (`cycleFields`, `decode.ts`), so the Bombers' Notebook is left out and the AI isn't told a day (`timelines`, `describeState`, `pack.ts`).
+- **Not tracked:** on the title screen and the file select the inventory, the equipped item, the counters (hearts, rupees, upgrades), the objectives and the flags read "Not tracked": the save context there isn't the player's file (`readsPlayersSave`, `zelda/live.ts`). There the day and night, and the variant, aren't given either (`cycleFields`, `decode.ts`), so the Bombers' Notebook is left out and the AI isn't told a day (`timelines`, `describeState`, `pack.ts`).
 - **Not tracked:** once the moon crashes (the save's day 4) and in the credits (day 9) the day and night aren't given: neither is a day of the cycle (`cycleDay`, `decode.ts`).
-- **Not tracked:** in a Randomizer file, holding the Ocarina or a boss's Remains doesn't mark its objective done: there the item could come from anywhere. The registry's `completedByItems` decide those objectives, not the decoder (`MM_OBJECTIVE_ITEMS`, `zelda/tools/data/objective-items.ts`).
 - **Not tracked:** a chest pin shows as opened only while Link is in its scene: the reader reads the current scene's chest flags only, streamed as that scene's `chests:<scene>` set (`flagSetsFor`, `decode.ts`), so a chest elsewhere reads not tracked.
 - **Not tracked:** every freestanding Piece of Heart pin (`mmHeartPieces`) is a plain point of interest: no collection flag hides it once taken.
 - **Not tracked:** a temple's Stray Fairy pins show as collected only once all 15 of that temple's fairies are found; each fairy isn't tracked on its own (`TEMPLE_FAIRY_COUNTER`, `pins.ts`).
@@ -88,6 +87,7 @@ panels:
 - **Not shown:** pins come from each room's main setup only; its alternate setups aren't read (`PLAYED_SETUPS`, `../zelda/tools/map/scene-data.ts`).
 - **Not shown:** an actor within 22 px of the floorplan's edge gets no pin (`PIN_MARGIN`, `../zelda/tools/map/room-pins.ts`).
 - **Not shown:** other players aren't on the map (front matter: `rivalsOrPlayers: none`).
+- **Not supported:** randomizer files (the maintainer, 2026-12-12). Their variant reads as `unsupported`, which the catalogue doesn't declare, so the curated hints are withheld and an objective decided by an item reads not tracked, but a chest pin reads opened once its item is held, as in the vanilla game, which in a randomizer can be wrong (`cycleFields`, `decode.ts`; `chestItemRules`, `zelda/chests.ts`).
 - **Not supported:** builds other than 2S2H 4.0.2 on Linux x64 and the N64 US ROM (`NZSE.0`): Japanese/PAL N64 revisions and Windows 2S2H builds are not yet probed.
 
 ## Verification

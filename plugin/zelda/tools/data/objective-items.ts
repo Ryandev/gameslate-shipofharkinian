@@ -4,7 +4,7 @@ import type { SceneSpec } from './specs.js';
  * Quest objectives done once the player holds an item (the stone or medallion a dungeon gives).
  * Every location listing one gets its `completedByItems`, in the committed registry and in the
  * map the player's PC extracts, so the sdk decides them: complete with the item, unknown while
- * the inventory isn't read (the title), and not at all in a randomizer, where items prove nothing.
+ * the inventory isn't read (the title).
  */
 export const OOT_OBJECTIVE_ITEMS: Readonly<Record<string, string>> = {
     emerald: 'kokiri_emerald',

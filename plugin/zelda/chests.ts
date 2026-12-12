@@ -2,7 +2,7 @@ import type { CatalogueItem, PinRule } from '@gameslate/sdk';
 
 /*
  * Pin rules shared by the Zelda packs (OoT, MM): a big-item chest is collected once the item is
- * owned. Randomizer seeds shuffle chest contents, so item-based rules never apply there.
+ * owned.
  */
 
 export interface ChestItem {
@@ -22,7 +22,6 @@ export function equipmentItems(labels: Record<string, string>): CatalogueItem[] 
     }));
 }
 
-/* Dungeon items are tracked in the save even in randomizer, so these rules always apply. */
 export const DUNGEON_ITEM_RULES: PinRule[] = [
     ['boss_key', 'Boss Key Chest', 'has_boss_key'],
     ['dungeon_map', 'Dungeon Map Chest', 'has_dungeon_map'],
@@ -40,8 +39,6 @@ export function chestItemRules(chests: readonly ChestItem[]): PinRule[] {
             .replace(/[^a-z0-9]+/g, '_')
             .replace(/_$/, '')}`,
         match: { label: c.chest },
-        collectedBy: {
-            all: [{ not: { variant: 'randomizer' } }, { any: c.items.map(has => ({ has })) }],
-        },
+        collectedBy: { any: c.items.map(has => ({ has })) },
     }));
 }

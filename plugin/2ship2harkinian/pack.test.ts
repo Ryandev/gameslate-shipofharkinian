@@ -86,10 +86,11 @@ function emittableItemIds(): Set<string> {
 
 describe('2ship2harkinian pack ↔ decoder', () => {
     /* Regression guard: an undeclared variant withholds every curated hint. */
-    it('declares every variant the decoder emits; only the randomizer is shuffled', () => {
+    /* No randomizer support (2026-12-12): a randomizer save's variant is unknown, never plain. */
+    it('declares every variant the decoder emits; another save type is unknown', () => {
         const shuffling = (saveType: number) =>
             variantShuffling(decodeTwoShipSnapshot(snapshot({ saveType })), pack.catalogue);
-        expect([0, 1].map(shuffling)).toEqual(['plain', 'shuffled']);
+        expect([0, 1].map(shuffling)).toEqual(['plain', 'unknown']);
     });
 
     it('every catalogue item is an id the decoder can emit', () => {
@@ -237,11 +238,11 @@ describe('2ship2harkinian pin rules', () => {
         expect(isPinHidden({ id: 'act_r1_0', label: 'Monkey' }, rules, day2)).toBe(false);
     });
 
-    it('treats item chests as unknown in randomizer seeds', () => {
+    it('marks an item chest opened once its item is held', () => {
         const pin = { id: 'c', label: 'Hookshot Chest' };
-        const owned = { ...at('pirates_fortress'), inventory: ['hookshot'] };
-        expect(isPinCollected(pin, rules, { ...owned, variant: 'vanilla' })).toBe(true);
-        expect(isPinCollected(pin, rules, { ...owned, variant: 'randomizer' })).toBe(false);
+        const at_ = at('pirates_fortress');
+        expect(isPinCollected(pin, rules, { ...at_, inventory: ['hookshot'] })).toBe(true);
+        expect(isPinCollected(pin, rules, { ...at_, inventory: [] })).toBe(false);
     });
 });
 

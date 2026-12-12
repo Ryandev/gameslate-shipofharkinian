@@ -68,9 +68,11 @@ const GAMEMODE_FILE_SELECT = 2;
 const GAMEMODE_END_CREDITS = 3;
 /* Scene setups 4+ are cutscene layers. */
 const FIRST_CUTSCENE_SETUP = 4;
-/* SoH's quest id */
+/* SoH's quest id; 2 (a randomizer save) isn't supported (README, Limitations) */
+const QUEST_VANILLA = 0;
 const QUEST_MASTER = 1;
-const QUEST_RANDOMIZER = 2;
+/* an undeclared variant id, which the core's variantShuffling reads as unknown */
+const UNSUPPORTED_VARIANT = 'unsupported';
 const LINK_AGE_CHILD = 1;
 const EMPTY_ITEM_SLOT = 0xff;
 /* The dungeon scenes (Deku Tree .. Ganon's Castle) whose dungeon items show in the bag. */
@@ -110,17 +112,13 @@ function phaseFor(snap: SohRawSnapshot): GamePhase {
     return 'in_stage';
 }
 
-function variantFor(questId: number): 'randomizer' | 'master_quest' | 'vanilla' {
-    if (questId === QUEST_RANDOMIZER) return 'randomizer';
-    if (questId === QUEST_MASTER) return 'master_quest';
-    return 'vanilla';
-}
-
+/* Another quest (a randomizer save) reads as UNSUPPORTED_VARIANT, which the catalogue doesn't
+ * declare: the core takes it as unknown and withholds the curated hints and item-decided
+ * objectives, where no variant at all would read as the plain game. */
 function questFields(questId: number): Pick<GameState, 'difficulty' | 'variant'> {
-    return {
-        difficulty: questId === QUEST_MASTER ? 'master_quest' : 'normal',
-        variant: variantFor(questId),
-    };
+    if (questId === QUEST_MASTER) return { difficulty: 'master_quest', variant: 'master_quest' };
+    if (questId === QUEST_VANILLA) return { difficulty: 'normal', variant: 'vanilla' };
+    return { variant: UNSUPPORTED_VARIANT };
 }
 
 function addEquipment(items: Set<string>, snap: SohRawSnapshot): void {

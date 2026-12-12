@@ -151,7 +151,10 @@ describe("the player's save", () => {
             difficulty: 'master_quest',
             variant: 'master_quest',
         });
-        expect(withEmerald({ questId: 2 }).variant).toBe('randomizer');
+        expect(withEmerald({ questId: 0 })).toMatchObject({ difficulty: 'normal', variant: 'vanilla' });
+        /* a randomizer save (no randomizer support, 2026-12-12) is an unsupported quest */
+        expect(withEmerald({ questId: 2 }).variant).toBe('unsupported');
+        expect(withEmerald({ questId: 2 })).not.toHaveProperty('difficulty');
     });
 
     it.each([

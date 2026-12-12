@@ -95,7 +95,7 @@ export interface OotLocation {
     saveAt: bigint;
     /** the PlayState while gameplay runs, else null */
     playState(): bigint | null;
-    /** the quest (0 vanilla, 1 Master Quest, 2 randomizer) */
+    /** the quest (0 vanilla, 1 Master Quest; 2, a randomizer save, isn't supported) */
     questId(): number;
 }
 

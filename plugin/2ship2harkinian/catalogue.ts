@@ -273,10 +273,7 @@ const reference: ReferenceSection[] = [
 ];
 
 export const catalogue: Catalogue = {
-    variants: [
-        { id: 'vanilla', label: 'Vanilla' },
-        { id: 'randomizer', label: 'Randomizer', shuffled: true },
-    ],
+    variants: [{ id: 'vanilla', label: 'Vanilla' }],
     items,
     counters,
     counterRow: MM_COUNTER_ROW,

@@ -111,15 +111,16 @@ describe('the Zelda registry data', () => {
         if (!state.inventory) throw new Error('an in-play snapshot reads the inventory');
         const withSonata = { ...state, inventory: [...state.inventory, 'song_sonata'] };
         const shuffled = (s: GameState) => variantShuffling(s, mmPack.catalogue) !== 'plain';
-        const rando = { ...withSonata, variant: 'randomizer' };
+        /* a randomizer save (unsupported) decodes to an undeclared variant */
+        const unknownSave = { ...withSonata, variant: decodeTwoShipSnapshot({ ...mmSnapshot(), saveType: 1 }).variant };
         expect(getObjectiveStatus(sonataGoal, withSonata, shuffled(withSonata))).toBe('complete');
         expect(getObjectiveStatus(bossGoal, withSonata, shuffled(withSonata))).toBe('incomplete');
-        /* in a Randomizer the song could come from anywhere: holding it, or not, proves nothing
+        /* on an unknown variant the song proves nothing: holding it, or not
          * (sdk 0.3.36: unknown, shown "Not tracked") */
-        expect(getObjectiveStatus(sonataGoal, rando, shuffled(rando))).toBe('unknown');
-        expect(getObjectiveStatus(sonataGoal, { ...rando, inventory: state.inventory }, true)).toBe(
-            'unknown',
-        );
+        expect(getObjectiveStatus(sonataGoal, unknownSave, shuffled(unknownSave))).toBe('unknown');
+        expect(
+            getObjectiveStatus(sonataGoal, { ...unknownSave, inventory: state.inventory }, true),
+        ).toBe('unknown');
     });
 
     /* The decoders report no objectives: the registry's completedByItems decide the stones,
