@@ -2,7 +2,7 @@
   "id": "shipofharkinian",
   "name": "Ship of Harkinian & 2 Ship 2 Harkinian",
   "version": "0.7.0",
-  "sdkApi": 4,
+  "sdkApi": 5,
   "games": [
     {
       "id": "ship-of-harkinian",
@@ -34,8 +34,13 @@
       ],
       "aliases": ["oot"],
       "builds": [
-        { "id": "0cd3fd52dd8834afa2fee593e555cb3ea893fab2", "name": "soh.elf" },
-        { "id": "CZLE.2", "name": "THE LEGEND OF ZELDA" }
+        { "id": "0cd3fd52dd8834afa2fee593e555cb3ea893fab2", "name": "soh.elf", "kind": "program" },
+        {
+          "id": "CZLE.2",
+          "name": "THE LEGEND OF ZELDA",
+          "kind": "image",
+          "sha1": "41b3bdc48d98c48529219919015a1af22f5057c2"
+        }
       ]
     },
     {
@@ -68,8 +73,13 @@
       ],
       "aliases": ["mm"],
       "builds": [
-        { "id": "6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86", "name": "2s2h.elf" },
-        { "id": "NZSE.0", "name": "ZELDA MAJORA'S MASK" }
+        { "id": "6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86", "name": "2s2h.elf", "kind": "program" },
+        {
+          "id": "NZSE.0",
+          "name": "ZELDA MAJORA'S MASK",
+          "kind": "image",
+          "sha1": "d6133ace5afaa0882cf214cf88daba39e266c078"
+        }
       ]
     }
   ]
