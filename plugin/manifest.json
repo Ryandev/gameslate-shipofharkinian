@@ -1,6 +1,7 @@
 {
   "id": "shipofharkinian",
   "name": "Ship of Harkinian & 2 Ship 2 Harkinian",
+  "author": "Ryandev",
   "version": "0.8.1",
   "sdkApi": 5,
   "games": [
@@ -10,8 +11,12 @@
       "inputs": [
         {
           "label": "Ship of Harkinian's oot.o2r",
-          "folders": ["~/Games/ShipOfHarkinan"],
-          "subfolders": ["mods"]
+          "folders": [
+            "~/Games/ShipOfHarkinan"
+          ],
+          "subfolders": [
+            "mods"
+          ]
         },
         {
           "label": "Ocarina of Time (US 1.2) ROM, for icons without Ship of Harkinian: .z64, .v64 or .n64",
@@ -32,9 +37,15 @@
           "sha256": "f92743582439ccc0e06547810bfe98b8c71778ced9f977fc8ca96e93d32b4e64"
         }
       ],
-      "aliases": ["oot"],
+      "aliases": [
+        "oot"
+      ],
       "builds": [
-        { "id": "0cd3fd52dd8834afa2fee593e555cb3ea893fab2", "name": "soh.elf", "kind": "program" },
+        {
+          "id": "0cd3fd52dd8834afa2fee593e555cb3ea893fab2",
+          "name": "soh.elf",
+          "kind": "program"
+        },
         {
           "id": "CZLE.2",
           "name": "THE LEGEND OF ZELDA",
@@ -49,8 +60,12 @@
       "inputs": [
         {
           "label": "2 Ship 2 Harkinian's mm.o2r",
-          "folders": ["~/Games/2Ship2Harkinan"],
-          "subfolders": ["mods"]
+          "folders": [
+            "~/Games/2Ship2Harkinan"
+          ],
+          "subfolders": [
+            "mods"
+          ]
         },
         {
           "label": "Majora's Mask (US) ROM, for icons without 2 Ship 2 Harkinian: .z64, .v64 or .n64",
@@ -71,9 +86,15 @@
           "sha256": "a2fb6b5d706e54498ba7afc381bdad00a5a804b3173d06d68f6f8a7dea337b6b"
         }
       ],
-      "aliases": ["mm"],
+      "aliases": [
+        "mm"
+      ],
       "builds": [
-        { "id": "6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86", "name": "2s2h.elf", "kind": "program" },
+        {
+          "id": "6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86",
+          "name": "2s2h.elf",
+          "kind": "program"
+        },
         {
           "id": "NZSE.0",
           "name": "ZELDA MAJORA'S MASK",
@@ -81,6 +102,62 @@
           "sha1": "d6133ace5afaa0882cf214cf88daba39e266c078"
         }
       ]
+    }
+  ],
+  "credits": [
+    {
+      "name": "Ship of Harkinian (Harbour Masters)",
+      "for": "the Ocarina of Time PC port the plugin reads live: offsets verified against its headers, check notes from its source",
+      "url": "https://github.com/HarbourMasters/Shipwright"
+    },
+    {
+      "name": "2 Ship 2 Harkinian (Harbour Masters)",
+      "for": "the Majora's Mask PC port the plugin reads live: offsets verified against its headers, cartridge icon layouts",
+      "url": "https://github.com/2ship2harkinian/2ship2harkinian"
+    },
+    {
+      "name": "libultraship",
+      "for": "the O2R archive, texture and resource-path formats the map and icon builder reads",
+      "url": "https://github.com/Kenix3/libultraship"
+    },
+    {
+      "name": "zeldaret/oot",
+      "for": "Ocarina of Time decompilation: N64 cartridge offsets, door rules and actor and item ids",
+      "url": "https://github.com/zeldaret/oot"
+    },
+    {
+      "name": "zeldaret/mm",
+      "for": "Majora's Mask decompilation: N64 cartridge offsets, door rules and actor and item ids",
+      "url": "https://github.com/zeldaret/mm"
+    },
+    {
+      "name": "Pillow",
+      "for": "texture resizing, followed so the map and icon builder draws pixel for pixel as its Python original",
+      "url": "https://github.com/python-pillow/Pillow"
+    },
+    {
+      "name": "Gopher64",
+      "for": "the N64 emulator the cartridge verify routes run in",
+      "url": "https://github.com/gopher64/gopher64"
+    },
+    {
+      "name": "Zelda Wiki",
+      "for": "character names for map labels where the decompilations leave an actor undescribed",
+      "url": "https://zeldawiki.wiki/"
+    },
+    {
+      "name": "OoT Reloaded and MM Reloaded",
+      "for": "HD texture packs the map and icon builder was tested with"
+    },
+    {
+      "name": "fflate",
+      "for": "gzip decompression of the port source downloads and cartridge icons, bundled in the asset code",
+      "url": "https://github.com/101arrowz/fflate"
+    },
+    {
+      "name": "Zod",
+      "for": "data validation, bundled in the plugin's code",
+      "url": "https://github.com/colinhacks/zod"
     }
   ]
 }
