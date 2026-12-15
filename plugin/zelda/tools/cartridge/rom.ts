@@ -1,5 +1,5 @@
 import type { InputFile } from '@gameslate/sdk';
-import { yaz0Decode } from './yaz0.js';
+import { yaz0Decode } from '@gameslate/sdk';
 
 /*
  * A Zelda cartridge dump, read by range. Dumps come in three byte orders, told apart by the first
