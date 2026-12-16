@@ -5,6 +5,7 @@ import type {
     CatalogueSlot,
     Condition,
 } from '@gameslate/sdk';
+import { slotItemIds } from '@gameslate/sdk';
 import { METER_COUNTERS } from '../../zelda/live.js';
 
 /*
@@ -342,8 +343,8 @@ const SUBSCREEN_EQUIPMENT: CatalogueSlot[] = [
 
 /** Item ids in the order the pause screen shows them (Items, then Equipment). */
 export const PAUSE_SCREEN_ORDER = {
-    items: SUBSCREEN_ITEMS.map(s => (typeof s === 'string' ? s : s.id)),
-    equipment: SUBSCREEN_EQUIPMENT.map(s => (typeof s === 'string' ? s : s.id)),
+    items: SUBSCREEN_ITEMS.flatMap(slotItemIds),
+    equipment: SUBSCREEN_EQUIPMENT.flatMap(slotItemIds),
 };
 
 export const inventoryLayouts: CatalogueLayout[] = [

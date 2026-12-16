@@ -1,5 +1,6 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { item } from './guide-reference.js';
+import { SKULLTULA_REWARDS } from './missions.js';
 
 /*
  * The quest screen's items, as Quest's slot sections: where each comes from and what it's for.
@@ -55,12 +56,20 @@ export const QUEST_STATUS: ReferenceSection[] = [
 ];
 
 /* the quest screen's other two, after the songs */
+function tokensFor(reward: string): number {
+    const tier = SKULLTULA_REWARDS.find(r => r.reward === reward);
+    if (!tier) throw new Error(`no House of Skulltula reward "${reward}"`);
+    return tier.tokens;
+}
+
 export const QUEST_ITEMS: ReferenceSection = {
     id: 'quest_items',
     title: 'Quest Items',
     slots: { columns: 3 },
     entries: [
-        item('stone_of_agony', 'Stone of Agony', 'Rumbles when a hidden grotto is near.', 'House of Skulltula in Kakariko, for 20 Gold Skulltula tokens.'),
+        item('stone_of_agony', 'Stone of Agony', 'Rumbles when a hidden grotto is near.', 'House of Skulltula in Kakariko.', {
+            needsText: `${tokensFor('Stone of Agony')} Gold Skulltula tokens.`,
+        }),
         item('gerudo_card', 'Gerudo’s Membership Card', 'Lets you through the fortress gate and into the training ground.', 'The Gerudo give it to you once all four carpenters are free.'),
     ],
 };

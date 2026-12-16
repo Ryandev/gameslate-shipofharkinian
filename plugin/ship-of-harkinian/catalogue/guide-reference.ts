@@ -1,5 +1,6 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { PAUSE_SCREEN_ORDER } from './items.js';
+import { SKULLTULA_REWARDS } from './missions.js';
 
 /*
  * The guide's Reference: what each item does and where it is, and the secrets worth finding.
@@ -72,19 +73,26 @@ const equipment: ReferenceEntry[] = [
     item('golden_scale', 'Golden Scale', 'Dive deeper still.', 'Land a record fish at the Lake Hylia fishing pond as an adult.'),
 ];
 
+/* our own words, checked with `gameslate-plugin overlap` against private/oot/sources (2026-12-16) */
+const SKULLTULA_NEEDS =
+    'Bombs for the walls, bugs from a bottle to draw them out of the soil, and the Boomerang or Hookshot for a token out of reach.';
+const FROGS_SUMMARY = 'An audience for your ocarina songs.';
+const FROGS_WHERE = 'The log in Zora’s River where the frogs sit.';
+const FROGS_REWARD = 'Rupees for each song, and a Piece of Heart for some.';
+
 const secrets: ReferenceEntry[] = [
     {
         id: 'great_fairy_magic',
         title: 'Great Fairy of Power',
         summary: 'Magic, and a stronger spin attack.',
-        notes: ['Death Mountain’s peak: bomb the wall up there and play Zelda’s Lullaby on the crest inside.'],
+        where: 'Death Mountain’s peak: bomb the wall up there and play Zelda’s Lullaby on the crest inside.',
         needs: ['bombs', 'song_lullaby'],
     },
     {
         id: 'great_fairy_dins',
         title: 'Din’s Fire',
         summary: 'A spell: a ring of fire around you.',
-        notes: ['Behind a boulder on the road to Hyrule Castle: bomb it, crawl in, play Zelda’s Lullaby.'],
+        where: 'Behind a boulder on the road to Hyrule Castle: bomb it, crawl in, play Zelda’s Lullaby.',
         done: { has: 'dins_fire' },
         needs: ['bombs', 'song_lullaby'],
     },
@@ -92,7 +100,7 @@ const secrets: ReferenceEntry[] = [
         id: 'great_fairy_farores',
         title: 'Farore’s Wind',
         summary: 'A spell: set a warp point in a dungeon and return to it.',
-        notes: ['Zora’s Fountain: a bombable boulder hides the way in; play Zelda’s Lullaby inside.'],
+        where: 'Zora’s Fountain: a bombable boulder hides the way in; play Zelda’s Lullaby inside.',
         done: { has: 'farores_wind' },
         needs: ['bombs', 'song_lullaby'],
     },
@@ -100,7 +108,7 @@ const secrets: ReferenceEntry[] = [
         id: 'great_fairy_nayrus',
         title: 'Nayru’s Love',
         summary: 'A spell: a crystal shield that blocks all damage for a while.',
-        notes: ['Desert Colossus: bomb the cracked rock wall and play Zelda’s Lullaby.'],
+        where: 'Desert Colossus: bomb the cracked rock wall and play Zelda’s Lullaby.',
         done: { has: 'nayrus_love' },
         needs: ['bombs', 'song_lullaby'],
     },
@@ -108,35 +116,38 @@ const secrets: ReferenceEntry[] = [
         id: 'gold_skulltulas',
         title: 'Gold Skulltulas',
         summary: '100 hidden spiders; their tokens buy rewards at the House of Skulltula.',
-        notes: [
-            'Many come out only at night; others are behind bombable walls or soft soil. Rewards: a bigger wallet at 10, the Stone of Agony at 20, a bigger wallet again at 30, Bombchus at 40, a Piece of Heart at 50.',
-        ],
+        where: 'Many come out only at night; others are behind bombable walls or soft soil.',
+        needsText: SKULLTULA_NEEDS,
+        reward: SKULLTULA_REWARDS.map(r => ({ count: r.tokens, text: r.reward })),
         done: { counter: 'skulltulas', gte: 100 },
     },
     {
         id: 'hearts',
         title: 'Pieces of Heart',
         summary: 'Four make a new heart: 36 are hidden around Hyrule.',
-        notes: ['Minigames, grottos, high ledges and people’s favours. Every boss also leaves a Heart Container.'],
+        where: 'Minigames, grottos, high ledges and people’s favours. Every boss also leaves a Heart Container.',
         done: { counter: 'heartContainers', gte: 20 },
     },
     {
         id: 'biggoron',
         title: 'Biggoron’s Sword',
         summary: 'The strongest two-handed blade, at the end of a long trade chain.',
-        notes: ['Start as an adult with the Pocket Egg from Anju in Kakariko. The Missions tab tracks each trade.'],
+        where: 'Start as an adult with the Pocket Egg from Anju in Kakariko.',
+        notes: ['The Missions tab tracks each trade.'],
         done: { has: 'biggoron_sword' },
     },
     {
         id: 'scarecrow',
         title: 'Scarecrow’s Song',
         summary: 'Your own tune, which calls a scarecrow to hookshot to.',
-        notes: ['Teach the scarecrows at Lake Hylia a tune as a child, then play it back to them as an adult.'],
+        where: 'Teach the scarecrows at Lake Hylia a tune as a child, then play it back to them as an adult.',
     },
     {
         id: 'frogs',
         title: 'The frogs of Zora’s River',
-        summary: 'Each song you play for the frogs sitting on the river log earns rupees, and some earn a Piece of Heart.',
+        summary: FROGS_SUMMARY,
+        where: FROGS_WHERE,
+        reward: FROGS_REWARD,
         notes: ['Each new song you learn is worth another visit.'],
     },
 ];

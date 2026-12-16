@@ -3,6 +3,7 @@ import type {
     CatalogueCounter,
     CatalogueItem,
     CatalogueMission,
+    ReferenceEntry,
     ReferenceSection,
 } from '@gameslate/sdk';
 import {
@@ -31,7 +32,21 @@ const masks: CatalogueItem[] = MM_PAUSE_MASK_GRID_24.map(id => {
         icon: id,
         category: g?.category === 'transformation' ? 'form' : 'mask',
         short: shortMaskName(g?.name ?? id),
-        ...(g ? { source: `${g.region} · ${g.timing}. ${g.hint}` } : {}),
+    };
+});
+
+/* a mask's slot opens its Where and Needs lines, then how to get it (design rule 10, ITEMS-34) */
+export const maskGuide: ReferenceEntry[] = MM_PAUSE_MASK_GRID_24.map(id => {
+    const g = MM_MASK_GUIDE[id];
+    if (!g) throw new Error(`no guide entry for the mask ${id}`);
+    return {
+        id,
+        title: g.name,
+        item: id,
+        where: `${g.region} · ${g.timing}`,
+        ...(g.needs ? { needs: g.needs } : {}),
+        ...(g.needsText ? { needsText: g.needsText } : {}),
+        notes: [g.hint],
     };
 });
 
@@ -268,7 +283,10 @@ const reference: ReferenceSection[] = [
         id: card.id,
         title: card.title,
         badge: card.badge,
-        entries: [{ id: `${card.id}_rows`, title: card.title, rows: card.rows }],
+        entries: [
+            ...(card.tiers ? [{ id: `${card.id}_tiers`, ...card.tiers }] : []),
+            { id: `${card.id}_rows`, title: card.title, rows: card.rows },
+        ],
     })),
 ];
 
@@ -323,6 +341,7 @@ export const catalogue: Catalogue = {
         },
     ],
     reference,
+    itemGuide: maskGuide,
     chips,
     pinRules,
 };

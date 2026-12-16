@@ -72,9 +72,9 @@ panels:
 ## Vitals, Inventory, Missions & Reference
 
 - **Vitals & Status Strip**: Live 3-day clock, Day/Night phase badge, and hours-until-Moonfall countdown bar (`ui.statusStrip`), alongside hearts, magic, bottles, wallet/quiver/bomb-bag tiers, Stray Fairies, and Small Keys.
-- **Inventory**: 24-slot Pause Mask Grid, 4 transformation masks & Boss Remains, items, and capacity counters with extracted HD icons.
+- **Inventory**: 24-slot Pause Mask Grid, 4 transformation masks & Boss Remains, items, and capacity counters with extracted HD icons. A mask's slot opens labelled Where (place and days) and Needs (a mask, song or form) lines, then how to get it (sdk 0.5.16, MM-09).
 - **Missions & Timeline**: Split **Main Quests** (Four Regions + Moon) and **Side Quests** (20 masks & notebook events), **Owl Statues** collectibles checklist, and a live **Bombers' Notebook** schedule timeline (`ui.timelines`) marking events `now`, `soon`, `missed`, `later`, or `done` against the current 3-day clock.
-- **Reference & AI**: Utility & Temple Ocarina melodies, Song of Time persistence table, transformation abilities, Bank/Smithy thresholds, curated 3-tier hints, and multi-wayfind nudge buttons.
+- **Reference & AI**: Utility & Temple Ocarina melodies, Song of Time persistence table, transformation abilities, the bank's rewards one tier a line by rupees deposited (MM-08) and the Smithy's steps, curated 3-tier hints, and multi-wayfind nudge buttons.
 
 ## Limitations
 

@@ -29,3 +29,11 @@
 - **OOT-11** A route on an Ocarina of Time map goes up and down floors where the game joins two
   rooms on different floors, as MM-07: a door, a sloped hall, or a hole dropped through (down
   only), from the scene data alone. _(the maintainer, 2026-12-12, issue #13)_
+- **OOT-12** The Gold Skulltulas entry in Quest gives where they hide, what reaches them and the
+  House of Skulltula's rewards apart, each reward on its own line with the token count first
+  (10, 20, 30, 40, 50, 100). _(the maintainer, 2026-12-16: "I'd split per reward line and lead
+  with count under gold skulltulas")_
+- **OOT-13** No entry in Quest or an item's details runs where, needs and reward into one
+  sentence or note: each is its own labelled line, and a reward given by count is listed by
+  count. _(the maintainer, 2026-12-16, the core's design rule 10: "I think this split applies to
+  alot")_

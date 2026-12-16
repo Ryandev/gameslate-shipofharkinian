@@ -21,3 +21,9 @@
   sloped hall, or a hole dropped through (down only). Only joins the scene data holds count;
   none is guessed from the geometry. _(the maintainer, 2026-12-12, issue #13: Woodfall Temple's
   small-key door between rooms 1 and 3, the door between 5 and 6 and its staircases first)_
+- **MM-08** A reward given by count is listed by count, one line a tier with the count first: the
+  bank's rewards under the rupees deposited (200, 5000), never in a sentence. _(the maintainer,
+  2026-12-16, the core's design rule 10, carried from OOT-12)_
+- **MM-09** A mask's slot opens labelled Where and Needs lines (the place and the days, then the
+  mask, song or form it takes), then how to get it, not one line of prose. _(the maintainer,
+  2026-12-16, the core's design rule 10: "I think this split applies to alot")_

@@ -22,7 +22,7 @@ const medallion = (id: string, title: string, dungeon: string): CatalogueMission
 });
 
 /** House of Skulltula (Kakariko) token rewards. */
-const SKULLTULA_REWARDS = [
+export const SKULLTULA_REWARDS = [
     { tokens: 10, reward: "Adult's Wallet" },
     { tokens: 20, reward: 'Stone of Agony' },
     { tokens: 30, reward: "Giant's Wallet" },

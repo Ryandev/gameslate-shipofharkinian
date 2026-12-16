@@ -150,6 +150,9 @@ export interface MmMaskGuideEntry {
     category: 'transformation' | 'regular';
     region: string;
     timing: string;
+    /** what it takes, apart from when and where: items by catalogue id, or a form in words */
+    needs?: string[];
+    needsText?: string;
     hint: string;
 }
 
@@ -223,7 +226,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         name: "Great Fairy's Mask",
         category: 'regular',
         region: 'North Clock Town Fairy Fountain',
-        timing: 'Any Day (Human Form)',
+        timing: 'Any Day',
+        needsText: 'Human Form',
         hint: 'Return the stray fairy (Laundry Pool by day, East Clock Town by night) to the Fairy Fountain while in Human Link form.',
     },
     keaton_mask: {
@@ -255,7 +259,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         name: "Don Gero's Mask",
         category: 'regular',
         region: 'Mountain Village',
-        timing: 'Any Day (Requires Goron Mask)',
+        timing: 'Any Day',
+        needs: ['goron_mask'],
         hint: 'Light all torches in Goron Shrine to spin the chandelier and knock loose a Rock Sirloin, then toss it up to the shivering Goron on the ledge.',
     },
     mask_of_scents: {
@@ -335,7 +340,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         name: "Captain's Hat",
         category: 'regular',
         region: 'Ikana Graveyard',
-        timing: 'Any Day (Requires Sonata of Awakening)',
+        timing: 'Any Day',
+        needs: ['song_sonata'],
         hint: 'Play Sonata of Awakening for sleeping giant skeleton Captain Keeta, stun him with arrows during the chase, and defeat him before he reaches the bridge.',
     },
     giants_mask: {

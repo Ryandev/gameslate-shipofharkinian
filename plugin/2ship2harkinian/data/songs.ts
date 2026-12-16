@@ -106,6 +106,8 @@ export interface MmQuickRefCard {
     title: string;
     badge: string;
     rows: Array<{ label: string; detail: string }>;
+    /** what reaching a count gives, drawn one tier a line before the rows (design rule 10) */
+    tiers?: { title: string; where: string; reward: Array<{ count: number; text: string }> };
 }
 
 export const MM_QUICK_REFERENCE_CARDS: MmQuickRefCard[] = [
@@ -151,11 +153,15 @@ export const MM_QUICK_REFERENCE_CARDS: MmQuickRefCard[] = [
         id: 'bank_and_smithy',
         title: 'Clock Town Bank & Sword Smithy',
         badge: 'Upgrades',
+        tiers: {
+            title: 'Bank Milestones (Rupees deposited)',
+            where: 'The bank in West Clock Town',
+            reward: [
+                { count: 200, text: "Adult's Wallet (200 max)" },
+                { count: 5000, text: 'Piece of Heart' },
+            ],
+        },
         rows: [
-            {
-                label: 'Bank Milestones',
-                detail: "Deposit 200 Rupees -> Adult's Wallet (200 max); Deposit 5,000 Rupees -> Piece of Heart.",
-            },
             {
                 label: 'Permanent Gilded Sword',
                 detail: 'Thaw Mountain Smithy -> forge Razor Sword on Day 1 (100 Rupees) -> win Gold Dust at Goron Racetrack -> forge Gilded Sword before Night 2 ends.',

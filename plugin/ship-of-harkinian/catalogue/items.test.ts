@@ -2,11 +2,13 @@ import sohPack from '../pack.js';
 import { OOT_ICON_SYMBOLS, OOT_TINTED_ICONS } from '../../zelda/tools/data/icon-tables.js';
 import { GUIDE_REFERENCE, ITEM_GUIDE } from './guide-reference.js';
 import type { CatalogueLayout, GameState } from '@gameslate/sdk';
-import { createEvaluationContext, layoutSlotViews } from '@gameslate/sdk';
+import { createEvaluationContext, layoutSlotViews, slotItemIds } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from '../pack.js';
 import { inventoryLayouts } from './items.js';
 import { reference } from './reference.js';
+import { SKULLTULA_REWARDS } from './missions.js';
+import { countedRewardsInProse, entriesOf } from '../../zelda/entry-prose.js';
 
 function grid(id: string): Extract<CatalogueLayout, { kind: 'slotGrid' }> {
     const layout = inventoryLayouts.find(l => l.id === id);
@@ -72,7 +74,7 @@ describe('counter icons', () => {
 
 describe("the item guide, shown on the inventory's slots", () => {
     const slotted = new Set(
-        inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' ? l.slots.map(s => (typeof s === 'string' ? s : s.id)) : [])),
+        inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' ? l.slots.flatMap(slotItemIds) : [])),
     );
 
     it("follows the pause screen's order", () => {
@@ -96,7 +98,7 @@ describe("Quest, drawn as the game's quest screen", () => {
     const slotSections = reference.filter(s => s.slots);
     const questIds = slotSections.flatMap(s => s.entries.map(e => e.item));
     const inventoryIds = new Set(
-        inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' ? l.slots.map(s => (typeof s === 'string' ? s : s.id)) : [])),
+        inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' ? l.slots.flatMap(slotItemIds) : [])),
     );
 
     it('holds the medallions, stones, songs and quest items, in that order, each once', () => {
@@ -167,5 +169,47 @@ describe('what the maintainer decided for the pages (2026-12-09)', () => {
     it('OOT-09: both song sections say they are ocarina songs', () => {
         const titles = reference.filter(s => ['songs', 'warp_songs'].includes(s.id)).map(s => s.title);
         expect(titles).toEqual(['Ocarina Other Songs', 'Ocarina Warp Songs']);
+    });
+});
+
+describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", () => {
+    const entry = (id: string) => {
+        const found = [...entriesOf(reference), ...ITEM_GUIDE].find(e => e.id === id);
+        if (!found) throw new Error(`no entry ${id}`);
+        return found;
+    };
+
+    it('OOT-12: Gold Skulltulas give where, needs and the House of Skulltula rewards one tier a line, count first', () => {
+        const gs = entry('gold_skulltulas');
+        expect(gs.where).toMatch(/night/);
+        expect(gs.needsText).toMatch(/Bombs/);
+        expect(gs.reward).toEqual([
+            { count: 10, text: "Adult's Wallet" },
+            { count: 20, text: 'Stone of Agony' },
+            { count: 30, text: "Giant's Wallet" },
+            { count: 40, text: 'Bombchus (10)' },
+            { count: 50, text: 'Piece of Heart' },
+            { count: 100, text: 'Huge Rupee (repeatable)' },
+        ]);
+        expect(gs.reward).toEqual(SKULLTULA_REWARDS.map(r => ({ count: r.tokens, text: r.reward })));
+        expect(gs.notes).toBeUndefined();
+    });
+
+    it('OOT-13: no Ref or item entry lists rewards by count in its prose', () => {
+        expect(countedRewardsInProse([...entriesOf(reference), ...ITEM_GUIDE])).toEqual([]);
+    });
+
+    it('OOT-13: the Stone of Agony takes its token count from the House of Skulltula tiers, not its where', () => {
+        const stone = entry('stone_of_agony');
+        expect(stone.where).not.toMatch(/\d/);
+        expect(stone.needsText).toBe('20 Gold Skulltula tokens.');
+    });
+
+    it('OOT-13: a secret says where in its Where line, not in a note', () => {
+        const secrets = reference.find(s => s.id === 'secrets')?.entries ?? [];
+        expect(secrets.length).toBeGreaterThan(0);
+        expect(secrets.filter(e => !e.where).map(e => e.id)).toEqual([]);
+        expect(entry('frogs').reward).toMatch(/Piece of Heart/);
+        expect(entry('frogs').summary).not.toMatch(/Piece of Heart|rupees/i);
     });
 });
