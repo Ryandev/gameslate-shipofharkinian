@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ReferenceSectionSchema } from '@gameslate/sdk';
 import { MM_ICON_RESOURCES, MM_TINTED_ICONS } from '../zelda/tools/data/icon-tables.js';
 import { catalogue } from './catalogue.js';
+import { MM_GREAT_FAIRY_FOUNTAINS } from './data/masks.js';
 import pack from './pack.js';
 
 const built = new Set([...Object.keys(MM_ICON_RESOURCES), ...Object.keys(MM_TINTED_ICONS)]);
@@ -57,5 +58,44 @@ describe("Majora's Mask's song icons", () => {
             expect(ReferenceSectionSchema.safeParse(s).success).toBe(true);
             for (const e of s.entries) expect(ids).toContain(e.item);
         }
+    });
+});
+
+describe("Majora's Mask's pictures (design rules 1 and 5)", () => {
+    /* an icon the extractor doesn't build leaves its card a word beside pictured neighbours */
+    it('MM-12: names only icons the extractor builds, on every item, counter and set', () => {
+        const named = [
+            ...catalogue.items.map(i => [i.id, i.icon]),
+            ...catalogue.counters.map(c => [c.id, c.icon]),
+            ...catalogue.collectibles.map(c => [c.id, c.icon]),
+        ].filter((pair): pair is [string, string] => pair[1] !== undefined);
+        expect(named.length).toBeGreaterThan(0);
+        expect(named.filter(([, icon]) => !built.has(icon))).toEqual([]);
+    });
+
+    it("MM-12: the Wallet, Bomb Bag and Hearts cards draw Majora's Mask's own pictures", () => {
+        const icon = (id: string) => catalogue.counters.find(c => c.id === id)?.icon;
+        expect(icon('walletTier')).toBe('adults_wallet');
+        expect(icon('bombBagTier')).toBe('bomb_bag');
+        expect(icon('heartContainers')).toBe('heart_container');
+        expect(icon('heartContainers')).not.toBe(icon('heartPieces'));
+    });
+
+    it("MM-12: each temple's fairy counter draws that temple's stray fairy", () => {
+        const temples = MM_GREAT_FAIRY_FOUNTAINS.filter(f => f.statKey);
+        expect(temples).toHaveLength(4);
+        for (const f of temples) {
+            expect(catalogue.counters.find(c => c.id === f.statKey)?.icon).toBe(f.iconId);
+            expect(f.iconId).toMatch(/^stray_fairy_/);
+        }
+    });
+});
+
+describe("Majora's Mask's capacity cards", () => {
+    /* a dash reads as "not reported"; no bag is a known answer (the core's design rule 4) */
+    it.each(['quiverTier', 'bombBagTier'])('MM-16: %s says None with no bag, never a dash', id => {
+        const display = catalogue.counters.find(c => c.id === id)?.display;
+        expect(display?.['0']).toBe('None');
+        expect(Object.values(display ?? {})).not.toContain('—');
     });
 });

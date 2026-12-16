@@ -75,12 +75,14 @@ export const items: CatalogueItem[] = [
     ...remains,
     ...songs,
     { id: 'ocarina_of_time', label: 'Ocarina of Time', icon: 'ocarina_of_time', category: 'item' },
+    /* in no grid: Quest's smithy entry draws it, and owning it ticks that entry */
+    { id: 'gilded_sword', label: 'Gilded Sword', icon: 'gilded_sword', category: 'equipment' },
 ];
 
 const tier = (values: string[]) => Object.fromEntries(values.map((v, i) => [String(i), v]));
 
 export const counters: CatalogueCounter[] = [
-    { id: 'heartContainers', label: 'Hearts', icon: 'heart_piece', max: 20 },
+    { id: 'heartContainers', label: 'Hearts', icon: 'heart_container', max: 20 },
     { id: 'heartPieces', label: 'Pieces of Heart', icon: 'heart_piece', max: 4 },
     { id: 'bottlesOwned', label: 'Bottles', icon: 'bottle', max: 6 },
     {
@@ -93,14 +95,16 @@ export const counters: CatalogueCounter[] = [
         id: 'quiverTier',
         label: 'Quiver',
         icon: 'heros_bow',
-        display: tier(['—', '30', '40', '50']),
+        display: tier(['None', '30', '40', '50']),
     },
     {
         id: 'bombBagTier',
         label: 'Bomb Bag',
         icon: 'bomb_bag',
-        display: tier(['—', '20', '30', '40']),
+        display: tier(['None', '20', '30', '40']),
     },
+    /* the temple the player is in: the game draws it in that temple's colour, which a counter's
+     * one picture can't follow, so it stays a number (the four temples' counters have theirs) */
     { id: 'strayFairies', label: 'Stray Fairies', max: 15 },
     { id: 'smallKeys', label: 'Small Keys', icon: 'small_key', role: 'keys' },
     ...METER_COUNTERS,
@@ -109,10 +113,19 @@ export const counters: CatalogueCounter[] = [
     { id: 'oceanSkulltulas', label: 'Oceanside Spider House', icon: 'gold_skulltula', max: 30 },
     /* the Spider House the player is in: the counter row's Skulltulas */
     { id: 'skulltulas', label: 'Gold Skulltulas here', icon: 'gold_skulltula', max: 30 },
-    { id: 'fairiesWoodfall', label: 'Woodfall Fairies', max: 15 },
-    { id: 'fairiesSnowhead', label: 'Snowhead Fairies', max: 15 },
-    { id: 'fairiesGreatBay', label: 'Great Bay Fairies', max: 15 },
-    { id: 'fairiesStoneTower', label: 'Stone Tower Fairies', max: 15 },
+    /* each temple's count in its own stray fairy, the colour the game gives that temple's */
+    ...MM_GREAT_FAIRY_FOUNTAINS.flatMap(f =>
+        f.statKey
+            ? [
+                  {
+                      id: f.statKey,
+                      label: `${f.temple.replace(/ Temple$/, '')} Fairies`,
+                      icon: f.iconId,
+                      max: f.target,
+                  },
+              ]
+            : [],
+    ),
     { id: 'clockMinutes', label: 'Clock' },
 ];
 
@@ -285,7 +298,8 @@ const reference: ReferenceSection[] = [
         badge: card.badge,
         entries: [
             ...(card.tiers ? [{ id: `${card.id}_tiers`, ...card.tiers }] : []),
-            { id: `${card.id}_rows`, title: card.title, rows: card.rows },
+            ...(card.entries ?? []),
+            ...(card.rows ? [{ id: `${card.id}_rows`, title: card.title, rows: card.rows }] : []),
         ],
     })),
 ];
@@ -334,7 +348,8 @@ export const catalogue: Catalogue = {
             icon: 'owl_statue',
             entries: MM_OWL_STATUES.map(o => ({
                 id: `owl_${o.locationId}`,
-                name: `${o.name} Owl Statue`,
+                /* the set says Owl Statue: a row is named by its place alone */
+                name: o.name,
                 locationId: o.locationId,
                 collectedBy: { bit: { set: 'owls', index: o.bit >> 3, mask: 1 << (o.bit & 7) } },
             })),

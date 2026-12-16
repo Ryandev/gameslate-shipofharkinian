@@ -7,8 +7,8 @@ import type {
 } from '@gameslate/sdk';
 import { readCounter } from '@gameslate/sdk';
 import { catalogue } from './catalogue.js';
-import type { EvaluatedMmScheduleEntry, MmCyclePhase } from './schedule.js';
-import { evaluateMmBomberSchedule } from './schedule.js';
+import type { EvaluatedMmScheduleEntry, MmCyclePhase, MmOwnedCounts } from './schedule.js';
+import { evaluateMmBomberSchedule, MM_PAUSE_MASK_GRID_24 } from './schedule.js';
 
 /*
  * 2 Ship 2 Harkinian (Majora's Mask). The 3-day cycle is pack-computed: a status strip
@@ -40,6 +40,9 @@ function statusStrip(state: GameState): StatusStripView | null {
     };
 }
 
+/* "masks" counts as Items' Masks grid does, the four forms included, so one word is one number (rule 7) */
+const masksHeld = (owned: MmOwnedCounts) => owned.regularMasks + owned.transformationMasks;
+
 const TIMING: Record<
     EvaluatedMmScheduleEntry['timingStatus'],
     TimelineView['entries'][number]['status']
@@ -56,8 +59,8 @@ function timelines(state: GameState): TimelineView[] {
     /* no cycle phase read (the title, the file select): every entry's timing would be a guess */
     if (state.difficulty === undefined) return [];
     const s = evaluateMmBomberSchedule(state);
-    /* the mask count only when the inventory is read: 0/20 would claim the masks are missing */
-    const subtitle = [s.clockText, s.owned && `${s.owned.regularMasks}/20 masks`]
+    /* the mask count only when the inventory is read: 0/24 would claim the masks are missing */
+    const subtitle = [s.clockText, s.owned && `${masksHeld(s.owned)}/${MM_PAUSE_MASK_GRID_24.length} masks`]
         .filter(Boolean)
         .join(' · ');
     return [
@@ -68,8 +71,11 @@ function timelines(state: GameState): TimelineView[] {
             entries: s.entries.map(e => ({
                 id: e.id,
                 title: e.title,
-                when: `${e.timeLabel} · ${e.locationLabel}`,
-                /* the reward on its own labelled line, never run into the detail (MM-10) */
+                when: e.timeLabel,
+                /* the place, the needs and the reward on their own labelled lines, never run
+                 * into the title or the detail (MM-10, MM-13) */
+                where: e.locationLabel,
+                ...(e.needsText ? { needsText: e.needsText } : {}),
                 reward: e.rewardLabel,
                 detail: e.summary,
                 status: e.reward === 'obtained' ? 'done' : TIMING[e.timingStatus],
@@ -88,7 +94,7 @@ function describeState(state: GameState): string[] {
         );
     if (s.owned) {
         facts.push(
-            `${s.owned.regularMasks}/20 masks, ${s.owned.transformationMasks}/4 transformation masks, ${s.owned.bossRemains}/4 Giants freed`,
+            `${masksHeld(s.owned)}/${MM_PAUSE_MASK_GRID_24.length} masks (${s.owned.transformationMasks}/4 of them transformation masks), ${s.owned.bossRemains}/4 Giants freed`,
         );
     }
     const hearts = readCounter(state, 'heartContainers');

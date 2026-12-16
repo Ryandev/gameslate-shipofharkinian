@@ -37,3 +37,19 @@
   sentence or note: each is its own labelled line, and a reward given by count is listed by
   count. _(the maintainer, 2026-12-16, the core's design rule 10: "I think this split applies to
   alot")_
+- **OOT-14** With no quiver, bomb bag or seed bag yet, its card says "None", never a dash a
+  player could read as not reported. _(the core's design rule 4, from the 2026-12-16 design
+  audit)_
+- **OOT-15** A Bottles checklist row is named by who gives the bottle ("Talon’s bottle"), with
+  how to earn it on its Where line and the age it takes on its Needs line, never a how-to
+  sentence with the age inside as its name. _(the core's design rule 10, from the 2026-12-16
+  design audit)_
+- **OOT-16** Every item, card and checklist in Ocarina of Time names a picture the extractor
+  builds; the Chests checklist draws the minimap's chest, the one chest picture the game has.
+  _(the core's design rules 1 and 5, from the 2026-12-16 design audit)_
+- **OOT-17** An entry's Where line says only where: the Great Fairy of Power's gifts are her
+  Reward line, and the bigger bags and quivers, and the bosses' Heart Containers, are notes
+  after it. _(the core's design rule 10, from the 2026-12-16 design audit)_
+- **OOT-18** A Quest secret that is an item (Din's Fire, Farore's Wind, Nayru's Love, Biggoron's
+  Sword) draws the item's picture, as Items does. _(the core's design rules 1 and 7, from the
+  2026-12-16 design audit)_

@@ -31,6 +31,7 @@ export const OOT_CARTRIDGE: CartridgeGame = {
                     'textures/icon_item_static.xml',
                     'textures/icon_item_24_static.xml',
                     'textures/icon_item_dungeon_static.xml',
+                    'textures/parameter_static.xml',
                     'objects/object_mag.xml',
                 ].map(x => XMLS + x),
             },

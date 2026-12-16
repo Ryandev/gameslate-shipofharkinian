@@ -21,6 +21,7 @@ export const NEEDED_PREFIXES = [
     'soh/assets/xml/N64_NTSC_12/textures/icon_item_static.xml',
     'soh/assets/xml/N64_NTSC_12/textures/icon_item_24_static.xml',
     'soh/assets/xml/N64_NTSC_12/textures/icon_item_dungeon_static.xml',
+    'soh/assets/xml/N64_NTSC_12/textures/parameter_static.xml',
     'soh/assets/xml/N64_NTSC_12/objects/object_mag.xml',
 ];
 const MIN_FILES = 3;

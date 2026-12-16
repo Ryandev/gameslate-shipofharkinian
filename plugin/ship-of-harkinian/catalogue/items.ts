@@ -272,19 +272,19 @@ export const counters: CatalogueCounter[] = [
         id: 'quiverTier',
         label: 'Quiver',
         icon: 'quiver',
-        display: { '0': '—', '1': '30', '2': '40', '3': '50' },
+        display: { '0': 'None', '1': '30', '2': '40', '3': '50' },
     },
     {
         id: 'bombBagTier',
         label: 'Bomb Bag',
         icon: 'bomb_bag',
-        display: { '0': '—', '1': '20', '2': '30', '3': '40' },
+        display: { '0': 'None', '1': '20', '2': '30', '3': '40' },
     },
     {
         id: 'bulletBagTier',
         label: 'Seed Bag',
         icon: 'bullet_bag',
-        display: { '0': '—', '1': '30', '2': '40', '3': '50' },
+        display: { '0': 'None', '1': '30', '2': '40', '3': '50' },
     },
     { id: 'isAdult', label: 'Age', display: { '0': 'Child', '1': 'Adult' } },
 ];

@@ -31,3 +31,22 @@
   how to get it, never the reward run into the sentence ("Epona's Song. Clear the Milk Road…").
   _(the maintainer, 2026-12-16, the core's design rule 10 asked for everywhere that fits; the
   core's MISSIONS-22, sdk 0.5.17)_
+- **MM-11** "Masks" is one number wherever it shows: the Bombers' Notebook and the AI count the
+  masks as Items' Masks grid does, all 24 with the four forms, never 20 of them beside the
+  grid's 24. _(the core's design rule 7, from the 2026-12-16 design audit)_
+- **MM-12** Every item, card and checklist in Majora's Mask names a picture the extractor builds
+  from Majora's Mask's own files: the Wallet, the Bomb Bag and the Hearts (a heart container,
+  not the Piece of Heart beside it), and each temple's fairy count in that temple's stray fairy.
+  _(the core's design rules 1, 5 and 7, from the 2026-12-16 design audit)_
+- **MM-13** A Bombers' Notebook entry gives where it happens and what it takes on their own
+  labelled Where and Needs lines (the time alone above them), and its title names the event,
+  never the reward ("Madame Aroma's Request", not "Madame Aroma — Kafei's Mask"). _(the core's
+  design rule 10 and MISSIONS-22, from the 2026-12-16 design audit)_
+- **MM-14** An Owl Statues row is named by its place ("Woodfall"): the checklist's title already
+  says what it is, so the row's name doesn't hold the place inside a longer label. _(the core's
+  design rule 10, from the 2026-12-16 design audit)_
+- **MM-15** Quest's Transformation Forms draws each form with its mask's picture, as Items does,
+  and the Gilded Sword gives where it's forged and what it takes on labelled lines, not one
+  sentence of arrows. _(the core's design rules 1, 7 and 10, from the 2026-12-16 design audit)_
+- **MM-16** With no quiver or bomb bag yet, its card says "None", never a dash a player could
+  read as not reported. _(the core's design rule 4, from the 2026-12-16 design audit)_

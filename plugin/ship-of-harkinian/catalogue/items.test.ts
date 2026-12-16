@@ -72,6 +72,36 @@ describe('counter icons', () => {
     });
 });
 
+describe('pictures (design rules 1 and 5)', () => {
+    const built = new Set([...Object.keys(OOT_ICON_SYMBOLS), ...Object.keys(OOT_TINTED_ICONS)]);
+
+    /* an icon the extractor doesn't build leaves its card or row a word beside pictured ones */
+    it('OOT-16: names only icons the extractor builds, on every item, counter and set', () => {
+        const named = [
+            ...catalogue.items.map(i => [i.id, i.icon]),
+            ...catalogue.counters.map(c => [c.id, c.icon]),
+            ...catalogue.collectibles.map(c => [c.id, c.icon]),
+        ].filter((pair): pair is [string, string] => pair[1] !== undefined);
+        expect(named.length).toBeGreaterThan(0);
+        expect(named.filter(([, icon]) => !built.has(icon))).toEqual([]);
+    });
+
+    it("OOT-16: every checklist set has a picture, the Chests the minimap's chest", () => {
+        expect(catalogue.collectibles.filter(c => !c.icon).map(c => c.id)).toEqual([]);
+        expect(catalogue.collectibles.find(c => c.id === 'chests')?.icon).toBe('chest');
+        expect(OOT_ICON_SYMBOLS.chest).toBe('gMapChestIconTex');
+    });
+});
+
+describe('capacity cards', () => {
+    /* a dash reads as "not reported"; no bag is a known answer (the core's design rule 4) */
+    it.each(['quiverTier', 'bombBagTier', 'bulletBagTier'])('OOT-14: %s says None with no bag, never a dash', id => {
+        const display = catalogue.counters.find(c => c.id === id)?.display;
+        expect(display?.['0']).toBe('None');
+        expect(Object.values(display ?? {})).not.toContain('—');
+    });
+});
+
 describe("the item guide, shown on the inventory's slots", () => {
     const slotted = new Set(
         inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' ? l.slots.flatMap(slotItemIds) : [])),
@@ -203,6 +233,32 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
         const stone = entry('stone_of_agony');
         expect(stone.where).not.toMatch(/\d/);
         expect(stone.needsText).toBe('20 Gold Skulltula tokens.');
+    });
+
+    it('OOT-17: the Great Fairy of Power gives magic and the spin attack on her Reward line', () => {
+        const fairy = entry('great_fairy_magic');
+        expect(fairy.reward).toBe('Magic, and a stronger spin attack.');
+        expect(fairy.summary).toBeUndefined();
+    });
+
+    it.each([
+        ['bombs', /Bigger bags/],
+        ['fairy_bow', /Bigger quivers/],
+        ['hearts', /Heart Container/],
+    ])('OOT-17: %s keeps what else it gives out of its Where line, in a note', (id, moved) => {
+        const e = entry(id);
+        expect(e.where).not.toMatch(moved);
+        expect(e.notes?.some(n => moved.test(n))).toBe(true);
+    });
+
+    it.each([
+        ['great_fairy_dins', 'dins_fire'],
+        ['great_fairy_farores', 'farores_wind'],
+        ['great_fairy_nayrus', 'nayrus_love'],
+        ['biggoron', 'biggoron_sword'],
+    ])('OOT-18: the %s secret draws the picture Items draws for %s', (id, item) => {
+        expect(entry(id).item).toBe(item);
+        expect(catalogue.items.find(i => i.id === item)?.icon).toBe(item);
     });
 
     it('OOT-13: a secret says where in its Where line, not in a note', () => {

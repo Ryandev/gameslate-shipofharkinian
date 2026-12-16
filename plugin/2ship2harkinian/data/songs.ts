@@ -1,5 +1,7 @@
 /* Hand-written Majora's Mask reference data (names, places, timings), shared by the catalogue and the schedule. */
 
+import type { ReferenceEntry } from '@gameslate/sdk';
+
 export type MmNote = 'A' | 'up' | 'down' | 'left' | 'right';
 
 export interface MmOcarinaSongMeta {
@@ -105,9 +107,12 @@ export interface MmQuickRefCard {
     id: string;
     title: string;
     badge: string;
-    rows: Array<{ label: string; detail: string }>;
+    rows?: Array<{ label: string; detail: string }>;
     /** what reaching a count gives, drawn one tier a line before the rows (design rule 10) */
     tiers?: { title: string; where: string; reward: Array<{ count: number; text: string }> };
+    /** entries of their own, after the tiers: a thing with a picture (a form's mask) or with
+     * Where and Needs lines of its own (design rules 1 and 10) */
+    entries?: ReferenceEntry[];
 }
 
 export const MM_QUICK_REFERENCE_CARDS: MmQuickRefCard[] = [
@@ -130,22 +135,31 @@ export const MM_QUICK_REFERENCE_CARDS: MmQuickRefCard[] = [
         id: 'transformation_forms',
         title: 'Transformation Forms',
         badge: 'Abilities',
-        rows: [
+        /* each form drawn with its mask, as Items draws it */
+        entries: [
             {
-                label: 'Deku Link',
-                detail: 'Deku Flower launch, water-skipping (up to 5 hops), Magic Bubble shot & Deku Pipes.',
+                id: 'form_deku',
+                title: 'Deku Link',
+                item: 'deku_mask',
+                summary: 'Deku Flower launch, water-skipping (up to 5 hops), Magic Bubble shot & Deku Pipes.',
             },
             {
-                label: 'Goron Link',
-                detail: 'Curl + hold A for spiked high-speed roll (uses Magic), Goron Pound switches, Lava walk & Powder Kegs.',
+                id: 'form_goron',
+                title: 'Goron Link',
+                item: 'goron_mask',
+                summary: 'Curl + hold A for spiked high-speed roll (uses Magic), Goron Pound switches, Lava walk & Powder Kegs.',
             },
             {
-                label: 'Zora Link',
-                detail: 'Fast dolphin swim + R-button electric barrier, sink & walk underwater, Double Fin Boomerangs.',
+                id: 'form_zora',
+                title: 'Zora Link',
+                item: 'zora_mask',
+                summary: 'Fast dolphin swim + R-button electric barrier, sink & walk underwater, Double Fin Boomerangs.',
             },
             {
-                label: 'Fierce Deity',
-                detail: 'Boss rooms only — Z-target + B fires ranged Sword Beams using Magic.',
+                id: 'form_fierce_deity',
+                title: 'Fierce Deity',
+                item: 'fierce_deity_mask',
+                summary: 'Boss rooms only — Z-target + B fires ranged Sword Beams using Magic.',
             },
         ],
     },
@@ -161,10 +175,15 @@ export const MM_QUICK_REFERENCE_CARDS: MmQuickRefCard[] = [
                 { count: 5000, text: 'Piece of Heart' },
             ],
         },
-        rows: [
+        entries: [
             {
-                label: 'Permanent Gilded Sword',
-                detail: 'Thaw Mountain Smithy -> forge Razor Sword on Day 1 (100 Rupees) -> win Gold Dust at Goron Racetrack -> forge Gilded Sword before Night 2 ends.',
+                id: 'smithy_gilded_sword',
+                title: 'Permanent Gilded Sword',
+                item: 'gilded_sword',
+                where: 'Mountain Smithy, once its hearth is thawed',
+                needsText:
+                    'The Razor Sword, forged there on Day 1 (100 Rupees), and Gold Dust from the Goron Racetrack',
+                notes: ['Have it forged before Night 2 ends.'],
             },
         ],
     },

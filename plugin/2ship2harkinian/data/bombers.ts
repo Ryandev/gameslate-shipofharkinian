@@ -15,6 +15,9 @@ export interface MmScheduleEntry {
     locationLabel: string;
     npcLabel?: string;
     rewardLabel: string;
+    /** what it takes besides being there on time: the entry's Needs line (design rule 10) */
+    needsText?: string;
+    /** how to do it, after the Where, Needs and Reward lines: never the reward or the needs again */
     summary: string;
     completedByItems: string[];
 }
@@ -34,7 +37,7 @@ export interface EvaluatedMmScheduleEntry extends MmScheduleEntry {
 export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'kafeis_mask_aroma',
-        title: "Madame Aroma — Kafei's Mask",
+        title: "Madame Aroma's Request",
         phases: ['day_1', 'day_2'],
         timeLabel: '10:00 AM – 8:00 PM',
         startMin: 600,
@@ -57,13 +60,14 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Stock Pot Inn',
         npcLabel: 'Anju',
         rewardLabel: 'Room Key',
+        needsText: 'Human form',
         summary:
-            "Wait for the Postman to deliver Kafei's letter, then claim a reservation as Human Link before Goron Link arrives.",
+            "Wait for the Postman to deliver Kafei's letter, then claim a reservation before Goron Link arrives.",
         completedByItems: ['room_key', 'couples_mask'],
     },
     {
         id: 'anju_kafei_talk',
-        title: "Anju's Request (Wear Kafei's Mask)",
+        title: "Anju's Request",
         phases: ['day_1'],
         timeLabel: '2:15 PM – 8:00 PM',
         startMin: 855,
@@ -72,13 +76,13 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Stock Pot Inn',
         npcLabel: 'Anju',
         rewardLabel: 'Midnight Meeting',
-        summary:
-            "Speak to Anju wearing Kafei's Mask so she asks to meet in the Inn kitchen at 11:30 PM.",
+        needsText: "Kafei's Mask, worn",
+        summary: 'Speak to Anju so she asks to meet in the Inn kitchen at 11:30 PM.',
         completedByItems: ['letter_to_kafei', 'pendant_of_memories', 'couples_mask'],
     },
     {
         id: 'romani_practice',
-        title: "Romani's Balloon Practice & Epona",
+        title: "Romani's Balloon Practice",
         phases: ['day_1'],
         timeLabel: '6:00 AM – 6:00 PM',
         startMin: 360,
@@ -87,8 +91,8 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Romani Ranch',
         npcLabel: 'Romani',
         rewardLabel: "Epona's Song",
-        summary:
-            'Clear the Milk Road boulder with a Powder Keg on Day 1 and agree to help defend the barn at 2:30 AM.',
+        needsText: 'A Powder Keg for the Milk Road boulder',
+        summary: 'Clear the boulder on Day 1 and agree to help defend the barn at 2:30 AM.',
         completedByItems: ['romanis_mask'],
     },
     {
@@ -102,8 +106,9 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Stock Pot Inn Kitchen',
         npcLabel: 'Anju',
         rewardLabel: 'Letter to Kafei',
+        needsText: 'The Room Key, or the Deku Flower upstairs',
         summary:
-            'Meet Anju in the downstairs kitchen (enter via Room Key or upstairs Deku Flower) and mail the letter before Day 2 afternoon.',
+            'Meet Anju in the downstairs kitchen and mail the letter before Day 2 afternoon.',
         completedByItems: ['letter_to_kafei', 'pendant_of_memories', 'couples_mask'],
     },
     {
@@ -117,8 +122,9 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'North Clock Town',
         npcLabel: 'Sakon',
         rewardLabel: 'Blast Mask',
+        needsText: 'A sword (not arrows)',
         summary:
-            "Slash Sakon with your sword (not arrows!) to save the Old Lady's luggage. Note: stopping him skips Kafei's quest for this cycle.",
+            "Slash Sakon to save the Old Lady's luggage. Note: stopping him skips Kafei's quest for this cycle.",
         completedByItems: ['blast_mask'],
     },
     {
@@ -132,8 +138,8 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Romani Ranch',
         npcLabel: 'Romani',
         rewardLabel: 'Milk Bottle',
-        summary:
-            "Use Inverted Song of Time + Bow (or Epona) to keep ghosts out of the barn until dawn; unlocks Cremia's Night 2 escort.",
+        needsText: 'The Inverted Song of Time, and the Bow (or Epona)',
+        summary: "Keep the ghosts out of the barn until dawn; unlocks Cremia's Night 2 escort.",
         completedByItems: ['romanis_mask'],
     },
     {
@@ -147,8 +153,9 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Termina Field (North)',
         npcLabel: 'Kamaro',
         rewardLabel: "Kamaro's Mask",
+        needsText: 'The Song of Healing',
         summary:
-            'Jump onto the tall mushroom rock outside North Clock Town after midnight and play the Song of Healing.',
+            'Jump onto the tall mushroom rock outside North Clock Town after midnight and play the song.',
         completedByItems: ['kamaros_mask'],
     },
     {
@@ -162,7 +169,8 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Laundry Pool',
         npcLabel: 'Guru-Guru',
         rewardLabel: 'Bremen Mask',
-        summary: "Listen to Guru-Guru's story by the water in Human form.",
+        needsText: 'Human form',
+        summary: "Listen to Guru-Guru's story by the water.",
         completedByItems: ['bremen_mask'],
     },
     {
@@ -176,13 +184,13 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Cucco Shack (Romani Ranch)',
         npcLabel: 'Grog',
         rewardLabel: 'Bunny Hood',
-        summary:
-            'March all 10 chicks in a line using the Bremen Mask before the Shack closes at 8:00 PM.',
+        needsText: 'The Bremen Mask',
+        summary: 'March all 10 chicks in a line before the Shack closes at 8:00 PM.',
         completedByItems: ['bunny_hood'],
     },
     {
         id: 'gorman_horse_race',
-        title: 'Gorman Bros. Epona Race',
+        title: 'Gorman Bros. Horse Race',
         phases: ['day_1', 'day_2', 'day_3'],
         timeLabel: '6:00 AM – 6:00 PM',
         startMin: 360,
@@ -191,12 +199,13 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Gorman Track (Milk Road)',
         npcLabel: 'Gorman Bros.',
         rewardLabel: "Garo's Mask",
-        summary: 'Speak to the Gorman Bros. while riding Epona and win the 50-Rupee race.',
+        needsText: 'Epona',
+        summary: 'Speak to the Gorman Bros. from the saddle and win the 50-Rupee race.',
         completedByItems: ['garos_mask'],
     },
     {
         id: 'mountain_smithy_gilded',
-        title: 'Mountain Smithy — Razor & Gilded Sword',
+        title: 'Mountain Smithy',
         phases: ['day_1', 'day_2'],
         timeLabel: 'Drop off before Night 2 ends',
         startMin: 360,
@@ -205,13 +214,14 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Mountain Smithy',
         npcLabel: 'Zubora',
         rewardLabel: 'Gilded Sword',
+        needsText: '100 Rupees for the Razor Sword, then Gold Dust from the Goron Races',
         summary:
-            'Thaw the hearth, forge Razor Sword on Day 1 (100 Rupees), win Gold Dust in Goron Races, and forge Gilded Sword on Day 2.',
+            'Thaw the hearth, forge the Razor Sword on Day 1, then the Gilded Sword from it on Day 2.',
         completedByItems: ['gilded_sword'],
     },
     {
         id: 'kafei_pendant_day2',
-        title: "Kafei's Hideout — Pendant of Memories",
+        title: "Kafei's Hideout",
         phases: ['day_2'],
         timeLabel: '3:10 PM – 10:00 PM',
         startMin: 910,
@@ -220,8 +230,8 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Curiosity Backroom (Laundry Pool)',
         npcLabel: 'Kafei',
         rewardLabel: 'Pendant of Memories',
-        summary:
-            'After the Postman delivers your letter to Kafei around 3:10 PM, enter the unlocked Laundry Pool door and deliver the Pendant to Anju.',
+        needsText: 'Your letter to Kafei, delivered by the Postman around 3:10 PM',
+        summary: 'Enter the unlocked Laundry Pool door, then deliver the Pendant to Anju.',
         completedByItems: ['pendant_of_memories', 'couples_mask'],
     },
     {
@@ -235,13 +245,13 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Romani Ranch',
         npcLabel: 'Cremia',
         rewardLabel: "Romani's Mask",
-        summary:
-            "Board Cremia's wagon at 6:00 PM (requires defending the barn on Night 1) and repel the two bandits with your Bow.",
+        needsText: 'The barn defended on Night 1, and the Bow',
+        summary: "Board Cremia's wagon at 6:00 PM and repel the two bandits.",
         completedByItems: ['romanis_mask'],
     },
     {
         id: 'milk_bar_gorman_troupe',
-        title: 'Milk Bar — Sound Check & Troupe Leader',
+        title: 'Milk Bar Sound Check',
         phases: ['night_1', 'night_2'],
         timeLabel: '10:00 PM – 5:00 AM',
         startMin: 1320,
@@ -250,8 +260,9 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Milk Bar (East Clock Town)',
         npcLabel: 'Toto',
         rewardLabel: "Troupe Leader's Mask",
+        needsText: "Romani's Mask, to get in",
         summary:
-            "Enter with Romani's Mask after 10:00 PM and play the four-form ballad on Toto's stage to move Gorman to tears.",
+            "Enter after 10:00 PM and play the four-form ballad on Toto's stage to move Gorman to tears.",
         completedByItems: ['circus_leaders_mask'],
     },
     {

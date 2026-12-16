@@ -60,29 +60,37 @@ function poeBottleHeld(): Condition {
     return { any: cases };
 }
 
+/* each bottle named by its giver; the how on its Where line, the age on its Needs (design rule 10) */
 export const BOTTLES: CollectibleEntry[] = [
     {
         id: 'bottle_talon',
-        name: 'Win Talon’s cucco game (child, after waking him at the castle)',
+        name: 'Talon’s bottle',
         locationName: 'Lon Lon Ranch',
+        where: 'Win Talon’s cucco game at the ranch.',
+        needs: [['Child', 'Talon woken at the castle']],
         collectedBy: TALON_BOTTLE,
     },
     {
         id: 'bottle_anju',
-        name: 'Bring Anju her seven cuccos, as a child',
+        name: 'Anju’s bottle',
         locationName: 'Kakariko Village',
+        where: 'Bring Anju her seven cuccos.',
+        needs: [['Child']],
         collectedBy: ANJU_BOTTLE,
     },
     {
         id: 'bottle_ruto',
-        name: 'Ruto’s letter: a bottle in the shallows by the lab, the one that moves King Zora',
+        name: 'Ruto’s letter',
         locationName: 'Lake Hylia',
+        where: 'A bottle in the shallows by the lab, holding the letter that moves King Zora.',
         collectedBy: RUTO_BOTTLE,
     },
     {
         id: 'bottle_poes',
-        name: 'Sell ten Big Poes to the Poe collector, as an adult',
+        name: 'The Poe collector’s bottle',
         locationName: 'Market guard house',
+        where: 'Sell ten Big Poes to the Poe collector.',
+        needs: [['Adult']],
         collectedBy: poeBottleHeld(),
     },
 ];
@@ -157,6 +165,7 @@ const collectibles: CollectibleSet[] = [
         id: 'chests',
         title: 'Chests',
         noun: 'chest',
+        icon: 'chest',
         localSource: { file: LOCAL_NOTES, key: 'collectibleSets.chests' },
     },
 ];

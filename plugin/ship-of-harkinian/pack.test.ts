@@ -98,6 +98,23 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
         expect(undeclared).toEqual([]);
     });
 
+    it('OOT-15: names each bottle by its giver, the how on its Where line and the age on its Needs', () => {
+        const bottles = pack.catalogue.collectibles?.find(s => s.id === 'bottles')?.entries ?? [];
+        expect(bottles).toHaveLength(4);
+        for (const b of bottles) {
+            expect(b.where).toBeTruthy();
+            expect(b.name).not.toMatch(/\b(child|adult|win|bring|sell)\b/i);
+            expect(b.where).not.toMatch(/\b(child|adult)\b/i);
+        }
+        const ages = Object.fromEntries(bottles.map(b => [b.id, b.needs?.flat().filter(n => /^(Child|Adult)$/.test(n))]));
+        expect(ages).toEqual({
+            bottle_talon: ['Child'],
+            bottle_anju: ['Child'],
+            bottle_ruto: undefined,
+            bottle_poes: ['Adult'],
+        });
+    });
+
     describe("OOT-03: the Poe collector's bottle, worked out from the count", () => {
         const poe = pack.catalogue.collectibles
             ?.find(s => s.id === 'bottles')

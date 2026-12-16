@@ -125,6 +125,14 @@ describe('2ship2harkinian pack ↔ decoder', () => {
         expect(byLoc('woodfall')).toBe('missing');
     });
 
+    it('MM-14: names each Owl Statue row by its place, the set naming the statue', () => {
+        const set = pack.catalogue.collectibles.find(c => c.id === 'owl_statues');
+        expect(set?.noun).toBe('Owl Statue');
+        const names = (set?.entries ?? []).map(e => e.name);
+        expect(names).toContain('Woodfall');
+        expect(names.filter(n => /owl/i.test(n))).toEqual([]);
+    });
+
     it('computes the 3-day status strip and Bombers timeline', () => {
         const state = decodeTwoShipSnapshot(snapshot({ day: 3, isNight: 1 }));
         const strip = pack.ui?.statusStrip?.(state);
@@ -148,6 +156,51 @@ describe('2ship2harkinian pack ↔ decoder', () => {
         expect(TimelineViewSchema.safeParse(bombers).success).toBe(true);
     });
 
+    /* MM-13: the place, the needs and the reward each on its own line, not in the title or detail */
+    describe("a Bombers' Notebook entry's Where and Needs lines", () => {
+        const entries = pack.ui?.timelines?.(decodeTwoShipSnapshot(snapshot({ day: 1 })))[0]?.entries ?? [];
+        const entry = (id: string) => {
+            const found = entries.find(e => e.id === id);
+            if (!found) throw new Error(`no notebook entry ${id}`);
+            return found;
+        };
+
+        it('MM-13: gives the place on the Where line, the time alone above it', () => {
+            expect(entries.length).toBe(MM_BOMBER_SCHEDULE.length);
+            for (const event of MM_BOMBER_SCHEDULE) {
+                expect(entry(event.id).where).toBe(event.locationLabel);
+                expect(entry(event.id).when).toBe(event.timeLabel);
+            }
+        });
+
+        it('MM-13: names no reward in a title', () => {
+            const parts = (reward: string) => reward.split(/\s*&\s*/);
+            const repeating = MM_BOMBER_SCHEDULE.filter(ev =>
+                parts(ev.rewardLabel).some(r => ev.title.includes(r)),
+            ).map(ev => ev.title);
+            expect(repeating).toEqual([]);
+        });
+
+        it.each([
+            ['anju_kafei_talk', "Kafei's Mask"],
+            ['romani_practice', 'Powder Keg'],
+            ['anju_midnight_letter', 'Room Key'],
+            ['sakon_robbery', 'sword'],
+            ['romani_aliens', 'Inverted Song of Time'],
+            ['kamaro_dance', 'Song of Healing'],
+            ['guru_guru_laundry', 'Human form'],
+            ['cucco_shack_grog', 'Bremen Mask'],
+            ['mountain_smithy_gilded', 'Gold Dust'],
+            ['kafei_pendant_day2', 'letter to Kafei'],
+            ['cremia_milk_escort', 'barn defended'],
+            ['milk_bar_gorman_troupe', "Romani's Mask"],
+        ])('MM-13: %s needs %s, on its Needs line only', (id, need) => {
+            const e = entry(id);
+            expect(e.needsText).toContain(need);
+            expect(`${e.title} ${e.detail ?? ''}`).not.toContain(need);
+        });
+    });
+
     /* Regression: an unread inventory read as "0/20 masks" in the notebook and to the AI. */
     it('claims no mask counts or rewards when the inventory is not read', () => {
         const invItems = [0x37, ...Array<number>(47).fill(0xff)]; /* Kafei's Mask */
@@ -160,10 +213,24 @@ describe('2ship2harkinian pack ↔ decoder', () => {
         expect(aroma(read)).toBe('done');
         expect(aroma(unread)).toBeDefined();
         expect(aroma(unread)).not.toBe('done');
-        expect(pack.ui?.timelines?.(read)[0]?.subtitle).toMatch(/1\/20 masks/);
+        expect(pack.ui?.timelines?.(read)[0]?.subtitle).toMatch(/1\/24 masks/);
         expect(pack.ui?.timelines?.(unread)[0]?.subtitle ?? '').not.toMatch(/masks/);
-        expect((pack.describeState?.(read) ?? []).join('\n')).toMatch(/1\/20 masks/);
+        expect((pack.describeState?.(read) ?? []).join('\n')).toMatch(/1\/24 masks/);
         expect((pack.describeState?.(unread) ?? []).join('\n')).not.toMatch(/masks|Giants/);
+    });
+
+    /* Regression: the notebook said "0/20 masks" (forms left out) while Items' Masks grid said "1/24" */
+    it('MM-11: counts masks as the Masks grid does, the forms included', () => {
+        const invItems = [0x37, 0x32, ...Array<number>(46).fill(0xff)]; /* Kafei's Mask, Deku Mask */
+        const state = decodeTwoShipSnapshot(snapshot({ day: 2, invItems }));
+        const grid = catalogue.inventoryLayouts.find(l => l.id === 'masks');
+        if (grid?.kind !== 'slotGrid') throw new Error('no Masks grid');
+        const held = grid.slots.filter(id => typeof id === 'string' && state.inventory?.includes(id));
+        expect(held).toHaveLength(2);
+        const count = `${held.length}/${grid.slots.length} masks`;
+        expect(count).toBe('2/24 masks');
+        expect(pack.ui?.timelines?.(state)[0]?.subtitle).toContain(count);
+        expect((pack.describeState?.(state) ?? []).join('\n')).toContain(count);
     });
 
     it('derives chapter steps from songs and remains', () => {
@@ -299,6 +366,25 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
     it('MM-08: no Ref entry or mask lists rewards by count in its prose', () => {
         expect(entries.length).toBeGreaterThan(0);
         expect(countedRewardsInProse(entries)).toEqual([]);
+    });
+
+    it('MM-15: the forms are drawn with their masks, as Items draws them', () => {
+        const forms = (catalogue.reference ?? []).find(s => s.id === 'transformation_forms');
+        expect(forms?.entries.map(e => e.item)).toEqual([
+            'deku_mask',
+            'goron_mask',
+            'zora_mask',
+            'fierce_deity_mask',
+        ]);
+        expect(forms?.entries.filter(e => e.rows)).toEqual([]);
+    });
+
+    it('MM-15: the Gilded Sword gives its Where and Needs apart, not one arrow sentence', () => {
+        const sword = entries.find(e => e.id === 'smithy_gilded_sword');
+        expect(sword?.item).toBe('gilded_sword');
+        expect(sword?.where).toMatch(/Mountain Smithy/);
+        expect(sword?.needsText).toMatch(/Razor Sword.*Gold Dust/);
+        expect(entries.flatMap(e => e.rows ?? []).filter(r => /->|→/.test(r.detail))).toEqual([]);
     });
 
     it("MM-09: a mask's slot opens its Where and Needs lines, not one line of prose", () => {

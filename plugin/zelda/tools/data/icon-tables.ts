@@ -7,8 +7,11 @@
 export const MM_ICON_RESOURCES: Readonly<Record<string, string>> = {
     /* the title screen's ZELDA logo, the header's (the theme's logo) */
     game_logo: 'objects/object_mag/gTitleScreenZeldaLogoTex',
+    adults_wallet: 'icon_item_static_yar/gItemIconAdultsWalletTex',
     all_night_mask: 'icon_item_static_yar/gItemIconAllNightMaskTex',
     blast_mask: 'icon_item_static_yar/gItemIconBlastMaskTex',
+    /* the smallest bag's, as Ocarina of Time's Bomb Bag card draws its */
+    bomb_bag: 'icon_item_static_yar/gItemIconBombBag20Tex',
     bombchu: 'icon_item_static_yar/gItemIconBombchuTex',
     bombers_notebook: 'icon_item_static_yar/gItemIconBombersNotebookTex',
     bombs: 'icon_item_static_yar/gItemIconBombTex',
@@ -40,6 +43,7 @@ export const MM_ICON_RESOURCES: Readonly<Record<string, string>> = {
     goron_mask: 'icon_item_static_yar/gItemIconGoronMaskTex',
     great_fairys_mask: 'icon_item_static_yar/gItemIconGreatFairyMaskTex',
     great_fairys_sword: 'icon_item_static_yar/gItemIconGreatFairysSwordTex',
+    heart_container: 'icon_item_24_static_yar/gQuestIconHeartContainerTex',
     heart_piece: 'icon_item_24_static_yar/gQuestIconPieceOfHeartTex',
     heros_bow: 'icon_item_static_yar/gItemIconBowTex',
     heros_shield: 'icon_item_static_yar/gItemIconHerosShieldTex',
@@ -112,6 +116,8 @@ export const OOT_ICON_SYMBOLS: Readonly<Record<string, string>> = {
     broken_gorons_sword: 'gItemIconBrokenGoronsSwordTex',
     bullet_bag: 'gItemIconBulletBag30Tex',
     bunny_hood: 'gItemIconMaskBunnyHoodTex',
+    /* the minimap's chest mark (parameter_static, 8x8): the one chest picture the game draws */
+    chest: 'gMapChestIconTex',
     claim_check: 'gItemIconClaimCheckTex',
     cojiro: 'gItemIconCojiroTex',
     compass: 'gQuestIconDungeonCompassTex',
