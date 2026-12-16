@@ -1,6 +1,7 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { item } from './guide-reference.js';
 import { SKULLTULA_REWARDS } from './missions.js';
+import { getQuestItemReveal } from './reveals.js';
 
 /*
  * The quest screen's items, as Quest's slot sections: where each comes from and what it's for.
@@ -9,12 +10,14 @@ import { SKULLTULA_REWARDS } from './missions.js';
  */
 
 const STONE_USE = 'With the other two, it lets the Song of Time open the Door of Time';
+/* each where names the boss that guards it: a "?" until the boss is met (QUEST_ITEM_REVEALS) */
 const stone = (id: string, title: string, where: string): ReferenceEntry => ({
     id,
     title,
     item: id,
     where,
     uses: [STONE_USE],
+    revealWhen: getQuestItemReveal(id),
 });
 
 const SAGE_USE = 'Shows its sage has awoken';
@@ -25,12 +28,14 @@ const medallion = (id: string, title: string, where: string, ...uses: string[]):
     item: id,
     where,
     uses: [SAGE_USE, ...uses],
+    revealWhen: getQuestItemReveal(id),
 });
 
 export const QUEST_STATUS: ReferenceSection[] = [
     {
         id: 'medallions',
-        title: 'Sage Medallions',
+        /* always drawn: the Sages wake after the seven-year skip */
+        title: 'Medallions',
         defaultOpen: true,
         slots: { columns: 6 },
         entries: [

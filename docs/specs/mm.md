@@ -50,3 +50,11 @@
   sentence of arrows. _(the core's design rules 1, 7 and 10, from the 2026-12-16 design audit)_
 - **MM-16** With no quiver or bomb bag yet, its card says "None", never a dash a player could
   read as not reported. _(the core's design rule 4, from the 2026-12-16 design audit)_
+- **MM-17** A Great Fairy or Spider House quest is titled by its place ("Woodfall", "Swamp
+  Spider House"), with where its fairies are, what it takes and what it gives on its own Where,
+  Needs and Reward lines, never the reward as its title or the place and needs in one detail
+  line. _(the core's design rule 10 and MISSIONS-23, from the 2026-12-16 design audit's M5)_
+- **MM-18** Majora's Mask's always-drawn text names places, not bosses or the Giants: a temple's
+  quest says where and "beat its boss", the Clock Tower's last quest waits for a freed Giant (a
+  Boss Remains held), and what a reset keeps waits for the Song of Time, at the core's spoiler
+  levels 1 and 2. _(the core's design rule 11 and SPOILERS-06, 17; sdk 0.6.0)_

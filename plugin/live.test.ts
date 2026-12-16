@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { checkCatalogue, packViewsFor, type AssetOutput, type GameState, type InputFile } from '@gameslate/sdk';
+import { checkCatalogue, packViewsFor, spoilerProblems, type AssetOutput, type GameState, type InputFile } from '@gameslate/sdk';
 import { buildPlugin } from '@gameslate/sdk/build';
 import {
     AssetSandbox,
@@ -64,6 +64,9 @@ describe('in the sandbox', () => {
         expect(plugin.live.packs.map(p => p.id)).toEqual(['ship-of-harkinian', '2ship2harkinian']);
         expect(plugin.assets?.games.sort()).toEqual(['2ship2harkinian', 'ship-of-harkinian']);
         for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);
+        /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the core's
+         * spoiler level would hold the gated thing back and the text would give it away */
+        for (const pack of plugin.live.packs) expect(spoilerProblems(pack.catalogue)).toEqual([]);
     });
 
     it.each([

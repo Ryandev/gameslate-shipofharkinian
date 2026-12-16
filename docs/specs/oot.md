@@ -53,3 +53,11 @@
 - **OOT-18** A Quest secret that is an item (Din's Fire, Farore's Wind, Nayru's Love, Biggoron's
   Sword) draws the item's picture, as Items does. _(the core's design rules 1 and 7, from the
   2026-12-16 design audit)_
+- **OOT-19** Quest's Gold Skulltulas and Pieces of Heart entries draw the game's token and heart
+  piece, as their counters do. _(the core's design rule 1 and QUEST-08, from the 2026-12-16
+  design audit's O3)_
+- **OOT-20** Ocarina of Time's always-drawn text names places, not bosses or the second half, at
+  the core's spoiler levels 1 and 2: everything after the seven-year skip (Sheik, the Sages,
+  Ganon's Castle, Link grown) waits for the Master Sword; a dungeon's boss, and the stone or
+  medallion that names it, wait for the dungeon's item; the escape and the last fight wait for
+  the collapsing castle. _(the core's design rule 11 and SPOILERS-06, 17; sdk 0.6.0)_

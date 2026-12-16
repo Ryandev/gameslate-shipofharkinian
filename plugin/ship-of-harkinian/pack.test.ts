@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { GameState } from '@gameslate/sdk';
 import type { SohRawSnapshot } from './decode.js';
 import { decodeSohSnapshot } from './decode.js';
@@ -8,6 +10,7 @@ import {
     getCollectibleStatus,
     getMissionStatus,
     isPinCollected,
+    spoilerProblems,
     variantShuffling,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
@@ -89,6 +92,10 @@ function emittableItemIds(): Set<string> {
 }
 
 describe('ship-of-harkinian pack ↔ decoder', () => {
+    /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen (OOT-20) */
+    it('OOT-20: gives no gated name away in always-drawn text', () =>
+        expect(spoilerProblems(pack.catalogue)).toEqual([]));
+
     it('catalogue items and decoder emittable item ids match 1:1 (no drift, no uncatalogued items)', () => {
         const emittable = emittableItemIds();
         const declared = new Set(pack.catalogue.items.map(i => i.id));
@@ -136,6 +143,12 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
         ])('%s', (_, state, want) => {
             if (!poe) throw new Error('no bottle_poes entry');
             expect(getCollectibleStatus(poe, state)).toBe(want);
+        });
+        /* the README said "Not tracked" after the count worked it out (2026-12-16) */
+        it('is not listed as not tracked in the README', () => {
+            const readme = fs.readFileSync(path.join(import.meta.dirname, 'README.md'), 'utf8');
+            const limitations = readme.slice(readme.indexOf('## Limitations'));
+            expect(limitations.split('\n').filter(l => /Not tracked/.test(l) && /Poe/.test(l))).toEqual([]);
         });
         it("is untracked while the count isn't read", () => {
             if (!poe) throw new Error('no bottle_poes entry');

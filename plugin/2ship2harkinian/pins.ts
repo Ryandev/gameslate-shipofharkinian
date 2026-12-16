@@ -142,6 +142,6 @@ export const chips: CatalogueChip[] = [
     {
         id: 'where_next',
         label: 'Where should I head next?',
-        prompt: 'Based on my masks, songs and freed Giants, where should my main path lead next from {location}?',
+        prompt: 'Based on my masks, songs and Boss Remains, where should my main path lead next from {location}?',
     },
 ];

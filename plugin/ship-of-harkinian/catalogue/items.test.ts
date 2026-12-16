@@ -86,6 +86,16 @@ describe('pictures (design rules 1 and 5)', () => {
         expect(named.filter(([, icon]) => !built.has(icon))).toEqual([]);
     });
 
+    /* the design audit's O3: the only Ref rows with no picture, beside pictured counters */
+    it.each([
+        ['gold_skulltulas', 'gold_skulltula'],
+        ['hearts', 'heart_piece'],
+    ])('OOT-19: the Secrets entry %s draws the %s the extractor builds', (id, icon) => {
+        const entry = reference.flatMap(s => s.entries).find(e => e.id === id);
+        expect(entry?.icon).toBe(icon);
+        expect(built.has(icon)).toBe(true);
+    });
+
     it("OOT-16: every checklist set has a picture, the Chests the minimap's chest", () => {
         expect(catalogue.collectibles.filter(c => !c.icon).map(c => c.id)).toEqual([]);
         expect(catalogue.collectibles.find(c => c.id === 'chests')?.icon).toBe('chest');

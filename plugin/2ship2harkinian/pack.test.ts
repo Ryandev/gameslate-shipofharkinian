@@ -7,6 +7,7 @@ import {
     getMissionStatus,
     isPinCollected,
     isPinHidden,
+    spoilerProblems,
 } from '@gameslate/sdk';
 import { TimelineViewSchema, variantShuffling, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
@@ -352,6 +353,31 @@ describe('2ship2harkinian wrapper gaps', () => {
 });
 
 describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", () => {
+    const mission = (id: string) => {
+        const m = catalogue.missions.find(x => x.id === id);
+        if (!m) throw new Error(`no mission ${id}`);
+        return m;
+    };
+
+    /* the design audit's M5: the reward was the title, the place and needs one detail line */
+    it.each<[string, string, string | undefined, string, string]>([
+        ['fairy_clock_town', 'Clock Town', 'North Clock Town', '1 Stray Fairy', "Magic Meter & Great Fairy's Mask"],
+        ['fairy_woodfall', 'Woodfall', 'Woodfall Temple', '15 Stray Fairies', 'Great Spin Attack'],
+        ['fairy_stone_tower', 'Stone Tower', 'Stone Tower Temple', '15 Stray Fairies', "Great Fairy's Sword"],
+        ['spider_swamp', 'Swamp Spider House', undefined, '30 Gold Skulltulas', 'Mask of Truth'],
+        ['spider_ocean', 'Oceanside Spider House', undefined, '30 Gold Skulltulas, claimed on Day 1', "Giant's Wallet"],
+    ])('MM-17: %s is titled %s, with its Where, Needs and Reward lines and no detail', (id, title, where, needs, reward) => {
+        const m = mission(id);
+        expect(m.title).toBe(title);
+        expect(m.where).toBe(where);
+        expect(m.needsText).toBe(needs);
+        expect(m.reward).toBe(reward);
+        expect(m.detail).toBeUndefined();
+    });
+
+    it('MM-18: gives no gated name away in always-drawn text', () =>
+        expect(spoilerProblems(catalogue)).toEqual([]));
+
     const entries = [...entriesOf(catalogue.reference ?? []), ...(catalogue.itemGuide ?? [])];
 
     it('MM-08: the bank gives its rewards one tier a line, the rupees deposited first', () => {

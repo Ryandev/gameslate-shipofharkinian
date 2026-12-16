@@ -1,4 +1,5 @@
 import type { Walkthrough } from '@gameslate/sdk';
+import { AT_THE_COLLAPSE, bossMet, TIME_SKIPPED } from './reveals.js';
 
 /*
  * The story in chapters: enough to get unstuck, not a full route. Our own words, cut from the
@@ -62,6 +63,7 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'gohma',
+                    revealWhen: bossMet('slingshot'),
                     title: 'Defeat Queen Gohma',
                     text: 'Look up as you enter. When her eye turns red, a slingshot shot brings her down; strike while she’s stunned.',
                     done: { flag: 'deku_tree_clear' },
@@ -171,6 +173,7 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'king_dodongo',
+                    revealWhen: bossMet('bombs'),
                     title: 'Defeat King Dodongo',
                     text: 'When he inhales, throw a bomb into his mouth, then slash him while he’s stunned. Stay clear when he rolls.',
                     done: { flag: 'dodongo_clear' },
@@ -218,6 +221,7 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'barinade',
+                    revealWhen: bossMet('boomerang'),
                     title: 'Defeat Barinade',
                     text: 'Cut the cords to the ceiling with the Boomerang, then knock out the jellyfish around it, then strike its body while it’s stunned.',
                     done: { flag: 'jabu_clear' },
@@ -227,7 +231,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'temple_of_time',
-            title: 'Seven years on',
+            title: 'The Temple of Time',
             locationId: 'temple_of_time',
             steps: [
                 {
@@ -245,6 +249,7 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'master_sword',
+                    revealWhen: TIME_SKIPPED,
                     title: 'Draw the Master Sword',
                     text: 'Pull it free and you wake seven years later. Returning the sword to its pedestal makes you a child again, for places only a child can reach.',
                     done: { has: 'master_sword' },
@@ -253,6 +258,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'forest_temple',
+            revealWhen: TIME_SKIPPED,
             title: 'The Forest Temple',
             locationId: 'forest_temple',
             steps: [
@@ -266,6 +272,8 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'minuet',
+                    /* the song's own Ref gate: the title names it */
+                    revealWhen: { has: 'song_minuet' },
                     title: 'Learn the Minuet of Forest',
                     text: 'Slip past the Moblins in the Sacred Forest Meadow’s maze. Sheik teaches the song at the top; Hookshot up the tree branch to the temple.',
                     done: { has: 'song_minuet' },
@@ -280,6 +288,7 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'phantom_ganon',
+                    revealWhen: bossMet('fairy_bow'),
                     title: 'Defeat Phantom Ganon',
                     text: 'Only one rider from the paintings is real: shoot that one. On foot, bat his energy ball back with your sword until it hits him. Back at the Temple of Time, Sheik teaches the Prelude of Light, a way back there from anywhere.',
                     done: { has: 'medallion_forest' },
@@ -289,6 +298,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'fire_temple',
+            revealWhen: TIME_SKIPPED,
             title: 'The Fire Temple',
             locationId: 'fire_temple',
             steps: [
@@ -301,6 +311,8 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'bolero',
+                    /* the song's own Ref gate: the title names it */
+                    revealWhen: { has: 'song_bolero' },
                     title: 'Learn the Bolero of Fire',
                     text: 'Through Darunia’s room into the crater; Sheik teaches the song by the broken bridge. Hookshot across to the temple.',
                     done: { has: 'song_bolero' },
@@ -315,6 +327,7 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'volvagia',
+                    revealWhen: bossMet('megaton_hammer'),
                     title: 'Defeat Volvagia',
                     text: 'When the dragon’s head rises from a lava pit, hit it with the hammer, then slash.',
                     done: { has: 'medallion_fire' },
@@ -324,6 +337,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'water_temple',
+            revealWhen: TIME_SKIPPED,
             title: 'The Ice Cavern and the Water Temple',
             locationId: 'water_temple',
             steps: [
@@ -357,6 +371,7 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'morpha',
+                    revealWhen: bossMet('longshot'),
                     title: 'Defeat Morpha',
                     text: 'Longshot its core out of the water, then strike it. The lake fills again after.',
                     done: { has: 'medallion_water' },
@@ -366,17 +381,22 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'shadow_temple',
+            revealWhen: TIME_SKIPPED,
             title: 'Kakariko’s well and the Shadow Temple',
             locationId: 'shadow_temple',
             steps: [
                 {
                     id: 'nocturne',
+                    /* the song's own Ref gate: the title names it */
+                    revealWhen: { has: 'song_nocturne' },
                     title: 'Learn the Nocturne of Shadow',
                     text: 'Sheik teaches it in burning Kakariko; it warps you to the ledge outside the temple.',
                     done: { has: 'song_nocturne' },
                 },
                 {
                     id: 'song_of_storms',
+                    /* the song's own Ref gate: the title names it */
+                    revealWhen: { has: 'song_storms' },
                     title: 'Learn the Song of Storms',
                     text: 'As an adult, the man at the windmill’s organ plays it at you. Play it back.',
                     done: { has: 'song_storms' },
@@ -400,6 +420,7 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'bongo_bongo',
+                    revealWhen: bossMet('hover_boots'),
                     title: 'Defeat Bongo Bongo',
                     text: 'Stun both hands with arrows or the Hookshot, then shoot the eye (Lens on) and slash.',
                     done: { has: 'medallion_shadow' },
@@ -409,6 +430,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'spirit_temple',
+            revealWhen: TIME_SKIPPED,
             title: 'Gerudo Fortress and the Spirit Temple',
             locationId: 'spirit_temple',
             steps: [
@@ -444,6 +466,7 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'twinrova',
+                    revealWhen: bossMet('mirror_shield'),
                     title: 'Defeat Twinrova',
                     text: 'Catch one witch’s blast on the Mirror Shield and turn it on the other. Merged, soak up three of one element and release it at her.',
                     done: { has: 'medallion_spirit' },
@@ -453,6 +476,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'ganons_castle',
+            revealWhen: TIME_SKIPPED,
             title: 'Ganon’s Castle',
             locationId: 'inside_ganons_castle',
             steps: [
@@ -537,11 +561,13 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'escape',
+                    revealWhen: AT_THE_COLLAPSE,
                     title: 'Escape with Zelda',
                     text: 'Three minutes before the tower falls. Stay by Zelda, who opens the barred ways; when flames ring her, beat both Stalfos quickly or they rise again.',
                 },
                 {
                     id: 'ganon',
+                    revealWhen: AT_THE_COLLAPSE,
                     title: 'Defeat Ganon',
                     text: 'He knocks the Master Sword away: use Biggoron’s Sword or the Hammer. A Light Arrow to the face drops his tail; get behind and hit it. When he falls, fetch the Master Sword. The final blow, with Zelda holding him, needs it.',
                     needs: ['light_arrows'],

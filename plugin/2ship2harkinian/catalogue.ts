@@ -3,6 +3,7 @@ import type {
     CatalogueCounter,
     CatalogueItem,
     CatalogueMission,
+    Condition,
     ReferenceEntry,
     ReferenceSection,
 } from '@gameslate/sdk';
@@ -129,6 +130,9 @@ export const counters: CatalogueCounter[] = [
     { id: 'clockMinutes', label: 'Clock' },
 ];
 
+/* The Giants are first seen once a boss falls and its Giant is freed: any Boss Remains held. */
+const GIANTS_MET: Condition = { any: MM_BOSS_REMAINS.map(r => ({ has: r.id })) };
+
 /* Main-story chapters share a group and section; each is a plain mission otherwise. */
 const chapter = (m: Omit<CatalogueMission, 'group' | 'section'>): CatalogueMission => ({
     ...m,
@@ -147,7 +151,7 @@ const missions: CatalogueMission[] = [
     chapter({
         id: 'woodfall',
         title: 'Southern Swamp & Woodfall Temple',
-        detail: "Woodfall · Odolwa's Remains",
+        where: 'Woodfall',
         done: { has: 'remains_odolwa' },
         steps: [
             {
@@ -157,16 +161,16 @@ const missions: CatalogueMission[] = [
             },
             {
                 id: 'odolwa',
-                label: 'Clear Woodfall Temple and defeat Odolwa',
+                label: 'Clear Woodfall Temple and beat its boss',
                 done: { has: 'remains_odolwa' },
             },
         ],
-        ask: 'What should I do next to free the first Giant in Woodfall?',
+        ask: 'What should I do next in Woodfall?',
     }),
     chapter({
         id: 'snowhead',
         title: 'Mountain Village & Snowhead Temple',
-        detail: "Snowhead · Goht's Remains",
+        where: 'Snowhead',
         done: { has: 'remains_goht' },
         steps: [
             {
@@ -176,7 +180,7 @@ const missions: CatalogueMission[] = [
             },
             {
                 id: 'goht',
-                label: 'Clear Snowhead Temple and defeat Goht',
+                label: 'Clear Snowhead Temple and beat its boss',
                 done: { has: 'remains_goht' },
             },
         ],
@@ -185,7 +189,7 @@ const missions: CatalogueMission[] = [
     chapter({
         id: 'great_bay',
         title: 'Great Bay Coast & Great Bay Temple',
-        detail: "Great Bay · Gyorg's Remains",
+        where: 'Great Bay',
         done: { has: 'remains_gyorg' },
         steps: [
             {
@@ -195,7 +199,7 @@ const missions: CatalogueMission[] = [
             },
             {
                 id: 'gyorg',
-                label: 'Clear Great Bay Temple and defeat Gyorg',
+                label: 'Clear Great Bay Temple and beat its boss',
                 done: { has: 'remains_gyorg' },
             },
         ],
@@ -204,7 +208,7 @@ const missions: CatalogueMission[] = [
     chapter({
         id: 'ikana',
         title: 'Ikana Canyon & Stone Tower Temple',
-        detail: "Ikana · Twinmold's Remains",
+        where: 'Ikana',
         done: { has: 'remains_twinmold' },
         steps: [
             {
@@ -214,7 +218,7 @@ const missions: CatalogueMission[] = [
             },
             {
                 id: 'twinmold',
-                label: 'Clear Stone Tower Temple and defeat Twinmold',
+                label: 'Clear Stone Tower Temple and beat its boss',
                 done: { has: 'remains_twinmold' },
             },
         ],
@@ -227,35 +231,40 @@ const missions: CatalogueMission[] = [
         section: 'Main Story',
         detail: 'Clock Tower Rooftop · Midnight Day 3',
         done: { flag: 'game_complete' },
+        revealWhen: GIANTS_MET,
         availableWhen: { all: MM_BOSS_REMAINS.map(r => ({ has: r.id })) },
         ask: 'All four Giants are free. What do I do on the Clock Tower at the end of the third day?',
     },
     ...MM_GREAT_FAIRY_FOUNTAINS.map((f): CatalogueMission => ({
         id: `fairy_${f.id}`,
-        title: f.reward,
+        title: f.place,
         group: 'side',
         section: 'Great Fairy Fountains',
-        detail: f.temple,
+        where: f.temple,
+        needsText: `${f.target} Stray ${f.target === 1 ? 'Fairy' : 'Fairies'}`,
+        reward: f.reward,
         done: f.statKey ? { counter: f.statKey, gte: f.target } : { has: 'great_fairys_mask' },
         ...(f.statKey ? { progress: { counter: f.statKey, target: f.target } } : {}),
         ask: `How do I return all the Stray Fairies for the ${f.temple} Great Fairy?`,
     })),
     {
         id: 'spider_swamp',
-        title: 'Mask of Truth',
+        title: 'Swamp Spider House',
         group: 'side',
         section: 'Spider Houses',
-        detail: 'Swamp Spider House · 30 Gold Skulltulas',
+        needsText: '30 Gold Skulltulas',
+        reward: 'Mask of Truth',
         done: { any: [{ counter: 'swampSkulltulas', gte: 30 }, { has: 'mask_of_truth' }] },
         progress: { counter: 'swampSkulltulas', target: 30 },
         ask: 'Where are the Gold Skulltulas I still need in the Swamp Spider House?',
     },
     {
         id: 'spider_ocean',
-        title: "Giant's Wallet",
+        title: 'Oceanside Spider House',
         group: 'side',
         section: 'Spider Houses',
-        detail: 'Oceanside Spider House · 30 Gold Skulltulas (claim on Day 1)',
+        needsText: '30 Gold Skulltulas, claimed on Day 1',
+        reward: "Giant's Wallet",
         done: {
             any: [
                 { counter: 'oceanSkulltulas', gte: 30 },
@@ -299,7 +308,16 @@ const reference: ReferenceSection[] = [
         entries: [
             ...(card.tiers ? [{ id: `${card.id}_tiers`, ...card.tiers }] : []),
             ...(card.entries ?? []),
-            ...(card.rows ? [{ id: `${card.id}_rows`, title: card.title, rows: card.rows }] : []),
+            ...(card.rows
+                ? [
+                      {
+                          id: `${card.id}_rows`,
+                          title: card.rowsTitle ?? card.title,
+                          rows: card.rows,
+                          ...(card.revealWhen ? { revealWhen: card.revealWhen } : {}),
+                      },
+                  ]
+                : []),
         ],
     })),
 ];

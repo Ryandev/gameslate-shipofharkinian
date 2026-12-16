@@ -1,6 +1,7 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { PAUSE_SCREEN_ORDER } from './items.js';
 import { SKULLTULA_REWARDS } from './missions.js';
+import { TIME_SKIPPED } from './reveals.js';
 
 /*
  * The guide's Reference: what each item does and where it is, and the secrets worth finding.
@@ -118,6 +119,8 @@ const secrets: ReferenceEntry[] = [
     {
         id: 'gold_skulltulas',
         title: 'Gold Skulltulas',
+        /* the quest screen's token, as the Gold Skulltulas counter draws it (QUEST-08) */
+        icon: 'gold_skulltula',
         summary: '100 hidden spiders; their tokens buy rewards at the House of Skulltula.',
         where: 'Many come out only at night; others are behind bombable walls or soft soil.',
         needsText: SKULLTULA_NEEDS,
@@ -127,6 +130,7 @@ const secrets: ReferenceEntry[] = [
     {
         id: 'hearts',
         title: 'Pieces of Heart',
+        icon: 'heart_piece',
         summary: 'Four make a new heart: 36 are hidden around Hyrule.',
         where: 'Minigames, grottos, high ledges and people’s favours.',
         notes: ['Every boss also leaves a Heart Container.'],
@@ -136,6 +140,8 @@ const secrets: ReferenceEntry[] = [
         id: 'biggoron',
         title: 'Biggoron’s Sword',
         item: 'biggoron_sword',
+        /* an adult's trade */
+        revealWhen: TIME_SKIPPED,
         summary: 'The strongest two-handed blade, at the end of a long trade chain.',
         where: 'Start as an adult with the Pocket Egg from Anju in Kakariko.',
         notes: ['The Missions tab tracks each trade.'],
@@ -144,6 +150,8 @@ const secrets: ReferenceEntry[] = [
     {
         id: 'scarecrow',
         title: 'Scarecrow’s Song',
+        /* its where says Link grows up */
+        revealWhen: TIME_SKIPPED,
         summary: 'Your own tune, which calls a scarecrow to hookshot to.',
         where: 'Teach the scarecrows at Lake Hylia a tune as a child, then play it back to them as an adult.',
     },

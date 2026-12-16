@@ -1,6 +1,6 @@
 /* Hand-written Majora's Mask reference data (names, places, timings), shared by the catalogue and the schedule. */
 
-import type { ReferenceEntry } from '@gameslate/sdk';
+import type { Condition, ReferenceEntry } from '@gameslate/sdk';
 
 export type MmNote = 'A' | 'up' | 'down' | 'left' | 'right';
 
@@ -108,6 +108,10 @@ export interface MmQuickRefCard {
     title: string;
     badge: string;
     rows?: Array<{ label: string; detail: string }>;
+    /** the rows' own title, under the card's */
+    rowsTitle?: string;
+    /** when the rows are safe to show (the core's spoiler levels) */
+    revealWhen?: Condition;
     /** what reaching a count gives, drawn one tier a line before the rows (design rule 10) */
     tiers?: { title: string; where: string; reward: Array<{ count: number; text: string }> };
     /** entries of their own, after the tiers: a thing with a picture (a form's mask) or with
@@ -118,8 +122,12 @@ export interface MmQuickRefCard {
 export const MM_QUICK_REFERENCE_CARDS: MmQuickRefCard[] = [
     {
         id: 'cycle_persistence',
-        title: 'Song of Time — Kept vs Reset',
-        badge: '3-Day Cycle',
+        /* always drawn: the Song of Time is gated until learned, so the heading names the cycle */
+        title: 'The Three-Day Cycle',
+        badge: 'Kept vs Reset',
+        rowsTitle: 'What the Song of Time keeps',
+        /* what a reset keeps is learned with the song that resets: the song's own Ref gate */
+        revealWhen: { has: 'song_time' },
         rows: [
             {
                 label: 'Kept Forever',

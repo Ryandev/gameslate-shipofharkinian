@@ -93,6 +93,9 @@ export const MM_OWL_STATUES: MmOwlStatueMeta[] = [
 
 export interface MmGreatFairyMeta {
     id: string;
+    /** the fountain's place: the mission's title, under the Great Fairy Fountains heading */
+    place: string;
+    /** where its Stray Fairies are */
     temple: string;
     statKey?: 'fairiesWoodfall' | 'fairiesSnowhead' | 'fairiesGreatBay' | 'fairiesStoneTower';
     target: number;
@@ -103,6 +106,7 @@ export interface MmGreatFairyMeta {
 export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
     {
         id: 'clock_town',
+        place: 'Clock Town',
         temple: 'North Clock Town',
         target: 1,
         iconId: 'great_fairys_mask',
@@ -110,6 +114,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
     },
     {
         id: 'woodfall',
+        place: 'Woodfall',
         temple: 'Woodfall Temple',
         statKey: 'fairiesWoodfall',
         target: 15,
@@ -118,6 +123,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
     },
     {
         id: 'snowhead',
+        place: 'Snowhead',
         temple: 'Snowhead Temple',
         statKey: 'fairiesSnowhead',
         target: 15,
@@ -126,6 +132,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
     },
     {
         id: 'great_bay',
+        place: 'Great Bay',
         temple: 'Great Bay Temple',
         statKey: 'fairiesGreatBay',
         target: 15,
@@ -134,6 +141,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
     },
     {
         id: 'stone_tower',
+        place: 'Stone Tower',
         temple: 'Stone Tower Temple',
         statKey: 'fairiesStoneTower',
         target: 15,

@@ -1,5 +1,6 @@
 import type { CatalogueMission, Condition } from '@gameslate/sdk';
 import { BONUS_MASKS, MASK_SHOP, SPELLS, TRADE_SEQUENCE } from './items.js';
+import { getQuestItemReveal, TIME_SKIPPED } from './reveals.js';
 
 const stone = (id: string, title: string, dungeon: string): CatalogueMission => ({
     id: `stone_${id}`,
@@ -8,6 +9,7 @@ const stone = (id: string, title: string, dungeon: string): CatalogueMission => 
     section: 'Spiritual Stones',
     detail: dungeon,
     done: { has: id },
+    revealWhen: getQuestItemReveal(id),
     ask: `How do I reach ${dungeon} and obtain ${title} from my current progress?`,
 });
 
@@ -15,9 +17,10 @@ const medallion = (id: string, title: string, dungeon: string): CatalogueMission
     id: `medallion_${id}`,
     title,
     group: 'main',
-    section: 'Sage Medallions',
+    section: 'Medallions',
     detail: dungeon,
     done: { has: `medallion_${id}` },
+    revealWhen: getQuestItemReveal(`medallion_${id}`),
     ask: `How do I reach ${dungeon} and obtain the ${title} from my current progress?`,
 });
 
@@ -61,10 +64,12 @@ export const missions: CatalogueMission[] = [
     medallion('spirit', 'Spirit Medallion', 'Spirit Temple'),
     {
         id: 'ganons_castle',
-        title: "Light Arrows & Ganon's Castle",
+        title: "Ganon's Castle",
         group: 'main',
-        section: "Ganon's Castle",
+        /* always drawn: the place it stands, not the castle that replaces it */
+        section: 'Hyrule Castle',
         detail: "Temple of Time → Inside Ganon's Castle",
+        revealWhen: TIME_SKIPPED,
         done: { has: 'light_arrows' },
         steps: [
             {
@@ -83,7 +88,7 @@ export const missions: CatalogueMission[] = [
             },
             {
                 id: 'receive_light_arrows',
-                label: 'Meet Zelda in the Temple of Time for the Light Arrows',
+                label: 'With all six, take the Light Arrows at the Temple of Time',
                 done: { has: 'light_arrows' },
             },
         ],
@@ -120,7 +125,7 @@ export const missions: CatalogueMission[] = [
         title: 'Happy Mask Shop',
         group: 'side',
         section: 'Happy Mask Shop',
-        detail: "Child trade sequence in Hyrule Market after showing Zelda's Letter to the Kakariko guard",
+        detail: "Trade sequence in Hyrule Market after showing Zelda's Letter to the Kakariko guard",
         done: {
             any: [
                 { flag: 'paid_bunny_hood' },
@@ -142,7 +147,7 @@ export const missions: CatalogueMission[] = [
         title: 'Epona',
         group: 'side',
         section: 'Side Quests',
-        detail: 'Lon Lon Ranch (Child & Adult)',
+        detail: 'Lon Lon Ranch',
         done: { flag: 'epona_obtained' },
         steps: [
             {
@@ -152,7 +157,8 @@ export const missions: CatalogueMission[] = [
             },
             {
                 id: 'win_ingo_race',
-                label: 'Beat Ingo twice at Lon Lon Ranch as Adult Link (50 rupees)',
+                /* adult only, which the label can't say before the seven-year skip */
+                label: 'Beat Ingo in two races at Lon Lon Ranch (50 rupees)',
                 done: { flag: 'epona_obtained' },
             },
         ],
@@ -201,12 +207,13 @@ export const missions: CatalogueMission[] = [
         steps: [
             {
                 id: 'silver_scale_step',
-                label: "Win Zora's Domain diving game as Child Link for the Silver Scale",
+                label: "Win Zora's Domain diving game for the Silver Scale",
                 done: { any: [{ has: 'silver_scale' }, { has: 'golden_scale' }] },
             },
             {
                 id: 'golden_scale_step',
-                label: 'Catch a 10+ pound fish at Lake Hylia as Adult Link for the Golden Scale',
+                /* adult only, as the Golden Scale's details say once it's held */
+                label: 'Catch a 10+ pound fish at Lake Hylia for the Golden Scale',
                 done: { has: 'golden_scale' },
             },
         ],
@@ -220,6 +227,8 @@ export const missions: CatalogueMission[] = [
         section: 'Optional Melodies',
         detail: "Royal Family's Tomb in Kakariko Graveyard (play Zelda's Lullaby at the royal crest)",
         done: { has: 'song_sun' },
+        /* the song's own Ref gate: the title is the song's name */
+        revealWhen: { has: 'song_sun' },
         ask: "How do I reach the Royal Family's Tomb and learn the Sun's Song?",
     },
 
@@ -230,6 +239,7 @@ export const missions: CatalogueMission[] = [
         section: 'Optional Melodies',
         detail: 'Talk to Guru-Guru inside the Kakariko Windmill as Adult Link with the Ocarina',
         done: { has: 'song_storms' },
+        revealWhen: { has: 'song_storms' },
         ask: 'How do I learn the Song of Storms in Kakariko Village?',
     },
 

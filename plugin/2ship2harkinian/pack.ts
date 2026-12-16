@@ -94,7 +94,7 @@ function describeState(state: GameState): string[] {
         );
     if (s.owned) {
         facts.push(
-            `${masksHeld(s.owned)}/${MM_PAUSE_MASK_GRID_24.length} masks (${s.owned.transformationMasks}/4 of them transformation masks), ${s.owned.bossRemains}/4 Giants freed`,
+            `${masksHeld(s.owned)}/${MM_PAUSE_MASK_GRID_24.length} masks (${s.owned.transformationMasks}/4 of them transformation masks), ${s.owned.bossRemains}/4 Boss Remains`,
         );
     }
     const hearts = readCounter(state, 'heartContainers');

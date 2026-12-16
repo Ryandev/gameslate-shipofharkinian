@@ -1,6 +1,7 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { GUIDE_REFERENCE, usesOf } from './guide-reference.js';
 import { QUEST_ITEMS, QUEST_STATUS } from './quest-status.js';
+import { TIME_SKIPPED } from './reveals.js';
 
 /* Ocarina buttons as glyph names the generic sequence renderer understands. */
 const SONGS: Array<{
@@ -135,12 +136,13 @@ export const reference: ReferenceSection[] = [
     ...GUIDE_REFERENCE,
     {
         id: 'age_items',
-        title: 'Child vs Adult Gear',
-        badge: 'Age Rules',
+        /* always drawn: Link growing up is the seven-year skip, so the heading doesn't say it */
+        title: 'Who Can Use What',
         entries: [
             {
                 id: 'age_rules',
                 title: 'What each age can use',
+                revealWhen: TIME_SKIPPED,
                 rows: [
                     {
                         label: 'Child Only',
@@ -160,12 +162,12 @@ export const reference: ReferenceSection[] = [
     },
     {
         id: 'time_travel',
-        title: 'Switching Ages',
-        badge: 'Temple of Time',
+        title: 'Temple of Time',
         entries: [
             {
                 id: 'switching',
                 title: 'Travelling through time',
+                revealWhen: TIME_SKIPPED,
                 rows: [
                     {
                         label: 'Child → Adult',
