@@ -27,3 +27,7 @@
 - **MM-09** A mask's slot opens labelled Where and Needs lines (the place and the days, then the
   mask, song or form it takes), then how to get it, not one line of prose. _(the maintainer,
   2026-12-16, the core's design rule 10: "I think this split applies to alot")_
+- **MM-10** A Bombers' Notebook entry gives what it earns on its own labelled Reward line, then
+  how to get it, never the reward run into the sentence ("Epona's Song. Clear the Milk Road…").
+  _(the maintainer, 2026-12-16, the core's design rule 10 asked for everywhere that fits; the
+  core's MISSIONS-22, sdk 0.5.17)_

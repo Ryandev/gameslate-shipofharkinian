@@ -69,7 +69,9 @@ function timelines(state: GameState): TimelineView[] {
                 id: e.id,
                 title: e.title,
                 when: `${e.timeLabel} · ${e.locationLabel}`,
-                detail: `${e.rewardLabel}. ${e.summary}`,
+                /* the reward on its own labelled line, never run into the detail (MM-10) */
+                reward: e.rewardLabel,
+                detail: e.summary,
                 status: e.reward === 'obtained' ? 'done' : TIMING[e.timingStatus],
                 ask: `How do I complete "${e.title}" (${e.timeLabel}, ${e.locationLabel}) for the ${e.rewardLabel}?`,
             })),

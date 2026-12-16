@@ -8,10 +8,11 @@ import {
     isPinCollected,
     isPinHidden,
 } from '@gameslate/sdk';
-import { variantShuffling, type GameState } from '@gameslate/sdk';
+import { TimelineViewSchema, variantShuffling, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue, shortMaskName } from './catalogue.js';
 import { MM_PAUSE_MASK_GRID_24 } from './data/masks.js';
+import { MM_BOMBER_SCHEDULE } from './data/bombers.js';
 import { countedRewardsInProse, entriesOf } from '../zelda/entry-prose.js';
 import pack from './pack.js';
 import { twoShipPlugin } from './source.js';
@@ -131,6 +132,20 @@ describe('2ship2harkinian pack ↔ decoder', () => {
         expect(strip?.tone).toBe('warning');
         const [bombers] = pack.ui?.timelines?.(state) ?? [];
         expect(bombers?.entries.length).toBeGreaterThan(5);
+    });
+
+    /* MM-10: the reward on its own line, never the detail's first sentence */
+    it("gives each Bombers' Notebook entry its reward apart from how to get it", () => {
+        const state = decodeTwoShipSnapshot(snapshot({ day: 1 }));
+        const [bombers] = pack.ui?.timelines?.(state) ?? [];
+        const entries = bombers?.entries ?? [];
+        expect(entries.length).toBe(MM_BOMBER_SCHEDULE.length);
+        for (const event of MM_BOMBER_SCHEDULE) {
+            const entry = entries.find(e => e.id === event.id);
+            expect(entry?.reward).toBe(event.rewardLabel);
+            expect(entry?.detail).toBe(event.summary);
+        }
+        expect(TimelineViewSchema.safeParse(bombers).success).toBe(true);
     });
 
     /* Regression: an unread inventory read as "0/20 masks" in the notebook and to the AI. */
