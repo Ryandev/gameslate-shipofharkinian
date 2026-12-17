@@ -39,7 +39,8 @@ const ACTOR = 'actor.';
 const MAP = 'map.';
 const RENDER = 'render.';
 
-const archiveName = (game: ZeldaGame) => `${game}.o2r`;
+/** The port's base archive. */
+export const archiveName = (game: ZeldaGame) => `${game}.o2r`;
 
 export function findArchive(inputs: readonly InputFile[], game: ZeldaGame): InputFile | undefined {
     return inputs.find(f => f.name === archiveName(game));

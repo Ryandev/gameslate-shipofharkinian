@@ -15,6 +15,8 @@ const ORDERS: ReadonlyMap<number, Order> = new Map([
     [0x37804012, 'v64'],
     [0x40123780, 'n64'],
 ]);
+/** A dump's file types, one per byte order (the manifest's ROM locations declare them). */
+export const ROM_FILE_TYPES: readonly Order[] = [...new Set(ORDERS.values())];
 /* the header's 4-character game code (CZLE) and version byte, as the live plugin's build ids */
 const GAME_CODE = 0x3b;
 const VERSION = 0x3f;

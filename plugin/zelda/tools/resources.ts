@@ -16,11 +16,14 @@ const TEXTURE_CACHE_BYTES = 192 * 1024 * 1024;
  * (sorted by name), each preferring its alternate asset (`alt/<path>`), then the base archive.
  */
 
-const CONFIG: Record<ZeldaGame, string> = {
+/** The port's settings file, beside its archive. */
+export const PORT_SETTINGS_FILE: Record<ZeldaGame, string> = {
     oot: 'shipofharkinian.json',
     mm: '2ship2harkinian.json',
 };
-const MOD_ARCHIVE = /^mods\/([^/]+)\.(o2r|otr)$/i;
+/** The texture-pack types read from mods/ (the manifest's port locations declare them). */
+export const MOD_ARCHIVE_TYPES = ['o2r', 'otr'] as const;
+const MOD_ARCHIVE = new RegExp(`^mods/([^/]+)\\.(${MOD_ARCHIVE_TYPES.join('|')})$`, 'i');
 
 /** What the port's settings file says about assets (both on when there's no file). */
 interface PortSettings {
@@ -37,7 +40,7 @@ const objectAt = (value: unknown, key: string): Record<string, unknown> | null =
 };
 
 function portSettings(inputs: readonly InputFile[], game: ZeldaGame): PortSettings {
-    const file = inputs.find(f => f.name === CONFIG[game]);
+    const file = inputs.find(f => f.name === PORT_SETTINGS_FILE[game]);
     /* no settings file: the port runs on its defaults, so these are the real settings */
     if (!file) return { useAlt: true, disabledMods: new Set<string>() };
     let json: unknown;

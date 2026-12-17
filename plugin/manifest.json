@@ -16,6 +16,11 @@
           ],
           "subfolders": [
             "mods"
+          ],
+          "extensions": [
+            ".o2r",
+            ".otr",
+            ".json"
           ]
         },
         {
@@ -27,7 +32,12 @@
             "~/retrodeck/roms/n64",
             "~/.local/share/chimera/content/n64"
           ],
-          "partial": true
+          "partial": true,
+          "extensions": [
+            ".z64",
+            ".v64",
+            ".n64"
+          ]
         }
       ],
       "downloads": [
@@ -65,6 +75,11 @@
           ],
           "subfolders": [
             "mods"
+          ],
+          "extensions": [
+            ".o2r",
+            ".otr",
+            ".json"
           ]
         },
         {
@@ -76,7 +91,12 @@
             "~/retrodeck/roms/n64",
             "~/.local/share/chimera/content/n64"
           ],
-          "partial": true
+          "partial": true,
+          "extensions": [
+            ".z64",
+            ".v64",
+            ".n64"
+          ]
         }
       ],
       "downloads": [
