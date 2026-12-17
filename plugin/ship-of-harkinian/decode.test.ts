@@ -36,23 +36,48 @@ describe('decodeSohSnapshot', () => {
     });
 
     /* fail-loud.md, "The game's own value" (decided 2026-12-17): a hacked save shows as held */
-    it("shows a hacked save's counters as the game holds them, not clamped", () => {
+    it("OOT-21: shows a hacked save's counters and meters as the game holds them, not clamped", () => {
         const state = decodeSohSnapshot({
             ...waterTempleSnapshot(),
             health: 0x400,
             healthCapacity: 0x200,
+            magicLevel: 1,
+            magic: 0x60,
+            magicCapacity: 0x30,
             rupees: 9999,
             gsTokens: 500,
+            smallKeys: 9,
         });
         expect(state).not.toBeNull();
         expect(state.counters).toMatchObject({
             healthPct: 200,
+            magicPct: 200,
             heartContainers: 32,
             rupees: 9999,
             skulltulas: 500,
+            smallKeys: 9,
         });
-        const negative = decodeSohSnapshot({ ...waterTempleSnapshot(), rupees: -5, gsTokens: -1 });
-        expect(negative.counters).toMatchObject({ rupees: -5, skulltulas: -1 });
+        const negative = decodeSohSnapshot({
+            ...waterTempleSnapshot(),
+            health: -16,
+            rupees: -5,
+            gsTokens: -1,
+        });
+        expect(negative.counters).toMatchObject({ healthPct: -10, rupees: -5, skulltulas: -1 });
+    });
+
+    it('OOT-21: leaves a meter out while its capacity reads 0, never full', () => {
+        const state = decodeSohSnapshot({
+            ...waterTempleSnapshot(),
+            healthCapacity: 0,
+            magicLevel: 1,
+            magicCapacity: 0,
+        });
+        expect(state).not.toBeNull();
+        expect(state.counters).toBeDefined();
+        expect(state.counters).not.toHaveProperty('healthPct');
+        expect(state.counters).not.toHaveProperty('magicPct');
+        expect(state.counters).toHaveProperty('rupees');
     });
 
     /* Kokiri Forest "GS Know It All House" = params 0x4C02 -> byte 0x0C, bit 0x02 */

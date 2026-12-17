@@ -291,6 +291,7 @@ function dungeonFields(
     if (sceneNum < 0 || sceneNum >= DUNGEON_SCENES) return { dungeonItemsByte: 0, smallKeys: 0 };
     return {
         dungeonItemsByte: save.readUInt8(b.save.invDungeonItems + sceneNum),
+        /* below 0 (0xFF) is the game's "no keys yet", whose counter it hides (z_parameter.c:1500, :3251) */
         smallKeys: Math.max(0, save.readInt8(b.save.invDungeonKeys + sceneNum)),
     };
 }

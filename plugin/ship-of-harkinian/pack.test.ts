@@ -203,7 +203,7 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
     });
 
     it('every catalogue counter is emitted by the decoder (once Link has a magic meter)', () => {
-        const state = decodeSohSnapshot(snapshot({ magicLevel: 1 }));
+        const state = decodeSohSnapshot(snapshot({ magicLevel: 1, magicCapacity: 0x30 }));
         const missing = pack.catalogue.counters
             .map(c => c.id)
             .filter(id => state.counters?.[id] === undefined);

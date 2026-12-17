@@ -61,3 +61,8 @@
   Ganon's Castle, Link grown) waits for the Master Sword; a dungeon's boss, and the stone or
   medallion that names it, wait for the dungeon's item; the escape and the last fight wait for
   the collapsing castle. _(the core's design rule 11 and SPOILERS-06, 17; sdk 0.6.0)_
+- **OOT-21** A hacked save's counters and meters show as the game holds them: Rupees, Gold Skulltula tokens, small
+  keys and heart containers past or below what play allows, health and magic past 100% or below
+  0%. A meter whose capacity reads 0 or less is left out, never shown full. A dungeon's small
+  keys below 0 are the game's own "no keys yet" and show as 0. _(the maintainer, 2026-12-17: "If someone has hacked the game, we should be as authentic to
+  the game memory data as we can, if they have stats above 999 show it")_

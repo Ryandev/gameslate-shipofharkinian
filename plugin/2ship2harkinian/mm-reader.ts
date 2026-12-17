@@ -274,12 +274,13 @@ function dungeonFields(
     sceneId: number,
 ): Pick<Snapshot, 'dungeonItemsByte' | 'smallKeys' | 'strayFairies'> {
     const d = dungeonIndexForScene(sceneId);
-    const fairies = (slot: number): number =>
-        Math.max(0, head.readInt8(b.save.invStrayFairies + slot));
+    /* as held: the count starts at 0 and has no "none" marker (z_kaleido_map.c prints it raw) */
+    const fairies = (slot: number): number => head.readInt8(b.save.invStrayFairies + slot);
     if (d < 0)
         return { dungeonItemsByte: 0, smallKeys: 0, strayFairies: fairies(CLOCK_TOWN_FAIRY_SLOT) };
     return {
         dungeonItemsByte: head.readUInt8(b.save.invDungeonItems + d),
+        /* below 0 (0xFF) is the game's "no keys yet", whose counter it hides (z_parameter.c:2610, :6421) */
         smallKeys: Math.max(0, head.readInt8(b.save.invDungeonKeys + d)),
         strayFairies: fairies(d),
     };
@@ -306,7 +307,7 @@ function equippedButton(b: MmBuild, head: Bytes, playerForm: number): number {
 }
 
 function dungeonFairyCounts(b: MmBuild, head: Bytes): [number, number, number, number] {
-    const f = (i: number): number => Math.max(0, head.readInt8(b.save.invStrayFairies + i));
+    const f = (i: number): number => head.readInt8(b.save.invStrayFairies + i);
     return [f(0), f(1), f(2), f(3)];
 }
 

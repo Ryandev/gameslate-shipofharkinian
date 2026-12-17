@@ -173,22 +173,42 @@ describe("the player's save", () => {
 
 /* fail-loud.md, "The game's own value" (decided 2026-12-17): a hacked save shows as held */
 describe("a hacked save's counters", () => {
-    it('are shown as the game holds them, not clamped', () => {
+    it('MM-19: are shown as the game holds them, not clamped', () => {
         const state = decodeTwoShipSnapshot({
             ...mmSnapshot(),
             health: 0x30,
             healthCapacity: 0x10,
+            magicLevel: 1,
+            magic: 0x60,
+            magicCapacity: 0x30,
             rupees: 9999,
             strayFairies: 99,
+            smallKeys: 9,
         });
         expect(state).not.toBeNull();
         expect(state.counters).toMatchObject({
             healthPct: 300,
+            magicPct: 200,
             heartContainers: 1,
             rupees: 9999,
             strayFairies: 99,
+            smallKeys: 9,
         });
-        const negative = decodeTwoShipSnapshot({ ...mmSnapshot(), rupees: -5, strayFairies: -2 });
-        expect(negative.counters).toMatchObject({ rupees: -5, strayFairies: -2 });
+        const negative = decodeTwoShipSnapshot({
+            ...mmSnapshot(),
+            health: -0x18,
+            rupees: -5,
+            strayFairies: -2,
+        });
+        expect(negative.counters).toMatchObject({ healthPct: -50, rupees: -5, strayFairies: -2 });
+    });
+
+    it('MM-19: leave a meter out while its capacity reads 0, never full', () => {
+        const state = decodeTwoShipSnapshot({ ...mmSnapshot(), healthCapacity: 0, magicCapacity: 0 });
+        expect(state).not.toBeNull();
+        expect(state.counters).toBeDefined();
+        expect(state.counters).not.toHaveProperty('healthPct');
+        expect(state.counters).not.toHaveProperty('magicPct');
+        expect(state.counters).toHaveProperty('rupees');
     });
 });

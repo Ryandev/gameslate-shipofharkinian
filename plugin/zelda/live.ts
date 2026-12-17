@@ -311,16 +311,19 @@ export type ZeldaSaveFields = Pick<
  * (fail-loud.md, "The game's own value", decided 2026-12-17). */
 const roundHundredths = (v: number): number => Math.round(v * 100) / 100;
 
-/* Magic capacity before the save records one (one magic bar). */
-const DEFAULT_MAGIC_CAPACITY = 0x30;
+/*
+ * A meter as a fraction of its capacity, or undefined while the capacity is 0 or less (before
+ * the game has filled it in, as on a file's first frames): no capacity is no meter, not 100%.
+ */
+const meterFraction = (value: number, capacity: number): number | undefined =>
+    capacity > 0 ? roundHundredths(value / capacity) : undefined;
 
-export function healthFraction(health: number, healthCapacity: number): number {
-    return healthCapacity > 0 ? roundHundredths(health / healthCapacity) : 1;
+export function healthFraction(health: number, healthCapacity: number): number | undefined {
+    return meterFraction(health, healthCapacity);
 }
 
-export function magicFraction(magicLevel: number, magic: number, magicCapacity: number): number {
-    const capacity = magicCapacity > 0 ? magicCapacity : DEFAULT_MAGIC_CAPACITY;
-    return magicLevel > 0 ? roundHundredths(magic / capacity) : 0;
+export function magicFraction(magicLevel: number, magic: number, magicCapacity: number): number | undefined {
+    return magicLevel > 0 ? meterFraction(magic, magicCapacity) : undefined;
 }
 
 /** The meters every Zelda save has */
@@ -335,13 +338,14 @@ export interface ZeldaMeters {
 /*
  * Health and magic as whole percents, for the `healthPct` / `magicPct` counters (role health /
  * magic). Magic is left out until the player has a magic meter: none at all is not "0% magic".
+ * Either is left out while its capacity reads 0 or less.
  */
 export function meterCounters(m: ZeldaMeters): Record<string, number> {
+    const health = healthFraction(m.health, m.healthCapacity);
+    const magic = magicFraction(m.magicLevel, m.magic, m.magicCapacity);
     return {
-        healthPct: Math.round(healthFraction(m.health, m.healthCapacity) * 100),
-        ...(m.magicLevel > 0
-            ? { magicPct: Math.round(magicFraction(m.magicLevel, m.magic, m.magicCapacity) * 100) }
-            : {}),
+        ...(health !== undefined ? { healthPct: Math.round(health * 100) } : {}),
+        ...(magic !== undefined ? { magicPct: Math.round(magic * 100) } : {}),
     };
 }
 

@@ -27,6 +27,8 @@ function memoryOf(build: {
     offsets: typeof TWOSHIP_OFFSETS_4_0_2 | typeof MM_N64_OFFSETS;
     stateMain?: { at: number; value: number };
     symbols?: Record<string, bigint>;
+    /** every stray-fairy byte (the four temples and Clock Town), as an s8 */
+    strayFairies?: number;
 }): GameMemory {
     const ram = new Uint8Array(RAM_BYTES);
     const v = new DataView(ram.buffer);
@@ -44,6 +46,9 @@ function memoryOf(build: {
     v.setInt32(at(build.save) + s.day, 2, le);
     v.setInt32(at(build.save) + s.isNight, 1, le);
     ram[at(build.save) + s.playerForm] = 4;
+    if (build.strayFairies !== undefined)
+        for (let slot = 0; slot < 5; slot++)
+            v.setInt8(at(build.save) + s.invStrayFairies + slot, build.strayFairies);
     /* a chest opened in South Clock Town this cycle */
     v.setUint32(at(build.save) + s.cycleSceneFlags + 0x6f * s.cycleSceneStride, 0b100, le);
     ptr(build.playPtrAt, build.play);
@@ -74,8 +79,9 @@ function memoryOf(build: {
 }
 
 const PC_BASE = 0x5550_0000_0000;
-const pc = () =>
+const pc = (strayFairies?: number) =>
     memoryOf({
+        strayFairies,
         bigEndian: false,
         pointerBytes: 8,
         base: PC_BASE,
@@ -88,8 +94,9 @@ const pc = () =>
     });
 
 const N64_BASE = 0x8000_0000;
-const n64 = (main: number) =>
+const n64 = (main: number, strayFairies?: number) =>
     memoryOf({
+        strayFairies,
         bigEndian: true,
         pointerBytes: 4,
         base: N64_BASE,
@@ -119,6 +126,23 @@ describe("Majora's Mask builds", () => {
         switches[7] = 1 << 5;
         expect(state?.flagSets?.[mmSwitchSet(0x6f)]).toEqual(switches);
         expect(state?.flagSets?.[mmClearSet(0x6f)]).toEqual([1 << 3, 0, 0, 0]);
+    });
+
+    /* MM-19: the count starts at 0 and has no "none" marker, so a hacked -2 is shown as -2 */
+    it.each([
+        ['2 Ship 2 Harkinian on PC', () => twoShipPlugin.createSession(pc(-2))],
+        ['the N64 cartridge', () => mmN64Plugin.createSession(n64(MM_N64_SYMBOLS.Play_Main, -2))],
+    ])("MM-19: %s reads a hacked save's stray fairies as the game holds them", (_, session) => {
+        const state = session()?.poll();
+        expect(state).not.toBeNull();
+        expect(state?.counters).toMatchObject({
+            strayFairies: -2,
+            fairiesWoodfall: -2,
+            fairiesSnowhead: -2,
+            fairiesGreatBay: -2,
+            fairiesStoneTower: -2,
+            rupees: 123,
+        });
     });
 
     it('ignores the N64 PlayState pointer once gameplay has ended (another state runs it)', () => {
