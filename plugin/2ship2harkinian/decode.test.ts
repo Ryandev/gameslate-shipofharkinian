@@ -170,3 +170,25 @@ describe("the player's save", () => {
         expect(getObjectiveStatus(odolwa, without, false)).toBe('incomplete');
     });
 });
+
+/* fail-loud.md, "The game's own value" (decided 2026-12-17): a hacked save shows as held */
+describe("a hacked save's counters", () => {
+    it('are shown as the game holds them, not clamped', () => {
+        const state = decodeTwoShipSnapshot({
+            ...mmSnapshot(),
+            health: 0x30,
+            healthCapacity: 0x10,
+            rupees: 9999,
+            strayFairies: 99,
+        });
+        expect(state).not.toBeNull();
+        expect(state.counters).toMatchObject({
+            healthPct: 300,
+            heartContainers: 1,
+            rupees: 9999,
+            strayFairies: 99,
+        });
+        const negative = decodeTwoShipSnapshot({ ...mmSnapshot(), rupees: -5, strayFairies: -2 });
+        expect(negative.counters).toMatchObject({ rupees: -5, strayFairies: -2 });
+    });
+});

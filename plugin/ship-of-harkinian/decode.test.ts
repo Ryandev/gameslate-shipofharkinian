@@ -35,6 +35,26 @@ describe('decodeSohSnapshot', () => {
         });
     });
 
+    /* fail-loud.md, "The game's own value" (decided 2026-12-17): a hacked save shows as held */
+    it("shows a hacked save's counters as the game holds them, not clamped", () => {
+        const state = decodeSohSnapshot({
+            ...waterTempleSnapshot(),
+            health: 0x400,
+            healthCapacity: 0x200,
+            rupees: 9999,
+            gsTokens: 500,
+        });
+        expect(state).not.toBeNull();
+        expect(state.counters).toMatchObject({
+            healthPct: 200,
+            heartContainers: 32,
+            rupees: 9999,
+            skulltulas: 500,
+        });
+        const negative = decodeSohSnapshot({ ...waterTempleSnapshot(), rupees: -5, gsTokens: -1 });
+        expect(negative.counters).toMatchObject({ rupees: -5, skulltulas: -1 });
+    });
+
     /* Kokiri Forest "GS Know It All House" = params 0x4C02 -> byte 0x0C, bit 0x02 */
     it('streams the Gold Skulltula token flags four bytes to a word', () => {
         const state = decodeSohSnapshot({ ...sohSnapshot(), gsFlags: [0, 0, 0, 0x02, 0, 0] });

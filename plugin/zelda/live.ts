@@ -307,18 +307,20 @@ export type ZeldaSaveFields = Pick<
     'counters' | 'flagSets' | 'inventory' | 'equipped' | 'objectives' | 'flags'
 >;
 
-const clampUnit = (v: number): number => Math.max(0, Math.min(1, Math.round(v * 100) / 100));
+/* Not clamped to 0..1: a hacked save's health past its hearts is shown as the game holds it
+ * (fail-loud.md, "The game's own value", decided 2026-12-17). */
+const roundHundredths = (v: number): number => Math.round(v * 100) / 100;
 
 /* Magic capacity before the save records one (one magic bar). */
 const DEFAULT_MAGIC_CAPACITY = 0x30;
 
 export function healthFraction(health: number, healthCapacity: number): number {
-    return healthCapacity > 0 ? clampUnit(health / healthCapacity) : 1;
+    return healthCapacity > 0 ? roundHundredths(health / healthCapacity) : 1;
 }
 
 export function magicFraction(magicLevel: number, magic: number, magicCapacity: number): number {
     const capacity = magicCapacity > 0 ? magicCapacity : DEFAULT_MAGIC_CAPACITY;
-    return magicLevel > 0 ? clampUnit(magic / capacity) : 0;
+    return magicLevel > 0 ? roundHundredths(magic / capacity) : 0;
 }
 
 /** The meters every Zelda save has */

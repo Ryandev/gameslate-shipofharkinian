@@ -228,10 +228,11 @@ function countBottles(invItems: readonly number[]): number {
 function countersFor(snap: SohRawSnapshot): Record<string, number> {
     return {
         ...meterCounters(snap),
-        rupees: Math.max(0, snap.rupees),
-        smallKeys: Math.max(0, snap.smallKeys),
-        skulltulas: Math.max(0, snap.gsTokens),
-        heartContainers: Math.max(0, Math.floor(snap.healthCapacity / 16)),
+        /* as the game holds them, a hacked save's too (fail-loud.md, "The game's own value") */
+        rupees: snap.rupees,
+        smallKeys: snap.smallKeys,
+        skulltulas: snap.gsTokens,
+        heartContainers: Math.floor(snap.healthCapacity / 16),
         heartPieces: (snap.questItems >>> 28) & 0xf,
         bottlesOwned: countBottles(snap.invItems),
         quiverTier: snap.invUpgrades & 0x7,

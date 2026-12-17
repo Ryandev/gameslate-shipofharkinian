@@ -91,7 +91,6 @@ const DUNGEON_ITEM_BITS: ReadonlyArray<readonly [number, string]> = [
 ];
 /* Inventory slots 18..23 hold the bottles. */
 const BOTTLE_SLOTS = [18, 24] as const;
-const MIN_HEART_CONTAINERS = 3;
 const HEALTH_UNITS_PER_HEART = 0x10;
 /* Scene ids of the two Spider Houses, whose skulltula counts share skullTokenCount. */
 const SCENE_SWAMP_SPIDER_HOUSE = 0x27;
@@ -187,13 +186,11 @@ function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
     const upg = snap.invUpgrades ?? 0;
     return {
         ...meterCounters(snap),
-        rupees: Math.max(0, snap.rupees),
-        smallKeys: Math.max(0, snap.smallKeys),
-        strayFairies: Math.max(0, snap.strayFairies),
-        heartContainers: Math.max(
-            MIN_HEART_CONTAINERS,
-            Math.floor(Math.max(0, snap.healthCapacity) / HEALTH_UNITS_PER_HEART),
-        ),
+        /* as the game holds them, a hacked save's too (fail-loud.md, "The game's own value") */
+        rupees: snap.rupees,
+        smallKeys: snap.smallKeys,
+        strayFairies: snap.strayFairies,
+        heartContainers: Math.floor(snap.healthCapacity / HEALTH_UNITS_PER_HEART),
         heartPieces: (snap.questItems >>> 28) & 0x0f,
         bottlesOwned: snap.invItems.slice(BOTTLE_SLOTS[0], BOTTLE_SLOTS[1]).filter(v => v !== EMPTY_ITEM_SLOT)
             .length,
