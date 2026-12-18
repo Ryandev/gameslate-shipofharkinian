@@ -108,6 +108,8 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'lullaby',
+                    /* the song's own Ref gate: the title names it */
+                    revealWhen: { has: 'song_lullaby' },
                     title: 'Learn Zelda’s Lullaby',
                     text: 'Impa teaches it as she sees you out of the castle.',
                     done: { has: 'song_lullaby' },
@@ -127,6 +129,8 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'saria_song',
+                    /* the song's own Ref gate: the title names it */
+                    revealWhen: { has: 'song_saria' },
                     title: 'Learn Saria’s Song',
                     text: 'Darunia, the Goron leader, is in no mood to talk. Go back to the Lost Woods and follow the music to the Sacred Forest Meadow; Saria teaches her song on the stump at the far end.',
                     done: { has: 'song_saria' },

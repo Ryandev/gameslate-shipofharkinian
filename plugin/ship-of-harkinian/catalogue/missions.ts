@@ -111,6 +111,8 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         section: 'Biggoron Trade Sequence',
         detail: 'Adult trade sequence, starting with the Pocket Egg from the Kakariko cucco lady',
+        /* the sword's own Ref gate (an adult's trade): the title names it */
+        revealWhen: TIME_SKIPPED,
         done: { has: 'biggoron_sword' },
         steps: TRADE_SEQUENCE.map((t, i) => ({
             id: t.id,

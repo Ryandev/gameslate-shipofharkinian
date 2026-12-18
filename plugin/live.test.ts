@@ -1,7 +1,15 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { checkCatalogue, packViewsFor, spoilerProblems, type AssetOutput, type GameState, type InputFile } from '@gameslate/sdk';
+import {
+    checkCatalogue,
+    packViewsFor,
+    progressCountProblems,
+    spoilerProblems,
+    type AssetOutput,
+    type GameState,
+    type InputFile,
+} from '@gameslate/sdk';
 import { buildPlugin } from '@gameslate/sdk/build';
 import {
     AssetSandbox,
@@ -47,6 +55,7 @@ beforeAll(async () => {
     const inspected = inspectPlugin(await loadQuickJs(), out, read.manifest, {
         coreVersion: 'test',
         log: () => {},
+        now: stillClock,
     });
     if (typeof inspected === 'string') throw new Error(inspected);
     plugin = inspected;
@@ -74,6 +83,26 @@ describe('in the sandbox', () => {
         /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the core's
          * spoiler level would hold the gated thing back and the text would give it away */
         for (const pack of plugin.live.packs) expect(spoilerProblems(pack.catalogue)).toEqual([]);
+    });
+
+    /*
+     * Design rule 12 (ITEMS-42): a count toward a whole opens the checklist of what's left. These
+     * open none yet (each pack's README, Limitations): Hearts in both games (the Piece of Heart
+     * checklist lists no Heart Container), and Majora's Mask's Pieces of Heart, Bottles, the
+     * temple's Stray Fairies and the Spider House's Gold Skulltulas, which have no checklist (the
+     * reader tracks no fairy, token or freestanding Piece of Heart on its own). Only shrinks.
+     */
+    it('lists every count toward a whole that opens nothing', () => {
+        const open = Object.fromEntries(
+            plugin.live.packs.map(p => [
+                p.id,
+                progressCountProblems(p.catalogue).map(m => /"([^"]+)"/.exec(m)?.[1]),
+            ]),
+        );
+        expect(open).toEqual({
+            'ship-of-harkinian': ['heartContainers'],
+            '2ship2harkinian': ['heartContainers', 'heartPieces', 'bottlesOwned', 'strayFairies', 'skulltulas'],
+        });
     });
 
     it.each([
