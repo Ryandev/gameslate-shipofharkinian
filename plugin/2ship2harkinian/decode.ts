@@ -190,7 +190,8 @@ function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
         rupees: snap.rupees,
         smallKeys: snap.smallKeys,
         strayFairies: snap.strayFairies,
-        heartContainers: Math.floor(snap.healthCapacity / HEALTH_UNITS_PER_HEART),
+        /* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
+        heartContainers: Math.trunc(snap.healthCapacity / HEALTH_UNITS_PER_HEART),
         heartPieces: (snap.questItems >>> 28) & 0x0f,
         bottlesOwned: snap.invItems.slice(BOTTLE_SLOTS[0], BOTTLE_SLOTS[1]).filter(v => v !== EMPTY_ITEM_SLOT)
             .length,

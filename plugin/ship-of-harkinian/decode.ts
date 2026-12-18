@@ -232,7 +232,8 @@ function countersFor(snap: SohRawSnapshot): Record<string, number> {
         rupees: snap.rupees,
         smallKeys: snap.smallKeys,
         skulltulas: snap.gsTokens,
-        heartContainers: Math.floor(snap.healthCapacity / 16),
+        /* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
+        heartContainers: Math.trunc(snap.healthCapacity / 16),
         heartPieces: (snap.questItems >>> 28) & 0xf,
         bottlesOwned: countBottles(snap.invItems),
         quiverTier: snap.invUpgrades & 0x7,

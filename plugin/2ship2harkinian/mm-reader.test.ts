@@ -15,6 +15,9 @@ import { mmN64Plugin } from './source-n64.js';
 
 const RAM_BYTES = 8 * 1024 * 1024;
 
+/** a temple's scene in place of South Clock Town, with its small-key byte */
+type Dungeon = { sceneId: number; slot: number; keysByte: number };
+
 /** A memory with the save, a PlayState and Link written at a build's offsets. */
 function memoryOf(build: {
     bigEndian: boolean;
@@ -29,8 +32,7 @@ function memoryOf(build: {
     symbols?: Record<string, bigint>;
     /** every stray-fairy byte (the four temples and Clock Town), as an s8 */
     strayFairies?: number;
-    /** a temple's scene in place of South Clock Town, with its small-key byte */
-    dungeon?: { sceneId: number; slot: number; keysByte: number };
+    dungeon?: Dungeon;
 }): GameMemory {
     const ram = new Uint8Array(RAM_BYTES);
     const v = new DataView(ram.buffer);
@@ -83,8 +85,6 @@ function memoryOf(build: {
 }
 
 const PC_BASE = 0x5550_0000_0000;
-type Dungeon = { sceneId: number; slot: number; keysByte: number };
-
 const pc = (strayFairies?: number, dungeon?: Dungeon) =>
     memoryOf({
         strayFairies,

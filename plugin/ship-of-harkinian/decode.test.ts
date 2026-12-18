@@ -67,6 +67,10 @@ describe('decodeSohSnapshot', () => {
         const negativeCapacity = decodeSohSnapshot({ ...waterTempleSnapshot(), healthCapacity: -0x20 });
         expect(negativeCapacity).not.toBeNull();
         expect(negativeCapacity.counters?.['heartContainers']).toBe(-2);
+        /* z_lifemeter.c's s16 healthCapacity / 0x10 truncates toward 0: -1.5 hearts is -1 */
+        const partHeart = decodeSohSnapshot({ ...waterTempleSnapshot(), healthCapacity: -0x18 });
+        expect(partHeart).not.toBeNull();
+        expect(partHeart.counters?.['heartContainers']).toBe(-1);
     });
 
     it('OOT-21: leaves a meter out while its capacity reads 0, never full', () => {

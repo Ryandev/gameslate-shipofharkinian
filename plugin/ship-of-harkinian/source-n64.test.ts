@@ -63,6 +63,21 @@ describe('Ocarina of Time on the N64', () => {
         expect(state?.variant).toBe('vanilla');
     });
 
+    /* OOT-21: 0xFF is the game's "no keys yet", whose counter it hides; any other count as held.
+     * The Deku Tree (scene 0) keeps its keys in slot 0. */
+    it.each([
+        [0xff, 0],
+        [3, 3],
+    ])("OOT-21: reads the Deku Tree's small-key byte %i as %i keys", (byte, keys) => {
+        const c = console64();
+        startGameplay(c, S.Play_Main);
+        c.v.setInt16(c.phys(PLAY) + O.play.sceneNum, 0);
+        c.ram[c.phys(S.gSaveContext) + O.save.invDungeonKeys] = byte;
+        const state = ootN64Plugin.createSession(c.memory)?.poll();
+        expect(state).not.toBeNull();
+        expect(state?.counters?.['smallKeys']).toBe(keys);
+    });
+
     it('ignores the PlayState pointer once gameplay has ended (another state runs it)', () => {
         const c = console64();
         startGameplay(c, 0x80012345);
