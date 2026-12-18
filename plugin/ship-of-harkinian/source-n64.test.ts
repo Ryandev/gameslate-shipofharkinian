@@ -12,6 +12,7 @@ import { ootN64Plugin } from './source-n64.js';
 const RAM_BYTES = 8 * 1024 * 1024;
 const PLAY = 0x80200000;
 const LINK = 0x80300000;
+const FOREST_TEMPLE = 3;
 
 function console64() {
     const ram = new Uint8Array(RAM_BYTES);
@@ -63,16 +64,18 @@ describe('Ocarina of Time on the N64', () => {
         expect(state?.variant).toBe('vanilla');
     });
 
-    /* OOT-21: 0xFF is the game's "no keys yet", whose counter it hides; any other count as held.
-     * The Deku Tree (scene 0) keeps its keys in slot 0. */
+    /* OOT-21: below 0 (0xFF) is the game's "no keys yet": z_parameter.c hides the counter and a
+     * pickup sets it to 1. The Forest Temple (scene 3) keeps its keys in slot 3; the Deku Tree's
+     * slot 0 holds 5, so a read of the wrong slot shows. */
     it.each([
         [0xff, 0],
         [3, 3],
-    ])("OOT-21: reads the Deku Tree's small-key byte %i as %i keys", (byte, keys) => {
+    ])("OOT-21: reads the Forest Temple's small-key byte %i as %i keys", (byte, keys) => {
         const c = console64();
         startGameplay(c, S.Play_Main);
-        c.v.setInt16(c.phys(PLAY) + O.play.sceneNum, 0);
-        c.ram[c.phys(S.gSaveContext) + O.save.invDungeonKeys] = byte;
+        c.v.setInt16(c.phys(PLAY) + O.play.sceneNum, FOREST_TEMPLE);
+        c.ram[c.phys(S.gSaveContext) + O.save.invDungeonKeys] = 5;
+        c.ram[c.phys(S.gSaveContext) + O.save.invDungeonKeys + FOREST_TEMPLE] = byte;
         const state = ootN64Plugin.createSession(c.memory)?.poll();
         expect(state).not.toBeNull();
         expect(state?.counters?.['smallKeys']).toBe(keys);
