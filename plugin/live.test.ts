@@ -96,7 +96,7 @@ describe('in the sandbox', () => {
         const open = Object.fromEntries(
             plugin.live.packs.map(p => [
                 p.id,
-                progressCountProblems(p.catalogue).map(m => /"([^"]+)"/.exec(m)?.[1]),
+                progressCountProblems(p.catalogue).map(m => /^counter "([^"]+)"/.exec(m)?.[1]),
             ]),
         );
         expect(open).toEqual({
