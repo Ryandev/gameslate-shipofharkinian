@@ -26,6 +26,13 @@ import { rooftopScene } from './zelda/tools/map/fixture-scene.js';
 import { gameMemoryOf, type FakeProcess } from './zelda/fake-process.js';
 
 /*
+ * A clock that never moves: this test isn't about the sandbox's time budgets, and on the real
+ * clock a load or poll slow on a loaded machine was cut off as over its budget (2026-12-18).
+ * The core holds each budget with its own test. The plugin's code here must end by itself.
+ */
+const stillClock = (): number => 0;
+
+/*
  * The plugin as the core runs it: built with the sdk's builder, checked and loaded by the sdk's
  * host (the core's own sandbox), and compared with the same code run natively.
  */
@@ -165,6 +172,7 @@ async function buildMmRun(dir: string, names: string[], pick: 'files' | 'folder'
         code: plugin.assets?.code ?? '',
         inputs,
         log: () => {},
+        now: stillClock,
     });
     const native = zeldaExtractor('mm');
     const files = names.map(n => fileInput(path.join(dir, n), pick === 'folder' ? n : path.basename(n)));
@@ -240,6 +248,7 @@ describe('Ocarina of Time check notes in the sandbox', () => {
             code: plugin.assets?.code ?? '',
             inputs,
             log: () => {},
+            now: stillClock,
         });
         const native = withCheckNotes(zeldaExtractor('oot'));
         const files = [fileInput(tarball, SOH_SOURCE_INPUT)];
