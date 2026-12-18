@@ -201,6 +201,9 @@ describe("a hacked save's counters", () => {
             strayFairies: -2,
         });
         expect(negative.counters).toMatchObject({ healthPct: -50, rupees: -5, strayFairies: -2 });
+        const negativeCapacity = decodeTwoShipSnapshot({ ...mmSnapshot(), healthCapacity: -0x20 });
+        expect(negativeCapacity).not.toBeNull();
+        expect(negativeCapacity.counters?.['heartContainers']).toBe(-2);
     });
 
     it('MM-19: leave a meter out while its capacity reads 0, never full', () => {

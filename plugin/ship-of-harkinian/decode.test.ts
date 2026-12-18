@@ -64,6 +64,9 @@ describe('decodeSohSnapshot', () => {
             gsTokens: -1,
         });
         expect(negative.counters).toMatchObject({ healthPct: -10, rupees: -5, skulltulas: -1 });
+        const negativeCapacity = decodeSohSnapshot({ ...waterTempleSnapshot(), healthCapacity: -0x20 });
+        expect(negativeCapacity).not.toBeNull();
+        expect(negativeCapacity.counters?.['heartContainers']).toBe(-2);
     });
 
     it('OOT-21: leaves a meter out while its capacity reads 0, never full', () => {

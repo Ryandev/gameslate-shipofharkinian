@@ -65,4 +65,18 @@ describe('Ship of Harkinian: what keeps enemies away, and the end-game flags', (
         const flags = shipOfHarkinianPlugin.createSession(memory)?.poll()?.flags;
         expect([flags?.['double_defense'], flags?.['ganons_tower_boss_key']]).toEqual([true, true]);
     });
+
+    /* OOT-21: 0xFF is the game's "no keys yet", whose counter it hides (z_parameter.c); any
+     * other count is shown as held */
+    it.each([
+        [0xff, 0],
+        [3, 3],
+        [0x7f, 127],
+    ])("OOT-21: reads the scene's small-key byte %i as %i keys", (byte, keys) => {
+        const { mem, memory } = process64();
+        mem[SAVE + O.save.invDungeonKeys + TOWER] = byte;
+        const state = shipOfHarkinianPlugin.createSession(memory)?.poll();
+        expect(state).not.toBeNull();
+        expect(state?.counters?.['smallKeys']).toBe(keys);
+    });
 });

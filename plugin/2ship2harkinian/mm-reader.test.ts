@@ -29,6 +29,8 @@ function memoryOf(build: {
     symbols?: Record<string, bigint>;
     /** every stray-fairy byte (the four temples and Clock Town), as an s8 */
     strayFairies?: number;
+    /** a temple's scene in place of South Clock Town, with its small-key byte */
+    dungeon?: { sceneId: number; slot: number; keysByte: number };
 }): GameMemory {
     const ram = new Uint8Array(RAM_BYTES);
     const v = new DataView(ram.buffer);
@@ -55,7 +57,9 @@ function memoryOf(build: {
     if (build.stateMain)
         v.setUint32(at(build.play) + build.stateMain.at, build.stateMain.value, le);
     v.setUint32(at(build.play) + p.stateFrames, 500, le);
-    v.setInt16(at(build.play) + p.sceneId, 0x6f, le);
+    v.setInt16(at(build.play) + p.sceneId, build.dungeon?.sceneId ?? 0x6f, le);
+    if (build.dungeon)
+        ram[at(build.save) + s.invDungeonKeys + build.dungeon.slot] = build.dungeon.keysByte;
     v.setInt8(at(build.play) + p.curRoomNum, 1);
     /* the scene's live door flags: switch 0x3d (word 1, bit 29) and room 3 cleared */
     v.setUint32(at(build.play) + p.actorFlagsSwitches + 4, 1 << 29, le);
@@ -79,9 +83,12 @@ function memoryOf(build: {
 }
 
 const PC_BASE = 0x5550_0000_0000;
-const pc = (strayFairies?: number) =>
+type Dungeon = { sceneId: number; slot: number; keysByte: number };
+
+const pc = (strayFairies?: number, dungeon?: Dungeon) =>
     memoryOf({
         strayFairies,
+        dungeon,
         bigEndian: false,
         pointerBytes: 8,
         base: PC_BASE,
@@ -94,9 +101,10 @@ const pc = (strayFairies?: number) =>
     });
 
 const N64_BASE = 0x8000_0000;
-const n64 = (main: number, strayFairies?: number) =>
+const n64 = (main: number, strayFairies?: number, dungeon?: Dungeon) =>
     memoryOf({
         strayFairies,
+        dungeon,
         bigEndian: true,
         pointerBytes: 4,
         base: N64_BASE,
@@ -143,6 +151,25 @@ describe("Majora's Mask builds", () => {
             fairiesStoneTower: -2,
             rupees: 123,
         });
+    });
+
+    /* MM-19: 0xFF is the game's "no keys yet", whose counter it hides (z_parameter.c); any other
+     * count is shown as held. Woodfall Temple (scene 0x1B) keeps its keys in slot 0. */
+    it.each([
+        ['2 Ship 2 Harkinian on PC', 0xff, 0],
+        ['2 Ship 2 Harkinian on PC', 3, 3],
+        ['2 Ship 2 Harkinian on PC', 0x7f, 127],
+        ['the N64 cartridge', 0xff, 0],
+        ['the N64 cartridge', 3, 3],
+        ['the N64 cartridge', 0x7f, 127],
+    ])("MM-19: %s reads Woodfall Temple's small-key byte %i as %i keys", (build, keysByte, keys) => {
+        const dungeon = { sceneId: 0x1b, slot: 0, keysByte };
+        const state =
+            build === 'the N64 cartridge'
+                ? mmN64Plugin.createSession(n64(MM_N64_SYMBOLS.Play_Main, undefined, dungeon))?.poll()
+                : twoShipPlugin.createSession(pc(undefined, dungeon))?.poll();
+        expect(state).not.toBeNull();
+        expect(state?.counters?.['smallKeys']).toBe(keys);
     });
 
     it('ignores the N64 PlayState pointer once gameplay has ended (another state runs it)', () => {
