@@ -1,6 +1,7 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { GUIDE_REFERENCE, usesOf } from './guide-reference.js';
 import { QUEST_ITEMS, QUEST_STATUS } from './quest-status.js';
+import { MANUAL } from './manual.js';
 import { TIME_SKIPPED } from './reveals.js';
 
 /* Ocarina buttons as glyph names the generic sequence renderer understands. */
@@ -185,4 +186,6 @@ export const reference: ReferenceSection[] = [
             },
         ],
     },
+    /* the manual's sections after the game's own pages: backstory, story, people, how to play */
+    ...MANUAL,
 ];

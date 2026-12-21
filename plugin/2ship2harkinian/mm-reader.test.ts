@@ -2,6 +2,7 @@ import { Bytes } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { mmChestSet, mmClearSet, mmSwitchSet } from '../zelda/live.js';
+import { readWeekEventReg } from './mm-reader.js';
 import { TWOSHIP_CONTROL_4_0_2, TWOSHIP_OFFSETS_4_0_2 } from './offsets.js';
 import { MM_N64_CONTROL, MM_N64_OFFSETS, MM_N64_SYMBOLS } from './offsets-n64.js';
 import { twoShipPlugin } from './source.js';
@@ -55,6 +56,12 @@ function memoryOf(build: {
             v.setInt8(at(build.save) + s.invStrayFairies + slot, build.strayFairies);
     /* a chest opened in South Clock Town this cycle */
     v.setUint32(at(build.save) + s.cycleSceneFlags + 0x6f * s.cycleSceneStride, 0b100, le);
+    /* week events past the first 32 bytes: Snowhead Temple cleared (33, 0x80) and the Bombers'
+     * Notebook's Anju met (66, 0x01), as the decomp's z64save.h packs them */
+    ram[at(build.save) + s.weekEventReg + 33] = 0x80;
+    ram[at(build.save) + s.weekEventReg + 55] = 0x80;
+    ram[at(build.save) + s.weekEventReg + 66] = 0x01;
+    ram[at(build.save) + s.weekEventReg + 68] = 0x04;
     ptr(build.playPtrAt, build.play);
     if (build.stateMain)
         v.setUint32(at(build.play) + build.stateMain.at, build.stateMain.value, le);
@@ -116,6 +123,21 @@ const n64 = (main: number, strayFairies?: number, dungeon?: Dungeon) =>
         stateMain: { at: MM_N64_OFFSETS.play.stateMain, value: main },
     });
 
+describe('the week event flags', () => {
+    /* z64save.h declares u8 weekEventReg[100]: the last byte (99) is read, and nothing past it */
+    it('reads every byte of the array, its last included', () => {
+        const at = 0x10;
+        const save = new Uint8Array(at + 101);
+        save[at] = 0x01;
+        save[at + 99] = 0x80;
+        save[at + 100] = 0xff;
+        const week = readWeekEventReg(new Bytes(save), at);
+        expect(week).toHaveLength(100);
+        expect(week[0]).toBe(0x01);
+        expect(week[99]).toBe(0x80);
+    });
+});
+
 describe("Majora's Mask builds", () => {
     it.each([
         ['2 Ship 2 Harkinian on PC', () => twoShipPlugin.createSession(pc())],
@@ -134,6 +156,16 @@ describe("Majora's Mask builds", () => {
         switches[7] = 1 << 5;
         expect(state?.flagSets?.[mmSwitchSet(0x6f)]).toEqual(switches);
         expect(state?.flagSets?.[mmClearSet(0x6f)]).toEqual([1 << 3, 0, 0, 0]);
+        /* the whole weekEventReg is read: until 2026-12-21 only its first 32 bytes were, so
+         * Snowhead's and Great Bay's cleared flags (33, 55) read 0 whatever the save held, and the
+         * temples counted cleared only by their remains (none held here) */
+        expect(state?.flags).toMatchObject({
+            snowhead_cleared: true,
+            great_bay_cleared: true,
+            met_anju: true,
+            met_guru_guru: true,
+            met_kafei: false,
+        });
     });
 
     /* MM-19: the count starts at 0 and has no "none" marker, so a hacked -2 is shown as -2 */

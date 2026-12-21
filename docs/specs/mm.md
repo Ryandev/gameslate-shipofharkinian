@@ -63,3 +63,11 @@
   0%. A meter whose capacity reads 0 or less is left out, never shown full. A dungeon's small
   keys below 0 are the game's own "no keys yet" and show as 0. _(the maintainer, 2026-12-17: "If someone has hacked the game, we should be as authentic to
   the game memory data as we can, if they have stats above 999 show it")_
+- **MM-20** Ref ends with the game's manual, in a manual's order: Backstory, The Story So Far,
+  Characters, How to Play. Backstory and How to Play show from the start. The story has one entry
+  per Main Quest, in its order, each told once the quest before it is done: a "?" at spoiler
+  level 2 and left out at level 1 until then. The Bombers' Notebook's twenty people are named
+  once the game writes them in the notebook; the story's people once their quest is reached; the
+  Four Giants as the last Main Quest is. The bow, Hookshot, Lens, Mirror Shield, Kokiri Sword,
+  the three magic arrows and the Ocarina open what they do and where they are from their item.
+  _(the maintainer, 2026-12-21, as OOT-22)_

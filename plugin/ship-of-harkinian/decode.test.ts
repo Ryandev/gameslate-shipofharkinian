@@ -132,6 +132,18 @@ describe('what clears a room and keeps enemies away', () => {
     ])('reads %o as %s %s', (extra, flag, want) => {
         expect(decodeSohSnapshot({ ...waterTempleSnapshot(), ...extra }).flags[flag]).toBe(want);
     });
+
+    it('reads met_malon from EVENTCHKINF_TALKED_TO_MALON_FIRST_TIME (0x10), not its neighbours', () => {
+        const snap = sohSnapshot();
+        const words = snap.eventChkInf.map(() => 0);
+        expect(decodeSohSnapshot({ ...snap, eventChkInf: words }).flags['met_malon']).toBe(false);
+        /* 0x0f and 0x11 */
+        words[0] = 0x8000;
+        words[1] = 0x0002;
+        expect(decodeSohSnapshot({ ...snap, eventChkInf: words }).flags['met_malon']).toBe(false);
+        words[1] = 0x0003;
+        expect(decodeSohSnapshot({ ...snap, eventChkInf: words }).flags['met_malon']).toBe(true);
+    });
 });
 
 describe("Ganon's Castle", () => {

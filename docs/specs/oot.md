@@ -66,3 +66,12 @@
   0%. A meter whose capacity reads 0 or less is left out, never shown full. A dungeon's small
   keys below 0 are the game's own "no keys yet" and show as 0. _(the maintainer, 2026-12-17: "If someone has hacked the game, we should be as authentic to
   the game memory data as we can, if they have stats above 999 show it")_
+- **OOT-22** Ref ends with the game's manual, in a manual's order: Backstory, The Story So Far,
+  Characters, How to Play. Backstory and How to Play show from the start. The story has one entry
+  per walkthrough chapter, in its order, each told once its chapter is reached (the chapter
+  before it put behind the player, as the walkthrough counts it): a "?" at spoiler level 2 and
+  left out at level 1 until then. Each entry tells how the chapter before ended and how this one
+  starts, never how it ends. A character is named once the game records meeting them (Malon) or
+  once the chapter they first appear in is reached. _(the maintainer, 2026-12-21: "think of [the
+  Ref page] a little like the manuals that used to come with some games ... we can trial run it
+  on that, revise & then build out the rules for the rest")_

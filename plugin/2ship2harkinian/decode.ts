@@ -9,7 +9,7 @@ import {
     zeldaPosition,
     type ZeldaSaveFields,
 } from '../zelda/live.js';
-import { MM_ITEM_IDS, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
+import { MM_ITEM_IDS, MM_NOTEBOOK_MET, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
 
 /* What the memory source reads each tick, already split into plain fields (see source.ts). */
 export interface TwoShipRawSnapshot {
@@ -154,6 +154,7 @@ function flagsFor(snap: TwoShipRawSnapshot, items: Set<string>): Record<string, 
         has_boss_key: (snap.dungeonItemsByte & 0x01) !== 0,
         has_compass: (snap.dungeonItemsByte & 0x02) !== 0,
         has_dungeon_map: (snap.dungeonItemsByte & 0x04) !== 0,
+        ...Object.fromEntries(MM_NOTEBOOK_MET.map(([id, index, mask]) => [`met_${id}`, week(index, mask)])),
     };
 }
 

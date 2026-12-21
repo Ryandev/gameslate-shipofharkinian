@@ -187,6 +187,8 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
         age_child: isChild,
         age_adult: !isChild,
         showed_mido: ev(0x04),
+        /* EVENTCHKINF_TALKED_TO_MALON_FIRST_TIME: the Ref's people name her once met */
+        met_malon: ev(0x10),
         deku_tree_clear: ev(0x09) || items.has('kokiri_emerald'),
         zeldas_letter_obtained: ev(0x40) || items.has('zeldas_letter'),
         dodongo_opened: ev(0x23),

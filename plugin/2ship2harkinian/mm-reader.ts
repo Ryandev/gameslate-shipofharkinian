@@ -101,7 +101,8 @@ export interface MmLocation {
 }
 
 const INV_ITEM_SLOTS = 48;
-const WEEK_EVENT_BYTES = 32;
+/* the whole of SaveInfo's u8 weekEventReg[100] (z64save.h) */
+const WEEK_EVENT_BYTES = 100;
 /* invStrayFairies[0..3] are the four temples'; [4] is Clock Town's fairy, counted outside them. */
 const CLOCK_TOWN_FAIRY_SLOT = 4;
 const FORM_HUMAN = 4;
@@ -312,6 +313,11 @@ function dungeonFairyCounts(b: MmBuild, head: Bytes): [number, number, number, n
 }
 
 /** Save fields that need no live state. */
+/** The save's week event flags, every byte of the array (z64save.h), from its offset in the save. */
+export function readWeekEventReg(head: Bytes, at: number): number[] {
+    return Array.from({ length: WEEK_EVENT_BYTES }, (_, i) => head.readUInt8(at + i));
+}
+
 function readSaveFields(b: MmBuild, s: Save) {
     const { head, h, t } = s;
     const playerForm = head.readUInt8(b.save.playerForm);
@@ -339,9 +345,7 @@ function readSaveFields(b: MmBuild, s: Save) {
         skullTokenCount: h.u32(b.save.skullTokenCount),
         dungeonFairies: dungeonFairyCounts(b, head),
         questItems: h.u32(b.save.invQuestItems),
-        weekEventReg: Array.from({ length: WEEK_EVENT_BYTES }, (_, i) =>
-            head.readUInt8(b.save.weekEventReg + i),
-        ),
+        weekEventReg: readWeekEventReg(head, b.save.weekEventReg),
     };
 }
 

@@ -17,6 +17,7 @@ import {
     MM_QUICK_REFERENCE_CARDS,
 } from './schedule.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
+import { itemEntries, mmManual } from './manual.js';
 import { MM_COUNTER_ROW } from '../zelda/counter-row.js';
 import { METER_COUNTERS } from '../zelda/live.js';
 
@@ -373,8 +374,9 @@ export const catalogue: Catalogue = {
             })),
         },
     ],
-    reference,
-    itemGuide: maskGuide,
+    /* the manual's sections after the game's own pages (backstory, story, people, how to play) */
+    reference: [...reference, ...mmManual({ main: missions.filter(m => m.group === 'main'), giantsMet: GIANTS_MET })],
+    itemGuide: [...maskGuide, ...itemEntries(items)],
     chips,
     pinRules,
 };

@@ -44,7 +44,7 @@ panels:
     main: true
     side: true
     collectibles: true
-  reference: [medallions, stones, songs, warp_songs, quest_items, secrets, age_items, time_travel]
+  reference: [medallions, stones, songs, warp_songs, quest_items, secrets, age_items, time_travel, backstory, story_so_far, people, how_to_play]
   timelines: false
   ai:
     stateFacts: true
@@ -77,6 +77,7 @@ panels:
 - **Item guide** (sdk 0.4.1, `itemGuide`): tapping an Items or Equipment slot shows what the item does, where to find it, what it needs, and Show on map for chest items. A Bottles card opens a checklist of the four bottles, each named by its giver with how to earn it on its Where line and the age on its Needs line (OOT-15). Bombs and the Fairy Bow give their bigger bags and quivers in a note after Where (OOT-17).
 - **Quest** (Ref, slot sections): the quest screen's Sage Medallions, Spiritual Stones, songs (two rows, a song blank until learned) and Quest Items (Stone of Agony, Gerudo's card) as icon slots; a tap opens where it comes from and what it's for, and a song's notes.
 - **Reference guide** (sdk 0.4.1): Secrets (Great Fairies, Gold Skulltulas, Pieces of Heart, Biggoron's Sword, the Scarecrow's Song, the river frogs); the three spells and Biggoron's Sword drawn with their items' pictures, OOT-18; the Great Fairy of Power's gifts on her Reward line and the bosses' Heart Containers in a note, OOT-17). Gold Skulltulas and Pieces of Heart have no picture there: a Ref entry draws only an item's, and neither is an item. Details open on tap, as labelled Where, Needs and Reward lines (sdk 0.5.16, OOT-13): the Gold Skulltulas' House of Skulltula rewards one tier a line, token count first, from the same table as the Missions tab's (`SKULLTULA_REWARDS`, OOT-12); an item's slot and a Quest slot open the same lines.
+- **The manual (OOT-22, trial)**: Ref ends like the game's manual: Backstory, The Story So Far (one entry per walkthrough chapter, told once every chapter before it is behind the player, so a temple done out of order leaves the later entries a "?"), Characters (17, each named once the chapter they first appear in is reached, Malon by the game's own record of meeting her, `met_malon`), How to Play (buttons, moves, the ocarina). Our own words (`catalogue/manual-text.ts`), wired in `catalogue/manual.ts` and `zelda/manual.ts`.
 - **Reference & AI**: Ocarina melodies, Warp Songs, Child/Adult item compatibility, Time Travel notes, trade-sequence situational chips, and curated 3-tier hints with wayfind action buttons.
 
 ## Limitations

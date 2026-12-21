@@ -14,6 +14,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogue, shortMaskName } from './catalogue.js';
 import { MM_PAUSE_MASK_GRID_24 } from './data/masks.js';
 import { MM_BOMBER_SCHEDULE } from './data/bombers.js';
+import { ITEM_TEXT } from './data/manual-text.js';
 import { countedRewardsInProse, entriesOf } from '../zelda/entry-prose.js';
 import pack from './pack.js';
 import { twoShipPlugin } from './source.js';
@@ -415,7 +416,8 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
 
     it("MM-09: a mask's slot opens its Where and Needs lines, not one line of prose", () => {
         const guide = catalogue.itemGuide ?? [];
-        expect(guide.map(e => e.item)).toEqual([...MM_PAUSE_MASK_GRID_24]);
+        /* the masks, then the manual's items (2026-12-21) */
+        expect(guide.map(e => e.item)).toEqual([...MM_PAUSE_MASK_GRID_24, ...Object.keys(ITEM_TEXT)]);
         expect(catalogue.items.filter(i => i.source && guide.some(e => e.item === i.id))).toEqual([]);
         const geros = guide.find(e => e.id === 'don_geros_mask');
         expect(geros?.where).toBe('Mountain Village · Any Day');

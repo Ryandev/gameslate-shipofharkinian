@@ -199,6 +199,36 @@ export const MM_QUEST_BITS: Array<[number, string]> = [
     [24, 'song_lullaby_intro'],
 ];
 
+/*
+ * The Bombers' Notebook's people, in the notebook's own order, each with the weekEventReg bit the
+ * game sets once they're written in it: WEEKEVENTREG_BOMBERS_NOTEBOOK_EVENT_MET_<X> in the decomp's
+ * z64save.h, (index, mask). The game sets them only while Link holds the notebook
+ * (Message_BombersNotebookQueueEvent, z_message.c), and keeps them across cycles
+ * (sPersistentCycleWeekEventRegs, z_sram_NES.c). Each is the flag `met_<id>`.
+ */
+export const MM_NOTEBOOK_MET: ReadonlyArray<readonly [id: string, index: number, mask: number]> = [
+    ['bombers', 68, 0x08],
+    ['anju', 66, 0x01],
+    ['kafei', 66, 0x02],
+    ['curiosity_shop_man', 66, 0x04],
+    ['bomb_shop_lady', 66, 0x08],
+    ['romani', 66, 0x10],
+    ['cremia', 66, 0x20],
+    ['mayor_dotour', 66, 0x40],
+    ['madame_aroma', 66, 0x80],
+    ['toto', 67, 0x01],
+    ['gorman', 67, 0x02],
+    ['postman', 67, 0x04],
+    ['rosa_sisters', 67, 0x08],
+    ['toilet_hand', 67, 0x10],
+    ['anjus_grandmother', 67, 0x20],
+    ['kamaro', 67, 0x40],
+    ['grog', 67, 0x80],
+    ['gorman_brothers', 68, 0x01],
+    ['shiro', 68, 0x02],
+    ['guru_guru', 68, 0x04],
+];
+
 export function dungeonIndexForScene(sceneId: number): number {
     if (sceneId === 0x1b || sceneId === 0x1f) return 0; // Woodfall Temple
     if (sceneId === 0x21 || sceneId === 0x44) return 1; // Snowhead Temple

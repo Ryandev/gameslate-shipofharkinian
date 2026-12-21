@@ -4,6 +4,7 @@ import { mmChestCollectedBy, mmChestSet, mmRoomClearedBy, mmSwitchSetBy } from '
 import { MM_SCENES } from '../zelda/tools/data/mm-scenes.js';
 import { MM_OWL_STATUES } from './data/masks.js';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from './decode.js';
+import { MM_NOTEBOOK_MET } from './ids.js';
 import { mmSnapshot, woodfallSnapshot } from './fixtures/snapshots.js';
 
 describe('decodeTwoShipSnapshot', () => {
@@ -217,5 +218,26 @@ describe("a hacked save's counters", () => {
         expect(state.counters).not.toHaveProperty('healthPct');
         expect(state.counters).not.toHaveProperty('magicPct');
         expect(state.counters).toHaveProperty('rupees');
+    });
+});
+
+describe("the Bombers' Notebook's people met", () => {
+    const metFlags = (state: ReturnType<typeof decodeTwoShipSnapshot>) =>
+        MM_NOTEBOOK_MET.filter(([id]) => state.flags[`met_${id}`]).map(([id]) => id);
+
+    it('reads nobody met on a fresh save', () => expect(metFlags(decodeTwoShipSnapshot(mmSnapshot()))).toEqual([]));
+
+    it.each(MM_NOTEBOOK_MET.map(([id, index, mask]) => [id, index, mask] as const))(
+        'reads met_%s from its own weekEventReg bit (%i, %i), alone',
+        (id, index, mask) => {
+            const snap = mmSnapshot();
+            const weekEventReg = snap.weekEventReg.map((_, i) => (i === index ? mask : 0));
+            expect(metFlags(decodeTwoShipSnapshot({ ...snap, weekEventReg }))).toEqual([id]);
+        },
+    );
+
+    it('names twenty people, each on a bit of its own', () => {
+        expect(MM_NOTEBOOK_MET).toHaveLength(20);
+        expect(new Set(MM_NOTEBOOK_MET.map(([, i, m]) => i * 256 + m)).size).toBe(20);
     });
 });
