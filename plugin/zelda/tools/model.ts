@@ -227,14 +227,57 @@ export function actorModel(
     variant: string | null,
     game: 'oot' | 'mm',
 ): ActorModel | null {
+    return objectModel(base, { objectDir, variant, game, pick: {} });
+}
+
+/**
+ * Which of an object's files draw it, by name, where the guess picks the wrong one: MM's
+ * object_osn lists the Deku Mask's skeleton before the Happy Mask Salesman's, and object_in2 names
+ * no texture "Eye", so Gorman's eyes (segment 8, EnGm_Draw) took its first texture; OoT's Ingo
+ * puts his head's shading in segment 9 (EnIn_Draw), which the guess gives a mouth or the eyes.
+ * Absent: the first skeleton, the first idle-like animation, the first "Eye" and "Mouth" textures.
+ */
+export interface ModelPick {
+    skel?: string;
+    anim?: string;
+    /** segment 8's texture */
+    eyes?: string;
+    /** segment 9's texture */
+    mouth?: string;
+}
+
+/** A character's model with its skeleton and animation picked by name (`ModelPick`). */
+export function pickedModel(
+    base: O2rArchive,
+    actor: { objectDir: string; pick: ModelPick },
+    game: 'oot' | 'mm',
+): ActorModel | null {
+    return objectModel(base, { ...actor, variant: null, game });
+}
+
+interface ModelSource {
+    objectDir: string;
+    variant: string | null;
+    game: 'oot' | 'mm';
+    pick: ModelPick;
+}
+
+function objectModel(base: O2rArchive, actor: ModelSource): ActorModel | null {
+    const { objectDir, variant, game } = actor;
     const { files, magic } = objectFiles(base, objectDir);
     if (!files.length) return null;
     const isTex = (f: string) => magic.get(f) === 'XETO';
     const model: ActorModel = {
         calls: [],
         flex: [],
-        eyeTex: files.find(f => /Eye.*(Open|0|Tex)/i.test(f) && isTex(f)) ?? null,
-        mouthTex: files.find(f => /Mouth.*Tex/i.test(f) && isTex(f)) ?? null,
+        eyeTex:
+            pickedFile({ objectDir, magic }, actor.pick.eyes, 'XETO') ??
+            files.find(f => /Eye.*(Open|0|Tex)/i.test(f) && isTex(f)) ??
+            null,
+        mouthTex:
+            pickedFile({ objectDir, magic }, actor.pick.mouth, 'XETO') ??
+            files.find(f => /Mouth.*Tex/i.test(f) && isTex(f)) ??
+            null,
         anyTex: files.find(isTex) ?? null,
         tlut: files.find(f => f.includes('TLUT') && isTex(f)) ?? null,
     };
@@ -242,7 +285,9 @@ export function actorModel(
         model.calls = mmChest(base, variant);
         return model;
     }
-    poseSkeleton(base, { files, magic }, { objectDir, variant, game }, model);
+    poseSkeleton(base, { files, magic }, actor, model);
+    if (actor.pick.skel !== undefined && !model.calls.length)
+        throw new Error(`objects/${objectDir}/${actor.pick.skel} poses no limbs`);
     if (!model.calls.length) {
         for (const f of files) {
             if (magic.get(f) === 'TLDO') model.calls.push({ dl: f, matrix: identity() });
@@ -251,16 +296,37 @@ export function actorModel(
     return model;
 }
 
+/* a file a pick names: it must be in the object, of the kind named (a resource's magic) */
+function pickedFile(
+    object: { objectDir: string; magic: ReadonlyMap<string, string> },
+    name: string | undefined,
+    kind: string,
+): string | undefined {
+    if (name === undefined) return undefined;
+    const path = `objects/${object.objectDir}/${name}`;
+    if (object.magic.get(path) !== kind) throw new Error(`${path} is no ${kind} in this archive`);
+    return path;
+}
+
 function poseSkeleton(
     base: O2rArchive,
     { files, magic }: { files: string[]; magic: Map<string, string> },
-    actor: { objectDir: string; variant: string | null; game: 'oot' | 'mm' },
+    actor: ModelSource,
     model: ActorModel,
 ): void {
-    const skel = files.find(f => magic.get(f) === 'LKSO');
-    if (!skel) return;
+    const named = (name: string | undefined, kind: string) =>
+        pickedFile({ objectDir: actor.objectDir, magic }, name, kind);
+    const skel = named(actor.pick.skel, 'LKSO') ?? files.find(f => magic.get(f) === 'LKSO');
+    const pickedAnim = named(actor.pick.anim, 'MNAO');
+    if (!skel) {
+        if (pickedAnim) throw new Error(`objects/${actor.objectDir} has no skeleton to pose with ${pickedAnim}`);
+        return;
+    }
     const anims = files.filter(f => magic.get(f) === 'MNAO');
-    const animPath = anims.find(a => /(Idle|Wait|Stand|Float|Hover|Fly|Walk)/i.test(a)) ?? anims[0];
+    const animPath =
+        pickedAnim ??
+        anims.find(a => /(Idle|Wait|Stand|Float|Hover|Fly|Walk)/i.test(a)) ??
+        anims[0];
     const limbs = limbPaths(getFile(base, skel).subarray(HEADER))
         .filter(p => base.has(p))
         .map(p => readLimb(getFile(base, p)));

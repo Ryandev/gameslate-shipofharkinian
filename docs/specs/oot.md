@@ -75,3 +75,8 @@
   once the chapter they first appear in is reached. _(the maintainer, 2026-12-21: "think of [the
   Ref page] a little like the manuals that used to come with some games ... we can trial run it
   on that, revise & then build out the rules for the rest")_
+- **OOT-23** A Characters entry shows the person's picture beside their name, drawn on the
+  player's PC from the person's own model in their archive (the object the decomp's actor for them
+  loads, posed, with its own face), as a map token is; an entry whose archive gives no right
+  picture shows none. A summary never repeats its title (three words in a row). _(the maintainer, 2026-12-21: "your
+  ref looks fine, the only thing I'd add is images if you can, like how enemies have pictures")_

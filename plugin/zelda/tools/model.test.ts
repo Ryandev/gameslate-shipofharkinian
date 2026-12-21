@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actorModel, transform } from './model.js';
+import { actorModel, pickedModel, transform } from './model.js';
 import type { O2rArchive } from './o2r.js';
 
 /* more than the sandbox's 65535 call arguments: a spread over these would fail there */
@@ -136,5 +136,73 @@ describe('actorModel', () => {
         expect(() =>
             actorModel(flaky as unknown as O2rArchive, 'object_big', null, 'oot'),
         ).toThrow(`${DIR}/gIdleAnim is listed but can't be read`);
+    });
+});
+
+describe('pickedModel', () => {
+    /* two skeletons, each limb drawing its own list, and two idle-like animations: the first of
+     * each sorts first, so the guess takes them */
+    const FIRST_DL = `${DIR}/gAFirstDL`;
+    const SECOND_DL = `${DIR}/gBSecondDL`;
+    const limbDrawing = (dl: string) => {
+        const body = new Uint8Array(dl.length + 8);
+        body.set(Buffer.from(dl, 'latin1'));
+        body.fill(255, dl.length + 6);
+        return resource('BLSO', body);
+    };
+    const tex = resource('XETO', new Uint8Array(4));
+    const files: Record<string, Uint8Array> = {
+        [`${DIR}/gAFirstSkel`]: skeleton(`${DIR}/gAFirstLimb`),
+        [`${DIR}/gAFirstLimb`]: limbDrawing(FIRST_DL),
+        [FIRST_DL]: resource('TLDO', new Uint8Array()),
+        [`${DIR}/gBSecondSkel`]: skeleton(`${DIR}/gBSecondLimb`),
+        [`${DIR}/gBSecondLimb`]: limbDrawing(SECOND_DL),
+        [SECOND_DL]: resource('TLDO', new Uint8Array()),
+        [`${DIR}/gAIdleAnim`]: animation(1, 100),
+        [`${DIR}/gBIdleAnim`]: animation(1, 200),
+        [`${DIR}/gEyeOpenTex`]: tex,
+        [`${DIR}/gMouthTex`]: tex,
+        [`${DIR}/gFaceTex`]: tex,
+        [`${DIR}/gShadeTex`]: tex,
+    };
+    const base = archive(files);
+    const picked = (pick: Parameters<typeof pickedModel>[1]['pick']) =>
+        pickedModel(base, { objectDir: 'object_big', pick }, 'mm');
+
+    it('takes the first skeleton, idle animation and eye and mouth textures with nothing picked', () => {
+        const m = picked({});
+        expect(m?.calls.map(c => c.dl)).toEqual([FIRST_DL]);
+        expect(m?.calls.map(c => transform(c.matrix, 0, 0, 0))).toEqual([[100, 100, 100]]);
+        expect([m?.eyeTex, m?.mouthTex]).toEqual([`${DIR}/gEyeOpenTex`, `${DIR}/gMouthTex`]);
+    });
+
+    it('draws the skeleton, animation and segment textures it names', () => {
+        const m = picked({ skel: 'gBSecondSkel', anim: 'gBIdleAnim', eyes: 'gFaceTex', mouth: 'gShadeTex' });
+        expect(m?.calls.map(c => c.dl)).toEqual([SECOND_DL]);
+        expect(m?.calls.map(c => transform(c.matrix, 0, 0, 0))).toEqual([[200, 200, 200]]);
+        expect([m?.eyeTex, m?.mouthTex]).toEqual([`${DIR}/gFaceTex`, `${DIR}/gShadeTex`]);
+    });
+
+    it.each([
+        ['a skeleton the object lacks', { skel: 'gNoSkel' }, 'gNoSkel is no LKSO'],
+        ['an animation named as the skeleton', { anim: 'gBSecondSkel' }, 'gBSecondSkel is no MNAO'],
+        ['eyes that are no texture', { eyes: 'gAIdleAnim' }, 'gAIdleAnim is no XETO'],
+        ['a mouth the object lacks', { mouth: 'gNoTex' }, 'gNoTex is no XETO'],
+    ])('refuses %s', (_, pick, message) => expect(() => picked(pick)).toThrow(message));
+
+    it('refuses a named skeleton whose limbs the archive lacks, rather than draw every list unposed', () => {
+        const lost = archive({ ...files, [`${DIR}/gCSkel`]: skeleton(`${DIR}/gNoLimb`) });
+        expect(() => pickedModel(lost, { objectDir: 'object_big', pick: { skel: 'gCSkel' } }, 'mm')).toThrow(
+            'gCSkel poses no limbs',
+        );
+    });
+
+    it('refuses an animation for an object with no skeleton to pose', () => {
+        const flat = archive({ [DL]: resource('TLDO', new Uint8Array()), [`${DIR}/gAIdleAnim`]: animation(1, 100) });
+        expect(() => pickedModel(flat, { objectDir: 'object_big', pick: { anim: 'gAIdleAnim' } }, 'mm')).toThrow(
+            'has no skeleton to pose with',
+        );
+        /* unpicked, the object's lists draw as they always did */
+        expect(pickedModel(flat, { objectDir: 'object_big', pick: {} }, 'mm')?.calls.map(c => c.dl)).toEqual([DL]);
     });
 });

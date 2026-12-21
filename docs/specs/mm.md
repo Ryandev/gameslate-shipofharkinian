@@ -71,3 +71,8 @@
   Four Giants as the last Main Quest is. The bow, Hookshot, Lens, Mirror Shield, Kokiri Sword,
   the three magic arrows and the Ocarina open what they do and where they are from their item.
   _(the maintainer, 2026-12-21, as OOT-22)_
+- **MM-21** A Characters entry shows the person's picture beside their name, drawn on the
+  player's PC from the person's own model in their archive (the object the decomp's actor for them
+  loads, posed, with its own face), as a map token is; an entry whose archive gives no right
+  picture shows none. A summary never repeats its title (three words in a row). _(the maintainer, 2026-12-21: "your
+  ref looks fine, the only thing I'd add is images if you can, like how enemies have pictures")_

@@ -1,6 +1,7 @@
 import { createEvaluationContext, evaluate, referenceFound, spoilerView, type Condition, type GameState, type ReferenceEntry } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { maskedOnAFreshSave, saveMeeting as saveOf } from '../zelda/story-saves.js';
+import { MM_PORTRAITS } from '../zelda/tools/data/portraits.js';
+import { maskedOnAFreshSave, saveMeeting as saveOf, summariesEchoingTitles } from '../zelda/story-saves.js';
 import path from 'node:path';
 import { decodeTwoShipSnapshot } from './decode.js';
 import { mmSnapshot } from './fixtures/snapshots.js';
@@ -82,6 +83,25 @@ describe("MM-20: the manual's story so far", () => {
 
 describe("MM-20: the manual's people", () => {
     const people = section('people').entries;
+
+    it("MM-21: says something besides the title in each summary", () =>
+        expect(summariesEchoingTitles(people)).toEqual([]));
+
+    it('MM-21: pictures each person whose model the assets draw, and only them', () => {
+        const pictured = (entryId: string) => {
+            const id = entryId.slice('person_'.length);
+            return Object.hasOwn(MM_PORTRAITS, id) ? `person_${id}` : undefined;
+        };
+        for (const p of people) expect(p.icon, p.id).toBe(pictured(p.id));
+        expect(people.filter(p => p.icon)).toHaveLength(Object.keys(MM_PORTRAITS).length);
+        /* two lights with no model, a model that faces away, an object with no animation */
+        expect(people.filter(p => !p.icon).map(p => p.id)).toEqual([
+            'person_tatl',
+            'person_tael',
+            'person_koume_and_kotake',
+            'person_kafei',
+        ]);
+    });
     const person = (id: string) => {
         const p = people.find(e => e.id === `person_${id}`);
         if (!p) throw new Error(`no person ${id}`);

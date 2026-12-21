@@ -1,4 +1,5 @@
 import type { Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import { portraitIcon } from './tools/data/portraits.js';
 
 /*
  * The Ref page read like a game's manual (the maintainer, 2026-12-21: "think of [the Ref page] a
@@ -63,6 +64,16 @@ export interface Person {
     id: string;
     title: string;
     revealWhen: Condition | undefined;
+    /** their picture, an icon the player's assets build (none where the archives give none) */
+    icon?: string;
+}
+
+/** Each person whose picture the assets build (`pictured`) names it as their entry's icon. */
+export function withPortraits(people: readonly Person[], pictured: Readonly<Record<string, unknown>>): Person[] {
+    const ids = new Set(people.map(p => p.id));
+    const stray = Object.keys(pictured).filter(id => !ids.has(id));
+    if (stray.length) throw new Error(`pictures for no one in the manual: ${stray.join(', ')}`);
+    return people.map(p => (Object.hasOwn(pictured, p.id) ? { ...p, icon: portraitIcon(p.id) } : p));
 }
 
 const withReveal = (c: Condition | undefined) => (c ? { revealWhen: c } : {});
@@ -99,6 +110,7 @@ export function manualSections(m: ManualInput): ReferenceSection[] {
             title: p.title,
             summary: t.summary,
             where: t.where,
+            ...(p.icon ? { icon: p.icon } : {}),
             ...(t.notes ? { notes: t.notes } : {}),
             ...withReveal(p.revealWhen),
         };

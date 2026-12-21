@@ -1,5 +1,6 @@
 import type { CatalogueItem, CatalogueMission, Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
-import { manualSections, reachOf, stageReaches, type Person, type StoryStage } from '../zelda/manual.js';
+import { manualSections, reachOf, stageReaches, withPortraits, type Person, type StoryStage } from '../zelda/manual.js';
+import { MM_PORTRAITS } from '../zelda/tools/data/portraits.js';
 import { BACKSTORY_TEXT, HOW_TO_PLAY_TEXT, ITEM_TEXT, PEOPLE_TEXT, STORY_TEXT } from './data/manual-text.js';
 import { MM_NOTEBOOK_MET } from './ids.js';
 
@@ -19,7 +20,7 @@ const NOTEBOOK_TITLES: Readonly<Record<string, string>> = {
     anju: 'Anju',
     kafei: 'Kafei',
     curiosity_shop_man: 'Curiosity Shop owner',
-    bomb_shop_lady: 'Bomb Shop owner',
+    bomb_shop_lady: 'The Bomb Shop owner’s mother',
     romani: 'Romani',
     cremia: 'Cremia',
     mayor_dotour: 'Mayor Dotour',
@@ -58,7 +59,7 @@ export function mmManual(p: { main: readonly CatalogueMission[]; giantsMet: Cond
     const stages = missionStages(p.main);
     const reaches = stageReaches(stages);
     const metIn = (missionId: string) => reachOf(reaches, missionId);
-    const people: Person[] = [
+    const people: Person[] = withPortraits([
         { id: 'tatl', title: 'Tatl', revealWhen: metIn('prologue') },
         { id: 'tael', title: 'Tael', revealWhen: metIn('prologue') },
         { id: 'skull_kid', title: 'Skull Kid', revealWhen: metIn('prologue') },
@@ -72,7 +73,7 @@ export function mmManual(p: { main: readonly CatalogueMission[]; giantsMet: Cond
         /* named as the Main Quests' last quest is: once a boss falls and its Giant is freed */
         { id: 'four_giants', title: 'The Four Giants', revealWhen: p.giantsMet },
         ...notebookPeople(),
-    ];
+    ], MM_PORTRAITS);
     return manualSections({
         backstory: BACKSTORY_TEXT,
         stages,

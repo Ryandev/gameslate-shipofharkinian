@@ -12,7 +12,8 @@ import { MM_TINTED_ICONS, OOT_TINTED_ICONS } from './data/icon-tables.js';
 import { iconFrom, iconPaths, tintIcon, type ZeldaGame } from './icons.js';
 import type { RgbaImage } from './otex.js';
 import { modelTriangles } from './display-list.js';
-import { actorModel } from './model.js';
+import { actorModel, pickedModel } from './model.js';
+import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon } from './data/portraits.js';
 import { renderToken } from './token.js';
 import { renderLayer } from './map-render.js';
 import { buildMesh } from './mesh.js';
@@ -36,6 +37,7 @@ import { walkEntry } from './scene-walk.js';
 
 const ICONS = 'icons';
 const ACTOR = 'actor.';
+const PORTRAIT = 'portrait.';
 const MAP = 'map.';
 const RENDER = 'render.';
 
@@ -88,6 +90,35 @@ function buildActor(resources: ZeldaResources, game: ZeldaGame, slug: string): A
             ...token,
         },
     ];
+}
+
+const portraitTable = (game: ZeldaGame) => (game === 'oot' ? OOT_PORTRAITS : MM_PORTRAITS);
+
+/* One Characters entry's picture (`icons/person_<id>.webp`), drawn as an actor's token is. */
+function buildPortrait(resources: ZeldaResources, game: ZeldaGame, personId: string): AssetOutput[] {
+    const table = portraitTable(game);
+    const portrait = Object.hasOwn(table, personId) ? table[personId] : undefined;
+    if (!portrait) throw new Error(`no portrait ${personId}`);
+    /* each portrait was drawn from the base archive before it went in the table, so one that
+     * draws nothing is a wrong table or archive, not an expected absence */
+    const model = pickedModel(resources.base, portrait, game);
+    if (!model) throw new Error(`portrait ${personId}: no ${portrait.objectDir} in this archive`);
+    const token = renderToken(resources, modelTriangles(resources, model));
+    if (!token) throw new Error(`portrait ${personId}: ${portrait.objectDir} draws nothing`);
+    return [iconOutput(portraitIcon(personId), token)];
+}
+
+/* the people whose object the archive has (a partial archive lists the rest as nothing to build) */
+function portraitIds(resources: ZeldaResources, game: ZeldaGame): string[] {
+    const objects = new Set<string>();
+    for (const p of resources.base.paths()) {
+        const [top, dir] = p.split('/');
+        if (top === 'objects' && dir) objects.add(dir);
+    }
+    return Object.entries(portraitTable(game))
+        .filter(([, portrait]) => objects.has(portrait.objectDir))
+        .map(([id]) => id)
+        .sort();
 }
 
 const scenesOf = (game: ZeldaGame): readonly SceneSpec[] =>
@@ -231,6 +262,10 @@ export function zeldaExtractor(game: ZeldaGame): AssetExtractor {
                     ...Object.keys(actorTable(game))
                         .sort()
                         .map(slug => ({ id: `${ACTOR}${slug}`, label: `Token: ${slug}` })),
+                    ...portraitIds(resourcesFor(inputs, file), game).map(id => ({
+                        id: `${PORTRAIT}${id}`,
+                        label: `Portrait: ${id}`,
+                    })),
                     ...mapAssets(resourcesFor(inputs, file)),
                 ],
                 notes: [],
@@ -242,6 +277,9 @@ export function zeldaExtractor(game: ZeldaGame): AssetExtractor {
             const resources = resourcesFor(inputs, file);
             if (id === ICONS) return buildIcons(resources, game);
             if (id.startsWith(ACTOR)) return buildActor(resources, game, id.slice(ACTOR.length));
+            if (id.startsWith(PORTRAIT)) {
+                return buildPortrait(resources, game, id.slice(PORTRAIT.length));
+            }
             if (id.startsWith(MAP)) return buildMap(resources, game, id.slice(MAP.length));
             if (id.startsWith(RENDER)) {
                 return buildRenders(resources, game, id.slice(RENDER.length));

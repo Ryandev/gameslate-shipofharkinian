@@ -173,7 +173,7 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         notes: ['The shop has a name for selling goods that fell off other people’s shelves.'],
     },
     bomb_shop_lady: {
-        summary: 'The elderly mother of a bomb shop owner, who delivers bomb bags at night.',
+        summary: 'Old and kind, she carries bomb bags to her son’s shop late at night.',
         where: 'West Clock Town; on her night round in North Clock Town at about quarter past midnight',
     },
     romani: {
@@ -211,7 +211,7 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         where: 'Stock Pot Inn by day; at night they practise over in West Clock Town',
     },
     toilet_hand: {
-        summary: 'A hand that pops out of the inn’s toilet and asks for paper.',
+        summary: 'It reaches up out of the bowl and asks for paper.',
         where: 'Stock Pot Inn restroom, after midnight',
     },
     anjus_grandmother: {

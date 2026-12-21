@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { manualSections, reachOf, stageReaches } from './manual.js';
+import { manualSections, reachOf, stageReaches, withPortraits } from './manual.js';
+import { summariesEchoingTitles } from './story-saves.js';
 
 const stages = [
     { id: 'a', closedBy: { flag: 'a_done' } },
@@ -63,8 +64,30 @@ describe('manualSections', () => {
             { id: 'how_moves', title: 'Moves', summary: 'how', rows: [{ label: 'Roll', detail: 'roll' }] },
         ]));
 
+    it('gives a pictured person their picture as the entry’s icon, and no one else one', () => {
+        const people = withPortraits(input.people, { p: {} });
+        expect(people.map(p => p.icon)).toEqual(['person_p', undefined]);
+        const [, , section] = manualSections({ ...input, people });
+        expect(section?.entries.map(e => e.icon)).toEqual(['person_p', undefined]);
+        expect(section?.entries[1]).not.toHaveProperty('icon');
+    });
+
+    it('refuses a picture for someone the manual doesn’t name', () =>
+        expect(() => withPortraits(input.people, { p: {}, zz: {} })).toThrow(/pictures for no one in the manual: zz/));
+
     it('refuses a stage or a person with no text', () => {
         expect(() => manualSections({ ...input, story: { a: text, b: text } })).toThrow(/no story text for c/);
         expect(() => manualSections({ ...input, peopleText: {} })).toThrow(/no person text for p/);
     });
+});
+
+describe('summariesEchoingTitles', () => {
+    it.each([
+        ['three words of the title, in any case', 'Ganondorf, the Gerudo king', 'The Gerudo king, a man.', ['g: "the gerudo king"']],
+        ['two words only', 'Darunia of the Gorons', 'Leader of the Goron tribe.', []],
+        ['the same words in another order', 'The Four Giants', 'Giants, four of them, the guardians.', []],
+        ['no summary', 'The Four Giants', undefined, []],
+        ['a two-word title at the summary’s end', 'Skull Kid', 'They call him the Skull Kid', []],
+    ])('%s', (_, title, summary, expected) =>
+        expect(summariesEchoingTitles([{ id: 'g', title, summary }])).toEqual(expected));
 });

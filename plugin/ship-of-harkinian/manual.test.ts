@@ -9,7 +9,8 @@ import {
     type ReferenceEntry,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { maskedOnAFreshSave, saveMeeting as saveOf } from '../zelda/story-saves.js';
+import { OOT_PORTRAITS } from '../zelda/tools/data/portraits.js';
+import { maskedOnAFreshSave, saveMeeting as saveOf, summariesEchoingTitles } from '../zelda/story-saves.js';
 import path from 'node:path';
 import { decodeSohSnapshot } from './decode.js';
 import { sohSnapshot } from './fixtures/snapshots.js';
@@ -102,6 +103,20 @@ describe("OOT-22: the manual's story so far", () => {
 
 describe("OOT-22: the manual's people", () => {
     const people = section('people').entries;
+
+    it("OOT-23: says something besides the title in each summary", () =>
+        expect(summariesEchoingTitles(people)).toEqual([]));
+
+    it('OOT-23: pictures each person whose model the assets draw, and only them', () => {
+        const pictured = (entryId: string) => {
+            const id = entryId.slice('person_'.length);
+            return Object.hasOwn(OOT_PORTRAITS, id) ? `person_${id}` : undefined;
+        };
+        for (const p of people) expect(p.icon, p.id).toBe(pictured(p.id));
+        expect(people.filter(p => p.icon)).toHaveLength(Object.keys(OOT_PORTRAITS).length);
+        /* a light with no model, and a tree that's part of its scene */
+        expect(people.filter(p => !p.icon).map(p => p.id)).toEqual(['person_navi', 'person_great_deku_tree']);
+    });
     const person = (id: string) => {
         const p = people.find(e => e.id === `person_${id}`);
         if (!p) throw new Error(`no person ${id}`);

@@ -204,7 +204,7 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         notes: ['The melody she teaches opens doors marked with the royal crest.'],
     },
     ganondorf: {
-        summary: 'The Gerudo king, a man the princess distrusts.',
+        summary: 'The princess is sure he means harm, though her father the king has taken his oath of loyalty.',
         where: 'Hyrule Castle, glimpsed through a window',
         notes: [
             'The Gerudo thieves are his people, and their hideout sits across a gorge reached from Hyrule Field’s western side.',
@@ -222,7 +222,7 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         ],
     },
     darunia: {
-        summary: 'The head of the Gorons, shut in his room in a sour mood.',
+        summary: 'The Goron chief, shut in his room in a sour mood.',
         where: 'Goron City, the room on the bottom floor',
         notes: [
             'A mat with the royal crest lies before his door. Play the lullaby on it to enter. Music is what lifts his spirits.',

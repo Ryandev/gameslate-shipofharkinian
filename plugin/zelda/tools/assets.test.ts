@@ -4,6 +4,7 @@ import { zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { layerTask, zeldaExtractor } from './assets.js';
 import { MM_SCENES } from './data/mm-scenes.js';
+import { MM_PORTRAITS, OOT_PORTRAITS } from './data/portraits.js';
 import { buildLocationMap } from './map/location.js';
 import { readSceneData } from './map/scene-data.js';
 import { O2rArchive } from './o2r.js';
@@ -69,6 +70,35 @@ describe('the Zelda extractor', () => {
         });
         /* the fixture's rooms name no display lists, so there is nothing to draw */
         expect(ex.buildAsset('render.clock_tower_rooftop', inputs)).toEqual([]);
+    });
+
+    /* an archive with two people's objects and a stray one: their portraits, no one else's */
+    const withObjects = (name: string, dirs: string[]) =>
+        archive(name, {
+            ...rooftopScene(),
+            ...Object.fromEntries(dirs.map(d => [`objects/${d}/gSkel`, new Uint8Array(64)])),
+        });
+
+    it("offers a portrait for each person the game's table pictures whose object the archive has", () => {
+        const mm = withObjects('mm.o2r', [MM_PORTRAITS['skull_kid']?.objectDir ?? '', MM_PORTRAITS['anju']?.objectDir ?? '', 'object_nobody']);
+        const ids = ex.listAssets([mm], 'folder').assets.map(a => a.id);
+        expect(ids.filter(id => id.startsWith('portrait.'))).toEqual(['portrait.anju', 'portrait.skull_kid']);
+        expect(ex.listAssets(inputs, 'folder').assets.filter(a => a.id.startsWith('portrait.'))).toEqual([]);
+    });
+
+    it("offers each game its own people's portraits, and refuses the other game's", () => {
+        const oot = zeldaExtractor('oot');
+        const ootFile = withObjects('oot.o2r', [OOT_PORTRAITS['saria']?.objectDir ?? '', MM_PORTRAITS['skull_kid']?.objectDir ?? '']);
+        const ids = oot.listAssets([ootFile], 'folder').assets.map(a => a.id);
+        expect(ids.filter(id => id.startsWith('portrait.'))).toEqual(['portrait.saria']);
+        expect(() => oot.buildAsset('portrait.skull_kid', [ootFile])).toThrow(/no portrait skull_kid/);
+        expect(() => ex.buildAsset('portrait.saria', inputs)).toThrow(/no portrait saria/);
+    });
+
+    it('refuses a portrait whose object the archive lacks, and one it does not know', () => {
+        expect(() => ex.buildAsset('portrait.skull_kid', inputs)).toThrow(/portrait skull_kid: no object_stk in this archive/);
+        expect(() => ex.buildAsset('portrait.nobody', inputs)).toThrow(/no portrait nobody/);
+        expect(() => ex.buildAsset('portrait.constructor', inputs)).toThrow(/no portrait constructor/);
     });
 
     it('refuses a location it does not know, and one whose scene is missing', () => {

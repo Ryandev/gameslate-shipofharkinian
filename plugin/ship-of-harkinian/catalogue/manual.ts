@@ -1,5 +1,6 @@
 import type { ReferenceSection, Walkthrough } from '@gameslate/sdk';
-import { manualSections, reachOf, stageReaches, type Person, type StoryStage } from '../../zelda/manual.js';
+import { manualSections, reachOf, stageReaches, withPortraits, type Person, type StoryStage } from '../../zelda/manual.js';
+import { OOT_PORTRAITS } from '../../zelda/tools/data/portraits.js';
 import { BACKSTORY_TEXT, HOW_TO_PLAY_TEXT, PEOPLE_TEXT, STORY_TEXT } from './manual-text.js';
 import { walkthrough } from './walkthrough.js';
 
@@ -20,7 +21,7 @@ const metIn = (chapterId: string) => reachOf(reaches, chapterId);
  * A title that an always-drawn walkthrough title also names ("Cheer up Darunia") is written in
  * full ("Darunia of the Gorons"): the gated name is the whole title, so the step keeps its name.
  */
-export const PEOPLE: Person[] = [
+export const PEOPLE: Person[] = withPortraits([
     { id: 'navi', title: 'Navi', revealWhen: metIn('kokiri_forest') },
     { id: 'saria', title: 'Saria', revealWhen: metIn('kokiri_forest') },
     { id: 'mido', title: 'Mido', revealWhen: metIn('kokiri_forest') },
@@ -40,7 +41,7 @@ export const PEOPLE: Person[] = [
     { id: 'sheik', title: 'Sheik', revealWhen: metIn('forest_temple') },
     { id: 'rauru', title: 'Rauru', revealWhen: metIn('forest_temple') },
     { id: 'nabooru', title: 'Nabooru', revealWhen: metIn('spirit_temple') },
-];
+], OOT_PORTRAITS);
 
 export const MANUAL: ReferenceSection[] = manualSections({
     backstory: BACKSTORY_TEXT,

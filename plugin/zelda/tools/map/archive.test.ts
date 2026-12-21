@@ -16,8 +16,10 @@ import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS } from '../data/actor-tables.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { ZeldaGame } from '../icons.js';
-import { actorModel } from '../model.js';
-import { ARCHIVES, closeArchives, openArchive } from './archive-files.js';
+import { actorModel, pickedModel } from '../model.js';
+import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon, type Portrait } from '../data/portraits.js';
+import { zeldaExtractor } from '../assets.js';
+import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-files.js';
 import { buildLocationMap } from './location.js';
 import type { LocationMap } from './location.js';
 import { readSceneData } from './scene-data.js';
@@ -234,4 +236,32 @@ describe.each<[ZeldaGame, Readonly<Record<string, readonly [string, string | nul
         }
         expect(failed).toEqual([]);
     });
+});
+
+/* every Characters picture built from the real archive as the cog builds it: its files found, a
+ * posed skeleton (not the loose lists), and an icon under the id its Ref entry names, with pixels */
+describe.each<[ZeldaGame, Readonly<Record<string, Portrait>>]>([
+    ['oot', OOT_PORTRAITS],
+    ['mm', MM_PORTRAITS],
+])('%s portraits from the archive', (game, table) => {
+    it.skipIf(!ARCHIVES[game])("builds every portrait, posed, as its entry's icon", () => {
+        const file = ARCHIVES[game] ?? '';
+        const base = openArchive(file);
+        const input = archiveInput(file);
+        const failed: string[] = [];
+        for (const [id, portrait] of Object.entries(table)) {
+            try {
+                if (!pickedModel(base, portrait, game)?.flex.length) failed.push(`${id}: no posed limbs`);
+                const out = zeldaExtractor(game).buildAsset(`portrait.${id}`, [input]);
+                const [icon, ...rest] = out;
+                if (rest.length || icon?.kind !== 'image' || icon.purpose !== 'icon' || icon.id !== portraitIcon(id))
+                    failed.push(`${id}: built ${JSON.stringify(out.map(o => [o.kind, o.id]))}`);
+                else if (!(icon.pixels instanceof Uint8Array) || !icon.pixels.some((v, i) => i % 4 === 3 && v > 0))
+                    failed.push(`${id}: no pixels drawn`);
+            } catch (err) {
+                failed.push(`${id}: ${err instanceof Error ? err.message : String(err)}`);
+            }
+        }
+        expect(failed).toEqual([]);
+    }, 300_000);
 });

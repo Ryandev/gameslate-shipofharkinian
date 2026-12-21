@@ -68,3 +68,21 @@ export function maskedOnAFreshSave(p: {
         .flatMap(s => s.entries.map(e => e.title))
         .filter(names);
 }
+
+/**
+ * For tests: the entries whose summary repeats three or more words in a row from their own title
+ * ("Ganondorf, the Gerudo king" over "The Gerudo king, a man …"), which reads as the line said
+ * twice. Words compare without case or punctuation.
+ */
+export function summariesEchoingTitles(
+    entries: ReadonlyArray<{ id: string; title: string; summary?: string | undefined }>,
+): string[] {
+    const RUN = 3;
+    const words = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const runs = (ws: string[]) => ws.slice(0, Math.max(0, ws.length - RUN + 1)).map((_, i) => ws.slice(i, i + RUN).join(' '));
+    return entries.flatMap(e => {
+        const inTitle = new Set(runs(words(e.title)));
+        const echo = runs(words(e.summary ?? '')).find(r => inTitle.has(r));
+        return echo ? [`${e.id}: "${echo}"`] : [];
+    });
+}

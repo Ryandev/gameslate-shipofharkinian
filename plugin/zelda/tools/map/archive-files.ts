@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ZeldaGame } from '../icons.js';
+import type { InputFile } from '@gameslate/sdk';
 import { O2rArchive } from '../o2r.js';
 
 /*
@@ -17,9 +18,14 @@ export const ARCHIVES: Record<ZeldaGame, string | undefined> = {
 const openFds: number[] = [];
 
 export function openArchive(file: string): O2rArchive {
+    return O2rArchive.open(archiveInput(file));
+}
+
+/** The archive as an extractor's input file (closed by closeArchives). */
+export function archiveInput(file: string): InputFile {
     const fd = fs.openSync(file, 'r');
     openFds.push(fd);
-    return O2rArchive.open({
+    return {
         name: path.basename(file),
         size: fs.fstatSync(fd).size,
         read: (offset, length) => {
@@ -27,7 +33,7 @@ export function openArchive(file: string): O2rArchive {
             fs.readSync(fd, out, 0, length, offset);
             return out;
         },
-    });
+    };
 }
 
 /** Close every archive opened here (a test file's afterAll). */
