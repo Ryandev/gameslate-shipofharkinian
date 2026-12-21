@@ -204,7 +204,7 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         notes: ['The melody she teaches opens doors marked with the royal crest.'],
     },
     ganondorf: {
-        summary: 'The princess is sure he means harm, though her father the king has taken his oath of loyalty.',
+        summary: 'The princess is sure he means harm, though her father trusts his oath.',
         where: 'Hyrule Castle, glimpsed through a window',
         notes: [
             'The Gerudo thieves are his people, and their hideout sits across a gorge reached from Hyrule Field’s western side.',

@@ -107,6 +107,11 @@ describe("OOT-22: the manual's people", () => {
     it("OOT-23: says something besides the title in each summary", () =>
         expect(summariesEchoingTitles(people)).toEqual([]));
 
+    /* the picture sits centred beside the title and summary: a summary past two short lines
+     * leaves the title above it (the core demo's "isn't before its title on its row") */
+    it("OOT-23: keeps each summary to 80 characters, so the picture stays beside the title", () =>
+        expect(people.filter(p => (p.summary?.length ?? 0) > 80).map(p => p.id)).toEqual([]));
+
     it('OOT-23: pictures each person whose model the assets draw, and only them', () => {
         const pictured = (entryId: string) => {
             const id = entryId.slice('person_'.length);
