@@ -87,3 +87,6 @@
   face has the textures its actor's code gives it, eyes open unless that has them shut. _(found 2026-12-23 fixing MM-22: Medigoron's token drew nothing,
   the Flare Dancer's a piece of Volvagia, the Lizalfos's a Dinolfos;
   gameslate-shipofharkinian#3; 27 names had none, and Malon and Ruto slept, #4)_
+- **OOT-25** A quest's detail line names nothing the pack holds back elsewhere until its moment: a
+  medallion's row says where its temple stands, not the temple's name (the walkthrough chapter's to
+  give), and the Sun's Song's says "the royal family's song". _(the core's SPOILERS-38, 2026-12-23)_

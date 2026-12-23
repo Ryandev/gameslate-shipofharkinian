@@ -14,6 +14,8 @@ import { findOotNpcParamLabel } from '../../../ship-of-harkinian/actors.js';
 import {
     gsCollectedBy,
     mmChestCollectedBy,
+    mmLastingChestCollectedBy,
+    MM_SAVED_COLLECT_FLAGS,
     mmKeeseLabel,
     OOT_SAVED_SWITCH_FLAGS,
     ootChestCollectedBy,
@@ -22,6 +24,8 @@ import {
     ootSwitchSetBy,
 } from '../../live.js';
 import { roundTo } from './affine.js';
+import { mmCollectible } from './mm-collectibles.js';
+import type { MmCollectible } from './mm-collectibles.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 /* Map pins for the chests, Gold Skulltulas, enemies and NPCs spawned in a layer's rooms. */
@@ -30,6 +34,8 @@ interface ActorPin extends ChestLabel {
     spoilerFree: boolean;
     chestFlag?: number;
     gsFlag?: { index: number; mask: number };
+    /** an MM fairy's or token's pin id and condition, in its scene */
+    tracked?: MmCollectible['tracked'];
 }
 
 const OOT_EN_BOX = 0x000a;
@@ -51,7 +57,6 @@ const OOT_PINNED_NOT_ENEMY_CATEGORY: ReadonlySet<number> = new Set([
 ]);
 const MM_OBJ_WARPSTONE = 0x0223;
 const MM_EN_BOX = 0x0006;
-const MM_EN_ELFORG = 0x01b0;
 const MM_EN_FIREFLY = 0x000c;
 /* MM actor entries carry rotation flags above the id */
 export const MM_ACTOR_ID_MASK = 0x1fff;
@@ -124,23 +129,46 @@ const CLOCKTOWER_CHESTS = new Map<number, string>([
     [0x05, 'Purple Rupee Chest (Festival Tower)'],
 ]);
 
-function classifyMmChest(sceneKey: string, params: number): ActorPin {
+/* the items a chest gives once ever, their chest's lasting flag in its x rotation (EnBox_Init) */
+const GI_HEART_PIECE = 0x0c;
+const GI_BOTTLE = 0x5a;
+const PLAIN_ROT_X = 0x4000;
+const LASTING_FLAG_SHIFT = 7;
+
+function lastingChest({ id, rotX, params }: ActorSpawn): Pick<ActorPin, 'tracked'> {
+    const item = (params >> 5) & 0x7f;
+    const lasting = (rotX >> LASTING_FLAG_SHIFT) & 0x7f;
+    if (item !== GI_HEART_PIECE && item !== GI_BOTTLE) return {};
+    if ((id & PLAIN_ROT_X) === 0 || lasting === 0 || lasting >= MM_SAVED_COLLECT_FLAGS) return {};
+    const flag = params & 0x1f;
+    return {
+        tracked: scene => ({
+            id: `chest_${flag}`,
+            collectedBy: mmLastingChestCollectedBy(scene, flag, lasting),
+        }),
+    };
+}
+
+function classifyMmChest(sceneKey: string, a: ActorSpawn): ActorPin {
+    const { params } = a;
     const special =
         sceneKey === MM_SOUTH_CLOCK_TOWN_SCENE
             ? CLOCKTOWER_CHESTS.get((params >> 5) & 0x7f)
             : undefined;
-    if (special === undefined) return chest(MM_CHEST_GI_LABELS, params);
+    if (special === undefined) return { ...chest(MM_CHEST_GI_LABELS, params), ...lastingChest(a) };
     return { label: special, kind: 'poi', spoilerFree: false, chestFlag: params & 0x1f };
 }
 
-function classifyMmActor(sceneKey: string, aid: number, params: number): ActorPin | undefined {
+function classifyMmActor(sceneKey: string, a: ActorSpawn): ActorPin | undefined {
+    const aid = a.id & MM_ACTOR_ID_MASK;
+    const { params } = a;
+    const collectible = mmCollectible(aid, a);
+    if (collectible) return { ...collectible, kind: 'poi', spoilerFree: false };
     switch (aid) {
         case MM_OBJ_WARPSTONE:
             return { label: 'Owl Statue', kind: 'entry', spoilerFree: true };
         case MM_EN_BOX:
-            return classifyMmChest(sceneKey, params);
-        case MM_EN_ELFORG:
-            return { label: 'Stray Fairy', kind: 'poi', spoilerFree: false };
+            return classifyMmChest(sceneKey, a);
         case MM_EN_FIREFLY:
             return enemy(mmKeeseLabel(params));
         default: {
@@ -158,7 +186,7 @@ export function classifyActor(
 ): ActorPin | undefined {
     return game === 'oot'
         ? classifyOotActor(actor.id, actor.params)
-        : classifyMmActor(sceneKey, actor.id & MM_ACTOR_ID_MASK, actor.params);
+        : classifyMmActor(sceneKey, actor);
 }
 
 export interface RoomPinsInput {
@@ -185,8 +213,9 @@ const isDuplicate = (pins: readonly MapLandmark[], label: string, a: ActorSpawn,
  */
 function trackedPin(
     { game, sceneNum }: Pick<RoomPinsInput, 'game' | 'sceneNum'>,
-    { chestFlag, gsFlag }: ActorPin,
+    { chestFlag, gsFlag, tracked }: ActorPin,
 ): Pick<MapLandmark, 'id' | 'collectedBy'> | undefined {
+    if (tracked !== undefined) return tracked(sceneNum);
     if (chestFlag !== undefined) {
         const collectedBy =
             game === 'oot'
@@ -214,10 +243,11 @@ function mainSetupPins(input: RoomPinsInput): MapLandmark[] {
             const { label, kind } = actor;
             const dist =
                 kind === 'enemy' || kind === 'npc' ? CREATURE_DEDUP_DIST : OBJECT_DEDUP_DIST;
-            if (isDuplicate(pins, label, a, dist)) return;
             const actorId = `act_r${r}_${idx}`;
             const tracked = trackedPin(input, actor);
             const taken = tracked !== undefined && pins.some(p => p.id === tracked.id);
+            /* a flag of its own is a find of its own, however near the last one */
+            if ((tracked === undefined || taken) && isDuplicate(pins, label, a, dist)) return;
             const goneWhen =
                 game === 'oot' && kind === 'enemy' ? ootEnemyGoneWhen(input.sceneNum, r, a) : undefined;
             pins.push({

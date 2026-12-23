@@ -207,6 +207,40 @@ describe('OOT-20: the last fight is named only in the collapsing castle', () => 
     });
 });
 
+/* the sdk's own sweep reads no quest's detail line before 0.14 (its SPOILERS-38), so this does */
+describe("OOT-25: a quest's detail line names nothing the pack holds back elsewhere", () => {
+    /* a chapter's title may name two places ("The Ice Cavern and the Water Temple") */
+    const temples = ['Forest', 'Fire', 'Water', 'Shadow', 'Spirit'].map(t => {
+        const chapter = cat.walkthrough?.chapters.find(c => c.title.includes(`${t} Temple`));
+        return { name: `${t} Temple`, gate: chapter?.revealWhen };
+    });
+    const gated = [
+        ...temples,
+        ...(cat.walkthrough?.chapters ?? []).map(c => ({ name: c.title.replace(/^The /, ''), gate: c.revealWhen })),
+        ...cat.reference.flatMap(s => s.entries).map(e => ({ name: e.title, gate: e.revealWhen })),
+    ].filter(g => g.gate);
+    it('over every gated chapter and Ref entry', () => {
+        expect(temples.map(t => t.gate)).not.toContain(undefined);
+        expect(gated.map(g => g.name)).toContain("Zelda's Lullaby");
+        const told = cat.missions.flatMap(m =>
+            gated
+                .filter(g => m.detail?.includes(g.name) && m.title !== g.name)
+                .filter(g => JSON.stringify(g.gate) !== JSON.stringify(m.revealWhen))
+                .map(g => `${m.id} names ${g.name}`),
+        );
+        expect(told).toEqual([]);
+    });
+    it.each([
+        ['forest', 'Sacred Forest Meadow'],
+        ['fire', 'Death Mountain Crater'],
+        ['water', 'Lake Hylia'],
+        ['shadow', 'Kakariko Graveyard'],
+        ['spirit', 'Desert Colossus'],
+    ])('the %s medallion says where its temple stands', (id, place) => {
+        expect(cat.missions.find(m => m.id === `medallion_${id}`)?.detail).toContain(place);
+    });
+});
+
 describe('OOT-20: the contract', () => {
     it('lists no always-drawn text giving a gated name away', () => expect(spoilerProblems(cat)).toEqual([]));
 });

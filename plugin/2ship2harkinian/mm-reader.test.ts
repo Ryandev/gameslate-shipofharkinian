@@ -1,7 +1,14 @@
-import { Bytes } from '@gameslate/sdk';
+import { Bytes, evaluate, type Condition } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
-import { mmChestSet, mmClearSet, mmSwitchSet } from '../zelda/live.js';
+import {
+    mmChestCollectedBy,
+    mmChestSet,
+    mmClearSet,
+    mmCollectedBy,
+    mmSavedSwitchSetBy,
+    mmSwitchSet,
+} from '../zelda/live.js';
 import { readWeekEventReg } from './mm-reader.js';
 import { TWOSHIP_CONTROL_4_0_2, TWOSHIP_OFFSETS_4_0_2 } from './offsets.js';
 import { MM_N64_CONTROL, MM_N64_OFFSETS, MM_N64_SYMBOLS } from './offsets-n64.js';
@@ -15,6 +22,14 @@ import { mmN64Plugin } from './source-n64.js';
  */
 
 const RAM_BYTES = 8 * 1024 * 1024;
+
+/** flag words to write: a scene's saved entry, and the live scene's own */
+interface SceneFlagWords {
+    sceneId: number;
+    /** by scene: chest, switch0, switch1, clearedRoom, collectible */
+    saved: Record<number, readonly [number, number, number, number, number]>;
+    live: { chest: number; switches: readonly [number, number, number, number]; collectible: number };
+}
 
 /** a temple's scene in place of South Clock Town, with its small-key byte */
 type Dungeon = { sceneId: number; slot: number; keysByte: number };
@@ -36,6 +51,7 @@ function memoryOf(build: {
     dungeon?: Dungeon;
     /** live NPCs standing apart, in list order */
     npcs?: readonly { id: number; params: number }[];
+    flags?: SceneFlagWords;
 }): GameMemory {
     const ram = new Uint8Array(RAM_BYTES);
     const v = new DataView(ram.buffer);
@@ -75,6 +91,20 @@ function memoryOf(build: {
     /* the scene's live door flags: switch 0x3d (word 1, bit 29) and room 3 cleared */
     v.setUint32(at(build.play) + p.actorFlagsSwitches + 4, 1 << 29, le);
     v.setUint32(at(build.play) + p.actorFlagsClearedRoom, 1 << 3, le);
+    if (build.flags) {
+        const { sceneId, saved, live } = build.flags;
+        v.setInt16(at(build.play) + p.sceneId, sceneId, le);
+        for (const [scene, words] of Object.entries(saved)) {
+            /* a bit no other word has: what outlives the cycle isn't what is open in it */
+            const perm = at(build.save) + s.permSceneFlags + Number(scene) * s.permSceneStride;
+            for (let i = 0; i < 5; i++) v.setUint32(perm + i * 4, 1 << 20, le);
+            const cycle = at(build.save) + s.cycleSceneFlags + Number(scene) * s.cycleSceneStride;
+            words.forEach((w, i) => v.setUint32(cycle + i * 4, w, le));
+        }
+        live.switches.forEach((w, i) => v.setUint32(at(build.play) + p.actorFlagsSwitches + i * 4, w, le));
+        v.setUint32(at(build.play) + p.actorFlagsChest, live.chest, le);
+        v.setUint32(at(build.play) + p.actorFlagsCollect, live.collectible, le);
+    }
     ptr(build.play + p.playerActorFirst, build.link);
     v.setFloat32(at(build.link) + a.worldPos, 100, le);
     v.setFloat32(at(build.link) + a.worldPos + 8, -200, le);
@@ -108,9 +138,11 @@ const pc = (
     strayFairies?: number,
     dungeon?: Dungeon,
     npcs?: readonly { id: number; params: number }[],
+    flags?: SceneFlagWords,
 ) =>
     memoryOf({
         npcs,
+        flags,
         strayFairies,
         dungeon,
         bigEndian: false,
@@ -125,8 +157,9 @@ const pc = (
     });
 
 const N64_BASE = 0x8000_0000;
-const n64 = (main: number, strayFairies?: number, dungeon?: Dungeon) =>
+const n64 = (main: number, strayFairies?: number, dungeon?: Dungeon, flags?: SceneFlagWords) =>
     memoryOf({
+        flags,
         strayFairies,
         dungeon,
         bigEndian: true,
@@ -183,6 +216,80 @@ describe("Majora's Mask builds", () => {
             met_guru_guru: true,
             met_kafei: false,
         });
+    });
+
+    /* the saved words of two scenes, and the live ones of the scene Link is in, each its own bit */
+    const inScene = (sceneId: number, savedAs: number): SceneFlagWords => ({
+        sceneId,
+        saved: {
+            0x1b: [1 << 1, 1 << 2, 1 << 3, 1 << 4, 1 << 5],
+            [savedAs]: [1 << 6, 1 << 7, 1 << 8, 1 << 9, 1 << 10],
+        },
+        live: { chest: 1 << 11, switches: [1 << 12, 1 << 13, 1 << 14, 1 << 15], collectible: 1 << 16 },
+    });
+    const builds = [
+        ['2 Ship 2 Harkinian on PC', (f: SceneFlagWords) => twoShipPlugin.createSession(pc(undefined, undefined, undefined, f))],
+        ['the N64 cartridge', (f: SceneFlagWords) => mmN64Plugin.createSession(n64(MM_N64_SYMBOLS.Play_Main, undefined, undefined, f))],
+    ] as const;
+
+    it.each(builds)("MM-23: %s reads every scene's flags, the live scene's among them", (_, open) => {
+        const state = open(inScene(0x21, 0x21))?.poll();
+        if (!state) throw new Error('no state');
+        const set = (of: (flag: number) => Condition, flags: number) =>
+            Array.from({ length: flags }, (_f, i) => i).filter(f => evaluate(of(f), state) === 'met');
+        /* a scene Link isn't in: its saved words, the room-cleared one left alone */
+        expect(set(f => mmChestCollectedBy(0x1b, f), 32)).toEqual([1]);
+        expect(set(f => mmSavedSwitchSetBy(0x1b, f), 64)).toEqual([2, 32 + 3]);
+        expect(set(f => mmCollectedBy(0x1b, f), 32)).toEqual([5]);
+        /* his own: saved or live, but a switch is as it stands now */
+        expect(set(f => mmChestCollectedBy(0x21, f), 32)).toEqual([6, 11]);
+        expect(set(f => mmSavedSwitchSetBy(0x21, f), 64)).toEqual([12, 32 + 13]);
+        expect(set(f => mmCollectedBy(0x21, f), 32)).toEqual([10, 16]);
+        /* a third scene has none */
+        expect(set(f => mmChestCollectedBy(0x49, f), 32)).toEqual([]);
+        expect(set(f => mmCollectedBy(0x49, f), 32)).toEqual([]);
+    });
+
+    /* Play_GetOriginalSceneId: spring, the clean swamp and the inverted tower share the first
+     * one's flags; the inverted temple shares its chests and switches but not its collectibles */
+    it.each([
+        [0x5a, 0x50, 0x50],
+        [0x48, 0x4d, 0x4d],
+        [0x5e, 0x5d, 0x5d],
+        [0x00, 0x45, 0x45],
+        [0x59, 0x58, 0x58],
+        [0x18, 0x16, 0x18],
+    ])('MM-23: scene %i keeps its chests under scene %i and its collectibles under %i', (live, own, taken) => {
+        const state = twoShipPlugin
+            .createSession(pc(undefined, undefined, undefined, inScene(live, own)))
+            ?.poll();
+        if (!state) throw new Error('no state');
+        const byte = (set: string, at: number) => state.flagSets?.[set]?.[at];
+        expect(byte('chests', own * 4)).toBe(1 << 6);
+        expect(byte('chests', own * 4 + 1)).toBe(1 << 3);
+        expect(byte('collect', taken * 4 + 2)).toBe(1);
+        expect(byte('switches', own * 8 + 1)).toBe(1 << 4);
+        /* and a map of either scene reads the same bit */
+        for (const scene of [live, own])
+            expect(evaluate(mmChestCollectedBy(scene, 11), state)).toBe('met');
+        expect(evaluate(mmCollectedBy(live, 16), state)).toBe('met');
+    });
+
+    it('MM-23: gives no state while the live flags cannot be read', () => {
+        const memory = pc();
+        const flagsAt = BigInt(PC_BASE + 0x40_0000 + TWOSHIP_OFFSETS_4_0_2.play.actorFlagsSwitches);
+        expect(twoShipPlugin.createSession(memory)?.poll()).not.toBeNull();
+        let asked = 0;
+        const blocked: GameMemory = {
+            ...memory,
+            read: (at, n) => {
+                if (at !== flagsAt) return memory.read(at, n);
+                asked++;
+                return null;
+            },
+        };
+        expect(twoShipPlugin.createSession(blocked)?.poll()).toBeNull();
+        expect(asked).toBeGreaterThan(0);
     });
 
     it("MM-22: names a live shopkeeper by the params he spawned with", () => {

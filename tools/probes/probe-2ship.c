@@ -38,3 +38,13 @@ P(sizeof_PlayState, sizeof(PlayState));
 PS(flagsSwitches, actorCtx.sceneFlags.switches);
 PS(flagsChest, actorCtx.sceneFlags.chest);
 PS(flagsClearedRoom, actorCtx.sceneFlags.clearedRoom);
+
+/* every scene's saved flags (mm-reader.ts sceneFlagsEverywhere): 9244 and 45144, as offsets.ts has
+ * them, then an entry's size and words: 20, 0, 4, 8, 16 */
+PS(flagsCollect, actorCtx.sceneFlags.collectible);
+P(cycleSceneFlags, (int)offsetof(SaveContext, cycleSceneFlags));
+P(cycleSceneFlags_size, sizeof(CycleSceneFlags));
+P(cycleSceneFlags_chest, (int)offsetof(CycleSceneFlags, chest));
+P(cycleSceneFlags_switch0, (int)offsetof(CycleSceneFlags, switch0));
+P(cycleSceneFlags_switch1, (int)offsetof(CycleSceneFlags, switch1));
+P(cycleSceneFlags_collectible, (int)offsetof(CycleSceneFlags, collectible));

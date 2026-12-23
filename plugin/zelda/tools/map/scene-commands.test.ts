@@ -40,9 +40,9 @@ describe('readSceneCommands', () => {
     });
 
     it("reads a room's actors (the start positions are not actors)", () => {
-        const room = roomFile('mm', [{ id: 0x2223, pos: [-5, 10, 300], params: 0xfe01 }]);
+        const room = roomFile('mm', [{ id: 0x2223, pos: [-5, 10, 300], rotX: 0x4001, rotZ: 0x017f, params: 0xfe01 }]);
         expect(readSceneCommands(room, 'mm').actors).toEqual([
-            { id: 0x2223, x: -5, y: 10, z: 300, params: 0xfe01 },
+            { id: 0x2223, x: -5, y: 10, z: 300, rotX: 0x4001, rotZ: 0x017f, params: 0xfe01 },
         ]);
     });
 

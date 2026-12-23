@@ -127,7 +127,7 @@ describe('MM-22: names the people one actor plays, on the map and live', () => {
         ['En_Syateki_Man, the Milk Bar', 0x011d, 0xff0f, 'Swamp Shooting Gallery Owner'],
     ])('%s', (_, id, params, label) => {
         expect(getMmNpcLabel(id, params)).toBe(label);
-        expect(classifyActor('mm', 'S', { id, x: 0, y: 0, z: 0, params })).toEqual({
+        expect(classifyActor('mm', 'S', { id, x: 0, y: 0, z: 0, rotX: 0, rotZ: 0, params })).toEqual({
             label,
             kind: 'npc',
             spoilerFree: true,
@@ -136,7 +136,7 @@ describe('MM-22: names the people one actor plays, on the map and live', () => {
 
     it.each([...MM_NPC_ACTOR_LABELS.keys()])('NPC %d is named alike on the map and live', id => {
         for (const params of [0, 1, 2]) {
-            const pin = classifyActor('mm', 'S', { id, x: 0, y: 0, z: 0, params });
+            const pin = classifyActor('mm', 'S', { id, x: 0, y: 0, z: 0, rotX: 0, rotZ: 0, params });
             expect(getMmNpcLabel(id, params)).toBe(pin?.label ?? null);
         }
     });
@@ -150,7 +150,7 @@ describe('OoT map and live labels agree', () => {
 
     /* what the map pins for an actor (its params-reading branches included) against the live label */
     const mapLabel = (id: number, params: number) =>
-        classifyActor('oot', 'S', { id, x: 0, y: 0, z: 0, params })?.label ?? null;
+        classifyActor('oot', 'S', { id, x: 0, y: 0, z: 0, rotX: 0, rotZ: 0, params })?.label ?? null;
 
     /* the table plus the enemies room-pins labels in their own params-reading branches */
     const BRANCHED = [0x0013, 0x0025, 0x0054, 0x0090, 0x01af];

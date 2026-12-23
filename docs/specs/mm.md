@@ -87,3 +87,19 @@
   _(found 2026-12-21 building the pictures: Gorman's token drew nothing, the Salesman's the Deku
   Mask; gameslate-shipofharkinian#2; the Boe a triangle, the Nejiron a boulder, Romani asleep, #4;
   26 names with none, and the Swordsman drawn as Anju's mother, #5)_
+- **MM-23** A chest's pin shows as opened from any scene, not only while Link is in its own, until the
+  Song of Time shuts it; a chest in a season's or state's own scene (spring's Mountain Village, the
+  clean swamp, Stone Tower inverted) reads the flags the game shares between them. While the live
+  flags can't be read there is no state. _(found 2026-12-23: a chest elsewhere read "not tracked")_
+- **MM-24** Every Stray Fairy a temple counts is a pin, all 15 in each of the four temples, those in
+  pots, crates, beehives, barrels, bubbles and chests or held by an enemy too, and each goes once it is caught.
+  _(found 2026-12-23: only the ones in the open were pinned, and they went all at once at 15)_
+- **MM-25** Every Gold Skulltula of the two Spider Houses is a pin, 30 in each, those in pots, crates,
+  beehives and soft soil too, and each goes once its token is taken; a plain Skulltula there is an
+  enemy. _(found 2026-12-23, as MM-24)_
+- **MM-26** A Piece of Heart lying in the open or in a beehive is a pin that goes once taken, and stays
+  gone after the Song of Time. A chest that held a Piece of Heart or a bottle stays ticked after it too: the
+  chest shuts, but holds only a Recovery Heart. _(found 2026-12-23)_
+- **MM-27** Items' Pieces of Heart opens a checklist of the game's 52, each with where it is and how to
+  get it, ticked by the flag the game keeps for it through the Song of Time, and those with a pin open the Map on
+  it. The moon's four are named once Link holds all four Boss Remains. _(design rule 12, 2026-12-23)_

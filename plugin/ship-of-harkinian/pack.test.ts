@@ -261,13 +261,13 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
     it('gives the Hylian Shield chest pin its chest flag, streams that flag, and ignores a bought shield', () => {
         /* an En_Box holding GI_SHIELD_HYLIAN (0x2a) with chest flag 6, in scene 0x55 */
         const params = (0x2a << 5) | 6;
-        const pin = classifyActor('oot', 'S', { id: 0x000a, x: 0, y: 0, z: 0, params });
+        const pin = classifyActor('oot', 'S', { id: 0x000a, x: 0, y: 0, z: 0, rotX: 0, rotZ: 0, params });
         expect(pin).toMatchObject({ label: 'Hylian Shield Chest', chestFlag: 6 });
         const [mapPin] = roomPins({
             game: 'oot',
             sceneKey: 'S',
             sceneNum: 0x55,
-            actors: new Map([[0, [{ id: 0x000a, x: 0, y: 0, z: 0, params }]]]),
+            actors: new Map([[0, [{ id: 0x000a, x: 0, y: 0, z: 0, rotX: 0, rotZ: 0, params }]]]),
             otherSetupActors: new Map(),
             rooms: [0],
             inBounds: () => true,
@@ -292,7 +292,7 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
         ['Magic Bean Chest', 0x16, 'magic_beans', { invItems: [0x10, ...Array<number>(23).fill(0xff)] }],
         ['Odd Mushroom Chest', 0x1f, 'odd_mushroom', { invItems: [0x30, ...Array<number>(23).fill(0xff)] }],
     ])('gives the %s pin its chest flag and ignores the item owned', (label, gi, item, owning) => {
-        const pin = classifyActor('oot', 'S', { id: 0x000a, x: 0, y: 0, z: 0, params: (gi << 5) | 9 });
+        const pin = classifyActor('oot', 'S', { id: 0x000a, x: 0, y: 0, z: 0, rotX: 0, rotZ: 0, params: (gi << 5) | 9 });
         expect(pin).toMatchObject({ label, chestFlag: 9 });
         const owned = decodeSohSnapshot(snapshot(owning));
         expect(owned.inventory).toContain(item);

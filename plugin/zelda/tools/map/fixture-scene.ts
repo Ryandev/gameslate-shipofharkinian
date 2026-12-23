@@ -45,6 +45,8 @@ class Bytes {
 export interface FixtureActor {
     id: number;
     pos: [number, number, number];
+    rotX?: number;
+    rotZ?: number;
     params: number;
 }
 
@@ -53,7 +55,7 @@ const actorList = (b: Bytes, actors: readonly FixtureActor[]): Bytes => {
     for (const a of actors) {
         b.u16(a.id);
         for (const v of a.pos) b.u16(v);
-        b.zeros(6).u16(a.params);
+        b.u16(a.rotX ?? 0).zeros(2).u16(a.rotZ ?? 0).u16(a.params);
     }
     return b;
 };
@@ -227,7 +229,7 @@ export function rooftopScene(): Record<string, Uint8Array> {
         [`${ROOFTOP}Z2_OKUJOUCollisionHeader_000000`]: collision,
         [`${ROOFTOP}Z2_OKUJOU_room_00`]: roomFile('mm', [
             { id: 0x0223, pos: [100, 0, 100], params: 0 },
-            { id: 0x000e, pos: [300, 0, 300], params: 0x0006 },
+            { id: 0x000e, pos: [300, 0, 300], params: 0x0506 },
         ]),
         [`${ROOFTOP}Z2_OKUJOU_room_00Vtx_000000`]: vtxFile([
             [0, 0, 0],

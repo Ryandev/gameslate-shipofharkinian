@@ -22,6 +22,7 @@ import {
     OOT_PICTURED_TOKENS,
     OOT_TOKENS_NOT_THEIR_PROP,
 } from '../data/pictured-tokens.js';
+import { PIECES_OF_HEART } from '../../../2ship2harkinian/hearts.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { ZeldaGame } from '../icons.js';
@@ -206,7 +207,7 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
     }, 300_000); /* builds every map; not a time budget */
 
     it('pins Stray Fairies, Owl Statues and the NPCs of the Woods of Mystery', () => {
-        expect(pinsOf(maps(), 'woodfall_temple').some(p => p.label === 'Stray Fairy')).toBe(true);
+        expect(pinsOf(maps(), 'woodfall_temple').some(p => p.label.startsWith('Stray Fairy'))).toBe(true);
         const owls = [...maps().keys()]
             .flatMap(id => pinsOf(maps(), id))
             .filter(p => p.label === 'Owl Statue' && p.kind === 'entry' && p.spoilerFree);
@@ -216,10 +217,47 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
         expect(npcs.some(p => p.label === 'Monkey')).toBe(true);
     });
 
+    /* the game's own totals: a fairy or token missed, or two sharing a flag, breaks the count */
+    it.each([
+        ['MM-24', 'woodfall_temple', 'Stray Fairy', 15],
+        ['MM-24', 'snowhead_temple', 'Stray Fairy', 15],
+        ['MM-24', 'great_bay_temple', 'Stray Fairy', 15],
+        ['MM-24', 'stone_tower_temple', 'Stray Fairy', 15],
+        ['MM-24', 'stone_tower_temple_inverted', 'Stray Fairy', 15],
+        ['MM-25', 'swamp_spider_house', 'Gold Skulltula', 30],
+        ['MM-25', 'oceanside_spider_house', 'Gold Skulltula', 30],
+    ])('%s: pins every one of %s’s %ss, each with a flag of its own', (_, locId, label, total) => {
+        const pins = pinsOf(maps(), locId).filter(p => p.label.startsWith(label));
+        const flags = pins.map(p => JSON.stringify(p.collectedBy));
+        expect(pins.filter(p => !p.collectedBy).map(p => p.id)).toEqual([]);
+        expect(new Set(flags).size).toBe(total);
+        expect(pins).toHaveLength(total);
+    });
+
+    /* a chest's or beehive's too: a pin with no row, a row whose pin is gone, or two that disagree */
+    it('MM-27: every Piece of Heart on a map is on the checklist, by the same flag', () => {
+        const pinned = [...maps().keys()].flatMap(id =>
+            pinsOf(maps(), id)
+                .filter(p => p.label.startsWith('Piece of Heart'))
+                .map(p => [id, p.id, p.collectedBy]),
+        );
+        const listed = PIECES_OF_HEART.filter(e => e.pinId).map(e => [e.locationId, e.pinId, e.collectedBy]);
+        const byText = (a: unknown, b: unknown) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1);
+        expect(pinned.sort(byText)).toEqual(listed.sort(byText));
+    });
+
+    it('MM-26: every freestanding Piece of Heart has a flag of its own', () => {
+        const hearts = [...maps().keys()]
+            .flatMap(id => pinsOf(maps(), id))
+            .filter(p => /^Piece of Heart(?! Chest)/.test(p.label));
+        expect(hearts.filter(p => !p.collectedBy).map(p => p.id)).toEqual([]);
+        expect(new Set(hearts.map(p => JSON.stringify(p.collectedBy))).size).toBe(hearts.length);
+    });
+
     it('pins the exits and the freestanding Pieces of Heart', () => {
         const all = [...maps().keys()].flatMap(id => pinsOf(maps(), id));
         expect(all.filter(p => p.kind === 'exit').length).toBeGreaterThanOrEqual(270);
-        expect(all.filter(p => p.id.startsWith('hp_')).length).toBe(17);
+        expect(all.filter(p => p.id.startsWith('heart_c') && p.label === 'Piece of Heart').length).toBe(17);
     });
 
     it.skipIf(!REFERENCE)('carries every published actor pin, exit and Piece of Heart', () => {

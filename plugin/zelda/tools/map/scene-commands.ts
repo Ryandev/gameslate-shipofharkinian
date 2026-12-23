@@ -11,12 +11,15 @@ import { Reader } from './reader.js';
 
 const RESOURCE_HEADER_BYTES = 64;
 
-/** One actor spawn: its id (MM's with flag bits), position, rotation and params. */
+/** One actor spawn: its id (MM's with flag bits), position, raw x and z rotation words and params. */
 export interface ActorSpawn {
     id: number;
     x: number;
     y: number;
     z: number;
+    /** a few MM actors take a setting from these (a pot's contents, a chest's lasting flag) */
+    rotX: number;
+    rotZ: number;
     params: number;
 }
 
@@ -157,8 +160,9 @@ function readActors(r: Reader): ActorSpawn[] {
         const x = r.i16();
         const y = r.i16();
         const z = r.i16();
-        r.skip(6);
-        out.push({ id, x, y, z, params: r.u16() });
+        const rotX = r.u16();
+        r.skip(2);
+        out.push({ id, x, y, z, rotX, rotZ: r.u16(), params: r.u16() });
     }
     return out;
 }

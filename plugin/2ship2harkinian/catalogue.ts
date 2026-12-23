@@ -17,9 +17,16 @@ import {
     MM_QUICK_REFERENCE_CARDS,
 } from './schedule.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
+import { PIECES_OF_HEART } from './hearts.js';
 import { itemEntries, mmManual } from './manual.js';
 import { MM_COUNTER_ROW } from '../zelda/counter-row.js';
-import { METER_COUNTERS } from '../zelda/live.js';
+import {
+    METER_COUNTERS,
+    MM_CHESTS_SET,
+    MM_COLLECT_SET,
+    MM_SAVED_SWITCHES_SET,
+    MM_WEEK_EVENTS_SET,
+} from '../zelda/live.js';
 
 /* "Mask of Truth" → "Truth", "Postman's Hat" → "Postman": the slot shows the distinguishing word. */
 export function shortMaskName(name: string): string {
@@ -328,7 +335,7 @@ export const catalogue: Catalogue = {
     items,
     counters,
     counterRow: MM_COUNTER_ROW,
-    flagSets: ['owls'],
+    flagSets: ['owls', MM_CHESTS_SET, MM_COLLECT_SET, MM_SAVED_SWITCHES_SET, MM_WEEK_EVENTS_SET],
     inventoryLayouts: [
         {
             kind: 'counters',
@@ -360,6 +367,14 @@ export const catalogue: Catalogue = {
     ],
     missions,
     collectibles: [
+        {
+            id: 'pieces_of_heart',
+            title: 'Pieces of Heart',
+            noun: 'Piece of Heart',
+            icon: 'heart_piece',
+            counter: 'heartPieces',
+            entries: PIECES_OF_HEART,
+        },
         {
             id: 'owl_statues',
             title: 'Owl Statues',

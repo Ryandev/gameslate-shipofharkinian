@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { classifyActor, ootEnemyGoneWhen, roomPins } from './room-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
-const actor = (id: number, params = 0, x = 0, z = 0): ActorSpawn => ({ id, x, y: 5, z, params });
+const actor = (id: number, params = 0, x = 0, z = 0): ActorSpawn => ({ id, x, y: 5, z, rotX: 0, rotZ: 0, params });
 const label = (game: 'oot' | 'mm', a: ActorSpawn, scene = 'S') => classifyActor(game, scene, a);
 
 describe('classifyActor', () => {
@@ -105,6 +105,50 @@ describe('roomPins', () => {
         ]);
     });
 
+    it("pins two OoT chests side by side, since each has a flag of its own", () => {
+        const chests = [actor(0x000a, (0x3f << 5) | 1), actor(0x000a, (0x3f << 5) | 2, 4)];
+        const pins = roomPins({
+            game: 'oot',
+            sceneKey: 'S',
+            sceneNum: 5,
+            actors: new Map([[0, chests]]),
+            otherSetupActors: new Map(),
+            rooms: [0],
+            inBounds: () => true,
+        });
+        expect(pins.map(p => p.id)).toEqual(['chest_1', 'chest_2']);
+    });
+
+    /* the game keeps a collectible flag for a chest that gives a thing once ever: its x rotation as
+     * a plain number, >> 7 of the raw word (EnBox_Init). A chest of rupees has none, and a heart's
+     * whose rotation is a real angle has none to read */
+    it.each([
+        ['a Piece of Heart', 0x4006, 0x0c, 10 << 7, 10],
+        ['a bottle', 0x4006, 0x5a, 31 << 7, 31],
+        ['rupees', 0x4006, 0x04, 10 << 7, undefined],
+        ['a Piece of Heart, turned', 0x0006, 0x0c, 10 << 7, undefined],
+        ['a Piece of Heart, with no flag', 0x4006, 0x0c, 0, undefined],
+        ['a Piece of Heart, past the saved word', 0x4006, 0x0c, 0x20 << 7, undefined],
+    ])("MM-26: a chest of %s: its lasting flag", (_what, id, item, rotX, lasting) => {
+        const [pin] = roomPins({
+            game: 'mm',
+            sceneKey: 'S',
+            sceneNum: 5,
+            actors: new Map([[0, [{ ...actor(id, (item << 5) | 3), rotX }]]]),
+            otherSetupActors: new Map(),
+            rooms: [0],
+            inBounds: () => true,
+        });
+        const opened = { bit: { set: 'chests', index: 5 * 4, mask: 0x08 } };
+        const kept = (flag: number) => ({
+            bit: { set: 'collect', index: 5 * 4 + (flag >> 3), mask: 1 << (flag & 7) },
+        });
+        expect(pin?.id).toBe('chest_3');
+        expect(pin?.collectedBy).toEqual(
+            lasting === undefined ? opened : { any: [opened, kept(lasting)] },
+        );
+    });
+
     /* contract 4: chests and tokens are collected by a flag-set condition, and named by their
      * flag so the check notes can find them */
     it.each([
@@ -116,11 +160,11 @@ describe('roomPins', () => {
             { bit: { set: 'chests', index: 5 * 4 + 1, mask: 0x02 } },
         ],
         [
-            'an MM chest, in its scene\'s own set',
+            'an MM chest',
             'mm',
             actor(0x0006, (0x04 << 5) | 3),
             'chest_3',
-            { bit: { set: 'chests:5', index: 0, mask: 0x08 } },
+            { bit: { set: 'chests', index: 5 * 4 + 0, mask: 0x08 } },
         ],
         [
             'an OoT Gold Skulltula',
@@ -142,7 +186,8 @@ describe('roomPins', () => {
             });
         expect(one([a])).toMatchObject([{ id, collectedBy }]);
         expect(one([a])[0]).not.toHaveProperty('chestFlag');
-        /* the same flag again, far off: its own id */
+        /* the same flag again beside it is the one pin; far off, its own id */
+        expect(one([a, { ...a, x: a.x + 5 }]).map(p => p.id)).toEqual([id]);
         expect(one([a, { ...a, x: 500 }]).map(p => p.id)).toEqual([id, `${id}_act_r0_1`]);
     });
 

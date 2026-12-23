@@ -1,6 +1,14 @@
-import { evaluate, getObjectiveStatus } from '@gameslate/sdk';
+import { evaluate, getObjectiveStatus, type Condition } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { mmChestCollectedBy, mmChestSet, mmRoomClearedBy, mmSwitchSetBy } from '../zelda/live.js';
+import {
+    mmChestCollectedBy,
+    mmChestSet,
+    mmCollectedBy,
+    mmRoomClearedBy,
+    mmSavedSwitchSetBy,
+    mmSwitchSetBy,
+    mmWeekEvent,
+} from '../zelda/live.js';
 import { MM_SCENES } from '../zelda/tools/data/mm-scenes.js';
 import { MM_OWL_STATUES } from './data/masks.js';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from './decode.js';
@@ -63,13 +71,33 @@ describe('decodeTwoShipSnapshot', () => {
     });
 
     /* contract 4: the current scene's chest word is its own flag set, which the chest pins read;
-     * a chest of another scene reads unknown, not this scene's bit */
+     * a map built before 0.8.18 asks it */
     it("streams the current scene's chest word as that scene's set", () => {
         const state = decodeTwoShipSnapshot({ ...mmSnapshot(), sceneId: 0x1b, chestFlags: 1 << 9 });
         expect(state.flagSets?.[mmChestSet(0x1b)]).toEqual([0x00, 0x02, 0x00, 0x00]);
-        expect(evaluate(mmChestCollectedBy(0x1b, 9), state)).toBe('met');
-        expect(evaluate(mmChestCollectedBy(0x1b, 8), state)).toBe('unmet');
-        expect(evaluate(mmChestCollectedBy(0x46, 9), state)).toBe('unknown');
+    });
+
+    /* MM-23: the four tables hold different bits, so a condition that asked the wrong one shows */
+    it("MM-23: streams every scene's chests, collectibles and saved switches, and the week events", () => {
+        const words = (n: number, scene: number, value: number) =>
+            Array.from({ length: n }, (_, i) => (i === scene ? value : 0));
+        const state = decodeTwoShipSnapshot({
+            ...mmSnapshot(),
+            sceneFlags: {
+                chests: words(120, 0x1b, 1 << 9),
+                collect: words(120, 0x1b, 1 << 28),
+                switches: words(240, 0x1b * 2 + 1, 1 << 10),
+            },
+            weekEventReg: Array.from({ length: 100 }, (_, i) => (i === 81 ? 0x08 : 0)),
+        });
+        const met = (c: Condition) => evaluate(c, state);
+        expect([9, 28].map(f => met(mmChestCollectedBy(0x1b, f)))).toEqual(['met', 'unmet']);
+        expect([9, 28].map(f => met(mmCollectedBy(0x1b, f)))).toEqual(['unmet', 'met']);
+        /* the second of a scene's two switch words: flag 0x20 + 10 */
+        expect([10, 42].map(f => met(mmSavedSwitchSetBy(0x1b, f)))).toEqual(['unmet', 'met']);
+        expect(met(mmChestCollectedBy(0x46, 9))).toBe('unmet');
+        expect(met(mmWeekEvent(81, 0x08))).toBe('met');
+        expect(met(mmWeekEvent(80, 0x08))).toBe('unmet');
     });
 
     /* MM-06: the map's doors read the scene's live switch and room-cleared words, each that

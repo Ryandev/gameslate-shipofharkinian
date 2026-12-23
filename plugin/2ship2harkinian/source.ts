@@ -1,9 +1,13 @@
 import type { GamePlugin } from '@gameslate/sdk/plugin';
 import {
     MIN_HEAP_POINTER,
+    MM_CHESTS_SET,
     MM_CHEST_SET_PREFIX,
+    MM_COLLECT_SET,
     MM_CLEAR_SET_PREFIX,
+    MM_SAVED_SWITCHES_SET,
     MM_SWITCH_SET_PREFIX,
+    MM_WEEK_EVENTS_SET,
     PC_X64,
     readPtrAt,
 } from '../zelda/live.js';
@@ -35,10 +39,17 @@ export const twoShipPlugin: GamePlugin = {
     supportedBuildIds: TWOSHIP_SUPPORTED_BUILDS,
     executableHints: ['2s2h.elf'],
     /* a wrapper from before contract 4 sends no chests:<scene> (mmChestSet); one from before
-     * 0.6.0 no switches:<scene> or clears:<scene> (the map's doors) */
+     * 0.6.0 no switches:<scene> or clears:<scene> (the map's doors); one from before 0.8.18 no
+     * chests, collect or switches of every scene, and no weekEvents */
     wrapperMayOmit: {
         counters: ['clockMinutes'],
-        flagSets: ['owls'],
+        flagSets: [
+            'owls',
+            MM_CHESTS_SET,
+            MM_COLLECT_SET,
+            MM_SAVED_SWITCHES_SET,
+            MM_WEEK_EVENTS_SET,
+        ],
         flagSetPrefixes: [MM_CHEST_SET_PREFIX, MM_SWITCH_SET_PREFIX, MM_CLEAR_SET_PREFIX],
     },
 

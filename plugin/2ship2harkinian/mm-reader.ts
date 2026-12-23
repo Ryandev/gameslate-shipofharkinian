@@ -2,9 +2,17 @@ import type { Bytes } from '@gameslate/sdk';
 import type { GameMemory, PluginSession } from '@gameslate/sdk/plugin';
 import { seqlockSample } from '@gameslate/sdk/plugin';
 import type { ActorLayout } from '../zelda/live.js';
-import { fieldsOf, readEnemies, readNpcs, readPlayerActor, readPtrAt } from '../zelda/live.js';
+import {
+    fieldsOf,
+    mmCollectScene,
+    mmFlagScene,
+    readEnemies,
+    readNpcs,
+    readPlayerActor,
+    readPtrAt,
+} from '../zelda/live.js';
 import { getMmEnemyLabel, getMmNpcLabel } from './actors.js';
-import type { TwoShipRawSnapshot } from './decode.js';
+import type { MmSceneFlags, TwoShipRawSnapshot } from './decode.js';
 import { decodeTwoShipSnapshot } from './decode.js';
 import { dungeonIndexForScene } from './ids.js';
 
@@ -108,10 +116,21 @@ const CLOCK_TOWN_FAIRY_SLOT = 4;
 const FORM_HUMAN = 4;
 /* Scenes with permanent/cycle scene flag entries. */
 const FLAGGED_SCENES = 120;
-/* A scene flag entry: chest word at +0 (the collect word at +16 isn't read). */
+/* A CycleSceneFlags entry's words (tools/probes: chest, switch0, switch1, clearedRoom,
+ * collectible), and the PermanentSceneFlags' first five, the same */
 const SCENE_FLAG_ENTRY_BYTES = 20;
+const FLAG_ENTRY = { chest: 0, switch0: 4, switch1: 8, collectible: 16 } as const;
 
 type Fields = ReturnType<typeof fieldsOf>;
+
+interface LiveFlags {
+    chest: number;
+    /** four words, of which the save keeps the first two */
+    switches: number[];
+    clearedRooms: number;
+    /** the first of four collectible words, the one the save keeps */
+    collectible: number;
+}
 
 /** What only exists while a PlayState is loaded (scene, room, pause, Link, actors). */
 interface LiveFields {
@@ -121,11 +140,8 @@ interface LiveFields {
     csState: number;
     inTransition?: boolean;
     playerInCutscene?: boolean;
-    liveChestFlags: number;
-    /** the scene's live switch words (four u32), null outside gameplay */
-    switchFlags: number[] | null;
-    /** the scene's live room-cleared word, null outside gameplay */
-    clearedRooms: number | null;
+    /** the scene's live flag words (actorCtx.sceneFlags), null outside gameplay */
+    flags: LiveFlags | null;
     pos: { x: number; y: number; z: number } | null;
     yawU16: number;
     enemies: Snapshot['enemies'];
@@ -138,9 +154,7 @@ const NO_LIVE: LiveFields = {
     roomId: undefined,
     pauseState: 0,
     csState: 0,
-    liveChestFlags: 0,
-    switchFlags: null,
-    clearedRooms: null,
+    flags: null,
     pos: null,
     yawU16: 0,
     enemies: undefined,
@@ -148,19 +162,21 @@ const NO_LIVE: LiveFields = {
 };
 
 const SWITCH_WORDS = 4;
+const SAVED_SWITCH_WORDS = 2;
 
-/* the switch and room-cleared words the doors read; an unreadable one is left out (unknown) */
-function doorFlags(
+/* the scene's flag words, read as one block; null when it can't be read */
+function readLiveFlags(
     read: (off: number, n: number) => Fields | null,
-    b: MmBuild,
-): Pick<LiveFields, 'switchFlags' | 'clearedRooms'> {
-    const switches = read(b.play.actorFlagsSwitches, SWITCH_WORDS * 4);
-    const cleared = read(b.play.actorFlagsClearedRoom, 4);
+    { play: p }: MmBuild,
+): LiveFlags | null {
+    const base = p.actorFlagsSwitches;
+    const f = read(base, p.actorFlagsCollect + 4 - base);
+    if (!f) return null;
     return {
-        switchFlags: switches
-            ? Array.from({ length: SWITCH_WORDS }, (_, i) => switches.u32(i * 4))
-            : null,
-        clearedRooms: cleared ? cleared.u32(0) : null,
+        chest: f.u32(p.actorFlagsChest - base),
+        switches: Array.from({ length: SWITCH_WORDS }, (_, i) => f.u32(i * 4)),
+        clearedRooms: f.u32(p.actorFlagsClearedRoom - base),
+        collectible: f.u32(p.actorFlagsCollect - base),
     };
 }
 
@@ -180,8 +196,7 @@ function readPlayScalars(reader: GameMemory, b: MmBuild, at: (off: number) => bi
         sceneRoom: room !== undefined && room >= 0 ? room : undefined,
         pauseState: (pause?.u16(0) ?? 0) | (debug?.u16(0) ?? 0),
         csState: reader.read(at(b.play.csState), 1)?.readUInt8(0) ?? 0,
-        liveChestFlags: read(b.play.actorFlagsChest, 4)?.u32(0) ?? 0,
-        ...doorFlags(read, b),
+        flags: readLiveFlags(read, b),
     };
 }
 
@@ -259,7 +274,7 @@ function sceneFlags(
     sceneId: number,
     live: LiveFields,
 ): Pick<Snapshot, 'chestFlags'> {
-    let chest = live.liveChestFlags;
+    let chest = live.flags?.chest ?? 0;
     if (sceneId >= 0 && sceneId < FLAGGED_SCENES) {
         const perm = b.save.permSceneFlags + sceneId * b.save.permSceneStride;
         if (perm + SCENE_FLAG_ENTRY_BYTES <= s.head.length) chest |= s.h.u32(perm);
@@ -267,6 +282,34 @@ function sceneFlags(
         if (cycle >= 0 && cycle + SCENE_FLAG_ENTRY_BYTES <= s.tailLength) chest |= s.t.u32(cycle);
     }
     return { chestFlags: chest >>> 0 };
+}
+
+/**
+ * Every scene's chests, collectibles and saved switches: cycleSceneFlags, which the game loads
+ * from the file and writes on leaving a scene, with the current scene's live words, which it
+ * hasn't written yet. Switches are the live ones alone, since a switch can go off again.
+ */
+function sceneFlagsEverywhere(
+    b: MmBuild,
+    s: Save,
+    sceneId: number,
+    live: LiveFlags | null,
+): MmSceneFlags {
+    const word = (scene: number, at: number): number =>
+        s.t.u32(s.inTail(b.save.cycleSceneFlags) + scene * b.save.cycleSceneStride + at);
+    const scenes = Array.from({ length: FLAGGED_SCENES }, (_, scene) => scene);
+    const chests = scenes.map(n => word(n, FLAG_ENTRY.chest));
+    const collect = scenes.map(n => word(n, FLAG_ENTRY.collectible));
+    const switches = scenes.flatMap(n => [word(n, FLAG_ENTRY.switch0), word(n, FLAG_ENTRY.switch1)]);
+    if (live && sceneId >= 0 && sceneId < FLAGGED_SCENES) {
+        const own = mmFlagScene(sceneId);
+        chests[own] = ((chests[own] ?? 0) | live.chest) >>> 0;
+        for (const [i, w] of live.switches.slice(0, SAVED_SWITCH_WORDS).entries())
+            switches[own * SAVED_SWITCH_WORDS + i] = w;
+        const taken = mmCollectScene(sceneId);
+        collect[taken] = ((collect[taken] ?? 0) | live.collectible) >>> 0;
+    }
+    return { chests, collect, switches };
 }
 
 function dungeonFields(
@@ -367,6 +410,8 @@ function readSnapshot(
         inTail: field => field - b.save.fileNum,
     };
     const live = play !== null ? readPlay(reader, b, play) : NO_LIVE;
+    /* gameplay whose flags can't be read is a torn read, not a scene with nothing taken */
+    if (play !== null && !live.flags) return null;
     const sceneId = live.sceneId ?? s.h.s16(b.save.savedSceneId);
     return {
         ...readSaveFields(b, s),
@@ -380,8 +425,10 @@ function readSnapshot(
         ...(live.playerInCutscene !== undefined ? { playerInCutscene: live.playerInCutscene } : {}),
         ...dungeonFields(b, head, sceneId),
         ...sceneFlags(b, s, sceneId, live),
-        ...(live.switchFlags ? { switchFlags: live.switchFlags } : {}),
-        ...(live.clearedRooms !== null ? { clearedRooms: live.clearedRooms } : {}),
+        sceneFlags: sceneFlagsEverywhere(b, s, sceneId, live.flags),
+        ...(live.flags
+            ? { switchFlags: live.flags.switches, clearedRooms: live.flags.clearedRooms }
+            : {}),
         pos: live.pos,
         yawU16: live.yawU16,
         enemies: live.enemies,

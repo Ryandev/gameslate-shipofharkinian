@@ -69,15 +69,19 @@ describe('a location map from a scene', () => {
             ['ref_1', 'Sector R1', 'calibration'],
             ['ref_2', 'Sector R0', 'calibration'],
             ['act_r0_0', 'Owl Statue', 'entry'],
-            ['act_r1_0', 'Stray Fairy', 'poi'],
+            ['fairy_s0', 'Stray Fairy', 'poi'],
             ['ex_1', 'Exit to South Clock Town', 'exit'],
-            ['hp_r0_300_300', 'Piece of Heart', 'poi'],
+            ['heart_c5', 'Piece of Heart', 'poi'],
         ]);
+        /* by its flag in the rooftop's own scene, 0x19 */
+        expect(layer?.landmarks.find(l => l.id === 'heart_c5')?.collectedBy).toEqual({
+            bit: { set: 'collect', index: 0x19 * 4, mask: 0x20 },
+        });
     });
 
     it("pins a chest from a room's other setups", () => {
         /* an En_Box (MM id 6) holding a Red Rupee (GI 0x04), chest flag 3, in room 0's other setup */
-        const chest = { id: 0x0006, x: 500, y: 0, z: 500, params: (0x04 << 5) | 3 };
+        const chest = { id: 0x0006, x: 500, y: 0, z: 500, rotX: 0, rotZ: 0, params: (0x04 << 5) | 3 };
         const withSetup = buildLocationMap('mm', spec, {
             ...data,
             otherSetupActors: new Map([[0, [chest]]]),

@@ -111,7 +111,7 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
 function placeMmPins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
     const extra: MapLandmark[] = [
         ...mmExitPins(ctx.data.collision, ctx.data.exits),
-        ...mmHeartPieces(ctx.data.actors),
+        ...mmHeartPieces(ctx.sceneNum, ctx.data.actors),
     ];
     for (const pin of extra) layerForPin(layers, pin.world)?.layer.landmarks.push(pin);
 }

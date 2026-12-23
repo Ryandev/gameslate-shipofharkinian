@@ -13,12 +13,13 @@ const stone = (id: string, title: string, dungeon: string): CatalogueMission => 
     ask: `How do I reach ${dungeon} and obtain ${title} from my current progress?`,
 });
 
-const medallion = (id: string, title: string, dungeon: string): CatalogueMission => ({
+/* The row says where the temple stands: its name is the walkthrough chapter's to give. */
+const medallion = (id: string, title: string, dungeon: string, place: string): CatalogueMission => ({
     id: `medallion_${id}`,
     title,
     group: 'main',
     section: 'Medallions',
-    detail: dungeon,
+    detail: place,
     done: { has: `medallion_${id}` },
     revealWhen: getQuestItemReveal(`medallion_${id}`),
     ask: `How do I reach ${dungeon} and obtain the ${title} from my current progress?`,
@@ -56,12 +57,12 @@ export const missions: CatalogueMission[] = [
     stone('kokiri_emerald', "Kokiri's Emerald", 'Inside the Deku Tree'),
     stone('goron_ruby', "Goron's Ruby", "Dodongo's Cavern"),
     stone('zora_sapphire', "Zora's Sapphire", "Inside Jabu-Jabu's Belly"),
-    medallion('light', 'Light Medallion', 'Temple of Time'),
-    medallion('forest', 'Forest Medallion', 'Forest Temple'),
-    medallion('fire', 'Fire Medallion', 'Fire Temple'),
-    medallion('water', 'Water Medallion', 'Water Temple'),
-    medallion('shadow', 'Shadow Medallion', 'Shadow Temple'),
-    medallion('spirit', 'Spirit Medallion', 'Spirit Temple'),
+    medallion('light', 'Light Medallion', 'Temple of Time', 'Temple of Time'),
+    medallion('forest', 'Forest Medallion', 'Forest Temple', 'The temple in the Sacred Forest Meadow'),
+    medallion('fire', 'Fire Medallion', 'Fire Temple', 'The temple in Death Mountain Crater'),
+    medallion('water', 'Water Medallion', 'Water Temple', 'The temple under Lake Hylia'),
+    medallion('shadow', 'Shadow Medallion', 'Shadow Temple', 'The temple above Kakariko Graveyard'),
+    medallion('spirit', 'Spirit Medallion', 'Spirit Temple', 'The temple at the Desert Colossus'),
     {
         id: 'ganons_castle',
         title: "Ganon's Castle",
@@ -194,7 +195,7 @@ export const missions: CatalogueMission[] = [
         title: 'Fire Arrows',
         group: 'side',
         section: 'Side Quests',
-        detail: 'Shoot the rising sun from the Lake Hylia warp island after clearing the Water Temple',
+        detail: 'Shoot the rising sun from the warp island in Lake Hylia, once the lake is full again',
         done: { has: 'fire_arrows' },
         ask: 'How do I obtain the Fire Arrows at Lake Hylia?',
     },
@@ -227,7 +228,7 @@ export const missions: CatalogueMission[] = [
         title: "Sun's Song",
         group: 'side',
         section: 'Optional Melodies',
-        detail: "Royal Family's Tomb in Kakariko Graveyard (play Zelda's Lullaby at the royal crest)",
+        detail: "Royal Family's Tomb in Kakariko Graveyard (play the royal family's song at the crest)",
         done: { has: 'song_sun' },
         /* the song's own Ref gate: the title is the song's name */
         revealWhen: { has: 'song_sun' },

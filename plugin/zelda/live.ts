@@ -379,16 +379,67 @@ export const ootSwitchSetBy = (scene: number, flag: number): BitCondition =>
 /** OoT switch flags 0x00-0x1F are kept in the save; the rest last only while in the scene. */
 export const OOT_SAVED_SWITCH_FLAGS = 0x20;
 
-/**
- * MM's reader reads only the current scene's chest word, so it streams it named for that scene:
- * a chest of another scene reads unknown rather than this scene's bit.
- */
+/** The current MM scene's chest word, named for that scene: read by maps built before 0.8.18,
+ * whose chests read unknown in any other scene. */
 export const MM_CHEST_SET_PREFIX = 'chests:';
 export const mmChestSet = (scene: number): string => `${MM_CHEST_SET_PREFIX}${scene}`;
 
-/** An MM chest's opened bit, in its scene's `mmChestSet`. */
+/**
+ * MM's flags of every scene, as the save keeps them (cycleSceneFlags) with the current scene's
+ * live ones: a u32 a scene for chests and for collectibles, two for the saved switches.
+ */
+export const MM_CHESTS_SET = 'chests';
+export const MM_COLLECT_SET = 'collect';
+export const MM_SAVED_SWITCHES_SET = 'switches';
+/** MM switch flags 0x00-0x3F and collectible flags 0x00-0x1F are kept in the save; the rest last
+ * only while in the scene (Play_SaveCycleSceneFlags, z_play.c). */
+export const MM_SAVED_SWITCH_FLAGS = 0x40;
+export const MM_SAVED_COLLECT_FLAGS = 0x20;
+const SCENE_SWITCH_BYTES = MM_SAVED_SWITCH_FLAGS / 8;
+
+export const MM_SCENE_STONE_TOWER_TEMPLE_INVERTED = 0x18;
+/* the scenes that share another's flags (Play_GetOriginalSceneId, z_play.c) */
+const MM_ORIGINAL_SCENE: ReadonlyMap<number, number> = new Map([
+    [MM_SCENE_STONE_TOWER_TEMPLE_INVERTED, 0x16],
+    [0x00, 0x45], // the Southern Swamp, cleaned
+    [0x5a, 0x50], // Mountain Village in spring
+    [0x48, 0x4d], // Goron Village in spring
+    [0x5e, 0x5d], // the Path to Goron Village in spring
+    [0x59, 0x58], // Stone Tower, inverted
+]);
+
+/** The scene an MM scene's chest and switch flags are saved under. */
+export const mmFlagScene = (scene: number): number => MM_ORIGINAL_SCENE.get(scene) ?? scene;
+/** The scene an MM scene's collectible flags are saved under: the inverted temple keeps its own. */
+export const mmCollectScene = (scene: number): number =>
+    scene === MM_SCENE_STONE_TOWER_TEMPLE_INVERTED ? scene : mmFlagScene(scene);
+
+/** An MM chest's opened bit (a Gold Skulltula's token sets one too). */
 export const mmChestCollectedBy = (scene: number, flag: number): BitCondition =>
-    chestBit(mmChestSet(scene), 0, flag);
+    chestBit(MM_CHESTS_SET, mmFlagScene(scene) * SCENE_FLAG_BYTES, flag);
+
+/** An MM collectible's taken bit, for a flag below `MM_SAVED_COLLECT_FLAGS`. */
+export const mmCollectedBy = (scene: number, flag: number): BitCondition =>
+    chestBit(MM_COLLECT_SET, mmCollectScene(scene) * SCENE_FLAG_BYTES, flag);
+
+/**
+ * An MM chest that gives a Piece of Heart or a bottle: opened this cycle, or taken in an earlier
+ * one. The Song of Time shuts the chest again, and the game keeps `lasting`, a collectible flag, so
+ * it holds only a Recovery Heart from then on (EnBox_WaitOpen, z_en_box.c).
+ */
+export const mmLastingChestCollectedBy = (scene: number, flag: number, lasting: number): Condition => ({
+    any: [mmChestCollectedBy(scene, flag), mmCollectedBy(scene, lasting)],
+});
+
+/** The save's week events (weekEventReg, 100 bytes), as `PACK_WEEKEVENTREG_FLAG(index, mask)`. */
+export const MM_WEEK_EVENTS_SET = 'weekEvents';
+export const mmWeekEvent = (index: number, mask: number): BitCondition => ({
+    bit: { set: MM_WEEK_EVENTS_SET, index, mask },
+});
+
+/** An MM switch flag as saved, for a flag below `MM_SAVED_SWITCH_FLAGS`. */
+export const mmSavedSwitchSetBy = (scene: number, flag: number): BitCondition =>
+    chestBit(MM_SAVED_SWITCHES_SET, mmFlagScene(scene) * SCENE_SWITCH_BYTES, flag);
 
 /**
  * MM's live switch flags (actorCtx.sceneFlags.switches, 128 flags) and room-cleared flags

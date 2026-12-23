@@ -4,12 +4,23 @@ import {
     mmChestSet,
     mmClearSet,
     mmSwitchSet,
+    MM_CHESTS_SET,
+    MM_COLLECT_SET,
+    MM_SAVED_SWITCHES_SET,
+    MM_WEEK_EVENTS_SET,
     noSaveRead,
     readsPlayersSave,
     zeldaPosition,
     type ZeldaSaveFields,
 } from '../zelda/live.js';
 import { MM_ITEM_IDS, MM_NOTEBOOK_MET, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
+
+/** Every scene's flag words, by scene number: `switches` has two a scene. */
+export interface MmSceneFlags {
+    chests: number[];
+    collect: number[];
+    switches: number[];
+}
 
 /* What the memory source reads each tick, already split into plain fields (see source.ts). */
 export interface TwoShipRawSnapshot {
@@ -50,6 +61,8 @@ export interface TwoShipRawSnapshot {
     smallKeys: number;
     strayFairies: number;
     chestFlags?: number;
+    /** every scene's saved flags, the current scene's live ones in */
+    sceneFlags?: MmSceneFlags;
     /** in gameplay: the scene's live switch words (actorCtx.sceneFlags.switches) */
     switchFlags?: number[];
     /** in gameplay: the scene's live room-cleared word (actorCtx.sceneFlags.clearedRoom) */
@@ -209,24 +222,36 @@ function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
 
 const u32Bytes = (w: number): number[] => [w & 0xff, (w >>> 8) & 0xff, (w >>> 16) & 0xff, w >>> 24];
 
+const wordsBytes = (words: readonly number[]): number[] => words.flatMap(w => u32Bytes(w >>> 0));
+
 /* owls: sOwlWarpEntrancesForMods bits 0..9 as two little-endian bytes; the current scene's chest
  * word (permanent | this cycle | live) as its own set, which the chest pins read; in gameplay the
- * scene's live switch and room-cleared words, each its own set, which the map's doors read */
+ * scene's live switch and room-cleared words, each its own set, which the map's doors read; and
+ * every scene's chests, collectibles and saved switches, which pins and checklists read,
+ * with the week events (weekEventReg) the people's rewards set */
 function flagSetsFor(snap: TwoShipRawSnapshot): Pick<GameState, 'flagSets'> {
     const owls = snap.owlActivationFlags;
     const sets: Record<string, number[]> = {
+        [MM_WEEK_EVENTS_SET]: snap.weekEventReg,
         ...(owls === undefined ? {} : { owls: [owls & 0xff, (owls >>> 8) & 0x03] }),
         ...(snap.chestFlags === undefined
             ? {}
             : { [mmChestSet(snap.sceneId)]: u32Bytes(snap.chestFlags >>> 0) }),
+        ...(snap.sceneFlags === undefined
+            ? {}
+            : {
+                  [MM_CHESTS_SET]: wordsBytes(snap.sceneFlags.chests),
+                  [MM_COLLECT_SET]: wordsBytes(snap.sceneFlags.collect),
+                  [MM_SAVED_SWITCHES_SET]: wordsBytes(snap.sceneFlags.switches),
+              }),
         ...(snap.switchFlags === undefined
             ? {}
-            : { [mmSwitchSet(snap.sceneId)]: snap.switchFlags.flatMap(w => u32Bytes(w >>> 0)) }),
+            : { [mmSwitchSet(snap.sceneId)]: wordsBytes(snap.switchFlags) }),
         ...(snap.clearedRooms === undefined
             ? {}
             : { [mmClearSet(snap.sceneId)]: u32Bytes(snap.clearedRooms >>> 0) }),
     };
-    return Object.keys(sets).length > 0 ? { flagSets: sets } : {};
+    return { flagSets: sets };
 }
 
 /*

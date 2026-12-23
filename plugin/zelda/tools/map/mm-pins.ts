@@ -1,4 +1,5 @@
 import type { MapLandmark } from '@gameslate/sdk';
+import { mmCollectedBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
 import { roundTo } from './affine.js';
 import type { Collision, Vec3 } from './collision.js';
 import { exitIndexOf } from './collision.js';
@@ -194,18 +195,27 @@ export function mmExitPins(col: Collision, exits: readonly number[]): MapLandmar
 const MM_EN_ITEM00 = 0x000e;
 const ITEM00_HEART_PIECE = 6;
 
-/** The freestanding Pieces of Heart (collectible actors) in each room. */
-export function mmHeartPieces(actors: ReadonlyMap<number, readonly ActorSpawn[]>): MapLandmark[] {
+/** The freestanding Pieces of Heart (collectible actors) in each room of a scene. */
+export function mmHeartPieces(
+    scene: number,
+    actors: ReadonlyMap<number, readonly ActorSpawn[]>,
+): MapLandmark[] {
     const out: MapLandmark[] = [];
     for (const [room, list] of [...actors].sort((a, b) => a[0] - b[0])) {
-        for (const a of list) {
+        for (const [idx, a] of list.entries()) {
             if ((a.id & MM_ACTOR_ID_MASK) !== MM_EN_ITEM00) continue;
             if ((a.params & 0xff) !== ITEM00_HEART_PIECE) continue;
+            const flag = (a.params >> 8) & 0x7f;
             out.push({
-                id: `hp_r${room}_${a.x}_${a.z}`,
+                /* known by its flag, as a chest is, so the checklist can point at it */
+                id: flag > 0 ? `heart_c${flag}` : `hp_r${room}_${idx}`,
                 label: 'Piece of Heart',
                 world: [a.x, a.y, a.z],
                 kind: 'poi',
+                /* flag 0 is never set, and one past the first word isn't saved */
+                ...(flag > 0 && flag < MM_SAVED_COLLECT_FLAGS
+                    ? { collectedBy: mmCollectedBy(scene, flag) }
+                    : {}),
             });
         }
     }

@@ -62,18 +62,30 @@ describe('mmExitPins', () => {
 });
 
 describe('mmHeartPieces', () => {
-    it('pins the collectibles that are Pieces of Heart', () => {
+    it('MM-26: a flag past the saved word is no condition: it would read the next scene', () => {
+        const heart = { id: 0x000e, x: 1, y: 2, z: 3, rotX: 0, rotZ: 0, params: 0x2006 };
+        expect(mmHeartPieces(0x50, new Map([[0, [heart]]]))[0]).not.toHaveProperty('collectedBy');
+    });
+
+    it('MM-26: pins the collectibles that are Pieces of Heart, each by its own flag', () => {
         const actors = new Map([
-            [2, [{ id: 0x000e | 0x2000, x: -5, y: 1, z: 7, params: 0x1006 }]],
+            [2, [{ id: 0x000e | 0x2000, x: -5, y: 1, z: 7, rotX: 0, rotZ: 0, params: 0x1e06 }]],
             [0, [
-                { id: 0x000e, x: 1, y: 2, z: 3, params: 0x0006 },
-                { id: 0x000e, x: 1, y: 2, z: 3, params: 0x0003 },
-                { id: 0x000f, x: 1, y: 2, z: 3, params: 0x0006 },
+                { id: 0x000e, x: 1, y: 2, z: 3, rotX: 0, rotZ: 0, params: 0x0006 },
+                { id: 0x000e, x: 1, y: 2, z: 3, rotX: 0, rotZ: 0, params: 0x0003 },
+                { id: 0x000f, x: 1, y: 2, z: 3, rotX: 0, rotZ: 0, params: 0x0006 },
             ]],
         ]);
-        expect(mmHeartPieces(actors)).toEqual([
-            { id: 'hp_r0_1_3', label: 'Piece of Heart', world: [1, 2, 3], kind: 'poi' },
-            { id: 'hp_r2_-5_7', label: 'Piece of Heart', world: [-5, 1, 7], kind: 'poi' },
+        expect(mmHeartPieces(0x5a, actors)).toEqual([
+            { id: 'hp_r0_0', label: 'Piece of Heart', world: [1, 2, 3], kind: 'poi' }, // flag 0 is never set
+            {
+                id: 'heart_c30',
+                label: 'Piece of Heart',
+                world: [-5, 1, 7],
+                kind: 'poi',
+                /* Mountain Village in spring keeps its flags under the winter one's scene */
+                collectedBy: { bit: { set: 'collect', index: 0x50 * 4 + 3, mask: 0x40 } },
+            },
         ]);
     });
 });

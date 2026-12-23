@@ -15,7 +15,8 @@ const CLOCK_TOWN = [
     'before_clock_town',
 ];
 
-/* Each temple's 15 Stray Fairies are counted separately by the save. */
+/* Each temple's 15 Stray Fairies are counted separately by the save. Each pin has its own flag;
+ * the full count still ticks them all, for a map built before they were told apart. */
 /* [location, counter, fairy icon colour] */
 const TEMPLE_FAIRY_COUNTER: Array<[string, string, string]> = [
     ['woodfall_temple', 'fairiesWoodfall', 'stray_fairy_woodfall'],
@@ -118,7 +119,8 @@ export const pinRules: PinRule[] = [
     })),
     ...SPIDER_HOUSES.map(([at, counter]) => ({
         id: `skulltulas_${at}`,
-        match: { at, labelContains: 'Skulltula' },
+        /* the gold ones: a plain Skulltula hangs there too */
+        match: { at, labelContains: 'Gold Skulltula' },
         collectedBy: { counter, gte: 30 },
     })),
     ...DUNGEON_ITEM_RULES,

@@ -315,6 +315,25 @@ describe('2ship2harkinian pin rules', () => {
         expect(isPinCollected(pin, rules, { ...state, locationId: 'woodfall_temple' })).toBe(false);
     });
 
+    /* MM-24, MM-25: the full count ticks them all, as a map built before 0.8.18 needs; short of
+     * it only the pin's own flag does, and a plain Skulltula in a Spider House never */
+    it.each([
+        ['Stray Fairy (in a pot)', 'snowhead_temple', 'fairiesSnowhead', 15],
+        ['Gold Skulltula (in a pot)', 'swamp_spider_house', 'swampSkulltulas', 30],
+        ['Gold Skulltula', 'oceanside_spider_house', 'oceanSkulltulas', 30],
+    ])('ticks %s in %s at the full count, or by its own flag', (label, place, counter, total) => {
+        const own = { id: 'p', label, collectedBy: { bit: { set: 'chests', index: 0, mask: 1 } } };
+        const having = (n: number, byte: number) => ({
+            ...at(place),
+            counters: { [counter]: n },
+            flagSets: { chests: [byte] },
+        });
+        expect(isPinCollected(own, rules, having(total, 0))).toBe(true);
+        expect(isPinCollected(own, rules, having(total - 1, 0))).toBe(false);
+        expect(isPinCollected(own, rules, having(1, 1))).toBe(true);
+        expect(isPinCollected({ id: 's', label: 'Skulltula' }, rules, having(total, 1))).toBe(false);
+    });
+
     it('moves Koume between Woods of Mystery rooms by day', () => {
         const koume7 = { id: 'act_r7_1', label: 'Koume' };
         const koume3 = { id: 'act_r3_1', label: 'Koume' };
@@ -350,6 +369,12 @@ describe('2ship2harkinian wrapper gaps', () => {
     it("lists the chests' prefix, which every scene's chest set starts with", () => {
         const prefixes = twoShipPlugin.wrapperMayOmit?.flagSetPrefixes ?? [];
         expect(prefixes.some(p => mmChestSet(0x6f).startsWith(p))).toBe(true);
+    });
+
+    it("MM-23: lists the sets a wrapper from before 0.8.18 doesn't send", () => {
+        expect(twoShipPlugin.wrapperMayOmit?.flagSets).toEqual(
+            expect.arrayContaining(['chests', 'collect', 'switches', 'weekEvents']),
+        );
     });
 });
 
