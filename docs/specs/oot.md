@@ -105,3 +105,11 @@
   game. A room that can't be read is drawn, and where rooms lie over one another the shared part is drawn
   with either. _(the maintainer, 2026-12-23: "if the game supports it, we support it too (fog of
   war)"; gameslate-shipofharkinian#8)_
+- **OOT-29** Ship of Harkinian 9.1.2 and 9.3.3 on Linux are both read, each by the offsets checked against
+  its own source; any other version is never read, not even with the nearest one's offsets.
+  _(the maintainer, 2026-12-23: gameslate-shipofharkinian#6)_
+- **OOT-30** A speedrun file (new in Ship of Harkinian 9.3) reads as the quest it is played on, the plain game
+  or Master Quest, not as an unsupported one. _(found 2026-12-23 comparing 9.3.3 with 9.1.2)_
+- **OOT-31** A scheduled check opens one issue on this repo when Ship of Harkinian publishes a version
+  newer than those the pack supports, and none for one it has already reported.
+  _(the maintainer, 2026-12-23: gameslate-shipofharkinian#6)_

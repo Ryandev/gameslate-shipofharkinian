@@ -11,7 +11,14 @@ import { gsCollectedBy, ootChestCollectedBy, type BitCondition } from '../../zel
 
 export const SOH_REPO = 'HarbourMasters/Shipwright';
 export const SOH_TAG = '9.1.2';
-/* The same build the memory offsets are verified against */
+/*
+ * 9.1.2's source for every supported version, on purpose. Compared on 2026-12-23: 9.3.3 lists the
+ * same 100 Gold Skulltulas, 34 Pieces of Heart and 179 chests under the same ids and flags, so one
+ * file ticks on both. What it rewrote is the requirements, for abilities only its randomizer takes
+ * away (opening a chest, climbing, speaking Hylian): read from there, 116 of the entries would say
+ * "Needs: Open Chest" to someone playing the plain game. 9.3 also dropped the cartridge layouts the
+ * icons are placed by (soh-source.ts).
+ */
 export const SOH_SHA = '0dc6989438d29513b960866539f63455701d296f';
 
 export interface SohParsed {

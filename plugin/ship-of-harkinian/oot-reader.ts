@@ -95,19 +95,20 @@ export interface OotLocation {
     saveAt: bigint;
     /** the PlayState while gameplay runs, else null */
     playState(): bigint | null;
-    /** the quest (0 vanilla, 1 Master Quest; 2, a randomizer save, isn't supported) */
-    questId(): number;
+    /** the quest (0 vanilla, 1 Master Quest; 2, a randomizer save, isn't supported), or null when
+     * it can't be read: the sample is dropped, since a guess would read as the plain game */
+    questId(): number | null;
 }
 
-const INV_ITEM_SLOTS = 24;
-const EVENT_CHK_INF_WORDS = 14;
-const GS_FLAG_WORDS = 6;
-const ITEM_GET_INF_WORDS = 4;
+export const INV_ITEM_SLOTS = 24;
+export const EVENT_CHK_INF_WORDS = 14;
+export const GS_FLAG_WORDS = 6;
+export const ITEM_GET_INF_WORDS = 4;
 /* Scenes with SavedSceneFlags entries, and those with dungeon item/key slots. */
 const SAVED_SCENES = 101;
 const DUNGEON_SCENES = 19;
 /* SCENE_GANONS_TOWER: its dungeon items hold the tower's boss key (bit 0, DUNGEON_KEY_BOSS) */
-const GANONS_TOWER_SCENE = 10;
+export const GANONS_TOWER_SCENE = 10;
 
 type Fields = ReturnType<typeof fieldsOf>;
 
@@ -361,7 +362,8 @@ function readSnapshot(
     play: bigint | null,
 ): Snapshot | null {
     const save = reader.read(loc.saveAt, b.saveBytes);
-    if (!save) return null;
+    const questId = loc.questId();
+    if (!save || questId === null) return null;
     const f = fieldsOf(save, b.actor.platform);
     const hasPlay = play !== null;
     const live = hasPlay ? readPlay(reader, b, play) : NO_LIVE;
@@ -369,7 +371,7 @@ function readSnapshot(
     return {
         ...readSaveFields(b, save, f),
         hasValidSave: hasValidSave(b, save, f, hasPlay),
-        questId: loc.questId(),
+        questId,
         sceneNum,
         roomId: live.roomId,
         pauseState: live.pauseState,

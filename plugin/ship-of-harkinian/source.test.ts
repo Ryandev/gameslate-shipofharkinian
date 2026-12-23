@@ -1,8 +1,8 @@
 import { Bytes, evaluate } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
-import { ootDungeonMapHeld, ootRoomClearedBy, ootRoomEnteredBy, ootSwitchSetBy } from '../zelda/live.js';
-import { SOH_EXTRAS_9_1_2 as X, SOH_OFFSETS_9_1_2 as O } from './offsets.js';
+import { ootChestCollectedBy, ootDungeonMapHeld, ootRoomClearedBy, ootRoomEnteredBy, ootSwitchSetBy } from '../zelda/live.js';
+import { SOH_EXTRAS_9_1_2 as X, SOH_OFFSETS_9_1_2 as O, SOH_OFFSETS_9_3_3 as N } from './offsets.js';
 import { shipOfHarkinianPlugin } from './source.js';
 
 /*
@@ -12,17 +12,21 @@ import { shipOfHarkinianPlugin } from './source.js';
 
 const BASE = 0x10_0000_0000n;
 const SAVE = 0x0;
-const PLAY = 0x2000;
-const PLAY_PTR = 0x30000;
-const BYTES = 0x40000;
+/* past the whole save: the quest id sits near its end */
+const PLAY = 0x30000;
+const PLAY_PTR = 0x60000;
+const BYTES = 0x70000;
 const TOWER = 10;
 
-function process64() {
+const SOH_9_1_2 = '0cd3fd52dd8834afa2fee593e555cb3ea893fab2';
+const SOH_9_3_3 = '1bef0c52c153f99b32de4776051d3c9a59beb19b';
+
+function process64(buildId: string | null = SOH_9_1_2) {
     const mem = new Uint8Array(BYTES);
     const v = new DataView(mem.buffer);
     const inside = (a: bigint, n: number) => a >= BASE && a + BigInt(n) <= BASE + BigInt(BYTES);
     const memory: GameMemory = {
-        buildId: '0cd3fd52dd8834afa2fee593e555cb3ea893fab2',
+        buildId,
         commandLine: [],
         moduleBase: 0n,
         read: (a, n) => (inside(a, n) ? new Bytes(mem.slice(Number(a - BASE), Number(a - BASE) + n)) : null),
@@ -96,5 +100,44 @@ describe('Ship of Harkinian: what keeps enemies away, and the end-game flags', (
         const state = shipOfHarkinianPlugin.createSession(memory)?.poll();
         expect(state).not.toBeNull();
         expect(state?.counters?.['smallKeys']).toBe(keys);
+    });
+});
+
+describe('Ship of Harkinian: each version by its own offsets (OOT-29)', () => {
+    /* the quest id is what moved: each place holds a different quest, neither of them empty memory's, so the answer
+     * tells which was read */
+    it.each([
+        ['9.1.2', SOH_9_1_2, 'master_quest'],
+        ['9.3.3', SOH_9_3_3, 'unsupported'],
+    ])('OOT-29: reads %s where that version keeps its fields', (_, buildId, variant) => {
+        const { mem, v, sceneWord, memory } = process64(buildId);
+        mem[SAVE + O.save.shipQuestId] = 1;
+        mem[SAVE + N.save.shipQuestId] = 2;
+        v.setInt16(SAVE + O.save.rupees, 77, true);
+        v.setUint32(sceneWord(2, 0), 1 << 3, true);
+        const state = shipOfHarkinianPlugin.createSession(memory)?.poll();
+        if (!state) throw new Error('no state');
+        expect(state).toMatchObject({ variant, counters: { rupees: 77 } });
+        expect(evaluate(ootChestCollectedBy(2, 3), state)).toBe('met');
+    });
+
+    it("drops the sample when the quest can't be read, rather than call it the plain game", () => {
+        const { memory } = process64(SOH_9_3_3);
+        const at = BASE + BigInt(SAVE + N.save.shipQuestId);
+        const read: GameMemory['read'] = (a, n) => (a === at ? null : memory.read(a, n));
+        expect(shipOfHarkinianPlugin.createSession(memory)?.poll()).not.toBeNull();
+        expect(shipOfHarkinianPlugin.createSession({ ...memory, read })?.poll()).toBeNull();
+    });
+
+    it.each([
+        ['a version not in the table', 'f'.repeat(40)],
+        ['one a digit away', `${SOH_9_3_3.slice(0, -1)}c`],
+        ['a program with no id', null],
+    ])('OOT-29: never reads %s', (_, buildId) => {
+        const { memory } = process64(buildId);
+        const touched: bigint[] = [];
+        const watched: GameMemory = { ...memory, read: (a, n) => (touched.push(a), memory.read(a, n)) };
+        expect(shipOfHarkinianPlugin.createSession(watched)).toBeNull();
+        expect(touched).toEqual([]);
     });
 });

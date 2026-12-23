@@ -91,7 +91,50 @@ export const SOH_EXTRAS_9_1_2 = {
     play: { actorFlagsSwitch: 0x2340, actorFlagsClear: 0x2354 },
 } as const;
 
-/* ELF build ids the offsets above were verified against (memory-offsets.md). */
-export const SOH_SUPPORTED_BUILDS: ReadonlyMap<string, { region: string }> = new Map([
-    ['0cd3fd52dd8834afa2fee593e555cb3ea893fab2', { region: 'soh-9.1.2-linux-x64' }],
+/*
+ * Ship of Harkinian 9.3.3 (Dewey Delta, commit f78e25d). The same probe, compiled against that tag's
+ * headers on 2026-12-23, gave 9.1.2's number for every field but one: 9.3 added fields to SoH's own
+ * part of the save, before the quest id. Its sizeof(SaveContext), 138496, is the size of soh.elf's
+ * own gSaveContext symbol. Both probes' whole output is in fixtures/probe-soh-<version>.txt, which
+ * offsets.test.ts holds these tables to.
+ */
+export const SOH_OFFSETS_9_3_3 = {
+    ...SOH_OFFSETS_9_1_2,
+    save: { ...SOH_OFFSETS_9_1_2.save, shipQuestId: 0x21b68 },
+} as const;
+
+/** One verified build: its offsets sit beside its name, under its id, so neither can be given to
+ * another build. */
+export interface SohBuild {
+    version: string;
+    region: string;
+    offsets: typeof SOH_OFFSETS_9_1_2 | typeof SOH_OFFSETS_9_3_3;
+    control: typeof SOH_CONTROL_9_1_2;
+    extras: typeof SOH_EXTRAS_9_1_2;
+}
+
+/* By soh.elf's ELF build id (memory-offsets.md); a build that isn't here is refused. 9.3.3's was read
+ * from the official SoH-Dewey-Delta.appimage (sha256 31f2acdb…, as GitHub publishes it). */
+export const SOH_BUILDS: ReadonlyMap<string, SohBuild> = new Map<string, SohBuild>([
+    [
+        '0cd3fd52dd8834afa2fee593e555cb3ea893fab2',
+        {
+            version: '9.1.2',
+            region: 'soh-9.1.2-linux-x64',
+            offsets: SOH_OFFSETS_9_1_2,
+            control: SOH_CONTROL_9_1_2,
+            extras: SOH_EXTRAS_9_1_2,
+        },
+    ],
+    [
+        '1bef0c52c153f99b32de4776051d3c9a59beb19b',
+        {
+            version: '9.3.3',
+            region: 'soh-9.3.3-linux-x64',
+            offsets: SOH_OFFSETS_9_3_3,
+            /* the probe gave 9.1.2's numbers for every one of these */
+            control: SOH_CONTROL_9_1_2,
+            extras: SOH_EXTRAS_9_1_2,
+        },
+    ],
 ]);

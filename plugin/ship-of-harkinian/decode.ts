@@ -77,6 +77,10 @@ const FIRST_CUTSCENE_SETUP = 4;
 /* SoH's quest id; 2 (a randomizer save) isn't supported (README, Limitations) */
 const QUEST_VANILLA = 0;
 const QUEST_MASTER = 1;
+/* since SoH 9.3: a timed run of the plain game or of Master Quest, on the same maps and flags
+ * (IS_VANILLA and IS_MASTER_QUEST count them in) */
+const QUEST_SPEEDRUN = 4;
+const QUEST_SPEEDRUN_MASTER = 5;
 /* an undeclared variant id, which the core's variantShuffling reads as unknown */
 const UNSUPPORTED_VARIANT = 'unsupported';
 const LINK_AGE_CHILD = 1;
@@ -122,8 +126,10 @@ function phaseFor(snap: SohRawSnapshot): GamePhase {
  * declare: the core takes it as unknown and withholds the curated hints and item-decided
  * objectives, where no variant at all would read as the plain game. */
 function questFields(questId: number): Pick<GameState, 'difficulty' | 'variant'> {
-    if (questId === QUEST_MASTER) return { difficulty: 'master_quest', variant: 'master_quest' };
-    if (questId === QUEST_VANILLA) return { difficulty: 'normal', variant: 'vanilla' };
+    if (questId === QUEST_MASTER || questId === QUEST_SPEEDRUN_MASTER)
+        return { difficulty: 'master_quest', variant: 'master_quest' };
+    if (questId === QUEST_VANILLA || questId === QUEST_SPEEDRUN)
+        return { difficulty: 'normal', variant: 'vanilla' };
     return { variant: UNSUPPORTED_VARIANT };
 }
 

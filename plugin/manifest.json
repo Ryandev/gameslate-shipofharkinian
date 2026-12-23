@@ -57,6 +57,11 @@
           "kind": "program"
         },
         {
+          "id": "1bef0c52c153f99b32de4776051d3c9a59beb19b",
+          "name": "soh.elf",
+          "kind": "program"
+        },
+        {
           "id": "CZLE.2",
           "name": "THE LEGEND OF ZELDA",
           "kind": "image",
