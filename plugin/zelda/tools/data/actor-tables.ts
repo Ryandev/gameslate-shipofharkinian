@@ -55,8 +55,8 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     beamos: ['object_vm', null],
     big_octo: ['object_bigokuta', null],
     big_poe: ['object_bigpo', null],
-    /* EnDai_OverrideLimbDraw hides one limb */
-    biggoron: ['object_dai', null, { eyes: 'object_dai_Tex_0107B0', limbs: { object_dai_DL_00C538: [] } }],
+    /* EnDai_OverrideLimbDraw hides one limb, which EnDai_Draw draws last, in its place */
+    biggoron: ['object_dai', null, { eyes: 'object_dai_Tex_0107B0' }],
     bio_deku_baba: ['object_boss05', null, { skel: 'gBioDekuBabaHeadSkel' }],
     /* ObjToge_Draw */
     blade_trap: ['object_trap', null, { lists: ['object_trap_DL_001400'] }],
@@ -332,7 +332,8 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     beamos: ['object_vm', null],
     bean_seller: ['object_ms', null],
     big_octo: ['object_bigokuta', null],
-    /* EnPoField_OverrideLimbDraw2: the big one's three parts, and no lantern on the limb it hides */
+    /* EnPoField_OverrideLimbDraw2: the big one's three parts; EnPoField_Draw puts the lantern
+     * and its top back on the limb it hides */
     big_poe: [
         'object_po_field',
         null,
@@ -341,6 +342,7 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
                 gPoeFieldSkelLimbsLimb_0069A0DL_004F60: ['objects/object_po_field/gBigPoeFaceDL'],
                 gPoeFieldSkelLimbsLimb_0069F4DL_005328: ['objects/object_po_field/gBigPoeCloakDL'],
                 gPoeFieldSkelLimbsLimb_006A00DL_004DF8: ['objects/object_po_field/gBigPoeBodyDL'],
+                gPoeFieldLanternDL: ['objects/object_po_field/gPoeFieldLanternDL', 'objects/object_po_field/gPoeFieldLanternTopDL'],
             },
         },
     ],
@@ -485,7 +487,9 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     ice_keese: ['object_firefly', null],
     ingo: asPicturedOot('ingo'),
     /* not the armour breaking off Nabooru, nor its pieces */
-    /* EnIk_OverrideLimbDrawEnemy: the skeleton holds Nabooru's helmet and head, which only she wears */
+    /* EnIk_OverrideLimbDrawEnemy: the skeleton holds Nabooru's helmet and head, which only she wears.
+     * The markings EnIk_PostLimbDrawEnemy
+     * adds are left out: their colour is set in code, and they'd be white */
     iron_knuckle: [
         'object_ik',
         null,

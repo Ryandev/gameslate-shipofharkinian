@@ -90,6 +90,10 @@ export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir:
                 gPoeFieldSkelLimbsLimb_0069A0DL_004F60: ['objects/object_po_field/gBigPoeFaceDL'],
                 gPoeFieldSkelLimbsLimb_0069F4DL_005328: ['objects/object_po_field/gBigPoeCloakDL'],
                 gPoeFieldSkelLimbsLimb_006A00DL_004DF8: ['objects/object_po_field/gBigPoeBodyDL'],
+                gPoeFieldLanternDL: [
+                    'objects/object_po_field/gPoeFieldLanternDL',
+                    'objects/object_po_field/gPoeFieldLanternTopDL',
+                ],
             },
         },
     ],
@@ -308,7 +312,7 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
             limbs: { object_boj_DL_0083A0: ['objects/object_boj/object_boj_DL_00B1D8'] },
         },
     ],
-    biggoron: ['object_dai', { eyes: 'object_dai_Tex_0107B0', limbs: { object_dai_DL_00C538: [] } }],
+    biggoron: ['object_dai', { eyes: 'object_dai_Tex_0107B0' }],
     blade_trap: ['object_trap', { lists: ['object_trap_DL_001400'] }],
     boe: [
         'object_mkk',
