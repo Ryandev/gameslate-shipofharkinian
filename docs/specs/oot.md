@@ -90,3 +90,11 @@
 - **OOT-25** A quest's detail line names nothing the pack holds back elsewhere until its moment: a
   medallion's row says where its temple stands, not the temple's name (the walkthrough chapter's to
   give), and the Sun's Song's says "the royal family's song". _(the core's SPOILERS-38, 2026-12-23)_
+- **OOT-26** The Map pins every way out of a place, named by where it leads ("Exit to Kokiri Forest"), in
+  each spot it is: one on every grotto, one on each of the Lost Woods' wrong turns. A boss's door says "the
+  boss", never which, and the fall of Ganon's Tower "the next part"; the adult temples, the Ice Cavern,
+  Ganon's Castle and his tower are named once Link has grown up; the castle grounds are named as that in
+  both ages. The Market's shop doors go once it lies in ruins. _(found 2026-12-23: only Majora's Mask had exit pins)_
+- **OOT-27** A Piece of Heart lying in the open is a pin, for either age, and goes once taken, wherever
+  Link is; the Tektite Grotto's ticks in the checklist too. One the game lists where Link never meets it
+  (Gerudo's Fortress as a child) is none. _(found 2026-12-23, as MM-26)_

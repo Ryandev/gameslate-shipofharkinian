@@ -26,6 +26,11 @@ export interface RoomGeom {
     extent: Extent;
 }
 
+export interface RoomWater {
+    loops: Loop[];
+    extent: Extent;
+}
+
 export interface SceneGeom {
     /** the extent of every floor, water beds included */
     bounds: Extent;
@@ -34,6 +39,8 @@ export interface SceneGeom {
     /** the rooms with floors, in room order */
     rooms: Map<number, RoomGeom>;
     waterLoops: Loop[];
+    /** the water over each room's own floors, for the rooms with any */
+    roomWater: ReadonlyMap<number, RoomWater>;
 }
 
 const extentOf = (box: Box): Extent => ({
@@ -66,6 +73,12 @@ function roomGeom(tris: readonly Triangle[], g: number): RoomGeom {
     };
 }
 
+function roomWater(tris: readonly Triangle[], g: number): RoomWater {
+    const box = boxOf(tris.flat());
+    if (!box) throw new Error('water over no floor');
+    return { loops: cellLoops(trianglesToCells(tris, g), g), extent: extentOf(box) };
+}
+
 /** Undefined when the scene has no floor at all. */
 export function sceneGeometry(
     col: Collision,
@@ -85,6 +98,7 @@ export function sceneGeometry(
         bounds,
         allRooms: [...allRooms],
         rooms,
-        waterLoops: cellLoops(trianglesToCells(floors.submerged, g), g),
+        waterLoops: cellLoops(trianglesToCells([...floors.submerged.values()].flat(), g), g),
+        roomWater: new Map([...floors.submerged].map(([id, tris]) => [id, roomWater(tris, g)])),
     };
 }

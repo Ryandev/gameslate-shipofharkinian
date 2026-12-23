@@ -125,7 +125,14 @@
    {
     "id": "hearts-2-2-2",
     "name": "Grotto Heart",
-    "locationName": "Grottos"
+    "locationName": "Grottos",
+    "collectedBy": {
+     "bit": {
+      "set": "collect",
+      "index": 8,
+      "mask": 4
+     }
+    }
    },
    {
     "id": "hearts-1-19-3",

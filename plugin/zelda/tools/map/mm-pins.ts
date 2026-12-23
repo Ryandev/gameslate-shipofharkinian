@@ -1,8 +1,7 @@
 import type { MapLandmark } from '@gameslate/sdk';
 import { mmCollectedBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
-import { roundTo } from './affine.js';
-import type { Collision, Vec3 } from './collision.js';
-import { exitIndexOf } from './collision.js';
+import type { Collision } from './collision.js';
+import { exitPins } from './exit-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 import { MM_ACTOR_ID_MASK } from './room-pins.js';
 
@@ -155,42 +154,8 @@ export function mmExitLabel(entrance: number): string {
     return `Exit to ${name}`;
 }
 
-const mean = (points: readonly Vec3[], f: (p: Vec3) => number): number =>
-    roundTo(points.reduce((s, p) => s + f(p), 0) / points.length, 1);
-
-/**
- * One pin per exit the scene's collision uses, at the mean of its polygons' corners. `exits` is
- * the scene's exit list: collision exit n leads to exits[n - 1].
- */
-export function mmExitPins(col: Collision, exits: readonly number[]): MapLandmark[] {
-    const corners = new Map<number, Vec3[]>();
-    for (const p of col.polys) {
-        const surface = col.surfaces[p.type];
-        if (surface === undefined) throw new Error('a polygon names a missing surface type');
-        const exit = exitIndexOf(surface);
-        if (!exit) continue;
-        const list = corners.get(exit) ?? [];
-        for (const v of p.vertices) {
-            const at = col.vertices[v];
-            if (!at) throw new Error('a polygon names a missing vertex');
-            list.push(at);
-        }
-        corners.set(exit, list);
-    }
-    return [...corners]
-        .sort((a, b) => a[0] - b[0])
-        .map(([exit, pts]) => {
-            const entrance = exits[exit - 1];
-            if (entrance === undefined) throw new Error(`exit ${exit} is not in the exit list`);
-            return {
-                id: `ex_${exit}`,
-                label: mmExitLabel(entrance),
-                world: [mean(pts, p => p.x), mean(pts, p => p.y), mean(pts, p => p.z)],
-                kind: 'exit',
-                spoilerFree: true,
-            };
-        });
-}
+export const mmExitPins = (col: Collision, exits: readonly number[]): MapLandmark[] =>
+    exitPins(col, exits, entrance => ({ label: mmExitLabel(entrance) }));
 
 const MM_EN_ITEM00 = 0x000e;
 const ITEM00_HEART_PIECE = 6;

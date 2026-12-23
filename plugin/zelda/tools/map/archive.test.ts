@@ -25,6 +25,7 @@ import {
 import { PIECES_OF_HEART } from '../../../2ship2harkinian/hearts.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
+import type { SceneSpec } from '../data/specs.js';
 import type { ZeldaGame } from '../icons.js';
 import { actorModel, magicOf, pickedModel, type ModelPick } from '../model.js';
 import { modelTriangles } from '../display-list.js';
@@ -35,7 +36,9 @@ import { zeldaExtractor } from '../assets.js';
 import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-files.js';
 import { buildLocationMap } from './location.js';
 import type { LocationMap } from './location.js';
-import { readSceneData } from './scene-data.js';
+import { ootExitPins, ootHeartPieces } from './oot-pins.js';
+import { readSceneData, type SceneData } from './scene-data.js';
+import { getSceneNumber } from './scene-numbers.js';
 
 /*
  * Every location's map built from the player's own archives, checked as the app will use it.
@@ -181,6 +184,40 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
             ).toBe(true);
         }
         expect(pins.some(p => p.kind === 'enemy')).toBe(true);
+    });
+
+    /* what the scene's own data holds, by id, against what reached its map */
+    const lostPins = (wanted: (data: SceneData, spec: SceneSpec) => MapLandmark[]): string[] => {
+        const base = openArchive(ARCHIVES.oot ?? '');
+        return OOT_SCENES.flatMap(spec => {
+            const data = readSceneData(base, 'oot', spec.scene);
+            if (!data) throw new Error(`no scene ${spec.scene}`);
+            const onMap = new Set(pinsOf(maps(), spec.id).map(p => p.id));
+            return wanted(data, spec)
+                .filter(p => !onMap.has(p.id))
+                .map(p => `${spec.id}:${p.id}`);
+        });
+    };
+
+    it('OOT-26: every way out is on its map, one on each grotto', () => {
+        expect(lostPins((data, spec) => ootExitPins(data.collision, data.exits, spec.id))).toEqual([]);
+        /* only the two last fights have no way out */
+        const without = [...maps().keys()].filter(id => !pinsOf(maps(), id).some(p => p.kind === 'exit'));
+        expect(without.sort()).toEqual(['ganon_boss', 'ganondorf_boss']);
+        const perGrotto = layersOf(maps(), 'grottos').map(l => l.landmarks.filter(p => p.kind === 'exit').length);
+        expect(perGrotto).toEqual(perGrotto.map(() => 1));
+    });
+
+    it('OOT-27: every Piece of Heart in the open is on its map, once and tracked', () => {
+        expect(
+            lostPins((data, spec) =>
+                ootHeartPieces(getSceneNumber('oot', spec), [data.actors, data.otherSetupActors]),
+            ),
+        ).toEqual([]);
+        const hearts = [...maps().keys()].flatMap(id => pinsOf(maps(), id).filter(p => p.id.startsWith('heart_')));
+        expect(hearts.length).toBeGreaterThan(0);
+        expect(hearts.filter(p => !p.collectedBy).map(p => p.id)).toEqual([]);
+        expect(new Set(hearts.map(p => JSON.stringify(p.collectedBy))).size).toBe(hearts.length);
     });
 
     it.skipIf(!REFERENCE)('carries the published maps’ actor pins', () => {

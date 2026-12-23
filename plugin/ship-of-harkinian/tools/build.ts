@@ -121,11 +121,9 @@ function gsTrack(l: Location, scene: number): RawTrack {
     return { track: 'gs', area: gsArea(l, scene), mask: l.flag };
 }
 
-/* Grottos share one scene's collect flags, so their hearts are tracked another way. */
 function heartTrack(l: Location): RawTrack {
     if (l.kind === 'chest') return { track: 'chest', flag: l.flag };
-    if (l.kind === 'collect' && l.scene !== 'SCENE_GROTTOS')
-        return { track: 'collect', flag: l.flag };
+    if (l.kind === 'collect') return { track: 'collect', flag: l.flag };
     const m = ITEM_GET_INF.exec(l.args.join(' '));
     return m ? { track: 'itemGetInf', flag: pyIntDecimal(m[1] ?? '') } : { track: 'untracked' };
 }

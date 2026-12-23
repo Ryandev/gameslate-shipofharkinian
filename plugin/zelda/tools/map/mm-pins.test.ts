@@ -56,6 +56,21 @@ describe('mmExitPins', () => {
         ]);
     });
 
+    it('pins an exit in several places once in each, a doorway cut in pieces once', () => {
+        const tri = (x: number) => [{ x, y: 0, z: 0 }, { x: x + 10, y: 0, z: 0 }, { x, y: 0, z: 10 }];
+        /* 0 and 180 are one doorway once 90 joins them; 900 is another */
+        const spread: Collision = {
+            vertices: [0, 180, 900, 90].flatMap(tri),
+            polys: [0, 3, 6, 9].map(i => ({ type: 1, vertices: [i, i + 1, i + 2], normalY: 0 })),
+            surfaces: [0, 1 << 8],
+            waterBoxes: [],
+        };
+        expect(mmExitPins(spread, [entrance(0x69, 1)]).map(p => [p.id, p.world[0]])).toEqual([
+            ['ex_1', 93.3],
+            ['ex_1_2', 903.3],
+        ]);
+    });
+
     it('refuses an exit the exit list lacks', () => {
         expect(() => mmExitPins(col, [entrance(0x2a, 0)])).toThrow(/exit 2/);
     });

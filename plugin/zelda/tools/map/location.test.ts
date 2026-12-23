@@ -4,7 +4,9 @@ import { mmSwitchSetBy } from '../../live.js';
 import { zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { MM_SCENES } from '../data/mm-scenes.js';
+import { OOT_SCENES } from '../data/oot-scenes.js';
 import { O2rArchive } from '../o2r.js';
+import type { Vec3 } from './collision.js';
 import { rooftopScene } from './fixture-scene.js';
 import { buildLocationMap, layerForPin } from './location.js';
 import type { BuiltLayer } from './location.js';
@@ -88,6 +90,53 @@ describe('a location map from a scene', () => {
         });
         const pins = withSetup?.location.map?.layers[0]?.landmarks ?? [];
         expect(pins.find(p => p.id === 'chest_3')).toMatchObject({ label: 'Red Rupee Chest (20)' });
+    });
+
+    it("OOT-26, OOT-27: pins Ocarina's exits, and the Pieces of Heart of either age", () => {
+        const colossus = OOT_SCENES.find(s => s.id === 'desert_colossus');
+        if (!colossus) throw new Error('no desert_colossus location');
+        const heart = (flag: number) => ({ id: 0x0015, x: 500, y: 0, z: 500, rotX: 0, rotZ: 0, params: (flag << 8) | 6 });
+        const oot = buildLocationMap('oot', colossus, {
+            ...data,
+            exits: [0x130],
+            transitionActors: [],
+            actors: new Map([[0, [heart(1)]], [1, []]]),
+            otherSetupActors: new Map([[0, [heart(2)]]]),
+        });
+        const pins = oot?.location.map?.layers[0]?.landmarks.filter(l => l.kind !== 'calibration');
+        const SCENE_DESERT_COLOSSUS = 0x5c;
+        const taken = (mask: number) => ({ bit: { set: 'collect', index: SCENE_DESERT_COLOSSUS * 4, mask } });
+        expect(pins?.map(p => [p.id, p.label, p.collectedBy])).toEqual([
+            ['ex_1', 'Exit to Haunted Wasteland', undefined],
+            ['heart_c1', 'Piece of Heart', taken(2)],
+            ['heart_c2', 'Piece of Heart', taken(4)],
+        ]);
+    });
+
+    it("MM-28: gives a grotto its own water and its own room's pins", () => {
+        const grottos = MM_SCENES.find(s => s.id === 'grottos');
+        if (!grottos) throw new Error('no grottos location');
+        const heart = (x: number, flag: number) => ({ id: 0x000e, x, y: 0, z: 400, rotX: 0, rotZ: 0, params: (flag << 8) | 6 });
+        /* room 1 moved up against room 0, so each room's frame shows the other's near edge */
+        const nearer = (x: number) => (x >= 1200 ? x - 150 : x);
+        const moved = (v: Vec3): Vec3 => ({ ...v, x: nearer(v.x) });
+        const { collision } = data;
+        const built = buildLocationMap('mm', grottos, {
+            ...data,
+            collision: {
+                ...collision,
+                vertices: collision.vertices.map(moved),
+                waterBoxes: collision.waterBoxes.map(w => ({ ...w, xMin: nearer(w.xMin) })),
+            },
+            roomBoxes: new Map([...data.roomBoxes].map(([r, b]) => [r, { min: moved(b.min), max: moved(b.max) }])),
+            transitionActors: [],
+            actors: new Map([[0, [heart(600, 1), heart(1060, 2)]], [1, []]]),
+        });
+        /* the fixture's pond is in one room of the two */
+        const wet = built?.layers.map(l => l.drawing.layers.filter(d => d.fill === '#0a1424' && d.paths.length > 0).length);
+        expect([...(wet ?? [])].sort()).toEqual([0, 1]);
+        const hearts = built?.layers.map(l => l.layer.landmarks.map(p => p.id).filter(id => id.startsWith('heart_')));
+        expect(hearts).toEqual([['heart_c1'], ['heart_c2']]);
     });
 
     it("carries the location's objectives when it has some", () => {

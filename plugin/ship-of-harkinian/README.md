@@ -26,10 +26,10 @@ map:
     npcs: tokens
     rivalsOrPlayers: none
   pins:
-    exits: false
+    exits: true
     collectiblesOrItems: true
     objectives: true
-    pointsOfInterest: false
+    pointsOfInterest: true
     autoHideCollected: true
     customNotes: true
     wayfinding: true
@@ -83,12 +83,12 @@ panels:
 ## Limitations
 
 - **Not tracked:** on the title screen and the file select the inventory, the equipped item, the counters (hearts, rupees, upgrades), the objectives and the flags read "Not tracked", and the quest (vanilla or Master Quest) isn't given: the save context there isn't the player's file (`readsPlayersSave`, `zelda/live.ts`; `questFields`, `decode.ts`).
-- **Not tracked:** 7 of the 34 Pieces of Heart in the checklist: the Tektite Grotto's freestanding one, the child fishing prize, the 1000-point horseback archery prize, the Lost Dog, the 50-token Gold Skulltula reward and the two frog prizes on Zora's River. Grottos share one scene's collect flags, and the others are rewards SoH's check list ties to no chest, collect or `ItemGetInf` flag (`heartTrack`, `tools/build.ts`).
+- **Not tracked:** 6 of the 34 Pieces of Heart in the checklist: the child fishing prize, the 1000-point horseback archery prize, the Lost Dog, the 50-token Gold Skulltula reward and the two frog prizes on Zora's River. They are rewards SoH's check list ties to no chest, collect or `ItemGetInf` flag (`heartTrack`, `tools/build.ts`).
 - **Not tracked:** a locked door's small key and boss key count those of the dungeon Link is in, so on another dungeon's map a route can pass a door Link couldn't open there.
 - **Not tracked:** a door's switch flag counts only while the save keeps it (0x00-0x1F, the `switches` set): on a flag from 0x20 up, 30 barred doors and halls are routed as open, and the Treasure Chest Game's 6 locked doors as needing a small key alone, whose keys there aren't counted, so a route there names a key. On the N64 cartridge the `switches` and `clears` sets aren't read at all (the build has no verified offsets for them), so a locked door reads not tracked and a route through it names its key, and a door barred until a room is cleared names it (`SOH_EXTRAS_9_1_2`, `offsets.ts`).
 - **Not shown:** until the player builds the assets, there is no map (the registry has none), and the Gold Skulltula, Piece of Heart and Chest checklists are empty: they come from `notes/check-notes.json`, built on the player's PC from SoH's source.
-- **Not shown:** Pieces of Heart outside chests (freestanding ones and rewards) have no map pin; only Piece of Heart chests are pinned. The checklist still lists them (`zelda/tools/map/room-pins.ts`; `placeMmPins` in `zelda/tools/map/location.ts` pins freestanding ones for Majora's Mask only).
-- **Not shown:** exits have no pins: only Majora's Mask maps get exit pins (`placeMmPins`, `zelda/tools/map/location.ts`).
+- **Not shown:** a Piece of Heart someone gives, or that appears once something is done, has no map pin; the checklist lists it. Those in chests and those lying in the open are pinned (`ootHeartPieces`, `zelda/tools/map/oot-pins.ts`).
+- **Not shown:** the Market is drawn as the child's day has it, so once it lies in ruins only its three ways out keep a pin (`RUINED_MARKET_EXITS`, `zelda/tools/map/oot-pins.ts`), but its drawing and its people's pins are still the child's.
 - **Not shown:** 29 of the 265 chests and Gold Skulltulas in the check notes have no map pin, because the game spawns them at run time rather than placing them in a room's actor list (in any of its child, night or adult setups): the Gold Skulltulas from bean patches (9), trees (5), crates and rocks (4: Death Mountain Crater, the Lakeside Laboratory, the Market guard house, Goron City's boulder maze), the Hidden Grottos' chests (9 notes), the Treasure Chest Game's chests and the Forest Temple's Boss Key Chest (behind the twisting corridor). The checklists still list and track them (`roomPins`, `zelda/tools/map/room-pins.ts`).
 - **Not shown:** a chest's pin names its contents only for the items in `OOT_CHEST_GI_LABELS` (`zelda/tools/data/actor-labels.ts`); others (rupees, hearts, ammo) read "Chest", with the check notes' title on the card.
 - **Not shown:** an actor within 22 px of the floorplan's edge gets no pin (`PIN_MARGIN`, `zelda/tools/map/room-pins.ts`).

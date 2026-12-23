@@ -28,7 +28,7 @@ export interface SceneFloors {
     /** every floor, the water beds included */
     all: Triangle[];
     /** floors under a water box's surface */
-    submerged: Triangle[];
+    submerged: Map<number, Triangle[]>;
     /** the other floors, by the room they fall in */
     byRoom: Map<number, Triangle[]>;
 }
@@ -110,17 +110,14 @@ export function roomOf(t: Triangle, rooms: ReadonlyMap<number, Box>): number {
 
 export function sceneFloors(col: Collision, rooms: ReadonlyMap<number, Box>): SceneFloors {
     const all = floorTriangles(col);
-    const submerged: Triangle[] = [];
+    const submerged = new Map<number, Triangle[]>();
     const byRoom = new Map<number, Triangle[]>();
     for (const t of all) {
-        if (isSubmerged(t, col.waterBoxes)) {
-            submerged.push(t);
-            continue;
-        }
+        const floors = isSubmerged(t, col.waterBoxes) ? submerged : byRoom;
         const room = roomOf(t, rooms);
-        const list = byRoom.get(room);
+        const list = floors.get(room);
         if (list) list.push(t);
-        else byRoom.set(room, [t]);
+        else floors.set(room, [t]);
     }
     return { all, submerged, byRoom };
 }

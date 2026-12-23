@@ -1,0 +1,154 @@
+import { evaluate, type GameState } from '@gameslate/sdk';
+import { describe, expect, it } from 'vitest';
+import type { Collision } from './collision.js';
+import { ootExitName, ootExitPins, ootHeartPieces } from './oot-pins.js';
+import type { ActorSpawn } from './scene-commands.js';
+
+const state = (over: Partial<GameState>): GameState => ({
+    phase: 'in_stage',
+    provenance: { source: 'ram', asOf: 0 },
+    locationId: 'kokiri_forest',
+    position: null,
+    inventory: [],
+    objectives: {},
+    flags: {},
+    ...over,
+});
+
+describe('OOT-26: what an exit is called', () => {
+    it.each([
+        [0x000, 'Exit to the Deku Tree'],
+        [0x209, 'Exit to Kokiri Forest'],
+        [0x437, "Exit to Saria's House"],
+        [0x453, 'Exit to the Windmill'],
+        /* a boss's door never names the boss, nor the castle grounds what became of them */
+        [0x40f, 'Exit to the boss'],
+        [0x40b, 'Exit to the boss'],
+        [0x301, 'Exit to the boss'],
+        [0x00c, 'Exit to the boss'],
+        [0x305, 'Exit to the boss'],
+        [0x417, 'Exit to the boss'],
+        [0x08d, 'Exit to the boss'],
+        [0x413, 'Exit to the boss'],
+        [0x41f, 'Exit to the boss'],
+        [0x138, 'Exit to the castle grounds'],
+        [0x23d, 'Exit to the castle grounds'],
+        [0x1c9, 'Exit to the next part'],
+        [0x517, 'Exit to the next part'],
+        /* nor the guard house who waits there years later */
+        [0x07e, 'Exit to the guard house'],
+        [0x7fff, 'Exit (back the way you came)'],
+    ])('%i: %s, from the start', (entrance, label) => {
+        expect(ootExitName(entrance)).toEqual({ label });
+    });
+
+    it.each([
+        [0x169, 'Exit to Forest Temple'],
+        [0x165, 'Exit to Fire Temple'],
+        [0x010, 'Exit to Water Temple'],
+        [0x082, 'Exit to Spirit Temple'],
+        [0x037, 'Exit to Shadow Temple'],
+        [0x41b, "Exit to Ganon's Tower"],
+        [0x088, 'Exit to Ice Cavern'],
+        [0x467, "Exit to Ganon's Castle"],
+    ])('holds an adult place back until the skip: %s', (entrance, label) => {
+        const name = ootExitName(entrance);
+        expect(name.label).toBe(label);
+        if (!name.revealWhen) throw new Error('named from the start');
+        expect(evaluate(name.revealWhen, state({}))).toBe('unmet');
+        expect(evaluate(name.revealWhen, state({ inventory: ['master_sword'] }))).toBe('met');
+    });
+
+    it('refuses an entrance to nowhere', () => {
+        expect(() => ootExitName(0x6ff)).toThrow(/leads to no place/);
+        expect(() => ootExitName(0x7ff8)).toThrow(/leads to no place/);
+    });
+});
+
+it('OOT-26: pins an exit where its polygons are, spoiler-free only when its name is', () => {
+    const col: Collision = {
+        vertices: [
+            { x: 0, y: 0, z: 0 },
+            { x: 30, y: 3, z: 0 },
+            { x: 0, y: 0, z: 60 },
+        ],
+        polys: [
+            { type: 1, vertices: [0, 1, 2], normalY: 1 },
+            { type: 2, vertices: [0, 1, 2], normalY: 1 },
+        ],
+        surfaces: [0, 1 << 8, 2 << 8],
+        waterBoxes: [],
+    };
+    const pins = ootExitPins(col, [0x209, 0x169], 'lost_woods');
+    expect(pins[0]).toEqual({
+        id: 'ex_1',
+        label: 'Exit to Kokiri Forest',
+        world: [10, 1, 20],
+        kind: 'exit',
+        spoilerFree: true,
+    });
+    expect(pins[1]).toMatchObject({ id: 'ex_2', kind: 'exit', revealWhen: { has: 'master_sword' } });
+    expect(pins[1]).not.toHaveProperty('spoilerFree');
+});
+
+it("OOT-26: takes the child's shop doors off the Market once it lies in ruins", () => {
+    const tri = (type: number) => ({ type, vertices: [0, 1, 2] as [number, number, number], normalY: 1 });
+    const col: Collision = {
+        vertices: [
+            { x: 0, y: 0, z: 0 },
+            { x: 3, y: 0, z: 0 },
+            { x: 0, y: 0, z: 3 },
+        ],
+        polys: [1, 2, 3, 4].map(tri),
+        surfaces: [0, 1 << 8, 2 << 8, 3 << 8, 4 << 8],
+        waterBoxes: [],
+    };
+    const exits = [0x033, 0x138, 0x171, 0x530];
+    const shown = (placeId: string, isAdult: boolean) =>
+        ootExitPins(col, exits, placeId)
+            .filter(p => !p.hiddenWhen || evaluate(p.hiddenWhen, state({ flags: { is_adult: isAdult } })) !== 'met')
+            .map(p => p.label);
+    const left = ['Exit to Market Entrance', 'Exit to the castle grounds', 'Exit to Temple of Time Courtyard'];
+    expect(shown('market', false)).toEqual([...left, 'Exit to Happy Mask Shop']);
+    expect(shown('market', true)).toEqual(left);
+    expect(shown('back_alley', true)).toHaveLength(4);
+});
+
+describe('OOT-27: a Piece of Heart lying in the open', () => {
+    const item = (params: number, x = 0, id = 0x15): ActorSpawn => ({ id, x, y: 1, z: 2, rotX: 0, rotZ: 0, params });
+    const SCENE = 0x60;
+    const inRoom = (...spawns: ActorSpawn[]) => new Map([[0, spawns]]);
+
+    it("goes once its flag is set, in that scene's word", () => {
+        const [pin, ...rest] = ootHeartPieces(SCENE, [inRoom(item(0x1e06, 7), item(0x1e03), item(0x1e06, 0, 0x16))]);
+        expect(rest).toEqual([]);
+        expect(pin).toMatchObject({ id: 'heart_c30', label: 'Piece of Heart', world: [7, 1, 2], kind: 'poi' });
+        if (!pin?.collectedBy) throw new Error('untracked');
+        const collect = new Array<number>(0x65 * 4).fill(0);
+        expect(evaluate(pin.collectedBy, state({ flagSets: { collect } }))).toBe('unmet');
+        collect[SCENE * 4 + 3] = 0x40;
+        expect(evaluate(pin.collectedBy, state({ flagSets: { collect } }))).toBe('met');
+    });
+
+    it('is one pin when both ages see it, and pins one only an adult finds', () => {
+        const pins = ootHeartPieces(SCENE, [inRoom(item(0x0106)), inRoom(item(0x0106, 3), item(0x1406))]);
+        expect(pins.map(p => p.id)).toEqual(['heart_c1', 'heart_c20']);
+        /* where the child sees it */
+        expect(pins[0]?.world).toEqual([0, 1, 2]);
+    });
+
+    it('is untracked with a flag the save never keeps', () => {
+        const pins = ootHeartPieces(SCENE, [inRoom(item(0x0006), item(0x0006, 9), item(0x2006, 5)), inRoom(item(0x0006))]);
+        expect(pins.map(p => [p.world[0], p.collectedBy])).toEqual([
+            [0, undefined],
+            [9, undefined],
+            [5, undefined],
+        ]);
+    });
+
+    it("is no pin where Link never meets it: Gerudo's Fortress as a child", () => {
+        const GERUDOS_FORTRESS = 0x5d;
+        const rooms = [inRoom(item(0x0106), item(0x0206))];
+        expect(ootHeartPieces(GERUDOS_FORTRESS, rooms).map(p => p.id)).toEqual(['heart_c2']);
+    });
+});

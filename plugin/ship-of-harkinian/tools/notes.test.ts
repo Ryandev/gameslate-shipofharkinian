@@ -20,7 +20,7 @@ const tinyLocMap = () =>
     toLocMap(LocMapJsonSchema.parse(JSON.parse(readFileSync(path.join(SOH_TINY, 'locmap.json'), 'utf8'))));
 
 describe('check notes from the source tarball', () => {
-    it('match the golden file byte for byte', () => {
+    it("match the golden file byte for byte (OOT-27: a grotto's heart by its collect flag)", () => {
         expect(checkNotesJson(readSohSource(readSohTarball(tarball())), tinyLocMap())).toBe(
             readFileSync(path.join(SOH_TINY, 'check-notes.golden.txt'), 'utf8'),
         );

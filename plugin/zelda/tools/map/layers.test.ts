@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { computeAffine } from './affine.js';
 import type { RoomGeom, SceneGeom } from './geometry.js';
 import { planLayers } from './layers.js';
 
@@ -16,6 +17,7 @@ const scene = (heights: number[], allRooms = heights.map((_, i) => i)): SceneGeo
     allRooms,
     rooms: new Map(heights.map((y, i) => [i, room(y, i * 1000)])),
     waterLoops: [],
+    roomWater: new Map(),
 });
 
 describe('planLayers', () => {
@@ -58,6 +60,13 @@ describe('planLayers', () => {
         ]);
         expect(layers[1]?.ownAffine).toEqual({ scale: 2.1, tx: -2020, ty: 180 });
         expect(layers[0]?.yRange).toEqual([-310, 310]);
+    });
+
+    it("MM-28: frames a grotto with its own water, not another's", () => {
+        const flooded = { loops: [], extent: { xMin: 100, xMax: 500, zMin: -700, zMax: 200 } };
+        const layers = planLayers('grottos', { ...scene([0, 0]), roomWater: new Map([[0, flooded]]) });
+        expect(layers[0]?.ownAffine).toEqual(computeAffine({ xMin: 0, xMax: 500, zMin: -700, zMax: 300 }));
+        expect(layers[1]?.ownAffine).toEqual(computeAffine({ xMin: 1000, xMax: 1400, zMin: 0, zMax: 300 }));
     });
 
     it('frames floors of more rooms than the sandbox call-argument limit (65535)', () => {

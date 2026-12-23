@@ -11,6 +11,8 @@ import type { SceneGeom } from './geometry.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
 import { mmExitPins, mmHeartPieces } from './mm-pins.js';
+import { roomOf } from './floors.js';
+import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { sceneCrossings, sceneNavs } from './nav.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
@@ -73,7 +75,9 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
     const ghosts = plan.ownAffine ? [] : [...ctx.scene.rooms.keys()].filter(r => !inLayer.has(r));
     const drawing = layerDrawing({
         affine,
-        waterLoops: plan.ownAffine ? [] : ctx.scene.waterLoops,
+        waterLoops: plan.ownAffine
+            ? plan.rooms.flatMap(r => ctx.scene.roomWater.get(r)?.loops ?? [])
+            : ctx.scene.waterLoops,
         ghostRooms: ghosts.map(loopsOf),
         rooms: plan.rooms.map(loopsOf),
     });
@@ -107,13 +111,26 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
     return { plan, layer, drawing, affine, nav };
 }
 
-/* MM's exits and Pieces of Heart, each on the layer its height falls in */
-function placeMmPins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
-    const extra: MapLandmark[] = [
-        ...mmExitPins(ctx.data.collision, ctx.data.exits),
-        ...mmHeartPieces(ctx.sceneNum, ctx.data.actors),
-    ];
-    for (const pin of extra) layerForPin(layers, pin.world)?.layer.landmarks.push(pin);
+/* the scene's exits and Pieces of Heart lying in the open */
+function sceneWidePins({ game, spec, sceneNum, data }: Ctx): MapLandmark[] {
+    return game === 'mm'
+        ? [...mmExitPins(data.collision, data.exits), ...mmHeartPieces(sceneNum, data.actors)]
+        : [
+              ...ootExitPins(data.collision, data.exits, spec.id),
+              ...ootHeartPieces(sceneNum, [data.actors, data.otherSetupActors]),
+          ];
+}
+
+/* each on the layer its height falls in, or, where every room has a map of its own, its room's */
+function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
+    const roomsApart = layers.every(l => l.plan.ownAffine !== undefined);
+    for (const pin of sceneWidePins(ctx)) {
+        const [x, y, z] = pin.world;
+        const at = { x, y, z };
+        const room = roomsApart ? roomOf([at, at, at], ctx.data.roomBoxes) : undefined;
+        const among = room === undefined ? layers : layers.filter(l => l.plan.rooms.includes(room));
+        layerForPin(among, pin.world)?.layer.landmarks.push(pin);
+    }
 }
 
 /** Undefined when the scene has no floor to draw. */
@@ -144,7 +161,7 @@ export function buildLocationMap(
         if (!nav) throw new Error(`no walk graph for ${plan.id}`);
         return buildLayer(ctx, plan, i + 1, nav);
     });
-    if (game === 'mm') placeMmPins(ctx, layers);
+    placeSceneWidePins(ctx, layers);
     const location: LocationMeta = {
         name: spec.name,
         act: spec.act,

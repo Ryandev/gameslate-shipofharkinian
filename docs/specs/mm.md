@@ -103,3 +103,6 @@
 - **MM-27** Items' Pieces of Heart opens a checklist of the game's 52, each with where it is and how to
   get it, ticked by the flag the game keeps for it through the Song of Time, and those with a pin open the Map on
   it. The moon's four are named once Link holds all four Boss Remains. _(design rule 12, 2026-12-23)_
+- **MM-28** A grotto's own map takes in its water as well as its floor, and draws it, so Link and what hangs
+  over the water are on the map (the Bio Deku Baba grotto's Piece of Heart; Ocarina's grottos too).
+  _(found 2026-12-23 by MM-27's check: that pin fell off the drawn frame)_

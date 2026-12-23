@@ -368,6 +368,10 @@ const SCENE_FLAG_BYTES = 4;
 export const ootChestCollectedBy = (scene: number, flag: number): BitCondition =>
     chestBit('chests', scene * SCENE_FLAG_BYTES, flag);
 
+/** An OoT collectible taken (SavedSceneFlags.collect; 0x20 and up are temporary, never saved). */
+export const ootCollectedBy = (scene: number, flag: number): BitCondition =>
+    chestBit('collect', scene * SCENE_FLAG_BYTES, flag);
+
 /** An OoT room's cleared bit (SavedSceneFlags.clear, one bit per room), streamed like the chests. */
 export const ootRoomClearedBy = (scene: number, room: number): BitCondition =>
     chestBit('clears', scene * SCENE_FLAG_BYTES, room);

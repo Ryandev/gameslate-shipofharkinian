@@ -1,6 +1,6 @@
 import { computeAffine } from './affine.js';
 import type { Affine } from './affine.js';
-import type { RoomGeom, SceneGeom } from './geometry.js';
+import type { Extent, RoomGeom, RoomWater, SceneGeom } from './geometry.js';
 import { extent } from '@gameslate/sdk';
 
 /* A scene's rooms split into floor layers by their median height. */
@@ -46,6 +46,17 @@ function mergeUnassigned(layers: LayerPlan[], allRooms: number[], assigned: Set<
     if (unassigned.length && first) first.rooms = [...first.rooms, ...unassigned].sort(byNumber);
 }
 
+/* a grotto that is mostly water is framed with it: Link swims there, and finds hang over it */
+const withWater = (floor: Extent, water: RoomWater | undefined): Extent =>
+    water === undefined
+        ? floor
+        : {
+              xMin: Math.min(floor.xMin, water.extent.xMin),
+              xMax: Math.max(floor.xMax, water.extent.xMax),
+              zMin: Math.min(floor.zMin, water.extent.zMin),
+              zMax: Math.max(floor.zMax, water.extent.zMax),
+          };
+
 function planGrottos(locId: string, scene: SceneGeom): LayerPlan[] {
     const layers: LayerPlan[] = [];
     const assigned = new Set<number>();
@@ -56,7 +67,7 @@ function planGrottos(locId: string, scene: SceneGeom): LayerPlan[] {
             name: `Grotto ${r + 1}`,
             rooms: [r],
             yRange: [Math.trunc(room.minY - GROTTO_Y_PAD), Math.trunc(room.maxY + GROTTO_Y_PAD)],
-            ownAffine: computeAffine(room.extent),
+            ownAffine: computeAffine(withWater(room.extent, scene.roomWater.get(r))),
         });
     }
     mergeUnassigned(layers, scene.allRooms, assigned);

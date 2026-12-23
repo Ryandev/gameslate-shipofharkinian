@@ -26,7 +26,7 @@ unknown; chest pins still go by the items held, as in the plain game, and can be
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [The Legend of Zelda: Ocarina of Time](plugin/ship-of-harkinian/README.md) | `0cd3fd52…` (live), `CZLE.2` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | items, objectives, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (12), chips, hints, wayfind UI |
+| [The Legend of Zelda: Ocarina of Time](plugin/ship-of-harkinian/README.md) | `0cd3fd52…` (live), `CZLE.2` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (12), chips, hints, wayfind UI |
 | [The Legend of Zelda: Majora's Mask](plugin/2ship2harkinian/README.md) | `6d7eb103…` (live), `NZSE.0` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (9), timeline, chips, hints, wayfind UI |
 
 <!-- gameslate:support-table:end -->
@@ -39,7 +39,7 @@ Everything drawn from the game's files is built on the player's PC from their ow
 location's map. A map (`map.<location>`) is traced from the scene's collision: the walkable floors
 outlined room by room (rooms from the room meshes' extents), split into floors by height, with the
 water, map frames, calibration points and pins for the actors the room files spawn (chests, Gold
-Skulltulas, Stray Fairies, Owl Statues, enemies, NPCs), plus Majora's Mask's exits and freestanding
+Skulltulas, Stray Fairies, Owl Statues, enemies, NPCs), plus each scene's exits and freestanding
 Pieces of Heart. Each layer also gets a walk graph (`navs/<layer>.json`) for routing room to room:
 an area per room (its floor outlines at its floor height) and a link for each way through a door
 between two rooms (the scene's transition actors), with what a locked door needs as the game

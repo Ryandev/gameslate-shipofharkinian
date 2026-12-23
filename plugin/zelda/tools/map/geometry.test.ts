@@ -39,6 +39,10 @@ describe('sceneGeometry', () => {
     it('outlines the rooms and the water on one grid', () => {
         expect(scene?.rooms.get(1)?.loops).toHaveLength(1);
         expect(scene?.waterLoops).toHaveLength(1);
+        /* the pond is room 1's */
+        expect([...(scene?.roomWater ?? [])].map(([id, w]) => [id, w.loops.length, w.extent])).toEqual([
+            [1, 1, { xMin: 1100, xMax: 1300, zMin: 100, zMax: 300 }],
+        ]);
     });
 
     it('is undefined without floors', () => {

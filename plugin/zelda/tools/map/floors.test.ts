@@ -81,7 +81,7 @@ describe('sceneFloors', () => {
         ]);
         const floors = sceneFloors(col, rooms);
         expect(floors.all).toHaveLength(3);
-        expect(floors.submerged).toEqual([tri(10, -200, 10)]);
+        expect(floors.submerged).toEqual(new Map([[0, [tri(10, -200, 10)]]]));
         expect([...floors.byRoom].map(([r, ts]) => [r, ts.length])).toEqual([
             [0, 1],
             [1, 1],

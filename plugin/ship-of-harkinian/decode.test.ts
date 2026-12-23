@@ -95,6 +95,14 @@ describe('decodeSohSnapshot', () => {
     });
 
     /* Giant's Knife and Biggoron's Sword share an equipment bit; bgsFlag tells them apart */
+    it("OOT-27: streams every scene's collected items, wherever Link is", () => {
+        const sceneCollect = new Array<number>(0x65).fill(0);
+        sceneCollect[0x3e] = 0x02000002; /* the grottos' */
+        const sets = decodeSohSnapshot({ ...waterTempleSnapshot(), sceneCollect })?.flagSets;
+        expect(sets?.['collect']?.slice(0x3e * 4, 0x3f * 4)).toEqual([2, 0, 0, 2]);
+        expect(sets?.['collect']?.filter(b => b !== 0)).toEqual([2, 2]);
+    });
+
     it("tells the Giant's Knife from Biggoron's Sword", () => {
         const knife = decodeSohSnapshot({ ...sohSnapshot(), invEquipment: 0x0004, bgsFlag: 0 });
         expect(knife.inventory).toContain('giants_knife');
