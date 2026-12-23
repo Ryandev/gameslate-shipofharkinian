@@ -73,11 +73,13 @@
   _(the maintainer, 2026-12-21, as OOT-22)_
 - **MM-21** A Characters entry shows the person's picture beside their name, drawn on the
   player's PC from the person's own model in their archive (the object the decomp's actor for them
-  loads, posed, with its own face), as a map token is; an entry whose archive gives no right
+  loads, posed, with its own face, eyes open), as a map token is; an entry whose archive gives no right
   picture shows none. A summary never repeats its title (three words in a row). _(the maintainer, 2026-12-21: "your
   ref looks fine, the only thing I'd add is images if you can, like how enemies have pictures")_
 - **MM-22** A Map token draws its actor: the model the actor's own code loads, from the skeleton
   it poses where the object holds several (never a prop's, such as the Happy Mask Salesman's Deku
-  Mask), with something drawn; a person with a Characters picture is drawn as the picture.
+  Mask) or the display lists it draws (those in the colours its code gives them), with something drawn; a
+  face has the textures its actor's code gives it, eyes open unless that has them shut; a person with a Characters picture is
+  drawn as the picture.
   _(found 2026-12-21 building the pictures: Gorman's token drew nothing, the Salesman's the Deku
-  Mask; gameslate-shipofharkinian#2)_
+  Mask; gameslate-shipofharkinian#2; the Boe a triangle, the Nejiron a boulder, Romani asleep, #4)_

@@ -1,0 +1,151 @@
+import { describe, expect, it } from 'vitest';
+import { modelTriangles } from './display-list.js';
+import { identity, type ActorModel, type Triangle } from './model.js';
+import type { O2rArchive } from './o2r.js';
+import type { ZeldaResources } from './resources.js';
+import { renderToken } from './token.js';
+
+/* A made-up object's display lists, vertices and textures (no game data): what the walk hands the
+ * token renderer, and the colours, opacity and framing a pick asks of it (#4). */
+
+const [VTX, TEX, DL_A, DL_B] = ['objects/o/gVtx', 'objects/o/gTex', 'objects/o/gADL', 'objects/o/gBDL'];
+const [EYES, MOUTH, OTHER] = ['objects/o/gEyeTex', 'objects/o/gMouthTex', 'objects/o/gOtherTex'];
+const PATHS = [VTX, TEX];
+
+function resource(magic: string, words: readonly number[]): Uint8Array {
+    const raw = new Uint8Array(72 + words.length * 4);
+    raw.set(Buffer.from(magic, 'latin1'), 4);
+    const view = new DataView(raw.buffer);
+    words.forEach((w, i) => view.setUint32(72 + i * 4, w >>> 0, true));
+    return raw;
+}
+
+/* xyz, then s and t, 16 bytes a vertex */
+function vertices(...points: ReadonlyArray<readonly [number, number, number]>): Uint8Array {
+    const raw = resource('RRAO', new Array<number>(points.length * 4).fill(0));
+    const view = new DataView(raw.buffer);
+    view.setUint32(68, points.length, true);
+    points.forEach((p, i) => p.forEach((v, k) => view.setInt16(72 + i * 16 + k * 2, v, true)));
+    return raw;
+}
+
+const LOAD_3 = [0x32000000 | (3 << 12) | 6, 0, 0, 0];
+const TRIANGLE = [0x05000204, 0];
+const END = [0xdf000000, 0];
+/* point the image at a segment, then load it to tile 0 */
+const fromSegment = (segment: number) => [0xfd000000, (segment << 24) | 1, 0xf3000000, 0];
+const namedTexture = [0x20000000, 0, 0, 1, 0xf3000000, 0];
+
+const POINTS = [[0, 0, 0], [100, 0, 0], [0, 100, 0]] as const;
+
+function resources(lists: Record<string, number[]>, points: ReadonlyArray<readonly [number, number, number]> = POINTS) {
+    const files: Record<string, Uint8Array> = { [VTX]: vertices(...points) };
+    for (const [path, words] of Object.entries(lists)) files[path] = resource('TLDO', words);
+    const base = { has: (p: string) => p in files, read: (p: string) => files[p] } as unknown as O2rArchive;
+    return (texel: readonly number[]) =>
+        ({
+            base,
+            pathOf: (_: number, lo: number) => PATHS[lo],
+            texture: (path: string | null) =>
+                path === null
+                    ? null
+                    : { width: 1, height: 1, image: { width: 1, height: 1, pixels: Uint8Array.from(texel) } },
+        }) as unknown as ZeldaResources;
+}
+
+const model = (over: Partial<ActorModel>): ActorModel => ({
+    calls: [{ dl: DL_A, matrix: identity() }],
+    flex: [],
+    eyeTex: EYES,
+    mouthTex: MOUTH,
+    anyTex: null,
+    tlut: null,
+    ...over,
+});
+const GREY = [128, 128, 128, 255];
+
+describe('modelTriangles', () => {
+    const drawnFrom = (segment: number, over: Partial<ActorModel> = {}) =>
+        modelTriangles(
+            resources({ [DL_A]: [...LOAD_3, ...fromSegment(segment), ...TRIANGLE, ...END] })(GREY),
+            model(over),
+        ).map(t => t.tex);
+
+    it('OOT-24: draws a segment with the texture a pick puts there, over the eyes and the mouth', () => {
+        expect([drawnFrom(8), drawnFrom(9), drawnFrom(10)]).toEqual([[EYES], [MOUTH], [EYES]]);
+        const segments = { 0x09: EYES, 0x0a: OTHER };
+        expect([drawnFrom(8, { segments }), drawnFrom(9, { segments }), drawnFrom(10, { segments })]).toEqual([
+            [EYES],
+            [EYES],
+            [OTHER],
+        ]);
+    });
+
+    it("MM-22: runs a pick's lists on from each other (a material, then its model), and limbs apart", () => {
+        const res = resources({ [DL_A]: [...namedTexture, ...END], [DL_B]: [...LOAD_3, ...TRIANGLE, ...END] })(GREY);
+        const calls = [DL_A, DL_B].map(dl => ({ dl, matrix: identity() }));
+        expect(modelTriangles(res, model({ calls })).map(t => t.tex)).toEqual([null]);
+        expect(modelTriangles(res, model({ calls, oneRun: true })).map(t => t.tex)).toEqual([TEX]);
+    });
+
+    it.each([0x0c, 0x0d])('OOT-24: places vertices with the matrix a list loads from segment %i', segment => {
+        const res = resources({
+            [DL_A]: [0xda380003, ((segment << 24) | 64) >>> 0, ...LOAD_3, ...TRIANGLE, ...END],
+        })(GREY);
+        const half = identity().map(v => v * 0.5);
+        const [t] = modelTriangles(res, model({ flex: [identity(), half] }));
+        expect(t?.v[1].x).toBe(50);
+    });
+});
+
+describe("a pick's colours and framing", () => {
+    const tris = (over: Partial<ActorModel['calls'][number]>): Triangle[] =>
+        modelTriangles(
+            resources({ [DL_A]: [...LOAD_3, ...fromSegment(8), ...TRIANGLE, ...END] })(GREY),
+            model({ calls: [{ dl: DL_A, matrix: identity(), ...over }] }),
+        );
+    const colourOf = (texel: readonly number[], tint?: ActorModel['calls'][number]['tint']) => {
+        const px = renderToken(resources({})(texel), tris(tint ? { tint } : {}))?.pixels;
+        if (!px) return null;
+        const at = px.findIndex((v, i) => i % 4 === 3 && v > 0) - 3;
+        return [...px.slice(at, at + 3)];
+    };
+    /* what the flat shade makes of white, so the colours below are ratios of it */
+    const [shaded = 0] = colourOf([200, 200, 200, 255]) ?? [];
+
+    it("MM-22, OOT-24: mixes an actor's two colours by the texel's brightness", () => {
+        const tint = { dark: [200, 0, 0], bright: [0, 0, 200] } as const;
+        expect(colourOf([0, 0, 0, 255], tint)).toEqual([shaded, 0, 0]);
+        expect(colourOf([255, 255, 255, 255], tint)).toEqual([0, 0, shaded]);
+        const [r = 0, g, b = 0] = colourOf([128, 128, 128, 255], tint) ?? [];
+        expect(g).toBe(0);
+        expect(Math.abs(r - b)).toBeLessThan(4);
+    });
+
+    it("MM-22: takes a puff's opacity from its brightness, so a Boe is no triangle", () => {
+        const black = { dark: [0, 0, 0], bright: [0, 0, 0] } as const;
+        expect(colourOf([0, 0, 0, 255], { ...black, puff: true })).toBeNull();
+        expect(colourOf([255, 255, 255, 255], { ...black, puff: true })).toEqual([0, 0, 0]);
+        expect(colourOf([0, 0, 0, 255], black)).toEqual([0, 0, 0]);
+    });
+
+    it('OOT-24: frames a tall figure from its head, and one that hangs from its lower end', () => {
+        /* two triangles, one at each end of a tall figure: the framing keeps one */
+        const [low, high] = [0, 1000].map(y => tris({}).map(t => shifted(t, y)));
+        const both = [...(low ?? []), ...(high ?? [])];
+        const res = resources({})([200, 200, 200, 255]);
+        const rowsOf = (hangs: boolean) => {
+            const px = renderToken(res, both, { hangs })?.pixels ?? [];
+            const rows = [...px].flatMap((v, i) => (i % 4 === 3 && v > 0 ? [Math.floor(i / 4 / 128)] : []));
+            return { first: Math.min(...rows), last: Math.max(...rows) };
+        };
+        const [upright, hanging] = [rowsOf(false), rowsOf(true)];
+        expect(upright.first).toBeLessThan(hanging.first);
+        expect(upright.last).toBeLessThan(hanging.last);
+    });
+});
+
+function shifted(t: Triangle, y: number): Triangle {
+    const [a, b, c] = t.v;
+    return { ...t, v: [{ ...a, y: a.y + y }, { ...b, y: b.y + y }, { ...c, y: c.y + y }] };
+}

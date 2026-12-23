@@ -1,5 +1,5 @@
 import type { RgbaImage } from './otex.js';
-import type { Triangle, Vertex } from './model.js';
+import type { Tint, Triangle, Vertex } from './model.js';
 import type { ZeldaResources } from './resources.js';
 
 /*
@@ -37,7 +37,7 @@ function wrap(uv: number, mode: number, size: number): number {
 }
 
 /** The framing: where model space lands in the 128 px square. */
-function framing(tris: readonly Triangle[]) {
+function framing(tris: readonly Triangle[], hangs: boolean) {
     const pts = tris.flatMap(t => t.v.map(project));
     let [minX, maxX, minY, maxY] = [Infinity, -Infinity, Infinity, -Infinity];
     for (const [x, y] of pts) {
@@ -48,9 +48,11 @@ function framing(tris: readonly Triangle[]) {
     }
     const spanX = Math.max(1, maxX - minX);
     let spanY = Math.max(1, maxY - minY);
-    /* a tall standing figure is framed from the shoulders up, so its face reads on the map */
+    /* a tall standing figure is framed from the shoulders up, so its face reads on the map; one
+     * that hangs with its head lowest, from below */
     if (spanY > spanX * 1.45) {
-        minY = maxY - spanX * 1.25;
+        if (hangs) maxY = minY + spanX * 1.25;
+        else minY = maxY - spanX * 1.25;
         spanY = Math.max(1, maxY - minY);
     }
     return {
@@ -66,9 +68,13 @@ interface Raster {
 }
 
 /** Renders the token; null when nothing visible was drawn. */
-export function renderToken(res: ZeldaResources, tris: readonly Triangle[]): RgbaImage | null {
+export function renderToken(
+    res: ZeldaResources,
+    tris: readonly Triangle[],
+    { hangs = false }: { hangs?: boolean } = {},
+): RgbaImage | null {
     if (!tris.length) return null;
-    const frame = framing(tris);
+    const frame = framing(tris, hangs);
     const raster: Raster = {
         z: new Float32Array(S * S).fill(-1e9),
         rgba: new Uint8Array(S * S * 4),
@@ -214,5 +220,17 @@ function texel(
     );
     const at = (wrap(tt, t.cmt, th) * tw + wrap(s, t.cms, tw)) * 4;
     const px = tex.image.pixels;
+    if (t.tint) return tinted(t.tint, [px[at] ?? 0, px[at + 1] ?? 0, px[at + 2] ?? 0, px[at + 3] ?? 0], lit);
     return [lit(px[at] ?? 0), lit(px[at + 1] ?? 0), lit(px[at + 2] ?? 0), px[at + 3] ?? 0];
+}
+
+/* a grey texel in its actor's colours (`Tint`) */
+function tinted(
+    { dark, bright, puff }: Tint,
+    [r, g, b, a]: readonly [number, number, number, number],
+    lit: (v: number) => number,
+): [number, number, number, number] {
+    const light = Math.max(r, g, b) / 255;
+    const mix = (k: 0 | 1 | 2) => lit(dark[k] + (bright[k] - dark[k]) * light);
+    return [mix(0), mix(1), mix(2), puff ? Math.round(light * a) : a];
 }

@@ -79,7 +79,7 @@ function buildActor(resources: ZeldaResources, game: ZeldaGame, slug: string): A
     const entry = actorTable(game)[slug];
     if (!entry) throw new Error(`no actor ${slug}`);
     const model = actorModel(resources.base, entry, game);
-    const token = model && renderToken(resources, modelTriangles(resources, model));
+    const token = model && renderToken(resources, modelTriangles(resources, model), model);
     if (!token) return [];
     return [
         {
@@ -103,7 +103,7 @@ function buildPortrait(resources: ZeldaResources, game: ZeldaGame, personId: str
      * draws nothing is a wrong table or archive, not an expected absence */
     const model = pickedModel(resources.base, portrait, game);
     if (!model) throw new Error(`portrait ${personId}: no ${portrait.objectDir} in this archive`);
-    const token = renderToken(resources, modelTriangles(resources, model));
+    const token = renderToken(resources, modelTriangles(resources, model), model);
     if (!token) throw new Error(`portrait ${personId}: ${portrait.objectDir} draws nothing`);
     return [iconOutput(portraitIcon(personId), token)];
 }

@@ -15,8 +15,10 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS, type ActorObject } from '../data/actor-tables.js';
 import {
+    MM_GUESSED_FACES,
     MM_PICTURED_TOKENS,
     MM_TOKENS_NOT_THEIR_PROP,
+    OOT_GUESSED_FACES,
     OOT_PICTURED_TOKENS,
     OOT_TOKENS_NOT_THEIR_PROP,
 } from '../data/pictured-tokens.js';
@@ -154,7 +156,7 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
             }
             checkNavs(locId, map);
         }
-    });
+    }, 300_000); /* builds every map; not a time budget */
 
     it("draws the Water Temple's floors with Zelda's yaw turned for the screen", () => {
         const [layer] = layersOf(maps(), 'water_temple');
@@ -201,7 +203,7 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             }
             checkNavs(locId, map);
         }
-    });
+    }, 300_000); /* builds every map; not a time budget */
 
     it('pins Stray Fairies, Owl Statues and the NPCs of the Woods of Mystery', () => {
         expect(pinsOf(maps(), 'woodfall_temple').some(p => p.label === 'Stray Fairy')).toBe(true);
@@ -265,8 +267,9 @@ interface TokenSweep {
     table: Readonly<Record<string, ActorObject>>;
     pictured: Readonly<Record<string, string>>;
     notTheirProp: Readonly<Record<string, string>>;
-    /** tokens drawn from every display list of an object that holds several */
-    listsUnnamed: readonly string[];
+    portraits: Readonly<Record<string, Portrait>>;
+    picturesId: string;
+    guessedFaces: Readonly<Record<string, readonly string[]>>;
 }
 
 const TOKEN_SWEEPS: readonly TokenSweep[] = [
@@ -276,7 +279,9 @@ const TOKEN_SWEEPS: readonly TokenSweep[] = [
         table: OOT_ACTOR_OBJECTS,
         pictured: OOT_PICTURED_TOKENS,
         notTheirProp: OOT_TOKENS_NOT_THEIR_PROP,
-        listsUnnamed: [],
+        portraits: OOT_PORTRAITS,
+        picturesId: 'OOT-23',
+        guessedFaces: OOT_GUESSED_FACES,
     },
     {
         game: 'mm',
@@ -284,8 +289,9 @@ const TOKEN_SWEEPS: readonly TokenSweep[] = [
         table: MM_ACTOR_OBJECTS,
         pictured: MM_PICTURED_TOKENS,
         notTheirProp: MM_TOKENS_NOT_THEIR_PROP,
-        /* gameslate-shipofharkinian#4; only shrinks */
-        listsUnnamed: ['bad_bat', 'blade_trap', 'boe', 'chuchu', 'flying_pot', 'freezard', 'nejiron'],
+        portraits: MM_PORTRAITS,
+        picturesId: 'MM-21',
+        guessedFaces: MM_GUESSED_FACES,
     },
 ];
 
@@ -321,7 +327,7 @@ describe.each(TOKEN_SWEEPS)('$game actor tokens from the archive ($id)', sweep =
                 .filter(([, [, , pick]]) => pick?.skel === undefined && pick?.lists === undefined)
                 .map(([slug]) => slug);
         expect(unnamed('LKSO')).toEqual([]);
-        expect(unnamed('TLDO')).toEqual(sweep.listsUnnamed);
+        expect(unnamed('TLDO')).toEqual([]);
     }, 300_000);
 
     it.skipIf(!file)(`${id}: draws each pictured person as the picture`, () => {
@@ -350,6 +356,45 @@ describe.each(TOKEN_SWEEPS)('$game actor tokens from the archive ($id)', sweep =
         expect(asProp).toEqual([]);
     }, 300_000);
 
+    /* a face's textures come from its actor's code, not its lists: a guess took the first by name, so
+     * Malon, Ruto and forty others slept, and Saria's mouth was an eye (#4). A texture picked by
+     * hand is held by pictured-tokens.ts, and so is each one still guessed */
+    it.skipIf(!file)(`${id}, ${sweep.picturesId}: draws every face with its eyes open, each part with its own texture`, () => {
+        const input = archiveInput(file);
+        const res = ZeldaResources.open([input], game, input);
+        const pictures = Object.entries(sweep.portraits).map(
+            ([person, { objectDir, pick }]): [string, ActorObject] => [`picture ${person}`, [objectDir, null, pick]],
+        );
+        const wrong: string[] = [];
+        const guessed: Record<string, readonly string[]> = {};
+        for (const [name, actor] of [...Object.entries(table), ...pictures]) {
+            const model = actorModel(res.base, actor, game);
+            if (!model) throw new Error(`${name}: no model`);
+            const { eyes, mouth, segments = {} } = actor[2] ?? {};
+            const picked: Record<string, string | undefined> = { 8: eyes, 9: mouth, ...segments };
+            const guess: Record<string, string | null> = { 8: model.eyeTex, 9: model.mouthTex };
+            /* the segments its lists load a texture from */
+            const loaded = new Set<string>();
+            const watched = new Proxy(model.segments ?? {}, {
+                get: (own, key): unknown => {
+                    loaded.add(String(key));
+                    return Reflect.get(own, key);
+                },
+            });
+            const drawn = modelTriangles(res, { ...model, segments: watched }).map(t => t.tex?.split('/').pop() ?? '');
+            const left = [...loaded].filter(segment => picked[segment] === undefined).sort();
+            wrong.push(...left.filter(s => !guess[s]).map(s => `${name}: nothing names segment ${Number(s)}`));
+            const textures = left.flatMap(s => guess[s]?.split('/').pop() ?? []);
+            if (textures.length) guessed[name] = textures;
+            /* EnSyatekiMan_Draw sets no eyes: the operator's own head list loads them half shut */
+            const byHand = [...Object.values(picked), name === 'shooting_gallery_operator' && 'gOssanEyeHalfTex'];
+            const shut = drawn.filter(tex => /Eyes?(Closed|Closing|Half|Shut)/.test(tex) && !byHand.includes(tex));
+            wrong.push(...[...new Set(shut)].map(tex => `${name}: ${tex}`));
+        }
+        expect(wrong).toEqual([]);
+        expect(guessed).toEqual(sweep.guessedFaces);
+    }, 300_000);
+
     /* a skeleton whose object holds no animation stands in its bind pose, limbs folded into each
      * other (Kafei, the Kokiri, the Cucco Lady, Dark Link until 0.8.14) */
     it.skipIf(!file)(`${id}: poses every skeleton with an animation`, () => {
@@ -366,6 +411,24 @@ describe.each(TOKEN_SWEEPS)('$game actor tokens from the archive ($id)', sweep =
         expect(unposed).toEqual([]);
     }, 300_000);
 });
+
+/* Bongo Bongo's head is the lowest part of him: framed as any tall figure, his token was his neck */
+it.skipIf(!ARCHIVES.oot)('OOT-24: frames each hanging actor from its lower end, as the cog builds it (#4)', () => {
+    const input = archiveInput(ARCHIVES.oot ?? '');
+    const res = ZeldaResources.open([input], 'oot', input);
+    const hanging = Object.entries(OOT_ACTOR_OBJECTS).filter(([, [, , pick]]) => pick?.hangs);
+    expect(hanging.map(([slug]) => slug)).toEqual(['bongo_bongo', 'parasitic_tentacle']);
+    for (const [slug, actor] of hanging) {
+        const model = actorModel(res.base, actor, 'oot');
+        const tris = model ? modelTriangles(res, model) : [];
+        const token = tokenPixels('oot', input, slug);
+        const same = (hangs: boolean) => {
+            const px = renderToken(res, tris, { hangs })?.pixels;
+            return px instanceof Uint8Array && token instanceof Uint8Array && Buffer.from(px).equals(token);
+        };
+        expect([slug, same(true), same(false)]).toEqual([slug, true, false]);
+    }
+}, 300_000);
 
 /* every Characters picture built from the real archive as the cog builds it: its files found, a
  * posed skeleton (not the loose lists), and an icon under the id its Ref entry names, with pixels */

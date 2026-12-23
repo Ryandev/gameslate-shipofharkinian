@@ -10,14 +10,26 @@ import {
 } from './actor-labels.js';
 import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS } from './actor-tables.js';
 import {
+    MM_PICTURED_FACES,
     MM_PICTURED_TOKENS,
+    MM_TOKENS_DRAWN_WITH,
     MM_TOKENS_NOT_THEIR_PROP,
-    OOT_LABELS_WITH_NO_TOKEN,
+    OOT_PICTURED_FACES,
     OOT_PICTURED_TOKENS,
     OOT_TOKENS_DRAWN_WITH,
     OOT_TOKENS_NOT_THEIR_PROP,
 } from './pictured-tokens.js';
-import { MM_PORTRAITS, OOT_PORTRAITS } from './portraits.js';
+import { MM_PORTRAITS, OOT_PORTRAITS, type Portrait } from './portraits.js';
+
+/* the face textures and hidden limbs each picture picks, for those that pick any */
+const pickedFaces = (portraits: Readonly<Record<string, Portrait>>) =>
+    Object.fromEntries(
+        Object.entries(portraits).flatMap(([id, { pick }]) => {
+            const posing = ['skel', 'anim', 'animObject'];
+            const face = Object.entries(pick).filter(([field]) => !posing.includes(field));
+            return face.length ? [[id, Object.fromEntries(face)]] : [];
+        }),
+    );
 
 /*
  * A Majora's Mask person's Map token draws the model their Characters picture draws, which was
@@ -35,13 +47,18 @@ describe("Majora's Mask actor tokens (MM-22)", () => {
         }
     });
 
-    it('MM-22: lists every token whose slug names a pictured person among the pictured', () => {
+    it('MM-22: lists every token drawing a pictured object, or naming a pictured person, among the pictured', () => {
         const fold = (id: string) => id.replace(/s$/, '');
         const people = new Set(Object.keys(MM_PORTRAITS).map(fold));
-        const unlisted = Object.keys(MM_ACTOR_OBJECTS).filter(
-            slug => people.has(fold(slug)) && !Object.hasOwn(MM_PICTURED_TOKENS, slug),
-        );
-        expect(unlisted).toEqual([]);
+        const objects = new Set(Object.values(MM_PORTRAITS).map(p => p.objectDir));
+        /* the soldiers have Shiro's model but not his name: tokens of their own, drawn alike. The
+         * Bombers' guard and Jim are drawn by actors of their own, each hiding other limbs */
+        const ofTheirOwn = ['bomber_guard', 'clock_town_guard', 'guard', 'jim', 'viscen'];
+        const unlisted = Object.entries(MM_ACTOR_OBJECTS)
+            .filter(([slug, [objectDir]]) => objects.has(objectDir) || people.has(fold(slug)))
+            .map(([slug]) => slug)
+            .filter(slug => !Object.hasOwn(MM_PICTURED_TOKENS, slug));
+        expect(unlisted).toEqual(ofTheirOwn);
     });
 
     it("MM-22: draws Gorman from En_Gm's object, and names the actor's skeleton, not its prop's", () => {
@@ -54,6 +71,16 @@ describe("Majora's Mask actor tokens (MM-22)", () => {
             expect([slug, skel]).not.toEqual([slug, undefined]);
             expect([slug, skel]).not.toEqual([slug, prop]);
         }
+    });
+
+    it("MM-22: draws each token with the object, animation, lists, face and colours it was looked at with (#4)", () => {
+        for (const [slug, [objectDir, pick]] of Object.entries(MM_TOKENS_DRAWN_WITH)) {
+            expect([slug, MM_ACTOR_OBJECTS[slug]]).toEqual([slug, [objectDir, null, pick]]);
+        }
+    });
+
+    it('MM-21: draws each picture with the face it was looked at with (#4)', () => {
+        expect(pickedFaces(MM_PORTRAITS)).toEqual(MM_PICTURED_FACES);
     });
 });
 
@@ -69,8 +96,9 @@ describe('Ocarina of Time actor tokens (OOT-24)', () => {
 
     it('OOT-24: lists every token drawing a pictured object, or naming a pictured person, among the pictured', () => {
         const objects = new Set(Object.values(OOT_PORTRAITS).map(p => p.objectDir));
-        /* Dampé's ghost has his model but not his name: a token of its own, drawn alike */
-        const ofTheirOwn = ['dampes_ghost'];
+        /* Dampé's ghost has his model but not his name: a token of its own, drawn alike. Ganondorf's
+         * token is the king of the last battle, his picture the young man of the castle */
+        const ofTheirOwn = ['dampes_ghost', 'ganondorf'];
         const unlisted = Object.entries(OOT_ACTOR_OBJECTS)
             .filter(([slug, [objectDir]]) => objects.has(objectDir) || Object.hasOwn(OOT_PORTRAITS, slug))
             .map(([slug]) => slug)
@@ -89,10 +117,13 @@ describe('Ocarina of Time actor tokens (OOT-24)', () => {
         expect(OOT_ACTOR_OBJECTS['flare_dancer']?.[0]).toBe('object_fw');
     });
 
-    it('OOT-24: draws each token with the animation, lists and texture it was looked at with', () => {
-        for (const [slug, pick] of Object.entries(OOT_TOKENS_DRAWN_WITH))
-            expect([slug, OOT_ACTOR_OBJECTS[slug]?.[2]]).toEqual([slug, expect.objectContaining(pick)]);
-        expect(OOT_ACTOR_OBJECTS['flying_pot']?.[0]).toBe('gameplay_dangeon_keep');
+    it('OOT-24: draws each token with the object, animation, lists, face and colours it was looked at with', () => {
+        for (const [slug, [objectDir, pick]] of Object.entries(OOT_TOKENS_DRAWN_WITH))
+            expect([slug, OOT_ACTOR_OBJECTS[slug]]).toEqual([slug, [objectDir, null, pick]]);
+    });
+
+    it('OOT-23: draws each picture with the face it was looked at with (#4)', () => {
+        expect(pickedFaces(OOT_PORTRAITS)).toEqual(OOT_PICTURED_FACES);
     });
 });
 
@@ -121,8 +152,7 @@ describe('actor tokens are filed under a name some actor is labelled with (OOT-2
         expect(Object.keys(table).filter(slug => !asked.has(slug))).toEqual(taken);
     });
 
-    it('OOT-24: every label has a token, but for the listed ones', () => {
-        const without = [...ootAsked].filter(slug => !Object.hasOwn(OOT_ACTOR_OBJECTS, slug)).sort();
-        expect(without).toEqual(OOT_LABELS_WITH_NO_TOKEN);
+    it('OOT-24: every label has a token (27 had none until 0.8.15, #4)', () => {
+        expect([...ootAsked].filter(slug => !Object.hasOwn(OOT_ACTOR_OBJECTS, slug))).toEqual([]);
     });
 });

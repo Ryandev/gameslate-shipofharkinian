@@ -93,6 +93,20 @@ export interface Triangle {
     uls: number;
     ult: number;
     prim: [number, number, number, number];
+    tint: Tint | null;
+}
+
+export type Rgb = readonly [number, number, number];
+
+/**
+ * The colours an actor's code gives a grey texture as it draws: the game mixes from `dark` (the
+ * environment colour) to `bright` (the primitive colour) by each texel's brightness.
+ */
+export interface Tint {
+    dark: Rgb;
+    bright: Rgb;
+    /** the texel's brightness is its opacity too: a Boe is a round puff on a flat triangle */
+    puff?: true;
 }
 
 const HEADER = 64;
@@ -226,13 +240,19 @@ function idlePose(
 }
 
 export interface ActorModel {
-    calls: Array<{ dl: string; matrix: Mat4 }>;
-    /** the limb matrices, in draw order, for segment-0x0D matrix loads */
+    calls: Array<{ dl: string; matrix: Mat4; tint?: Tint }>;
+    /** each call draws with the state the one before it left (textures, colours) */
+    oneRun?: boolean;
+    /** the limb matrices, in draw order, for segment-0x0D matrix loads (0x0C: `tentacleLinks`) */
     flex: Mat4[];
     eyeTex: string | null;
     mouthTex: string | null;
+    /** the textures on other segments (`ModelPick.segments`) */
+    segments?: Readonly<Record<number, string | undefined>>;
     anyTex: string | null;
     tlut: string | null;
+    /** a tall figure is framed from its lower end, not its head (`ModelPick.hangs`) */
+    hangs?: boolean;
 }
 
 /* a file the archive lists (its magic was read from it) */
@@ -266,6 +286,19 @@ function mmChest(base: O2rArchive, variant: string | null): ActorModel['calls'] 
     ].filter(c => base.has(c.dl));
 }
 
+/*
+ * OoT's Parasitic Tentacle: 14 links hanging from the ceiling, in no skeleton. EnBa_Init hangs
+ * each 32 units under the last, turned a quarter to point down, and EnBa_Draw loads them from
+ * segment 0x0C, the seventh at half width (zeldaret/oot, z_en_ba.c; a model unit is 0.01 units).
+ */
+function tentacleLinks(): Mat4[] {
+    const halfWidth = Float32Array.of(0.5, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+    return Array.from({ length: 14 }, (_, i) => {
+        const link = translateRotateZyx([0, -3200 * (i + 1), 0], [-0x4000, 0, 0]);
+        return i === 6 ? mul(link, halfWidth) : link;
+    });
+}
+
 /** Where an actor's model is drawn from, and with which matrices. */
 export function actorModel(
     base: O2rArchive,
@@ -281,17 +314,28 @@ export function actorModel(
  * object_osn lists the Deku Mask's skeleton before the Happy Mask Salesman's, and object_in2 names
  * no texture "Eye", so Gorman's eyes (segment 8, EnGm_Draw) took its first texture; OoT's Ingo
  * puts his head's shading in segment 9 (EnIn_Draw), which the guess gives a mouth or the eyes.
- * Absent: the first skeleton, the first idle-like animation, the first "Eye" and "Mouth" textures.
+ * Absent: the first skeleton, the first idle-like animation, the open eyes (`guessEyes`) and the
+ * first "Mouth" texture.
  */
 export interface ModelPick {
     skel?: string;
     anim?: string;
     /** the object holding `anim`, when it isn't the model's own (the Kokiri's object_os_anime,
-     * Link's animations in gameplay_keep) */
+     * Link's animations in gameplay_keep), or an actor's own files (`overlays/ovl_En_Sth`) */
     animObject?: string;
+    /** what the actor's Draw puts on a texture segment, by its number, where 8 isn't the eyes or 9
+     * the mouth: Saria's 9 is her other eye and 0x0a her mouth */
+    segments?: Readonly<Record<number, string>>;
+    /** the limbs' display lists the actor's Draw changes, by name: the paths drawn instead (another
+     * sort's head; the limb's own and the hair PostLimbDraw adds), none for one it hides (a sword) */
+    limbs?: Readonly<Record<string, readonly string[]>>;
+    /** it hangs with its head lowest (Bongo Bongo), so a tall figure is framed from below */
+    hangs?: true;
     /** the display lists the actor draws, for an object with no skeleton: every list in it is
      * drawn otherwise, broken pieces and other actors' too (object_trap's landmine) */
     lists?: readonly string[];
+    /** the colours the actor's code gives a list in `lists`, by its name */
+    tints?: Readonly<Record<string, Tint>>;
     /** segment 8's texture */
     eyes?: string;
     /** segment 9's texture */
@@ -305,6 +349,14 @@ export function pickedModel(
     game: 'oot' | 'mm',
 ): ActorModel | null {
     return objectModel(base, { ...actor, variant: null, game });
+}
+
+/* Segment 8's texture by its name: open eyes before any other, as the names sort "Closed" and
+ * "Angry" first (Malon and Ruto slept until 0.8.15); a texture not named for open eyes is the
+ * object's only pair, or a pick names the right one. */
+function guessEyes(textures: readonly string[]): string | undefined {
+    const first = (name: RegExp) => textures.find(f => name.test(f));
+    return first(/Eyes?OpenTex$/) ?? first(/Eyes?Open/) ?? first(/Eye.*(Open|0|Tex)/i);
 }
 
 interface ModelSource {
@@ -324,7 +376,7 @@ function objectModel(base: O2rArchive, actor: ModelSource): ActorModel | null {
         flex: [],
         eyeTex:
             pickedFile({ objectDir, magic }, actor.pick.eyes, 'XETO') ??
-            files.find(f => /Eye.*(Open|0|Tex)/i.test(f) && isTex(f)) ??
+            guessEyes(files.filter(isTex)) ??
             null,
         mouthTex:
             pickedFile({ objectDir, magic }, actor.pick.mouth, 'XETO') ??
@@ -332,21 +384,34 @@ function objectModel(base: O2rArchive, actor: ModelSource): ActorModel | null {
             null,
         anyTex: files.find(isTex) ?? null,
         tlut: files.find(f => f.includes('TLUT') && isTex(f)) ?? null,
+        segments: Object.fromEntries(
+            Object.entries(actor.pick.segments ?? {}).map(([segment, name]) => [
+                segment,
+                pickedFile({ objectDir, magic }, name, 'XETO'),
+            ]),
+        ),
+        ...(actor.pick.hangs ? { hangs: true } : {}),
     };
     if (objectDir === 'object_box' && game === 'mm') {
         model.calls = mmChest(base, variant);
         return model;
     }
     if (actor.pick.lists) {
-        const { skel, anim, animObject } = actor.pick;
-        if (skel ?? anim ?? animObject)
+        const { skel, anim, animObject, limbs, tints = {} } = actor.pick;
+        if (skel ?? anim ?? animObject ?? limbs)
             throw new Error(`objects/${objectDir}: a pick names display lists and a skeleton or animation`);
+        model.oneRun = true;
         model.calls = actor.pick.lists.flatMap(name => {
             const dl = pickedFile({ objectDir, magic }, name, 'TLDO');
-            return dl === undefined ? [] : [{ dl, matrix: identity() }];
+            const tint = tints[name];
+            return dl === undefined ? [] : [{ dl, matrix: identity(), ...(tint ? { tint } : {}) }];
         });
+        const stray = Object.keys(tints).find(name => !actor.pick.lists?.includes(name));
+        if (stray) throw new Error(`objects/${objectDir}: a pick tints ${stray}, which it doesn't draw`);
+        if (objectDir === 'object_bxa' && game === 'oot') model.flex = tentacleLinks();
         return model;
     }
+    if (actor.pick.tints) throw new Error(`objects/${objectDir}: a pick tints lists it doesn't name`);
     poseSkeleton(base, { files, magic }, actor, model);
     if (actor.pick.skel !== undefined && !model.calls.length)
         throw new Error(`objects/${objectDir}/${actor.pick.skel} poses no limbs`);
@@ -378,7 +443,7 @@ function pickedAnimation(
 ): string | undefined {
     if (animObject === undefined) return named(anim, 'MNAO');
     if (anim === undefined) throw new Error(`a pick names ${animObject} and no animation in it`);
-    const path = `objects/${animObject}/${anim}`;
+    const path = `${animObject.includes('/') ? '' : 'objects/'}${animObject}/${anim}`;
     if (magicOf(base.read(path)) !== 'MNAO') throw new Error(`${path} is no MNAO in this archive`);
     return path;
 }
@@ -407,6 +472,7 @@ function poseSkeleton(
         .map(p => readLimb(getFile(base, p)));
     if (actor.game === 'oot' && actor.objectDir === 'object_box')
         ootChestLimbs(files, actor.variant, limbs);
+    const changed = changedLimbs(base, limbs, actor.pick.limbs ?? {});
     const anim =
         animPath === undefined ? undefined : { path: animPath, raw: getFile(base, animPath) };
     const { root, rots } = idlePose(base, anim, limbs.length);
@@ -420,13 +486,28 @@ function poseSkeleton(
             translateRotateZyx(idx === 0 ? root : limb.joint, rots[idx] ?? [0, 0, 0]),
         );
         if (limb.dl && base.has(limb.dl)) {
+            /* a hidden limb keeps its place among them (SkelAnime_DrawFlexLimbOpa) */
             model.flex.push(m);
-            model.calls.push({ dl: limb.dl, matrix: m });
+            for (const dl of changed.get(limb.dl) ?? [limb.dl]) model.calls.push({ dl, matrix: m });
         }
         walk(limb.child, m);
         walk(limb.sibling, parent);
     };
     if (limbs.length) walk(0, identity());
+}
+
+/* what each limb a pick changes draws (`ModelPick.limbs`), by its own list, which must be one of
+ * the skeleton's */
+function changedLimbs(base: O2rArchive, limbs: readonly Limb[], changes: NonNullable<ModelPick['limbs']>) {
+    return new Map(
+        Object.entries(changes).map(([name, lists]): [string, readonly string[]] => {
+            const own = limbs.find(l => l.dl?.split('/').pop() === name)?.dl;
+            if (!own) throw new Error(`no limb draws ${name}`);
+            const stray = lists.find(dl => magicOf(base.read(dl)) !== 'TLDO');
+            if (stray !== undefined) throw new Error(`${stray} is no TLDO in this archive`);
+            return [own, lists];
+        }),
+    );
 }
 
 /* OoT's EnBox_PostLimbDraw puts the chest's display lists on limbs 0 and 2 at run time */

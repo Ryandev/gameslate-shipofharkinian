@@ -10,10 +10,11 @@ import { MM_PORTRAITS, OOT_PORTRAITS, type Portrait } from './portraits.js';
  * every object that holds more than one: the guess takes the first, which is often a prop the
  * actor holds or another actor sharing the object (object_osn's Deku Mask, object_jg's drum,
  * object_mnk's rope, Odolwa's moths, object_rd's Gibdo for the ReDead). Each is the skeleton the
- * actor's SkelAnime_Init names (zeldaret/oot, zeldaret/mm). An Ocarina of Time object with no
- * skeleton names the display lists its actor draws where it holds several (Majora's Mask's
- * don't yet: #4). Eyes are named where the guess takes a shut pair, or another actor's. A person
- * with a Ref picture draws the picture's model (`asPictured`).
+ * actor's SkelAnime_Init names (zeldaret/oot, zeldaret/mm). An object with no skeleton names the
+ * display lists its actor draws where it holds several. Eyes are named where the guess finds none
+ * or another actor's, and the textures of other segments where 9 isn't the mouth. A person with a
+ * Ref picture draws the picture's model (`asPictured`). The actor named above an entry is the
+ * decomp's (its `ovl_…/z_….c`).
  */
 
 export type ActorObject = readonly [objectDir: string, variant: string | null, pick?: ModelPick];
@@ -36,19 +37,51 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     armos: ['object_am', null],
     /* her live name; pirate_leader is her pin's */
     aviel: ['object_gla', null],
-    bad_bat: ['object_bat', null],
-    bank_teller: ['object_boj', null],
+    /* EnBat_Draw: the body over one of the wings' nine frames */
+    bad_bat: [
+        'object_bat',
+        null,
+        { lists: ['gBadBatSetupDL', 'gBadBatBodyDL', 'gBadBatWingsFrame2DL'] },
+    ],
+    /* EnGinkoMan_OverrideLimbDraw gives him his own head */
+    bank_teller: [
+        'object_boj',
+        null,
+        {
+            anim: 'object_boj_Anim_000AC4',
+            limbs: { object_boj_DL_0083A0: ['objects/object_boj/object_boj_DL_00B1D8'] },
+        },
+    ],
     beamos: ['object_vm', null],
     big_octo: ['object_bigokuta', null],
     big_poe: ['object_bigpo', null],
-    biggoron: ['object_dai', null],
+    /* EnDai_OverrideLimbDraw hides one limb */
+    biggoron: ['object_dai', null, { eyes: 'object_dai_Tex_0107B0', limbs: { object_dai_DL_00C538: [] } }],
     bio_deku_baba: ['object_boss05', null, { skel: 'gBioDekuBabaHeadSkel' }],
-    blade_trap: ['object_trap', null],
+    /* ObjToge_Draw */
+    blade_trap: ['object_trap', null, { lists: ['object_trap_DL_001400'] }],
     blue_bubble: ['object_bb', null],
-    boe: ['object_mkk', null],
+    /* EnMkk_Draw, the black one of the two: a puff drawn black, by its texture's brightness */
+    boe: [
+        'object_mkk',
+        null,
+        {
+            lists: ['gBlackBoeEyesDL', 'gBlackBoeBodyMaterialDL', 'gBlackBoeBodyModelDL'],
+            tints: { gBlackBoeBodyModelDL: { dark: [0, 0, 0], bright: [0, 0, 0], puff: true } },
+        },
+    ],
     bomb_shop_lady: asPictured('bomb_shop_lady'),
     bomber: asPictured('bombers'),
-    bomber_guard: ['object_cs', null],
+    /* En_Bombers2: white-shirted, no number on his back, three limbs hidden */
+    bomber_guard: [
+        'object_cs',
+        null,
+        {
+            eyes: 'object_cs_Tex_00C520',
+            mouth: 'object_cs_Tex_00E220',
+            limbs: { object_cs_DL_009F80: [], object_cs_DL_009578: [], object_cs_DL_009478: [] },
+        },
+    ],
     boss_chest: ['object_box', 'ornate'],
     /* the Business Scrubs (En_Akindonuts) load object_dnt; object_dns is the King's guards */
     business_scrub: ['object_dnt', null],
@@ -56,11 +89,30 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     carpenter: ['object_daiku', null],
     chest: ['object_box', 'standard'],
     chest_shop_girl: ['object_bg', null, { skel: 'gTreasureChestShopGalSkel' }],
-    chuchu: ['object_slime', null],
+    /* EnSlime_Draw, the green one (sPrimColors, sEnvColors): the body, then segment 9 the eyes */
+    chuchu: [
+        'object_slime',
+        null,
+        {
+            lists: ['gChuchuBodyDL', 'gChuchuEyesDL'],
+            segments: { 0x09: 'gChuchuEyeOpenTex' },
+            tints: { gChuchuBodyDL: { dark: [50, 255, 0], bright: [255, 255, 0] } },
+        },
+    ],
     clock_town_guard: ['object_sdn', null],
     cremia: asPictured('cremia'),
     curiosity_shop_man: asPictured('curiosity_shop_man'),
-    dampe: ['object_tk', null],
+    /* EnTk_PostLimbDraw adds a list to one hand */
+    dampe: [
+        'object_tk',
+        null,
+        {
+            eyes: 'object_tk_Tex_004390',
+            limbs: {
+                object_tk_DL_009750: ['objects/object_tk/object_tk_DL_009750', 'objects/object_tk/object_tk_DL_00B530'],
+            },
+        },
+    ],
     darmanis_ghost: asPictured('darmani'),
     death_armos: ['object_famos', null],
     deep_python: ['object_utubo', null],
@@ -82,14 +134,36 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     fighter_pirate: ['object_kz', null, { anim: 'gFighterPirateWalkAnim' }],
     fire_keese: ['object_firefly', null],
     floormaster: ['object_wallmaster', null],
-    flying_pot: ['object_tsubo', null],
-    freezard: ['object_fz', null],
-    frog: ['object_fr', null],
+    /* En_Tubo_Trap draws the dungeons' pot, whole */
+    flying_pot: ['gameplay_dangeon_keep', null, { lists: ['gameplay_dangeon_keep_DL_017EA0'] }],
+    /* EnFz_Draw, whole, in its ice colours */
+    freezard: [
+        'object_fz',
+        null,
+        {
+            lists: ['object_fz_DL_001130'],
+            tints: { object_fz_DL_001130: { dark: [200, 200, 200], bright: [155, 255, 255] } },
+        },
+    ],
+    /* EnMinifrog_Draw: segments 8 and 9 an iris each */
+    frog: ['object_fr', null, { eyes: 'gFrogIrisOpenTex', mouth: 'gFrogIrisOpenTex' }],
     gabora: ['object_kgy', null],
     garo: ['object_jso', null, { skel: 'gGaroSkel' }],
     garo_master: ['object_jso', null, { skel: 'gGaroMasterSkel' }],
     gekko: ['object_bigslime', null],
-    gerudo_pirate: ['object_ge1', null],
+    /* EnGe1_PostLimbDraw: her hair is added to her head, whose list the archive names a thigh */
+    gerudo_pirate: [
+        'object_ge1',
+        null,
+        {
+            limbs: {
+                gGerudoWhiteLeftThighDL: [
+                    'objects/object_ge1/gGerudoWhiteLeftThighDL',
+                    'objects/object_ge1/gGerudoWhiteHairstyleBobDL',
+                ],
+            },
+        },
+    ],
     giant: asPictured('four_giants'),
     gibdo: ['object_rd', null, { skel: 'gGibdoSkel' }],
     gilded_chest: ['object_box', 'gilded'],
@@ -101,7 +175,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     goron: ['object_oF1d_map', null],
     /* not his drum's skeleton, nor its idle */
     goron_elder: ['object_jg', null, { skel: 'gGoronElderSkel', anim: 'gGoronElderIdleAnim' }],
-    goron_elders_son: ['object_gk', null],
+    goron_elders_son: ['object_gk', null, { eyes: 'object_gk_Tex_00F720' }],
     grog: asPictured('grog'),
     guard: ['object_sdn', null],
     guay: ['object_crow', null],
@@ -113,7 +187,12 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     igos_du_ikana: ['object_knight', null, { skel: 'gIgosSkel' }],
     iron_knuckle: ['object_ik', null],
     japas: ['object_zob', null],
-    jim: ['object_cs', null],
+    /* En_Bomjima as North Clock Town spawns him (params 0xff00): number one, one limb hidden */
+    jim: [
+        'object_cs',
+        null,
+        { eyes: 'object_cs_Tex_00C520', mouth: 'object_cs_Tex_00E620', limbs: { object_cs_DL_009478: [] } },
+    ],
     /* perched, as Link meets him: the flying skeleton is all wings */
     kaepora_gaebora: ['object_owl', null, { skel: 'gOwlPerchingSkel', anim: 'gOwlPerchAnim' }],
     /* En_Test3 is built on Link's code: his standing animation, and his own open eyes. The
@@ -131,29 +210,46 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     kamaro: asPictured('kamaro'),
     keaton: ['object_kitan', null],
     keese: ['object_firefly', null],
-    /* En_Trt; object_tru is Koume's (En_Tru) */
-    kotake: ['object_trt', null],
+    /* En_Trt; object_tru is Koume's (En_Tru). Both draw an eye on each of segments 8 and 9 */
+    kotake: ['object_trt', null, { mouth: 'gKotakeEyeOpenTex', limbs: { gKotakeBroomDL: [] } }],
     /* En_Tru, in the Woods of Mystery; object_tro is her kiosk */
-    koume: ['object_tru', null],
+    koume: ['object_tru', null, { mouth: 'gKoumeEyeOpenTex', limbs: { gKoumeBroomDL: [] } }],
     leever: ['object_rb', null],
     like_like: ['object_rr', null],
     lulu: asPictured('lulu'),
     mad_scrub: ['object_dekunuts', null],
     madame_aroma: asPictured('madame_aroma'),
     /* the mask, the first form Link fights */
-    majora: ['object_boss07', null, { skel: 'gMajorasMaskSkel', anim: 'gMajorasMaskFloatingAnim' }],
+    majora: [
+        'object_boss07',
+        null,
+        { skel: 'gMajorasMaskSkel', anim: 'gMajorasMaskFloatingAnim', eyes: 'gMajorasMaskWithNormalEyesTex' },
+    ],
     mayor_dotour: asPictured('mayor_dotour'),
     mikau: asPictured('mikau'),
     mini_baba: ['object_dekubaba', null],
     /* the rope and the pole are props' skeletons */
-    monkey: ['object_mnk', null, { skel: 'gMonkeySkel', anim: 'object_mnk_Anim_0105DC' }],
+    monkey: [
+        'object_mnk',
+        null,
+        { skel: 'gMonkeySkel', anim: 'object_mnk_Anim_0105DC', eyes: 'object_mnk_Tex_015020' },
+    ],
     moon_child: ['object_ob', null],
     mutoh: ['object_toryo', null],
-    nejiron: ['object_goroiwa', null],
+    /* En_Baguo loads object_gmo; object_goroiwa is the rolling boulders */
+    nejiron: ['object_gmo', null, { skel: 'gNejironSkel', eyes: 'gNejironEyeOpenTex' }],
     octorok: ['object_okuta', null],
     /* not his moths' */
     odolwa: ['object_boss01', null, { skel: 'gOdolwaSkel', anim: 'gOdolwaReadyAnim' }],
-    pamela: ['object_pamera', null],
+    /* EnPamera_Draw: segment 9 her nose, 0x0a her mouth */
+    pamela: [
+        'object_pamera',
+        null,
+        {
+            eyes: 'object_pamera_Tex_0066E8',
+            segments: { 0x09: 'object_pamera_Tex_0072E8', 0x0a: 'object_pamera_Tex_0074E8' },
+        },
+    ],
     /* as a man, as in his Ref picture: the Gibdo would tell his curse */
     pamelas_father: asPictured('pamela_and_her_father'),
     peahat: ['object_ph', null],
@@ -169,7 +265,15 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     redead_gibdo: ['object_rd', null, { skel: 'gRedeadSkel' }],
     romani: asPictured('romani'),
     rosa_sister: asPictured('rosa_sisters'),
-    sakon: ['object_ps', null],
+    /* En_Suttari: his own head on the townsfolk's body, standing (SUTTARI_ANIM_1) */
+    sakon: [
+        'object_boj',
+        null,
+        {
+            anim: 'object_boj_Anim_0128F4',
+            limbs: { object_boj_DL_0083A0: ['objects/object_boj/object_boj_DL_00AF90'] },
+        },
+    ],
     shabom: ['object_bubble', null],
     shellblade: ['object_sb', null],
     shiro: asPictured('shiro'),
@@ -180,14 +284,34 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     sleeping_scrub: ['object_hintnuts', null, { anim: 'object_hintnuts_Anim_0024CC' }],
     snapper: ['object_tl', null, { skel: 'gSnapperSkel' }],
     stalchild: ['object_skb', null],
-    swordsman: ['object_ah', null],
+    swordsman: ['object_ah', null, { eyes: 'object_ah_Tex_006D70', mouth: 'object_ah_Tex_008D70' }],
     takkuri: ['object_thiefbird', null],
-    tektite: ['object_tite', null],
-    tijo: ['object_zod', null],
+    /* EnTite_Draw, the blue one */
+    tektite: [
+        'object_tite',
+        null,
+        {
+            segments: {
+                0x08: 'object_tite_Tex_001300',
+                0x09: 'object_tite_Tex_001700',
+                0x0a: 'object_tite_Tex_001900',
+            },
+        },
+    ],
+    tijo: ['object_zod', null, { mouth: 'gTijoMouthClosedTex' }],
     /* standing: floating, the token frames only his balloon */
     tingle: ['object_bal', null, { anim: 'gTingleIdleAnim' }],
     toto: asPictured('toto'),
-    townsperson: ['object_boj', null],
+    /* En_Sth, the man watching the moon: his head is the overlay's (EnSth_OverrideLimbDraw) */
+    townsperson: [
+        'object_sth',
+        null,
+        {
+            anim: 'gEnSthLookUpAnim',
+            animObject: 'overlays/ovl_En_Sth',
+            limbs: { gSthHeadDL: ['overlays/ovl_En_Sth/gEnSthHeadDL', 'overlays/ovl_En_Sth/gEnSthExtraHairDL'] },
+        },
+    ],
     twinmold: ['object_boss02', null, { skel: 'gTwinmoldHeadSkel', anim: 'gTwinmoldHeadFlyAnim' }],
     viscen: ['object_sdn', null],
     wallmaster: ['object_wallmaster', null],
@@ -195,7 +319,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     wizzrobe: ['object_wiz', null],
     wolfos: ['object_wf', null, { skel: 'gWolfosNormalSkel' }],
     zora: ['object_zo', null],
-    zubora: ['object_kbt', null],
+    zubora: ['object_kbt', null, { eyes: 'object_kbt_Tex_00B5B8', mouth: 'object_kbt_Tex_00A5B8' }],
 };
 
 export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
@@ -203,14 +327,35 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     armos: ['object_am', null],
     baby_dodongo: ['object_dodojr', null],
     bari: ['object_vali', null],
+    /* Boss_Va: the body, of the object's many parts */
+    barinade: ['object_bv', null, { skel: 'gBarinadeBodySkel', anim: 'gBarinadeBodyAnim' }],
     beamos: ['object_vm', null],
     bean_seller: ['object_ms', null],
     big_octo: ['object_bigokuta', null],
-    big_poe: ['object_po_field', null],
+    /* EnPoField_OverrideLimbDraw2: the big one's three parts, and no lantern on the limb it hides */
+    big_poe: [
+        'object_po_field',
+        null,
+        {
+            limbs: {
+                gPoeFieldSkelLimbsLimb_0069A0DL_004F60: ['objects/object_po_field/gBigPoeFaceDL'],
+                gPoeFieldSkelLimbsLimb_0069F4DL_005328: ['objects/object_po_field/gBigPoeCloakDL'],
+                gPoeFieldSkelLimbsLimb_006A00DL_004DF8: ['objects/object_po_field/gBigPoeBodyDL'],
+            },
+        },
+    ],
+    /* En_Go2 draws him as any Goron, larger */
+    biggoron: ['object_oF1d_map', null, { anim: 'gGoronAnim_0021D0', eyes: 'gGoronCsEyeOpenTex' }],
     /* EnBili_Draw: segment 8 is the tentacles' texture */
     biri: ['object_bl', null, { anim: 'gBiriDefaultAnim', eyes: 'gBiriTentacles0Tex' }],
     /* not the landmine and unused spike beside it */
     blade_trap: ['object_trap', null, { lists: ['gSlidingBladeTrapDL'] }],
+    /* Boss_Sst: the head, hung from above with the eye lowest; the hands are its other skeletons */
+    bongo_bongo: [
+        'object_sst',
+        null,
+        { skel: 'gBongoHeadSkel', anim: 'gBongoHeadEyeOpenIdleAnim', hangs: true },
+    ],
     bonooru: ['object_ka', null],
     boss_chest: ['object_box', 'ornate'],
     bowling_girl: ['object_bg', null],
@@ -219,18 +364,37 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     carpenter: ['object_daiku', null],
     carpenter_boss: ['object_toryo', null],
     /* the pins' name for Grog */
-    carpenters_son: ['object_hs', null],
+    /* EnHs_OverrideLimbDraw hides two of his hair's limbs */
+    carpenters_son: ['object_hs', null, { limbs: { object_hs_DL_0042A0: [], object_hs_DL_004140: [] } }],
     carpet_merchant: ['object_js', null],
     castle_guard: ['object_sd', null],
     chest: ['object_box', 'standard'],
+    /* En_Niw_Girl */
+    cucco_chaser: ['object_gr', null, { skel: 'gNiwGirlSkel', anim: 'gNiwGirlRunAnim' }],
     cucco_lady: [
         'object_ane',
         null,
         { anim: 'gObjOsAnim_07D0', animObject: 'object_os_anime', eyes: 'gCuccoLadyEyeOpenTex' },
     ],
-    cursed_rich_man: ['object_ssh', null],
+    /* EnSsh_OverrideLimbDraw gives the father three limbs of his own over his sons' */
+    cursed_rich_man: [
+        'object_ssh',
+        null,
+        {
+            eyes: 'object_ssh_Tex_0007E0',
+            limbs: {
+                object_ssh_DL_004510: ['objects/object_ssh/object_ssh_DL_0046C0'],
+                object_ssh_DL_003CD0: ['objects/object_ssh/object_ssh_DL_004080'],
+                object_ssh_DL_004D28: ['objects/object_ssh/object_ssh_DL_004DE8'],
+            },
+        },
+    ],
+    /* En_Ssh, as the skeleton comes */
+    cursed_son: ['object_ssh', null, { eyes: 'object_ssh_Tex_0007E0' }],
     dampe: asPicturedOot('dampe'),
     dampes_ghost: ['object_tk', null],
+    /* En_Tg */
+    dancing_couple: ['object_mu', null, { skel: 'gDancingCoupleSkel', anim: 'gDancingCoupleAnim' }],
     /* En_Torch2 is built on Link's code: Link's stance with a sword in hand */
     dark_link: [
         'object_torch2',
@@ -241,31 +405,109 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     /* En_Dh; the other skeleton is En_Dha's, one of the hands in the ground */
     dead_hand: ['object_dh', null, { skel: 'object_dh_Skel_007E88', anim: 'object_dh_Anim_005880' }],
     deku_baba: ['object_dekubaba', null],
+    /* En_Hintnuts */
+    deku_scrub: ['object_hintnuts', null, { skel: 'gHintNutsSkel', anim: 'gHintNutsStandAnim' }],
     dinolfos: ['object_zf', null, { skel: 'gZfDinolfosSkel' }],
     diving_zora: ['object_zo', null],
     dodongo: ['object_dodongo', null],
+    /* En_Firefly draws every Keese alike, but for the flame or frost around it */
+    fire_keese: ['object_firefly', null],
     /* En_Fd loads object_fw; object_fd is Volvagia's */
     flare_dancer: ['object_fw', null, { skel: 'gFlareDancerSkel', anim: 'gFlareDancerGettingUpAnim' }],
     floormaster: ['object_wallmaster', null],
     /* En_Tubo_Trap draws the dungeons' pot, whole */
     flying_pot: ['gameplay_dangeon_keep', null, { lists: ['gPotDL'] }],
-    /* whole, not over its chipped states and its breath */
-    freezard: ['object_fz', null, { lists: ['gFreezardIntactDL'] }],
+    /* whole, not over its chipped states and its breath, in EnFz_Draw's ice colours */
+    freezard: [
+        'object_fz',
+        null,
+        {
+            lists: ['gFreezardIntactDL'],
+            tints: { gFreezardIntactDL: { dark: [200, 200, 200], bright: [155, 255, 255] } },
+        },
+    ],
+    /* Boss_Ganon2 */
+    ganon: ['object_ganon2', null, { skel: 'gGanonSkel', anim: 'gGanonStunEndToWalkAnim' }],
+    /* Boss_Ganon, of the final battle; his Ref picture is the young man of the castle */
+    ganondorf: [
+        'object_ganon',
+        null,
+        { skel: 'gGanondorfSkel', anim: 'gGanondorfFloatAnim', animObject: 'object_ganon_anime1' },
+    ],
+    /* EnGe3_OverrideLimbDraw hides the veil and both swords of the thieves' model */
+    gerudo_official: [
+        'object_geldb',
+        null,
+        {
+            skel: 'gGerudoRedSkel',
+            anim: 'gGerudoRedStandAnim',
+            eyes: 'gGerudoRedEyeOpenTex',
+            limbs: {
+                gGerudoRedSkelLimbsLimb_00A318DL_0099A8: [],
+                gGerudoRedSkelLimbsLimb_00A360DL_0097D0: [],
+                gGerudoRedSkelLimbsLimb_00A39CDL_009460: [],
+            },
+        },
+    ],
     gerudo_thief: ['object_geldb', null, { eyes: 'gGerudoRedEyeOpenTex' }],
-    gerudo_guard: ['object_ge1', null],
+    /* EnGe1_PostLimbDraw: the straight hair of her commonest sort (GE1_TYPE_NORMAL) */
+    gerudo_guard: [
+        'object_ge1',
+        null,
+        {
+            limbs: {
+                gGerudoWhiteHeadDL: [
+                    'objects/object_ge1/gGerudoWhiteHeadDL',
+                    'objects/object_ge1/gGerudoWhiteHairstyleStraightFringeDL',
+                ],
+            },
+        },
+    ],
     gibdo: ['object_rd', null, { skel: 'gGibdoSkel' }],
     gohma_larva: ['object_gol', null],
     /* standing, as when spoken to (func_80A454CC, En_Go2) */
     goron: ['object_oF1d_map', null, { anim: 'gGoronAnim_0021D0', eyes: 'gGoronCsEyeOpenTex' }],
     graveyard_boy: ['object_cs', null],
     /* as she waits, not falling back into the fountain */
-    great_fairy: ['object_dy_obj', null, { anim: 'gGreatFairySittingAnim', eyes: 'gGreatFairyEyeOpenTex' }],
+    great_fairy: [
+        'object_dy_obj',
+        null,
+        {
+            anim: 'gGreatFairySittingAnim',
+            eyes: 'gGreatFairyEyeOpenTex',
+            /* BgDyYoseizo_Draw */
+            segments: { 0x0a: 'gGreatFairyMouthClosedTex' },
+        },
+    ],
     guay: ['object_crow', null],
+    /* En_Heishi4 */
+    hylian_soldier: ['object_sd', null, { anim: 'gEnHeishiIdleAnim' }],
+    ice_keese: ['object_firefly', null],
     ingo: asPicturedOot('ingo'),
     /* not the armour breaking off Nabooru, nor its pieces */
-    iron_knuckle: ['object_ik', null, { skel: 'gIronKnuckleSkel', anim: 'gIronKnuckleWalkAnim' }],
+    /* EnIk_OverrideLimbDrawEnemy: the skeleton holds Nabooru's helmet and head, which only she wears */
+    iron_knuckle: [
+        'object_ik',
+        null,
+        {
+            skel: 'gIronKnuckleSkel',
+            anim: 'gIronKnuckleWalkAnim',
+            limbs: {
+                gIronKnuckleNabooruHelmetDL: ['objects/object_ik/gIronKnuckleHelmetDL'],
+                gIronKnuckleShockedNabooruHeadDL: ['objects/object_ik/gIronKnuckleGerudoHeadDL'],
+                gIronKnuckleTorsoDL: [],
+                object_ik_DL_01C6D8: [],
+            },
+        },
+    ],
     kaepora_gaebora: asPicturedOot('kaepora_gaebora'),
     keese: ['object_firefly', null],
+    /* Boss_Dodongo */
+    king_dodongo: [
+        'object_kingdodongo',
+        null,
+        { skel: 'object_kingdodongo_Skel_01B310', anim: 'object_kingdodongo_Anim_004E0C' },
+    ],
     king_zora: ['object_kz', null],
     /* En_Ko takes its animations from object_os_anime */
     kokiri: ['object_km1', null, { anim: 'gKokiriStandingAnim', animObject: 'object_os_anime' }],
@@ -286,26 +528,77 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     mido: asPicturedOot('mido'),
     /* the spear Moblin, two of En_Mb's three types; the third carries a club */
     moblin: ['object_mb', null, { skel: 'gEnMbSpearSkel', anim: 'gEnMbSpearStandStillAnim' }],
+    /* BossMo_DrawCore: the nucleus, in about the reds its colours mix to (the water around it isn't
+     * drawn) */
+    morpha: [
+        'object_mo',
+        null,
+        {
+            lists: ['gMorphaCoreNucleusDL'],
+            tints: { gMorphaCoreNucleusDL: { dark: [110, 0, 0], bright: [255, 100, 65] } },
+        },
+    ],
+    /* En_Brob */
+    muscle_block: ['object_brob', null, { anim: 'object_brob_Anim_001678' }],
     nabooru: asPicturedOot('nabooru'),
     octorok: ['object_okuta', null],
+    /* EnBa_Draw: one list over 14 links (`tentacleLinks`), segment 8 its skin */
+    parasitic_tentacle: [
+        'object_bxa',
+        null,
+        { lists: ['object_bxa_DL_000890'], eyes: 'object_bxa_Tex_0024F0', hangs: true },
+    ],
     peahat: ['object_peehat', null],
+    /* Boss_Ganondrof, off his horse */
+    phantom_ganon: ['object_gnd', null, { skel: 'gPhantomGanonSkel', anim: 'gPhantomGanonNeutralAnim' }],
     pierre: ['object_ka', null],
     poe: ['object_poh', null],
     poe_collector: ['object_ps', null],
+    /* En_Po_Desert, on the Poes' own model */
+    poe_guide: ['object_po_field', null, { skel: 'gPoeFieldSkel', anim: 'gPoeFieldFloatAnim' }],
     poe_sister: ['object_po_sisters', null],
     potion_granny: ['object_ds', null],
     princess_ruto: asPicturedOot('ruto_and_king_zora'),
     princess_zelda: asPicturedOot('princess_zelda'),
+    /* Boss_Goma */
+    queen_gohma: ['object_goma', null, { skel: 'gGohmaSkel', anim: 'gGohmaIdleCrouchedAnim' }],
     rauru: asPicturedOot('rauru'),
     redead: ['object_rd', null, { skel: 'gRedeadSkel' }],
-    running_man: ['object_mm', null],
+    /* En_Ani */
+    rooftop_man: ['object_ani', null, { skel: 'gRoofManSkel', anim: 'gRoofManIdleAnim' }],
+    /* EnMm_Draw: segment 8 his mouth */
+    running_man: ['object_mm', null, { segments: { 0x08: 'gRunningManMouthClosedTex' } }],
     saria: asPicturedOot('saria'),
     shabom: ['object_bubble', null],
     sheik: asPicturedOot('sheik'),
     shellblade: ['object_sb', null],
+    /* EnSyatekiMan_OverrideLimbDraw: his own head on the shopkeeper's body */
+    shooting_gallery_operator: [
+        'object_ossan',
+        null,
+        {
+            skel: 'gObjectOssanSkel',
+            anim: 'gObjectOssanAnim_000338',
+            limbs: {
+                gObjectOssanSkelLimbsLimb_009B0CDL_007428: ['objects/object_ossan/gObjectOssanEnSyatekiManDL_007E28'],
+            },
+        },
+    ],
     shopkeeper: ['object_ossan', null],
     skull_kid: ['object_skj', null],
     skulltula: ['object_st', null],
+    /* En_Sth, cured: the father, whose bearded head EnSth_OverrideLimbDraw swaps for the overlay's */
+    skulltula_family: [
+        'object_ahg',
+        null,
+        {
+            anim: 'sParentDanceAnim',
+            animObject: 'overlays/ovl_En_Sth',
+            limbs: { object_ahg_DL_0030F0: ['overlays/ovl_En_Sth/D_80B0A050'] },
+        },
+    ],
+    /* En_Sw */
+    skullwalltula: ['object_st', null],
     /* EnNy_Draw draws all three */
     spike: ['object_ny', null, { lists: ['gEnNyMetalBodyDL', 'gEnNyRockBodyDL', 'gEnNySpikeDL'] }],
     stalchild: ['object_skb', null],
@@ -313,13 +606,85 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     stinger: ['object_ei', null],
     /* its head: a tail segment is a picture turned to the camera */
     tailpasaran: ['object_tp', null, { lists: ['gTailpasaranHeadDL'] }],
-    talon: ['object_ta', null],
-    tektite: ['object_tite', null],
+    /* EnTa_Draw: segment 9 his skin */
+    talon: ['object_ta', null, { mouth: 'gTalonHeadSkinTex' }],
+    /* EnTite_Draw, the blue one */
+    tektite: [
+        'object_tite',
+        null,
+        {
+            segments: {
+                0x08: 'object_tite_Tex_001300',
+                0x09: 'object_tite_Tex_001700',
+                0x0a: 'object_tite_Tex_001900',
+            },
+        },
+    ],
     torch_slug: ['object_bw', null],
-    treasure_chest_man: ['object_ts', null],
+    /* En_Hy, one of its 21 sorts: the man with a moustache. Segment 0x0a the eyes */
+    townsperson: [
+        'object_boj',
+        null,
+        { anim: 'gObjOsAnim_42AC', animObject: 'object_os_anime', segments: { 0x0a: 'object_boj_Tex_0005FC' } },
+    ],
+    treasure_chest_man: ['object_ts', null, { eyes: 'object_ts_Tex_000970' }],
+    /* BossTw_TwinrovaOverrideLimbDraw, as she is with her hair in plain buns and no brooms
+     * (`unk_5F8`): the hair of fire and ice is see-through and scrolls. An eye on each of 8 and 9 */
+    twinrova: [
+        'object_tw',
+        null,
+        {
+            skel: 'gTwinrovaSkel',
+            anim: 'gTwinrovaWindUpAnim',
+            segments: { 0x09: 'gTwinrovaEyeOpenTex' },
+            limbs: {
+                gTwinrovaLeftBroomDL: [],
+                gTwinrovaRightBroomDL: [],
+                gTwinrovaInvisibleLeftHairBunDL: ['objects/object_tw/gTwinrovaLeftHairBunDL'],
+                gTwinrovaInvisibleRightHairBunDL: ['objects/object_tw/gTwinrovaRightHairBunDL'],
+                gTwinrovaHairFireJetDL: [],
+                gTwinrovaHairFireTrailDL: [],
+                gTwinrovaHairIceJetDL: [],
+                gTwinrovaHairIceTrailDL: [],
+                gTwinrovaBroomFireJetDL: [],
+                gTwinrovaBroomFireTrailDL: [],
+                gTwinrovaBroomIceJetDL: [],
+                gTwinrovaBroomIceTrailDL: [],
+            },
+        },
+    ],
+    /* Boss_Fd2, out of its hole; Boss_Fd flies in pieces. Segment 9 is the eyes, and
+     * BossFd2_OverrideLimbDraw hides the 15 limbs below the hole */
+    volvagia: [
+        'object_fd2',
+        null,
+        {
+            skel: 'gHoleVolvagiaSkel',
+            anim: 'gHoleVolvagiaIdleAnim',
+            segments: { 0x09: 'gHoleVolvagiaEyeOpenTex' },
+            limbs: {
+                gHoleVolvagiaSkelLimbsLimb_011838DL_00FF70: [],
+                gHoleVolvagiaSkelLimbsLimb_011844DL_010D40: [],
+                gHoleVolvagiaSkelLimbsLimb_011850DL_010E98: [],
+                gHoleVolvagiaSkelLimbsLimb_01185CDL_010FF8: [],
+                gHoleVolvagiaSkelLimbsLimb_011868DL_011160: [],
+                gHoleVolvagiaSkelLimbsLimb_011874DL_0112C0: [],
+                gHoleVolvagiaSkelLimbsLimb_011880DL_011410: [],
+                gHoleVolvagiaSkelLimbsLimb_01188CDL_011560: [],
+                gHoleVolvagiaSkelLimbsLimb_011898DL_0116B8: [],
+                gHoleVolvagiaSkelLimbsLimb_0118A4DL_010070: [],
+                gHoleVolvagiaSkelLimbsLimb_0118B0DL_0101D0: [],
+                gHoleVolvagiaSkelLimbsLimb_0118BCDL_010330: [],
+                gHoleVolvagiaSkelLimbsLimb_0118C8DL_010490: [],
+                gHoleVolvagiaSkelLimbsLimb_0118D4DL_0105F8: [],
+                gHoleVolvagiaSkelLimbsLimb_0118E0DL_010758: [],
+            },
+        },
+    ],
     wallmaster: ['object_wallmaster', null],
     white_wolfos: ['object_wf', null, { skel: 'gWolfosWhiteSkel', eyes: 'gWolfosWhiteEyeOpenTex' }],
-    windmill_man: ['object_fu', null],
+    /* EnFu_Init: calm while Link is a child (his eyes shut as he plays), not the adult's anger */
+    windmill_man: ['object_fu', null, { eyes: 'gWindmillManEyeClosedTex', mouth: 'gWindmillManMouthOpenTex' }],
     wolfos: ['object_wf', null, { skel: 'gWolfosNormalSkel', eyes: 'gWolfosNormalEyeOpenTex' }],
     zora: ['object_zo', null],
 };

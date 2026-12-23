@@ -3,6 +3,7 @@ import {
     transform,
     type ActorModel,
     type Mat4,
+    type Tint,
     type Triangle,
     type Vertex,
 } from './model.js';
@@ -59,6 +60,7 @@ interface Walk {
     vtx: (path: string) => Int16Array[] | null;
     tris: Triangle[];
     st: DrawState;
+    tint: Tint | null;
 }
 
 interface Command {
@@ -75,14 +77,16 @@ export function modelTriangles(res: ZeldaResources, model: ActorModel): Triangle
         if (!vertices.has(p)) vertices.set(p, parseVertices(res.base.read(p)));
         return vertices.get(p) ?? null;
     };
+    let st: DrawState | null = null;
     for (const call of model.calls) {
-        const walk: Walk = { res, model, vtx, tris, st: freshState(model, call.matrix) };
-        walkList(walk, call.dl, 0, new Set());
+        st = st && model.oneRun ? st : freshState(model, call.matrix);
+        walkList({ res, model, vtx, tris, st, tint: call.tint ?? null }, call.dl, 0, new Set());
     }
     return tris;
 }
 
-/* each call starts from the same state (the Python resets it per draw call) */
+/* each limb's call starts from the same state (the Python resets it per draw call); a pick's lists
+ * run on from each other, as in the game: a Boe's material list only sets up its model list */
 function freshState(model: ActorModel, matrix: Mat4): DrawState {
     return {
         vbuf: new Array<Vertex | null>(64).fill(null),
@@ -178,7 +182,7 @@ function loadTexture({ st }: Walk, { w1 }: Command): void {
     if (tile === 0 || tmem === 0) st.tex = st.lastTimg;
 }
 
-function triangle({ st, tris }: Walk, w: number): void {
+function triangle({ st, tris, tint }: Walk, w: number): void {
     const [a, b, c] = [
         st.vbuf[((w >>> 16) & 0xff) >>> 1],
         st.vbuf[((w >>> 8) & 0xff) >>> 1],
@@ -186,19 +190,21 @@ function triangle({ st, tris }: Walk, w: number): void {
     ];
     if (!a || !b || !c) return;
     const { tex, tlut, cms, cmt, scaleS, scaleT, uls, ult, prim } = st;
-    tris.push({ v: [a, b, c], tex, tlut, cms, cmt, scaleS, scaleT, uls, ult, prim });
+    tris.push({ v: [a, b, c], tex, tlut, cms, cmt, scaleS, scaleT, uls, ult, prim, tint });
 }
 
 /* The two-word commands the walk follows (state, textures, triangles). */
 const COMMANDS: Partial<Record<number, (w: Walk, cmd: Command) => void>> = {
     0xda: ({ st, model }, { w1 }) => {
-        if (w1 >>> 24 !== 0x0d) return;
+        const segment = w1 >>> 24;
+        if (segment !== 0x0c && segment !== 0x0d) return;
         const m = model.flex[Math.floor((w1 & 0xffffff) / 64)];
         if (m) st.matrix = m;
     },
     0xfd: ({ st, model }, { w1 }) => {
-        const mouth = ((w1 >>> 24) & 0xff) === 0x09 && model.mouthTex;
-        st.lastTimg = mouth || (model.eyeTex ?? model.anyTex);
+        const segment = (w1 >>> 24) & 0xff;
+        const mouth = segment === 0x09 && model.mouthTex;
+        st.lastTimg = model.segments?.[segment] ?? (mouth || (model.eyeTex ?? model.anyTex));
     },
     0xd7: ({ st }, { w1 }) => {
         const ss = (w1 >>> 16) & 0xffff;

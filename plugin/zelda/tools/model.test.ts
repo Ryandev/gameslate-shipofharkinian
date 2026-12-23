@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actorModel, pickedModel, transform } from './model.js';
+import { actorModel, identity, pickedModel, transform } from './model.js';
 import type { O2rArchive } from './o2r.js';
 
 /* more than the sandbox's 65535 call arguments: a spread over these would fail there */
@@ -259,10 +259,93 @@ describe('pickedModel', () => {
             pickedModel(flat, { objectDir: 'object_big', pick: { lists } }, 'oot')?.calls.map(c => c.dl);
         expect(drawn(['gBSecondDL'])).toEqual([SECOND_DL]);
         expect(drawn(['gBSecondDL', 'gAFirstDL'])).toEqual([SECOND_DL, FIRST_DL]);
+        /* its lists run on from each other, a material into its model; limbs don't */
+        expect(pickedModel(flat, { objectDir: 'object_big', pick: { lists: ['gBSecondDL'] } }, 'oot')?.oneRun).toBe(true);
+        expect(picked({})?.oneRun).toBeUndefined();
         expect(() => drawn(['gFaceTex'])).toThrow('gFaceTex is no TLDO');
         expect(() =>
             pickedModel(base, { objectDir: 'object_big', pick: { lists: ['gBSecondDL'], anim: 'gBIdleAnim' } }, 'oot'),
         ).toThrow('names display lists and a skeleton or animation');
+        expect(() =>
+            pickedModel(base, { objectDir: 'object_big', pick: { lists: ['gBSecondDL'], limbs: {} } }, 'oot'),
+        ).toThrow('names display lists and a skeleton or animation');
+    });
+
+    it.each([
+        ['closed ones', ['gGirlEyeClosedTex', 'gGirlEyeHalfTex', 'gGirlEyeOpenTex'], 'gGirlEyeOpenTex'],
+        ['an angry pair', ['gBoyEyeAngryTex', 'gBoyEyeOpenTex'], 'gBoyEyeOpenTex'],
+        ['plural names', ['gToadEyesClosedTex', 'gToadEyesOpenTex'], 'gToadEyesOpenTex'],
+        ['open eyes looking somewhere', ['gMaidEyeClosedTex', 'gMaidEyeOpenDownTex'], 'gMaidEyeOpenDownTex'],
+        ['an opening eye', ['gKingEyeClosingTex', 'gKingEyeOpenTex', 'gKingEyeOpeningTex'], 'gKingEyeOpenTex'],
+        ['the only pair', ['gCrowEyeTex'], 'gCrowEyeTex'],
+    ])('guesses open eyes over %s (OOT-23, OOT-24, MM-21, MM-22, #4)', (_, names, eyes) => {
+        const face = archive(Object.fromEntries([...names, 'gSkinTex'].map(n => [`${DIR}/${n}`, tex])));
+        expect(pickedModel(face, { objectDir: 'object_big', pick: {} }, 'oot')?.eyeTex).toBe(`${DIR}/${eyes}`);
+    });
+
+    it('OOT-24, MM-22: puts a texture on another segment, and refuses one the object lacks (#4)', () => {
+        expect(picked({ segments: { 0x0a: 'gShadeTex' } })?.segments).toEqual({ 0x0a: `${DIR}/gShadeTex` });
+        expect(() => picked({ segments: { 0x0a: 'gNoTex' } })).toThrow('gNoTex is no XETO');
+    });
+
+    it("OOT-24, MM-22: hides a limb, or draws other lists for it, and refuses a limb or list that isn't there (#4)", () => {
+        const own = 'overlays/ovl_En_Big';
+        /* two limbs, the second the first's child */
+        const parent = limbDrawing(FIRST_DL);
+        parent[parent.length - 2] = 1;
+        const more = archive({
+            ...files,
+            [`${DIR}/gPairSkel`]: skeleton(`${DIR}/gParentLimb`, `${DIR}/gBSecondLimb`),
+            [`${DIR}/gParentLimb`]: parent,
+            [`${own}/sHeadDL`]: resource('TLDO', new Uint8Array()),
+            [`${own}/sDanceAnim`]: animation(1, 400),
+        });
+        const posed = (limbs: Record<string, readonly string[]>) =>
+            pickedModel(more, { objectDir: 'object_big', pick: { skel: 'gPairSkel', limbs } }, 'oot');
+        const drawn = (limbs: Record<string, readonly string[]>) => posed(limbs)?.calls.map(c => c.dl);
+        expect(drawn({})).toEqual([FIRST_DL, SECOND_DL]);
+        expect(drawn({ gAFirstDL: [`${own}/sHeadDL`] })).toEqual([`${own}/sHeadDL`, SECOND_DL]);
+        /* and its hair added, on the same limb */
+        expect(drawn({ gAFirstDL: [FIRST_DL, `${own}/sHeadDL`] })).toEqual([FIRST_DL, `${own}/sHeadDL`, SECOND_DL]);
+        expect(drawn({ gAFirstDL: [] })).toEqual([SECOND_DL]);
+        /* a hidden limb still has its matrix, which other lists load by number; one drawn twice has one */
+        expect([posed({})?.flex.length, posed({ gAFirstDL: [] })?.flex.length]).toEqual([2, 2]);
+        expect(posed({ gAFirstDL: [FIRST_DL, `${own}/sHeadDL`] })?.flex).toHaveLength(2);
+        expect(() => drawn({ gThirdDL: [] })).toThrow('no limb draws gThirdDL');
+        expect(() => drawn({ gAFirstDL: [FIRST_DL, `${own}/sNoDL`] })).toThrow('sNoDL is no TLDO');
+        /* and poses with an animation of the actor's own files */
+        const danced = pickedModel(more, { objectDir: 'object_big', pick: { anim: 'sDanceAnim', animObject: own } }, 'oot');
+        expect(danced?.calls.map(c => transform(c.matrix, 0, 0, 0))).toEqual([[400, 400, 400]]);
+    });
+
+    it('OOT-24: says when a figure hangs, for its framing (#4)', () => {
+        expect([picked({ hangs: true })?.hangs, picked({})?.hangs]).toEqual([true, undefined]);
+    });
+
+    it('OOT-24, MM-22: tints only the lists a pick names (#4)', () => {
+        const flat = archive({ [FIRST_DL]: resource('TLDO', new Uint8Array()) });
+        const tint = { dark: [1, 2, 3], bright: [4, 5, 6] } as const;
+        const drawn = (pick: Parameters<typeof pickedModel>[1]['pick']) =>
+            pickedModel(flat, { objectDir: 'object_big', pick }, 'oot')?.calls.map(c => c.tint);
+        expect(drawn({ lists: ['gAFirstDL'], tints: { gAFirstDL: tint } })).toEqual([tint]);
+        expect(drawn({ lists: ['gAFirstDL'] })).toEqual([undefined]);
+        expect(() => drawn({ lists: ['gAFirstDL'], tints: { gBSecondDL: tint } })).toThrow("tints gBSecondDL, which it doesn't");
+        expect(() => drawn({ tints: { gAFirstDL: tint } })).toThrow("tints lists it doesn't name");
+    });
+
+    it("OOT-24: hangs the Parasitic Tentacle's 14 links each under the last, the seventh at half width (#4)", () => {
+        const dir = 'objects/object_bxa';
+        const ceiling = archive({ [`${dir}/gTentacleDL`]: resource('TLDO', new Uint8Array()) });
+        const links = pickedModel(ceiling, { objectDir: 'object_bxa', pick: { lists: ['gTentacleDL'] } }, 'oot')?.flex ?? [];
+        expect(links.map(m => transform(m, 0, 0, 0)[1])).toEqual(Array.from({ length: 14 }, (_, i) => -3200 * (i + 1)));
+        /* turned to point down: a link's own z is the way down, and its x and y its width */
+        const reach = (i: number) => {
+            const m = links[i] ?? identity();
+            const at = (x: number, y: number, z: number) => transform(m, x, y, z).map(Math.round);
+            const [, top = 0] = at(0, 0, 0);
+            return [at(100, 0, 0)[0], Math.abs(at(0, 100, 0)[2] ?? 0), Math.abs((at(0, 0, 100)[1] ?? 0) - top)];
+        };
+        expect([reach(5), reach(6), reach(7)]).toEqual([[100, 100, 100], [50, 50, 100], [100, 100, 100]]);
     });
 
     it("draws an actor token's pick as a portrait's, and the guess without one (#2)", () => {
