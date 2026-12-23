@@ -30,7 +30,7 @@ const archive: InputFile = {
 describe('renderToken', () => {
     it('draws the synthetic object exactly as the Python renderer does', () => {
         const res = ZeldaResources.open([archive], 'oot', archive);
-        const model = actorModel(res.base, 'object_test', null, 'oot');
+        const model = actorModel(res.base, ['object_test', null], 'oot');
         if (!model) throw new Error('no model');
         expect(model.calls.map(c => c.dl)).toEqual([
             'objects/object_test/gQuadDL',
@@ -50,6 +50,6 @@ describe('renderToken', () => {
 
     it('draws nothing for an object the archive lacks', () => {
         const res = ZeldaResources.open([archive], 'oot', archive);
-        expect(actorModel(res.base, 'object_none', null, 'oot')).toBeNull();
+        expect(actorModel(res.base, ['object_none', null], 'oot')).toBeNull();
     });
 });

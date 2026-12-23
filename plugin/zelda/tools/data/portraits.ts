@@ -10,7 +10,8 @@ import type { ModelPick } from '../model.js';
  *
  * No picture, as no file gives a right one: Navi, Tatl and Tael (lights drawn from
  * gameplay_keep, no model of their own) and the Great Deku Tree (part of its scene); Koume and
- * Kotake (object_tru's model faces away and object_tro's draws garbled), Pamela (her face is a
+ * Kotake (object_tru, Koume's, faced away as tried for a picture; object_tro, tried for Kotake, is
+ * Koume's kiosk and draws garbled: Kotake's own object_trt is untried as a picture), Pamela (her face is a
  * third segment texture the token renderer doesn't draw) and Kafei (object_test3 holds no
  * animation, so he'd stand in his bind pose, garbled).
  */

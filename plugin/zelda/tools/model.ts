@@ -1,3 +1,4 @@
+import type { ActorObject } from './data/actor-tables.js';
 import type { O2rArchive } from './o2r.js';
 import { Bytes } from '@gameslate/sdk';
 
@@ -223,15 +224,15 @@ function mmChest(base: O2rArchive, variant: string | null): ActorModel['calls'] 
 /** Where an actor's model is drawn from, and with which matrices. */
 export function actorModel(
     base: O2rArchive,
-    objectDir: string,
-    variant: string | null,
+    [objectDir, variant, pick = {}]: ActorObject,
     game: 'oot' | 'mm',
 ): ActorModel | null {
-    return objectModel(base, { objectDir, variant, game, pick: {} });
+    return objectModel(base, { objectDir, variant, game, pick });
 }
 
 /**
- * Which of an object's files draw it, by name, where the guess picks the wrong one: MM's
+ * Which of an object's files draw it, by name (a portrait's, or a token's in `ActorObject`), where
+ * the guess picks the wrong one: MM's
  * object_osn lists the Deku Mask's skeleton before the Happy Mask Salesman's, and object_in2 names
  * no texture "Eye", so Gorman's eyes (segment 8, EnGm_Draw) took its first texture; OoT's Ingo
  * puts his head's shading in segment 9 (EnIn_Draw), which the guess gives a mouth or the eyes.

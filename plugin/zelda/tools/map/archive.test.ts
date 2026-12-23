@@ -9,14 +9,19 @@ import {
     worldToMapPoint,
     type MapLandmark,
     type MapLayer,
+    type InputFile,
 } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS } from '../data/actor-tables.js';
+import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS, type ActorObject } from '../data/actor-tables.js';
+import { MM_PICTURED_TOKENS, MM_TOKENS_NOT_THEIR_PROP } from '../data/pictured-tokens.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { ZeldaGame } from '../icons.js';
-import { actorModel, pickedModel } from '../model.js';
+import { actorModel, magicOf, pickedModel } from '../model.js';
+import { modelTriangles } from '../display-list.js';
+import { ZeldaResources } from '../resources.js';
+import { renderToken } from '../token.js';
 import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon, type Portrait } from '../data/portraits.js';
 import { zeldaExtractor } from '../assets.js';
 import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-files.js';
@@ -220,22 +225,88 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
 });
 
 /* every actor token's model selection and posing from the real archive (not its drawing) */
-describe.each<[ZeldaGame, Readonly<Record<string, readonly [string, string | null]>>]>([
+describe.each<[ZeldaGame, Readonly<Record<string, ActorObject>>]>([
     ['oot', OOT_ACTOR_OBJECTS],
     ['mm', MM_ACTOR_OBJECTS],
 ])('%s actor models from the archive', (game, table) => {
     it.skipIf(!ARCHIVES[game])("selects and poses every actor's model without a throw", () => {
         const base = openArchive(ARCHIVES[game] ?? '');
         const failed: string[] = [];
-        for (const [slug, [objectDir, variant]] of Object.entries(table)) {
+        for (const [slug, entry] of Object.entries(table)) {
             try {
-                actorModel(base, objectDir, variant, game);
+                actorModel(base, entry, game);
             } catch (err) {
                 failed.push(`${slug}: ${err instanceof Error ? err.message : String(err)}`);
             }
         }
         expect(failed).toEqual([]);
     });
+});
+
+/* the token's pixels as the cog builds it, or why there are none */
+function tokenPixels(game: ZeldaGame, input: InputFile, slug: string): Uint8Array | string {
+    const [image, ...rest] = zeldaExtractor(game).buildAsset(`actor.${slug}`, [input]);
+    if (rest.length || image?.kind !== 'image' || !(image.pixels instanceof Uint8Array))
+        return 'built no single image';
+    return image.pixels.some((v, i) => i % 4 === 3 && v > 0) ? image.pixels : 'no pixels drawn';
+}
+
+/* Majora's Mask's tokens, drawn (MM-22): each draws something, from the skeleton its table entry
+ * names where the object holds several (the first is often a prop: object_osn's is the Deku Mask),
+ * and a person with a Characters picture is drawn as the picture. Ocarina of Time's table hasn't
+ * had this sweep yet (#3). */
+describe('mm actor tokens from the archive (MM-22)', () => {
+    const file = ARCHIVES.mm ?? '';
+    it.skipIf(!ARCHIVES.mm)('MM-22: draws every token', () => {
+        const input = archiveInput(file);
+        const failed = Object.keys(MM_ACTOR_OBJECTS).flatMap(slug => {
+            const px = tokenPixels('mm', input, slug);
+            return typeof px === 'string' ? [`${slug}: ${px}`] : [];
+        });
+        expect(failed).toEqual([]);
+    }, 300_000);
+
+    it.skipIf(!ARCHIVES.mm)('MM-22: names the skeleton of every object that holds several', () => {
+        const base = openArchive(file);
+        const skeletonsIn = new Map<string, number>();
+        for (const p of base.paths()) {
+            const [top, dir] = p.split('/');
+            if (top === 'objects' && dir && magicOf(base.read(p)) === 'LKSO')
+                skeletonsIn.set(dir, (skeletonsIn.get(dir) ?? 0) + 1);
+        }
+        const unnamed = Object.entries(MM_ACTOR_OBJECTS)
+            /* the chest draws fixed display lists, not a skeleton (mmChest) */
+            .filter(([, [objectDir, , pick]]) => objectDir !== 'object_box' && pick?.skel === undefined)
+            .filter(([, [objectDir]]) => (skeletonsIn.get(objectDir) ?? 0) > 1)
+            .map(([slug]) => slug);
+        expect(unnamed).toEqual([]);
+    }, 300_000);
+
+    it.skipIf(!ARCHIVES.mm)('MM-22: draws each pictured person as the picture', () => {
+        const input = archiveInput(file);
+        const differs = Object.entries(MM_PICTURED_TOKENS).flatMap(([slug, personId]) => {
+            const [picture] = zeldaExtractor('mm').buildAsset(`portrait.${personId}`, [input]);
+            const token = tokenPixels('mm', input, slug);
+            const same = picture?.kind === 'image' && token instanceof Uint8Array && Buffer.from(picture.pixels).equals(token);
+            return same ? [] : [slug];
+        });
+        expect(differs).toEqual([]);
+    }, 300_000);
+
+    it.skipIf(!ARCHIVES.mm)("MM-22: draws no token as its prop's skeleton (the Salesman, not his Deku Mask)", () => {
+        const input = archiveInput(file);
+        const res = ZeldaResources.open([input], 'mm', input);
+        const asProp = Object.entries(MM_TOKENS_NOT_THEIR_PROP).flatMap(([slug, skel]) => {
+            const objectDir = MM_ACTOR_OBJECTS[slug]?.[0] ?? '';
+            const prop = pickedModel(res.base, { objectDir, pick: { skel } }, 'mm');
+            const propPixels = prop && renderToken(res, modelTriangles(res, prop))?.pixels;
+            const token = tokenPixels('mm', input, slug);
+            if (!(propPixels instanceof Uint8Array) || !(token instanceof Uint8Array))
+                return [`${slug}: ${typeof token === 'string' ? token : 'its prop draws nothing'}`];
+            return Buffer.from(propPixels).equals(token) ? [`${slug}: draws ${skel}`] : [];
+        });
+        expect(asProp).toEqual([]);
+    }, 300_000);
 });
 
 /* every Characters picture built from the real archive as the cog builds it: its files found, a

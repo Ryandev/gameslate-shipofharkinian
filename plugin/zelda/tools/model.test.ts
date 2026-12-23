@@ -70,7 +70,7 @@ describe('actorModel', () => {
             [limbPath]: limb(),
             [DL]: resource('TLDO', new Uint8Array()),
         });
-        expect(actorModel(base, 'object_big', null, 'oot')?.calls.map(c => c.dl)).toEqual([DL]);
+        expect(actorModel(base, ['object_big', null], 'oot')?.calls.map(c => c.dl)).toEqual([DL]);
     });
 
     const LIMB = `${DIR}/gBodyLimb`;
@@ -81,7 +81,7 @@ describe('actorModel', () => {
             [DL]: resource('TLDO', new Uint8Array()),
         };
         if (anim) files[`${DIR}/gIdleAnim`] = anim;
-        const calls = actorModel(archive(files), 'object_big', null, 'oot')?.calls ?? [];
+        const calls = actorModel(archive(files), ['object_big', null], 'oot')?.calls ?? [];
         expect(calls.map(c => c.dl)).toEqual([DL]);
         /* the root limb sits at the pose's root translation (all three read from the one datum) */
         return calls.map(c => transform(c.matrix, 0, 0, 0));
@@ -134,7 +134,7 @@ describe('actorModel', () => {
                 p === `${DIR}/gIdleAnim` && animReads++ > 0 ? undefined : files[p],
         };
         expect(() =>
-            actorModel(flaky as unknown as O2rArchive, 'object_big', null, 'oot'),
+            actorModel(flaky as unknown as O2rArchive, ['object_big', null], 'oot'),
         ).toThrow(`${DIR}/gIdleAnim is listed but can't be read`);
     });
 });
@@ -189,6 +189,13 @@ describe('pickedModel', () => {
         ['eyes that are no texture', { eyes: 'gAIdleAnim' }, 'gAIdleAnim is no XETO'],
         ['a mouth the object lacks', { mouth: 'gNoTex' }, 'gNoTex is no XETO'],
     ])('refuses %s', (_, pick, message) => expect(() => picked(pick)).toThrow(message));
+
+    it("draws an actor token's pick as a portrait's, and the guess without one (#2)", () => {
+        expect(actorModel(base, ['object_big', null, { skel: 'gBSecondSkel' }], 'mm')?.calls.map(c => c.dl)).toEqual([
+            SECOND_DL,
+        ]);
+        expect(actorModel(base, ['object_big', null], 'mm')?.calls.map(c => c.dl)).toEqual([FIRST_DL]);
+    });
 
     it('refuses a named skeleton whose limbs the archive lacks, rather than draw every list unposed', () => {
         const lost = archive({ ...files, [`${DIR}/gCSkel`]: skeleton(`${DIR}/gNoLimb`) });

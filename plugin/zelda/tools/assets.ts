@@ -78,7 +78,7 @@ const actorTable = (game: ZeldaGame) => (game === 'oot' ? OOT_ACTOR_OBJECTS : MM
 function buildActor(resources: ZeldaResources, game: ZeldaGame, slug: string): AssetOutput[] {
     const entry = actorTable(game)[slug];
     if (!entry) throw new Error(`no actor ${slug}`);
-    const model = actorModel(resources.base, entry[0], entry[1], game);
+    const model = actorModel(resources.base, entry, game);
     const token = model && renderToken(resources, modelTriangles(resources, model));
     if (!token) return [];
     return [
