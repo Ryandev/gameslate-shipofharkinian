@@ -1,0 +1,53 @@
+name: Bug report
+description: Something did not work, or showed the wrong thing, for Ocarina of Time or Majora's Mask
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. This page is public: do not paste passwords, API keys, pairing codes or anything else private.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead. A picture of GameSlate's own screen helps; leave out pictures of a game.
+    validations:
+      required: true
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - Ocarina of Time (Ship of Harkinian)
+        - Majora's Mask (2 Ship 2 Harkinian)
+    validations:
+      required: true
+  - type: input
+    id: port-version
+    attributes:
+      label: Ship of Harkinian or 2 Ship 2 Harkinian version
+      description: For example "9.1.2".
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Your PC's operating system
+      options:
+        - Windows
+        - Linux
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: gameslate-version
+    attributes:
+      label: GameSlate version
+      description: Shown in GameSlate's Settings, under About.
+    validations:
+      required: true
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      description: Shown beside the game's plugin in Settings, if you can see it.
