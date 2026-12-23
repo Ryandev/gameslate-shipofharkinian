@@ -80,7 +80,7 @@
   it poses where the object holds several (never a prop's, such as the Happy Mask Salesman's Deku
   Mask) or the display lists it draws (those in the colours its code gives them), with something drawn; a
   face has the textures its actor's code gives it, eyes open unless that has them shut; a person with a Characters picture is
-  drawn as the picture. Every name on the Map has a token, except where the picture would tell who
+  drawn as the picture. Every person, enemy and boss named on the Map has a token, except where the picture would tell who
   someone is or the core makes no slug of the name ('??? (Hand)'); the shopkeepers
   and gallery owners one actor plays have a name and a token each, and kinds sharing a name share a token.
   _(found 2026-12-21 building the pictures: Gorman's token drew nothing, the Salesman's the Deku

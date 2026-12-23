@@ -186,12 +186,15 @@ describe("Majora's Mask builds", () => {
     });
 
     it("MM-22: names a live shopkeeper by the params he spawned with", () => {
-        const npcs = [0x3e0, 0x3e1, 0x2].map(params => ({ id: 0x0135, params }));
+        /* En_Sob1's profile gives En_Ossan's id, which Actor_Spawn copies: live, no actor is 0x135 */
+        const npcs = [0x3e0, 0x3e1, 0x2, 0, 1].map(params => ({ id: 0x002a, params }));
         const state = twoShipPlugin.createSession(pc(undefined, undefined, npcs))?.poll();
         expect(state?.npcs?.map(npc => npc.label)).toEqual([
             'Zora Shopkeeper',
             'Goron Shopkeeper',
             'Bomb Shop Owner',
+            'Trading Post Shopkeeper',
+            'Shopkeeper',
         ]);
     });
 

@@ -192,6 +192,11 @@ export function getMmEnemyLabel(actorId: number, params: number): string | null 
 
 /* En_Sob1's shop is its params' low five bits (ENSOB1_GET_SHOPTYPE) */
 const SOB1_SHOP_MASK = 0x1f;
+const sob1Shop = (params: number) =>
+    ['Zora Shopkeeper', 'Goron Shopkeeper', 'Bomb Shop Owner'][params & SOB1_SHOP_MASK];
+/* En_Ossan's own two men, whose spawns hold nothing else */
+const CURIOSITY_SHOP_MAN = 0;
+const PART_TIME_WORKER = 1;
 /* En_Syateki_Man's two men differ by scene; their spawns do by this byte, 1 in Clock Town */
 const SYATEKI_MAN_MASK = 0xff;
 
@@ -199,12 +204,16 @@ const SYATEKI_MAN_MASK = 0xff;
  * z_en_ossan.h, z_en_sob1.h, z_en_syateki_man.c). Params no scene uses keep the table's name.
  * Used by the map pins too. */
 const MM_NPC_PARAM_LABELS = new Map<number, (params: number) => string | undefined>([
-    /* ENOSSAN_CURIOSITY_SHOP_MAN; 1 is the part-timer */
-    [0x002a, params => (params === 0 ? 'Trading Post Shopkeeper' : undefined)],
+    /* and, live, every En_Sob1: its profile holds En_Ossan's id, which Actor_Spawn copies
+     * (z_en_sob1.c, z_actor.c) */
     [
-        0x0135,
-        params => ['Zora Shopkeeper', 'Goron Shopkeeper', 'Bomb Shop Owner'][params & SOB1_SHOP_MASK],
+        0x002a,
+        params => {
+            if (params === CURIOSITY_SHOP_MAN) return 'Trading Post Shopkeeper';
+            return params === PART_TIME_WORKER ? undefined : sob1Shop(params);
+        },
     ],
+    [0x0135, sob1Shop],
     [
         0x011d,
         params =>
