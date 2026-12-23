@@ -23,9 +23,12 @@ import { MM_COUNTER_ROW } from '../zelda/counter-row.js';
 import {
     METER_COUNTERS,
     MM_CHESTS_SET,
+    MM_CLEARS_SET,
     MM_COLLECT_SET,
     MM_SAVED_SWITCHES_SET,
     MM_WEEK_EVENTS_SET,
+    DUNGEON_ITEMS_SET,
+    ROOMS_ENTERED_SET,
 } from '../zelda/live.js';
 
 /* "Mask of Truth" → "Truth", "Postman's Hat" → "Postman": the slot shows the distinguishing word. */
@@ -335,7 +338,16 @@ export const catalogue: Catalogue = {
     items,
     counters,
     counterRow: MM_COUNTER_ROW,
-    flagSets: ['owls', MM_CHESTS_SET, MM_COLLECT_SET, MM_SAVED_SWITCHES_SET, MM_WEEK_EVENTS_SET],
+    flagSets: [
+        'owls',
+        MM_CHESTS_SET,
+        MM_COLLECT_SET,
+        MM_SAVED_SWITCHES_SET,
+        MM_CLEARS_SET,
+        MM_WEEK_EVENTS_SET,
+        DUNGEON_ITEMS_SET,
+        ROOMS_ENTERED_SET,
+    ],
     inventoryLayouts: [
         {
             kind: 'counters',

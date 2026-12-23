@@ -5,9 +5,12 @@ import {
     mmClearSet,
     mmSwitchSet,
     MM_CHESTS_SET,
+    MM_CLEARS_SET,
     MM_COLLECT_SET,
     MM_SAVED_SWITCHES_SET,
     MM_WEEK_EVENTS_SET,
+    DUNGEON_ITEMS_SET,
+    ROOMS_ENTERED_SET,
     noSaveRead,
     readsPlayersSave,
     zeldaPosition,
@@ -20,6 +23,7 @@ export interface MmSceneFlags {
     chests: number[];
     collect: number[];
     switches: number[];
+    clears: number[];
 }
 
 /* What the memory source reads each tick, already split into plain fields (see source.ts). */
@@ -63,6 +67,10 @@ export interface TwoShipRawSnapshot {
     chestFlags?: number;
     /** every scene's saved flags, the current scene's live ones in */
     sceneFlags?: MmSceneFlags;
+    /** builds that know where to look: each scene's rooms entered this cycle, one bit a room */
+    roomsEntered?: number[];
+    /** each temple's Boss Key, Compass and Map bits */
+    dungeonItems?: number[];
     /** in gameplay: the scene's live switch words (actorCtx.sceneFlags.switches) */
     switchFlags?: number[];
     /** in gameplay: the scene's live room-cleared word (actorCtx.sceneFlags.clearedRoom) */
@@ -243,7 +251,12 @@ function flagSetsFor(snap: TwoShipRawSnapshot): Pick<GameState, 'flagSets'> {
                   [MM_CHESTS_SET]: wordsBytes(snap.sceneFlags.chests),
                   [MM_COLLECT_SET]: wordsBytes(snap.sceneFlags.collect),
                   [MM_SAVED_SWITCHES_SET]: wordsBytes(snap.sceneFlags.switches),
+                  [MM_CLEARS_SET]: wordsBytes(snap.sceneFlags.clears),
               }),
+        ...(snap.roomsEntered === undefined
+            ? {}
+            : { [ROOMS_ENTERED_SET]: wordsBytes(snap.roomsEntered) }),
+        ...(snap.dungeonItems === undefined ? {} : { [DUNGEON_ITEMS_SET]: snap.dungeonItems }),
         ...(snap.switchFlags === undefined
             ? {}
             : { [mmSwitchSet(snap.sceneId)]: wordsBytes(snap.switchFlags) }),

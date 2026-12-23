@@ -84,9 +84,10 @@ export const SOH_CONTROL_9_1_2 = {
 /* Read only where verified (OotBuild.extras): the switch and room-clear words, saved and live, and
  * the double defense byte. offsetof from tools/probes/probe-soh.c against SoH's headers at 9.1.2
  * (0dc6989), on 2026-12-09; the same run reproduced sizeof(SaveContext) 138240, sceneFlags 0xec
- * (stride 0x1c), bgsFlag 0x3e and the live chest/collect words 0x2350/0x235c above. */
+ * (stride 0x1c), bgsFlag 0x3e and the live chest/collect words 0x2350/0x235c above. The
+ * rooms entered: the same probe on 2026-12-23. */
 export const SOH_EXTRAS_9_1_2 = {
-    save: { sceneFlagsSwitch: 0x4, sceneFlagsClear: 0x8, isDoubleDefenseAcquired: 0x3d },
+    save: { sceneFlagsSwitch: 0x4, sceneFlagsClear: 0x8, sceneFlagsRooms: 0x14, isDoubleDefenseAcquired: 0x3d },
     play: { actorFlagsSwitch: 0x2340, actorFlagsClear: 0x2354 },
 } as const;
 

@@ -2,12 +2,15 @@ import type { GamePlugin } from '@gameslate/sdk/plugin';
 import {
     MIN_HEAP_POINTER,
     MM_CHESTS_SET,
+    MM_CLEARS_SET,
     MM_CHEST_SET_PREFIX,
     MM_COLLECT_SET,
     MM_CLEAR_SET_PREFIX,
     MM_SAVED_SWITCHES_SET,
     MM_SWITCH_SET_PREFIX,
     MM_WEEK_EVENTS_SET,
+    DUNGEON_ITEMS_SET,
+    ROOMS_ENTERED_SET,
     PC_X64,
     readPtrAt,
 } from '../zelda/live.js';
@@ -15,6 +18,7 @@ import { createMmSession, type MmBuild } from './mm-reader.js';
 import {
     TWOSHIP_CONTROL_4_0_2,
     TWOSHIP_OFFSETS_4_0_2 as O,
+    TWOSHIP_PERM_SCENE_ROOMS_4_0_2,
     TWOSHIP_PLAY_BYTES_4_0_2,
     TWOSHIP_SUPPORTED_BUILDS,
 } from './offsets.js';
@@ -30,6 +34,7 @@ const TWOSHIP_4_0_2: MmBuild = {
     saveTailBytes: 0x1260,
     playBytes: TWOSHIP_PLAY_BYTES_4_0_2,
     control: TWOSHIP_CONTROL_4_0_2,
+    permSceneRooms: TWOSHIP_PERM_SCENE_ROOMS_4_0_2,
 };
 
 export const twoShipPlugin: GamePlugin = {
@@ -48,7 +53,10 @@ export const twoShipPlugin: GamePlugin = {
             MM_CHESTS_SET,
             MM_COLLECT_SET,
             MM_SAVED_SWITCHES_SET,
+            MM_CLEARS_SET,
             MM_WEEK_EVENTS_SET,
+            DUNGEON_ITEMS_SET,
+            ROOMS_ENTERED_SET,
         ],
         flagSetPrefixes: [MM_CHEST_SET_PREFIX, MM_SWITCH_SET_PREFIX, MM_CLEAR_SET_PREFIX],
     },

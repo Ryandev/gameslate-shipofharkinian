@@ -21,7 +21,7 @@ describe('sceneGeometry', () => {
         [0, { min: v(0, 0, 0), max: v(400, 40, 400) }],
         [1, { min: v(1000, 100, 0), max: v(1400, 100, 400) }],
     ]);
-    const scene = sceneGeometry(col, boxes, [0, 1, 2]);
+    const scene = sceneGeometry(col, { boxes, vertices: new Map() }, [0, 1, 2]);
 
     it('frames every floor, the pond bed included', () => {
         expect(scene?.bounds).toEqual({ xMin: 0, xMax: 1400, zMin: 0, zMax: 400 });
@@ -46,6 +46,6 @@ describe('sceneGeometry', () => {
     });
 
     it('is undefined without floors', () => {
-        expect(sceneGeometry({ ...col, polys: [] }, boxes, [0])).toBeUndefined();
+        expect(sceneGeometry({ ...col, polys: [] }, { boxes, vertices: new Map() }, [0])).toBeUndefined();
     });
 });

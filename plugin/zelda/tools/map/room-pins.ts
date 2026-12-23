@@ -1,4 +1,4 @@
-import type { Condition, MapLandmark } from '@gameslate/sdk';
+import type { MapLandmark } from '@gameslate/sdk';
 import type { ZeldaGame } from '../icons.js';
 import {
     MM_CHEST_GI_LABELS,
@@ -17,15 +17,14 @@ import {
     mmLastingChestCollectedBy,
     MM_SAVED_COLLECT_FLAGS,
     mmKeeseLabel,
-    OOT_SAVED_SWITCH_FLAGS,
     ootChestCollectedBy,
     ootKeeseLabel,
-    ootRoomClearedBy,
-    ootSwitchSetBy,
 } from '../../live.js';
 import { roundTo } from './affine.js';
+import { mmEnemyGoneWhen, ootEnemyGoneWhen } from './enemy-gone.js';
 import { mmCollectible } from './mm-collectibles.js';
 import type { MmCollectible } from './mm-collectibles.js';
+import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 /* Map pins for the chests, Gold Skulltulas, enemies and NPCs spawned in a layer's rooms. */
@@ -45,21 +44,9 @@ const OOT_EN_ZF = 0x0025;
 const OOT_EN_RD = 0x0090;
 const OOT_EN_WF = 0x01af;
 const OOT_EN_AM = 0x0054;
-const OOT_EN_IK = 0x0113;
-/*
- * Pinned enemies whose actor isn't in ACTORCAT_ENEMY (their InitVars in SoH 9.1.2's source), so a
- * cleared room doesn't stop them spawning (Actor_Spawn checks only that category): Leever (MISC),
- * Dark Link and the Iron Knuckle (BOSS; the Iron Knuckle has its own rule), Blade Trap (BG),
- * Flying Pot (PROP), Skullwalltula (NPC).
- */
-const OOT_PINNED_NOT_ENEMY_CATEGORY: ReadonlySet<number> = new Set([
-    0x001c, 0x0033, 0x0080, OOT_EN_IK, 0x011d, OOT_EN_SW,
-]);
 const MM_OBJ_WARPSTONE = 0x0223;
 const MM_EN_BOX = 0x0006;
 const MM_EN_FIREFLY = 0x000c;
-/* MM actor entries carry rotation flags above the id */
-export const MM_ACTOR_ID_MASK = 0x1fff;
 /** The scene whose two rupee chests get their own names. */
 const MM_SOUTH_CLOCK_TOWN_SCENE = 'Z2_CLOCKTOWER';
 
@@ -234,6 +221,7 @@ function trackedPin(
 
 function mainSetupPins(input: RoomPinsInput): MapLandmark[] {
     const { game, sceneKey, actors, rooms, inBounds } = input;
+    const enemyGoneWhen = game === 'oot' ? ootEnemyGoneWhen : mmEnemyGoneWhen;
     const pins: MapLandmark[] = [];
     for (const r of rooms) {
         (actors.get(r) ?? []).forEach((a, idx) => {
@@ -248,8 +236,7 @@ function mainSetupPins(input: RoomPinsInput): MapLandmark[] {
             const taken = tracked !== undefined && pins.some(p => p.id === tracked.id);
             /* a flag of its own is a find of its own, however near the last one */
             if ((tracked === undefined || taken) && isDuplicate(pins, label, a, dist)) return;
-            const goneWhen =
-                game === 'oot' && kind === 'enemy' ? ootEnemyGoneWhen(input.sceneNum, r, a) : undefined;
+            const goneWhen = kind === 'enemy' ? enemyGoneWhen(input.sceneNum, r, a) : undefined;
             pins.push({
                 id: tracked === undefined ? actorId : taken ? `${tracked.id}_${actorId}` : tracked.id,
                 ...pinBody(actor, a),
@@ -259,21 +246,6 @@ function mainSetupPins(input: RoomPinsInput): MapLandmark[] {
         });
     }
     return pins;
-}
-
-/**
- * When an OoT enemy pin's enemy won't be there, by the game's own rules. Actor_Spawn spawns no
- * ACTORCAT_ENEMY actor in a room whose clear flag is set. An Iron Knuckle (EnIk_Init) with a switch
- * flag in its params' high byte is gone once that flag is set (it sets it as it dies); without one,
- * one that isn't Nabooru (params 0) goes with the room's clear flag. Undefined: always there.
- */
-export function ootEnemyGoneWhen(scene: number, room: number, a: ActorSpawn): Condition | undefined {
-    if (a.id === OOT_EN_IK) {
-        const flag = (a.params >> 8) & 0xff;
-        if (flag !== 0xff) return flag < OOT_SAVED_SWITCH_FLAGS ? ootSwitchSetBy(scene, flag) : undefined;
-        return (a.params & 0xff) !== 0 ? ootRoomClearedBy(scene, room) : undefined;
-    }
-    return OOT_PINNED_NOT_ENEMY_CATEGORY.has(a.id) ? undefined : ootRoomClearedBy(scene, room);
 }
 
 const pinBody = ({ label, kind, spoilerFree }: ActorPin, a: ActorSpawn) => ({

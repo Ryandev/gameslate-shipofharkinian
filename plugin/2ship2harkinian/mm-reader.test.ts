@@ -1,4 +1,4 @@
-import { Bytes, evaluate, type Condition } from '@gameslate/sdk';
+import { Bytes, evaluate, type Condition, type GameState } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import {
@@ -6,6 +6,9 @@ import {
     mmChestSet,
     mmClearSet,
     mmCollectedBy,
+    mmDungeonMapHeld,
+    mmRoomEnteredBy,
+    mmSavedRoomClearedBy,
     mmSavedSwitchSetBy,
     mmSwitchSet,
 } from '../zelda/live.js';
@@ -64,6 +67,8 @@ function memoryOf(build: {
     const { save: s, play: p, actor: a } = build.offsets;
     ram.set(new TextEncoder().encode('ZELDA3'), at(build.save) + s.newf);
     v.setInt16(at(build.save) + s.healthCapacity, 0x60, le);
+    /* the Dungeon Map of the second temple, Snowhead */
+    ram[at(build.save) + s.invDungeonItems + 1] = 0x04;
     v.setInt16(at(build.save) + s.health, 0x30, le);
     v.setInt16(at(build.save) + s.rupees, 123, le);
     v.setInt32(at(build.save) + s.day, 2, le);
@@ -98,6 +103,9 @@ function memoryOf(build: {
             /* a bit no other word has: what outlives the cycle isn't what is open in it */
             const perm = at(build.save) + s.permSceneFlags + Number(scene) * s.permSceneStride;
             for (let i = 0; i < 5; i++) v.setUint32(perm + i * 4, 1 << 20, le);
+            /* the floors visited, then the rooms (PermanentSceneFlags 0x14 and 0x18) */
+            v.setUint32(perm + 0x14, 1 << 21, le);
+            v.setUint32(perm + 0x18, 1 << 22, le);
             const cycle = at(build.save) + s.cycleSceneFlags + Number(scene) * s.cycleSceneStride;
             words.forEach((w, i) => v.setUint32(cycle + i * 4, w, le));
         }
@@ -232,22 +240,43 @@ describe("Majora's Mask builds", () => {
         ['the N64 cartridge', (f: SceneFlagWords) => mmN64Plugin.createSession(n64(MM_N64_SYMBOLS.Play_Main, undefined, undefined, f))],
     ] as const;
 
-    it.each(builds)("MM-23: %s reads every scene's flags, the live scene's among them", (_, open) => {
+    it.each(builds)("MM-23: %s reads every scene's flags, the live scene's among them (MM-29)", (_, open) => {
         const state = open(inScene(0x21, 0x21))?.poll();
         if (!state) throw new Error('no state');
         const set = (of: (flag: number) => Condition, flags: number) =>
             Array.from({ length: flags }, (_f, i) => i).filter(f => evaluate(of(f), state) === 'met');
-        /* a scene Link isn't in: its saved words, the room-cleared one left alone */
+        /* a scene Link isn't in: its saved words */
         expect(set(f => mmChestCollectedBy(0x1b, f), 32)).toEqual([1]);
         expect(set(f => mmSavedSwitchSetBy(0x1b, f), 64)).toEqual([2, 32 + 3]);
         expect(set(f => mmCollectedBy(0x1b, f), 32)).toEqual([5]);
-        /* his own: saved or live, but a switch is as it stands now */
+        expect(set(r => mmSavedRoomClearedBy(0x1b, r), 32)).toEqual([4]);
+        /* his own: saved or live, but a switch and a cleared room are as they stand now */
         expect(set(f => mmChestCollectedBy(0x21, f), 32)).toEqual([6, 11]);
         expect(set(f => mmSavedSwitchSetBy(0x21, f), 64)).toEqual([12, 32 + 13]);
         expect(set(f => mmCollectedBy(0x21, f), 32)).toEqual([10, 16]);
+        expect(set(r => mmSavedRoomClearedBy(0x21, r), 32)).toEqual([3]);
         /* a third scene has none */
         expect(set(f => mmChestCollectedBy(0x49, f), 32)).toEqual([]);
         expect(set(f => mmCollectedBy(0x49, f), 32)).toEqual([]);
+    });
+
+    it('MM-30: reads the rooms entered in each scene and the Dungeon Maps held', () => {
+        const [[, onPc], [, onN64]] = builds;
+        const state = onPc(inScene(0x21, 0x21))?.poll();
+        const cartridge = onN64(inScene(0x21, 0x21))?.poll();
+        if (!state || !cartridge) throw new Error('no state');
+        const rooms = (scene: number, of: GameState) =>
+            Array.from({ length: 32 }, (_, r) => r).filter(r => evaluate(mmRoomEnteredBy(scene, r), of) === 'met');
+        expect([0x1b, 0x21, 0x49].map(scene => rooms(scene, state))).toEqual([[22], [22], []]);
+        const maps = (of: GameState) =>
+            [0x1b, 0x21, 0x49, 0x16].map(scene => {
+                const held = mmDungeonMapHeld(scene);
+                return held && evaluate(held, of);
+            });
+        expect(maps(state)).toEqual(['unmet', 'met', 'unmet', 'unmet']);
+        expect(maps(cartridge)).toEqual(['unmet', 'met', 'unmet', 'unmet']);
+        /* no verified offset there: unknown, never "not entered" */
+        expect(evaluate(mmRoomEnteredBy(0x1b, 3), cartridge)).toBe('unknown');
     });
 
     /* Play_GetOriginalSceneId: spring, the clean swamp and the inverted tower share the first
@@ -269,6 +298,7 @@ describe("Majora's Mask builds", () => {
         expect(byte('chests', own * 4 + 1)).toBe(1 << 3);
         expect(byte('collect', taken * 4 + 2)).toBe(1);
         expect(byte('switches', own * 8 + 1)).toBe(1 << 4);
+        expect(byte('clears', taken * 4)).toBe(1 << 3);
         /* and a map of either scene reads the same bit */
         for (const scene of [live, own])
             expect(evaluate(mmChestCollectedBy(scene, 11), state)).toBe('met');

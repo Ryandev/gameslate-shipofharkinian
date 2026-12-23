@@ -5,7 +5,8 @@ import type { SceneSpec } from '../data/specs.js';
 import { affineMatrix, computeAffine, inBounds, VIEW_H, VIEW_W } from './affine.js';
 import type { Affine } from './affine.js';
 import { calibrationLandmarks, pickCalibrationTriple } from './calibration.js';
-import { layerDrawing } from './floorplan.js';
+import { foggedDrawing, layerDrawing } from './floorplan.js';
+import { layerFog } from './fog.js';
 import { sceneGeometry } from './geometry.js';
 import type { SceneGeom } from './geometry.js';
 import { planLayers, roomsByHeight } from './layers.js';
@@ -73,14 +74,17 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
     const loopsOf = (r: number) => ctx.scene.rooms.get(r)?.loops ?? [];
     const inLayer = new Set(plan.rooms);
     const ghosts = plan.ownAffine ? [] : [...ctx.scene.rooms.keys()].filter(r => !inLayer.has(r));
-    const drawing = layerDrawing({
-        affine,
-        waterLoops: plan.ownAffine
-            ? plan.rooms.flatMap(r => ctx.scene.roomWater.get(r)?.loops ?? [])
-            : ctx.scene.waterLoops,
-        ghostRooms: ghosts.map(loopsOf),
-        rooms: plan.rooms.map(loopsOf),
-    });
+    const fog = layerFog(ctx, ctx.scene, plan.rooms);
+    const drawing = fog
+        ? foggedDrawing(affine, fog.shapes)
+        : layerDrawing({
+              affine,
+              waterLoops: plan.ownAffine
+                  ? plan.rooms.flatMap(r => ctx.scene.roomWater.get(r)?.loops ?? [])
+                  : ctx.scene.waterLoops,
+              ghostRooms: ghosts.map(loopsOf),
+              rooms: plan.rooms.map(loopsOf),
+          });
     const triple = pickCalibrationTriple({
         affine,
         layerRooms: plan.rooms,
@@ -107,6 +111,7 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
         headingOffsetDeg: HEADING_OFFSET_DEG,
         headingSign: HEADING_SIGN,
         landmarks: [...calibrationLandmarks(triple), ...pins],
+        ...(fog ? { exploredWhen: fog.exploredWhen } : {}),
     };
     return { plan, layer, drawing, affine, nav };
 }
@@ -140,8 +145,13 @@ export function buildLocationMap(
     data: SceneData,
 ): LocationMap | undefined {
     const allRooms = [...data.actors.keys()];
-    const scene = sceneGeometry(data.collision, data.roomBoxes, allRooms);
+    const scene = sceneGeometry(
+        data.collision,
+        { boxes: data.roomBoxes, vertices: data.roomVertices },
+        allRooms,
+    );
     if (!scene) return undefined;
+    const byExtent = sceneGeometry(data.collision, { boxes: data.roomBoxes, vertices: new Map() }, allRooms) ?? scene;
     const lowest = roomsByHeight(scene)[0];
     const sceneNum = getSceneNumber(game, spec);
     const ctx: Ctx = {
@@ -154,7 +164,7 @@ export function buildLocationMap(
         sceneNum,
         crossings: sceneCrossings({ game, sceneNum, sceneKey: spec.scene, doors: data.transitionActors }),
     };
-    const plans = planLayers(spec.id, scene);
+    const plans = planLayers(spec.id, byExtent, r => scene.rooms.get(r)?.ownMedY);
     const navs = sceneNavs(scene.rooms, plans, ctx.crossings);
     const layers = plans.map((plan, i) => {
         const nav = navs[i];

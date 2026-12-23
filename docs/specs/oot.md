@@ -98,3 +98,10 @@
 - **OOT-27** A Piece of Heart lying in the open is a pin, for either age, and goes once taken, wherever
   Link is; the Tektite Grotto's ticks in the checklist too. One the game lists where Link never meets it
   (Gerudo's Fortress as a child) is none. _(found 2026-12-23, as MM-26)_
+- **OOT-28** A dungeon's map hides the rooms Link hasn't been in, by the spoiler level (the core's
+  MAP-19): a flat fog at "What's left, not what it is", not drawn at "Only what I've found". The rooms
+  are those the game's own save keeps for its dungeon map, in the ten dungeons it keeps them for
+  (the Deku Tree to the Ice Cavern); holding the dungeon's Map draws every room, as it shows them in the
+  game. A room that can't be read is drawn, and where rooms lie over one another the shared part is drawn
+  with either. _(the maintainer, 2026-12-23: "if the game supports it, we support it too (fog of
+  war)"; gameslate-shipofharkinian#8)_

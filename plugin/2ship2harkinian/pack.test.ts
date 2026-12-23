@@ -378,6 +378,14 @@ describe('2ship2harkinian wrapper gaps', () => {
     });
 });
 
+describe("MM-29, MM-30: the sets the fog and the enemies' pins read", () => {
+    it('are declared, and an older wrapper may leave them out: every room drawn, every pin kept', () => {
+        const sets = ['clears', 'dungeonItems', 'rooms'];
+        expect(twoShipPlugin.wrapperMayOmit?.flagSets).toEqual(expect.arrayContaining(sets));
+        expect(catalogue.flagSets).toEqual(expect.arrayContaining(sets));
+    });
+});
+
 describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", () => {
     const mission = (id: string) => {
         const m = catalogue.missions.find(x => x.id === id);

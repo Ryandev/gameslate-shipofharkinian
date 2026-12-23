@@ -11,6 +11,9 @@ import { Reader } from './reader.js';
 
 const RESOURCE_HEADER_BYTES = 64;
 
+/** MM's actor entries carry rotation flags above the id. */
+export const MM_ACTOR_ID_MASK = 0x1fff;
+
 /** One actor spawn: its id (MM's with flag bits), position, raw x and z rotation words and params. */
 export interface ActorSpawn {
     id: number;

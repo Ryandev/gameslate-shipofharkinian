@@ -5,6 +5,7 @@ import {
     mmChestSet,
     mmCollectedBy,
     mmRoomClearedBy,
+    mmSavedRoomClearedBy,
     mmSavedSwitchSetBy,
     mmSwitchSetBy,
     mmWeekEvent,
@@ -87,6 +88,7 @@ describe('decodeTwoShipSnapshot', () => {
                 chests: words(120, 0x1b, 1 << 9),
                 collect: words(120, 0x1b, 1 << 28),
                 switches: words(240, 0x1b * 2 + 1, 1 << 10),
+                clears: words(120, 0x1b, 1 << 5),
             },
             weekEventReg: Array.from({ length: 100 }, (_, i) => (i === 81 ? 0x08 : 0)),
         });
@@ -95,6 +97,7 @@ describe('decodeTwoShipSnapshot', () => {
         expect([9, 28].map(f => met(mmCollectedBy(0x1b, f)))).toEqual(['unmet', 'met']);
         /* the second of a scene's two switch words: flag 0x20 + 10 */
         expect([10, 42].map(f => met(mmSavedSwitchSetBy(0x1b, f)))).toEqual(['unmet', 'met']);
+        expect([5, 9].map(r => met(mmSavedRoomClearedBy(0x1b, r)))).toEqual(['met', 'unmet']);
         expect(met(mmChestCollectedBy(0x46, 9))).toBe('unmet');
         expect(met(mmWeekEvent(81, 0x08))).toBe('met');
         expect(met(mmWeekEvent(80, 0x08))).toBe('unmet');

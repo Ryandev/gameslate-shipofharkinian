@@ -4,8 +4,8 @@ import { FLOOR_PROPERTY_VOID, floorPropertyOf } from './collision.js';
 /*
  * The walkable floor of a scene, from its collision: polygons facing up (normal y above
  * FLOOR_MIN_NORMAL_Y) that don't void the player out. A floor under a water box's surface is
- * the bed of that water; the rest is sorted into rooms by the rooms' drawn extents, since
- * collision carries no room numbers.
+ * the bed of that water. Each is filed under every room that draws it, since collision carries no
+ * room numbers.
  */
 
 /** Steeper than this (about 70° from level) is a wall or a slope Link slides off. */
@@ -23,6 +23,18 @@ export interface Box {
     min: Vec3;
     max: Vec3;
 }
+
+/** What a scene's rooms draw, by room. */
+export interface DrawnRooms {
+    boxes: ReadonlyMap<number, Box>;
+    /** the room's drawn vertices, by their `placeOf` */
+    vertices: ReadonlyMap<number, ReadonlyMap<string, Vec3>>;
+}
+
+const placeOf = (p: Vec3): string => `${p.x},${p.y},${p.z}`;
+
+export const verticesByPlace = (points: readonly Vec3[]): ReadonlyMap<string, Vec3> =>
+    new Map(points.map(p => [placeOf(p), p]));
 
 export interface SceneFloors {
     /** every floor, the water beds included */
@@ -108,16 +120,59 @@ export function roomOf(t: Triangle, rooms: ReadonlyMap<number, Box>): number {
     return best;
 }
 
-export function sceneFloors(col: Collision, rooms: ReadonlyMap<number, Box>): SceneFloors {
+/** The rooms with the highest count, in room order; none when every count is 0. */
+function highest(rooms: Iterable<number>, countOf: (room: number) => number): number[] {
+    let best: number[] = [];
+    let most = 1;
+    for (const room of rooms) {
+        const count = countOf(room);
+        if (count > most) [best, most] = [[room], count];
+        else if (count === most) best.push(room);
+    }
+    return best;
+}
+
+/** The rooms that draw the most of a floor's corners; none when no room draws any. */
+export function roomsDrawing(t: Triangle, vertices: DrawnRooms['vertices']): number[] {
+    const corners = t.map(placeOf);
+    return highest(vertices.keys(), r => corners.filter(c => vertices.get(r)?.has(c)).length);
+}
+
+/* the rooms that draw the most on a floor's level across its extent: a hall's one collision slab
+ * under a floor drawn in tiles shares no corner with them */
+function roomsLevelWith(t: Triangle, vertices: DrawnRooms['vertices']): number[] {
+    const box = boxOf(t);
+    if (!box) return [];
+    const { min, max } = box;
+    const on = (p: Vec3) =>
+        min.x <= p.x && p.x <= max.x &&
+        min.z <= p.z && p.z <= max.z &&
+        min.y - ROOM_Y_SLACK <= p.y && p.y <= max.y + ROOM_Y_SLACK;
+    return highest(vertices.keys(), r => [...(vertices.get(r)?.values() ?? [])].filter(on).length);
+}
+
+/*
+ * The rooms a floor is filed under: each that draws it, else the one whose extent holds it best.
+ * Rooms' extents overlap in every dungeon, so the extent alone often names the room beside it.
+ */
+function fileUnder(t: Triangle, rooms: DrawnRooms): number[] {
+    const drawing = roomsDrawing(t, rooms.vertices);
+    if (drawing.length) return drawing;
+    const level = roomsLevelWith(t, rooms.vertices);
+    return level.length ? level : [roomOf(t, rooms.boxes)];
+}
+
+export function sceneFloors(col: Collision, rooms: DrawnRooms): SceneFloors {
     const all = floorTriangles(col);
     const submerged = new Map<number, Triangle[]>();
     const byRoom = new Map<number, Triangle[]>();
     for (const t of all) {
         const floors = isSubmerged(t, col.waterBoxes) ? submerged : byRoom;
-        const room = roomOf(t, rooms);
-        const list = floors.get(room);
-        if (list) list.push(t);
-        else floors.set(room, [t]);
+        for (const room of fileUnder(t, rooms)) {
+            const list = floors.get(room);
+            if (list) list.push(t);
+            else floors.set(room, [t]);
+        }
     }
     return { all, submerged, byRoom };
 }

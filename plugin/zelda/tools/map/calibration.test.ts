@@ -63,8 +63,10 @@ describe('bestTriple', () => {
 
 describe('pickCalibrationTriple', () => {
     const room = (cx: number, cz: number, loops: RoomGeom['loops'] = []): RoomGeom => ({
+        cells: new Set(),
         loops,
         medY: 10,
+        ownMedY: 10,
         minY: 0,
         maxY: 20,
         cx,

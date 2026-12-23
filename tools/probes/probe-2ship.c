@@ -48,3 +48,8 @@ P(cycleSceneFlags_chest, (int)offsetof(CycleSceneFlags, chest));
 P(cycleSceneFlags_switch0, (int)offsetof(CycleSceneFlags, switch0));
 P(cycleSceneFlags_switch1, (int)offsetof(CycleSceneFlags, switch1));
 P(cycleSceneFlags_collectible, (int)offsetof(CycleSceneFlags, collectible));
+
+/* the rooms entered in a temple (PermanentSceneFlags), 24 of 28 bytes; a cycle entry's cleared rooms, 12 */
+P(permSceneFlags_rooms, (int)offsetof(PermanentSceneFlags, rooms));
+P(permSceneFlags_size, sizeof(PermanentSceneFlags));
+P(cycleSceneFlags_clearedRoom, (int)offsetof(CycleSceneFlags, clearedRoom));

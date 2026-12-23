@@ -1,7 +1,7 @@
 import { Bytes, evaluate } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
-import { ootRoomClearedBy, ootSwitchSetBy } from '../zelda/live.js';
+import { ootDungeonMapHeld, ootRoomClearedBy, ootRoomEnteredBy, ootSwitchSetBy } from '../zelda/live.js';
 import { SOH_EXTRAS_9_1_2 as X, SOH_OFFSETS_9_1_2 as O } from './offsets.js';
 import { shipOfHarkinianPlugin } from './source.js';
 
@@ -56,6 +56,24 @@ describe('Ship of Harkinian: what keeps enemies away, and the end-game flags', (
         expect(evaluate(ootRoomClearedBy(TOWER, 2), state)).toBe('unmet');
         expect(evaluate(ootSwitchSetBy(TOWER, 0x1a), state)).toBe('met');
         expect(evaluate(ootRoomClearedBy(11, 4), state)).toBe('met');
+    });
+
+    it('OOT-28: reads the rooms entered in each scene and the Dungeon Maps held', () => {
+        const { v, mem, sceneWord, memory } = process64();
+        const [FIRE_TEMPLE, ICE_CAVERN] = [4, 9];
+        /* SavedSceneFlags' rooms word, 0x14, and the floors after it, which are another thing */
+        v.setUint32(sceneWord(FIRE_TEMPLE, 0x14), (1 << 3) | (1 << 26), true);
+        v.setUint32(sceneWord(FIRE_TEMPLE, 0x18), 1 << 5, true);
+        /* the last dungeon with a map */
+        v.setUint32(sceneWord(ICE_CAVERN, 0x14), 1 << 11, true);
+        mem[SAVE + O.save.invDungeonItems + ICE_CAVERN] = 0x04;
+        const state = shipOfHarkinianPlugin.createSession(memory)?.poll();
+        if (!state) throw new Error('no state');
+        const rooms = Array.from({ length: 32 }, (_, r) => r);
+        const seen = (scene: number) => rooms.filter(r => evaluate(ootRoomEnteredBy(scene, r), state) === 'met');
+        expect([FIRE_TEMPLE, FIRE_TEMPLE + 1, ICE_CAVERN].map(seen)).toEqual([[3, 26], [], [11]]);
+        const held = [FIRE_TEMPLE, ICE_CAVERN].map(s => ootDungeonMapHeld(s));
+        expect(held.map(c => c && evaluate(c, state))).toEqual(['unmet', 'met']);
     });
 
     it("OOT-04: reads double defense and Ganon's Tower's boss key from the save", () => {

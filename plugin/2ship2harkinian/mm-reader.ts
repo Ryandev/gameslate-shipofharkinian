@@ -97,6 +97,8 @@ export interface MmBuild {
     /** a PlayState must be mapped this far to cover the fields read from it */
     playBytes: number;
     control?: MmControl;
+    /** the rooms entered within a PermanentSceneFlags entry, for a build where it's verified */
+    permSceneRooms?: number;
 }
 
 /** Where a running game keeps its state. */
@@ -113,13 +115,14 @@ const INV_ITEM_SLOTS = 48;
 const WEEK_EVENT_BYTES = 100;
 /* invStrayFairies[0..3] are the four temples'; [4] is Clock Town's fairy, counted outside them. */
 const CLOCK_TOWN_FAIRY_SLOT = 4;
+const TEMPLES = 4;
 const FORM_HUMAN = 4;
 /* Scenes with permanent/cycle scene flag entries. */
 const FLAGGED_SCENES = 120;
 /* A CycleSceneFlags entry's words (tools/probes: chest, switch0, switch1, clearedRoom,
  * collectible), and the PermanentSceneFlags' first five, the same */
 const SCENE_FLAG_ENTRY_BYTES = 20;
-const FLAG_ENTRY = { chest: 0, switch0: 4, switch1: 8, collectible: 16 } as const;
+const FLAG_ENTRY = { chest: 0, switch0: 4, switch1: 8, clearedRoom: 12, collectible: 16 } as const;
 
 type Fields = ReturnType<typeof fieldsOf>;
 
@@ -285,9 +288,10 @@ function sceneFlags(
 }
 
 /**
- * Every scene's chests, collectibles and saved switches: cycleSceneFlags, which the game loads
- * from the file and writes on leaving a scene, with the current scene's live words, which it
- * hasn't written yet. Switches are the live ones alone, since a switch can go off again.
+ * Every scene's chests, collectibles, saved switches and cleared rooms: cycleSceneFlags, which the
+ * game loads from the file and writes on leaving a scene, with the current scene's live words, which
+ * it hasn't written yet. Switches and cleared rooms are the live ones alone, since either can go off
+ * again.
  */
 function sceneFlagsEverywhere(
     b: MmBuild,
@@ -301,6 +305,7 @@ function sceneFlagsEverywhere(
     const chests = scenes.map(n => word(n, FLAG_ENTRY.chest));
     const collect = scenes.map(n => word(n, FLAG_ENTRY.collectible));
     const switches = scenes.flatMap(n => [word(n, FLAG_ENTRY.switch0), word(n, FLAG_ENTRY.switch1)]);
+    const clears = scenes.map(n => word(n, FLAG_ENTRY.clearedRoom));
     if (live && sceneId >= 0 && sceneId < FLAGGED_SCENES) {
         const own = mmFlagScene(sceneId);
         chests[own] = ((chests[own] ?? 0) | live.chest) >>> 0;
@@ -308,8 +313,26 @@ function sceneFlagsEverywhere(
             switches[own * SAVED_SWITCH_WORDS + i] = w;
         const taken = mmCollectScene(sceneId);
         collect[taken] = ((collect[taken] ?? 0) | live.collectible) >>> 0;
+        clears[taken] = live.clearedRooms;
     }
-    return { chests, collect, switches };
+    return { chests, collect, switches, clears };
+}
+
+/** Each scene's rooms entered this cycle (the game sets the save's own bit as Link enters), and each
+ * temple's Boss Key, Compass and Map bits. */
+function dungeonMaps(b: MmBuild, { h, head }: Save): Pick<Snapshot, 'roomsEntered' | 'dungeonItems'> {
+    const { permSceneFlags, permSceneStride, invDungeonItems } = b.save;
+    const rooms = b.permSceneRooms;
+    return {
+        dungeonItems: Array.from({ length: TEMPLES }, (_, i) => head.readUInt8(invDungeonItems + i)),
+        ...(rooms === undefined
+            ? {}
+            : {
+                  roomsEntered: Array.from({ length: FLAGGED_SCENES }, (_, scene) =>
+                      h.u32(permSceneFlags + scene * permSceneStride + rooms),
+                  ),
+              }),
+    };
 }
 
 function dungeonFields(
@@ -426,6 +449,7 @@ function readSnapshot(
         ...dungeonFields(b, head, sceneId),
         ...sceneFlags(b, s, sceneId, live),
         sceneFlags: sceneFlagsEverywhere(b, s, sceneId, live.flags),
+        ...dungeonMaps(b, s),
         ...(live.flags
             ? { switchFlags: live.flags.switches, clearedRooms: live.flags.clearedRooms }
             : {}),

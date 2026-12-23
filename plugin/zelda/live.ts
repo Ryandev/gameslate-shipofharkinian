@@ -376,6 +376,24 @@ export const ootCollectedBy = (scene: number, flag: number): BitCondition =>
 export const ootRoomClearedBy = (scene: number, room: number): BitCondition =>
     chestBit('clears', scene * SCENE_FLAG_BYTES, room);
 
+/**
+ * The rooms entered in each dungeon (SavedSceneFlags.rooms, one bit per room), streamed like the
+ * chests, and the byte a dungeon of its Map, Compass and Boss Key. Both games keep them, and set the
+ * room's bit on entering it (Map_InitRoomData, z_map_exp.c).
+ */
+export const ROOMS_ENTERED_SET = 'rooms';
+export const DUNGEON_ITEMS_SET = 'dungeonItems';
+const DUNGEON_MAP_BIT = 2;
+/* the Deku Tree to the Ice Cavern: the scenes whose rooms OoT keeps, numbered as their items are */
+const OOT_MAPPED_DUNGEONS = 10;
+
+export const ootRoomEnteredBy = (scene: number, room: number): BitCondition =>
+    chestBit(ROOMS_ENTERED_SET, scene * SCENE_FLAG_BYTES, room);
+
+/** Holding an OoT dungeon's Map; undefined for a scene whose rooms the game doesn't keep. */
+export const ootDungeonMapHeld = (scene: number): BitCondition | undefined =>
+    scene < OOT_MAPPED_DUNGEONS ? chestBit(DUNGEON_ITEMS_SET, scene, DUNGEON_MAP_BIT) : undefined;
+
 /** An OoT switch flag below 0x20 (SavedSceneFlags.swch); 0x20 and up are temporary, never saved. */
 export const ootSwitchSetBy = (scene: number, flag: number): BitCondition =>
     chestBit('switches', scene * SCENE_FLAG_BYTES, flag);
@@ -395,6 +413,8 @@ export const mmChestSet = (scene: number): string => `${MM_CHEST_SET_PREFIX}${sc
 export const MM_CHESTS_SET = 'chests';
 export const MM_COLLECT_SET = 'collect';
 export const MM_SAVED_SWITCHES_SET = 'switches';
+/** ... and a u32 a scene of its cleared rooms, one bit a room */
+export const MM_CLEARS_SET = 'clears';
 /** MM switch flags 0x00-0x3F and collectible flags 0x00-0x1F are kept in the save; the rest last
  * only while in the scene (Play_SaveCycleSceneFlags, z_play.c). */
 export const MM_SAVED_SWITCH_FLAGS = 0x40;
@@ -414,7 +434,8 @@ const MM_ORIGINAL_SCENE: ReadonlyMap<number, number> = new Map([
 
 /** The scene an MM scene's chest and switch flags are saved under. */
 export const mmFlagScene = (scene: number): number => MM_ORIGINAL_SCENE.get(scene) ?? scene;
-/** The scene an MM scene's collectible flags are saved under: the inverted temple keeps its own. */
+/** The scene an MM scene's collectible flags and cleared rooms are saved under: the inverted
+ * temple keeps its own. */
 export const mmCollectScene = (scene: number): number =>
     scene === MM_SCENE_STONE_TOWER_TEMPLE_INVERTED ? scene : mmFlagScene(scene);
 
@@ -435,6 +456,20 @@ export const mmLastingChestCollectedBy = (scene: number, flag: number, lasting: 
     any: [mmChestCollectedBy(scene, flag), mmCollectedBy(scene, lasting)],
 });
 
+/* each temple's scenes, in the order the save keeps their items; Stone Tower's is also inverted */
+const MM_TEMPLE_SCENES = [0x1b, 0x21, 0x49, 0x16];
+
+/** A room of an MM temple entered this cycle (PermanentSceneFlags.rooms, which the Song of Time
+ * empties); the inverted temple shares the upright one's. */
+export const mmRoomEnteredBy = (scene: number, room: number): BitCondition =>
+    chestBit(ROOMS_ENTERED_SET, mmFlagScene(scene) * SCENE_FLAG_BYTES, room);
+
+/** Holding an MM temple's Dungeon Map; undefined for a scene whose rooms the game doesn't keep. */
+export function mmDungeonMapHeld(scene: number): BitCondition | undefined {
+    const temple = MM_TEMPLE_SCENES.indexOf(mmFlagScene(scene));
+    return temple < 0 ? undefined : chestBit(DUNGEON_ITEMS_SET, temple, DUNGEON_MAP_BIT);
+}
+
 /** The save's week events (weekEventReg, 100 bytes), as `PACK_WEEKEVENTREG_FLAG(index, mask)`. */
 export const MM_WEEK_EVENTS_SET = 'weekEvents';
 export const mmWeekEvent = (index: number, mask: number): BitCondition => ({
@@ -444,6 +479,10 @@ export const mmWeekEvent = (index: number, mask: number): BitCondition => ({
 /** An MM switch flag as saved, for a flag below `MM_SAVED_SWITCH_FLAGS`. */
 export const mmSavedSwitchSetBy = (scene: number, flag: number): BitCondition =>
     chestBit(MM_SAVED_SWITCHES_SET, mmFlagScene(scene) * SCENE_SWITCH_BYTES, flag);
+
+/** An MM room's cleared bit as saved, one bit per room. */
+export const mmSavedRoomClearedBy = (scene: number, room: number): BitCondition =>
+    chestBit(MM_CLEARS_SET, mmCollectScene(scene) * SCENE_FLAG_BYTES, room);
 
 /**
  * MM's live switch flags (actorCtx.sceneFlags.switches, 128 flags) and room-cleared flags

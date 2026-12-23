@@ -78,6 +78,7 @@ const none = () => ({
     chests: new Array<number>(SCENES).fill(0),
     collect: new Array<number>(SCENES).fill(0),
     switches: new Array<number>(SCENES * 2).fill(0),
+    clears: new Array<number>(SCENES).fill(0),
 });
 
 /** A save with one kept flag set and nothing else. */

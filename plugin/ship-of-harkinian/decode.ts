@@ -1,8 +1,10 @@
 import type { EnemyActor, GamePhase, GameState, NpcActor } from '@gameslate/sdk';
 import {
+    DUNGEON_ITEMS_SET,
     meterCounters,
     noSaveRead,
     readsPlayersSave,
+    ROOMS_ENTERED_SET,
     zeldaPosition,
     type ZeldaSaveFields,
 } from '../zelda/live.js';
@@ -45,6 +47,10 @@ export interface SohRawSnapshot {
     /** Per-scene SavedSceneFlags switch (swch) and room-clear words, the current scene's live. */
     sceneSwitch?: number[];
     sceneClear?: number[];
+    /** builds that know where to look: each scene's rooms entered, one bit a room */
+    roomsEntered?: number[];
+    /** each dungeon's Boss Key, Compass and Map bits */
+    dungeonItems?: number[];
     /** gSaveContext.isDoubleDefenseAcquired (the last Great Fairy's gift). */
     doubleDefense?: boolean;
     /** inventory.dungeonItems[SCENE_GANONS_TOWER]: bit 0 the tower's boss key. */
@@ -262,6 +268,8 @@ function buildFlagSets(snap: SohRawSnapshot): Record<string, number[]> {
     if (snap.sceneChest) sets['chests'] = wordsToBytes(snap.sceneChest);
     if (snap.sceneSwitch) sets['switches'] = wordsToBytes(snap.sceneSwitch);
     if (snap.sceneClear) sets['clears'] = wordsToBytes(snap.sceneClear);
+    if (snap.roomsEntered) sets[ROOMS_ENTERED_SET] = wordsToBytes(snap.roomsEntered);
+    if (snap.dungeonItems) sets[DUNGEON_ITEMS_SET] = snap.dungeonItems;
     if (snap.sceneCollect) sets['collect'] = wordsToBytes(snap.sceneCollect);
     if (snap.itemGetInf) {
         sets['itemGetInf'] = snap.itemGetInf.flatMap(w => [w & 0xff, (w >>> 8) & 0xff]);

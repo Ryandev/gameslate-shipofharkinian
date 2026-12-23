@@ -106,3 +106,15 @@
 - **MM-28** A grotto's own map takes in its water as well as its floor, and draws it, so Link and what hangs
   over the water are on the map (the Bio Deku Baba grotto's Piece of Heart; Ocarina's grottos too).
   _(found 2026-12-23 by MM-27's check: that pin fell off the drawn frame)_
+- **MM-29** An enemy's pin goes once the game no longer puts the enemy there: its room cleared of
+  enemies (the first and second Gekko's too, and a Wolfos), wherever Link is, until the Song of Time
+  brings them back; or once the enemy's own saved flag says it is beaten (an Eyegore, a Fighter
+  Pirate, a Skulltula, a Big Poe, a Big Octo, Captain Keeta), and a Big Octo's once Woodfall Temple is
+  cleared. An enemy a cleared
+  room keeps (a Skullwalltula, a Blade Trap, a Flying Pot, the Gerudo Pirates and their Leader, Igos du Ikana) keeps its pin. _(found
+  2026-12-23: only Ocarina's went, OOT-05)_
+- **MM-30** A temple's map hides the rooms Link hasn't been in this cycle, by the spoiler level (the
+  core's MAP-19), as OOT-28: from the rooms the game's own save keeps for its dungeon map. The Song of
+  Time hides them again, as it does in the game, and the inverted Stone Tower Temple shares the upright
+  one's rooms. _(the maintainer, 2026-12-23: "if the game supports it, we support it too (fog of
+  war)"; gameslate-shipofharkinian#8)_

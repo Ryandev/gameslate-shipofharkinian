@@ -89,6 +89,9 @@ export const TWOSHIP_CONTROL_4_0_2 = {
 /* sizeof(PlayState) on that build (the same probe) */
 export const TWOSHIP_PLAY_BYTES_4_0_2 = 0x1b2b0;
 
+/* offsetof(PermanentSceneFlags, rooms) on that build (the same probe, 2026-12-23) */
+export const TWOSHIP_PERM_SCENE_ROOMS_4_0_2 = 0x18;
+
 /* ELF build ids the offsets above were verified against (memory-offsets.md). */
 export const TWOSHIP_SUPPORTED_BUILDS: ReadonlyMap<string, { region: string }> = new Map([
     ['6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86', { region: '2s2h-4.0.2-linux-x64' }],

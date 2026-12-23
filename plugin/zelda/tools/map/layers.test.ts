@@ -4,8 +4,10 @@ import type { RoomGeom, SceneGeom } from './geometry.js';
 import { planLayers } from './layers.js';
 
 const room = (medY: number, x = 0): RoomGeom => ({
+    cells: new Set(),
     loops: [],
     medY,
+    ownMedY: medY,
     minY: medY - 10,
     maxY: medY + 10,
     cx: x,
@@ -13,6 +15,7 @@ const room = (medY: number, x = 0): RoomGeom => ({
     extent: { xMin: x, xMax: x + 400, zMin: 0, zMax: 300 },
 });
 const scene = (heights: number[], allRooms = heights.map((_, i) => i)): SceneGeom => ({
+    grid: 10,
     bounds: { xMin: 0, xMax: 1000, zMin: 0, zMax: 1000 },
     allRooms,
     rooms: new Map(heights.map((y, i) => [i, room(y, i * 1000)])),
@@ -52,6 +55,15 @@ describe('planLayers', () => {
         ]);
     });
 
+    it('OOT-28: puts a room outside the split on the floor nearest its height, one with none on the top', () => {
+        const split = scene([0, 0, 0, 1000, 1000, 1000], [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+        const heights = new Map([[6, 100], [7, 900]]);
+        expect(planLayers('dungeon', split, r => heights.get(r)).map(l => [l.id, l.rooms])).toEqual([
+            ['dungeon-l2', [3, 4, 5, 7, 8]],
+            ['dungeon-l1', [0, 1, 2, 6]],
+        ]);
+    });
+
     it('gives each grotto a layer framed on its own floor', () => {
         const layers = planLayers('grottos', scene([0, 0], [0, 1, 2]));
         expect(layers.map(l => [l.id, l.name, l.rooms])).toEqual([
@@ -63,7 +75,7 @@ describe('planLayers', () => {
     });
 
     it("MM-28: frames a grotto with its own water, not another's", () => {
-        const flooded = { loops: [], extent: { xMin: 100, xMax: 500, zMin: -700, zMax: 200 } };
+        const flooded = { cells: new Set<number>(), loops: [], extent: { xMin: 100, xMax: 500, zMin: -700, zMax: 200 } };
         const layers = planLayers('grottos', { ...scene([0, 0]), roomWater: new Map([[0, flooded]]) });
         expect(layers[0]?.ownAffine).toEqual(computeAffine({ xMin: 0, xMax: 500, zMin: -700, zMax: 300 }));
         expect(layers[1]?.ownAffine).toEqual(computeAffine({ xMin: 1000, xMax: 1400, zMin: 0, zMax: 300 }));

@@ -2,8 +2,8 @@ import type { MapLandmark } from '@gameslate/sdk';
 import { mmCollectedBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
 import type { Collision } from './collision.js';
 import { exitPins } from './exit-pins.js';
+import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import type { ActorSpawn } from './scene-commands.js';
-import { MM_ACTOR_ID_MASK } from './room-pins.js';
 
 /*
  * Majora's Mask pins read from the scene itself: the exits (collision polygons that load another

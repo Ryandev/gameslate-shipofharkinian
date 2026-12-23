@@ -74,7 +74,7 @@ export interface OotControl {
 /** Reads verified for some builds only (SoH): without them the fields are left out, so the flags
  * they feed read unknown, not false. */
 export interface OotExtras {
-    save: { sceneFlagsSwitch: number; sceneFlagsClear: number; isDoubleDefenseAcquired: number };
+    save: { sceneFlagsSwitch: number; sceneFlagsClear: number; sceneFlagsRooms: number; isDoubleDefenseAcquired: number };
     play: { actorFlagsSwitch: number; actorFlagsClear: number };
 }
 
@@ -274,12 +274,30 @@ function spawnFlagWords(
     return { sceneSwitch, sceneClear };
 }
 
-/** Save bytes a few flags read: Ganon's Tower's dungeon items (every build), double defense (extras). */
-function saveExtras(b: OotBuild, save: Bytes): Pick<Snapshot, 'ganonsTowerItems' | 'doubleDefense'> {
+/** Save bytes a few flags read: Ganon's Tower's dungeon items (every build), double
+ * defense and the rooms entered (extras). */
+function saveExtras(
+    b: OotBuild,
+    save: Bytes,
+    f: Fields,
+): Pick<Snapshot, 'ganonsTowerItems' | 'doubleDefense' | 'roomsEntered' | 'dungeonItems'> {
     const x = b.extras;
+    const O = b.save;
     return {
         ganonsTowerItems: save.readUInt8(b.save.invDungeonItems + GANONS_TOWER_SCENE),
-        ...(x ? { doubleDefense: save.readUInt8(x.save.isDoubleDefenseAcquired) !== 0 } : {}),
+        dungeonItems: words(i => save.readUInt8(i), O.invDungeonItems, DUNGEON_SCENES, 1),
+        ...(x
+            ? {
+                  doubleDefense: save.readUInt8(x.save.isDoubleDefenseAcquired) !== 0,
+                  /* the save's own: the game sets a room's bit there as Link enters it */
+                  roomsEntered: words(
+                      i => f.u32(i),
+                      O.sceneFlags + x.save.sceneFlagsRooms,
+                      SAVED_SCENES,
+                      O.sceneFlagsStride,
+                  ),
+              }
+            : {}),
     };
 }
 
@@ -360,7 +378,7 @@ function readSnapshot(
         ...(live.playerInCutscene !== undefined ? { playerInCutscene: live.playerInCutscene } : {}),
         ...sceneFlagWords(b, f, sceneNum, live),
         ...spawnFlagWords(b, f, sceneNum, live),
-        ...saveExtras(b, save),
+        ...saveExtras(b, save, f),
         ...dungeonFields(b, save, sceneNum),
         pos: live.pos,
         yawU16: live.yawU16,

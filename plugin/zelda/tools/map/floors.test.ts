@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Collision, Vec3 } from './collision.js';
-import { floorTriangles, isSubmerged, roomOf, sceneFloors } from './floors.js';
+import { floorTriangles, isSubmerged, roomOf, roomsDrawing, sceneFloors, verticesByPlace } from './floors.js';
 import type { Box, Triangle } from './floors.js';
 
 const v = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
@@ -67,7 +67,47 @@ describe('roomOf', () => {
     });
 });
 
+const drawn = (...tris: Triangle[]) => verticesByPlace(tris.flat());
+
+describe('roomsDrawing', () => {
+    const floor = tri(0, 0, 0);
+    const [a, b] = floor;
+    it('is each room that draws the most of the floor’s corners', () => {
+        const places = new Map([
+            [1, drawn(tri(500, 0, 0))],
+            [2, verticesByPlace([a])],
+            [3, verticesByPlace([a, b])],
+            [4, verticesByPlace([b, a])],
+        ]);
+        expect(roomsDrawing(floor, places)).toEqual([3, 4]);
+        expect(roomsDrawing(floor, new Map([...places, [5, drawn(floor)]]))).toEqual([5]);
+    });
+    it('is none when no room draws a corner of it', () => {
+        expect(roomsDrawing(floor, new Map([[1, drawn(tri(500, 0, 0))]]))).toEqual([]);
+    });
+});
+
 describe('sceneFloors', () => {
+    /* rooms' extents overlap in every dungeon: room 1's box, the smaller, holds room 0's floor */
+    it('OOT-28: files a floor under each room that draws it, not the smaller room around it', () => {
+        const mine = tri(110, 0, 110);
+        const both = tri(210, 0, 210);
+        /* no corner of it is drawn, but room 0 draws on its level across it, and room 1 above it */
+        const slab = tri(110, 0, 200, 60);
+        const neither = tri(250, 0, 110);
+        const col: Collision = {
+            vertices: [...mine, ...both, ...slab, ...neither],
+            polys: [0, 3, 6, 9].map(i => ({ type: 0, vertices: [i, i + 1, i + 2], normalY: 1 })),
+            surfaces: [0],
+            waterBoxes: [],
+        };
+        const floors = sceneFloors(col, {
+            boxes: new Map([[0, box(0, -10, 0, 1000, 10, 1000)], [1, box(100, -10, 100, 300, 10, 300)]]),
+            vertices: new Map([[0, drawn(mine, both, tri(115, 0, 205))], [1, drawn(both, tri(115, 8, 205), tri(120, 8, 210))]]),
+        });
+        expect(floors.byRoom).toEqual(new Map([[0, [mine, both, slab]], [1, [both, neither]]]));
+    });
+
     it('sets the water beds apart and sorts the rest into rooms', () => {
         const col: Collision = {
             vertices: [...tri(10, 0, 10), ...tri(510, 0, 10), ...tri(10, -200, 10)],
@@ -79,7 +119,7 @@ describe('sceneFloors', () => {
             [0, box(0, -10, 0, 100, 10, 100)],
             [1, box(500, -10, 0, 600, 10, 100)],
         ]);
-        const floors = sceneFloors(col, rooms);
+        const floors = sceneFloors(col, { boxes: rooms, vertices: new Map() });
         expect(floors.all).toHaveLength(3);
         expect(floors.submerged).toEqual(new Map([[0, [tri(10, -200, 10)]]]));
         expect([...floors.byRoom].map(([r, ts]) => [r, ts.length])).toEqual([

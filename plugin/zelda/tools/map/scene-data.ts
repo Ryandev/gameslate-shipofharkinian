@@ -2,7 +2,7 @@ import type { ZeldaGame } from '../icons.js';
 import type { O2rArchive } from '../o2r.js';
 import { readCollision } from './collision.js';
 import type { Collision, Vec3 } from './collision.js';
-import { boxOf } from './floors.js';
+import { boxOf, verticesByPlace } from './floors.js';
 import type { Box } from './floors.js';
 import { Reader } from './reader.js';
 import { readSceneCommands } from './scene-commands.js';
@@ -22,6 +22,8 @@ export interface SceneData {
     exits: number[];
     /** room number → the extent of the room's drawn vertices (rooms with none are left out) */
     roomBoxes: Map<number, Box>;
+    /** room number → its drawn vertices, by place */
+    roomVertices: Map<number, ReadonlyMap<string, Vec3>>;
 }
 
 /* a Vtx resource: after the 64-byte header a u32 version word, the count, then 16-byte vertices
@@ -108,6 +110,7 @@ export function readSceneData(
     const actors = new Map<number, ActorSpawn[]>();
     const otherSetupActors = new Map<number, ActorSpawn[]>();
     const roomBoxes = new Map<number, Box>();
+    const roomVertices = new Map<number, ReadonlyMap<string, Vec3>>();
     scene.rooms.forEach((room, n) => {
         const main = readSceneCommands(mustRead(base, room), game);
         actors.set(n, main.actors);
@@ -116,7 +119,9 @@ export function readSceneData(
             .filter(f => f.startsWith(`${room}Vtx_`))
             .flatMap(f => readVertexPositions(mustRead(base, f)));
         const box = boxOf(vertices);
-        if (box) roomBoxes.set(n, box);
+        if (!box) return;
+        roomBoxes.set(n, box);
+        roomVertices.set(n, verticesByPlace(vertices));
     });
     return {
         collision: readCollision(mustRead(base, scene.collision)),
@@ -125,5 +130,6 @@ export function readSceneData(
         transitionActors: scene.transitionActors,
         exits: scene.exits,
         roomBoxes,
+        roomVertices,
     };
 }

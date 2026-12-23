@@ -8,6 +8,7 @@ import type { PlacedCrossing } from './nav.js';
 /* Hand-made rooms on two floors (no game data): which floor's graph each way through goes in. */
 
 const room = (medY: number): RoomGeom => ({
+    cells: new Set(),
     loops: [
         [
             [0, 0],
@@ -16,6 +17,7 @@ const room = (medY: number): RoomGeom => ({
         ],
     ],
     medY,
+    ownMedY: medY,
     minY: medY,
     maxY: medY,
     cx: 5,

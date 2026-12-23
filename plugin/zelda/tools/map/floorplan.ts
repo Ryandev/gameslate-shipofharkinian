@@ -1,6 +1,7 @@
 import type { FloorplanDrawing, FloorplanLayer } from '@gameslate/sdk';
 import { roundTo, toU, toV, VIEW_H, VIEW_W } from './affine.js';
 import type { Affine } from './affine.js';
+import type { CellShape, FogShapes } from './fog.js';
 import type { Loop } from './raster.js';
 
 /*
@@ -44,9 +45,11 @@ function gridPaths(): string[] {
 const shapePath = (affine: Affine, loops: readonly Loop[]): string =>
     loops.map(l => loopPath(affine, l)).join('');
 
+type Shapes = ReadonlyArray<readonly Loop[]>;
+
 function filledWithEdge(
     affine: Affine,
-    shapes: ReadonlyArray<readonly Loop[]>,
+    shapes: Shapes,
     fill: string,
     stroke: string,
     edge: Partial<FloorplanLayer>,
@@ -57,6 +60,35 @@ function filledWithEdge(
         { fill, fillRule: 'evenodd', paths },
         { stroke, strokeWidth: 1, ...edge, paths },
     ];
+}
+
+/* shapes that name the map cell they draw (MAP-19) */
+const cellShapes = (affine: Affine, shapes: readonly CellShape[]) => ({
+    paths: shapes.map(s => shapePath(affine, s.loops)),
+    cells: shapes.map(s => s.cell),
+});
+
+const gridLayer = (): FloorplanLayer => ({ stroke: GRID.colour, strokeWidth: 1, paths: gridPaths() });
+const canvas = { width: VIEW_W, height: VIEW_H, background: BACKGROUND };
+const waterFill = mix(WATER.fill, WATER.opacity, BACKGROUND);
+
+/**
+ * A floor whose rooms the map hides until they're entered (fog.ts): the grid, then its rooms' water
+ * and floors, each shape naming its cell. The scene's other floors aren't ghosted here: a ghost would
+ * tell of a room not entered, and its fog would lie over this floor's.
+ */
+export function foggedDrawing(affine: Affine, { water, floors, outlines }: FogShapes): FloorplanDrawing {
+    const drawn = (layer: Partial<FloorplanLayer>, shapes: readonly CellShape[]): FloorplanLayer[] =>
+        shapes.length ? [{ ...layer, ...cellShapes(affine, shapes) }] : [];
+    return {
+        ...canvas,
+        layers: [
+            gridLayer(),
+            ...drawn({ fill: waterFill, fillRule: 'evenodd' }, water),
+            ...drawn({ fill: ROOM.fill, fillRule: 'evenodd' }, floors),
+            ...drawn({ stroke: ROOM.stroke, strokeWidth: ROOM.strokeWidth }, outlines),
+        ],
+    };
 }
 
 export interface LayerDrawingInput {
@@ -74,15 +106,13 @@ export function layerDrawing({
     rooms,
 }: LayerDrawingInput): FloorplanDrawing {
     return {
-        width: VIEW_W,
-        height: VIEW_H,
-        background: BACKGROUND,
+        ...canvas,
         layers: [
-            { stroke: GRID.colour, strokeWidth: 1, paths: gridPaths() },
+            gridLayer(),
             ...filledWithEdge(
                 affine,
                 [waterLoops],
-                mix(WATER.fill, WATER.opacity, BACKGROUND),
+                waterFill,
                 WATER.stroke,
                 { strokeOpacity: WATER.opacity },
             ),

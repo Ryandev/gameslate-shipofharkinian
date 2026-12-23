@@ -40,10 +40,21 @@ function at<T>(xs: readonly T[], i: number): T {
 export const roomsByHeight = (scene: SceneGeom): RoomEntry[] =>
     [...scene.rooms].sort((a, b) => a[1].medY - b[1].medY);
 
-function mergeUnassigned(layers: LayerPlan[], allRooms: number[], assigned: Set<number>): void {
-    const unassigned = sortedNumbers(allRooms.filter(r => !assigned.has(r)));
-    const first = layers[0];
-    if (unassigned.length && first) first.rooms = [...first.rooms, ...unassigned].sort(byNumber);
+/** A room's median floor height, by the floors only it draws; undefined for a room with none. */
+export type HeightOf = (room: number) => number | undefined;
+
+/* a room outside the split goes on the layer holding the room nearest its height, or the first */
+function mergeUnassigned(layers: LayerPlan[], scene: SceneGeom, assigned: Set<number>, heightOf: HeightOf): void {
+    const split = layers.flatMap(layer =>
+        layer.rooms.map(r => ({ layer, medY: scene.rooms.get(r)?.medY ?? 0 })),
+    );
+    for (const room of sortedNumbers(scene.allRooms.filter(r => !assigned.has(r)))) {
+        const height = heightOf(room);
+        const off = (medY: number) => (height === undefined ? 0 : Math.abs(medY - height));
+        const [near] = [...split].sort((a, b) => off(a.medY) - off(b.medY));
+        const layer = height === undefined ? layers[0] : near?.layer;
+        if (layer) layer.rooms = [...layer.rooms, room].sort(byNumber);
+    }
 }
 
 /* a grotto that is mostly water is framed with it: Link swims there, and finds hang over it */
@@ -57,7 +68,7 @@ const withWater = (floor: Extent, water: RoomWater | undefined): Extent =>
               zMax: Math.max(floor.zMax, water.extent.zMax),
           };
 
-function planGrottos(locId: string, scene: SceneGeom): LayerPlan[] {
+function planGrottos(locId: string, scene: SceneGeom, heightOf: HeightOf): LayerPlan[] {
     const layers: LayerPlan[] = [];
     const assigned = new Set<number>();
     for (const [r, room] of scene.rooms) {
@@ -70,7 +81,7 @@ function planGrottos(locId: string, scene: SceneGeom): LayerPlan[] {
             ownAffine: computeAffine(withWater(room.extent, scene.roomWater.get(r))),
         });
     }
-    mergeUnassigned(layers, scene.allRooms, assigned);
+    mergeUnassigned(layers, scene, assigned, heightOf);
     return layers;
 }
 
@@ -107,7 +118,7 @@ function floorSplits(ys: number[]): number[] {
 const TWO_FLOOR_NAMES = ['B1/1F', '2F+'];
 const THREE_FLOOR_NAMES = ['B1/1F', '2F', '3F+'];
 
-function planFloors(locId: string, scene: SceneGeom, sorted: RoomEntry[]): LayerPlan[] {
+function planFloors(locId: string, scene: SceneGeom, sorted: RoomEntry[], heightOf: HeightOf): LayerPlan[] {
     const ys = sorted.map(e => e[1].medY);
     const bounds = [0, ...floorSplits(ys), sorted.length];
     const nLayers = bounds.length - 1;
@@ -122,18 +133,22 @@ function planFloors(locId: string, scene: SceneGeom, sorted: RoomEntry[]): Layer
         const yHi = Math.trunc(extent(sub.map(e => e[1].maxY), 'floor room maxYs').max + FLOOR_Y_PAD);
         layers.push({ id: `${locId}-l${li + 1}`, name: at(names, li), rooms, yRange: [yLo, yHi] });
     }
-    mergeUnassigned(layers, scene.allRooms, assigned);
+    mergeUnassigned(layers, scene, assigned, heightOf);
     return layers;
 }
 
-/** The layers, top priority first: grottos one each, a flat scene one, else up to three floors. */
-export function planLayers(locId: string, scene: SceneGeom): LayerPlan[] {
+/**
+ * The layers, top priority first: grottos one each, a flat scene one, else up to three floors.
+ * `scene` files floors by the rooms' extents, which the split's gaps and the floors' names were
+ * settled on; a room that has no floor there is placed by `heightOf`.
+ */
+export function planLayers(locId: string, scene: SceneGeom, heightOf: HeightOf = () => undefined): LayerPlan[] {
     const sorted = roomsByHeight(scene);
     const ys = sorted.map(e => e[1].medY);
     const ySpan = ys.length ? at(ys, -1) - at(ys, 0) : 0;
-    if (locId === GROTTOS_LOCATION && sorted.length > 1) return planGrottos(locId, scene);
+    if (locId === GROTTOS_LOCATION && sorted.length > 1) return planGrottos(locId, scene, heightOf);
     if (ySpan < MIN_MULTI_FLOOR_SPAN || sorted.length < MIN_MULTI_FLOOR_ROOMS) {
         return planSingle(locId, scene, ys);
     }
-    return planFloors(locId, scene, sorted);
+    return planFloors(locId, scene, sorted, heightOf);
 }

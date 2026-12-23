@@ -8,9 +8,11 @@ import { OOT_SCENES } from '../data/oot-scenes.js';
 import { O2rArchive } from '../o2r.js';
 import type { Vec3 } from './collision.js';
 import { rooftopScene } from './fixture-scene.js';
+import { boxOf, verticesByPlace } from './floors.js';
 import { buildLocationMap, layerForPin } from './location.js';
 import type { BuiltLayer } from './location.js';
 import { readSceneData } from './scene-data.js';
+import type { SceneData } from './scene-data.js';
 
 const archive = (files: Record<string, Uint8Array>): O2rArchive => {
     const bytes = zipSync(files);
@@ -44,6 +46,9 @@ describe('a location map from a scene', () => {
             min: { x: 1200, y: -300, z: 0 },
             max: { x: 2000, y: 200, z: 800 },
         });
+        for (const [room, box] of data.roomBoxes) {
+            expect(boxOf(data.roomVertices.get(room)?.values() ?? [])).toEqual(box);
+        }
     });
 
     it('is a valid location entry named from our own tables', () => {
@@ -129,6 +134,7 @@ describe('a location map from a scene', () => {
                 waterBoxes: collision.waterBoxes.map(w => ({ ...w, xMin: nearer(w.xMin) })),
             },
             roomBoxes: new Map([...data.roomBoxes].map(([r, b]) => [r, { min: moved(b.min), max: moved(b.max) }])),
+            roomVertices: new Map(),
             transitionActors: [],
             actors: new Map([[0, [heart(600, 1), heart(1060, 2)]], [1, []]]),
         });
@@ -198,5 +204,81 @@ describe('layerForPin', () => {
     it('skips layers whose frame does not show it, and is none when no frame does', () => {
         expect(layerForPin([far, low], [100, 0, 100])?.plan.id).toBe('low');
         expect(layerForPin([far, low], [5000, 0, 100])).toBeUndefined();
+    });
+});
+
+describe('OOT-28, MM-30: a dungeon map from a scene', () => {
+    const v = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
+    /* eight rooms in a row, four low and four high, each a triangle of its own; the extent of room 2,
+     * the smaller, holds room 1's floor, as neighbouring rooms' do in the games */
+    const floors = Array.from({ length: 8 }, (_, r): [Vec3, Vec3, Vec3] => {
+        const [x, y] = [r * 500, r < 4 ? 0 : 1000];
+        return [v(x, y, 0), v(x + 400, y, 0), v(x, y, 400)];
+    });
+    const boxes = new Map(floors.map(([a, b, c], r) => [r, { min: a, max: v(b.x, a.y, c.z) }]));
+    boxes.set(1, { min: v(400, -500, -500), max: v(1000, 500, 1000) });
+    boxes.set(2, { min: v(500, 0, 0), max: v(1400, 0, 400) });
+    const data: SceneData = {
+        collision: {
+            vertices: floors.flat(),
+            polys: floors.map((_, r) => ({ type: 0, vertices: [r * 3, r * 3 + 1, r * 3 + 2], normalY: 1 })),
+            surfaces: [0],
+            waterBoxes: [],
+        },
+        actors: new Map(floors.map((_, r) => [r, []])),
+        otherSetupActors: new Map(),
+        transitionActors: [],
+        exits: [],
+        roomBoxes: boxes,
+        roomVertices: new Map(floors.map((t, r) => [r, verticesByPlace(t)])),
+    };
+    const build = (game: 'oot' | 'mm', id: string, scene: SceneData = data) => {
+        const place = (game === 'oot' ? OOT_SCENES : MM_SCENES).find(s => s.id === id);
+        const map = place && buildLocationMap(game, place, scene);
+        if (!map) throw new Error(`no map of ${id}`);
+        return map.layers;
+    };
+    const cellsOf = (game: 'oot' | 'mm', id: string) =>
+        build(game, id).map(({ layer, drawing }) => ({
+            fog: layer.exploredWhen && Object.keys(layer.exploredWhen).sort(),
+            floors: drawing.layers.find(l => l.fill === '#13263e')?.cells,
+        }));
+
+    it.each([
+        ['oot', 'fire_temple'],
+        ['mm', 'woodfall_temple'],
+    ] as const)('%s %s: each floor fogs its own rooms, each room the floor it draws', (game, id) => {
+        const high = ['room-4', 'room-5', 'room-6', 'room-7'];
+        const low = ['room-0', 'room-1', 'room-2', 'room-3'];
+        expect(cellsOf(game, id)).toEqual([
+            { fog: high, floors: high },
+            { fog: low, floors: low },
+        ]);
+    });
+
+    it('has no fog in a place whose rooms the game keeps no record of', () => {
+        const none = { fog: undefined, floors: undefined };
+        expect(cellsOf('oot', 'gerudo_training_ground')).toEqual([none, none]);
+        expect(cellsOf('mm', 'pirates_fortress_interior')).toEqual([none, none]);
+    });
+
+    it('puts a walkway that also draws the hall below on the floor of its own', () => {
+        /* room 8 draws the four low rooms' floors, and room 7's second, high one is its alone */
+        const high: [Vec3, Vec3, Vec3] = [v(4000, 1000, 0), v(4400, 1000, 0), v(4000, 1000, 400)];
+        const { collision } = data;
+        const at = collision.vertices.length;
+        const walkway: SceneData = {
+            ...data,
+            collision: {
+                ...collision,
+                vertices: [...collision.vertices, ...high],
+                polys: [...collision.polys, { type: 0, vertices: [at, at + 1, at + 2], normalY: 1 }],
+            },
+            actors: new Map([...data.actors, [8, []]]),
+            /* by extent, room 7 takes its floor */
+            roomBoxes: new Map([...boxes, [7, { min: v(3500, 1000, 0), max: v(4400, 1000, 400) }], [8, { min: v(-9000, -9000, -9000), max: v(9000, 9000, 9000) }]]),
+            roomVertices: new Map([...data.roomVertices, [8, verticesByPlace([...floors.slice(0, 4).flat(), ...high])]]),
+        };
+        expect(build('oot', 'fire_temple', walkway).map(l => l.layer.rooms)).toEqual([[4, 5, 6, 7, 8], [0, 1, 2, 3]]);
     });
 });

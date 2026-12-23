@@ -148,9 +148,9 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's walk graphs from the oot.o2r i
     const sw = (flag: number): [Condition, string] => [ootSwitchSetBy(DEKU_TREE, flag), LABELS.switch];
     const cleared = (room: number): [Condition, string] => [ootRoomClearedBy(DEKU_TREE, room), LABELS.clear];
 
-    /* OOT-11: no way between the floors. Every one goes through room 3, the basement, whose drawn
-     * extent holds the lobby's and the basement rooms' smaller ones, so they take every floor and
-     * room 3 has none to walk: its four doors and the drop from the lobby have no area to reach */
+    /* OOT-11: the way between the floors is the drop from the lobby into room 3, the basement, and
+     * from there into room 9. Room 3's drawn extent holds its neighbours', so until floors were filed
+     * by what each room draws it had none to walk, and none of these */
     it("OOT-10, OOT-11: Inside the Deku Tree: each floor's rooms and doors", () => {
         expect(graphsOf('oot', 'deku_tree')).toEqual({
             'deku_tree-l2': {
@@ -162,13 +162,16 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's walk graphs from the oot.o2r i
                     [2, 1, 'door'],
                     [10, 0, 'door'],
                     [0, 10, 'door'],
+                    [0, '3 on l1', 'drop'],
                 ],
             },
             'deku_tree-l1': {
-                rooms: [4, 5, 6, 7, 8, 9, 11],
+                rooms: [3, 4, 5, 6, 7, 8, 9, 11],
                 links: [
                     [6, 5, 'door', ...sw(0x03)],
                     [5, 6, 'door'],
+                    [4, 3, 'door'],
+                    [3, 4, 'door'],
                     [7, 8, 'door'],
                     [8, 7, 'door'],
                     [9, 11, 'door', ...cleared(9)],
@@ -177,9 +180,18 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's walk graphs from the oot.o2r i
                     [7, 6, 'door'],
                     [4, 5, 'door', ...sw(0x04)],
                     [5, 4, 'door'],
+                    [3, 9, 'drop'],
+                    [3, 7, 'walk'],
+                    [7, 3, 'walk'],
                 ],
             },
         });
+    });
+
+    it("OOT-28: the Spirit Temple's walkway over the statue hall is on the floor its doors are", () => {
+        const { 'spirit_temple-l2': hall, 'spirit_temple-l3': top } = graphsOf('oot', 'spirit_temple');
+        expect([hall?.rooms.includes(5), hall?.rooms.includes(25)]).toEqual([true, false]);
+        expect(top?.rooms).toEqual(expect.arrayContaining([24, 25, 26]));
     });
 
     it("OOT-11: Dodongo's Cavern: the halls and doors between its two floors", () => {

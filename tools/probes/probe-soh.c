@@ -36,6 +36,8 @@ PS(actorFlagsSwitch, actorCtx.flags.swch);
 PS(actorFlagsClear, actorCtx.flags.clear);
 P(sceneFlagsSwitch, (int)offsetof(SavedSceneFlags, swch));
 P(sceneFlagsClear, (int)offsetof(SavedSceneFlags, clear));
+/* 2026-12-23: the rooms entered, 0x14 */
+P(sceneFlagsRooms, (int)offsetof(SavedSceneFlags, rooms));
 P(save_isDoubleDefenseAcquired, (int)offsetof(SaveContext, isDoubleDefenseAcquired));
 P(save_invDungeonItems, (int)offsetof(SaveContext, inventory.dungeonItems));
 P(scene_ganons_tower, SCENE_GANONS_TOWER);

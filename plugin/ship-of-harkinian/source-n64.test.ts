@@ -1,6 +1,7 @@
-import { Bytes } from '@gameslate/sdk';
+import { Bytes, evaluate } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
+import { ootDungeonMapHeld, ootRoomEnteredBy } from '../zelda/live.js';
 import { OOT_N64_CONTROL as C, OOT_N64_OFFSETS as O, OOT_N64_SYMBOLS as S } from './offsets-n64.js';
 import { ootN64Plugin } from './source-n64.js';
 
@@ -62,6 +63,17 @@ describe('Ocarina of Time on the N64', () => {
         expect(state?.counters).toMatchObject({ rupees: 123, healthPct: 50 });
         expect(state?.position).toMatchObject({ x: 100, z: -200, roomId: 2 });
         expect(state?.variant).toBe('vanilla');
+    });
+
+    it('OOT-28: leaves the rooms entered unknown, so all are drawn, and reads the Dungeon Maps held', () => {
+        const c = console64();
+        startGameplay(c, S.Play_Main);
+        c.ram[c.phys(S.gSaveContext) + O.save.invDungeonItems + FOREST_TEMPLE] = 0x04;
+        const state = ootN64Plugin.createSession(c.memory)?.poll();
+        if (!state) throw new Error('no state');
+        expect(evaluate(ootRoomEnteredBy(FOREST_TEMPLE, 0), state)).toBe('unknown');
+        const held = [FOREST_TEMPLE, FOREST_TEMPLE + 1].map(s => ootDungeonMapHeld(s));
+        expect(held.map(h => h && evaluate(h, state))).toEqual(['met', 'unmet']);
     });
 
     /* OOT-21: below 0 (0xFF) is the game's "no keys yet": z_parameter.c hides the counter and a
