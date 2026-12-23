@@ -12,8 +12,8 @@ import type { ModelPick } from '../model.js';
  * gameplay_keep, no model of their own) and the Great Deku Tree (part of its scene); Koume and
  * Kotake (object_tru, Koume's, faced away as tried for a picture; object_tro, tried for Kotake, is
  * Koume's kiosk and draws garbled: Kotake's own object_trt is untried as a picture), Pamela (her face is a
- * third segment texture the token renderer doesn't draw) and Kafei (object_test3 holds no
- * animation, so he'd stand in his bind pose, garbled).
+ * third segment texture the token renderer doesn't draw) and Kafei (object_test3 is the child the
+ * curse made him, which his text keeps back).
  */
 
 export interface Portrait {
@@ -83,7 +83,11 @@ export const MM_PORTRAITS: Readonly<Record<string, Portrait>> = {
     rosa_sisters: plain('object_rz'),
     toilet_hand: plain('object_bjt'),
     anjus_grandmother: plain('object_nb'),
-    kamaro: plain('object_yb'),
+    /* En_Yb dances with one of Link's animations */
+    kamaro: {
+        objectDir: 'object_yb',
+        pick: { anim: 'gPlayerAnim_alink_dance_loop', animObject: 'gameplay_keep' },
+    },
     grog: plain('object_hs'),
     gorman_brothers: plain('object_in'),
     shiro: plain('object_sdn'),

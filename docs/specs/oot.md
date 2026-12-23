@@ -80,3 +80,9 @@
   loads, posed, with its own face), as a map token is; an entry whose archive gives no right
   picture shows none. A summary never repeats its title (three words in a row). _(the maintainer, 2026-12-21: "your
   ref looks fine, the only thing I'd add is images if you can, like how enemies have pictures")_
+- **OOT-24** A Map token draws its actor, as MM-22: the model the actor's own code loads, from the
+  skeleton it poses (or the display lists it draws) where the object holds several, posed by an
+  animation, with something drawn, under the name its pin asks for; a person with a Characters
+  picture is drawn as the picture. _(found 2026-12-23 fixing MM-22: Medigoron's token drew nothing,
+  the Flare Dancer's a piece of Volvagia, the Lizalfos's a Dinolfos;
+  gameslate-shipofharkinian#3)_

@@ -99,7 +99,7 @@ describe("MM-20: the manual's people", () => {
         };
         for (const p of people) expect(p.icon, p.id).toBe(pictured(p.id));
         expect(people.filter(p => p.icon)).toHaveLength(Object.keys(MM_PORTRAITS).length);
-        /* two lights with no model, a model that faces away, an object with no animation */
+        /* two lights with no model, a model that faces away, a model that tells the twist */
         expect(people.filter(p => !p.icon).map(p => p.id)).toEqual([
             'person_tatl',
             'person_tael',

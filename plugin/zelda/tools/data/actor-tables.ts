@@ -1,32 +1,41 @@
 import type { ModelPick } from '../model.js';
-import { MM_PORTRAITS } from './portraits.js';
+import { MM_PORTRAITS, OOT_PORTRAITS, type Portrait } from './portraits.js';
 
 /*
  * Which object (model folder in the archive) draws each actor's map token, and its variant.
  * Ported from ACTOR_OBJECT_MAP and OOT_ACTOR_OBJECT_MAP in tools/extract-zelda-local-assets.py,
  * retired once this port matched its output.
  *
- * Majora's Mask names the skeleton (and, where the guess takes the wrong one, the animation) of
+ * An entry names the skeleton (and, where the guess takes the wrong one, the animation) of
  * every object that holds more than one: the guess takes the first, which is often a prop the
  * actor holds or another actor sharing the object (object_osn's Deku Mask, object_jg's drum,
- * object_mnk's rope, Odolwa's moths). Each is the skeleton the actor's SkelAnime_Init names
- * (zeldaret/mm). A person with a Ref picture draws the picture's model (`asPictured`).
+ * object_mnk's rope, Odolwa's moths, object_rd's Gibdo for the ReDead). Each is the skeleton the
+ * actor's SkelAnime_Init names (zeldaret/oot, zeldaret/mm). An Ocarina of Time object with no
+ * skeleton names the display lists its actor draws where it holds several (Majora's Mask's
+ * don't yet: #4). Eyes are named where the guess takes a shut pair, or another actor's. A person
+ * with a Ref picture draws the picture's model (`asPictured`).
  */
 
 export type ActorObject = readonly [objectDir: string, variant: string | null, pick?: ModelPick];
 
 /** A person's token, drawn from the model their Ref picture draws. */
-function asPictured(personId: string): ActorObject {
-    const portrait = MM_PORTRAITS[personId];
-    /* a plain throw: the pinned sdk (0.13) has no guardNotNull yet */
-    if (!portrait) throw new Error(`no Majora's Mask portrait ${personId}`);
-    return [portrait.objectDir, null, portrait.pick];
+function picturedIn(portraits: Readonly<Record<string, Portrait>>) {
+    return (personId: string): ActorObject => {
+        const portrait = portraits[personId];
+        /* a plain throw: the pinned sdk (0.13) has no guardNotNull yet */
+        if (!portrait) throw new Error(`no portrait ${personId}`);
+        return [portrait.objectDir, null, portrait.pick];
+    };
 }
+
+const asPictured = picturedIn(MM_PORTRAITS);
+const asPicturedOot = picturedIn(OOT_PORTRAITS);
 
 export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     anju: asPictured('anju'),
     armos: ['object_am', null],
-    aviel_pirate_leader: ['object_gla', null],
+    /* her live name; pirate_leader is her pin's */
+    aviel: ['object_gla', null],
     bad_bat: ['object_bat', null],
     bank_teller: ['object_boj', null],
     beamos: ['object_vm', null],
@@ -89,11 +98,10 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     /* object_gm holds no model: En_Gm loads object_in2 */
     gorman: asPictured('gorman'),
     gorman_bros: asPictured('gorman_brothers'),
-    gorman_troupe: asPictured('gorman'),
     goron: ['object_oF1d_map', null],
-    goron_baby: ['object_gk', null],
     /* not his drum's skeleton, nor its idle */
     goron_elder: ['object_jg', null, { skel: 'gGoronElderSkel', anim: 'gGoronElderIdleAnim' }],
+    goron_elders_son: ['object_gk', null],
     grog: asPictured('grog'),
     guard: ['object_sdn', null],
     guay: ['object_crow', null],
@@ -108,7 +116,18 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     jim: ['object_cs', null],
     /* perched, as Link meets him: the flying skeleton is all wings */
     kaepora_gaebora: ['object_owl', null, { skel: 'gOwlPerchingSkel', anim: 'gOwlPerchAnim' }],
-    kafei: ['object_test3', null],
+    /* En_Test3 is built on Link's code: his standing animation, and his own open eyes. The
+     * child he's met as: his pin names him where he stands (his Ref entry has no picture) */
+    kafei: [
+        'object_test3',
+        null,
+        {
+            anim: 'gPlayerAnim_link_normal_wait_free',
+            animObject: 'gameplay_keep',
+            eyes: 'gKafeiEyesOpenTex',
+            mouth: 'gKafeiMouthClosedTex',
+        },
+    ],
     kamaro: asPictured('kamaro'),
     keaton: ['object_kitan', null],
     keese: ['object_firefly', null],
@@ -138,7 +157,8 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     /* as a man, as in his Ref picture: the Gibdo would tell his curse */
     pamelas_father: asPictured('pamela_and_her_father'),
     peahat: ['object_ph', null],
-    pierre_scarecrow: ['object_ka', null],
+    pierre: ['object_ka', null],
+    pirate_leader: ['object_gla', null],
     playground_scrub: ['object_dnt', null],
     poe: ['object_po', null],
     poe_sister: ['object_po_sisters', null],
@@ -187,8 +207,10 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     bean_seller: ['object_ms', null],
     big_octo: ['object_bigokuta', null],
     big_poe: ['object_po_field', null],
-    biri: ['object_bl', null],
-    blade_trap: ['object_trap', null],
+    /* EnBili_Draw: segment 8 is the tentacles' texture */
+    biri: ['object_bl', null, { anim: 'gBiriDefaultAnim', eyes: 'gBiriTentacles0Tex' }],
+    /* not the landmine and unused spike beside it */
+    blade_trap: ['object_trap', null, { lists: ['gSlidingBladeTrapDL'] }],
     bonooru: ['object_ka', null],
     boss_chest: ['object_box', 'ornate'],
     bowling_girl: ['object_bg', null],
@@ -196,48 +218,75 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     business_scrub: ['object_shopnuts', null],
     carpenter: ['object_daiku', null],
     carpenter_boss: ['object_toryo', null],
+    /* the pins' name for Grog */
+    carpenters_son: ['object_hs', null],
     carpet_merchant: ['object_js', null],
     castle_guard: ['object_sd', null],
     chest: ['object_box', 'standard'],
-    cucco_lady: ['object_ane', null],
+    cucco_lady: [
+        'object_ane',
+        null,
+        { anim: 'gObjOsAnim_07D0', animObject: 'object_os_anime', eyes: 'gCuccoLadyEyeOpenTex' },
+    ],
     cursed_rich_man: ['object_ssh', null],
-    dampe: ['object_tk', null],
+    dampe: asPicturedOot('dampe'),
     dampes_ghost: ['object_tk', null],
-    dark_link: ['object_torch2', null],
-    darunia: ['object_du', null],
-    dead_hand: ['object_dh', null],
+    /* En_Torch2 is built on Link's code: Link's stance with a sword in hand */
+    dark_link: [
+        'object_torch2',
+        null,
+        { anim: 'gPlayerAnim_link_normal_wait', animObject: 'gameplay_keep' },
+    ],
+    darunia: asPicturedOot('darunia'),
+    /* En_Dh; the other skeleton is En_Dha's, one of the hands in the ground */
+    dead_hand: ['object_dh', null, { skel: 'object_dh_Skel_007E88', anim: 'object_dh_Anim_005880' }],
     deku_baba: ['object_dekubaba', null],
+    dinolfos: ['object_zf', null, { skel: 'gZfDinolfosSkel' }],
     diving_zora: ['object_zo', null],
     dodongo: ['object_dodongo', null],
-    flare_dancer: ['object_fd', null],
+    /* En_Fd loads object_fw; object_fd is Volvagia's */
+    flare_dancer: ['object_fw', null, { skel: 'gFlareDancerSkel', anim: 'gFlareDancerGettingUpAnim' }],
     floormaster: ['object_wallmaster', null],
-    flying_pot: ['object_tsubo', null],
-    freezard: ['object_fz', null],
-    gerudo_fighter: ['object_geldb', null],
+    /* En_Tubo_Trap draws the dungeons' pot, whole */
+    flying_pot: ['gameplay_dangeon_keep', null, { lists: ['gPotDL'] }],
+    /* whole, not over its chipped states and its breath */
+    freezard: ['object_fz', null, { lists: ['gFreezardIntactDL'] }],
+    gerudo_thief: ['object_geldb', null, { eyes: 'gGerudoRedEyeOpenTex' }],
     gerudo_guard: ['object_ge1', null],
+    gibdo: ['object_rd', null, { skel: 'gGibdoSkel' }],
     gohma_larva: ['object_gol', null],
-    goron: ['object_oF1d_map', null],
+    /* standing, as when spoken to (func_80A454CC, En_Go2) */
+    goron: ['object_oF1d_map', null, { anim: 'gGoronAnim_0021D0', eyes: 'gGoronCsEyeOpenTex' }],
     graveyard_boy: ['object_cs', null],
-    great_fairy: ['object_dy_obj', null],
-    grog: ['object_hs', null],
+    /* as she waits, not falling back into the fountain */
+    great_fairy: ['object_dy_obj', null, { anim: 'gGreatFairySittingAnim', eyes: 'gGreatFairyEyeOpenTex' }],
     guay: ['object_crow', null],
-    ingo: ['object_in', null],
-    iron_knuckle: ['object_ik', null],
-    kaepora_gaebora: ['object_owl', null],
+    ingo: asPicturedOot('ingo'),
+    /* not the armour breaking off Nabooru, nor its pieces */
+    iron_knuckle: ['object_ik', null, { skel: 'gIronKnuckleSkel', anim: 'gIronKnuckleWalkAnim' }],
+    kaepora_gaebora: asPicturedOot('kaepora_gaebora'),
     keese: ['object_firefly', null],
     king_zora: ['object_kz', null],
-    kokiri: ['object_km1', null],
-    koume_kotake: ['object_tr', null],
+    /* En_Ko takes its animations from object_os_anime */
+    kokiri: ['object_km1', null, { anim: 'gKokiriStandingAnim', animObject: 'object_os_anime' }],
+    /* both in one label: Kotake's skeleton, on her broom */
+    koume_kotake: ['object_tr', null, { skel: 'gKotakeSkel', eyes: 'gKotakeKoumeEyeOpenTex' }],
     lakeside_scientist: ['object_mk', null],
     leever: ['object_reeba', null],
     like_like: ['object_rr', null],
-    lizalfos: ['object_zf', null],
+    lizalfos: ['object_zf', null, { skel: 'gZfLizalfosSkel' }],
     mad_scrub: ['object_dekunuts', null],
-    malon: ['object_ma1', null],
-    medigoron: ['object_gm', null],
-    mido: ['object_md', null],
-    moblin: ['object_mb', null],
-    nabooru: ['object_nb', null],
+    malon: asPicturedOot('malon_and_talon'),
+    /* En_Gm draws the Gorons' model with his own animation, all object_gm holds */
+    medigoron: [
+        'object_oF1d_map',
+        null,
+        { anim: 'object_gm_Anim_0002B8', animObject: 'object_gm', eyes: 'gGoronCsEyeOpenTex' },
+    ],
+    mido: asPicturedOot('mido'),
+    /* the spear Moblin, two of En_Mb's three types; the third carries a club */
+    moblin: ['object_mb', null, { skel: 'gEnMbSpearSkel', anim: 'gEnMbSpearStandStillAnim' }],
+    nabooru: asPicturedOot('nabooru'),
     octorok: ['object_okuta', null],
     peahat: ['object_peehat', null],
     pierre: ['object_ka', null],
@@ -245,29 +294,32 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     poe_collector: ['object_ps', null],
     poe_sister: ['object_po_sisters', null],
     potion_granny: ['object_ds', null],
-    princess_ruto: ['object_ru1', null],
-    princess_zelda: ['object_zl4', null],
-    rauru: ['object_rl', null],
-    redead: ['object_rd', null],
+    princess_ruto: asPicturedOot('ruto_and_king_zora'),
+    princess_zelda: asPicturedOot('princess_zelda'),
+    rauru: asPicturedOot('rauru'),
+    redead: ['object_rd', null, { skel: 'gRedeadSkel' }],
     running_man: ['object_mm', null],
-    saria: ['object_sa', null],
+    saria: asPicturedOot('saria'),
     shabom: ['object_bubble', null],
-    sheik: ['object_xc', null],
+    sheik: asPicturedOot('sheik'),
     shellblade: ['object_sb', null],
     shopkeeper: ['object_ossan', null],
     skull_kid: ['object_skj', null],
     skulltula: ['object_st', null],
-    spike: ['object_ny', null],
+    /* EnNy_Draw draws all three */
+    spike: ['object_ny', null, { lists: ['gEnNyMetalBodyDL', 'gEnNyRockBodyDL', 'gEnNySpikeDL'] }],
     stalchild: ['object_skb', null],
     stalfos: ['object_sk2', null],
     stinger: ['object_ei', null],
-    tailpasaran: ['object_tp', null],
+    /* its head: a tail segment is a picture turned to the camera */
+    tailpasaran: ['object_tp', null, { lists: ['gTailpasaranHeadDL'] }],
     talon: ['object_ta', null],
     tektite: ['object_tite', null],
     torch_slug: ['object_bw', null],
     treasure_chest_man: ['object_ts', null],
     wallmaster: ['object_wallmaster', null],
+    white_wolfos: ['object_wf', null, { skel: 'gWolfosWhiteSkel', eyes: 'gWolfosWhiteEyeOpenTex' }],
     windmill_man: ['object_fu', null],
-    wolfos: ['object_wf', null],
+    wolfos: ['object_wf', null, { skel: 'gWolfosNormalSkel', eyes: 'gWolfosNormalEyeOpenTex' }],
     zora: ['object_zo', null],
 };

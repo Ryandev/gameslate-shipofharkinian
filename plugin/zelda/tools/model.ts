@@ -146,19 +146,64 @@ function readLimb(raw: Uint8Array): Limb {
     };
 }
 
+interface Pose {
+    root: [number, number, number];
+    rots: Array<[number, number, number]>;
+}
+
+const bindPose = (limbs: number): Pose => ({
+    root: [0, 0, 0],
+    rots: Array.from({ length: limbs }, () => [0, 0, 0]),
+});
+
+/* OANM's types: an object's own animation, and one of Link's (AnimationFactory.cpp) */
+const ANIM_NORMAL = 0;
+const ANIM_LINK = 1;
+/* one frame of Link's: the root's position, 21 limbs' rotations and a word for his face
+ * (AnimTaskQueue_AddLoadPlayerFrame, zeldaret/oot z_skelanime.c) */
+const LINK_LIMBS = 21;
+const LINK_FRAME_VALUES = (1 + LINK_LIMBS) * 3 + 1;
+
 /*
- * OANM (type 0): frame 0's root translation and each limb's rotation. With no animation, or one of
- * another type (Link's, curves: not read here), the skeleton keeps its bind pose, which is real.
+ * One of Link's animations: its OANM names the OPAM file holding the frames (a count of values,
+ * then the values, as SoH's PlayerAnimationFactory.cpp reads it); frame 0 as `idlePose` gives it.
+ * Dark Link, Kafei and Kamaro are posed with them.
  */
-function idlePose(anim: { path: string; raw: Uint8Array } | undefined, limbs: number) {
-    const rots: Array<[number, number, number]> = Array.from({ length: limbs }, () => [0, 0, 0]);
-    let root: [number, number, number] = [0, 0, 0];
+function linkPose(base: O2rArchive, animPath: string, body: Uint8Array, limbs: number): Pose {
+    const dataPath = asciiPaths(body, /misc\/link_animetion\/\w+/g)[0];
+    if (!dataPath) throw new Error(`${animPath} names no frames`);
+    const frames = getFile(base, dataPath).subarray(HEADER);
+    const view = new DataView(frames.buffer, frames.byteOffset, frames.byteLength);
+    if (frames.length < 4 + LINK_FRAME_VALUES * 2 || view.getUint32(0, true) < LINK_FRAME_VALUES)
+        throw new Error(`${dataPath}: damaged animation (${frames.length} bytes)`);
+    const triple = (joint: number): [number, number, number] => {
+        const at = 4 + joint * 6;
+        return [view.getInt16(at, true), view.getInt16(at + 2, true), view.getInt16(at + 4, true)];
+    };
+    const { rots } = bindPose(limbs);
+    for (let k = 0; k < Math.min(limbs, LINK_LIMBS); k++) rots[k] = triple(k + 1);
+    return { root: triple(0), rots };
+}
+
+/*
+ * OANM: frame 0's root translation and each limb's rotation. With no animation, or a curve (not
+ * read here), the skeleton keeps its bind pose, which is real.
+ */
+function idlePose(
+    base: O2rArchive,
+    anim: { path: string; raw: Uint8Array } | undefined,
+    limbs: number,
+): Pose {
+    const { rots } = bindPose(limbs);
+    let root: Pose['root'] = [0, 0, 0];
     if (!anim) return { root, rots };
     const body = anim.raw.subarray(HEADER);
     const damaged = (what: string) => new Error(`${anim.path}: damaged animation (${what})`);
     if (body.length < 4) throw damaged(`${body.length} bytes`);
     const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
-    if (view.getUint32(0, true) !== 0) return { root, rots };
+    const type = view.getUint32(0, true);
+    if (type === ANIM_LINK) return linkPose(base, anim.path, body, limbs);
+    if (type !== ANIM_NORMAL) return { root, rots };
     if (body.length < 16) throw damaged(`${body.length} bytes`);
     const dataCount = view.getUint32(6, true);
     if (14 + dataCount * 2 > body.length) throw damaged(`${dataCount} values`);
@@ -241,6 +286,12 @@ export function actorModel(
 export interface ModelPick {
     skel?: string;
     anim?: string;
+    /** the object holding `anim`, when it isn't the model's own (the Kokiri's object_os_anime,
+     * Link's animations in gameplay_keep) */
+    animObject?: string;
+    /** the display lists the actor draws, for an object with no skeleton: every list in it is
+     * drawn otherwise, broken pieces and other actors' too (object_trap's landmine) */
+    lists?: readonly string[];
     /** segment 8's texture */
     eyes?: string;
     /** segment 9's texture */
@@ -286,6 +337,16 @@ function objectModel(base: O2rArchive, actor: ModelSource): ActorModel | null {
         model.calls = mmChest(base, variant);
         return model;
     }
+    if (actor.pick.lists) {
+        const { skel, anim, animObject } = actor.pick;
+        if (skel ?? anim ?? animObject)
+            throw new Error(`objects/${objectDir}: a pick names display lists and a skeleton or animation`);
+        model.calls = actor.pick.lists.flatMap(name => {
+            const dl = pickedFile({ objectDir, magic }, name, 'TLDO');
+            return dl === undefined ? [] : [{ dl, matrix: identity() }];
+        });
+        return model;
+    }
     poseSkeleton(base, { files, magic }, actor, model);
     if (actor.pick.skel !== undefined && !model.calls.length)
         throw new Error(`objects/${objectDir}/${actor.pick.skel} poses no limbs`);
@@ -309,6 +370,19 @@ function pickedFile(
     return path;
 }
 
+/* the animation a pick names, in the model's own object or in the one the pick names */
+function pickedAnimation(
+    base: O2rArchive,
+    { anim, animObject }: ModelPick,
+    named: (name: string | undefined, kind: string) => string | undefined,
+): string | undefined {
+    if (animObject === undefined) return named(anim, 'MNAO');
+    if (anim === undefined) throw new Error(`a pick names ${animObject} and no animation in it`);
+    const path = `objects/${animObject}/${anim}`;
+    if (magicOf(base.read(path)) !== 'MNAO') throw new Error(`${path} is no MNAO in this archive`);
+    return path;
+}
+
 function poseSkeleton(
     base: O2rArchive,
     { files, magic }: { files: string[]; magic: Map<string, string> },
@@ -318,7 +392,7 @@ function poseSkeleton(
     const named = (name: string | undefined, kind: string) =>
         pickedFile({ objectDir: actor.objectDir, magic }, name, kind);
     const skel = named(actor.pick.skel, 'LKSO') ?? files.find(f => magic.get(f) === 'LKSO');
-    const pickedAnim = named(actor.pick.anim, 'MNAO');
+    const pickedAnim = pickedAnimation(base, actor.pick, named);
     if (!skel) {
         if (pickedAnim) throw new Error(`objects/${actor.objectDir} has no skeleton to pose with ${pickedAnim}`);
         return;
@@ -335,7 +409,7 @@ function poseSkeleton(
         ootChestLimbs(files, actor.variant, limbs);
     const anim =
         animPath === undefined ? undefined : { path: animPath, raw: getFile(base, animPath) };
-    const { root, rots } = idlePose(anim, limbs.length);
+    const { root, rots } = idlePose(base, anim, limbs.length);
     const visited = new Set<number>();
     const walk = (idx: number, parent: Mat4): void => {
         const limb = limbs[idx];

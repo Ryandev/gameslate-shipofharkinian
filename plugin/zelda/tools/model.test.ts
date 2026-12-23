@@ -17,20 +17,25 @@ function resource(magic: string, body: Uint8Array): Uint8Array {
 }
 
 /* OSKL: a limb count at +11, then each limb path behind a u32 length */
-function skeleton(limbPath: string): Uint8Array {
-    const body = new Uint8Array(19 + limbPath.length);
+function skeleton(...limbPaths: string[]): Uint8Array {
+    const body = new Uint8Array(15 + limbPaths.reduce((n, p) => n + 4 + p.length, 0));
     const view = new DataView(body.buffer);
-    view.setUint32(11, 1, true);
-    view.setUint32(15, limbPath.length, true);
-    body.set(Buffer.from(limbPath, 'latin1'), 19);
+    view.setUint32(11, limbPaths.length, true);
+    let at = 15;
+    for (const p of limbPaths) {
+        view.setUint32(at, p.length, true);
+        body.set(Buffer.from(p, 'latin1'), at + 4);
+        at += 4 + p.length;
+    }
     return resource('LKSO', body);
 }
 
 /* OSLB: the display list's path, then joint xyz and child/sibling (none) in the last 8 bytes */
-function limb(): Uint8Array {
+function limb(child = 255): Uint8Array {
     const body = new Uint8Array(DL.length + 8);
     body.set(Buffer.from(DL, 'latin1'));
     body.fill(255, DL.length + 6);
+    body[DL.length + 6] = child;
     return resource('BLSO', body);
 }
 
@@ -101,7 +106,7 @@ describe('actorModel', () => {
 
     it.each<[string, Uint8Array | undefined]>([
         ['no animation', undefined],
-        ["another type's animation (Link's)", resource('MNAO', Uint8Array.of(1, 0, 0, 0))],
+        ["another type's animation (a curve)", resource('MNAO', Uint8Array.of(2, 0, 0, 0))],
     ])('keeps the bind pose with %s', (_, anim) => {
         expect(posedBy(anim)).toEqual([[0, 0, 0]]);
     });
@@ -137,6 +142,54 @@ describe('actorModel', () => {
             actorModel(flaky as unknown as O2rArchive, ['object_big', null], 'oot'),
         ).toThrow(`${DIR}/gIdleAnim is listed but can't be read`);
     });
+});
+
+/* Link's animations (OANM type 1): a frame count, then the path of the file holding the frames */
+describe("one of Link's animations", () => {
+    const FRAMES = 'misc/link_animetion/gFrames';
+    /* more limbs than Link has, each the child of the one before */
+    const LIMBS = Array.from({ length: 23 }, (_, i) => `${DIR}/gBody${i}Limb`);
+    const FRAME_VALUES = 67;
+    const TURNS: Readonly<Record<number, number>> = { 5: 0x4000, 8: -0x4000, [FRAME_VALUES - 1]: 0x4000 };
+    const linkAnim = (path: string) =>
+        resource('MNAO', Buffer.concat([Uint8Array.of(1, 0, 0, 0, 2, 0), Buffer.from(`__OTR__${path}`, 'latin1')]));
+    /* the root at 1000, 1001, 1002; limb 0 turned a quarter about z, limb 1 a quarter back; and
+     * the word for his face, after his 21 limbs, one that would turn a 22nd */
+    const frames = (count: number, stored = count) => {
+        const body = new Uint8Array(4 + stored * 2);
+        const view = new DataView(body.buffer);
+        view.setUint32(0, count, true);
+        for (let i = 0; i < stored; i++) view.setInt16(4 + i * 2, i < 3 ? 1000 + i : (TURNS[i] ?? 0), true);
+        return resource('MAPO', body);
+    };
+    const posed = (held: Uint8Array | undefined, anim = linkAnim(FRAMES)) => {
+        const files: Record<string, Uint8Array> = {
+            [`${DIR}/gSkel`]: skeleton(...LIMBS),
+            ...Object.fromEntries(LIMBS.map((p, i) => [p, limb(i + 1 < LIMBS.length ? i + 1 : 255)])),
+            [DL]: resource('TLDO', new Uint8Array()),
+            'objects/gameplay_keep/gStandAnim': anim,
+        };
+        if (held) files[FRAMES] = held;
+        const pick = { anim: 'gStandAnim', animObject: 'gameplay_keep' };
+        return pickedModel(archive(files), { objectDir: 'object_big', pick }, 'oot');
+    };
+
+    it("poses from its first frame: the root's position, then each limb's rotation (#3)", () => {
+        const calls = posed(frames(2 * FRAME_VALUES))?.calls ?? [];
+        expect(calls).toHaveLength(LIMBS.length);
+        const [first, ...rest] = calls.map(c => transform(c.matrix, 10, 0, 0).map(Math.round));
+        /* limb 0's quarter turn about z takes x to y; limb 1's turns it back, and no limb turns after */
+        expect(first).toEqual([1000, 1011, 1002]);
+        expect(rest).toEqual(rest.map(() => [1010, 1001, 1002]));
+    });
+
+    it.each<[string, Uint8Array | undefined, Uint8Array, string]>([
+        ['no path', frames(FRAME_VALUES), resource('MNAO', Uint8Array.of(1, 0, 0, 0)), 'names no frames'],
+        ['a missing file', undefined, linkAnim(FRAMES), "gFrames is listed but can't be read"],
+        ['less than a frame', frames(FRAME_VALUES - 1), linkAnim(FRAMES), 'damaged animation'],
+        ['a count of less than a frame', frames(FRAME_VALUES - 1, FRAME_VALUES), linkAnim(FRAMES), 'damaged animation'],
+        ['a count past its end', frames(FRAME_VALUES, 60), linkAnim(FRAMES), 'damaged animation'],
+    ])('refuses %s', (_, held, anim, message) => expect(() => posed(held, anim)).toThrow(message));
 });
 
 describe('pickedModel', () => {
@@ -189,6 +242,28 @@ describe('pickedModel', () => {
         ['eyes that are no texture', { eyes: 'gAIdleAnim' }, 'gAIdleAnim is no XETO'],
         ['a mouth the object lacks', { mouth: 'gNoTex' }, 'gNoTex is no XETO'],
     ])('refuses %s', (_, pick, message) => expect(() => picked(pick)).toThrow(message));
+
+    it('poses with an animation from the other object a pick names, and refuses one it lacks (#3)', () => {
+        const shared = archive({ ...files, 'objects/object_os_anime/gStandAnim': animation(1, 300) });
+        const posedWith = (pick: Parameters<typeof pickedModel>[1]['pick']) =>
+            pickedModel(shared, { objectDir: 'object_big', pick }, 'oot')?.calls.map(c => transform(c.matrix, 0, 0, 0));
+        expect(posedWith({ anim: 'gStandAnim', animObject: 'object_os_anime' })).toEqual([[300, 300, 300]]);
+        expect(() => posedWith({ anim: 'gBIdleAnim', animObject: 'object_os_anime' })).toThrow('is no MNAO');
+        expect(() => posedWith({ animObject: 'object_os_anime' })).toThrow('no animation in it');
+    });
+
+    it('draws only the display lists a pick names, and refuses one that is no list (#3)', () => {
+        const dl = resource('TLDO', new Uint8Array());
+        const flat = archive({ [FIRST_DL]: dl, [SECOND_DL]: dl, [`${DIR}/gFaceTex`]: tex });
+        const drawn = (lists: string[]) =>
+            pickedModel(flat, { objectDir: 'object_big', pick: { lists } }, 'oot')?.calls.map(c => c.dl);
+        expect(drawn(['gBSecondDL'])).toEqual([SECOND_DL]);
+        expect(drawn(['gBSecondDL', 'gAFirstDL'])).toEqual([SECOND_DL, FIRST_DL]);
+        expect(() => drawn(['gFaceTex'])).toThrow('gFaceTex is no TLDO');
+        expect(() =>
+            pickedModel(base, { objectDir: 'object_big', pick: { lists: ['gBSecondDL'], anim: 'gBIdleAnim' } }, 'oot'),
+        ).toThrow('names display lists and a skeleton or animation');
+    });
 
     it("draws an actor token's pick as a portrait's, and the guess without one (#2)", () => {
         expect(actorModel(base, ['object_big', null, { skel: 'gBSecondSkel' }], 'mm')?.calls.map(c => c.dl)).toEqual([

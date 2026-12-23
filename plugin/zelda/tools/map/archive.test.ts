@@ -14,7 +14,12 @@ import {
 import { afterAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS, type ActorObject } from '../data/actor-tables.js';
-import { MM_PICTURED_TOKENS, MM_TOKENS_NOT_THEIR_PROP } from '../data/pictured-tokens.js';
+import {
+    MM_PICTURED_TOKENS,
+    MM_TOKENS_NOT_THEIR_PROP,
+    OOT_PICTURED_TOKENS,
+    OOT_TOKENS_NOT_THEIR_PROP,
+} from '../data/pictured-tokens.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { ZeldaGame } from '../icons.js';
@@ -251,61 +256,114 @@ function tokenPixels(game: ZeldaGame, input: InputFile, slug: string): Uint8Arra
     return image.pixels.some((v, i) => i % 4 === 3 && v > 0) ? image.pixels : 'no pixels drawn';
 }
 
-/* Majora's Mask's tokens, drawn (MM-22): each draws something, from the skeleton its table entry
+/* The tokens, drawn (OOT-24, MM-22): each draws something, from the skeleton its table entry
  * names where the object holds several (the first is often a prop: object_osn's is the Deku Mask),
- * and a person with a Characters picture is drawn as the picture. Ocarina of Time's table hasn't
- * had this sweep yet (#3). */
-describe('mm actor tokens from the archive (MM-22)', () => {
-    const file = ARCHIVES.mm ?? '';
-    it.skipIf(!ARCHIVES.mm)('MM-22: draws every token', () => {
+ * and a person with a Characters picture is drawn as the picture. */
+interface TokenSweep {
+    game: ZeldaGame;
+    id: string;
+    table: Readonly<Record<string, ActorObject>>;
+    pictured: Readonly<Record<string, string>>;
+    notTheirProp: Readonly<Record<string, string>>;
+    /** tokens drawn from every display list of an object that holds several */
+    listsUnnamed: readonly string[];
+}
+
+const TOKEN_SWEEPS: readonly TokenSweep[] = [
+    {
+        game: 'oot',
+        id: 'OOT-24',
+        table: OOT_ACTOR_OBJECTS,
+        pictured: OOT_PICTURED_TOKENS,
+        notTheirProp: OOT_TOKENS_NOT_THEIR_PROP,
+        listsUnnamed: [],
+    },
+    {
+        game: 'mm',
+        id: 'MM-22',
+        table: MM_ACTOR_OBJECTS,
+        pictured: MM_PICTURED_TOKENS,
+        notTheirProp: MM_TOKENS_NOT_THEIR_PROP,
+        /* gameslate-shipofharkinian#4; only shrinks */
+        listsUnnamed: ['bad_bat', 'blade_trap', 'boe', 'chuchu', 'flying_pot', 'freezard', 'nejiron'],
+    },
+];
+
+describe.each(TOKEN_SWEEPS)('$game actor tokens from the archive ($id)', sweep => {
+    const { game, id, table } = sweep;
+    const file = ARCHIVES[game] ?? '';
+    it.skipIf(!file)(`${id}: draws every token`, () => {
         const input = archiveInput(file);
-        const failed = Object.keys(MM_ACTOR_OBJECTS).flatMap(slug => {
-            const px = tokenPixels('mm', input, slug);
+        const failed = Object.keys(table).flatMap(slug => {
+            const px = tokenPixels(game, input, slug);
             return typeof px === 'string' ? [`${slug}: ${px}`] : [];
         });
         expect(failed).toEqual([]);
     }, 300_000);
 
-    it.skipIf(!ARCHIVES.mm)('MM-22: names the skeleton of every object that holds several', () => {
+    it.skipIf(!file)(`${id}: names the skeleton, or the display lists, of every object that holds several`, () => {
         const base = openArchive(file);
-        const skeletonsIn = new Map<string, number>();
+        const held = new Map<string, { LKSO: number; TLDO: number }>();
         for (const p of base.paths()) {
             const [top, dir] = p.split('/');
-            if (top === 'objects' && dir && magicOf(base.read(p)) === 'LKSO')
-                skeletonsIn.set(dir, (skeletonsIn.get(dir) ?? 0) + 1);
+            const magic = top === 'objects' ? magicOf(base.read(p)) : '';
+            if (!dir || (magic !== 'LKSO' && magic !== 'TLDO')) continue;
+            const counts = held.get(dir) ?? { LKSO: 0, TLDO: 0 };
+            counts[magic]++;
+            held.set(dir, counts);
         }
-        const unnamed = Object.entries(MM_ACTOR_OBJECTS)
-            /* the chest draws fixed display lists, not a skeleton (mmChest) */
-            .filter(([, [objectDir, , pick]]) => objectDir !== 'object_box' && pick?.skel === undefined)
-            .filter(([, [objectDir]]) => (skeletonsIn.get(objectDir) ?? 0) > 1)
-            .map(([slug]) => slug);
-        expect(unnamed).toEqual([]);
+        /* the chest has fixed display lists (mmChest) or one skeleton, dressed (ootChestLimbs) */
+        const entries = Object.entries(table).filter(([, [objectDir]]) => objectDir !== 'object_box');
+        const unnamed = (magic: 'LKSO' | 'TLDO') =>
+            entries
+                .filter(([, [objectDir]]) => (held.get(objectDir)?.[magic] ?? 0) > 1)
+                .filter(([, [objectDir]]) => magic === 'LKSO' || held.get(objectDir)?.LKSO === 0)
+                .filter(([, [, , pick]]) => pick?.skel === undefined && pick?.lists === undefined)
+                .map(([slug]) => slug);
+        expect(unnamed('LKSO')).toEqual([]);
+        expect(unnamed('TLDO')).toEqual(sweep.listsUnnamed);
     }, 300_000);
 
-    it.skipIf(!ARCHIVES.mm)('MM-22: draws each pictured person as the picture', () => {
+    it.skipIf(!file)(`${id}: draws each pictured person as the picture`, () => {
         const input = archiveInput(file);
-        const differs = Object.entries(MM_PICTURED_TOKENS).flatMap(([slug, personId]) => {
-            const [picture] = zeldaExtractor('mm').buildAsset(`portrait.${personId}`, [input]);
-            const token = tokenPixels('mm', input, slug);
+        const differs = Object.entries(sweep.pictured).flatMap(([slug, personId]) => {
+            const [picture] = zeldaExtractor(game).buildAsset(`portrait.${personId}`, [input]);
+            const token = tokenPixels(game, input, slug);
             const same = picture?.kind === 'image' && token instanceof Uint8Array && Buffer.from(picture.pixels).equals(token);
             return same ? [] : [slug];
         });
         expect(differs).toEqual([]);
     }, 300_000);
 
-    it.skipIf(!ARCHIVES.mm)("MM-22: draws no token as its prop's skeleton (the Salesman, not his Deku Mask)", () => {
+    it.skipIf(!file)(`${id}: draws no token as its prop's skeleton (the Salesman, not his Deku Mask)`, () => {
         const input = archiveInput(file);
-        const res = ZeldaResources.open([input], 'mm', input);
-        const asProp = Object.entries(MM_TOKENS_NOT_THEIR_PROP).flatMap(([slug, skel]) => {
-            const objectDir = MM_ACTOR_OBJECTS[slug]?.[0] ?? '';
-            const prop = pickedModel(res.base, { objectDir, pick: { skel } }, 'mm');
+        const res = ZeldaResources.open([input], game, input);
+        const asProp = Object.entries(sweep.notTheirProp).flatMap(([slug, skel]) => {
+            const objectDir = table[slug]?.[0] ?? '';
+            const prop = pickedModel(res.base, { objectDir, pick: { skel } }, game);
             const propPixels = prop && renderToken(res, modelTriangles(res, prop))?.pixels;
-            const token = tokenPixels('mm', input, slug);
+            const token = tokenPixels(game, input, slug);
             if (!(propPixels instanceof Uint8Array) || !(token instanceof Uint8Array))
                 return [`${slug}: ${typeof token === 'string' ? token : 'its prop draws nothing'}`];
             return Buffer.from(propPixels).equals(token) ? [`${slug}: draws ${skel}`] : [];
         });
         expect(asProp).toEqual([]);
+    }, 300_000);
+
+    /* a skeleton whose object holds no animation stands in its bind pose, limbs folded into each
+     * other (Kafei, the Kokiri, the Cucco Lady, Dark Link until 0.8.14) */
+    it.skipIf(!file)(`${id}: poses every skeleton with an animation`, () => {
+        const base = openArchive(file);
+        const holds = new Map<string, Set<string>>();
+        for (const p of base.paths()) {
+            const [top, dir] = p.split('/');
+            if (top === 'objects' && dir) holds.set(dir, (holds.get(dir) ?? new Set()).add(magicOf(base.read(p))));
+        }
+        const unposed = Object.entries(table)
+            .filter(([, [objectDir, , pick]]) => pick?.lists === undefined && holds.get(objectDir)?.has('LKSO'))
+            .filter(([, [objectDir, , pick]]) => pick?.anim === undefined && !holds.get(objectDir)?.has('MNAO'))
+            .map(([slug]) => slug);
+        expect(unposed).toEqual([]);
     }, 300_000);
 });
 
