@@ -145,6 +145,99 @@ describe("a pick's colours and framing", () => {
     });
 });
 
+/* The colours an actor's code sets, and its lists' own, through the combiner that uses them (#5) */
+describe('the environment colour', () => {
+    const [COMBINED, TEXEL, PRIM, SHADE, ENV, ZERO] = [0, 1, 3, 4, 5, 15];
+    type Cycle = readonly [a: number, b: number, c: number, d: number];
+    const setCombine = ([a0, b0, c0, d0]: Cycle, [a1, b1, c1, d1]: Cycle) => [
+        (0xfc000000 | (a0 << 20) | (c0 << 15) | (a1 << 5) | c1) >>> 0,
+        ((b0 << 28) | (b1 << 24) | (d0 << 15) | (d1 << 6)) >>> 0,
+    ];
+    /* clothes: texture x shade, then x the environment's; armour: from it to the primitive's */
+    const CLOTHES = setCombine([TEXEL, ZERO, SHADE, 7], [ENV, ZERO, COMBINED, 7]);
+    const GLASS = setCombine([TEXEL, ZERO, ENV, 7], [COMBINED, ZERO, PRIM, 7]);
+    const ARMOUR = setCombine([PRIM, ENV, TEXEL, ENV], [COMBINED, ZERO, SHADE, 7]);
+    const PLAIN = setCombine([TEXEL, ZERO, SHADE, 7], [COMBINED, ZERO, PRIM, 7]);
+    /* one of the two cycles only hands on: the texture (Dark Link), the product (a Gohma Larva) */
+    const TEXTURE_FIRST = setCombine([ZERO, ZERO, 31, TEXEL], [ENV, ZERO, COMBINED, 7]);
+    const PRODUCT_LAST = setCombine([TEXEL, ZERO, ENV, 7], [ZERO, ZERO, 31, COMBINED]);
+    const SECOND_TEXTURE = setCombine([2, TEXEL, ENV, TEXEL], [COMBINED, ZERO, SHADE, 7]);
+    /* the Mask Salesman's: (texture - primitive) x the environment's + shade */
+    const DIFFERENCE = setCombine([TEXEL, PRIM, ENV, SHADE], [COMBINED, ZERO, SHADE, 7]);
+    const setEnv = (r: number, g: number, b: number) => [0xfb000000, ((r << 24) | (g << 16) | (b << 8) | 255) >>> 0];
+    const setPrim = (r: number, g: number, b: number) => [0xfa000000, ((r << 24) | (g << 16) | (b << 8) | 255) >>> 0];
+    const call = (segment: number) => [0xde000000, (segment << 24) >>> 0];
+    const drawing = (...before: number[][]) => [...before.flat(), ...LOAD_3, ...fromSegment(8), ...TRIANGLE, ...END];
+    const ramps = (lists: Record<string, number[]>, over: Partial<ActorModel> = {}) =>
+        modelTriangles(resources(lists)(GREY), model(over)).map(t => t.ramp);
+    const black = [0, 0, 0];
+
+    it('OOT-24, MM-22: colours a texture by the combiner the list sets', () => {
+        const ramp = (combine: number[]) => ramps({ [DL_A]: drawing(combine, setPrim(255, 0, 51), setEnv(10, 20, 100)) });
+        expect(ramp(CLOTHES)).toEqual([{ dark: black, bright: [10, 20, 100] }]);
+        expect(ramp(GLASS)).toEqual([{ dark: black, bright: [10, 0, 20] }]);
+        expect(ramp(ARMOUR)).toEqual([{ dark: [10, 20, 100], bright: [255, 0, 51] }]);
+        expect(ramp(TEXTURE_FIRST)).toEqual([{ dark: black, bright: [10, 20, 100] }]);
+        expect(ramp(PRODUCT_LAST)).toEqual([{ dark: black, bright: [10, 20, 100] }]);
+        expect([PLAIN, SECOND_TEXTURE, DIFFERENCE].map(ramp)).toEqual([[null], [null], [null]]);
+        /* and as it was before, until something sets the colour */
+        expect(ramps({ [DL_A]: drawing(CLOTHES) })).toEqual([null]);
+    });
+
+    it('OOT-24, MM-22: says why a list that asks for the colour is drawn without it', () => {
+        const missed = (...before: number[][]) =>
+            modelTriangles(resources({ [DL_A]: drawing(...before) })(GREY), model({})).map(t => t.missed);
+        const set = setEnv(1, 2, 3);
+        expect([missed(CLOTHES), missed(CLOTHES, set)]).toEqual([['colour'], [null]]);
+        expect([missed(SECOND_TEXTURE, set), missed(DIFFERENCE, set)]).toEqual([['combiner'], ['combiner']]);
+        expect([missed(PLAIN), missed()]).toEqual([[null], [null]]);
+    });
+
+    it('OOT-24, MM-22: starts each limb without the last one\'s combiner, and runs a pick\'s lists on', () => {
+        const lists = { [DL_A]: drawing(CLOTHES, setEnv(1, 2, 3)), [DL_B]: drawing() };
+        const calls = [DL_A, DL_B].map(dl => ({ dl, matrix: identity() }));
+        const blue = { dark: black, bright: [1, 2, 3] };
+        expect(ramps(lists, { calls })).toEqual([blue, null]);
+        expect(ramps(lists, { calls, oneRun: true })).toEqual([blue, blue]);
+    });
+
+    it('OOT-24, MM-22: takes the colours its code puts on a segment, given or in a list of its object', () => {
+        const lists = { [DL_A]: drawing(ARMOUR, call(9)), [DL_B]: [...setPrim(9, 8, 7), ...setEnv(1, 2, 3), ...END] };
+        const given = { env: [30, 35, 0], prim: [245, 255, 205] } as const;
+        expect(ramps(lists, { materials: { 9: given } })).toEqual([{ dark: given.env, bright: given.prim }]);
+        expect(ramps(lists, { materials: { 9: DL_B } })).toEqual([{ dark: [1, 2, 3], bright: [9, 8, 7] }]);
+        expect(ramps(lists, { materials: { 8: given } })).toEqual([null]);
+    });
+
+    it("OOT-24: keeps the colour from limb to limb (a Kokiri's cap is his tunic's), and takes a limb's own", () => {
+        const lists = { [DL_A]: drawing(CLOTHES, call(8)), [DL_B]: drawing(CLOTHES) };
+        const [tunic, head] = [{ env: [0, 130, 70] }, { env: [80, 60, 10] }] as const;
+        const calls = [DL_A, DL_B].map(dl => ({ dl, matrix: identity() }));
+        const drawn = (last: Partial<ActorModel['calls'][number]>) =>
+            ramps(lists, { calls: [...calls, { dl: DL_B, matrix: identity(), ...last }], materials: { 8: tunic } });
+        const green = { dark: black, bright: tunic.env };
+        expect(drawn({})).toEqual([green, green, green]);
+        expect(drawn({ colour: head })).toEqual([green, green, { dark: black, bright: head.env }]);
+    });
+
+    it('OOT-24, MM-22: draws the texture in it, channel by channel', () => {
+        const drawn = (texel: number[]) => {
+            const lists = { [DL_A]: drawing(ARMOUR, setPrim(200, 0, 100), setEnv(0, 200, 0)) };
+            const res = resources(lists)(texel);
+            const px = renderToken(res, modelTriangles(res, model({})))?.pixels ?? [];
+            const at = px.findIndex((v, i) => i % 4 === 3 && v > 0) - 3;
+            return [...px.slice(at, at + 3)];
+        };
+        const [r = 0, g, b = 0] = drawn([255, 255, 255, 255]);
+        expect(g).toBe(0);
+        expect(r).toBeGreaterThan(0);
+        expect(Math.abs(r / 2 - b)).toBeLessThan(2);
+        expect(drawn([0, 0, 0, 255])).toEqual([0, r, 0]);
+        /* a red texel takes the primitive's red and the environment's green */
+        expect(drawn([255, 0, 0, 255])).toEqual([r, r, 0]);
+    });
+});
+
 function shifted(t: Triangle, y: number): Triangle {
     const [a, b, c] = t.v;
     return { ...t, v: [{ ...a, y: a.y + y }, { ...b, y: b.y + y }, { ...c, y: c.y + y }] };

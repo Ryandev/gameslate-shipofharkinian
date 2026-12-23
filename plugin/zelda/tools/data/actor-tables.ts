@@ -1,4 +1,4 @@
-import type { ModelPick } from '../model.js';
+import type { Colour, ModelPick } from '../model.js';
 import { MM_PORTRAITS, OOT_PORTRAITS, type Portrait } from './portraits.js';
 
 /*
@@ -40,8 +40,15 @@ const AVEIL: ActorObject = [
         anim: 'gGerudoRedHandOnHipWaitAnim',
         eyes: 'gGerudoRedEyeOpenTex',
         limbs: { gGerudoRedVeilDL: [], gGerudoRedRightSwordDL: [], gGerudoRedLeftSwordDL: [] },
+        colours: { base: { env: [140, 0, 0] }, limbs: { gGerudoRedHeadDL: { env: [80, 60, 10] } } },
     },
 ];
+
+/* the Poes' colours, alike in both games: a face at rest, and a lantern in the middle of its flicker
+ * (func_80AE067C and func_80AE089C of ovl_En_Poh) */
+const POE_FACE: Colour = { env: [255, 255, 210] };
+const LANTERN_GLOW: Colour = { env: [240, 205, 175] };
+const FIELD_LANTERN = ['objects/object_po_field/gPoeFieldLanternDL', 'objects/object_po_field/gPoeFieldLanternTopDL'];
 
 export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     anju: asPictured('anju'),
@@ -54,18 +61,33 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         null,
         { lists: ['gBadBatSetupDL', 'gBadBatBodyDL', 'gBadBatWingsFrame2DL'] },
     ],
-    /* EnGinkoMan_OverrideLimbDraw gives him his own head */
+    /* EnGinkoMan_OverrideLimbDraw gives him his own head; EnGinkoMan_Draw his colours */
     bank_teller: [
         'object_boj',
         null,
         {
             anim: 'object_boj_Anim_000AC4',
             limbs: { object_boj_DL_0083A0: ['objects/object_boj/object_boj_DL_00B1D8'] },
+            colours: { segments: { 0x08: { env: [50, 80, 0] }, 0x09: { env: [50, 80, 0] } } },
         },
     ],
     beamos: ['object_vm', null],
-    big_octo: ['object_bigokuta', null],
-    big_poe: ['object_bigpo', null],
+    /* EnBigokuta_Draw */
+    big_octo: ['object_bigokuta', null, { colours: { base: { env: [255, 255, 255] } } }],
+    /* EnBigpo_DrawMainBigpo's face, and EnBigpo_DrawLantern's glow (its middle) and purple top */
+    big_poe: [
+        'object_bigpo',
+        null,
+        {
+            limbs: {
+                gBigPoeLanternMainDL: ['objects/object_bigpo/gBigPoeLanternMainDL', 'objects/object_bigpo/gBigPoeLanternPurpleTopDL'],
+            },
+            colours: {
+                limbs: { gBigPoeLanternMainDL: LANTERN_GLOW },
+                segments: { 0x08: POE_FACE, 0x0a: { env: [160, 0, 255] } },
+            },
+        },
+    ],
     /* EnDai_OverrideLimbDraw hides one limb, which EnDai_Draw draws last, in its place */
     biggoron: ['object_dai', null, { eyes: 'object_dai_Tex_0107B0' }],
     bio_deku_baba: ['object_boss05', null, { skel: 'gBioDekuBabaHeadSkel' }],
@@ -97,7 +119,17 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     /* the Business Scrubs (En_Akindonuts) load object_dnt; object_dns is the King's guards */
     business_scrub: ['object_dnt', null],
     captain_keeta: ['object_bsb', null],
-    carpenter: ['object_daiku', null],
+    /* EnDaiku_Draw, EnDaiku_PostLimbDraw: the first of the four, his hair added to his head */
+    carpenter: [
+        'object_daiku',
+        null,
+        {
+            limbs: {
+                object_daiku_DL_0071E0: ['objects/object_daiku/object_daiku_DL_0071E0', 'objects/object_daiku/object_daiku_DL_0070C0'],
+            },
+            colours: { base: { env: [170, 10, 70] } },
+        },
+    ],
     chest: ['object_box', 'standard'],
     chest_shop_girl: ['object_bg', null, { skel: 'gTreasureChestShopGalSkel' }],
     /* EnSlime_Draw, the green one (sPrimColors, sEnvColors): the body, then segment 9 the eyes */
@@ -135,14 +167,27 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     /* En_Pr; object_pr's other skeleton is En_Pr2's Skullfish */
     desbreko: ['object_pr', null, { skel: 'object_pr_Skel_0038B8', anim: 'object_pr_Anim_0021E8' }],
     dexihand: ['object_wdhand', null],
-    dinolfos: ['object_dinofos', null],
+    /* EnDinofos_Draw */
+    dinolfos: ['object_dinofos', null, { colours: { base: { env: [20, 40, 40] } } }],
     dodongo: ['object_dodongo', null],
     dragonfly: ['object_grasshopper', null],
     eeno: ['object_snowman', null, { skel: 'gEenoSkel' }],
     evan: ['object_zos', null],
     eyegore: ['object_eg', null],
-    /* En_Kaizoku loads object_kz; object_kaizoku_obj is the fortress's props */
-    fighter_pirate: ['object_kz', null, { anim: 'gFighterPirateWalkAnim' }],
+    /* En_Kaizoku loads object_kz; object_kaizoku_obj is the fortress's props.
+     * EnKaizoku_OverrideLimbDraw: no veil, and the first of the three's colours */
+    fighter_pirate: [
+        'object_kz',
+        null,
+        {
+            anim: 'gFighterPirateWalkAnim',
+            limbs: { gFighterPirateVeilDL: [] },
+            colours: {
+                base: { env: [255, 130, 10] },
+                limbs: { gFighterPirateHeadDL: { env: [255, 255, 90] } },
+            },
+        },
+    ],
     fire_keese: ['object_firefly', null],
     floormaster: ['object_wallmaster', null],
     /* En_Tubo_Trap draws the dungeons' pot, whole */
@@ -156,9 +201,18 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
             tints: { object_fz_DL_001130: { dark: [200, 200, 200], bright: [155, 255, 255] } },
         },
     ],
-    /* EnMinifrog_Draw: segments 8 and 9 an iris each */
-    frog: ['object_fr', null, { eyes: 'gFrogIrisOpenTex', mouth: 'gFrogIrisOpenTex' }],
-    gabora: ['object_kgy', null],
+    /* EnMinifrog_Draw: segments 8 and 9 an iris each, and the first of the five's colour */
+    frog: [
+        'object_fr',
+        null,
+        {
+            eyes: 'gFrogIrisOpenTex',
+            mouth: 'gFrogIrisOpenTex',
+            colours: { base: { env: [200, 170, 0] } },
+        },
+    ],
+    /* EnKgy_OverrideLimbDraw: this limb shows only in place of the one before it */
+    gabora: ['object_kgy', null, { limbs: { object_kgy_DL_00A1C0: [] } }],
     garo: ['object_jso', null, { skel: 'gGaroSkel' }],
     garo_master: ['object_jso', null, { skel: 'gGaroMasterSkel' }],
     gekko: ['object_bigslime', null],
@@ -179,7 +233,8 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     gibdo: ['object_rd', null, { skel: 'gGibdoSkel' }],
     gilded_chest: ['object_box', 'gilded'],
     goht: ['object_boss_hakugin', null],
-    gomess: ['object_death', null],
+    /* EnDeath_Draw */
+    gomess: ['object_death', null, { colours: { base: { env: [30, 30, 0] } } }],
     /* object_gm holds no model: En_Gm loads object_in2 */
     gorman: asPictured('gorman'),
     gorman_bros: asPictured('gorman_brothers'),
@@ -193,10 +248,46 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     guru_guru: asPictured('guru_guru'),
     gyorg: ['object_boss03', null, { skel: 'gGyorgSkel' }],
     happy_mask_salesman: asPictured('happy_mask_salesman'),
+    /* masked, as in the temples: the woods' three wear none (EnPp_OverrideLimbDraw) */
     hiploop: ['object_pp', null, { skel: 'gHiploopSkel' }],
     ice_keese: ['object_firefly', null],
     igos_du_ikana: ['object_knight', null, { skel: 'gIgosSkel' }],
-    iron_knuckle: ['object_ik', null],
+    /* the first of sIronKnuckleArmorType, with its helmet's and armour's sIronKnuckleArmorMarkings */
+    iron_knuckle: [
+        'object_ik',
+        null,
+        {
+            limbs: {
+                gIronKnuckleBasMarkingDL: [
+                    'objects/object_ik/gIronKnuckleBasMarkingDL',
+                    'objects/object_ik/gIronKnuckleHelmetMarkingDL',
+                ],
+                gIronKnuckleArmorFrontDL: [
+                    'objects/object_ik/gIronKnuckleArmorFrontDL',
+                    'objects/object_ik/gIronKnuckleFrontTorsoArmorMarkingDL',
+                ],
+                gIronKnuckleArmorBackDL: [
+                    'objects/object_ik/gIronKnuckleArmorBackDL',
+                    'objects/object_ik/gIronKnuckleRearTorsoArmorMarkingDL',
+                ],
+                gIronKnuckleUpperLeftPauldronDL: [
+                    'objects/object_ik/gIronKnuckleUpperLeftPauldronDL',
+                    'objects/object_ik/gIronKnuckleRivetsMarking2DL',
+                ],
+                gIronKnuckleUpperRightPauldronDL: [
+                    'objects/object_ik/gIronKnuckleUpperRightPauldronDL',
+                    'objects/object_ik/gIronKnuckleRivetsMarking1DL',
+                ],
+            },
+            colours: {
+                segments: {
+                    0x08: 'gIronKnuckleTanArmorMaterialDL',
+                    0x09: 'gIronKnuckleBronzeArmorMaterialDL',
+                    0x0a: 'gIronKnuckleSilverArmorMaterialDL',
+                },
+            },
+        },
+    ],
     japas: ['object_zob', null],
     /* En_Bomjima as North Clock Town spawns him (params 0xff00): number one, one limb hidden */
     jim: [
@@ -245,7 +336,27 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         null,
         { skel: 'gMonkeySkel', anim: 'object_mnk_Anim_0105DC', eyes: 'object_mnk_Tex_015020' },
     ],
-    moon_child: ['object_ob', null],
+    /* EnJs_PostLimbDraw: the first of the four who play, in Odolwa's mask */
+    moon_child: [
+        'object_ob',
+        null,
+        {
+            anim: 'gMoonChildStandingAnim',
+            limbs: {
+                gMoonChildHeadDL: [
+                    'objects/object_ob/gMoonChildHeadDL',
+                    'objects/object_ob/gMoonChildOdolwasMaskDL',
+                ],
+            },
+            placed: {
+                gMoonChildOdolwasMaskDL: {
+                    scale: 0.5,
+                    turn: [0, -0x4000, -0x36b0],
+                    by: [0, 1400, 700],
+                },
+            },
+        },
+    ],
     mutoh: ['object_toryo', null],
     /* En_Baguo loads object_gmo; object_goroiwa is the rolling boulders */
     nejiron: ['object_gmo', null, { skel: 'gNejironSkel', eyes: 'gNejironEyeOpenTex' }],
@@ -267,37 +378,53 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     pierre: ['object_ka', null],
     pirate_leader: AVEIL,
     playground_scrub: ['object_dnt', null],
-    poe: ['object_po', null],
-    poe_sister: ['object_po_sisters', null],
+    /* EnPoh_Draw */
+    poe: ['object_po', null, { colours: { base: POE_FACE, limbs: { gPoeLanternDL: LANTERN_GLOW } } }],
+    /* EnPoSisters_OverrideLimbDraw, Meg's */
+    poe_sister: [
+        'object_po_sisters',
+        null,
+        {
+            colours: {
+                limbs: { gPoeSistersMegFaceDL: POE_FACE, gPoeSistersLowerBodyDL: { env: [80, 0, 100] } },
+            },
+        },
+    ],
     postman: asPictured('postman'),
-    real_bombchu: ['object_rat', null],
+    /* EnRat_OverrideLimbDraw hides the tail's end for a bomb turned to the camera; the tail stands so
+     * high that the framing kept it alone */
+    real_bombchu: ['object_rat', null, { hangs: true, limbs: { gRealBombchuTailEndDL: [] } }],
     red_bubble: ['object_bb', null],
     redead: ['object_rd', null, { skel: 'gRedeadSkel' }],
     redead_gibdo: ['object_rd', null, { skel: 'gRedeadSkel' }],
     romani: asPictured('romani'),
     rosa_sister: asPictured('rosa_sisters'),
-    /* En_Suttari: his own head on the townsfolk's body, standing (SUTTARI_ANIM_1) */
+    /* En_Suttari: his own head and colours on the townsfolk's body, standing (SUTTARI_ANIM_1) */
     sakon: [
         'object_boj',
         null,
         {
             anim: 'object_boj_Anim_0128F4',
             limbs: { object_boj_DL_0083A0: ['objects/object_boj/object_boj_DL_00AF90'] },
+            colours: { segments: { 0x08: { env: [255, 255, 255] }, 0x09: { env: [55, 55, 255] } } },
         },
     ],
     shabom: ['object_bubble', null],
     shellblade: ['object_sb', null],
     shiro: asPictured('shiro'),
     skullfish: ['object_pr', null, { skel: 'object_pr_Skel_004188', anim: 'object_pr_Anim_004340' }],
-    skulltula: ['object_st', null],
+    /* EnSt_OverrideLimbDraw: its teeth, which redden only as it turns on you */
+    skulltula: ['object_st', null, { colours: { limbs: { object_st_DL_001A40: { env: [0, 0, 0] } } } }],
     skullwalltula: ['object_st', null],
     /* En_Hidden_Nuts loads object_hintnuts; object_dnq is the Deku Princess */
     sleeping_scrub: ['object_hintnuts', null, { anim: 'object_hintnuts_Anim_0024CC' }],
     snapper: ['object_tl', null, { skel: 'gSnapperSkel' }],
-    stalchild: ['object_skb', null],
+    /* EnSkb_OverrideLimbDraw: the glow in its skull, in the middle of its swing */
+    stalchild: ['object_skb', null, { colours: { limbs: { gStalchildHeadDL: { env: [207, 207, 207] } } } }],
     /* En_Kendo_Js, gSwordmasterDefaultAnim: he has an object of his own, not Anju's mother's */
     swordsman: ['object_js', null, { anim: 'object_js_Anim_000F4C' }],
-    takkuri: ['object_thiefbird', null],
+    /* EnThiefbird_PostLimbDraw: nothing stolen yet */
+    takkuri: ['object_thiefbird', null, { limbs: { gTakkuriStolenItemDL: [] } }],
     /* EnTite_Draw, the blue one */
     tektite: [
         'object_tite',
@@ -322,6 +449,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
             anim: 'gEnSthLookUpAnim',
             animObject: 'overlays/ovl_En_Sth',
             limbs: { gSthHeadDL: ['overlays/ovl_En_Sth/gEnSthHeadDL', 'overlays/ovl_En_Sth/gEnSthExtraHairDL'] },
+            colours: { segments: { 0x08: { env: [0, 180, 110] }, 0x09: { env: [90, 110, 130] } } },
         },
     ],
     twinmold: ['object_boss02', null, { skel: 'gTwinmoldHeadSkel', anim: 'gTwinmoldHeadFlyAnim' }],
@@ -352,7 +480,8 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     ],
     /* En_Az, the older one */
     beaver_bro: ['object_az', null, { skel: 'gBeaverOlderBrotherSkel', anim: 'gBeaverIdleAnim' }],
-    /* En_Po_Composer, Sharp */
+    /* En_Po_Composer, Sharp: sSharpClothingColor1 and 2, his eyes, and the middle of the lantern's
+     * flicker (EnPoComposer_UpdateLightColor) */
     composer_bro: [
         'object_po_composer',
         null,
@@ -364,6 +493,17 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
                     'objects/object_po_composer/gPoeComposerLanternGlassDL',
                     'objects/object_po_composer/gPoeComposerLanternTopDL',
                 ],
+            },
+            colours: {
+                segments: {
+                    0x08: { env: [255, 255, 210] },
+                    0x0a: { env: [75, 20, 25] },
+                    0x0b: { env: [90, 85, 50] },
+                },
+                limbs: {
+                    gPoeComposerLanternBaseDL: { env: [240, 205, 175] },
+                    gPoeComposerLanternTopDL: { env: [75, 20, 25] },
+                },
             },
         },
     ],
@@ -405,12 +545,23 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         },
     ],
     /* En_Fu */
-    honey_darling: ['object_mu', null, { anim: 'gHoneyAndDarlingIdleAnim' }],
-    /* En_Ja: segment 0x0a his eyes */
+    honey_darling: [
+        'object_mu',
+        null,
+        {
+            anim: 'gHoneyAndDarlingIdleAnim',
+            colours: { segments: { 0x08: { env: [0, 50, 160] }, 0x09: { env: [255, 255, 255] } } },
+        },
+    ],
+    /* En_Ja: segment 0x0a his eyes, and the first of the two's colours */
     juggler: [
         'object_boj',
         null,
-        { anim: 'object_boj_Anim_002734', segments: { 0x0a: 'object_boj_Tex_0062B0' } },
+        {
+            anim: 'object_boj_Anim_002734',
+            segments: { 0x0a: 'object_boj_Tex_0062B0' },
+            colours: { segments: { 0x08: { env: [200, 0, 80] }, 0x09: { env: [255, 255, 255] } } },
+        },
     ],
     /* En_Ig: EnIg_PostLimbDraw dresses the big Goron's model */
     link_the_goron: [
@@ -594,7 +745,8 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     barinade: ['object_bv', null, { skel: 'gBarinadeBodySkel', anim: 'gBarinadeBodyAnim' }],
     beamos: ['object_vm', null],
     bean_seller: ['object_ms', null],
-    big_octo: ['object_bigokuta', null],
+    /* EnBigokuta_Draw */
+    big_octo: ['object_bigokuta', null, { colours: { base: { env: [255, 255, 255] } } }],
     /* EnPoField_OverrideLimbDraw2: the big one's three parts; EnPoField_Draw puts the lantern
      * and its top back on the limb it hides */
     big_poe: [
@@ -605,7 +757,12 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
                 gPoeFieldSkelLimbsLimb_0069A0DL_004F60: ['objects/object_po_field/gBigPoeFaceDL'],
                 gPoeFieldSkelLimbsLimb_0069F4DL_005328: ['objects/object_po_field/gBigPoeCloakDL'],
                 gPoeFieldSkelLimbsLimb_006A00DL_004DF8: ['objects/object_po_field/gBigPoeBodyDL'],
-                gPoeFieldLanternDL: ['objects/object_po_field/gPoeFieldLanternDL', 'objects/object_po_field/gPoeFieldLanternTopDL'],
+                gPoeFieldLanternDL: FIELD_LANTERN,
+            },
+            /* EnPoField_Draw, sPoFieldInfo[1] */
+            colours: {
+                limbs: { gPoeFieldLanternDL: LANTERN_GLOW },
+                segments: { 0x08: POE_FACE, 0x0a: { env: [160, 0, 255] } },
             },
         },
     ],
@@ -626,7 +783,17 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     bowling_girl: ['object_bg', null],
     bubble: ['object_Bb', null],
     business_scrub: ['object_shopnuts', null],
-    carpenter: ['object_daiku', null],
+    /* EnDaiku_Draw, EnDaiku_PostLimbDraw: the first of the four, his hair added to his head */
+    carpenter: [
+        'object_daiku',
+        null,
+        {
+            limbs: {
+                object_daiku_DL_005CF0: ['objects/object_daiku/object_daiku_DL_005CF0', 'objects/object_daiku/object_daiku_DL_005BD0'],
+            },
+            colours: { base: { env: [170, 10, 70] } },
+        },
+    ],
     carpenter_boss: ['object_toryo', null],
     /* the pins' name for Grog */
     /* EnHs_OverrideLimbDraw hides two of his hair's limbs */
@@ -659,12 +826,24 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     dampe: asPicturedOot('dampe'),
     dampes_ghost: ['object_tk', null],
     /* En_Tg */
-    dancing_couple: ['object_mu', null, { skel: 'gDancingCoupleSkel', anim: 'gDancingCoupleAnim' }],
-    /* En_Torch2 is built on Link's code: Link's stance with a sword in hand */
+    dancing_couple: [
+        'object_mu',
+        null,
+        {
+            skel: 'gDancingCoupleSkel',
+            anim: 'gDancingCoupleAnim',
+            colours: { segments: { 0x08: { env: [0, 50, 160] }, 0x09: { env: [255, 255, 255] } } },
+        },
+    ],
+    /* En_Torch2 is built on Link's code: Link's stance with a sword in hand. EnTorch2_Draw's red eyes */
     dark_link: [
         'object_torch2',
         null,
-        { anim: 'gPlayerAnim_link_normal_wait', animObject: 'gameplay_keep' },
+        {
+            anim: 'gPlayerAnim_link_normal_wait',
+            animObject: 'gameplay_keep',
+            colours: { base: { env: [255, 0, 0] } },
+        },
     ],
     darunia: asPicturedOot('darunia'),
     /* En_Dh; the other skeleton is En_Dha's, one of the hands in the ground */
@@ -691,8 +870,24 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
             tints: { gFreezardIntactDL: { dark: [200, 200, 200], bright: [155, 255, 255] } },
         },
     ],
-    /* Boss_Ganon2 */
-    ganon: ['object_ganon2', null, { skel: 'gGanonSkel', anim: 'gGanonStunEndToWalkAnim' }],
+    /* Boss_Ganon2: the middle of the tail's glow (BossGanon2_OverrideLimbDraw) */
+    ganon: [
+        'object_ganon2',
+        null,
+        {
+            skel: 'gGanonSkel',
+            anim: 'gGanonStunEndToWalkAnim',
+            colours: {
+                limbs: {
+                    gGanonTail1DL: { env: [191, 191, 191] },
+                    gGanonTail2DL: { env: [191, 191, 191] },
+                    gGanonTail3DL: { env: [191, 191, 191] },
+                    gGanonTail4DL: { env: [191, 191, 191] },
+                    gGanonTail5DL: { env: [191, 191, 191] },
+                },
+            },
+        },
+    ],
     /* Boss_Ganon, of the final battle; his Ref picture is the young man of the castle */
     ganondorf: [
         'object_ganon',
@@ -712,9 +907,28 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
                 gGerudoRedSkelLimbsLimb_00A360DL_0097D0: [],
                 gGerudoRedSkelLimbsLimb_00A39CDL_009460: [],
             },
+            colours: {
+                base: { env: [140, 0, 0] },
+                limbs: { gGerudoRedSkelLimbsLimb_00A324DL_009B50: { env: [80, 60, 10] } },
+            },
         },
     ],
-    gerudo_thief: ['object_geldb', null, { eyes: 'gGerudoRedEyeOpenTex' }],
+    /* EnGeldB_OverrideLimbDraw: her clothes, her head and her swords, each in its colour */
+    gerudo_thief: [
+        'object_geldb',
+        null,
+        {
+            eyes: 'gGerudoRedEyeOpenTex',
+            colours: {
+                base: { env: [140, 0, 0] },
+                limbs: {
+                    gGerudoRedSkelLimbsLimb_00A324DL_009B50: { env: [80, 60, 10] },
+                    gGerudoRedSkelLimbsLimb_00A360DL_0097D0: { env: [140, 170, 230] },
+                    gGerudoRedSkelLimbsLimb_00A39CDL_009460: { env: [140, 170, 230] },
+                },
+            },
+        },
+    ],
     /* EnGe1_PostLimbDraw: the straight hair of her commonest sort (GE1_TYPE_NORMAL) */
     gerudo_guard: [
         'object_ge1',
@@ -729,7 +943,8 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         },
     ],
     gibdo: ['object_rd', null, { skel: 'gGibdoSkel' }],
-    gohma_larva: ['object_gol', null],
+    /* EnGoma_OverrideLimbDraw, as it looks about (`visualState` 1) */
+    gohma_larva: ['object_gol', null, { colours: { base: { env: [0, 255, 170] } } }],
     /* standing, as when spoken to (func_80A454CC, En_Go2) */
     goron: ['object_oF1d_map', null, { anim: 'gGoronAnim_0021D0', eyes: 'gGoronCsEyeOpenTex' }],
     graveyard_boy: ['object_cs', null],
@@ -751,8 +966,7 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     ingo: asPicturedOot('ingo'),
     /* not the armour breaking off Nabooru, nor its pieces */
     /* EnIk_OverrideLimbDrawEnemy: the skeleton holds Nabooru's helmet and head, which only she wears.
-     * The markings EnIk_PostLimbDrawEnemy
-     * adds are left out: their colour is set in code, and they'd be white */
+     * EnIk_PostLimbDrawEnemy adds the markings, EnIk_DrawEnemy the colours of the silver one */
     iron_knuckle: [
         'object_ik',
         null,
@@ -760,10 +974,27 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
             skel: 'gIronKnuckleSkel',
             anim: 'gIronKnuckleWalkAnim',
             limbs: {
-                gIronKnuckleNabooruHelmetDL: ['objects/object_ik/gIronKnuckleHelmetDL'],
+                gIronKnuckleNabooruHelmetDL: [
+                    'objects/object_ik/gIronKnuckleHelmetDL',
+                    'objects/object_ik/gIronKnuckleHelmetMarkingDL',
+                ],
+                object_ik_DL_016658: ['objects/object_ik/object_ik_DL_016658', 'objects/object_ik/object_ik_DL_016F88'],
+                object_ik_DL_016568: ['objects/object_ik/object_ik_DL_016568', 'objects/object_ik/object_ik_DL_016EE8'],
+                object_ik_DL_0151F0: [
+                    'objects/object_ik/object_ik_DL_0151F0',
+                    'objects/object_ik/gIronKnuckleArmorRivetAndSymbolDL',
+                ],
+                object_ik_DL_015380: ['objects/object_ik/object_ik_DL_015380', 'objects/object_ik/object_ik_DL_016CD8'],
                 gIronKnuckleShockedNabooruHeadDL: ['objects/object_ik/gIronKnuckleGerudoHeadDL'],
                 gIronKnuckleTorsoDL: [],
                 object_ik_DL_01C6D8: [],
+            },
+            colours: {
+                segments: {
+                    0x08: { prim: [245, 255, 205], env: [30, 35, 0] },
+                    0x09: { prim: [185, 135, 25], env: [20, 20, 0] },
+                    0x0a: { prim: [255, 255, 255], env: [30, 40, 20] },
+                },
             },
         },
     ],
@@ -776,8 +1007,16 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         { skel: 'object_kingdodongo_Skel_01B310', anim: 'object_kingdodongo_Anim_004E0C' },
     ],
     king_zora: ['object_kz', null],
-    /* En_Ko takes its animations from object_os_anime */
-    kokiri: ['object_km1', null, { anim: 'gKokiriStandingAnim', animObject: 'object_os_anime' }],
+    /* En_Ko takes its animations from object_os_anime; sModelInfo's first tunic and boots */
+    kokiri: [
+        'object_km1',
+        null,
+        {
+            anim: 'gKokiriStandingAnim',
+            animObject: 'object_os_anime',
+            colours: { segments: { 0x08: { env: [0, 130, 70] }, 0x09: { env: [110, 170, 20] } } },
+        },
+    ],
     /* both in one label: Kotake's skeleton, on her broom */
     koume_kotake: ['object_tr', null, { skel: 'gKotakeSkel', eyes: 'gKotakeKoumeEyeOpenTex' }],
     lakeside_scientist: ['object_mk', null],
@@ -817,18 +1056,64 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     ],
     peahat: ['object_peehat', null],
     /* Boss_Ganondrof, off his horse */
-    phantom_ganon: ['object_gnd', null, { skel: 'gPhantomGanonSkel', anim: 'gPhantomGanonNeutralAnim' }],
+    /* BossGanondrof_Draw: his eyes lit, as he fights (GND_EYESTATE_BRIGHTEN) */
+    phantom_ganon: [
+        'object_gnd',
+        null,
+        {
+            skel: 'gPhantomGanonSkel',
+            anim: 'gPhantomGanonNeutralAnim',
+            colours: { base: { env: [255, 255, 255] } },
+        },
+    ],
     pierre: ['object_ka', null],
-    poe: ['object_poh', null],
-    poe_collector: ['object_ps', null],
-    /* En_Po_Desert, on the Poes' own model */
-    poe_guide: ['object_po_field', null, { skel: 'gPoeFieldSkel', anim: 'gPoeFieldFloatAnim' }],
-    poe_sister: ['object_po_sisters', null],
+    /* EnPoh_DrawRegular */
+    poe: ['object_poh', null, { colours: { base: POE_FACE, limbs: { gPoeLanternDL: LANTERN_GLOW } } }],
+    /* EnGb_Draw: his lantern flickers as the Poes' do */
+    poe_collector: ['object_ps', null, { colours: { base: LANTERN_GLOW } }],
+    /* En_Po_Desert, on the Poes' own model: EnPoDesert_Draw, EnPoDesert_PostLimbDraw */
+    poe_guide: [
+        'object_po_field',
+        null,
+        {
+            skel: 'gPoeFieldSkel',
+            anim: 'gPoeFieldFloatAnim',
+            limbs: { gPoeFieldLanternDL: FIELD_LANTERN },
+            colours: {
+                limbs: { gPoeFieldLanternDL: LANTERN_GLOW },
+                segments: { 0x08: POE_FACE, 0x0a: { env: [255, 85, 0] } },
+            },
+        },
+    ],
+    /* EnPoSisters_OverrideLimbDraw, Meg's */
+    poe_sister: [
+        'object_po_sisters',
+        null,
+        {
+            colours: {
+                limbs: {
+                    gPoeSistersMegFaceDL: POE_FACE,
+                    gPoeSistersSkelLimbsLimb_006590DL_0024A8: { env: [80, 0, 100] },
+                },
+            },
+        },
+    ],
     potion_granny: ['object_ds', null],
     princess_ruto: asPicturedOot('ruto_and_king_zora'),
     princess_zelda: asPicturedOot('princess_zelda'),
-    /* Boss_Goma */
-    queen_gohma: ['object_goma', null, { skel: 'gGohmaSkel', anim: 'gGohmaIdleCrouchedAnim' }],
+    /* Boss_Goma, as she waits (VISUALSTATE_DEFAULT): lit blue-green, which greys by turns, her eye white */
+    queen_gohma: [
+        'object_goma',
+        null,
+        {
+            skel: 'gGohmaSkel',
+            anim: 'gGohmaIdleCrouchedAnim',
+            colours: {
+                base: { env: [0, 255, 170] },
+                limbs: { gGohmaEyeDL: { env: [255, 255, 255] }, gGohmaIrisDL: { env: [255, 255, 255] } },
+            },
+        },
+    ],
     rauru: asPicturedOot('rauru'),
     redead: ['object_rd', null, { skel: 'gRedeadSkel' }],
     /* En_Ani */
@@ -853,7 +1138,8 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     ],
     shopkeeper: ['object_ossan', null],
     skull_kid: ['object_skj', null],
-    skulltula: ['object_st', null],
+    /* EnSt_OverrideLimbDraw: its teeth, which redden only on the ground */
+    skulltula: ['object_st', null, { colours: { limbs: { object_st_DL_001A40: { env: [0, 0, 0] } } } }],
     /* En_Sth, cured: the father, whose bearded head EnSth_OverrideLimbDraw swaps for the overlay's */
     skulltula_family: [
         'object_ahg',
@@ -862,14 +1148,16 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
             anim: 'sParentDanceAnim',
             animObject: 'overlays/ovl_En_Sth',
             limbs: { object_ahg_DL_0030F0: ['overlays/ovl_En_Sth/D_80B0A050'] },
+            colours: { segments: { 0x08: { env: [190, 110, 0] }, 0x09: { env: [190, 110, 0] } } },
         },
     ],
-    /* En_Sw */
-    skullwalltula: ['object_st', null],
+    /* En_Sw, which leaves the colour of its teeth (`unk_1F4`) at nothing */
+    skullwalltula: ['object_st', null, { colours: { limbs: { object_st_DL_001A40: { env: [0, 0, 0] } } } }],
     /* EnNy_Draw draws all three */
     spike: ['object_ny', null, { lists: ['gEnNyMetalBodyDL', 'gEnNyRockBodyDL', 'gEnNySpikeDL'] }],
-    stalchild: ['object_skb', null],
-    stalfos: ['object_sk2', null],
+    /* EnSkb_OverrideLimbDraw and EnTest_OverrideLimbDraw: the glow in the skull, mid-swing */
+    stalchild: ['object_skb', null, { colours: { limbs: { gStalchildHeadDL: { env: [207, 207, 207] } } } }],
+    stalfos: ['object_sk2', null, { colours: { limbs: { gStalfosSkullDL: { env: [167, 0, 0] } } } }],
     stinger: ['object_ei', null],
     /* its head: a tail segment is a picture turned to the camera */
     tailpasaran: ['object_tp', null, { lists: ['gTailpasaranHeadDL'] }],
@@ -888,11 +1176,17 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         },
     ],
     torch_slug: ['object_bw', null],
-    /* En_Hy, one of its 21 sorts: the man with a moustache. Segment 0x0a the eyes */
+    /* En_Hy, one of its 21 sorts: the man with a moustache, whose clothes sModelInfo leaves
+     * white. Segment 0x0a the eyes */
     townsperson: [
         'object_boj',
         null,
-        { anim: 'gObjOsAnim_42AC', animObject: 'object_os_anime', segments: { 0x0a: 'object_boj_Tex_0005FC' } },
+        {
+            anim: 'gObjOsAnim_42AC',
+            animObject: 'object_os_anime',
+            segments: { 0x0a: 'object_boj_Tex_0005FC' },
+            colours: { segments: { 0x08: { env: [255, 255, 255] }, 0x09: { env: [255, 255, 255] } } },
+        },
     ],
     treasure_chest_man: ['object_ts', null, { eyes: 'object_ts_Tex_000970' }],
     /* BossTw_TwinrovaOverrideLimbDraw, as she is with her hair in plain buns and no brooms

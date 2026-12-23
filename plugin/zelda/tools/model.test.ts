@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actorModel, identity, pickedModel, transform } from './model.js';
+import { actorModel, identity, pickedModel, transform, type Colour, type ModelPick } from './model.js';
 import type { O2rArchive } from './o2r.js';
 
 /* more than the sandbox's 65535 call arguments: a spread over these would fail there */
@@ -269,6 +269,16 @@ describe('pickedModel', () => {
         expect(() =>
             pickedModel(base, { objectDir: 'object_big', pick: { lists: ['gBSecondDL'], limbs: {} } }, 'oot'),
         ).toThrow('names display lists and a skeleton or animation');
+        /* the skeleton's limbs take these, so a pick of lists would drop them */
+        const forLimbs = [
+            { colours: { base: { env: [1, 2, 3] } } },
+            { colours: { limbs: {} } },
+            { placed: {} },
+        ] as const;
+        for (const extra of forLimbs)
+            expect(() =>
+                pickedModel(base, { objectDir: 'object_big', pick: { lists: ['gBSecondDL'], ...extra } }, 'oot'),
+            ).toThrow('names display lists and a skeleton or animation');
     });
 
     it.each([
@@ -316,6 +326,54 @@ describe('pickedModel', () => {
         /* and poses with an animation of the actor's own files */
         const danced = pickedModel(more, { objectDir: 'object_big', pick: { anim: 'sDanceAnim', animObject: own } }, 'oot');
         expect(danced?.calls.map(c => transform(c.matrix, 0, 0, 0))).toEqual([[400, 400, 400]]);
+    });
+
+    it("OOT-24, MM-22: gives each limb its colour, and moves a list within its limb, refusing one no limb draws (#5)", () => {
+        const parent = limbDrawing(FIRST_DL);
+        parent[parent.length - 2] = 1;
+        const mask = `${DIR}/gMaskDL`;
+        const more = archive({
+            ...files,
+            [`${DIR}/gPairSkel`]: skeleton(`${DIR}/gParentLimb`, `${DIR}/gBSecondLimb`),
+            [`${DIR}/gParentLimb`]: parent,
+            [mask]: resource('TLDO', new Uint8Array()),
+        });
+        const posed = (pick: ModelPick) =>
+            pickedModel(
+                more,
+                {
+                    objectDir: 'object_big',
+                    pick: { skel: 'gPairSkel', limbs: { gAFirstDL: [FIRST_DL, mask] }, ...pick },
+                },
+                'oot',
+            );
+        const [base, red, blue] = [{ env: [1, 2, 3] }, { env: [200, 0, 0] }, { env: [0, 0, 200] }] as const;
+        const coloursOf = (limbs: Record<string, Colour>) =>
+            posed({ colours: { base, limbs } })?.calls.map(c => c.colour);
+        expect(posed({})?.calls.map(c => c.colour)).toEqual([undefined, undefined, undefined]);
+        expect(coloursOf({})).toEqual([base, base, base]);
+        /* a list added to a limb takes the limb's, unless it has its own */
+        expect(coloursOf({ gAFirstDL: red })).toEqual([red, red, base]);
+        expect(coloursOf({ gAFirstDL: red, gMaskDL: blue })).toEqual([red, blue, base]);
+        expect(() => coloursOf({ gThirdDL: red })).toThrow('no limb draws gThirdDL');
+
+        /* scaled by a half, turned a quarter about y, then moved: so z' = -x, halved */
+        const at = { scale: 0.5, turn: [0, 0x4000, 0], by: [10, 20, 30] } as const;
+        const origin = (pick: ModelPick, x = 0) =>
+            posed(pick)?.calls.map(c => transform(c.matrix, x, 0, 0).map(v => Math.round(v)));
+        const [limb = []] = origin({}) ?? [];
+        const [x = 0, y = 0, z = 0] = limb;
+        const second = origin({})?.[2];
+        expect(origin({ placed: { gMaskDL: at } })).toEqual([limb, [x + 15, y + 10, z - 5], second]);
+        expect(origin({ placed: { gMaskDL: at } }, 100)?.[1]).toEqual([x + 15, y + 10, z - 55]);
+        expect(() => posed({ placed: { gThirdDL: at } })).toThrow('no limb draws gThirdDL');
+
+        const material = `${DIR}/gMaskDL`;
+        expect(posed({ colours: { segments: { 0x08: red, 0x09: 'gMaskDL' } } })?.materials).toEqual({
+            8: red,
+            9: material,
+        });
+        expect(() => posed({ colours: { segments: { 0x08: 'gNoDL' } } })).toThrow('gNoDL');
     });
 
     it('OOT-24: says when a figure hangs, for its framing (#4)', () => {

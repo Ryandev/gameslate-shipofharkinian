@@ -2,7 +2,9 @@ import {
     magicOf,
     transform,
     type ActorModel,
+    type Colour,
     type Mat4,
+    type Rgb,
     type Tint,
     type Triangle,
     type Vertex,
@@ -51,7 +53,13 @@ interface DrawState {
     uls: number;
     ult: number;
     prim: [number, number, number, number];
+    /** the environment colour, null until a list or the actor's code sets it */
+    env: Rgb | null;
+    combine: Combine;
 }
+
+/** How the current colour combiner uses the environment colour (`combineOf`). */
+type Combine = 'plain' | 'times' | 'times-prim' | 'blend' | 'other';
 
 /** What a walk reads from and writes to. */
 interface Walk {
@@ -78,16 +86,20 @@ export function modelTriangles(res: ZeldaResources, model: ActorModel): Triangle
         return vertices.get(p) ?? null;
     };
     let st: DrawState | null = null;
+    /* the colour stays set from limb to limb: a Kokiri's cap takes the one his arms left */
+    let env: Rgb | null = null;
     for (const call of model.calls) {
-        st = st && model.oneRun ? st : freshState(model, call.matrix);
+        st = st && model.oneRun ? st : freshState(model, call.matrix, env);
+        if (call.colour) setColour(st, call.colour);
         walkList({ res, model, vtx, tris, st, tint: call.tint ?? null }, call.dl, 0, new Set());
+        env = st.env;
     }
     return tris;
 }
 
 /* each limb's call starts from the same state (the Python resets it per draw call); a pick's lists
  * run on from each other, as in the game: a Boe's material list only sets up its model list */
-function freshState(model: ActorModel, matrix: Mat4): DrawState {
+function freshState(model: ActorModel, matrix: Mat4, env: Rgb | null): DrawState {
     return {
         vbuf: new Array<Vertex | null>(64).fill(null),
         matrix,
@@ -103,7 +115,14 @@ function freshState(model: ActorModel, matrix: Mat4): DrawState {
         uls: 0,
         ult: 0,
         prim: [240, 240, 240, 255],
+        env,
+        combine: 'plain',
     };
+}
+
+function setColour(st: DrawState, { env, prim }: Colour): void {
+    st.env = env;
+    if (prim) st.prim = [...prim, 255];
 }
 
 function walkList(w: Walk, dl: string, depth: number, visited: Set<string>): void {
@@ -127,6 +146,12 @@ function walkList(w: Walk, dl: string, depth: number, visited: Set<string>): voi
         }
         i += 2;
         if (cmd.op === 0xdf) break;
+        if (cmd.op === 0xde) {
+            const material = w.model.materials?.[cmd.w1 >>> 24];
+            if (typeof material === 'string') walkList(w, material, depth + 1, visited);
+            else if (material) setColour(w.st, material);
+            continue;
+        }
         COMMANDS[cmd.op]?.(w, cmd);
     }
     visited.delete(dl);
@@ -182,6 +207,58 @@ function loadTexture({ st }: Walk, { w1 }: Command): void {
     if (tile === 0 || tmem === 0) st.tex = st.lastTimg;
 }
 
+/* The colour combiner's inputs (gDPSetCombineLERP): each of its two cycles is (a - b) * c + d */
+const [COMBINED, TEXEL, PRIMITIVE, ENVIRONMENT] = [0, 1, 3, 5];
+const [A_B_ZERO, C_ZERO, D_ZERO] = [8, 16, 7];
+
+/*
+ * The two ways the actors' lists use the environment colour: a texture times it (clothes), and one
+ * drawn from it to the primitive colour by the texel (armour, hair). A cycle may only hand its `d`
+ * on (Dark Link's eyes, a Gohma Larva's). Any other use, such as a second texture's, is drawn as the
+ * texture alone.
+ */
+function combineOf(w0: number, w1: number): Combine {
+    const cycles = [
+        { a: (w0 >>> 20) & 15, b: (w1 >>> 28) & 15, c: (w0 >>> 15) & 31, d: (w1 >>> 15) & 7 },
+        { a: (w0 >>> 5) & 15, b: (w1 >>> 24) & 15, c: w0 & 31, d: (w1 >>> 6) & 7 },
+    ];
+    const [first] = cycles;
+    if (
+        first?.a === PRIMITIVE &&
+        first.b === ENVIRONMENT &&
+        first.c === TEXEL &&
+        first.d === ENVIRONMENT
+    )
+        return 'blend';
+    if (!cycles.some(inputs => Object.values(inputs).includes(ENVIRONMENT))) return 'plain';
+    const products = cycles.map(({ a, b, c, d }) => {
+        if (b < A_B_ZERO) return null;
+        if (a >= A_B_ZERO && c >= C_ZERO) return [d];
+        return d === D_ZERO ? [a, c] : null;
+    });
+    if (products.includes(null)) return 'other';
+    const factors = products.flatMap(p => p ?? []);
+    if (!factors.includes(TEXEL) || !factors.includes(ENVIRONMENT) || !factors.includes(COMBINED))
+        return 'other';
+    return factors.includes(PRIMITIVE) ? 'times-prim' : 'times';
+}
+
+/* the colours a triangle's texture runs between, black texel to white; null when it's drawn plain */
+function rampOf({ env, combine, prim: [r, g, b] }: DrawState): Triangle['ramp'] {
+    if (!env || combine === 'plain' || combine === 'other') return null;
+    if (combine === 'blend') return { dark: env, bright: [r, g, b] };
+    const black: Rgb = [0, 0, 0];
+    if (combine === 'times') return { dark: black, bright: env };
+    return { dark: black, bright: [(env[0] * r) / 255, (env[1] * g) / 255, (env[2] * b) / 255] };
+}
+
+/* why a triangle whose list uses the environment colour is drawn without it */
+function missedColour({ env, combine }: DrawState): Triangle['missed'] {
+    if (combine === 'plain') return null;
+    if (combine === 'other') return 'combiner';
+    return env ? null : 'colour';
+}
+
 function triangle({ st, tris, tint }: Walk, w: number): void {
     const [a, b, c] = [
         st.vbuf[((w >>> 16) & 0xff) >>> 1],
@@ -190,7 +267,7 @@ function triangle({ st, tris, tint }: Walk, w: number): void {
     ];
     if (!a || !b || !c) return;
     const { tex, tlut, cms, cmt, scaleS, scaleT, uls, ult, prim } = st;
-    tris.push({ v: [a, b, c], tex, tlut, cms, cmt, scaleS, scaleT, uls, ult, prim, tint });
+    tris.push({ v: [a, b, c], tex, tlut, cms, cmt, scaleS, scaleT, uls, ult, prim, tint, ramp: rampOf(st), missed: missedColour(st) });
 }
 
 /* The two-word commands the walk follows (state, textures, triangles). */
@@ -214,6 +291,12 @@ const COMMANDS: Partial<Record<number, (w: Walk, cmd: Command) => void>> = {
     },
     0xfa: ({ st }, { w1 }) => {
         st.prim = [(w1 >>> 24) & 0xff, (w1 >>> 16) & 0xff, (w1 >>> 8) & 0xff, w1 & 0xff];
+    },
+    0xfb: ({ st }, { w1 }) => {
+        st.env = [(w1 >>> 24) & 0xff, (w1 >>> 16) & 0xff, (w1 >>> 8) & 0xff];
+    },
+    0xfc: ({ st }, { w0, w1 }) => {
+        st.combine = combineOf(w0, w1);
     },
     0xf5: setTile,
     0xf3: loadTexture,

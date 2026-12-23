@@ -221,7 +221,12 @@ function texel(
     const at = (wrap(tt, t.cmt, th) * tw + wrap(s, t.cms, tw)) * 4;
     const px = tex.image.pixels;
     if (t.tint) return tinted(t.tint, [px[at] ?? 0, px[at + 1] ?? 0, px[at + 2] ?? 0, px[at + 3] ?? 0], lit);
-    return [lit(px[at] ?? 0), lit(px[at + 1] ?? 0), lit(px[at + 2] ?? 0), px[at + 3] ?? 0];
+    const { ramp } = t;
+    const channel = (k: 0 | 1 | 2) => {
+        const v = px[at + k] ?? 0;
+        return lit(ramp ? ramp.dark[k] + ((ramp.bright[k] - ramp.dark[k]) * v) / 255 : v);
+    };
+    return [channel(0), channel(1), channel(2), px[at + 3] ?? 0];
 }
 
 /* a grey texel in its actor's colours (`Tint`) */

@@ -73,7 +73,21 @@ export const OOT_PORTRAITS: Readonly<Record<string, Portrait>> = {
 };
 
 export const MM_PORTRAITS: Readonly<Record<string, Portrait>> = {
-    skull_kid: plain('object_stk'),
+    /* DmStk_PostLimbDraw: his face and eyes under the mask he wears, and an open hand; his skeleton's
+     * own head has a hole there */
+    skull_kid: {
+        objectDir: 'object_stk',
+        pick: {
+            limbs: {
+                gSkullKidHeadWithLipsDL: [
+                    'objects/object_stk/gSkullKidNormalHeadDL',
+                    'objects/object_stk/gSkullKidNormalEyesDL',
+                    'objects/object_stk/gSkullKidMajorasMask1DL',
+                ],
+                gSkullKidLeftHandAndFluteDL: ['objects/object_stk/gSkullKidOpenLeftHandDL'],
+            },
+        },
+    },
     /* object_osn lists the Deku Mask's skeleton first */
     happy_mask_salesman: {
         objectDir: 'object_osn',
@@ -83,7 +97,11 @@ export const MM_PORTRAITS: Readonly<Record<string, Portrait>> = {
             mouth: 'gHappyMaskSalesmanSmileTex',
         },
     },
-    deku_butler: plain('object_dnj'),
+    /* EnDno_PostLimbDraw draws one ring of petals at a time: open, as he flies, the upper */
+    deku_butler: {
+        objectDir: 'object_dnj',
+        pick: { limbs: { gDekuButlerParasolLowerPetalsDL: [], gDekuButlerParasolMiddlePetalsDL: [] } },
+    },
     /* the first eyes of each actor's own list (z_en_gg.c, z_en_zog.c), as with every "object_…_Tex_"
      * below: no file of theirs is named "Eye" */
     darmani: { objectDir: 'object_gg', pick: { eyes: 'object_gg_Tex_009260' } },

@@ -78,7 +78,8 @@
   ref looks fine, the only thing I'd add is images if you can, like how enemies have pictures")_
 - **MM-22** A Map token draws its actor: the model the actor's own code loads, from the skeleton
   it poses where the object holds several (never a prop's, such as the Happy Mask Salesman's Deku
-  Mask) or the display lists it draws (those in the colours its code gives them), with something drawn; a
+  Mask) or the display lists it draws, in the colours its code gives them, each part where the code
+  draws it and none it hides, with something drawn; a
   face has the textures its actor's code gives it, eyes open unless that has them shut; a person with a Characters picture is
   drawn as the picture. Every person, enemy and boss named on the Map has a token, except where the picture would tell who
   someone is or the core makes no slug of the name ('??? (Hand)'); the shopkeepers

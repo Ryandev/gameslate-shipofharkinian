@@ -82,8 +82,8 @@
   ref looks fine, the only thing I'd add is images if you can, like how enemies have pictures")_
 - **OOT-24** A Map token draws its actor, as MM-22: the model the actor's own code loads, from the
   skeleton it poses (or the display lists it draws) where the object holds several, posed by an
-  animation, with something drawn, under the name its pin asks for; a person with a Characters
-  picture is drawn as the picture. Every name the Map gives an enemy or a person has one, and a
+  animation, in the colours its code gives it, with something drawn, under the name its pin asks
+  for; a person with a Characters picture is drawn as the picture. Every name the Map gives an enemy or a person has one, and a
   face has the textures its actor's code gives it, eyes open unless that has them shut. _(found 2026-12-23 fixing MM-22: Medigoron's token drew nothing,
   the Flare Dancer's a piece of Volvagia, the Lizalfos's a Dinolfos;
   gameslate-shipofharkinian#3; 27 names had none, and Malon and Ruto slept, #4)_

@@ -94,6 +94,11 @@ export interface Triangle {
     ult: number;
     prim: [number, number, number, number];
     tint: Tint | null;
+    /** the colours its texture is drawn between, channel by channel (`DrawState.env`) */
+    ramp: { dark: Rgb; bright: Rgb } | null;
+    /** why the environment colour its list asks for isn't in it: nothing set one, or the list mixes it
+     * in a way not followed */
+    missed: 'colour' | 'combiner' | null;
 }
 
 export type Rgb = readonly [number, number, number];
@@ -107,6 +112,19 @@ export interface Tint {
     bright: Rgb;
     /** the texel's brightness is its opacity too: a Boe is a round puff on a flat triangle */
     puff?: true;
+}
+
+/** The colours an actor's code sets as it draws: the environment's, and the primitive's with it. */
+export interface Colour {
+    env: Rgb;
+    prim?: Rgb;
+}
+
+/** A list moved as an actor's code moves it: scaled, turned (binary angles, Z·Y·X), then moved. */
+export interface Placed {
+    scale: number;
+    turn: readonly [number, number, number];
+    by: readonly [number, number, number];
 }
 
 const HEADER = 64;
@@ -240,7 +258,9 @@ function idlePose(
 }
 
 export interface ActorModel {
-    calls: Array<{ dl: string; matrix: Mat4; tint?: Tint }>;
+    calls: Array<{ dl: string; matrix: Mat4; tint?: Tint; colour?: Colour }>;
+    /** what the actor puts on a segment for its lists to call: colours, or a list of its object */
+    materials?: Readonly<Record<number, Colour | string | undefined>>;
     /** each call draws with the state the one before it left (textures, colours) */
     oneRun?: boolean;
     /** the limb matrices, in draw order, for segment-0x0D matrix loads (0x0C: `tentacleLinks`) */
@@ -336,6 +356,17 @@ export interface ModelPick {
     lists?: readonly string[];
     /** the colours the actor's code gives a list in `lists`, by its name */
     tints?: Readonly<Record<string, Tint>>;
+    /** where a list drawn for a limb goes in that limb's space, by the list's name: a mask on a head */
+    placed?: Readonly<Record<string, Placed>>;
+    /** the colours the actor's code sets, which its lists colour the clothes with */
+    colours?: {
+        /** before each limb: set once before the skeleton, or put back after a limb's own */
+        base?: Colour;
+        /** in place of `base` for one limb (OverrideLimbDraw), by its own list's name or one drawn with it */
+        limbs?: Readonly<Record<string, Colour>>;
+        /** in a list on a segment (Gfx_EnvColor), or the object's own list it puts there, by name */
+        segments?: Readonly<Record<number, Colour | string>>;
+    };
     /** segment 8's texture */
     eyes?: string;
     /** segment 9's texture */
@@ -390,6 +421,12 @@ function objectModel(base: O2rArchive, actor: ModelSource): ActorModel | null {
                 pickedFile({ objectDir, magic }, name, 'XETO'),
             ]),
         ),
+        materials: Object.fromEntries(
+            Object.entries(actor.pick.colours?.segments ?? {}).map(([segment, set]) => [
+                segment,
+                typeof set === 'string' ? pickedFile({ objectDir, magic }, set, 'TLDO') : set,
+            ]),
+        ),
         ...(actor.pick.hangs ? { hangs: true } : {}),
     };
     if (objectDir === 'object_box' && game === 'mm') {
@@ -397,8 +434,8 @@ function objectModel(base: O2rArchive, actor: ModelSource): ActorModel | null {
         return model;
     }
     if (actor.pick.lists) {
-        const { skel, anim, animObject, limbs, tints = {} } = actor.pick;
-        if (skel ?? anim ?? animObject ?? limbs)
+        const { skel, anim, animObject, limbs, placed, colours, tints = {} } = actor.pick;
+        if (skel ?? anim ?? animObject ?? limbs ?? placed ?? colours?.base ?? colours?.limbs)
             throw new Error(`objects/${objectDir}: a pick names display lists and a skeleton or animation`);
         model.oneRun = true;
         model.calls = actor.pick.lists.flatMap(name => {
@@ -473,6 +510,9 @@ function poseSkeleton(
     if (actor.game === 'oot' && actor.objectDir === 'object_box')
         ootChestLimbs(files, actor.variant, limbs);
     const changed = changedLimbs(base, limbs, actor.pick.limbs ?? {});
+    const drawn = [...limbs.flatMap(l => l.dl ?? []), ...[...changed.values()].flat()];
+    const colours = limbColours(drawn, actor.pick.colours);
+    const placed = placedLists(drawn, actor.pick.placed ?? {});
     const anim =
         animPath === undefined ? undefined : { path: animPath, raw: getFile(base, animPath) };
     const { root, rots } = idlePose(base, anim, limbs.length);
@@ -488,12 +528,47 @@ function poseSkeleton(
         if (limb.dl && base.has(limb.dl)) {
             /* a hidden limb keeps its place among them (SkelAnime_DrawFlexLimbOpa) */
             model.flex.push(m);
-            for (const dl of changed.get(limb.dl) ?? [limb.dl]) model.calls.push({ dl, matrix: m });
+            for (const dl of changed.get(limb.dl) ?? [limb.dl]) {
+                const colour = colours(dl, limb.dl);
+                const place = placed(dl);
+                model.calls.push({
+                    dl,
+                    matrix: place ? mul(m, place) : m,
+                    ...(colour ? { colour } : {}),
+                });
+            }
         }
         walk(limb.child, m);
         walk(limb.sibling, parent);
     };
     if (limbs.length) walk(0, identity());
+}
+
+const nameOf = (dl: string) => dl.split('/').pop() ?? '';
+
+/* what a pick says of lists by name, each of which some limb must draw */
+function byList<T>(drawn: readonly string[], said: Readonly<Record<string, T>>): Map<string, T> {
+    const stray = Object.keys(said).find(name => !drawn.some(dl => nameOf(dl) === name));
+    if (stray !== undefined) throw new Error(`no limb draws ${stray}, which a pick colours or moves`);
+    return new Map(Object.entries(said));
+}
+
+/* where a pick moves each list within its limb (`ModelPick.placed`) */
+function placedLists(drawn: readonly string[], moves: Readonly<Record<string, Placed>>) {
+    const own = byList(drawn, moves);
+    return (dl: string): Mat4 | null => {
+        const move = own.get(nameOf(dl));
+        if (!move) return null;
+        const { scale: s, turn, by } = move;
+        const scaled = Float32Array.of(s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1);
+        return mul(mul(scaled, translateRotateZyx([0, 0, 0], turn)), translateRotateZyx(by, [0, 0, 0]));
+    };
+}
+
+/* the colours set as each list is drawn (`ModelPick.colours`): its own, its limb's, or the base */
+function limbColours(drawn: readonly string[], colours: ModelPick['colours']) {
+    const own = byList(drawn, colours?.limbs ?? {});
+    return (dl: string, limb: string) => own.get(nameOf(dl)) ?? own.get(nameOf(limb)) ?? colours?.base;
 }
 
 /* what each limb a pick changes draws (`ModelPick.limbs`), by its own list, which must be one of

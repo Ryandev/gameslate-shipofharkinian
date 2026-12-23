@@ -25,7 +25,7 @@ import {
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { ZeldaGame } from '../icons.js';
-import { actorModel, magicOf, pickedModel } from '../model.js';
+import { actorModel, magicOf, pickedModel, type ModelPick } from '../model.js';
 import { modelTriangles } from '../display-list.js';
 import { ZeldaResources } from '../resources.js';
 import { renderToken } from '../token.js';
@@ -271,6 +271,14 @@ interface TokenSweep {
     portraits: Readonly<Record<string, Portrait>>;
     picturesId: string;
     guessedFaces: Readonly<Record<string, readonly string[]>>;
+    /** out of the framing (boots, trousers, swords), under a veil, the colour the next segment or the limb
+     * before sets too (Ganon's tail, whose first link uses none), or white, which leaves the texture as it is */
+    coloursUnseen: readonly string[];
+    /** the lists no pick gives a colour they ask for, with why */
+    coloursNotNamed: readonly string[];
+    /** who has a list that mixes the colour in a way the walk doesn't follow: over a second texture (most of Ocarina's), or
+     * with the primitive and the shade (most of Majora's) */
+    mixesNotFollowed: readonly string[];
 }
 
 const TOKEN_SWEEPS: readonly TokenSweep[] = [
@@ -283,6 +291,36 @@ const TOKEN_SWEEPS: readonly TokenSweep[] = [
         portraits: OOT_PORTRAITS,
         picturesId: 'OOT-23',
         guessedFaces: OOT_GUESSED_FACES,
+        coloursUnseen: [
+            'big_octo: its base',
+            'ganon: gGanonTail1DL',
+            'ganon: gGanonTail2DL',
+            'ganon: gGanonTail3DL',
+            'ganon: gGanonTail4DL',
+            'ganon: gGanonTail5DL',
+            'gerudo_thief: gGerudoRedSkelLimbsLimb_00A324DL_009B50',
+            'gerudo_thief: gGerudoRedSkelLimbsLimb_00A360DL_0097D0',
+            'gerudo_thief: gGerudoRedSkelLimbsLimb_00A39CDL_009460',
+            'kokiri: segment 9',
+            'phantom_ganon: its base',
+            'skulltula_family: segment 8',
+            'skulltula_family: segment 9',
+            'townsperson: segment 8',
+            'townsperson: segment 9',
+        ],
+        /* En_Bb sets one only for its flame, so the game shows whatever was left; a Kokiri's cap takes his arms' (EnKo_Draw
+         * sets segments 8 and 9 alone) */
+        coloursNotNamed: ['bubble: object_Bb_DL_000E08', 'kokiri: gKm1DL'],
+        mixesNotFollowed: [
+            'barinade',
+            'boss_chest',
+            'chest',
+            'flare_dancer',
+            'ganon',
+            'morpha',
+            'torch_slug',
+            'volvagia',
+        ],
     },
     {
         game: 'mm',
@@ -293,6 +331,24 @@ const TOKEN_SWEEPS: readonly TokenSweep[] = [
         portraits: MM_PORTRAITS,
         picturesId: 'MM-21',
         guessedFaces: MM_GUESSED_FACES,
+        coloursUnseen: ['bank_teller: segment 9', 'big_octo: its base', 'townsperson: segment 9'],
+        /* En_Bb and En_Bbfall set one only for their flames, En_Sw none */
+        coloursNotNamed: [
+            'blue_bubble: gBubbleCraniumDL',
+            'red_bubble: gBubbleCraniumDL',
+            'skullwalltula: object_st_DL_001A40',
+        ],
+        mixesNotFollowed: [
+            'chuchu',
+            'eyegore',
+            'gekko',
+            'happy_mask_salesman',
+            'igos_du_ikana',
+            'kotake',
+            'mad_jelly_gekko',
+            'bomb_shop_owner',
+            'picture happy_mask_salesman',
+        ],
     },
 ];
 
@@ -394,6 +450,63 @@ describe.each(TOKEN_SWEEPS)('$game actor tokens from the archive ($id)', sweep =
         }
         expect(wrong).toEqual([]);
         expect(guessed).toEqual(sweep.guessedFaces);
+    }, 300_000);
+
+    /* the clothes an actor's code colours, and a mask it moves onto a face: a pick the lists never
+     * use would be on record and draw nothing (#5) */
+    it.skipIf(!file)(`${id}, ${sweep.picturesId}: shows every colour and every moved part a pick names`, () => {
+        const input = archiveInput(file);
+        const res = ZeldaResources.open([input], game, input);
+        const drawnWith = (objectDir: string, pick: ModelPick) => {
+            const model = pickedModel(res.base, { objectDir, pick }, game);
+            const pixels = model && renderToken(res, modelTriangles(res, model), model)?.pixels;
+            if (!pixels) throw new Error(`${objectDir} draws nothing`);
+            return Buffer.from(pixels);
+        };
+        const picks = [
+            ...Object.entries(table).map(([slug, [dir, , pick]]) => ({ name: slug, dir, pick })),
+            ...Object.entries(sweep.portraits).map(([person, p]) => ({ name: `picture ${person}`, dir: p.objectDir, pick: p.pick })),
+        ];
+        const unseen: string[] = [];
+        for (const { name, dir, pick = {} } of picks) {
+            const { colours, placed, ...rest } = pick;
+            if (!colours && !placed) continue;
+            const shown = drawnWith(dir, pick);
+            const { base, segments = {}, limbs } = colours ?? {};
+            const without: Array<[string, ModelPick]> = Object.keys(segments).map(segment => {
+                const others = Object.fromEntries(Object.entries(segments).filter(([key]) => key !== segment));
+                return [`segment ${segment}`, { ...pick, colours: { ...colours, segments: others } }];
+            });
+            if (base) without.push(['its base', { ...pick, colours: { segments, ...(limbs ? { limbs } : {}) } }]);
+            for (const limb of Object.keys(limbs ?? {})) {
+                const others = Object.fromEntries(Object.entries(limbs ?? {}).filter(([key]) => key !== limb));
+                without.push([limb, { ...pick, colours: { ...colours, limbs: others } }]);
+            }
+            if (placed) without.push(['its moved part', { ...rest, ...(colours ? { colours } : {}) }]);
+            unseen.push(...without.filter(([, less]) => drawnWith(dir, less).equals(shown)).map(([what]) => `${name}: ${what}`));
+        }
+        expect(unseen).toEqual(sweep.coloursUnseen);
+    }, 300_000);
+
+    /* a list that asks for its actor's colour is drawn plain while no pick gives it. Each limb is drawn
+     * alone, or the colour the limb before it left would hide the gap */
+    it.skipIf(!file)(`${id}, ${sweep.picturesId}: names the colour of every list that takes one from its actor`, () => {
+        const input = archiveInput(file);
+        const res = ZeldaResources.open([input], game, input);
+        const pictures = Object.entries(sweep.portraits).map(
+            ([person, { objectDir, pick }]): [string, ActorObject] => [`picture ${person}`, [objectDir, null, pick]],
+        );
+        const missed: Record<'colour' | 'combiner', Set<string>> = { colour: new Set(), combiner: new Set() };
+        for (const [name, actor] of [...Object.entries(table), ...pictures]) {
+            const model = actorModel(res.base, actor, game);
+            if (!model) throw new Error(`${name}: no model`);
+            const runs = model.oneRun ? [model.calls] : model.calls.map(call => [call]);
+            for (const calls of runs)
+                for (const { missed: why } of modelTriangles(res, { ...model, calls }))
+                    if (why) missed[why].add(`${name}: ${calls[0]?.dl.split('/').pop()}`);
+        }
+        expect([...missed.colour]).toEqual(sweep.coloursNotNamed);
+        expect([...new Set([...missed.combiner].map(at => at.split(':')[0]))]).toEqual(sweep.mixesNotFollowed);
     }, 300_000);
 
     /* a skeleton whose object holds no animation stands in its bind pose, limbs folded into each
