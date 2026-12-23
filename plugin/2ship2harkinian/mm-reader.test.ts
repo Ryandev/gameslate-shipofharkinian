@@ -34,6 +34,8 @@ function memoryOf(build: {
     /** every stray-fairy byte (the four temples and Clock Town), as an s8 */
     strayFairies?: number;
     dungeon?: Dungeon;
+    /** live NPCs standing apart, in list order */
+    npcs?: readonly { id: number; params: number }[];
 }): GameMemory {
     const ram = new Uint8Array(RAM_BYTES);
     const v = new DataView(ram.buffer);
@@ -76,6 +78,16 @@ function memoryOf(build: {
     ptr(build.play + p.playerActorFirst, build.link);
     v.setFloat32(at(build.link) + a.worldPos, 100, le);
     v.setFloat32(at(build.link) + a.worldPos + 8, -200, le);
+    let link = build.play + p.npcActorFirst;
+    for (const [i, npc] of (build.npcs ?? []).entries()) {
+        const actor = build.link + 0x1_0000 * (i + 1);
+        ptr(link, actor);
+        v.setInt16(at(actor) + a.id, npc.id, le);
+        v.setUint16(at(actor) + a.params, npc.params, le);
+        v.setFloat32(at(actor) + a.worldPos, 500 * (i + 1), le);
+        ptr(actor + a.update, build.play);
+        link = actor + a.next;
+    }
     return {
         buildId: null,
         commandLine: [],
@@ -92,8 +104,13 @@ function memoryOf(build: {
 }
 
 const PC_BASE = 0x5550_0000_0000;
-const pc = (strayFairies?: number, dungeon?: Dungeon) =>
+const pc = (
+    strayFairies?: number,
+    dungeon?: Dungeon,
+    npcs?: readonly { id: number; params: number }[],
+) =>
     memoryOf({
+        npcs,
         strayFairies,
         dungeon,
         bigEndian: false,
@@ -166,6 +183,16 @@ describe("Majora's Mask builds", () => {
             met_guru_guru: true,
             met_kafei: false,
         });
+    });
+
+    it("MM-22: names a live shopkeeper by the params he spawned with", () => {
+        const npcs = [0x3e0, 0x3e1, 0x2].map(params => ({ id: 0x0135, params }));
+        const state = twoShipPlugin.createSession(pc(undefined, undefined, npcs))?.poll();
+        expect(state?.npcs?.map(npc => npc.label)).toEqual([
+            'Zora Shopkeeper',
+            'Goron Shopkeeper',
+            'Bomb Shop Owner',
+        ]);
     });
 
     /* MM-19: the count starts at 0 and has no "none" marker, so a hacked -2 is shown as -2 */

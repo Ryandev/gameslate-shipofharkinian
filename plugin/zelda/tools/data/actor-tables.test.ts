@@ -53,12 +53,22 @@ describe("Majora's Mask actor tokens (MM-22)", () => {
         const objects = new Set(Object.values(MM_PORTRAITS).map(p => p.objectDir));
         /* the soldiers have Shiro's model but not his name: tokens of their own, drawn alike. The
          * Bombers' guard and Jim are drawn by actors of their own, each hiding other limbs */
-        const ofTheirOwn = ['bomber_guard', 'clock_town_guard', 'guard', 'jim', 'viscen'];
+        const ofTheirOwn = ['bomber_guard', 'clock_town_guard', 'guard', 'jim'];
         const unlisted = Object.entries(MM_ACTOR_OBJECTS)
             .filter(([slug, [objectDir]]) => objects.has(objectDir) || people.has(fold(slug)))
             .map(([slug]) => slug)
             .filter(slug => !Object.hasOwn(MM_PICTURED_TOKENS, slug));
         expect(unlisted).toEqual(ofTheirOwn);
+    });
+
+    /* each was another person until 0.8.16: Anju's mother, a guard, a purple Gerudo (#5) */
+    it.each([
+        ['swordsman', 'object_js'], // En_Kendo_Js, OBJECT_JS
+        ['viscen', 'object_bai'], // En_Baisen, OBJECT_BAI
+        ['aviel', 'object_geldb'], // En_Ge3, OBJECT_GELDB
+        ['pirate_leader', 'object_geldb'],
+    ])("MM-22: draws %s from the object the actor's profile names", (slug, objectDir) => {
+        expect(MM_ACTOR_OBJECTS[slug]?.[0]).toBe(objectDir);
     });
 
     it("MM-22: draws Gorman from En_Gm's object, and names the actor's skeleton, not its prop's", () => {
@@ -127,13 +137,27 @@ describe('Ocarina of Time actor tokens (OOT-24)', () => {
     });
 });
 
+describe('every pick is on record as looked at', () => {
+    /* a pick naming a skeleton alone is held by the prop table and the gated archive tests */
+    it.each([
+        ['MM-22', MM_ACTOR_OBJECTS, MM_TOKENS_DRAWN_WITH, MM_PICTURED_TOKENS],
+        ['OOT-24', OOT_ACTOR_OBJECTS, OOT_TOKENS_DRAWN_WITH, OOT_PICTURED_TOKENS],
+    ] as const)('%s: in the drawn or the pictured tokens', (_, table, drawn, pictured) => {
+        const unrecorded = Object.entries(table)
+            .filter(([, [, , pick = {}]]) => Object.keys(pick).some(field => field !== 'skel'))
+            .map(([slug]) => slug)
+            .filter(slug => !Object.hasOwn(drawn, slug) && !Object.hasOwn(pictured, slug));
+        expect(unrecorded).toEqual([]);
+    });
+});
+
 /* a token is asked for by its label's slug, so one filed under another name never shows: the
  * Gerudo Thief's, the Carpenter's Son's, 2 Ship's Pierre's and its Pirate Leader's were filed
  * under names no label has */
 describe('actor tokens are filed under a name some actor is labelled with (OOT-24, MM-22)', () => {
     type LabelOf = (id: number, params: number) => string | null;
     const LAST_ACTOR = 0x2b1;
-    const PARAMS = [0, 1, 2, 4, 0xfe, 0xff, 0xfffe];
+    const PARAMS = [0, 1, 2, 4, 0x0f, 0xfe, 0xff, 0xfffe];
     const askedFor = (labelsOf: readonly LabelOf[], pinLabels: readonly ReadonlyMap<number, string>[]) => {
         const labels = pinLabels.flatMap(m => [...m.values()]);
         for (let id = 0; id <= LAST_ACTOR; id++) {
@@ -154,5 +178,13 @@ describe('actor tokens are filed under a name some actor is labelled with (OOT-2
 
     it('OOT-24: every label has a token (27 had none until 0.8.15, #4)', () => {
         expect([...ootAsked].filter(slug => !Object.hasOwn(OOT_ACTOR_OBJECTS, slug))).toEqual([]);
+    });
+
+    /* the Trading Post's man by day is another character in a wig, which his picture would tell;
+     * the sdk makes no slug at all of '??? (Hand)' */
+    it('MM-22: every label has a token but two (26 had none until 0.8.16, #5)', () => {
+        const without = [...mmAsked].filter(slug => !Object.hasOwn(MM_ACTOR_OBJECTS, slug));
+        expect(without.sort()).toEqual(['', 'trading_post_shopkeeper']);
+        expect(actorLabelToSlug('??? (Hand)')).toBe('');
     });
 });

@@ -32,11 +32,22 @@ function picturedIn(portraits: Readonly<Record<string, Portrait>>) {
 const asPictured = picturedIn(MM_PORTRAITS);
 const asPicturedOot = picturedIn(OOT_PORTRAITS);
 
+/* En_Ge3, gGerudoRedHandOnHipWaitAnim: no veil and no swords (EnGe3_OverrideLimbDraw) */
+const AVEIL: ActorObject = [
+    'object_geldb',
+    null,
+    {
+        anim: 'gGerudoRedHandOnHipWaitAnim',
+        eyes: 'gGerudoRedEyeOpenTex',
+        limbs: { gGerudoRedVeilDL: [], gGerudoRedRightSwordDL: [], gGerudoRedLeftSwordDL: [] },
+    },
+];
+
 export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     anju: asPictured('anju'),
     armos: ['object_am', null],
     /* her live name; pirate_leader is her pin's */
-    aviel: ['object_gla', null],
+    aviel: AVEIL,
     /* EnBat_Draw: the body over one of the wings' nine frames */
     bad_bat: [
         'object_bat',
@@ -254,7 +265,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     pamelas_father: asPictured('pamela_and_her_father'),
     peahat: ['object_ph', null],
     pierre: ['object_ka', null],
-    pirate_leader: ['object_gla', null],
+    pirate_leader: AVEIL,
     playground_scrub: ['object_dnt', null],
     poe: ['object_po', null],
     poe_sister: ['object_po_sisters', null],
@@ -284,7 +295,8 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     sleeping_scrub: ['object_hintnuts', null, { anim: 'object_hintnuts_Anim_0024CC' }],
     snapper: ['object_tl', null, { skel: 'gSnapperSkel' }],
     stalchild: ['object_skb', null],
-    swordsman: ['object_ah', null, { eyes: 'object_ah_Tex_006D70', mouth: 'object_ah_Tex_008D70' }],
+    /* En_Kendo_Js, gSwordmasterDefaultAnim: he has an object of his own, not Anju's mother's */
+    swordsman: ['object_js', null, { anim: 'object_js_Anim_000F4C' }],
     takkuri: ['object_thiefbird', null],
     /* EnTite_Draw, the blue one */
     tektite: [
@@ -313,13 +325,264 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         },
     ],
     twinmold: ['object_boss02', null, { skel: 'gTwinmoldHeadSkel', anim: 'gTwinmoldHeadFlyAnim' }],
-    viscen: ['object_sdn', null],
+    /* En_Baisen: the captain has a model of his own, not his guards' */
+    viscen: ['object_bai', null, { anim: 'object_bai_Anim_0011C0' }],
     wallmaster: ['object_wallmaster', null],
     wart: ['object_boss04', null],
     wizzrobe: ['object_wiz', null],
     wolfos: ['object_wf', null, { skel: 'gWolfosNormalSkel' }],
     zora: ['object_zo', null],
     zubora: ['object_kbt', null, { eyes: 'object_kbt_Tex_00B5B8', mouth: 'object_kbt_Tex_00A5B8' }],
+    anjus_grandma: asPictured('anjus_grandmother'),
+    /* En_Ah */
+    anjus_mother: [
+        'object_ah',
+        null,
+        {
+            anim: 'object_ah_Anim_001860',
+            eyes: 'object_ah_Tex_006D70',
+            mouth: 'object_ah_Tex_008D70',
+        },
+    ],
+    /* En_Ms */
+    bean_seller: [
+        'object_ms',
+        null,
+        { skel: 'gBeanSalesmanSkel', anim: 'gBeanSalesmanEatingAnim' },
+    ],
+    /* En_Az, the older one */
+    beaver_bro: ['object_az', null, { skel: 'gBeaverOlderBrotherSkel', anim: 'gBeaverIdleAnim' }],
+    /* En_Po_Composer, Sharp */
+    composer_bro: [
+        'object_po_composer',
+        null,
+        {
+            anim: 'gPoeComposerIdleAnim',
+            limbs: {
+                gPoeComposerLanternBaseDL: [
+                    'objects/object_po_composer/gPoeComposerLanternBaseDL',
+                    'objects/object_po_composer/gPoeComposerLanternGlassDL',
+                    'objects/object_po_composer/gPoeComposerLanternTopDL',
+                ],
+            },
+        },
+    ],
+    /* EnSsh_OverrideLimbDraw, EnSsh_PostLimbDraw: the father, in the Swamp Spider House */
+    cursed_man: [
+        'object_ssh',
+        null,
+        {
+            anim: 'object_ssh_Anim_001494',
+            eyes: 'object_ssh_Tex_001970',
+            limbs: {
+                object_ssh_DL_0056A0: ['objects/object_ssh/object_ssh_DL_005850'],
+                object_ssh_DL_004E60: [
+                    'objects/object_ssh/object_ssh_DL_005210',
+                    'objects/object_ssh/object_ssh_DL_0000D8',
+                ],
+                object_ssh_DL_005EB8: ['objects/object_ssh/object_ssh_DL_005F78'],
+            },
+        },
+    ],
+    /* En_Tsn: an eye on each of 8 and 9 */
+    fisherman: [
+        'object_tsn',
+        null,
+        {
+            anim: 'object_tsn_Anim_0092FC',
+            eyes: 'object_tsn_Tex_0073B8',
+            mouth: 'object_tsn_Tex_0073B8',
+        },
+    ],
+    /* Bg_Dy_Yoseizo, the Fairy of Magic: gGreatFairyAppearenceTexAnim's first eyes */
+    great_fairy: [
+        'object_dy_obj',
+        null,
+        {
+            anim: 'gGreatFairyArmsFoldedAnim',
+            eyes: 'object_dy_obj_Tex_017D88',
+            mouth: 'gGreatFairyMouthClosedTex',
+        },
+    ],
+    /* En_Fu */
+    honey_darling: ['object_mu', null, { anim: 'gHoneyAndDarlingIdleAnim' }],
+    /* En_Ja: segment 0x0a his eyes */
+    juggler: [
+        'object_boj',
+        null,
+        { anim: 'object_boj_Anim_002734', segments: { 0x0a: 'object_boj_Tex_0062B0' } },
+    ],
+    /* En_Ig: EnIg_PostLimbDraw dresses the big Goron's model */
+    link_the_goron: [
+        'object_dai',
+        null,
+        {
+            anim: 'object_dai_Anim_0048B4',
+            eyes: 'object_dai_Tex_0107B0',
+            limbs: {
+                object_dai_DL_00C9B8: [
+                    'objects/object_dai/object_dai_DL_00C9B8',
+                    'objects/object_dai/object_dai_DL_008710',
+                    'objects/object_dai/object_dai_DL_0087B8',
+                ],
+                object_dai_DL_00C5D8: [
+                    'objects/object_dai/object_dai_DL_00C5D8',
+                    'objects/object_dai/object_dai_DL_0089D8',
+                ],
+                object_dai_DL_00D068: [
+                    'objects/object_dai/object_dai_DL_00D068',
+                    'objects/object_dai/object_dai_DL_008B00',
+                ],
+            },
+        },
+    ],
+    /* EnKujiya_Draw: no one, only the lottery's machine */
+    lottery_shopkeeper: [
+        'object_kujiya',
+        null,
+        {
+            lists: [
+                'gLotteryShopCylinderDL',
+                'gLotteryShopBackSignDL',
+                'gLotteryShopOpenBoxDL',
+                'gLotteryShopScrollingEffectsDL',
+                'gLotteryShopRedRupeesDL',
+                'gLotteryShopGreenRupeesDL',
+                'gLotteryShopBlueRupeesDL',
+                'gLotteryShopTargetArrowAndSignDL',
+                'gLotteryShopScrollingArrowDL',
+                'gLotteryShopMaskDL',
+            ],
+        },
+    ],
+    /* En_Bigslime: the Gekko, without the jelly its code shapes */
+    mad_jelly_gekko: [
+        'object_bigslime',
+        null,
+        { skel: 'gGekkoSkel', anim: 'gGekkoLookAroundAnim' },
+    ],
+    /* EnAob01_OverrideLimbDraw: segment 0x0a her eyes */
+    mamamu_yan: [
+        'object_aob',
+        null,
+        { anim: 'gMamamuYanIdleAnim', segments: { 0x0a: 'gMamamuYanEyeOpenTex' } },
+    ],
+    /* En_Ani */
+    man_in_tree: ['object_ani', null, { anim: 'gAniTreeHangingAnim', eyes: 'gAniOpenEyeTex' }],
+    /* En_Mk */
+    marine_researcher: [
+        'object_mk',
+        null,
+        { skel: 'gMarineResearcherSkel', anim: 'gMarineResearcherIdleAnim' },
+    ],
+    /* En_Tab */
+    mr_barten: ['object_tab', null, { anim: 'gBartenIdleAnim' }],
+    /* En_Ds2n: an eye on each of 8 and 9 */
+    potion_shopkeeper: [
+        'object_ds2n',
+        null,
+        { anim: 'gDs2nIdleAnim', eyes: 'gDs2nEyeOpenTex', mouth: 'gDs2nEyeOpenTex' },
+    ],
+    /* En_Bji_01 */
+    prof_shikashi: [
+        'object_bji',
+        null,
+        { anim: 'object_bji_Anim_000FDC', eyes: 'object_bji_Tex_0049F0' },
+    ],
+    /* En_Rg, standing: his one animation begins rolled up */
+    racing_goron: ['object_oF1d_map', null, { anim: 'gGoronStandingIdleAnim' }],
+    /* En_Recepgirl */
+    receptionist: [
+        'object_bg',
+        null,
+        {
+            skel: 'object_bg_Skel_011B60',
+            anim: 'object_bg_Anim_009890',
+            eyes: 'object_bg_Tex_00F8F0',
+        },
+    ],
+    /* EnOt_PostLimbDraw adds one list */
+    seahorse: [
+        'object_ot',
+        null,
+        {
+            anim: 'object_ot_Anim_0008D8',
+            limbs: {
+                object_ot_DL_001CF0: [
+                    'objects/object_ot/object_ot_DL_001CF0',
+                    'objects/object_ot/object_ot_DL_0004A0',
+                ],
+            },
+        },
+    ],
+    /* EnSyatekiMan_OverrideLimbDraw: Clock Town's, his own head on the burly man's body */
+    shooting_gallery_owner: [
+        'object_shn',
+        null,
+        {
+            anim: 'gBurlyGuyHandsOnTableAnim',
+            eyes: 'gTownShootingGalleryManEyeOpenTex',
+            mouth: 'gTownShootingGalleryManEyeOpenTex',
+            limbs: {
+                gSwampShootingGalleryManHeadDL: [
+                    'objects/object_shn/gTownShootingGalleryManHeadDL',
+                ],
+            },
+        },
+    ],
+    /* En_Ossan, the Trading Post's part-timer */
+    shopkeeper: ['object_ani', null, { anim: 'gAniStandingNormalAnim', eyes: 'gAniOpenEyeTex' }],
+    /* En_Sob1's three shops: gZoraShopkeeperAnim, gGoronShopkeeperAnim, and the Bomb Shop's man at
+     * his counter with the bomb EnSob1_BombShopkeeper_PostLimbDraw puts in his hand */
+    zora_shopkeeper: [
+        'object_zo',
+        null,
+        { anim: 'gZoraShopkeeperAnim', animObject: 'object_masterzoora' },
+    ],
+    goron_shopkeeper: [
+        'object_oF1d_map',
+        null,
+        { anim: 'gGoronShopkeeperAnim', animObject: 'object_mastergolon' },
+    ],
+    bomb_shop_owner: [
+        'object_rsn',
+        null,
+        {
+            anim: 'gBombShopkeeperSitAtCounterLoopAnim',
+            eyes: 'gBombShopkeeperEyeTex',
+            limbs: {
+                gBombShopkeeperLeftHandDL: [
+                    'objects/object_rsn/gBombShopkeeperLeftHandDL',
+                    'objects/object_rsn/gBombShopkeeperBombDL',
+                ],
+            },
+        },
+    ],
+    /* En_Syateki_Man, the swamp's: his own head, scratched */
+    swamp_shooting_gallery_owner: [
+        'object_shn',
+        null,
+        {
+            anim: 'gBurlyGuyHeadScratchLoopAnim',
+            eyes: 'gSwampShootingGalleryManEyeOpenTex',
+            mouth: 'gSwampShootingGalleryManEyeOpenTex',
+        },
+    ],
+    /* EnGb2_OverrideLimbDraw hides one limb */
+    spirit_house_owner: [
+        'object_ps',
+        null,
+        { anim: 'object_ps_Anim_00049C', limbs: { object_ps_DL_001B30: [] } },
+    ],
+    /* EnShn_OverrideLimbDraw: his own head on the burly man's body */
+    swamp_guide: [
+        'object_shn',
+        null,
+        {
+            anim: 'gBurlyGuyChinScratchAnim',
+            limbs: { gSwampShootingGalleryManHeadDL: ['objects/object_shn/gSwampGuideHeadDL'] },
+        },
+    ],
 };
 
 export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {

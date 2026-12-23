@@ -8,6 +8,7 @@ import {
     OOT_NPC_ACTOR_LABELS,
 } from './actor-labels.js';
 import type { ChestLabel } from './specs.js';
+import { getMmNpcLabel } from '../../../2ship2harkinian/actors.js';
 import { getOotEnemyLabel, getOotNpcLabel } from '../../../ship-of-harkinian/actors.js';
 import { classifyActor } from '../map/room-pins.js';
 
@@ -105,6 +106,36 @@ describe('actor labels name the decomp actor', () => {
     ];
     it.each(rows)('actor %d is %s', (id, label, labels) => {
         expect(labels.get(id)).toBe(label);
+    });
+});
+
+/* One actor playing several people: the shops of zeldaret/mm's scenes, by the params they spawn
+ * with. A name shared by all of them put one man's picture on every counter (#5). */
+describe('MM-22: names the people one actor plays, on the map and live', () => {
+    it.each([
+        ['En_Ossan, the Trading Post by day', 0x002a, 0, 'Trading Post Shopkeeper'],
+        ['En_Ossan, its part-timer', 0x002a, 1, 'Shopkeeper'],
+        ['En_Sob1, Zora Hall', 0x0135, 0x3e0, 'Zora Shopkeeper'],
+        ['En_Sob1, Goron Village', 0x0135, 0x3e1, 'Goron Shopkeeper'],
+        ['En_Sob1, the Bomb Shop', 0x0135, 0x2, 'Bomb Shop Owner'],
+        ['En_Sob1, a shop no scene has', 0x0135, 0x1f, 'Shopkeeper'],
+        ['En_Syateki_Man, Clock Town', 0x011d, 0xff01, 'Shooting Gallery Owner'],
+        ['En_Syateki_Man, the swamp', 0x011d, 0x000f, 'Swamp Shooting Gallery Owner'],
+        ['En_Syateki_Man, the Milk Bar', 0x011d, 0xff0f, 'Swamp Shooting Gallery Owner'],
+    ])('%s', (_, id, params, label) => {
+        expect(getMmNpcLabel(id, params)).toBe(label);
+        expect(classifyActor('mm', 'S', { id, x: 0, y: 0, z: 0, params })).toEqual({
+            label,
+            kind: 'npc',
+            spoilerFree: true,
+        });
+    });
+
+    it.each([...MM_NPC_ACTOR_LABELS.keys()])('NPC %d is named alike on the map and live', id => {
+        for (const params of [0, 1, 2]) {
+            const pin = classifyActor('mm', 'S', { id, x: 0, y: 0, z: 0, params });
+            expect(getMmNpcLabel(id, params)).toBe(pin?.label ?? null);
+        }
     });
 });
 

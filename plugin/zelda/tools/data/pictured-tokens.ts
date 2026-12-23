@@ -21,6 +21,7 @@ export const OOT_PICTURED_TOKENS: Readonly<Record<string, string>> = {
 };
 
 export const MM_PICTURED_TOKENS: Readonly<Record<string, string>> = {
+    anjus_grandma: 'anjus_grandmother',
     anju: 'anju',
     bomb_shop_lady: 'bomb_shop_lady',
     bomber: 'bombers',
@@ -304,6 +305,22 @@ export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir:
 
 /** As OOT_TOKENS_DRAWN_WITH, for Majora's Mask (MM-22). */
 export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: string, pick: ModelPick]>> = {
+    anjus_mother: [
+        'object_ah',
+        {
+            anim: 'object_ah_Anim_001860',
+            eyes: 'object_ah_Tex_006D70',
+            mouth: 'object_ah_Tex_008D70',
+        },
+    ],
+    aviel: [
+        'object_geldb',
+        {
+            anim: 'gGerudoRedHandOnHipWaitAnim',
+            eyes: 'gGerudoRedEyeOpenTex',
+            limbs: { gGerudoRedVeilDL: [], gGerudoRedRightSwordDL: [], gGerudoRedLeftSwordDL: [] },
+        },
+    ],
     bad_bat: ['object_bat', { lists: ['gBadBatSetupDL', 'gBadBatBodyDL', 'gBadBatWingsFrame2DL'] }],
     bank_teller: [
         'object_boj',
@@ -312,6 +329,8 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
             limbs: { object_boj_DL_0083A0: ['objects/object_boj/object_boj_DL_00B1D8'] },
         },
     ],
+    bean_seller: ['object_ms', { skel: 'gBeanSalesmanSkel', anim: 'gBeanSalesmanEatingAnim' }],
+    beaver_bro: ['object_az', { skel: 'gBeaverOlderBrotherSkel', anim: 'gBeaverIdleAnim' }],
     biggoron: ['object_dai', { eyes: 'object_dai_Tex_0107B0' }],
     blade_trap: ['object_trap', { lists: ['object_trap_DL_001400'] }],
     boe: [
@@ -319,6 +338,19 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
         {
             lists: ['gBlackBoeEyesDL', 'gBlackBoeBodyMaterialDL', 'gBlackBoeBodyModelDL'],
             tints: { gBlackBoeBodyModelDL: { dark: [0, 0, 0], bright: [0, 0, 0], puff: true } },
+        },
+    ],
+    bomb_shop_owner: [
+        'object_rsn',
+        {
+            anim: 'gBombShopkeeperSitAtCounterLoopAnim',
+            eyes: 'gBombShopkeeperEyeTex',
+            limbs: {
+                gBombShopkeeperLeftHandDL: [
+                    'objects/object_rsn/gBombShopkeeperLeftHandDL',
+                    'objects/object_rsn/gBombShopkeeperBombDL',
+                ],
+            },
         },
     ],
     bomber_guard: [
@@ -337,6 +369,34 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
             tints: { gChuchuBodyDL: { dark: [50, 255, 0], bright: [255, 255, 0] } },
         },
     ],
+    composer_bro: [
+        'object_po_composer',
+        {
+            anim: 'gPoeComposerIdleAnim',
+            limbs: {
+                gPoeComposerLanternBaseDL: [
+                    'objects/object_po_composer/gPoeComposerLanternBaseDL',
+                    'objects/object_po_composer/gPoeComposerLanternGlassDL',
+                    'objects/object_po_composer/gPoeComposerLanternTopDL',
+                ],
+            },
+        },
+    ],
+    cursed_man: [
+        'object_ssh',
+        {
+            anim: 'object_ssh_Anim_001494',
+            eyes: 'object_ssh_Tex_001970',
+            limbs: {
+                object_ssh_DL_0056A0: ['objects/object_ssh/object_ssh_DL_005850'],
+                object_ssh_DL_004E60: [
+                    'objects/object_ssh/object_ssh_DL_005210',
+                    'objects/object_ssh/object_ssh_DL_0000D8',
+                ],
+                object_ssh_DL_005EB8: ['objects/object_ssh/object_ssh_DL_005F78'],
+            },
+        },
+    ],
     dampe: [
         'object_tk',
         {
@@ -348,6 +408,14 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
     ],
     desbreko: ['object_pr', { skel: 'object_pr_Skel_0038B8', anim: 'object_pr_Anim_0021E8' }],
     fighter_pirate: ['object_kz', { anim: 'gFighterPirateWalkAnim' }],
+    fisherman: [
+        'object_tsn',
+        {
+            anim: 'object_tsn_Anim_0092FC',
+            eyes: 'object_tsn_Tex_0073B8',
+            mouth: 'object_tsn_Tex_0073B8',
+        },
+    ],
     flying_pot: ['gameplay_dangeon_keep', { lists: ['gameplay_dangeon_keep_DL_017EA0'] }],
     freezard: [
         'object_fz',
@@ -370,6 +438,16 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
     ],
     goron_elder: ['object_jg', { skel: 'gGoronElderSkel', anim: 'gGoronElderIdleAnim' }],
     goron_elders_son: ['object_gk', { eyes: 'object_gk_Tex_00F720' }],
+    goron_shopkeeper: ['object_oF1d_map', { anim: 'gGoronShopkeeperAnim', animObject: 'object_mastergolon' }],
+    great_fairy: [
+        'object_dy_obj',
+        {
+            anim: 'gGreatFairyArmsFoldedAnim',
+            eyes: 'object_dy_obj_Tex_017D88',
+            mouth: 'gGreatFairyMouthClosedTex',
+        },
+    ],
+    honey_darling: ['object_mu', { anim: 'gHoneyAndDarlingIdleAnim' }],
     jim: [
         'object_cs',
         {
@@ -378,6 +456,7 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
             limbs: { object_cs_DL_009478: [] },
         },
     ],
+    juggler: ['object_boj', { anim: 'object_boj_Anim_002734', segments: { 0x0a: 'object_boj_Tex_0062B0' } }],
     kaepora_gaebora: ['object_owl', { skel: 'gOwlPerchingSkel', anim: 'gOwlPerchAnim' }],
     kafei: [
         'object_test3',
@@ -390,6 +469,46 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
     ],
     kotake: ['object_trt', { mouth: 'gKotakeEyeOpenTex', limbs: { gKotakeBroomDL: [] } }],
     koume: ['object_tru', { mouth: 'gKoumeEyeOpenTex', limbs: { gKoumeBroomDL: [] } }],
+    link_the_goron: [
+        'object_dai',
+        {
+            anim: 'object_dai_Anim_0048B4',
+            eyes: 'object_dai_Tex_0107B0',
+            limbs: {
+                object_dai_DL_00C9B8: [
+                    'objects/object_dai/object_dai_DL_00C9B8',
+                    'objects/object_dai/object_dai_DL_008710',
+                    'objects/object_dai/object_dai_DL_0087B8',
+                ],
+                object_dai_DL_00C5D8: [
+                    'objects/object_dai/object_dai_DL_00C5D8',
+                    'objects/object_dai/object_dai_DL_0089D8',
+                ],
+                object_dai_DL_00D068: [
+                    'objects/object_dai/object_dai_DL_00D068',
+                    'objects/object_dai/object_dai_DL_008B00',
+                ],
+            },
+        },
+    ],
+    lottery_shopkeeper: [
+        'object_kujiya',
+        {
+            lists: [
+                'gLotteryShopCylinderDL',
+                'gLotteryShopBackSignDL',
+                'gLotteryShopOpenBoxDL',
+                'gLotteryShopScrollingEffectsDL',
+                'gLotteryShopRedRupeesDL',
+                'gLotteryShopGreenRupeesDL',
+                'gLotteryShopBlueRupeesDL',
+                'gLotteryShopTargetArrowAndSignDL',
+                'gLotteryShopScrollingArrowDL',
+                'gLotteryShopMaskDL',
+            ],
+        },
+    ],
+    mad_jelly_gekko: ['object_bigslime', { skel: 'gGekkoSkel', anim: 'gGekkoLookAroundAnim' }],
     majora: [
         'object_boss07',
         {
@@ -398,10 +517,14 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
             eyes: 'gMajorasMaskWithNormalEyesTex',
         },
     ],
+    mamamu_yan: ['object_aob', { anim: 'gMamamuYanIdleAnim', segments: { 0x0a: 'gMamamuYanEyeOpenTex' } }],
+    man_in_tree: ['object_ani', { anim: 'gAniTreeHangingAnim', eyes: 'gAniOpenEyeTex' }],
+    marine_researcher: ['object_mk', { skel: 'gMarineResearcherSkel', anim: 'gMarineResearcherIdleAnim' }],
     monkey: [
         'object_mnk',
         { skel: 'gMonkeySkel', anim: 'object_mnk_Anim_0105DC', eyes: 'object_mnk_Tex_015020' },
     ],
+    mr_barten: ['object_tab', { anim: 'gBartenIdleAnim' }],
     nejiron: ['object_gmo', { skel: 'gNejironSkel', eyes: 'gNejironEyeOpenTex' }],
     odolwa: ['object_boss01', { skel: 'gOdolwaSkel', anim: 'gOdolwaReadyAnim' }],
     pamela: [
@@ -411,6 +534,25 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
             segments: { 0x09: 'object_pamera_Tex_0072E8', 0x0a: 'object_pamera_Tex_0074E8' },
         },
     ],
+    pirate_leader: [
+        'object_geldb',
+        {
+            anim: 'gGerudoRedHandOnHipWaitAnim',
+            eyes: 'gGerudoRedEyeOpenTex',
+            limbs: { gGerudoRedVeilDL: [], gGerudoRedRightSwordDL: [], gGerudoRedLeftSwordDL: [] },
+        },
+    ],
+    potion_shopkeeper: ['object_ds2n', { anim: 'gDs2nIdleAnim', eyes: 'gDs2nEyeOpenTex', mouth: 'gDs2nEyeOpenTex' }],
+    prof_shikashi: ['object_bji', { anim: 'object_bji_Anim_000FDC', eyes: 'object_bji_Tex_0049F0' }],
+    racing_goron: ['object_oF1d_map', { anim: 'gGoronStandingIdleAnim' }],
+    receptionist: [
+        'object_bg',
+        {
+            skel: 'object_bg_Skel_011B60',
+            anim: 'object_bg_Anim_009890',
+            eyes: 'object_bg_Tex_00F8F0',
+        },
+    ],
     sakon: [
         'object_boj',
         {
@@ -418,9 +560,46 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
             limbs: { object_boj_DL_0083A0: ['objects/object_boj/object_boj_DL_00AF90'] },
         },
     ],
+    seahorse: [
+        'object_ot',
+        {
+            anim: 'object_ot_Anim_0008D8',
+            limbs: {
+                object_ot_DL_001CF0: ['objects/object_ot/object_ot_DL_001CF0', 'objects/object_ot/object_ot_DL_0004A0'],
+            },
+        },
+    ],
+    shooting_gallery_owner: [
+        'object_shn',
+        {
+            anim: 'gBurlyGuyHandsOnTableAnim',
+            eyes: 'gTownShootingGalleryManEyeOpenTex',
+            mouth: 'gTownShootingGalleryManEyeOpenTex',
+            limbs: {
+                gSwampShootingGalleryManHeadDL: ['objects/object_shn/gTownShootingGalleryManHeadDL'],
+            },
+        },
+    ],
+    shopkeeper: ['object_ani', { anim: 'gAniStandingNormalAnim', eyes: 'gAniOpenEyeTex' }],
     skullfish: ['object_pr', { skel: 'object_pr_Skel_004188', anim: 'object_pr_Anim_004340' }],
     sleeping_scrub: ['object_hintnuts', { anim: 'object_hintnuts_Anim_0024CC' }],
-    swordsman: ['object_ah', { eyes: 'object_ah_Tex_006D70', mouth: 'object_ah_Tex_008D70' }],
+    spirit_house_owner: ['object_ps', { anim: 'object_ps_Anim_00049C', limbs: { object_ps_DL_001B30: [] } }],
+    swamp_guide: [
+        'object_shn',
+        {
+            anim: 'gBurlyGuyChinScratchAnim',
+            limbs: { gSwampShootingGalleryManHeadDL: ['objects/object_shn/gSwampGuideHeadDL'] },
+        },
+    ],
+    swamp_shooting_gallery_owner: [
+        'object_shn',
+        {
+            anim: 'gBurlyGuyHeadScratchLoopAnim',
+            eyes: 'gSwampShootingGalleryManEyeOpenTex',
+            mouth: 'gSwampShootingGalleryManEyeOpenTex',
+        },
+    ],
+    swordsman: ['object_js', { anim: 'object_js_Anim_000F4C' }],
     tektite: [
         'object_tite',
         {
@@ -444,6 +623,8 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
         },
     ],
     twinmold: ['object_boss02', { skel: 'gTwinmoldHeadSkel', anim: 'gTwinmoldHeadFlyAnim' }],
+    viscen: ['object_bai', { anim: 'object_bai_Anim_0011C0' }],
+    zora_shopkeeper: ['object_zo', { anim: 'gZoraShopkeeperAnim', animObject: 'object_masterzoora' }],
     zubora: ['object_kbt', { eyes: 'object_kbt_Tex_00B5B8', mouth: 'object_kbt_Tex_00A5B8' }],
 };
 
@@ -544,7 +725,6 @@ export const OOT_GUESSED_FACES: Readonly<Record<string, readonly string[]>> = {
 
 export const MM_GUESSED_FACES: Readonly<Record<string, readonly string[]>> = {
     anju: ['gAnju1EyeOpenTex', 'gAnju1MouthClosedTex'],
-    aviel: ['gGerudoPurpleEyeOpenTex'],
     chest_shop_girl: ['gTreasureChestShopGalEyeOpenDownTex'],
     cremia: ['gCremiaEyeOpenTex'],
     curiosity_shop_man: ['gFsnEyeOpenTex'],
@@ -563,7 +743,6 @@ export const MM_GUESSED_FACES: Readonly<Record<string, readonly string[]>> = {
     koume: ['gKoumeEyeOpenTex'],
     mayor_dotour: ['gDotourEyeOpenTex'],
     pamelas_father: ['gPamelasFatherHumanEyeOpenTex'],
-    pirate_leader: ['gGerudoPurpleEyeOpenTex'],
     romani: ['gRomaniEyeOpenTex'],
     snapper: ['gSnapperEyeOpenTex'],
     tijo: ['gTijoEyesOpenTex'],
@@ -572,6 +751,10 @@ export const MM_GUESSED_FACES: Readonly<Record<string, readonly string[]>> = {
     twinmold: ['gTwinmoldEyeTex'],
     wolfos: ['gWolfosNormalEyeOpenTex'],
     zora: ['gZoraEyeOpenTex'],
+    mr_barten: ['gBartenEyeOpenTex'],
+    racing_goron: ['gGoronEyeOpenTex'],
+    zora_shopkeeper: ['gZoraEyeOpenTex'],
+    goron_shopkeeper: ['gGoronEyeOpenTex'],
     'picture happy_mask_salesman': ['gHappyMaskSalesmanEyeOpenTex'],
     'picture pamela_and_her_father': ['gPamelasFatherHumanEyeOpenTex'],
     'picture four_giants': ['gGiantFaceEyeOpenTex'],

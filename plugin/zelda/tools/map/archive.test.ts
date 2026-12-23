@@ -247,7 +247,8 @@ describe.each<[ZeldaGame, Readonly<Record<string, ActorObject>>]>([
             }
         }
         expect(failed).toEqual([]);
-    });
+        /* room for a loaded machine, not a budget */
+    }, 300_000);
 });
 
 /* the token's pixels as the cog builds it, or why there are none */

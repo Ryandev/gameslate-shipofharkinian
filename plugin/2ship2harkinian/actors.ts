@@ -190,6 +190,33 @@ export function getMmEnemyLabel(actorId: number, params: number): string | null 
     return labelActor(MM_ENEMY_LABELS, actorId, params);
 }
 
-export function getMmNpcLabel(actorId: number): string | null {
-    return MM_NPC_LABELS[actorId] ?? null;
+/* En_Sob1's shop is its params' low five bits (ENSOB1_GET_SHOPTYPE) */
+const SOB1_SHOP_MASK = 0x1f;
+/* En_Syateki_Man's two men differ by scene; their spawns do by this byte, 1 in Clock Town */
+const SYATEKI_MAN_MASK = 0xff;
+
+/* NPC actors that play several characters, by the params each spawns with (zeldaret/mm c632c7af:
+ * z_en_ossan.h, z_en_sob1.h, z_en_syateki_man.c). Params no scene uses keep the table's name.
+ * Used by the map pins too. */
+const MM_NPC_PARAM_LABELS = new Map<number, (params: number) => string | undefined>([
+    /* ENOSSAN_CURIOSITY_SHOP_MAN; 1 is the part-timer */
+    [0x002a, params => (params === 0 ? 'Trading Post Shopkeeper' : undefined)],
+    [
+        0x0135,
+        params => ['Zora Shopkeeper', 'Goron Shopkeeper', 'Bomb Shop Owner'][params & SOB1_SHOP_MASK],
+    ],
+    [
+        0x011d,
+        params =>
+            (params & SYATEKI_MAN_MASK) === 0x0f ? 'Swamp Shooting Gallery Owner' : undefined,
+    ],
+]);
+
+/** The name an actor's params give it; undefined when its table name already says who it is. */
+export function findMmNpcParamLabel(actorId: number, params: number): string | undefined {
+    return MM_NPC_PARAM_LABELS.get(actorId)?.(params);
+}
+
+export function getMmNpcLabel(actorId: number, params: number): string | null {
+    return findMmNpcParamLabel(actorId, params) ?? MM_NPC_LABELS[actorId] ?? null;
 }

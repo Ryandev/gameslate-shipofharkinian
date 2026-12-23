@@ -9,6 +9,7 @@ import {
     OOT_NPC_ACTOR_LABELS,
 } from '../data/actor-labels.js';
 import type { ChestLabel } from '../data/specs.js';
+import { findMmNpcParamLabel } from '../../../2ship2harkinian/actors.js';
 import { findOotNpcParamLabel } from '../../../ship-of-harkinian/actors.js';
 import {
     gsCollectedBy,
@@ -142,8 +143,11 @@ function classifyMmActor(sceneKey: string, aid: number, params: number): ActorPi
             return { label: 'Stray Fairy', kind: 'poi', spoilerFree: false };
         case MM_EN_FIREFLY:
             return enemy(mmKeeseLabel(params));
-        default:
+        default: {
+            const byParams = findMmNpcParamLabel(aid, params);
+            if (byParams !== undefined) return npc(byParams);
             return fromTables(aid, MM_ENEMY_ACTOR_LABELS, MM_NPC_ACTOR_LABELS);
+        }
     }
 }
 
