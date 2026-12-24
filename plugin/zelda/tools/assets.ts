@@ -255,8 +255,9 @@ export function zeldaExtractor(game: ZeldaGame): AssetExtractor {
             .filter(s => hasScene(resources.base, s.scene))
             .map(s => ({ id: `${prefix}${s.id}`, label: `${label}: ${s.name}`, locations: [s.id] }));
     return {
-        /* OOT-32, MM-31: the order a build goes in, but for the player's own place. A map is worth
-         * having without its pictures (a pin draws its category's symbol until then). */
+        /* OOT-32, MM-31: the order a build goes in, but for the player's own place. The pictures take
+         * about half a minute and the detailed maps many: last, a first build had no item icons for
+         * nine. */
         listAssets(inputs: readonly InputFile[], _pick: InputPick): AssetList {
             const file = findArchive(inputs, game);
             if (!file) return { assets: [], notes: [`no ${archiveName(game)} in these files`] };
@@ -264,7 +265,6 @@ export function zeldaExtractor(game: ZeldaGame): AssetExtractor {
             return {
                 assets: [
                     ...mapAssets(resources, MAP, 'Map'),
-                    ...mapAssets(resources, RENDER, 'Map render'),
                     { id: ICONS, label: 'Item icons' },
                     ...Object.keys(actorTable(game))
                         .sort()
@@ -273,6 +273,7 @@ export function zeldaExtractor(game: ZeldaGame): AssetExtractor {
                         id: `${PORTRAIT}${id}`,
                         label: `Portrait: ${id}`,
                     })),
+                    ...mapAssets(resources, RENDER, 'Map render'),
                 ],
                 notes: [],
             };

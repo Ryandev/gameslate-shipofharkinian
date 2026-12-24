@@ -119,9 +119,10 @@
   one's rooms. _(the maintainer, 2026-12-23: "if the game supports it, we support it too (fog of
   war)"; gameslate-shipofharkinian#8)_
 - **MM-31** A build of the maps starts with the place Link is in: its plain map, then its detailed one.
-  Then come every other place's plain map, their detailed ones, and last the pictures (items, characters,
-  enemies), which the Map does without until then. The Map shows a detailed map as soon as it is
-  built, not when the build ends. _(gameslate-shipofharkinian#7, the core's MAP-51, 2026-12-24)_
+  Then come every other place's plain map, all the pictures (items, characters, enemies), and the other
+  places' detailed maps. The Map shows a detailed map as soon as it is
+  built, not when the build ends. _(gameslate-shipofharkinian#7, the core's MAP-51, 2026-12-24;
+  the pictures moved ahead of the other detailed maps the same day: last, they took nine minutes)_
 - **MM-32** The maps build from `~/Games/2Ship2Harkinan`, as the plugin first spelt it, or
   `~/Games/2Ship2Harkinian`: the cog offers each that holds the port's files, and the command line takes
   the first. _(gameslate-shipofharkinian#7, 2026-12-24)_
