@@ -168,11 +168,15 @@ export function layerTask(sceneKey: string, map: LocationMap, index: number): La
     };
 }
 
-/* One location's layers drawn from the scene's own meshes: renders, atlases and meshes. */
+/* One location's layers drawn from the scene's own meshes: renders, atlases and meshes. Its entry
+ * comes again, the same as its plain map's: the core tells screens to look again only when a part
+ * writes a place (MAP-52), and stores this one after the plain map it draws over (MAP-21). */
 function buildRenders(resources: ZeldaResources, game: ZeldaGame, locId: string): AssetOutput[] {
     const { spec, map } = locationMap(resources, game, locId);
     if (!map) return [];
-    return map.layers.flatMap((_, i) => buildLayer(resources, layerTask(spec.scene, map, i)));
+    const drawn = map.layers.flatMap((_, i) => buildLayer(resources, layerTask(spec.scene, map, i)));
+    if (!drawn.length) return [];
+    return [...drawn, { kind: 'location', id: locId, location: map.location }];
 }
 
 /* A layer's triangle batches in drawing order: a whole scene's collision underlay first, then
@@ -244,29 +248,31 @@ export function zeldaExtractor(game: ZeldaGame): AssetExtractor {
             opened = { key, resources: ZeldaResources.open(inputs, game, file) };
         return opened.resources;
     };
-    /* every location whose scene the archive has: its map, then its renders */
-    const mapAssets = (resources: ZeldaResources) =>
+    /* every location whose scene the archive has, once as its plain map and once in detail; each
+     * part names its place, so the core builds the player's own place first (its MAP-51) */
+    const mapAssets = (resources: ZeldaResources, prefix: string, label: string) =>
         scenesOf(game)
             .filter(s => hasScene(resources.base, s.scene))
-            .flatMap(s => [
-                { id: `${MAP}${s.id}`, label: `Map: ${s.name}` },
-                { id: `${RENDER}${s.id}`, label: `Map render: ${s.name}` },
-            ]);
+            .map(s => ({ id: `${prefix}${s.id}`, label: `${label}: ${s.name}`, locations: [s.id] }));
     return {
+        /* OOT-32, MM-31: the order a build goes in, but for the player's own place. A map is worth
+         * having without its pictures (a pin draws its category's symbol until then). */
         listAssets(inputs: readonly InputFile[], _pick: InputPick): AssetList {
             const file = findArchive(inputs, game);
             if (!file) return { assets: [], notes: [`no ${archiveName(game)} in these files`] };
+            const resources = resourcesFor(inputs, file);
             return {
                 assets: [
+                    ...mapAssets(resources, MAP, 'Map'),
+                    ...mapAssets(resources, RENDER, 'Map render'),
                     { id: ICONS, label: 'Item icons' },
                     ...Object.keys(actorTable(game))
                         .sort()
                         .map(slug => ({ id: `${ACTOR}${slug}`, label: `Token: ${slug}` })),
-                    ...portraitIds(resourcesFor(inputs, file), game).map(id => ({
+                    ...portraitIds(resources, game).map(id => ({
                         id: `${PORTRAIT}${id}`,
                         label: `Portrait: ${id}`,
                     })),
-                    ...mapAssets(resourcesFor(inputs, file)),
                 ],
                 notes: [],
             };

@@ -49,7 +49,7 @@ describe('layerDrawing', () => {
         const rooms = drawing.layers[5];
         expect(rooms?.fillRule).toBe('evenodd');
         expect(rooms?.paths[0]?.match(/M/g)).toHaveLength(2);
-        expect(floorplanToSvg(drawing)).toContain('fill-rule="evenodd"');
+        expect(floorplanToSvg(FloorplanDrawingSchema.parse(drawing))).toContain('fill-rule="evenodd"');
     });
 
     it('leaves out water and ghosts when there are none', () => {

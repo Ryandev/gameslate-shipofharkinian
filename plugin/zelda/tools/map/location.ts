@@ -1,4 +1,4 @@
-import type { FloorplanDrawing, LocationMetaSchema, MapLandmark, MapLayer } from '@gameslate/sdk';
+import type { FloorplanDrawingOutput, LocationMetaSchema, MapLandmark, MapLayer } from '@gameslate/sdk';
 import type { z } from 'zod';
 import type { ZeldaGame } from '../icons.js';
 import type { SceneSpec } from '../data/specs.js';
@@ -34,7 +34,7 @@ export interface BuiltLayer {
     plan: LayerPlan;
     affine: Affine;
     layer: MapLayer;
-    drawing: FloorplanDrawing;
+    drawing: FloorplanDrawingOutput;
     /** where the player can walk on it, room to room */
     nav: LayerNav;
 }

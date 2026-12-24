@@ -168,10 +168,11 @@ describe('actor tokens are filed under a name some actor is labelled with (OOT-2
     const ootAsked = askedFor([getOotEnemyLabel, getOotNpcLabel], [OOT_ENEMY_ACTOR_LABELS, OOT_NPC_ACTOR_LABELS]);
     const mmAsked = askedFor([getMmEnemyLabel, getMmNpcLabel], [MM_ENEMY_ACTOR_LABELS, MM_NPC_ACTOR_LABELS]);
 
-    /* the exceptions: the sdk files any label holding "chest" under the chest's own token */
+    /* the exceptions: the sdk files a label ending in "chest" under the chest's own token (one that
+     * only holds the word, the Treasure Chest Man, keeps its own since sdk 0.28) */
     it.each([
-        ['OOT-24', OOT_ACTOR_OBJECTS, ootAsked, ['treasure_chest_man']],
-        ['MM-22', MM_ACTOR_OBJECTS, mmAsked, ['chest_shop_girl', 'gilded_chest']],
+        ['OOT-24', OOT_ACTOR_OBJECTS, ootAsked, []],
+        ['MM-22', MM_ACTOR_OBJECTS, mmAsked, ['gilded_chest']],
     ] as const)('%s: every token but the ones the chest takes', (_, table, asked, taken) => {
         expect(Object.keys(table).filter(slug => !asked.has(slug))).toEqual(taken);
     });

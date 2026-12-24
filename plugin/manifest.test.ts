@@ -20,7 +20,13 @@ const manifest = z
             z.object({
                 id: z.string(),
                 inputs: z
-                    .array(z.object({ label: z.string(), extensions: z.array(z.string()).optional() }))
+                    .array(
+                        z.object({
+                            label: z.string(),
+                            folders: z.array(z.string()),
+                            extensions: z.array(z.string()).optional(),
+                        }),
+                    )
                     .default([]),
             }),
         ),
@@ -75,5 +81,15 @@ describe('plugin manifest', () => {
         ].map(ext);
         expect([...(port?.extensions ?? [])].sort()).toEqual([...new Set(portReads)].sort());
         expect([...(rom?.extensions ?? [])].sort()).toEqual(ROM_FILE_TYPES.map(t => `.${t}`).sort());
+    });
+
+    /* the misspelt one first: the core builds from the first that holds the game's files, so a
+     * player who has both keeps the one their maps came from */
+    it.each<[string, ZeldaGame, string[]]>([
+        ['ship-of-harkinian', 'oot', ['~/Games/ShipOfHarkinan', '~/Games/ShipOfHarkinian']],
+        ['2ship2harkinian', 'mm', ['~/Games/2Ship2Harkinan', '~/Games/2Ship2Harkinian']],
+    ])("OOT-33, MM-32: %s builds from the port's folder in either spelling", (id, game, folders) => {
+        const inputs = manifest.games.find(g => g.id === id)?.inputs ?? [];
+        expect(inputs.find(l => l.label.includes(archiveName(game)))?.folders).toEqual(folders);
     });
 });

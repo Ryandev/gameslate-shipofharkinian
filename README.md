@@ -52,6 +52,12 @@ at the pinned commit, which the manifest declares as the `soh-source` download: 
 it (sha256-checked) on the player's PC when the build needs it (`yarn check-notes --tarball FILE
 --out FILE` runs the same step by hand). Nothing from a game file is committed to this repository.
 
+A build makes the place Link is in first, its plain map and then its detailed one, then every other
+place's plain map, their detailed ones, and last the pictures (OOT-32, MM-31). Each of a place's two
+parts names it in `locations`, which the core orders by (sdk 0.23.0); an older core drops the names
+and builds in the listed order. The detailed part hands in the place's entry again, so the core
+tells screens to look again when it lands.
+
 A build whose files hold the N64 cartridge and no port archive gets the icons, logo and tab
 icons from the cartridge instead (`plugin/zelda/tools/cartridge/`): Ocarina of Time US 1.2
 (`CZLE.2`, placed by SoH's layouts in the `soh-source` download) and Majora's Mask US (`NZSE.0`,

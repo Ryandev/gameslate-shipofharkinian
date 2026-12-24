@@ -1,5 +1,6 @@
 import { AssetOutputSchema } from '@gameslate/sdk';
-import type { InputFile } from '@gameslate/sdk';
+import type { AssetDescriptor, InputFile } from '@gameslate/sdk';
+import { currentLocationFirst } from '@gameslate/sdk/assets-core';
 import { zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { layerTask, zeldaExtractor } from './assets.js';
@@ -8,12 +9,53 @@ import { MM_PORTRAITS, OOT_PORTRAITS } from './data/portraits.js';
 import { buildLocationMap } from './map/location.js';
 import { readSceneData } from './map/scene-data.js';
 import { O2rArchive } from './o2r.js';
-import { rooftopScene } from './map/fixture-scene.js';
+import { collisionFile, rooftopScene, squareFloor, type FixturePoly } from './map/fixture-scene.js';
 
 const archive = (name: string, files: Record<string, Uint8Array>): InputFile => {
     const bytes = zipSync(files);
     return { name, size: bytes.length, read: (o, n) => bytes.slice(o, o + n) };
 };
+
+/* the kinds of part a listing holds, in order, each run of one kind once */
+const kinds = (assets: readonly AssetDescriptor[]) =>
+    assets.map(a => a.id.replace(/\..*/, '')).filter((kind, i, all) => kind !== all[i - 1]);
+
+/* what an archive must hold for its scene to be listed: any file in the scene's folder */
+const twoPlaces = {
+    mm: {
+        inputs: [archive('mm.o2r', { 'scenes/nonmq/Z2_CLOCKTOWER/x': new Uint8Array(1), 'scenes/nonmq/Z2_SEA/x': new Uint8Array(1), [`objects/${MM_PORTRAITS['anju']?.objectDir ?? ''}/gSkel`]: new Uint8Array(1) })],
+        places: ['south_clock_town', 'great_bay_temple'],
+    },
+    oot: {
+        inputs: [archive('oot.o2r', { 'scenes/shared/spot04_scene/x': new Uint8Array(1), 'scenes/nonmq/ydan_scene/x': new Uint8Array(1), [`objects/${OOT_PORTRAITS['saria']?.objectDir ?? ''}/gSkel`]: new Uint8Array(1) })],
+        places: ['kokiri_forest', 'deku_tree'],
+    },
+};
+
+describe.each(['oot', 'mm'] as const)('what a build of %s makes first (OOT-32, MM-31)', game => {
+    const { inputs, places } = twoPlaces[game];
+    const { assets } = zeldaExtractor(game).listAssets(inputs, 'folder');
+
+    it('lists every plain map, then every detailed one, then the pictures', () => {
+        expect(kinds(assets)).toEqual(['map', 'render', 'icons', 'actor', 'portrait']);
+        expect(assets.filter(a => a.id.startsWith('map.')).map(a => a.id.slice(4)).sort()).toEqual([...places].sort());
+    });
+
+    it('names the place on both of its parts, and on no other', () => {
+        for (const a of assets) {
+            const place = /^(?:map|render)\.(.+)$/.exec(a.id)?.[1];
+            expect({ id: a.id, locations: a.locations }).toEqual({ id: a.id, locations: place ? [place] : undefined });
+        }
+    });
+
+    it("the core then builds the player's place first, plain before detailed, wherever it's listed", () => {
+        for (const place of places) {
+            const [plain, detailed, ...rest] = currentLocationFirst(assets, place);
+            expect([plain?.id, detailed?.id]).toEqual([`map.${place}`, `render.${place}`]);
+            expect(kinds(rest)).toEqual(['map', 'render', 'icons', 'actor', 'portrait']);
+        }
+    });
+});
 
 describe('the Zelda extractor', () => {
     const rooftop = archive('mm.o2r', rooftopScene());
@@ -70,6 +112,20 @@ describe('the Zelda extractor', () => {
         });
         /* the fixture's rooms name no display lists, so there is nothing to draw */
         expect(ex.buildAsset('render.clock_tower_rooftop', inputs)).toEqual([]);
+    });
+
+    /* the core tells screens to look again only when a part writes a place */
+    it("a place's detailed part hands in the same entry as its plain one (OOT-32, MM-31)", () => {
+        /* the fixture's floors face down, which a renderer leaves out: one floor facing up */
+        const floor = squareFloor(0, 0, 1000, 0, 0);
+        const facingUp = floor.polys.map(({ vertices: [a, b, c], ...p }): FixturePoly => ({ ...p, vertices: [a, c, b] }));
+        const collision = collisionFile({ vertices: floor.vertices, polys: facingUp, surfaces: [0] });
+        const drawn = [archive('mm.o2r', { ...rooftopScene(), 'scenes/nonmq/Z2_OKUJOU/Z2_OKUJOUCollisionHeader_000000': collision })];
+        const detailed = ex.buildAsset('render.clock_tower_rooftop', drawn);
+        expect(detailed.map(o => o.kind).sort()).toEqual(['image', 'image', 'location', 'mesh']);
+        const entry = (outputs: typeof detailed) => outputs.filter(o => o.kind === 'location');
+        expect(entry(detailed)).toEqual(entry(ex.buildAsset('map.clock_tower_rooftop', drawn)));
+        expect(entry(detailed)).toHaveLength(1);
     });
 
     /* an archive with two people's objects and a stray one: their portraits, no one else's */

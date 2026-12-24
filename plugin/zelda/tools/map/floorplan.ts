@@ -1,4 +1,4 @@
-import type { FloorplanDrawing, FloorplanLayer } from '@gameslate/sdk';
+import type { FloorplanDrawingOutput, FloorplanLayer } from '@gameslate/sdk';
 import { roundTo, toU, toV, VIEW_H, VIEW_W } from './affine.js';
 import type { Affine } from './affine.js';
 import type { CellShape, FogShapes } from './fog.js';
@@ -77,7 +77,7 @@ const waterFill = mix(WATER.fill, WATER.opacity, BACKGROUND);
  * and floors, each shape naming its cell. The scene's other floors aren't ghosted here: a ghost would
  * tell of a room not entered, and its fog would lie over this floor's.
  */
-export function foggedDrawing(affine: Affine, { water, floors, outlines }: FogShapes): FloorplanDrawing {
+export function foggedDrawing(affine: Affine, { water, floors, outlines }: FogShapes): FloorplanDrawingOutput {
     const drawn = (layer: Partial<FloorplanLayer>, shapes: readonly CellShape[]): FloorplanLayer[] =>
         shapes.length ? [{ ...layer, ...cellShapes(affine, shapes) }] : [];
     return {
@@ -104,7 +104,7 @@ export function layerDrawing({
     waterLoops,
     ghostRooms,
     rooms,
-}: LayerDrawingInput): FloorplanDrawing {
+}: LayerDrawingInput): FloorplanDrawingOutput {
     return {
         ...canvas,
         layers: [
