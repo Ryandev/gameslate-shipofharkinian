@@ -83,8 +83,8 @@ describe('plugin manifest', () => {
         expect([...(rom?.extensions ?? [])].sort()).toEqual(ROM_FILE_TYPES.map(t => `.${t}`).sort());
     });
 
-    /* the misspelt one first: the core builds from the first that holds the game's files, so a
-     * player who has both keeps the one their maps came from */
+    /* the misspelt one first: the command line builds from the first that holds a declared file, so a
+     * player who has both keeps the one their maps came from (the cog offers each) */
     it.each<[string, ZeldaGame, string[]]>([
         ['ship-of-harkinian', 'oot', ['~/Games/ShipOfHarkinan', '~/Games/ShipOfHarkinian']],
         ['2ship2harkinian', 'mm', ['~/Games/2Ship2Harkinan', '~/Games/2Ship2Harkinian']],

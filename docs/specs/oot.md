@@ -115,7 +115,8 @@
   _(the maintainer, 2026-12-23: gameslate-shipofharkinian#6)_
 - **OOT-32** A build of the maps starts with the place Link is in: its plain map, then its detailed one.
   Then come every other place's plain map, their detailed ones, and last the pictures (items, characters,
-  enemies), which the Map does without until then. The Map shows a detailed map as soon as it is
+  enemies) and the check notes, which the Map does without until then. The Map shows a detailed map as soon as it is
   built, not when the build ends. _(gameslate-shipofharkinian#7, the core's MAP-51, 2026-12-24)_
 - **OOT-33** The maps build from `~/Games/ShipOfHarkinan`, as the plugin first spelt it, or
-  `~/Games/ShipOfHarkinian`; with files in both, from the first. _(gameslate-shipofharkinian#7, 2026-12-24)_
+  `~/Games/ShipOfHarkinian`: the cog offers each that holds the port's files, and the command line takes
+  the first. _(gameslate-shipofharkinian#7, 2026-12-24)_

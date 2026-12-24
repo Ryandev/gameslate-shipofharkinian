@@ -53,7 +53,7 @@ it (sha256-checked) on the player's PC when the build needs it (`yarn check-note
 --out FILE` runs the same step by hand). Nothing from a game file is committed to this repository.
 
 A build makes the place Link is in first, its plain map and then its detailed one, then every other
-place's plain map, their detailed ones, and last the pictures (OOT-32, MM-31). Each of a place's two
+place's plain map, their detailed ones, and last the pictures and Ocarina's check notes (OOT-32, MM-31). Each of a place's two
 parts names it in `locations`, which the core orders by (sdk 0.23.0); an older core drops the names
 and builds in the listed order. The detailed part hands in the place's entry again, so the core
 tells screens to look again when it lands.

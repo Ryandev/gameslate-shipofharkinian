@@ -123,4 +123,5 @@
   enemies), which the Map does without until then. The Map shows a detailed map as soon as it is
   built, not when the build ends. _(gameslate-shipofharkinian#7, the core's MAP-51, 2026-12-24)_
 - **MM-32** The maps build from `~/Games/2Ship2Harkinan`, as the plugin first spelt it, or
-  `~/Games/2Ship2Harkinian`; with files in both, from the first. _(gameslate-shipofharkinian#7, 2026-12-24)_
+  `~/Games/2Ship2Harkinian`: the cog offers each that holds the port's files, and the command line takes
+  the first. _(gameslate-shipofharkinian#7, 2026-12-24)_

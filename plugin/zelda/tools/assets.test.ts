@@ -3,6 +3,8 @@ import type { AssetDescriptor, InputFile } from '@gameslate/sdk';
 import { currentLocationFirst } from '@gameslate/sdk/assets-core';
 import { zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
+import assets from '../../assets.js';
+import { SOH_SOURCE_INPUT } from '../../ship-of-harkinian/tools/soh-source.js';
 import { layerTask, zeldaExtractor } from './assets.js';
 import { MM_SCENES } from './data/mm-scenes.js';
 import { MM_PORTRAITS, OOT_PORTRAITS } from './data/portraits.js';
@@ -23,26 +25,33 @@ const kinds = (assets: readonly AssetDescriptor[]) =>
 /* what an archive must hold for its scene to be listed: any file in the scene's folder */
 const twoPlaces = {
     mm: {
+        id: '2ship2harkinian',
+        pictures: ['icons', 'actor', 'portrait'],
         inputs: [archive('mm.o2r', { 'scenes/nonmq/Z2_CLOCKTOWER/x': new Uint8Array(1), 'scenes/nonmq/Z2_SEA/x': new Uint8Array(1), [`objects/${MM_PORTRAITS['anju']?.objectDir ?? ''}/gSkel`]: new Uint8Array(1) })],
         places: ['south_clock_town', 'great_bay_temple'],
     },
     oot: {
-        inputs: [archive('oot.o2r', { 'scenes/shared/spot04_scene/x': new Uint8Array(1), 'scenes/nonmq/ydan_scene/x': new Uint8Array(1), [`objects/${OOT_PORTRAITS['saria']?.objectDir ?? ''}/gSkel`]: new Uint8Array(1) })],
+        id: 'ship-of-harkinian',
+        pictures: ['icons', 'actor', 'portrait', 'check-notes'],
+        inputs: [archive(SOH_SOURCE_INPUT, {}), archive('oot.o2r', { 'scenes/shared/spot04_scene/x': new Uint8Array(1), 'scenes/nonmq/ydan_scene/x': new Uint8Array(1), [`objects/${OOT_PORTRAITS['saria']?.objectDir ?? ''}/gSkel`]: new Uint8Array(1) })],
         places: ['kokiri_forest', 'deku_tree'],
     },
 };
 
 describe.each(['oot', 'mm'] as const)('what a build of %s makes first (OOT-32, MM-31)', game => {
-    const { inputs, places } = twoPlaces[game];
-    const { assets } = zeldaExtractor(game).listAssets(inputs, 'folder');
+    const { id, pictures, inputs, places } = twoPlaces[game];
+    /* the extractor the plugin ships, in its wrappers, not the one here */
+    const shipped = assets.extractors.get(id)?.();
+    if (!shipped) throw new Error(`no extractor for ${id}`);
+    const { assets: parts } = shipped.listAssets(inputs, 'folder');
 
-    it('lists every plain map, then every detailed one, then the pictures', () => {
-        expect(kinds(assets)).toEqual(['map', 'render', 'icons', 'actor', 'portrait']);
-        expect(assets.filter(a => a.id.startsWith('map.')).map(a => a.id.slice(4)).sort()).toEqual([...places].sort());
+    it('lists every plain map, then every detailed one, then the pictures and any notes', () => {
+        expect(kinds(parts)).toEqual(['map', 'render', ...pictures]);
+        expect(parts.filter(a => a.id.startsWith('map.')).map(a => a.id.slice(4)).sort()).toEqual([...places].sort());
     });
 
     it('names the place on both of its parts, and on no other', () => {
-        for (const a of assets) {
+        for (const a of parts) {
             const place = /^(?:map|render)\.(.+)$/.exec(a.id)?.[1];
             expect({ id: a.id, locations: a.locations }).toEqual({ id: a.id, locations: place ? [place] : undefined });
         }
@@ -50,9 +59,9 @@ describe.each(['oot', 'mm'] as const)('what a build of %s makes first (OOT-32, M
 
     it("the core then builds the player's place first, plain before detailed, wherever it's listed", () => {
         for (const place of places) {
-            const [plain, detailed, ...rest] = currentLocationFirst(assets, place);
+            const [plain, detailed, ...rest] = currentLocationFirst(parts, place);
             expect([plain?.id, detailed?.id]).toEqual([`map.${place}`, `render.${place}`]);
-            expect(kinds(rest)).toEqual(['map', 'render', 'icons', 'actor', 'portrait']);
+            expect(kinds(rest)).toEqual(['map', 'render', ...pictures]);
         }
     });
 });
@@ -115,7 +124,7 @@ describe('the Zelda extractor', () => {
     });
 
     /* the core tells screens to look again only when a part writes a place */
-    it("a place's detailed part hands in the same entry as its plain one (OOT-32, MM-31)", () => {
+    it("a place's detailed part hands in the same entry as its plain one (MM-31)", () => {
         /* the fixture's floors face down, which a renderer leaves out: one floor facing up */
         const floor = squareFloor(0, 0, 1000, 0, 0);
         const facingUp = floor.polys.map(({ vertices: [a, b, c], ...p }): FixturePoly => ({ ...p, vertices: [a, c, b] }));

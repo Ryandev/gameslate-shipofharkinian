@@ -169,7 +169,7 @@ describe('actor tokens are filed under a name some actor is labelled with (OOT-2
     const mmAsked = askedFor([getMmEnemyLabel, getMmNpcLabel], [MM_ENEMY_ACTOR_LABELS, MM_NPC_ACTOR_LABELS]);
 
     /* the exceptions: the sdk files a label ending in "chest" under the chest's own token (one that
-     * only holds the word, the Treasure Chest Man, keeps its own since sdk 0.28) */
+     * only holds the word, the Treasure Chest Man, keeps its own since sdk 0.27) */
     it.each([
         ['OOT-24', OOT_ACTOR_OBJECTS, ootAsked, []],
         ['MM-22', MM_ACTOR_OBJECTS, mmAsked, ['gilded_chest']],
