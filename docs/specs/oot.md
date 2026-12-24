@@ -121,3 +121,7 @@
 - **OOT-33** The maps build from `~/Games/ShipOfHarkinan`, as the plugin first spelt it, or
   `~/Games/ShipOfHarkinian`: the cog offers each that holds the port's files, and the command line takes
   the first. _(gameslate-shipofharkinian#7, 2026-12-24)_
+- **OOT-34** Ship of Harkinian 9.3.3 for Windows has an entry of its own: its build id, its two addresses
+  from where the program is loaded, and offsets checked against what its own compiler wrote. Any other
+  Windows build is never read. Not proved by a run: until one is, the README says nothing of it has been
+  seen working, and its label stays `unit_only`. _(gameslate-shipofharkinian#11, 2026-12-24)_

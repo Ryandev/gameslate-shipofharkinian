@@ -2,7 +2,12 @@ import { Bytes, evaluate } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { ootChestCollectedBy, ootDungeonMapHeld, ootRoomClearedBy, ootRoomEnteredBy, ootSwitchSetBy } from '../zelda/live.js';
-import { SOH_EXTRAS_9_1_2 as X, SOH_OFFSETS_9_1_2 as O, SOH_OFFSETS_9_3_3 as N } from './offsets.js';
+import {
+    SOH_EXTRAS_9_1_2 as X,
+    SOH_GLOBALS_9_3_3_WINDOWS as G,
+    SOH_OFFSETS_9_1_2 as O,
+    SOH_OFFSETS_9_3_3 as N,
+} from './offsets.js';
 import { shipOfHarkinianPlugin } from './source.js';
 
 /*
@@ -20,6 +25,7 @@ const TOWER = 10;
 
 const SOH_9_1_2 = '0cd3fd52dd8834afa2fee593e555cb3ea893fab2';
 const SOH_9_3_3 = '1bef0c52c153f99b32de4776051d3c9a59beb19b';
+const SOH_9_3_3_WINDOWS = '2def128adc82aa4d87a1dd1c614915ee';
 
 function process64(buildId: string | null = SOH_9_1_2) {
     const mem = new Uint8Array(BYTES);
@@ -132,6 +138,7 @@ describe('Ship of Harkinian: each version by its own offsets (OOT-29)', () => {
     it.each([
         ['a version not in the table', 'f'.repeat(40)],
         ['one a digit away', `${SOH_9_3_3.slice(0, -1)}c`],
+        ['a Windows build a digit away', `${SOH_9_3_3_WINDOWS.slice(0, -1)}f`],
         ['a program with no id', null],
     ])('OOT-29: never reads %s', (_, buildId) => {
         const { memory } = process64(buildId);
@@ -139,5 +146,47 @@ describe('Ship of Harkinian: each version by its own offsets (OOT-29)', () => {
         const watched: GameMemory = { ...memory, read: (a, n) => (touched.push(a), memory.read(a, n)) };
         expect(shipOfHarkinianPlugin.createSession(watched)).toBeNull();
         expect(touched).toEqual([]);
+    });
+});
+
+describe('Ship of Harkinian 9.3.3 on Windows (OOT-34)', () => {
+    /* soh.exe as Windows loads it: somewhere of its own choosing, its globals where the build keeps
+     * them, and no name to find them by. The Linux process's bytes sit behind both. */
+    function windowsProcess(base: bigint) {
+        const linux = process64(SOH_9_3_3_WINDOWS);
+        const save = base + BigInt(G.gSaveContext);
+        const playPtr = base + BigInt(G.gPlayState);
+        const asked: string[] = [];
+        const memory: GameMemory = {
+            ...linux.memory,
+            moduleBase: base,
+            read: (a, n) => {
+                if (a === playPtr) return linux.memory.read(BASE + BigInt(PLAY_PTR), n);
+                /* the save's 138,496 bytes, and what else the heap holds */
+                const inSave = a >= save && a + BigInt(n) <= save + 138496n;
+                return linux.memory.read(inSave ? a - save + BASE + BigInt(SAVE) : a, n);
+            },
+            resolveSymbol: name => (asked.push(name), null),
+        };
+        return { ...linux, memory, asked };
+    }
+
+    it.each([0x7ff6_1234_0000n, 0x1_4000_0000n])('OOT-34: reads the save and the place Link is in, loaded at %s', base => {
+        const { mem, v, memory, asked } = windowsProcess(base);
+        mem[SAVE + N.save.shipQuestId] = 1;
+        v.setInt16(SAVE + O.save.rupees, 77, true);
+        v.setInt16(PLAY + O.play.sceneNum, 2, true);
+        const state = shipOfHarkinianPlugin.createSession(memory)?.poll();
+        if (!state) throw new Error('no state');
+        expect(state).toMatchObject({ variant: 'master_quest', counters: { rupees: 77 } });
+        /* the scene is PlayState's (Jabu-Jabu's Belly), not the save's (the tower) */
+        expect(state.locationId).toBe('jabu_jabu');
+        expect(asked).toEqual([]);
+    });
+
+    it('OOT-34: a Linux build is still found by its exported names, wherever it is loaded', () => {
+        const { memory } = process64(SOH_9_3_3);
+        expect(shipOfHarkinianPlugin.createSession({ ...memory, moduleBase: 0x5555_0000_0000n })?.poll()).not.toBeNull();
+        expect(shipOfHarkinianPlugin.createSession({ ...memory, resolveSymbol: () => null })).toBeNull();
     });
 });

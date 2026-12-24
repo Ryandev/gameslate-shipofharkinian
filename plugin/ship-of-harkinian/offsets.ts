@@ -103,23 +103,39 @@ export const SOH_OFFSETS_9_3_3 = {
     save: { ...SOH_OFFSETS_9_1_2.save, shipQuestId: 0x21b68 },
 } as const;
 
-/** One verified build: its offsets sit beside its name, under its id, so neither can be given to
+/*
+ * Ship of Harkinian 9.3.3 on Windows x64 (soh.exe, built with MSVC). It exports neither global, so
+ * they are pinned as distances from where the program is loaded. Each was found twice, in the exe of
+ * the official SoH-Dewey-Delta-Win64.zip (2026-12-24):
+ * - soh.pdb's public symbols, from the same zip (its id and age are the ones soh.exe names);
+ * - the exe's code alone: the console's `reload` handler, found by its text "gPlayState == nullptr",
+ *   takes nextEntranceIndex from gSaveContext.entranceIndex (offset 0) and puts it in *gPlayState.
+ * No run of the game has shown either (README, Limitations).
+ */
+export const SOH_GLOBALS_9_3_3_WINDOWS = { gSaveContext: 0x1ce2000, gPlayState: 0x1cdd9d0 } as const;
+
+/** One pinned build: its offsets sit beside its name, under its id, so neither can be given to
  * another build. */
 export interface SohBuild {
     version: string;
+    os: 'linux' | 'windows';
     region: string;
+    /** from the program's load address; absent when the program exports its globals by name */
+    globals?: Readonly<Record<'gSaveContext' | 'gPlayState', number>>;
     offsets: typeof SOH_OFFSETS_9_1_2 | typeof SOH_OFFSETS_9_3_3;
     control: typeof SOH_CONTROL_9_1_2;
     extras: typeof SOH_EXTRAS_9_1_2;
 }
 
-/* By soh.elf's ELF build id (memory-offsets.md); a build that isn't here is refused. 9.3.3's was read
- * from the official SoH-Dewey-Delta.appimage (sha256 31f2acdb…, as GitHub publishes it). */
+/* By soh.elf's ELF build id, or soh.exe's PDB GUID (memory-offsets.md); a build that isn't here is
+ * refused. 9.3.3's were read from the official SoH-Dewey-Delta.appimage (sha256 31f2acdb…) and
+ * SoH-Dewey-Delta-Win64.zip (sha256 d67985ff…), as GitHub publishes them. */
 export const SOH_BUILDS: ReadonlyMap<string, SohBuild> = new Map<string, SohBuild>([
     [
         '0cd3fd52dd8834afa2fee593e555cb3ea893fab2',
         {
             version: '9.1.2',
+            os: 'linux',
             region: 'soh-9.1.2-linux-x64',
             offsets: SOH_OFFSETS_9_1_2,
             control: SOH_CONTROL_9_1_2,
@@ -130,9 +146,25 @@ export const SOH_BUILDS: ReadonlyMap<string, SohBuild> = new Map<string, SohBuil
         '1bef0c52c153f99b32de4776051d3c9a59beb19b',
         {
             version: '9.3.3',
+            os: 'linux',
             region: 'soh-9.3.3-linux-x64',
             offsets: SOH_OFFSETS_9_3_3,
             /* the probe gave 9.1.2's numbers for every one of these */
+            control: SOH_CONTROL_9_1_2,
+            extras: SOH_EXTRAS_9_1_2,
+        },
+    ],
+    [
+        '2def128adc82aa4d87a1dd1c614915ee',
+        {
+            version: '9.3.3',
+            os: 'windows',
+            region: 'soh-9.3.3-windows-x64',
+            globals: SOH_GLOBALS_9_3_3_WINDOWS,
+            /* MSVC lays every field read out as Linux's compiler does: the probe for its target, and
+             * the type records in the release's own soh.pdb, gave Linux 9.3.3's numbers throughout
+             * (fixtures/probe-soh-9.3.3-windows.txt) */
+            offsets: SOH_OFFSETS_9_3_3,
             control: SOH_CONTROL_9_1_2,
             extras: SOH_EXTRAS_9_1_2,
         },

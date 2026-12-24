@@ -73,6 +73,7 @@ describe('the check for a new Ship of Harkinian (OOT-31)', () => {
         const title = "Ship of Harkinian 9.3.10 is out, and the pack doesn't read it yet";
         expect(report('9.3.10')).toEqual([title]);
         expect(fs.readFileSync(path.join(dir, 'body'), 'utf8')).toContain('releases/tag/9.3.10');
+        expect(fs.readFileSync(path.join(dir, 'body'), 'utf8')).toContain('The Windows zip is a build of its own');
         expect(report('9.3.10')).toEqual([title]);
         expect(report('9.4.0')).toHaveLength(2);
     });

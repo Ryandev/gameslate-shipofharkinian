@@ -58,4 +58,4 @@ jobs:
           if grep -qxF -- "$title" <<<"$titles"; then echo "already reported: $title"; exit 0; fi
           gh issue create --title "$title" --body "The newest version the pack reads is $NEWEST. Release: https://github.com/HarbourMasters/Shipwright/releases/tag/$tag
 
-          To add it: compile \`tools/probes/probe-soh.c\` against the tag's headers, compare every number with \`plugin/ship-of-harkinian/fixtures/probe-soh-$NEWEST.txt\`, and add the build to \`plugin/ship-of-harkinian/offsets.ts\`. Opened by \`.github/workflows/new-release.yml\`."
+          To add it: compile \`tools/probes/probe-soh.c\` against the tag's headers, compare every number with \`plugin/ship-of-harkinian/fixtures/probe-soh-$NEWEST.txt\`, and add the build to \`plugin/ship-of-harkinian/offsets.ts\`. The Windows zip is a build of its own, with its own id and addresses: the probe's header says how both are read. Opened by \`.github/workflows/new-release.yml\`."

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { decodeSohSnapshot } from './decode.js';
 import { waterTempleSnapshot } from './fixtures/snapshots.js';
-import { SOH_BUILDS } from './offsets.js';
+import { SOH_BUILDS, SOH_GLOBALS_9_3_3_WINDOWS, type SohBuild } from './offsets.js';
 import {
     EVENT_CHK_INF_WORDS,
     GANONS_TOWER_SCENE,
@@ -13,11 +13,12 @@ import {
 import { readerBuild, shipOfHarkinianPlugin } from './source.js';
 
 /*
- * The offsets against what the compiler said: fixtures/probe-soh-<version>.txt is the output of
- * tools/probes/probe-soh.c on that version's own headers, one "<name> <number>" a line.
+ * The offsets against what the compiler said: fixtures/probe-soh-<version>.txt (and -windows.txt) is
+ * the output of tools/probes/probe-soh.c on that version's own headers, one "<name> <number>" a line.
  */
-function probed(version: string): Map<string, number> {
-    const file = new URL(`./fixtures/probe-soh-${version}.txt`, import.meta.url);
+function probed(version: string, os: SohBuild['os'] = 'linux'): Map<string, number> {
+    const suffix = os === 'windows' ? '-windows' : '';
+    const file = new URL(`./fixtures/probe-soh-${version}${suffix}.txt`, import.meta.url);
     const rows = fs.readFileSync(file, 'utf8').trim().split('\n');
     return new Map(rows.map(r => [r.split(' ')[0] ?? '', Number(r.split(' ')[1])]));
 }
@@ -28,8 +29,8 @@ const named = (table: string, fields: Record<string, number>) =>
 describe('OOT-29: the offsets of each Ship of Harkinian version', () => {
     const builds = [...SOH_BUILDS.values()];
 
-    it.each(builds)('$version: every one is the probe’s for that version', b => {
-        const probe = probed(b.version);
+    it.each(builds)('$region: every one is the probe’s for that version', b => {
+        const probe = probed(b.version, b.os);
         const ours = [
             ...named('save', { ...b.offsets.save, ...b.extras.save }),
             ...named('play', { ...b.offsets.play, ...b.extras.play, ...b.control.play }),
@@ -43,8 +44,8 @@ describe('OOT-29: the offsets of each Ship of Harkinian version', () => {
         expect(ours.filter(([name, at]) => probe.get(name) !== at)).toEqual([]);
     });
 
-    it.each(builds)('$version: its arrays are as long as the reader takes them, inside what it reads', b => {
-        const probe = probed(b.version);
+    it.each(builds)('$region: its arrays are as long as the reader takes them, inside what it reads', b => {
+        const probe = probed(b.version, b.os);
         expect(probe.get('count_invItems')).toBe(INV_ITEM_SLOTS);
         expect(probe.get('count_gsFlags')).toBe(GS_FLAG_WORDS);
         expect(probe.get('count_eventChkInf')).toBe(EVENT_CHK_INF_WORDS);
@@ -57,12 +58,24 @@ describe('OOT-29: the offsets of each Ship of Harkinian version', () => {
         expect(actor.bytes).toBeLessThanOrEqual(probe.get('sizeof_Actor') ?? 0);
     });
 
-    /* gSaveContext's size in each soh.elf's own symbol table */
+    /* gSaveContext's size in each soh.elf's own symbol table, and in soh.exe's soh.pdb */
     it.each([
-        ['9.1.2', 138240],
-        ['9.3.3', 138496],
-    ])('%s: the probed save is the size of the program’s own', (version, bytes) => {
-        expect(probed(version).get('sizeof_SaveContext')).toBe(bytes);
+        ['9.1.2', 'linux', 138240],
+        ['9.3.3', 'linux', 138496],
+        ['9.3.3', 'windows', 138496],
+    ] as const)('%s on %s: the probed save is the size of the program’s own', (version, os, bytes) => {
+        expect(probed(version, os).get('sizeof_SaveContext')).toBe(bytes);
+    });
+
+    /* `llvm-pdbutil dump --publics` on the release's soh.pdb: both in section 3, which
+     * `llvm-readobj --sections soh.exe` puts at 0x17b4000 */
+    it('OOT-34: the Windows build’s two addresses are its own debug file’s', () => {
+        expect(SOH_GLOBALS_9_3_3_WINDOWS).toEqual({
+            gSaveContext: 0x17b4000 + 5431296,
+            gPlayState: 0x17b4000 + 5413328,
+        });
+        const windows = [...SOH_BUILDS.values()].filter(b => b.os === 'windows');
+        expect(windows.map(b => b.globals)).toEqual([SOH_GLOBALS_9_3_3_WINDOWS]);
     });
 
     it('OOT-30: a speedrun file is the quest it is played on, by the ids of 9.3.3’s own headers', () => {
@@ -76,6 +89,6 @@ describe('OOT-29: the offsets of each Ship of Harkinian version', () => {
 
     it('names its version in what the plugin gives the core', () => {
         for (const [id, b] of SOH_BUILDS)
-            expect(shipOfHarkinianPlugin.supportedBuildIds.get(id)?.region).toBe(`soh-${b.version}-linux-x64`);
+            expect(shipOfHarkinianPlugin.supportedBuildIds.get(id)?.region).toBe(`soh-${b.version}-${b.os}-x64`);
     });
 });
