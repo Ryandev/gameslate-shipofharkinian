@@ -18,6 +18,7 @@ import {
     zeldaPosition,
     type ZeldaSaveFields,
 } from '../zelda/live.js';
+import { keysFound } from './keys.js';
 import { fairiesHereCounter, MM_TEMPLES } from './temples.js';
 import { dungeonIndexForScene, MM_ITEM_IDS, MM_NOTEBOOK_MET, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
 
@@ -209,6 +210,13 @@ function fairiesHere(snap: TwoShipRawSnapshot): Record<string, number> {
     return { strayFairies: snap.strayFairies, [fairiesHereCounter(temple)]: snap.strayFairies };
 }
 
+/* a temple's keys are read in it alone; outside, the keys found over them all, by the chests' flags */
+function keyCounters(snap: TwoShipRawSnapshot): Record<string, number> {
+    if (dungeonIndexForScene(snap.sceneId) >= 0)
+        return { smallKeys: snap.smallKeys, bossKey: snap.dungeonItemsByte & 0x01 };
+    return snap.sceneFlags === undefined ? {} : keysFound(snap.sceneFlags.chests);
+}
+
 /* skullTokenCount packs Swamp (high u16) and Ocean (low u16); `skulltulas` is the current house's. */
 function skulltulaCounters(snap: TwoShipRawSnapshot): Record<string, number> {
     if (snap.skullTokenCount === undefined) return {};
@@ -230,10 +238,9 @@ function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
         ...meterCounters(snap),
         /* as the game holds them, a hacked save's too (fail-loud.md, "The game's own value") */
         rupees: snap.rupees,
-        smallKeys: snap.smallKeys,
+        ...keyCounters(snap),
         /* a temple's own; elsewhere there are none to count (MM-57) */
         ...fairiesHere(snap),
-        bossKey: snap.dungeonItemsByte & 0x01,
         /* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
         heartContainers: Math.trunc(snap.healthCapacity / HEALTH_UNITS_PER_HEART),
         heartPieces: (snap.questItems >>> 28) & 0x0f,

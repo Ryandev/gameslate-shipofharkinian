@@ -211,3 +211,7 @@
 - **MM-68** The Bottles card opens the six bottles: who gives each or which chest holds it, where, what it takes,
   and Show on map. Each is ticked by its giver's own flag or its chest, which the Song of Time keeps; the list is
   headed by the count of bottles held. _(the maintainer, 2026-12-25: "and bottles")_
+- **MM-80** Outside the temples Items has no Small Keys or Boss Key card, as no key is held there to count. In
+  their place "Small Keys found" and "Boss Keys found" say how many over all four temples, by the chests' own
+  flags, and open the same lists; with those flags not read they are left out. _(the coordinator, 2026-12-25:
+  the cards read "0" and "No" where the save isn't asked)_
