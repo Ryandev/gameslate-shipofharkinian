@@ -7,19 +7,25 @@ import { MM_TEMPLES, templeRows, type Find, type Temple } from './temples.js';
  * Song of Time shuts the chests again, as it takes the keys.
  */
 
+interface KeyChest {
+    scene: number;
+    flag: number;
+    find: Find;
+}
+
 const keyIn =
     (scene: number) =>
-    (flag: number, told: Pick<Find, 'name' | 'where' | 'needItems'>): Find => ({
-        pinId: `chest_${flag}`,
-        collectedBy: mmChestCollectedBy(scene, flag),
-        ...told,
+    (flag: number, told: Pick<Find, 'name' | 'where' | 'needItems'>): KeyChest => ({
+        scene,
+        flag,
+        find: { pinId: `chest_${flag}`, collectedBy: mmChestCollectedBy(scene, flag), ...told },
     });
 const woodfall = keyIn(0x1b);
 const snowhead = keyIn(0x21);
 const greatBay = keyIn(0x49);
 const stoneTower = keyIn(0x16);
 
-const SMALL_KEYS: Record<Temple['id'], readonly Find[]> = {
+const SMALL_KEYS: Record<Temple['id'], readonly KeyChest[]> = {
     woodfall: [
         woodfall(1, {
             name: 'East water room',
@@ -71,7 +77,7 @@ const SMALL_KEYS: Record<Temple['id'], readonly Find[]> = {
     ],
 };
 
-const BOSS_KEYS: Record<Temple['id'], Find> = {
+const BOSS_KEYS: Record<Temple['id'], KeyChest> = {
     woodfall: woodfall(30, {
         name: 'Woodfall Temple',
         where: "In the frog's room, off the upper ledge of the east water room. Beat the Gekko and the Snapper it rides.",
@@ -100,8 +106,30 @@ const placesOf = (t: Temple): Condition[] =>
 const OUTSIDE: Condition = { not: { any: MM_TEMPLES.flatMap(placesOf) } };
 const hereOrOutside = (t: Temple): Condition => ({ any: [...placesOf(t), OUTSIDE] });
 
-const keyRows = (prefix: string, findsOf: (t: Temple) => readonly Find[]) =>
-    MM_TEMPLES.flatMap(t => templeRows(prefix, t, findsOf(t), hereOrOutside(t)));
+const keyRows = (prefix: string, chestsOf: (t: Temple) => readonly KeyChest[]) =>
+    MM_TEMPLES.flatMap(t =>
+        templeRows(
+            prefix,
+            t,
+            chestsOf(t).map(c => c.find),
+            hereOrOutside(t),
+        ),
+    );
+
+const ALL_SMALL_KEYS = Object.values(SMALL_KEYS).flat();
+const ALL_BOSS_KEYS = Object.values(BOSS_KEYS);
+/** How many of each there are to find, over the four temples. */
+export const SMALL_KEYS_TOTAL = ALL_SMALL_KEYS.length;
+export const BOSS_KEYS_TOTAL = ALL_BOSS_KEYS.length;
+
+/** The keys found over all four temples, by every scene's chest words: what Items says outside them. */
+export function keysFound(chests: readonly number[]): { smallKeysFound: number; bossKeysFound: number } {
+    const opened = (c: KeyChest): boolean => (((chests[c.scene] ?? 0) >>> c.flag) & 1) === 1;
+    return {
+        smallKeysFound: ALL_SMALL_KEYS.filter(opened).length,
+        bossKeysFound: ALL_BOSS_KEYS.filter(opened).length,
+    };
+}
 
 export const SMALL_KEYS_LIST = 'small_keys';
 export const BOSS_KEYS_LIST = 'boss_keys';

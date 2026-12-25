@@ -17,7 +17,6 @@ import { MM_OCARINA_SONGS } from './data/songs.js';
 import { MM_BOMBER_SCHEDULE } from './data/bombers.js';
 import { ITEM_TEXT } from './data/manual-text.js';
 import { countedRewardsInProse, entriesOf } from '../zelda/entry-prose.js';
-import { fairiesHereCounter, MM_TEMPLES } from './temples.js';
 import pack from './pack.js';
 import { twoShipPlugin } from './source.js';
 import { mmChestSet, mmWeekEvent } from '../zelda/live.js';
@@ -122,20 +121,18 @@ describe('2ship2harkinian pack ↔ decoder', () => {
         expect(pack.catalogue.items.map(i => i.id).filter(id => !emittable.has(id))).toEqual([]);
     });
 
-    it('every catalogue counter is emitted by the decoder', () => {
-        const state = decodeTwoShipSnapshot(snapshot());
-        /* skulltulas/swamp/ocean counts only exist inside the spider houses */
-        const sceneOnly = new Set([
-            'strayFairies',
-            'skulltulas',
-            'swampSkulltulas',
-            'oceanSkulltulas',
-            ...MM_TEMPLES.map(fairiesHereCounter),
-        ]);
-        const missing = pack.catalogue.counters
-            .map(c => c.id)
-            .filter(id => !sceneOnly.has(id) && state.counters?.[id] === undefined);
-        expect(missing).toEqual([]);
+    it('every catalogue counter is emitted by the decoder, somewhere', () => {
+        const words = (n: number) => new Array<number>(n).fill(0);
+        const sceneFlags = { chests: words(120), collect: words(120), switches: words(240), clears: words(120) };
+        /* Clock Town, each temple, and the two Spider Houses: some counts are one place's alone */
+        const emitted = new Set(
+            [0x6f, 0x1b, 0x21, 0x49, 0x16, 0x27, 0x28].flatMap(sceneId =>
+                Object.keys(
+                    decodeTwoShipSnapshot(snapshot({ sceneId, sceneFlags, skullTokenCount: 0 })).counters ?? {},
+                ),
+            ),
+        );
+        expect(pack.catalogue.counters.map(c => c.id).filter(id => !emitted.has(id))).toEqual([]);
     });
 
     it('decodes owl statue bits into the owls flag set the checklist reads', () => {

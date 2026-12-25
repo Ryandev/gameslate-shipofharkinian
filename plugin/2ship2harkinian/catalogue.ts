@@ -20,7 +20,7 @@ import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { BOTTLE_SET } from './bottles.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
 import { PIECES_OF_HEART } from './hearts.js';
-import { BOSS_KEYS_LIST, KEY_SETS, SMALL_KEYS_LIST } from './keys.js';
+import { BOSS_KEYS_LIST, BOSS_KEYS_TOTAL, KEY_SETS, SMALL_KEYS_LIST, SMALL_KEYS_TOTAL } from './keys.js';
 import { itemEntries, mmManual } from './manual.js';
 import { walkthrough } from './walkthrough.js';
 import {
@@ -134,6 +134,21 @@ export const counters: CatalogueCounter[] = [
         label: 'Boss Key',
         icon: 'boss_key',
         display: tier(['No', 'Yes']),
+        opens: { checklist: BOSS_KEYS_LIST },
+    },
+    /* outside the temples, where no key is held: the same lists by what is found (MM-80) */
+    {
+        id: 'smallKeysFound',
+        label: 'Small Keys found',
+        icon: 'small_key',
+        max: SMALL_KEYS_TOTAL,
+        opens: { checklist: SMALL_KEYS_LIST },
+    },
+    {
+        id: 'bossKeysFound',
+        label: 'Boss Keys found',
+        icon: 'boss_key',
+        max: BOSS_KEYS_TOTAL,
         opens: { checklist: BOSS_KEYS_LIST },
     },
     ...METER_COUNTERS,
@@ -383,7 +398,14 @@ export const catalogue: Catalogue = {
             kind: 'counters',
             id: 'here',
             title: 'Keys, Fairies & Tokens',
-            counters: ['smallKeys', 'bossKey', ...FAIRY_COUNTERS.map(c => c.id), 'skulltulas'],
+            counters: [
+                'smallKeys',
+                'bossKey',
+                'smallKeysFound',
+                'bossKeysFound',
+                ...FAIRY_COUNTERS.map(c => c.id),
+                'skulltulas',
+            ],
             hideMissing: true,
         },
         {

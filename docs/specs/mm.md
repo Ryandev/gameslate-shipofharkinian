@@ -220,3 +220,7 @@
 - **MM-70** Every door, staircase, hall, hole, ladder, vine and lift between two of our floors is a link in the
   walk data, as OOT-59, and so is a way out that leads back into the same place: the Ancient Castle of Ikana's
   front hall, both ways, and the two holes in its roof, down only. _(the maintainer, 2026-12-25)_
+- **MM-80** Outside the temples Items has no Small Keys or Boss Key card, as no key is held there to count. In
+  their place "Small Keys found" and "Boss Keys found" say how many over all four temples, by the chests' own
+  flags, and open the same lists; with those flags not read they are left out. _(the coordinator, 2026-12-25:
+  the cards read "0" and "No" where the save isn't asked)_
