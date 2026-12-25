@@ -27,7 +27,7 @@ unknown; chest pins still go by the items held, as in the plain game, and can be
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
 | [The Legend of Zelda: Ocarina of Time](plugin/ship-of-harkinian/README.md) | `0cd3fd52…` (live), `1bef0c52…` (live route), `CZLE.2` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (12), chips, hints, wayfind UI |
-| [The Legend of Zelda: Majora's Mask](plugin/2ship2harkinian/README.md) | `6d7eb103…` (live), `NZSE.0` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (9), timeline, chips, hints, wayfind UI |
+| [The Legend of Zelda: Majora's Mask](plugin/2ship2harkinian/README.md) | `6d7eb103…` (live), `NZSE.0` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (10), timeline, chips, hints, wayfind UI |
 
 <!-- gameslate:support-table:end -->
 

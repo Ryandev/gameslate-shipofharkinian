@@ -307,7 +307,9 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
     it.each([
         ['small_keys', 'Small Key', 9 + 4],
         ['boss_keys', 'Boss Key', 4 + 1],
-    ])('MM-66, MM-67: every key on a temple’s map is on its list, by the same flag: %s', (id, label, count) => {
+        ['dungeon_maps', 'Dungeon Map', 4 + 1],
+        ['compasses', 'Compass', 4 + 1],
+    ])('MM-66, MM-67, MM-84: every key, map and compass on a temple’s map is on its list, by the same flag: %s', (id, label, count) => {
         const rows = KEY_SETS.find(s => s.id === id)?.entries ?? [];
         const { pinned, listed } = pinnedAndListed(label, rows);
         /* Stone Tower's are on both its maps */

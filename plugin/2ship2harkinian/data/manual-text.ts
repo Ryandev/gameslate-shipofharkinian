@@ -310,7 +310,7 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     },
     heros_shield: {
         summary: 'Stops most blows while you crouch behind it. A Like Like can swallow it.',
-        where: 'You start with it, and the Trading Post in West Clock Town sells another',
+        where: 'You start with it, and the Trading Post sells another',
         locationId: 'trading_post',
         pinId: 'act_r0_1',
     },
@@ -324,25 +324,25 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     },
     bombs: {
         summary: 'Open cracked walls and clear boulders and big snowballs.',
-        where: 'The Bomb Shop in West Clock Town, once you own a Bomb Bag',
+        where: 'The Bomb Shop, once you own a Bomb Bag',
         locationId: 'bomb_shop',
         pinId: 'act_r0_0',
     },
     bombchu: {
         summary: 'A bomb that runs ahead by itself, up walls too, until it hits something.',
-        where: 'The Bomb Shop in West Clock Town, once you own a Bomb Bag',
+        where: 'The Bomb Shop, once you own a Bomb Bag',
         locationId: 'bomb_shop',
         pinId: 'act_r0_0',
     },
     deku_stick: {
         summary: 'Carries fire from one torch to the next, and hits hard before it snaps.',
-        where: 'Deku Babas leave them, and the Trading Post in West Clock Town sells them',
+        where: 'Deku Babas leave them, and the Trading Post sells them',
         locationId: 'trading_post',
         pinId: 'act_r0_1',
     },
     deku_nut: {
         summary: 'Throw one down and the flash stuns what stands near.',
-        where: 'The Trading Post in West Clock Town',
+        where: 'The Trading Post, West Clock Town',
         locationId: 'trading_post',
         pinId: 'act_r0_1',
     },
@@ -379,14 +379,14 @@ export const ITEM_TEXT: Record<string, ItemText> = {
         pinId: 'act_r0_21',
     },
     moons_tear: {
-        summary: 'The Business Scrub in South Clock Town gives his Deku Flower for it.',
+        summary: 'South Clock Town’s Business Scrub gives his Deku Flower for it.',
         where: 'It falls outside the Astral Observatory once you look at the moon through the telescope',
         locationId: 'astral_observatory',
         pinId: 'act_r1_0',
     },
     land_title_deed: {
         summary: 'The Business Scrub by the Southern Swamp’s Tourist Information trades his own flower for it.',
-        where: 'The Business Scrub in South Clock Town, for the Moon’s Tear',
+        where: 'South Clock Town’s Business Scrub, for the Moon’s Tear',
         locationId: 'south_clock_town',
         pinId: 'act_r0_0',
     },
@@ -407,13 +407,13 @@ export const ITEM_TEXT: Record<string, ItemText> = {
         pinId: 'act_r2_0',
     },
     room_key: {
-        summary: 'Your room upstairs at the Stock Pot Inn. It lets you in at night, when the front door is locked.',
+        summary: 'Opens your room upstairs, and the front door once the Stock Pot Inn has locked up for the night.',
         where: 'Anju at the inn’s desk, on the afternoon of the First Day',
         locationId: 'stock_pot_inn',
         pinId: 'act_r0_19',
     },
     letter_to_kafei: {
-        summary: 'Put it in a postbox before the postman empties them on the morning of the Second Day.',
+        summary: 'Post it the same night: the postman empties the boxes early on the Second Day.',
         where: 'Anju, in the inn’s kitchen on the first night',
     },
     pendant_of_memories: {
@@ -423,7 +423,7 @@ export const ITEM_TEXT: Record<string, ItemText> = {
         pinId: 'ex_3',
     },
     letter_to_mama: {
-        summary: 'For Madame Aroma at the Milk Bar on the last night. The postman takes it as well: each gives something different.',
+        summary: 'For Madame Aroma, who is in the Milk Bar on the last night. The postman takes it as well: each gives something different.',
         where: 'The man behind the Curiosity Shop, by the Laundry Pool door, on the Final Day',
         locationId: 'laundry_pool',
         pinId: 'ex_3',
@@ -449,7 +449,7 @@ export const ITEM_TEXT: Record<string, ItemText> = {
         needs: ['zora_mask'],
     },
     gold_dust: {
-        summary: 'The Mountain Smithy turns the Razor Sword into the Gilded Sword with it.',
+        summary: 'What the Mountain Smithy asks for before it will gild the Razor Sword.',
         where: 'The prize of the Goron race, in spring',
         needs: ['goron_mask'],
         locationId: 'goron_racetrack',
@@ -469,7 +469,7 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     },
     chateau_romani: {
         summary: 'Fills hearts and magic, and your magic never runs down until you turn back time.',
-        where: 'The Milk Bar in East Clock Town, for 200 rupees',
+        where: 'The Milk Bar, East Clock Town, for 200 rupees',
         needs: ['romanis_mask'],
     },
 };

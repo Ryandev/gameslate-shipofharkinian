@@ -116,6 +116,7 @@ const DUNGEON_ITEM_BITS: ReadonlyArray<readonly [number, string]> = [
     [0x02, 'compass'],
     [0x04, 'dungeon_map'],
 ];
+const PLAIN_BOTTLE = 'bottle';
 /* Inventory slots 18..23 hold the bottles. */
 const BOTTLE_SLOTS = [18, 24] as const;
 const HEALTH_UNITS_PER_HEART = 0x10;
@@ -154,7 +155,8 @@ function inventoryFor(snap: TwoShipRawSnapshot, equipped: string | null): Set<st
     const items = new Set<string>();
     for (const raw of snap.invItems) {
         const mapped = raw !== EMPTY_ITEM_SLOT ? MM_ITEM_IDS[raw] : undefined;
-        if (mapped) items.add(mapped);
+        /* a bottle whose contents aren't told apart here is one of the Bottles card's (MM-84) */
+        if (mapped && mapped !== PLAIN_BOTTLE) items.add(mapped);
     }
     addSwordAndShield(items, snap.equipsMask);
     for (const [bit, id] of MM_QUEST_BITS) if ((snap.questItems >>> bit) & 1) items.add(id);
@@ -210,10 +212,15 @@ function fairiesHere(snap: TwoShipRawSnapshot): Record<string, number> {
     return { strayFairies: snap.strayFairies, [fairiesHereCounter(temple)]: snap.strayFairies };
 }
 
-/* a temple's keys are read in it alone; outside, the keys found over them all, by the chests' flags */
+/* a temple's keys, map and compass are read in it alone; outside, the keys found over them all, by the chests' flags */
 function keyCounters(snap: TwoShipRawSnapshot): Record<string, number> {
     if (dungeonIndexForScene(snap.sceneId) >= 0)
-        return { smallKeys: snap.smallKeys, bossKey: snap.dungeonItemsByte & 0x01 };
+        return {
+            smallKeys: snap.smallKeys,
+            bossKey: snap.dungeonItemsByte & 0x01,
+            compass: (snap.dungeonItemsByte >>> 1) & 0x01,
+            dungeonMap: (snap.dungeonItemsByte >>> 2) & 0x01,
+        };
     return snap.sceneFlags === undefined ? {} : keysFound(snap.sceneFlags.chests);
 }
 

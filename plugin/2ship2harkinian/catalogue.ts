@@ -23,7 +23,15 @@ import { BOTTLE_SET } from './bottles.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
 import { HEARTS_SET } from './heart-containers.js';
 import { PIECES_OF_HEART } from './hearts.js';
-import { BOSS_KEYS_LIST, BOSS_KEYS_TOTAL, KEY_SETS, SMALL_KEYS_LIST, SMALL_KEYS_TOTAL } from './keys.js';
+import {
+    BOSS_KEYS_LIST,
+    BOSS_KEYS_TOTAL,
+    COMPASSES_LIST,
+    DUNGEON_MAPS_LIST,
+    KEY_SETS,
+    SMALL_KEYS_LIST,
+    SMALL_KEYS_TOTAL,
+} from './keys.js';
 import { itemEntries, mmManual } from './manual.js';
 import { BOMB_BAG_SIZES, QUIVER_SIZES, SIZE_SETS, WALLET_SIZES } from './sizes.js';
 import { walkthrough } from './walkthrough.js';
@@ -244,6 +252,20 @@ export const counters: CatalogueCounter[] = [
         display: tier(['No', 'Yes']),
         opens: { checklist: BOSS_KEYS_LIST },
     },
+    {
+        id: 'dungeonMap',
+        label: 'Dungeon Map',
+        icon: 'dungeon_map',
+        display: tier(['No', 'Yes']),
+        opens: { checklist: DUNGEON_MAPS_LIST },
+    },
+    {
+        id: 'compass',
+        label: 'Compass',
+        icon: 'compass',
+        display: tier(['No', 'Yes']),
+        opens: { checklist: COMPASSES_LIST },
+    },
     /* outside the temples, where no key is held: the same lists by what is found (MM-80) */
     {
         id: 'smallKeysFound',
@@ -450,6 +472,39 @@ const songEntry = (s: (typeof MM_OCARINA_SONGS)[number]) => ({
     revealWhen: { has: s.unlockedBy ?? s.id },
 });
 
+/* What a temple's own finds are for. Each is a card on Items while Link is in one; named here, the core
+ * leaves it out of its plain Gear list, which would show it a second time (MM-84). */
+const TEMPLE_FINDS: ReferenceSection = {
+    id: 'temple_finds',
+    title: 'Found in a Temple',
+    entries: [
+        {
+            id: 'temple_small_key',
+            title: 'Small Key',
+            icon: 'small_key',
+            summary: 'Opens one locked door in the temple it came from, and is used up.',
+        },
+        {
+            id: 'temple_boss_key',
+            title: 'Boss Key',
+            item: 'boss_key',
+            summary: 'Opens the big door to that temple’s boss.',
+        },
+        {
+            id: 'temple_dungeon_map',
+            title: 'Dungeon Map',
+            item: 'dungeon_map',
+            summary: 'Draws the rooms you have not been in yet, here on the Map as in the game.',
+        },
+        {
+            id: 'temple_compass',
+            title: 'Compass',
+            item: 'compass',
+            summary: 'Marks the chests and the boss’s room on the game’s own map.',
+        },
+    ],
+};
+
 const reference: ReferenceSection[] = [
     {
         id: 'songs_utility',
@@ -464,6 +519,7 @@ const reference: ReferenceSection[] = [
         slots: { columns: 4 },
         entries: MM_OCARINA_SONGS.filter(s => s.category === 'story').map(songEntry),
     },
+    TEMPLE_FINDS,
     ...MM_QUICK_REFERENCE_CARDS.map(card => ({
         id: card.id,
         title: card.title,
@@ -509,6 +565,8 @@ export const catalogue: Catalogue = {
             counters: [
                 'smallKeys',
                 'bossKey',
+                'dungeonMap',
+                'compass',
                 'smallKeysFound',
                 'bossKeysFound',
                 ...FAIRY_COUNTERS.map(c => c.id),

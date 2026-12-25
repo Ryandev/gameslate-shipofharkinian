@@ -80,6 +80,18 @@ describe.each(TEMPLES)('MM-66: the small keys of %s', (at, scene, lair, chests) 
     });
 });
 
+describe.each([
+    ['dungeonMap', 0x1d],
+    ['compass', 0x1c],
+])('MM-84: the %s card opens its chest', (counter, flag) => {
+    it.each(TEMPLES)('in %s', (at, scene) => {
+        const state = save({ sceneId: scene, sceneFlags: opened(scene, [flag]) });
+        expect(rowsIn(counter, state).map(r => r.at)).toEqual([`${at} chest_${flag}`]);
+        expect(ticked(counter, state)).toHaveLength(1);
+        expect(ticked(counter, save({ sceneId: scene }))).toHaveLength(0);
+    });
+});
+
 describe('MM-66: found, not held', () => {
     /* Woodfall's one key taken and spent on its door: the card holds 0, the list has it */
     const spent = save({ sceneId: 0x1b, smallKeys: 0, sceneFlags: opened(0x1b, [1]) });
@@ -128,7 +140,7 @@ describe('MM-66: Stone Tower Temple upside down', () => {
 describe('MM-66: the rows', () => {
     it('need only items the pack knows', () => {
         const items = new Set(catalogue.items.map(i => i.id));
-        const needs = ['smallKeys', 'bossKey'].flatMap(c =>
+        const needs = ['smallKeys', 'bossKey', 'dungeonMap', 'compass'].flatMap(c =>
             (setOf(c).entries ?? []).flatMap(e => e.needItems ?? []),
         );
         expect(needs.length).toBeGreaterThan(0);
