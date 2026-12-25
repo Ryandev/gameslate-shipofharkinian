@@ -10,6 +10,11 @@ const LAST_LAIR_SCENE = 0x18;
 export const lairScene = (dungeon: number): number => FIRST_LAIR_SCENE + dungeon;
 export const BOSS_DUNGEONS = LAST_LAIR_SCENE - FIRST_LAIR_SCENE + 1;
 
+/* what the 20 hearts are made of: the rest are the bosses' containers, each its room's last collectible flag */
+export const HEARTS_AT_THE_START = 3;
+export const HEARTS_FROM_PIECES = 9;
+export const HEART_CONTAINER_FLAG = 0x1f;
+
 /** The dungeon a scene belongs to: itself, or the one whose boss's room it is, where the save's keys
  * are still the dungeon's. */
 export function findDungeonScene(scene: number): number | undefined {

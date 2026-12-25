@@ -7,6 +7,7 @@ import type {
 } from '@gameslate/sdk';
 import { slotItemIds } from '@gameslate/sdk';
 import { METER_COUNTERS } from '../../zelda/live.js';
+import { HEARTS_FROM_PIECES } from '../dungeons.js';
 import {
     BOSS_KEYS_LIST,
     BOSS_KEYS_TOTAL,
@@ -15,6 +16,7 @@ import {
     SMALL_KEYS_LIST,
     SMALL_KEYS_TOTAL,
 } from './keys.js';
+import { BOMB_BAG_SIZES, QUIVER_SIZES, SEED_BAG_SIZES, WALLET_SIZES } from './sizes.js';
 
 /*
  * Ocarina of Time items the catalogue's conditions and layouts refer to. Ids match what the
@@ -300,6 +302,8 @@ const DUNGEON_CARDS: CatalogueCounter[] = [
 /** Capacity tiers → display values (z64item.h UpgradeType capacities). */
 export const counters: CatalogueCounter[] = [
     { id: 'heartContainers', label: 'Hearts', icon: 'heart_container', max: 20 },
+    /* on no card: what the Hearts list says of the pieces */
+    { id: 'heartsFromPieces', label: 'Hearts from pieces', icon: 'heart_piece', max: HEARTS_FROM_PIECES },
     { id: 'heartPieces', label: 'Pieces of Heart', icon: 'heart_piece', max: 4 },
     { id: 'bottlesOwned', label: 'Bottles', icon: 'bottle', max: 4 },
     { id: 'skulltulas', label: 'Gold Skulltulas', icon: 'gold_skulltula', max: 100 },
@@ -313,24 +317,29 @@ export const counters: CatalogueCounter[] = [
         label: 'Wallet',
         icon: 'adults_wallet',
         display: { '0': '99', '1': '200', '2': '500' },
+        ...safeAtNought('walletTier'),
+        opens: { checklist: WALLET_SIZES.id },
     },
     {
         id: 'quiverTier',
         label: 'Quiver',
         icon: 'quiver',
         display: { '0': 'None', '1': '30', '2': '40', '3': '50' },
+        opens: { checklist: QUIVER_SIZES.id },
     },
     {
         id: 'bombBagTier',
         label: 'Bomb Bag',
         icon: 'bomb_bag',
         display: { '0': 'None', '1': '20', '2': '30', '3': '40' },
+        opens: { checklist: BOMB_BAG_SIZES.id },
     },
     {
         id: 'bulletBagTier',
         label: 'Seed Bag',
         icon: 'bullet_bag',
         display: { '0': 'None', '1': '30', '2': '40', '3': '50' },
+        opens: { checklist: SEED_BAG_SIZES.id },
     },
     { id: 'isAdult', label: 'Age', display: { '0': 'Child', '1': 'Adult' } },
 ];

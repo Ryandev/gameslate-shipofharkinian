@@ -18,7 +18,7 @@ import { mmExitPins, mmHeartPieces } from './mm-pins.js';
 import { roomOf } from './floors.js';
 import type { Triangle } from './floors.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
-import { ootKeyPins } from './oot-spawn-pins.js';
+import { ootKeyPins, ootPrizePins } from './oot-spawn-pins.js';
 import { sceneCrossings, sceneNavs } from './nav.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
@@ -160,6 +160,7 @@ function sceneWidePins({ game, spec, sceneNum, data }: Ctx): MapLandmark[] {
               ...ootExitPins(data.collision, data.exits, { placeId: spec.id, rooms }),
               ...ootHeartPieces(sceneNum, [data.actors, data.otherSetupActors]),
               ...ootKeyPins(sceneNum, [data.actors, data.otherSetupActors]),
+              ...ootPrizePins([data.actors, data.otherSetupActors]),
           ];
 }
 

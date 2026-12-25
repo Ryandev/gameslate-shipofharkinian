@@ -30,6 +30,7 @@ import { FAIRY_SETS } from '../../../2ship2harkinian/fairies.js';
 import { PIECES_OF_HEART } from '../../../2ship2harkinian/hearts.js';
 import { KEY_SETS } from '../../../2ship2harkinian/keys.js';
 import { SIZE_SETS } from '../../../2ship2harkinian/sizes.js';
+import sohPack from '../../../ship-of-harkinian/pack.js';
 import { SKULLTULA_SET } from '../../../2ship2harkinian/skulltulas.js';
 import { MM_TEMPLES } from '../../../2ship2harkinian/temples.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
@@ -236,6 +237,21 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
         expect([small.length, boss.length]).toEqual([47, 6]);
         expect(new Set([...small, ...boss].map(p => JSON.stringify(p.collectedBy))).size).toBe(53);
         expect(small.filter(p => p.label === 'Small Key').map(p => p.kind)).toEqual(Array(7).fill('objective'));
+    });
+
+    it('OOT-81 to OOT-85: a list’s row names a pin its map has', () => {
+        const rows = (sohPack.catalogue.collectibles ?? [])
+            .flatMap(s => s.entries ?? [])
+            .flatMap(e => (e.pinId && e.locationId ? [[e.locationId, e.pinId] as const] : []));
+        expect(rows).toEqual(
+            expect.arrayContaining([
+                ['gerudos_fortress', 'archery'],
+                ['lost_woods', 'woods_target'],
+                ['deku_tree', 'ex_2'],
+            ]),
+        );
+        const count = (place: string, id: string) => pinsOf(maps(), place).filter(p => p.id === id).length;
+        expect(rows.filter(([place, id]) => count(place, id) !== 1)).toEqual([]);
     });
 
     it('OOT-27: every Piece of Heart in the open is on its map, once and tracked', () => {

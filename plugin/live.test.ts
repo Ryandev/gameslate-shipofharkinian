@@ -86,10 +86,8 @@ describe('in the sandbox', () => {
     });
 
     /*
-     * Design rule 12 (ITEMS-42): a count toward a whole opens the checklist of what's left. One
-     * opens none yet (its pack's README, Limitations): Hearts in Ocarina of Time (the Piece of
-     * Heart checklist lists no Heart Container).
-     * Only shrinks.
+     * Design rule 12 (ITEMS-42): a count toward a whole opens the checklist of what's left. All of
+     * them do (OOT-84): a new one that opens nothing fails here.
      */
     it('lists every count toward a whole that opens nothing', () => {
         const open = Object.fromEntries(
@@ -99,7 +97,7 @@ describe('in the sandbox', () => {
             ]),
         );
         expect(open).toEqual({
-            'ship-of-harkinian': ['heartContainers'],
+            'ship-of-harkinian': [],
             '2ship2harkinian': [],
         });
     });

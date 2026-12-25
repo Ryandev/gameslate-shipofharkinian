@@ -1,7 +1,7 @@
 import { evaluate, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import pack from '../../../ship-of-harkinian/pack.js';
-import { ootKeyPins } from './oot-spawn-pins.js';
+import { ootKeyPins, ootPrizePins } from './oot-spawn-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 const SCENE = 8;
@@ -61,5 +61,26 @@ describe('OOT-80: keys that no chest in a room holds', () => {
     it('is drawn as a small key', () => {
         const rule = pack.catalogue.pinRules?.find(r => r.match.label === 'Small Key');
         expect(rule?.icon).toBe('small_key');
+    });
+});
+
+describe('OOT-85: who gives a bigger quiver or seed bag, where no other pin says so', () => {
+    const [GERUDO, TARGET] = [0x138, 0x1a3];
+    const prizes = (...spawns: ActorSpawn[]) => ootPrizePins([new Map([[0, spawns]]), new Map([[0, spawns]])]);
+
+    it('the woman of the archery, once for both ages, and none of the other Gerudo', () => {
+        expect(prizes(spawn(GERUDO, 0x46), spawn(GERUDO, 0x00), spawn(GERUDO, 0xff45, 7))).toEqual([
+            { id: 'archery', label: 'Horseback Archery', kind: 'poi', world: [7, 1, 2], cell: 'room-0' },
+        ]);
+    });
+
+    it('the hanging target, done once its prize is given', () => {
+        const [pin, ...rest] = prizes(spawn(TARGET, 0, 7));
+        expect(rest).toEqual([]);
+        expect(pin).toMatchObject({ id: 'woods_target', label: 'Hanging Target', world: [7, 1, 2] });
+        if (!pin?.collectedBy) throw new Error('untracked');
+        /* flag 0x1d is byte 3, bit 5 */
+        expect(evaluate(pin.collectedBy, state({ itemGetInf: [0, 0, 0, 1 << 5] }))).toBe('met');
+        expect(evaluate(pin.collectedBy, state({ itemGetInf: [0, 0, 0, 0xff & ~(1 << 5)] }))).toBe('unmet');
     });
 });

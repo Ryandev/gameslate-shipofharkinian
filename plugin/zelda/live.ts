@@ -417,6 +417,10 @@ const OOT_MAPPED_DUNGEONS = 10;
 export const ootRoomEnteredBy = (scene: number, room: number): BitCondition =>
     chestBit(ROOMS_ENTERED_SET, scene * SCENE_FLAG_BYTES, room);
 
+/** OoT's flags of what was given (itemGetInf) and of what has happened (eventChkInf), each by its number. */
+export const ootItemGetInf = (flag: number): BitCondition => chestBit('itemGetInf', 0, flag);
+export const ootEventChkInf = (flag: number): BitCondition => chestBit('eventChkInf', 0, flag);
+
 /** Holding a dungeon's Boss Key, Compass or Map, by its bit; OoT keeps all three for good. */
 export const ootDungeonItemHeld = (scene: number, bit: number): BitCondition =>
     chestBit(DUNGEON_ITEMS_SET, scene, bit);

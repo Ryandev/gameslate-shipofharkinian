@@ -5,6 +5,7 @@ import type { SohRawSnapshot } from './decode.js';
 import { decodeSohSnapshot } from './decode.js';
 import { OOT_ITEM_IDS } from './ids.js';
 import {
+    collectibleRowStatus,
     createEvaluationContext,
     evaluate,
     getCollectibleStatus,
@@ -107,7 +108,10 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
     });
 
     it('OOT-15: names each bottle by its giver, the how on its Where line and the age on its Needs', () => {
-        const bottles = pack.catalogue.collectibles?.find(s => s.id === 'bottles')?.entries ?? [];
+        const plain = decodeSohSnapshot(snapshot());
+        const bottles = (pack.catalogue.collectibles?.find(s => s.id === 'bottles')?.entries ?? []).filter(
+            b => collectibleRowStatus(b, plain) !== null,
+        );
         expect(bottles).toHaveLength(4);
         for (const b of bottles) {
             expect(b.where).toBeTruthy();

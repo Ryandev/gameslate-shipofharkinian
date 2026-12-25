@@ -1,5 +1,5 @@
 import type { MapLandmark } from '@gameslate/sdk';
-import { cellId, ootChestCollectedBy, ootCollectedBy } from '../../live.js';
+import { cellId, ootChestCollectedBy, ootCollectedBy, ootItemGetInf } from '../../live.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 /*
@@ -48,6 +48,23 @@ function keyFlag({ id, params }: ActorSpawn): number | undefined {
             return undefined;
     }
 }
+
+const EN_GE1 = 0x0138;
+const GE1_ARCHERY = 0x45;
+const EN_DNT_NOMAL = 0x01a3;
+const WOODS_TARGET_WON = 0x1d;
+
+/** Who gives a bigger quiver or seed bag, where no other pin says so: the woman of the horseback
+ * archery, there once the Gerudo let Link in, and the Lost Woods' hanging target. */
+export const ootPrizePins = (setups: Setups): MapLandmark[] =>
+    onePinEach(setups, a => {
+        const at: Pick<MapLandmark, 'world' | 'kind'> = { world: [a.x, a.y, a.z], kind: 'poi' };
+        if (a.id === EN_GE1 && (a.params & 0xff) === GE1_ARCHERY)
+            return { ...at, id: 'archery', label: 'Horseback Archery' };
+        if (a.id === EN_DNT_NOMAL)
+            return { ...at, id: 'woods_target', label: 'Hanging Target', collectedBy: ootItemGetInf(WOODS_TARGET_WON) };
+        return undefined;
+    });
 
 const BG_MORI_HINERI = 0x0068;
 /* set on the Forest Temple's other corridor, and on the halls each of the two leads to */

@@ -11,14 +11,17 @@ import type {
 import { readCounter } from '@gameslate/sdk';
 import { chestItemRules } from '../zelda/chests.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';
-import { DUNGEON_ITEMS_SET } from '../zelda/live.js';
+import { DUNGEON_ITEMS_SET, ootItemGetInf } from '../zelda/live.js';
 import { counters, inventoryLayouts, items, TRADE_SEQUENCE } from './catalogue/items.js';
 import { missions } from './catalogue/missions.js';
 import { reference } from './catalogue/reference.js';
 import { walkthrough } from './catalogue/walkthrough.js';
 import { ITEM_GUIDE } from './catalogue/guide-reference.js';
 import { CHEST_ITEMS, EQUIPMENT } from './catalogue/chests.js';
+import { HEARTS_SET } from './catalogue/hearts.js';
 import { KEY_SETS } from './catalogue/keys.js';
+import { anywhere, asMade } from './catalogue/shuffled.js';
+import { SIZE_SETS } from './catalogue/sizes.js';
 import { AS_BUILT, MASTER_QUEST_PIN_RULES } from './catalogue/master-quest.js';
 
 /*
@@ -28,11 +31,6 @@ import { AS_BUILT, MASTER_QUEST_PIN_RULES } from './catalogue/master-quest.js';
  */
 const LOCAL_NOTES = 'notes/check-notes.json';
 
-/* itemGetInf flag f is byte f >> 3, bit f & 7 of the streamed set (decode.ts) */
-const itemGetInfBit = (flag: number): Condition => ({
-    bit: { set: 'itemGetInf', index: flag >> 3, mask: 1 << (flag & 7) },
-});
-
 /*
  * The four bottles and the flag each giver sets (SoH 9.1.2's source): Talon, ITEMGETINF_TALON_BOTTLE
  * (z_en_ta.c); Anju to a child, ITEMGETINF_0C (z_en_niw_lady.c); Ruto's letter,
@@ -40,8 +38,8 @@ const itemGetInfBit = (flag: number): Condition => ({
  * flag, so his is worked out from the count: the game has these four bottles and no others, so
  * the Poe bottle is held exactly when the bottles held outnumber the three flagged givers.
  */
-const TALON_BOTTLE = itemGetInfBit(0x02);
-const ANJU_BOTTLE = itemGetInfBit(0x0c);
+const TALON_BOTTLE = ootItemGetInf(0x02);
+const ANJU_BOTTLE = ootItemGetInf(0x0c);
 const RUTO_BOTTLE: Condition = { flag: 'rutos_letter_obtained' };
 const FLAGGED_BOTTLES = [TALON_BOTTLE, ANJU_BOTTLE, RUTO_BOTTLE];
 
@@ -67,7 +65,8 @@ export const BOTTLES: CollectibleEntry[] = [
     {
         id: 'bottle_talon',
         name: 'Talon’s bottle',
-        locationName: 'Lon Lon Ranch',
+        locationId: 'lon_lon_buildings',
+        pinId: 'act_r1_0',
         where: 'Win Talon’s cucco game at the ranch.',
         needs: [['Child', 'Talon woken at the castle']],
         collectedBy: TALON_BOTTLE,
@@ -75,7 +74,8 @@ export const BOTTLES: CollectibleEntry[] = [
     {
         id: 'bottle_anju',
         name: 'Anju’s bottle',
-        locationName: 'Kakariko Village',
+        locationId: 'kakariko_village',
+        pinId: 'act_r0_31',
         where: 'Bring Anju her seven cuccos.',
         needs: [['Child']],
         collectedBy: ANJU_BOTTLE,
@@ -83,14 +83,15 @@ export const BOTTLES: CollectibleEntry[] = [
     {
         id: 'bottle_ruto',
         name: 'Ruto’s letter',
-        locationName: 'Lake Hylia',
+        locationId: 'lake_hylia',
         where: 'A bottle in the shallows by the lab, holding the letter that moves King Zora.',
         collectedBy: RUTO_BOTTLE,
     },
     {
         id: 'bottle_poes',
         name: 'The Poe collector’s bottle',
-        locationName: 'Market guard house',
+        locationId: 'market_entrance',
+        pinId: 'ex_3',
         where: 'Sell ten Big Poes to the Poe collector.',
         needs: [['Adult']],
         collectedBy: poeBottleHeld(),
@@ -161,8 +162,15 @@ const collectibles: CollectibleSet[] = [
         noun: 'bottle',
         icon: 'bottle',
         counter: 'bottlesOwned',
-        entries: BOTTLES,
+        entries: [
+            ...asMade(BOTTLES),
+            ...['One', 'Two', 'Three', 'Four'].map((name, i) =>
+                anywhere(`bottle_${i + 1}`, name, { counter: 'bottlesOwned', gte: i + 1 }),
+            ),
+        ],
     },
+    HEARTS_SET,
+    ...SIZE_SETS,
     ...KEY_SETS,
     {
         id: 'chests',

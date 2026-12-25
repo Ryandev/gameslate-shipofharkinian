@@ -18,7 +18,7 @@ import { MASTER_QUEST_DUNGEONS, NOT_SHUFFLED, PLAIN_QUEST } from './master-quest
  * the archive's room files. Master Quest moves all of them but the hideout's and the tower's.
  */
 
-type Told = Pick<CollectibleEntry, 'name' | 'where' | 'needItems'>;
+type Told = Pick<CollectibleEntry, 'name' | 'where' | 'needs' | 'needItems'>;
 interface Key extends Told {
     flag: number;
     /** in no chest: it lies loose or somebody drops it, by a collectible flag */
@@ -36,6 +36,9 @@ const keyIn =
     });
 const chest = keyIn({});
 const loose = keyIn({ loose: true });
+
+/* the Spirit Temple is the one dungeon both ages go to */
+const as = (age: 'Child' | 'Adult', key: Key): Key => ({ ...key, needs: [[age]] });
 
 /* by scene number */
 const SMALL_KEYS: ReadonlyMap<number, readonly Key[]> = new Map([
@@ -76,11 +79,11 @@ const SMALL_KEYS: ReadonlyMap<number, readonly Key[]> = new Map([
     [
         0x06,
         [
-            chest(0, 'Child’s side, between the two torches', 'Go as a child. The silver rupees lower a bridge to a flame, and a Deku Stick carries it to both torches.'),
-            chest(7, 'Adult’s side, in the first room to the right', 'Go as an adult. The silver rupees among the boulders open the door, and a Like Like waits behind it.', 'silver_gauntlets'),
-            chest(1, 'Where a block with a sun on it slides, once the torches burn', 'Go as a child. The silver rupees light one torch; carry its fire to the others with a Deku Stick.'),
-            chest(2, 'On the hand of the statue indoors', 'Play Zelda’s Lullaby on the crest in one of its hands, then hook over to the other.', 'hookshot', 'song_lullaby'),
-            chest(5, 'Past the four Armos', 'Turn the light onto the sun on the wall to open the door. A Like Like is in the room behind.', 'mirror_shield'),
+            as('Child', chest(0, 'Child’s side, between the two torches', 'The silver rupees lower a bridge to a flame, and a Deku Stick carries it to both torches.', 'deku_stick')),
+            as('Adult', chest(7, 'Adult’s side, in the first room to the right', 'The silver rupees among the boulders open the door, and a Like Like waits behind it.', 'silver_gauntlets')),
+            as('Child', chest(1, 'Where a block with a sun on it slides, once the torches burn', 'The silver rupees light one torch. Carry its fire to the others with a Deku Stick.', 'deku_stick')),
+            as('Adult', chest(2, 'On the hand of the statue indoors', 'Play Zelda’s Lullaby on the crest in one of its hands, then hook over to the other.', 'hookshot', 'song_lullaby')),
+            as('Adult', chest(5, 'Past the four Armos', 'Turn the light onto the sun on the wall to open the door. A Like Like is in the room behind.', 'mirror_shield')),
         ],
     ],
     [
@@ -137,7 +140,7 @@ const BOSS_KEYS: ReadonlyMap<number, Key> = new Map([
     [0x03, chest(14, 'In the twisted corridor, once it is straight', 'Shoot the eye above the corridor’s far end. The corridor turns, and the chest is on its floor.', 'fairy_bow')],
     [0x04, chest(12, 'Goron’s cell past the Flare Dancer', 'East of the entrance hall. Beat the Flare Dancer, then strike the rusted switch.', 'megaton_hammer')],
     [0x05, chest(5, 'Past the rolling boulders', 'At the back of the north side: past the boulders and through the flooded tunnel after them.', 'longshot', 'iron_boots', 'bombs')],
-    [0x06, chest(10, 'Adult’s climb, in the room behind the lullaby door', 'Fire rings the chest. The switch that puts it out is a hook away, over the ice.', 'song_lullaby', 'hookshot', 'fairy_bow')],
+    [0x06, as('Adult', chest(10, 'Adult’s climb, in the room behind the lullaby door', 'Fire rings the chest. The switch that puts it out is a hook away, over the ice.', 'song_lullaby', 'hookshot', 'fairy_bow'))],
     [0x07, chest(11, 'Where the spiked walls close in, at the eastern end', 'The walls are wood: burn them.', 'dins_fire')],
     [0x0a, chest(11, 'Won from the two Stalfos on the stairs', 'Part of the way up the tower. They fight side by side.')],
 ]);
@@ -162,7 +165,7 @@ const COMPASSES: ReadonlyMap<number, Key> = new Map([
     [0x03, chest(15, 'Beth’s prize, the blue Poe sister', 'Shoot each of her portraits before she moves on, then beat her.', 'fairy_bow')],
     [0x04, chest(7, 'Side room of the fire maze', 'The door is in the north-east of the maze.')],
     [0x05, chest(9, 'East side, in the lower room', 'Hook your way down the passage over the middle water. The chest is under water until you hit the crystal.', 'hookshot')],
-    [0x06, chest(4, 'Adult’s side, answers Zelda’s Lullaby', 'Play it, then hook the chest that appears.', 'silver_gauntlets', 'song_lullaby', 'hookshot')],
+    [0x06, as('Adult', chest(4, 'Adult’s side, answers Zelda’s Lullaby', 'Play it, then hook the chest that appears.', 'silver_gauntlets', 'song_lullaby', 'hookshot'))],
     [0x07, chest(3, 'Off the first passage, once the Gibdos fall', 'Past the great Beamos, behind a wall that is not there.', 'lens_of_truth')],
     [0x08, chest(1, 'Behind a false wall, in a middle cell', 'One wall of the cell lets you through. The Lens shows which.')],
     [0x09, chest(1, 'In red ice, past the spinning blade', 'Blue Fire melts it: fill a bottle where it burns.', 'bottle')],

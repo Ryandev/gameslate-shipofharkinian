@@ -213,3 +213,13 @@
   Treasure Chest Game's keys are counted and open nothing. _(the maintainer's session, 2026-12-25)_
 - **OOT-83** An item that has been traded up still counts as had: with the Longshot, what takes the Hookshot is
   ticked, and so for the gauntlets, the scales and the ocarina. _(the maintainer's session, 2026-12-25)_
+- **OOT-84** Every count toward a whole on Items opens its list. The Hearts card opens what the 20 are made of: the three at the
+  start, each of the eight bosses' Heart Containers, with the way in to the boss, and the nine the Pieces
+  of Heart come to, each ticked once had. _(the maintainer's session, 2026-12-25)_
+- **OOT-85** The Wallet, Quiver, Bomb Bag and Seed Bag cards on Items each open their sizes: ticked up to the one
+  owned, and for each still to get who gives it, what that takes and the way there. Two people each give
+  whichever size comes next, so the next names the one who hasn't given theirs yet. The horseback archery
+  and the Lost Woods' hanging target are on the Map. _(the maintainer's session, 2026-12-25)_
+- **OOT-86** In a randomizer the Hearts, the Bottles and the four sizes are ticked by what Link has, and name
+  nobody and no place; in Master Quest the smallest quiver and bags name their dungeon and no chest.
+  _(the maintainer's session, 2026-12-25)_

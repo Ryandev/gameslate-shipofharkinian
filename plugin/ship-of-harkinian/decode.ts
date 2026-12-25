@@ -21,7 +21,7 @@ import {
     listIsTrue,
     smallKeysFound,
 } from './catalogue/keys.js';
-import { findDungeonScene } from './dungeons.js';
+import { BOSS_DUNGEONS, findDungeonScene, HEART_CONTAINER_FLAG, HEARTS_AT_THE_START, lairScene } from './dungeons.js';
 import { OOT_ITEM_IDS, OOT_QUEST_BITS, OOT_SCENE_IDS } from './ids.js';
 
 /* What the memory source reads each tick, already split into plain fields (see source.ts). */
@@ -298,9 +298,24 @@ const foundCounters = (snap: SohRawSnapshot): Record<string, number> => ({
     ...(snap.dungeonItems ? { bossKeysFound: bossKeysFound(snap.dungeonItems) } : {}),
 });
 
+const HEALTH_UNITS_PER_HEART = 0x10;
+/* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
+const heartsOf = (snap: SohRawSnapshot): number => Math.trunc(snap.healthCapacity / HEALTH_UNITS_PER_HEART);
+
+/* three pieces set no flag the pack reads, so what the pieces came to is told by the hearts nothing else gave.
+ * A randomizer gives hearts for anything */
+function heartsFromPieces(snap: SohRawSnapshot): Record<string, number> {
+    const { sceneCollect } = snap;
+    if (!sceneCollect || questFields(snap.questId).difficulty === undefined) return {};
+    const fromBosses = Array.from({ length: BOSS_DUNGEONS }, (_, dungeon) => sceneCollect[lairScene(dungeon)] ?? 0).filter(
+        word => ((word >>> HEART_CONTAINER_FLAG) & 1) === 1,
+    ).length;
+    return { heartsFromPieces: heartsOf(snap) - HEARTS_AT_THE_START - fromBosses };
+}
+
 /*
  * v2 counters, decoded from already-sampled save fields (no extra memory reads):
- * healthCapacity is in 1/16 heart units; questItems bits 28..31 = loose Pieces of Heart;
+ * questItems bits 28..31 = loose Pieces of Heart;
  * upgrades: quiver<<0, bomb bag<<3, wallet<<12 (2 bits), bullet bag<<14 (z64item.h UpgradeType).
  */
 function countersFor(snap: SohRawSnapshot): Record<string, number> {
@@ -310,8 +325,8 @@ function countersFor(snap: SohRawSnapshot): Record<string, number> {
         rupees: snap.rupees,
         ...dungeonCounters(snap),
         skulltulas: snap.gsTokens,
-        /* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
-        heartContainers: Math.trunc(snap.healthCapacity / 16),
+        heartContainers: heartsOf(snap),
+        ...heartsFromPieces(snap),
         heartPieces: (snap.questItems >>> 28) & 0xf,
         bottlesOwned: countBottles(snap.invItems),
         quiverTier: snap.invUpgrades & 0x7,
