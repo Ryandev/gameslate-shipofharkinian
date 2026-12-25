@@ -1,7 +1,24 @@
 # Third-party notices
 
-Parts of this repository follow other projects' source code. Their licences require the notices
-below to go with that code, including in the built plugin.
+Parts of this repository follow other projects' source code, or take facts from it. The notices below
+go with them, including in the built plugin.
+
+## 2ship2harkinian/2ship2harkinian
+
+2 Ship 2 Harkinian, <https://github.com/2ship2harkinian/2ship2harkinian>, by its contributors,
+dedicated to the public domain under CC0 1.0 Universal
+(<https://creativecommons.org/publicdomain/zero/1.0/>). No notice is required; this one records where
+facts about Majora's Mask come from (release 4.0.2, and commit 99a989d for `holes.ts`). Only facts are
+taken, no code:
+
+- `plugin/2ship2harkinian/bottles.ts`, `fairies.ts`, `heart-containers.ts`, `hearts.ts`, `keys.ts`,
+  `sizes.ts` and `skulltulas.ts`: who or what gives each thing, and the flag kept for it.
+- `plugin/2ship2harkinian/enemy-health.ts` and `offsets.ts`: struct offsets and where each enemy's
+  health is set.
+- `plugin/2ship2harkinian/tools/cartridge-icons.ts`: reads its layout files, which the player's PC
+  downloads.
+- `plugin/zelda/tools/map/enemy-gone.ts`, `holes.ts` and `mm-collectibles.ts`: what each actor's
+  parameters mean.
 
 ## python-pillow/Pillow
 
