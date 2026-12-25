@@ -201,3 +201,10 @@
   with Show on map to its pin. Every fairy pin has a row and every row a pin, and the list follows the
   spoiler setting as Pieces of Heart does. Upside down, Stone Tower Temple lists the same 15 on that map. _(the
   maintainer, 2026-12-25: "why is that not a popup like pieces of heart that can navigate me back to the map")_
+- **MM-66** The Small Keys card on Items opens a list of this temple's small keys: the room, how each is got, a
+  tick once its chest is open, and Show on map to its pin. The card keeps the game's own number, the keys held,
+  which a door takes; the list is headed "Small Keys found" and counts its rows, so a key spent still counts.
+  Outside the temples it lists all four temples'. Every small-key pin has a row and every row a pin.
+  _(the maintainer, 2026-12-25: "small key too?")_
+- **MM-67** The Boss Key card opens where this temple's Boss Key is and what guards it, ticked by its chest, with
+  Show on map.

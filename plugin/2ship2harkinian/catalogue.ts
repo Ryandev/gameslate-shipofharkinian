@@ -19,6 +19,7 @@ import {
 import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
 import { PIECES_OF_HEART } from './hearts.js';
+import { BOSS_KEYS_LIST, KEY_SETS, SMALL_KEYS_LIST } from './keys.js';
 import { itemEntries, mmManual } from './manual.js';
 import { walkthrough } from './walkthrough.js';
 import {
@@ -120,8 +121,20 @@ export const counters: CatalogueCounter[] = [
     /* the temple the player is in, whichever it is: a chip's count, on no card */
     { id: 'strayFairies', label: 'Stray Fairies', max: 15 },
     ...FAIRY_COUNTERS,
-    { id: 'smallKeys', label: 'Small Keys', icon: 'small_key', role: 'keys' },
-    { id: 'bossKey', label: 'Boss Key', icon: 'boss_key', display: tier(['No', 'Yes']) },
+    {
+        id: 'smallKeys',
+        label: 'Small Keys',
+        icon: 'small_key',
+        role: 'keys',
+        opens: { checklist: SMALL_KEYS_LIST },
+    },
+    {
+        id: 'bossKey',
+        label: 'Boss Key',
+        icon: 'boss_key',
+        display: tier(['No', 'Yes']),
+        opens: { checklist: BOSS_KEYS_LIST },
+    },
     ...METER_COUNTERS,
     { id: 'rupees', label: 'Rupees' },
     { id: 'swampSkulltulas', label: 'Swamp Spider House', icon: 'gold_skulltula', max: 30 },
@@ -411,6 +424,7 @@ export const catalogue: Catalogue = {
             entries: PIECES_OF_HEART,
         },
         ...FAIRY_SETS,
+        ...KEY_SETS,
         {
             id: 'owl_statues',
             title: 'Owl Statues',

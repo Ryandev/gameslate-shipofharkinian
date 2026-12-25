@@ -25,6 +25,7 @@ import {
 } from '../data/pictured-tokens.js';
 import { FAIRY_SETS } from '../../../2ship2harkinian/fairies.js';
 import { PIECES_OF_HEART } from '../../../2ship2harkinian/hearts.js';
+import { KEY_SETS } from '../../../2ship2harkinian/keys.js';
 import { MM_TEMPLES } from '../../../2ship2harkinian/temples.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
@@ -296,6 +297,17 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
     it('MM-65: every Stray Fairy on a temple’s map is on its list, by the same flag', () => {
         const { pinned, listed } = pinnedAndListed('Stray Fairy', FAIRY_SETS.flatMap(s => s.entries ?? []));
         expect(pinned).toHaveLength(75);
+        expect(listed).toEqual(pinned);
+    });
+
+    it.each([
+        ['small_keys', 'Small Key', 9 + 4],
+        ['boss_keys', 'Boss Key', 4 + 1],
+    ])('MM-66, MM-67: every key on a temple’s map is on its list, by the same flag: %s', (id, label, count) => {
+        const rows = KEY_SETS.find(s => s.id === id)?.entries ?? [];
+        const { pinned, listed } = pinnedAndListed(label, rows);
+        /* Stone Tower's are on both its maps */
+        expect(pinned).toHaveLength(count);
         expect(listed).toEqual(pinned);
     });
 
