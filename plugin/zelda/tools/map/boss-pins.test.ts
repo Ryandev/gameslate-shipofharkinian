@@ -1,7 +1,11 @@
 import { evaluate, type Condition, type GameState } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { MM_BOSS_LAIRS } from '../../../2ship2harkinian/boss-pins.js';
+import { decodeTwoShipSnapshot } from '../../../2ship2harkinian/decode.js';
+import { mmSnapshot } from '../../../2ship2harkinian/fixtures/snapshots.js';
 import { OOT_BOSS_LAIRS } from '../../../ship-of-harkinian/boss-pins.js';
+import { decodeSohSnapshot } from '../../../ship-of-harkinian/decode.js';
+import { sohSnapshot } from '../../../ship-of-harkinian/fixtures/snapshots.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { ZeldaGame } from '../icons.js';
@@ -88,6 +92,21 @@ describe('OOT-120: a boss has a pin in its lair, named once met', () => {
         expect(bossPins({ game: 'oot', locationId: 'deku_tree', sceneNum: 0, actors: new Map([[0, [actor(0x28)]]]) })).toEqual([]);
     });
 
+    /* the quest ids of z64save.h, through the decoder: how it reports a file's kind is its own affair */
+    it.each([
+        ['the plain game', 0, 'met'],
+        ['Master Quest', 1, 'met'],
+        ['a randomizer', 2, 'unmet'],
+        ['a Boss Rush, which starts with every fight marked begun', 3, 'unmet'],
+    ] as const)('goes by the fights begun in %s as it should', (_kind, questId, expected) => {
+        const eventChkInf = Array<number>(14).fill(0);
+        eventChkInf[7] = 0x1ff;
+        const read = decodeSohSnapshot({ ...sohSnapshot(), questId, eventChkInf });
+        const named = OOT_NAMES.filter(([, , begun]) => begun !== undefined).map(([id]) => pinOf('oot', id).pin.revealWhen);
+        expect(named).toHaveLength(9);
+        expect(named.map(c => isMet(c, read))).toEqual(named.map(() => expected === 'met'));
+    });
+
     it('fails a lair that lists its boss nowhere or twice', () => {
         const lair = (list: ActorSpawn[]) => () =>
             bossPins({ game: 'oot', locationId: 'deku_tree_boss', sceneNum: 0x11, actors: new Map([[0, list]]) });
@@ -123,6 +142,17 @@ describe('MM-120: a boss has a pin in its lair, named once met', () => {
         expect(isMet(pin.revealWhen, nextCycle)).toBe(true);
         /* a randomizer's save, where they may come from anywhere, reads as another variant */
         expect(isMet(pin.revealWhen, { ...nextCycle, variant: 'other' })).toBe(false);
+    });
+
+    /* the save types of z64save.h, through the decoder: how it reports a file's kind is its own affair */
+    it.each([
+        ['the plain game', 0, 'met'],
+        ['a randomizer, which may hand them out anywhere', 1, 'unmet'],
+    ] as const)('goes by the remains held in %s as it should', (_kind, saveType, expected) => {
+        const read = decodeTwoShipSnapshot({ ...mmSnapshot(), saveType, questItems: 0x0f });
+        const named = MM_NAMES.filter(([, , , remains]) => remains).map(([id]) => pinOf('mm', id).pin.revealWhen);
+        expect(named).toHaveLength(4);
+        expect(named.map(c => isMet(c, read))).toEqual(named.map(() => expected === 'met'));
     });
 
     it('covers every lair; Wart is an enemy as any other', () => {
