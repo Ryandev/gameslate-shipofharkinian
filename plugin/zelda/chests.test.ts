@@ -63,8 +63,8 @@ describe('OOT-53, MM-50: a chest pin ticks by the item only where the game is as
     });
 });
 
-/* The Map draws any place's pins from the state of the place Link is in, and every temple's chests
- * have the same names. */
+/* On the map of a place Link isn't in, the Map gives the rules that place's id but the items he holds
+ * where he is, and every temple's chests have the same names. */
 describe('OOT-60, MM-71: what is held in one temple ticks no chest of another', () => {
     const IN_WOODFALL = { ...mmSnapshot(), sceneId: 0x1b, dungeonItemsByte: 0x07 };
     const IN_WATER_TEMPLE = { ...waterTempleSnapshot(), dungeonItemsByte: 0x07 };

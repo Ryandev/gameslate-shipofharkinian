@@ -36,8 +36,8 @@ export function equipmentItems(labels: Record<string, string>): CatalogueItem[] 
  * Holding the item says its chest was opened only where that chest is sure to hold it: `asBuilt`,
  * the condition that the save is the game as made. A randomizer's save puts anything in any chest,
  * so there a pin goes by its chest's own flag alone (the pin's `collectedBy`, from the maps).
- * Only for an item one chest in the game holds: every temple has a Boss Key Chest, and a rule can't
- * tell whose map is on screen.
+ * Only for an item one chest in the game holds: every temple has a Boss Key Chest, and the one held
+ * is the temple's Link is in, whichever temple's map is on screen.
  */
 export function chestItemRules(chests: readonly ChestItem[], asBuilt: Condition): PinRule[] {
     return chests.map(c => ({
