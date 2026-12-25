@@ -1,8 +1,8 @@
 import type { Condition, Walkthrough } from '@gameslate/sdk';
-import { DUNGEON_ITEMS_SET, mmWeekEvent } from '../zelda/live.js';
+import { DUNGEON_ITEMS_SET, mmSavedSwitchSetBy, mmWeekEvent } from '../zelda/live.js';
 
 /*
- * Majora's Mask in chapters (MM-40 to MM-46): enough to get unstuck, not a full route. Our own
+ * Majora's Mask in chapters (MM-40 to MM-45): enough to get unstuck, not a full route. Our own
  * words, checked with `gameslate-plugin overlap`. Masks, Stray Fairies and the Notebook are left
  * out: none of them is needed to finish.
  *
@@ -34,7 +34,7 @@ const TWINMOLD = has('remains_twinmold');
 const ALL_REMAINS = ['remains_odolwa', 'remains_goht', 'remains_gyorg', 'remains_twinmold'];
 
 /* Week events, by zeldaret/mm's names (z64save.h) or what sets them. Kept by the song: */
-const TOWN_REACHED = mmWeekEvent(59, 0x04); // the doors' scene in South Clock Town (z_play.c)
+const TOWN_REACHED = mmWeekEvent(59, 0x04); // the doors' scene in South Clock Town (ObjTokeiTobira)
 const ENTERED_SWAMP = mmWeekEvent(1, 0x01);
 const ENTERED_WOODFALL_TEMPLE = mmWeekEvent(2, 0x40);
 const ENTERED_MOUNTAIN_VILLAGE = mmWeekEvent(0, 0x20);
@@ -42,8 +42,7 @@ const ENTERED_SNOWHEAD_TEMPLE = mmWeekEvent(2, 0x80);
 const ENTERED_GREAT_BAY_COAST = mmWeekEvent(1, 0x08);
 const ENTERED_IKANA_GRAVEYARD = mmWeekEvent(0, 0x04);
 const ENTERED_STONE_TOWER_TEMPLE = mmWeekEvent(3, 0x02);
-const ENTERED_INVERTED_TEMPLE = mmWeekEvent(3, 0x04);
-const HEARD_GORON_CHILD = mmWeekEvent(24, 0x80); // EnGo's child, asked for by EnJg
+const HEARD_GORON_CHILD = mmWeekEvent(24, 0x80); // EnGk or the EnGo beside him; EnJg asks for it
 /* Wiped by the song: */
 const TOWN_FAIRY_CAUGHT = mmWeekEvent(8, 0x80); // EnElforg
 const CLOCK_TOWER_OPENED = mmWeekEvent(8, 0x40);
@@ -62,6 +61,15 @@ const BIGGORON_ASLEEP = mmWeekEvent(30, 0x01); // EnDai
 const EGGS_HATCHED = mmWeekEvent(19, 0x40); // EnZoraegg
 const TURTLE_AWAKE = mmWeekEvent(53, 0x20); // DmChar08
 const IKANA_SPRING_RESTORED = mmWeekEvent(14, 0x04);
+
+const switches = (scene: number, flags: number[]): Condition => ({
+    all: flags.map(flag => mmSavedSwitchSetBy(scene, flag)),
+});
+/* the switch that sets each egg's flag as it is bottled (EnZoraegg), by scene */
+const FORTRESS_EGGS_BOTTLED = switches(0x23, [0x0d, 0x0e, 0x0f, 0x10]);
+const PINNACLE_EGGS_BOTTLED = switches(0x25, [0x0a, 0x0b, 0x0c]);
+/* the red gem's switch, on while the tower is upside down (ObjWturn) */
+const TOWER_TURNED = mmSavedSwitchSetBy(0x58, 0x14);
 
 export const walkthrough: Walkthrough = {
     chapters: [
@@ -95,7 +103,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'bombers_code',
                     title: 'Win the Bombers’ hide-and-seek',
-                    text: 'In North Clock Town, pop the balloon with a bubble and talk to the boy in the red cap, Jim. Catch his five friends before the next morning: some are here, the rest in East and West Clock Town, up on ledges too. Write down the code they give you: it differs in every game.',
+                    text: 'Their code opens the way to the Observatory, and it differs in every game, so note it down when you get it. In North Clock Town, burst the balloon with a bubble and talk to Jim, the boy in the red cap. You have until the next morning to catch his five friends: some hide here, the rest in East and West Clock Town, up on ledges too.',
                     done: thisCycle(BOMBERS_CODE_TOLD, OCARINA),
                     locationId: 'north_clock_town',
                     pinId: 'act_r0_14',
@@ -180,7 +188,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'enter_swamp',
                     title: 'Leave by the south gate',
-                    text: 'Follow the path south from Clock Town across Termina Field to the Southern Swamp, and strike the Owl Statue there with your sword. The Song of Time played backwards slows the clock: play it at the start of every three days.',
+                    text: 'Follow the path south from Clock Town across Termina Field to the Southern Swamp, and strike the Owl Statue there with your sword. Short of time? The Song of Time’s notes in reverse make the clock run slower until you next go back.',
                     done: ENTERED_SWAMP,
                     needs: ['kokiri_sword'],
                     pinId: 'act_r0_39',
@@ -195,10 +203,9 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'koume_potion',
                     title: 'Fetch a potion for the guide',
-                    text: 'Go back to the potion shop and tell the witch what happened. She hands you a bottle of red potion for nothing.',
+                    text: 'On the First Day, go back to the potion shop and tell the witch there what happened. From the Second Day she is out looking: meet her by the shop, then in the Woods of Mystery. The red potion costs nothing, and the first time the bottle is yours too; after that, bring an empty one.',
                     done: thisCycle(KOUME_POTION, KOUME_SAVED, SONATA, ODOLWA),
                     locationId: 'magic_hags_potion_shop',
-                    pinId: 'act_r0_0',
                 },
                 {
                     id: 'save_koume',
@@ -210,7 +217,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'deku_palace',
                     title: 'Take the boat to the palace',
-                    text: 'Talk to the guide in the boat hut: the ride is free and clears the big Octorok out of the way. Get off at the Deku Palace, become a Deku Scrub so the guards let you in, and walk straight on to the king’s chamber.',
+                    text: 'Talk to the guide in the boat hut: the ride is free and clears the big Octorok out of the way. Get off at the Deku Palace, become a Deku Scrub so the guards let you in, walk straight on to the king’s chamber and talk to the king or the monkey tied up there.',
                     done: thisCycle(
                         any(at('deku_kings_chamber'), DEKU_KING_MET, MONKEY_MET),
                         SONATA,
@@ -223,7 +230,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'monkeys_song',
                     title: 'Reach the caged monkey',
-                    text: 'Slip past the guards in the palace’s right-hand garden to the hole at its far end: buy a Magic Bean there and fill your bottle with spring water. Outside the palace wall, over the lily pads, plant and water the bean and ride its leaf up. Glide through the upper gardens to the cell, then play the monkey’s song back as a Deku Scrub.',
+                    text: 'Slip past the guards in the palace’s right-hand garden to the hole at its far end: get a Magic Bean there, the first one free, and fill your bottle with spring water. Outside the palace wall, over the lily pads, plant and water the bean and ride its leaf up. Glide through the upper gardens to the cell, then play the monkey’s song back as a Deku Scrub.',
                     done: SONATA,
                     locationId: 'deku_palace',
                     needs: ['deku_mask', 'ocarina_of_time'],
@@ -232,7 +239,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'song_of_soaring',
                     title: 'Read the song on the stone',
-                    text: 'Outside the palace, hop right over the first lily pad and keep right to a small island: the Deku Flower by its sign shoots you up into the cave above. Glide from tree to tree to the ledge where the owl waits, and read the stone behind it. Its song takes you to any Owl Statue you have struck.',
+                    text: 'Outside the palace, hop right over the first lily pad and keep right to a small island: the Deku Flower on it shoots you up into the cave above. Glide from tree to tree to the ledge where the owl waits, and read the stone behind it. Its song takes you to any Owl Statue you have struck.',
                     done: has('song_soaring'),
                     needs: ['deku_mask'],
                     pinId: 'act_r1_32',
@@ -265,7 +272,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'woodfall_boss_key',
                     title: 'Get the boss key',
-                    text: 'Outside the bow’s room, shoot the eye across the way: the flower in the middle starts to rise. Ride it, glide to the north ledge and go in. Shoot the frog off the ceiling; when it rides the turtle, burst out of a Deku Flower under them. The key is in the next room.',
+                    text: 'It lies past a pair of frog and turtle, behind the hall’s north ledge. The flower that lifts you there only starts to rise once you shoot the eye across from the bow’s room: ride it and glide over. Knock the frog off the ceiling with an arrow; when it rides the turtle, burst out of a Deku Flower under them. The key is in the next room.',
                     done: bossKey(0, 'remains_odolwa'),
                     needs: ['heros_bow', 'deku_mask'],
                     pinId: 'chest_30',
@@ -288,7 +295,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'enter_mountains',
                     title: 'Break through the ice',
-                    text: 'Buy bombs in West Clock Town and leave by the north gate. Shoot down the icicle that hangs over the ice blocks on the northern path, then bomb the big snowballs in the pass beyond. Strike the Owl Statue in the village.',
+                    text: 'With bombs from West Clock Town, leave by the north gate. Shoot down the icicle that hangs over the ice blocks on the northern path, then bomb the big snowballs in the pass beyond. Strike the Owl Statue in the village.',
                     done: ENTERED_MOUNTAIN_VILLAGE,
                     needs: ['heros_bow'],
                     pinId: 'act_r0_37',
@@ -322,7 +329,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'frozen_elder',
                     title: 'Thaw the child’s father',
-                    text: 'Between the two villages, a huge snowball sits near Goron Village. Roll into it or punch it as a Goron, pour hot spring water on the ice inside, and talk to the elder. He teaches you the start of a song. If you heard the child only after thawing him, talk to him again.',
+                    text: 'He is frozen in a huge snowball that moves every day: near Goron Village on the first, on the same path towards Mountain Village on the second, in Mountain Village itself on the third. Roll into it or punch it as a Goron, pour hot spring water from under the grave on the ice inside, and talk to him. He teaches you the start of a song. If you heard the child only after thawing him, talk to him again.',
                     done: any({ flag: 'lullaby_begun' }, has('song_goron_lullaby')),
                     locationId: 'path_to_goron_village',
                     needs: ['goron_mask'],
@@ -339,10 +346,10 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'sleeping_giant',
                     title: 'Quiet the wind on the path',
-                    text: 'From Mountain Village, roll as a Goron up the snowy path: at full speed you jump the gaps. At the narrow bridge, strike the Owl Statue, then play the child’s song. The huge Goron you can only see through the Lens nods off, the wind drops, and the way up is clear.',
+                    text: 'From Mountain Village, roll as a Goron up the snowy path: at full speed you jump the gaps. At the narrow bridge, strike the Owl Statue, then play the child’s song, still as a Goron. The huge Goron you can only see through the Lens nods off, the wind drops, and the way up is clear.',
                     done: thisCycle(BIGGORON_ASLEEP, GOHT),
                     locationId: 'snowhead',
-                    needs: ['goron_mask', 'song_goron_lullaby', 'lens_of_truth'],
+                    needs: ['goron_mask', 'song_goron_lullaby'],
                     pinId: 'act_r0_39',
                 },
             ],
@@ -356,7 +363,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'snowhead_fire',
                     title: 'Win the arrows that melt ice',
-                    text: 'Push the block in the entrance as a Goron. The hall’s yellow door has a small key behind stacked blocks; it opens the west door off the entrance. Bomb the cracked wall there, go up, and find the next key under the snowball. Past the room of coloured switches, roll at full speed over both gaps to the wizard’s door, and hit it only when it stands still to cast.',
+                    text: 'Push the block in the entrance as a Goron. The way ahead is iced over, so take the east door and roll at full speed over the broken bridge to the big hall. Its yellow door has a small key behind stacked blocks, for the west door off the entrance. Bomb the cracked wall there, go up, and find the next key under the snowball. Past the coloured switches, roll over both gaps to the wizard’s door. Hit it only when it stands still to cast.',
                     done: has('fire_arrows'),
                     needs: ['goron_mask', 'heros_bow'],
                     pinId: 'chest_27',
@@ -372,7 +379,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'snowhead_boss',
                     title: 'Beat the temple’s boss',
-                    text: 'Drop to the pillar, take the south stairs up again and roll across the gap to the big door. Wake the boss with a Fire Arrow, then chase it as a Goron at full roll and ram its legs. When it falls, hit it with all you have. Break the green jars for magic.',
+                    text: 'The big door is over the gap at the top of the hall’s south stairs: a Goron at full roll clears it. The boss is frozen until a Fire Arrow hits it. Then it runs laps: keep pace, ram its legs until it drops, and strike. Rolling burns magic, and the green jars along the track refill it.',
                     done: GOHT,
                     needs: ['boss_key', 'fire_arrows', 'goron_mask'],
                 },
@@ -387,7 +394,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'powder_keg',
                     title: 'Pass the powder keg test',
-                    text: 'With spring in the mountains, enter the cave in the north-west of Goron Village as a Goron and talk to the giant Goron at the bottom. Take the keg he lights and carry it to the boulder outside the Goron racetrack, on the path between the villages, before it blows. Go back to him and he sells you kegs. If winter is back, melt the ice at the cave mouth with a Fire Arrow.',
+                    text: 'With spring in the mountains, enter the cave in the north-west of Goron Village as a Goron and talk to the giant Goron at the bottom. Take the keg he lights and carry it to the boulder outside the Goron racetrack, on the path between the villages, before it blows. Go back to him: he gives you one, and sells you more. If winter is back, melt the ice at the cave mouth with a Fire Arrow.',
                     done: any({ flag: 'powder_keg_held' }, has('song_epona')),
                     locationId: 'goron_village',
                     needs: ['goron_mask'],
@@ -426,10 +433,10 @@ export const walkthrough: Walkthrough = {
                     pinId: 'chest_2',
                 },
                 {
-                    /* which eggs are found isn't read: no `done` (README, Limitations) */
                     id: 'fortress_eggs',
                     title: 'Bottle the pirates’ four eggs',
                     text: 'One is in the tank beside the chest: hook the plank above to get in. The other three are in tanks off the yard, each past a guarded room; the Hookshot takes you up to their doors. Each egg needs an empty bottle, so with fewer than four, empty them at the lab and come back.',
+                    done: thisCycle(FORTRESS_EGGS_BOTTLED, EGGS_HATCHED, has('song_bossa_nova'), GYORG),
                     locationId: 'pirates_fortress_interior',
                     needs: ['hookshot', 'zora_mask'],
                 },
@@ -437,6 +444,7 @@ export const walkthrough: Walkthrough = {
                     id: 'pinnacle_eggs',
                     title: 'Bottle the three eggs in the rocks',
                     text: 'Photograph a pirate and show the picture to the fisherman on the coast: he gives you his seahorse. Let it out at Pinnacle Rock and follow it, or swim from signpost to signpost. In the pit, three of the sea snakes guard an egg each: kill them with the Zora’s electric shield.',
+                    done: thisCycle(PINNACLE_EGGS_BOTTLED, EGGS_HATCHED, has('song_bossa_nova'), GYORG),
                     locationId: 'pinnacle_rock',
                     needs: ['zora_mask'],
                 },
@@ -492,7 +500,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'great_bay_boss',
                     title: 'Turn the water and beat the boss',
-                    text: 'In the waterwheel room, turn the last red valve, then shut the yellow one at the surface: the whirlpool now runs the other way. Open the green valves, one through the north door and one past the seesaws, and the way to the big door opens. Inside, shoot the fish from the platform, then dive as a Zora and ram it with the electric shield while it is stunned.',
+                    text: 'In the waterwheel room, turn the last red valve, then shut the yellow one at the surface: the whirlpool now runs the other way. Three green valves are left: through the north door, past the seesaws, and up the pipe at the end of the all-green tunnel. The last sends up a jet to the big door. Inside, shoot the fish from the platform, then dive as a Zora and ram it with the electric shield while it is stunned.',
                     done: GYORG,
                     needs: ['boss_key', 'ice_arrows', 'fire_arrows', 'zora_mask', 'hookshot'],
                 },
@@ -540,7 +548,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'ikana_spring',
                     title: 'Bring the river back',
-                    text: 'Follow the dry riverbed to the cave it comes from. Walk in as far as the pool, and when the ghost starts his deadly tune, play the Song of Storms at once.',
+                    text: 'A ghost in the cave at the river’s source has stopped the water. Go in as far as the pool, and answer his deadly tune with the Song of Storms before it drains your hearts.',
                     done: thisCycle(IKANA_SPRING_RESTORED, has('gibdo_mask')),
                     needs: ['song_storms'],
                 },
@@ -555,7 +563,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'mirror_shield',
                     title: 'Trade your way through the well',
-                    text: 'Bring 5 Magic Beans, 10 bombs, 10 Deku Nuts, a bottled fish, a bottle of milk and one more empty bottle. Wear the Gibdo Mask in the well: each mummy wants one thing for its door. Beans on the right, then nuts, then bombs, and bottle the Big Poe beyond. Back to the other door: the fish, then the Poe, then the milk. In the last room, Fire Arrows on the four torches bring out the chest.',
+                    text: 'Each mummy in the well wants one thing for its door: wear the Gibdo Mask to hear it. Right-hand door: 5 Magic Beans. Beyond it, give the fish first, which empties a bottle, then 10 Deku Nuts, then 10 bombs, and catch the Big Poe. The fish’s door takes the Poe, then a bottle of milk; short of a bottle, fetch it later, as doors stay open for these three days. The chest at the end stays hidden until all four torches burn: use Fire Arrows.',
                     done: has('mirror_shield'),
                     locationId: 'beneath_the_well',
                     needs: ['gibdo_mask', 'fire_arrows', 'heros_bow'],
@@ -589,7 +597,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'light_arrows',
                     title: 'Win the arrows of light',
-                    text: 'From the entrance hall’s upper level, go left. Hold the four switches with statues and a crate, bomb the marked floor and turn light on the sun blocks with the Mirror Shield. Swim the flooded room for the next key, light the mirrors beyond it, and as a Deku Scrub ride the updraughts across. Dodge the swordsman’s charge and strike when he has missed.',
+                    text: 'From the entrance hall’s upper level, go left. Hold the four switches with statues and a crate. In the basement, wake the stone statues as a Goron and let them blow up for a key; bomb the marked floor and turn light on the sun blocks with the Mirror Shield. Swim the flooded room for the next key, light the mirrors beyond it, and as a Deku Scrub ride the updraughts across. Dodge the swordsman’s charge and strike when he has missed.',
                     done: has('light_arrows'),
                     needs: ['mirror_shield', 'song_elegy', 'goron_mask', 'zora_mask', 'deku_mask'],
                     pinId: 'chest_27',
@@ -597,18 +605,18 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'turn_tower',
                     title: 'Turn the tower upside down',
-                    text: 'Go outside. Hold the switch on the right with a statue to move the middle block aside, then shoot the red gem behind it with a Light Arrow. Cross the floating islands to the door. After a Song of Time you have to turn it again.',
-                    done: ENTERED_INVERTED_TEMPLE,
+                    text: 'Go outside. Hold the switch on the right with a statue to move the middle block aside, then shoot the red gem behind it with a Light Arrow. Cross the floating islands to the door. Turning back time or soaring away turns it upright again.',
+                    done: thisCycle(TOWER_TURNED, TWINMOLD),
                     locationId: 'stone_tower',
                     needs: ['light_arrows', 'song_elegy'],
                 },
                 {
                     id: 'stone_tower_boss_key',
                     title: 'Get the boss key upside down',
-                    text: 'Take the right-hand bridge, burn the sun block with a Light Arrow and ride the updraughts as a Deku Scrub. Two rooms on have a red gem: shoot it to flip the room, as often as you need, to wade the lava and slide the block home. Beat the wizard, take the key among the switches, and go on to the reaper: scatter his bats with a Light Arrow, then use your sword.',
+                    text: 'Take the right-hand bridge, burn the sun block with a Light Arrow and ride the updraughts as a Deku Scrub. Two rooms on have a red gem: shoot it to flip the room, as often as you need, to wade the lava and slide the block home. Beat the wizard, hold the floor switch with a statue to reach the key in the fire, and go on to the reaper: scatter his bats with a Light Arrow, then use your sword.',
                     done: bossKey(3, 'remains_twinmold'),
                     locationId: 'stone_tower_temple_inverted',
-                    needs: ['light_arrows', 'deku_mask', 'goron_mask', 'hookshot'],
+                    needs: ['light_arrows', 'song_elegy', 'deku_mask', 'goron_mask', 'hookshot'],
                     pinId: 'chest_30',
                 },
                 {
@@ -623,7 +631,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'stone_tower_boss',
                     title: 'Beat the temple’s boss',
-                    text: 'In the next room, hit the crystal switch with the Hookshot and hook the chest that appears to get up to the big door. Jump into the pit. The Giant’s Mask makes you huge: swing at heads and tails. It eats magic: break the ruins for more, or shoot from the platform in the middle.',
+                    text: 'Above the entrance hall, past the bridge where the mask was, hit the crystal switch with the Hookshot and hook the chest that appears to get up to the big door. Jump into the pit. The Giant’s Mask makes you huge: swing at heads and tails. It eats magic: break the ruins for more, or shoot from the platform in the middle.',
                     done: TWINMOLD,
                     locationId: 'stone_tower_temple_inverted',
                     needs: ['boss_key', 'giants_mask', 'hookshot'],

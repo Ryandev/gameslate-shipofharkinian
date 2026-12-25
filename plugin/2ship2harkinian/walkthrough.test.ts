@@ -27,6 +27,8 @@ interface Save {
     /** week events, [index, mask] */
     week?: Array<[number, number]>;
     owls?: number[];
+    /** saved switch flags, [scene, flag] */
+    switches?: Array<[number, number]>;
     /** temples whose boss key is held */
     bossKeys?: number[];
     magic?: boolean;
@@ -53,9 +55,14 @@ function snapshotOf(s: Save): TwoShipRawSnapshot {
     (s.items ?? []).forEach((id, i) => (invItems[i] = idOf(MM_ITEM_IDS, id)));
     const weekEventReg = Array<number>(100).fill(0);
     for (const [index, mask] of s.week ?? []) weekEventReg[index] = (weekEventReg[index] ?? 0) | mask;
+    const words = (perScene: number) => Array<number>(0x71 * perScene).fill(0);
+    const switches = words(2);
+    for (const [scene, flag] of s.switches ?? [])
+        switches[scene * 2] = ((switches[scene * 2] ?? 0) | (1 << flag)) >>> 0;
     return {
         ...mmSnapshot(),
         isFirstCycle: 0,
+        sceneFlags: { chests: words(1), collect: words(1), switches, clears: words(1) },
         day: s.day ?? 1,
         isNight: s.night ? 1 : 0,
         playerForm: s.human ? 4 : 3,
@@ -84,6 +91,7 @@ const merge = (...saves: Save[]): Save =>
             quest: [...(a.quest ?? []), ...(b.quest ?? [])],
             week: [...(a.week ?? []), ...(b.week ?? [])],
             owls: [...(a.owls ?? []), ...(b.owls ?? [])],
+            switches: [...(a.switches ?? []), ...(b.switches ?? [])],
             bossKeys: [...(a.bossKeys ?? []), ...(b.bossKeys ?? [])],
         }),
         {},
@@ -119,6 +127,23 @@ const goht = quest('remains_goht');
 const gyorg = quest('remains_gyorg');
 const twinmold = quest('remains_twinmold');
 const fourRemains = merge(odolwa, goht, gyorg, twinmold);
+
+const fortressBottled: Save = {
+    switches: [
+        [0x23, 0x0d],
+        [0x23, 0x0e],
+        [0x23, 0x0f],
+        [0x23, 0x10],
+    ],
+};
+const pinnacleBottled: Save = {
+    switches: [
+        [0x25, 0x0a],
+        [0x25, 0x0b],
+        [0x25, 0x0c],
+    ],
+};
+const towerTurned: Save = { switches: [[0x58, 0x14]] };
 
 const ROWS: Row[] = [
     { id: 'reach_town', kind: 'kept', on: [week(59, 0x04), magic, ocarina] },
@@ -173,6 +198,8 @@ const ROWS: Row[] = [
     { id: 'enter_coast', kind: 'kept', on: [week(1, 0x08)] },
     { id: 'zora_mask', kind: 'kept', on: [item('zora_mask')] },
     { id: 'hookshot', kind: 'kept', on: [item('hookshot')] },
+    { id: 'fortress_eggs', kind: 'cycle', on: [fortressBottled], later: [quest('song_bossa_nova'), gyorg] },
+    { id: 'pinnacle_eggs', kind: 'cycle', on: [pinnacleBottled], later: [quest('song_bossa_nova'), gyorg] },
     { id: 'eggs_to_lab', kind: 'cycle', on: [week(19, 0x40)], later: [quest('song_bossa_nova'), gyorg] },
     { id: 'bossa_nova', kind: 'kept', on: [quest('song_bossa_nova')] },
     { id: 'wake_turtle', kind: 'cycle', on: [week(53, 0x20)], later: [gyorg] },
@@ -193,7 +220,7 @@ const ROWS: Row[] = [
     { id: 'elegy', kind: 'kept', on: [quest('song_elegy')] },
     { id: 'climb_stone_tower', kind: 'kept', on: [{ owls: [9] }, week(3, 0x02), twinmold] },
     { id: 'light_arrows', kind: 'kept', on: [item('light_arrows')] },
-    { id: 'turn_tower', kind: 'kept', on: [week(3, 0x04)] },
+    { id: 'turn_tower', kind: 'cycle', on: [towerTurned], later: [twinmold] },
     { id: 'stone_tower_boss_key', kind: 'cycle', on: [{ bossKeys: [3] }], later: [twinmold] },
     { id: 'giants_mask', kind: 'kept', on: [item('giants_mask')] },
     { id: 'stone_tower_boss', kind: 'kept', on: [twinmold] },
@@ -206,8 +233,8 @@ const ROWS: Row[] = [
     { id: 'call_giants', kind: 'cycle', on: [week(25, 0x02)], later: [] },
     { id: 'moon_field', kind: 'place', on: [{ scene: 'majoras_lair' }] },
 ];
-/* nothing in the save tells: which eggs are bottled, and the end, which the game never saves */
-const UNTRACKED = ['fortress_eggs', 'pinnacle_eggs', 'last_fight'];
+/* nothing in the save tells: the game saves nothing after the last fight */
+const UNTRACKED = ['last_fight'];
 
 describe('MM-41: a step ticks from the save, through the three-day cycle', () => {
     it('lists every step, tracked or not', () => {
@@ -276,7 +303,9 @@ const fire = merge(giantAsleep, item('fire_arrows'));
 const mountainsDone = merge(lullaby, item('fire_arrows'), goht);
 const epona = merge(mountainsDone, item('powder_keg'), quest('song_epona'));
 const eggsNeeded = merge(epona, week(1, 0x08), { items: ['zora_mask', 'hookshot'] });
-const eggsIn = merge(eggsNeeded, week(19, 0x40));
+const fortressEggs = merge(eggsNeeded, fortressBottled);
+const allEggs = merge(fortressEggs, pinnacleBottled);
+const eggsIn = merge(allEggs, week(19, 0x40));
 const bossaNova = merge(eggsNeeded, quest('song_bossa_nova'));
 const turtleUp = merge(bossaNova, week(53, 0x20));
 const seaDone = merge(bossaNova, item('ice_arrows'), gyorg);
@@ -287,7 +316,7 @@ const gibdo = merge(canyon, item('gibdo_mask'));
 const elegy = merge(gibdo, { mirrorShield: true }, quest('song_elegy'));
 const towerClimbed = merge(elegy, { owls: [9] });
 const light = merge(towerClimbed, week(3, 0x02), item('light_arrows'));
-const inverted = merge(light, week(3, 0x04));
+const inverted = merge(light, week(3, 0x04), towerTurned);
 const towerKey = merge(inverted, { bossKeys: [3] });
 const allRemains = merge(inverted, item('giants_mask'), twinmold);
 const lastMidnight = merge(allRemains, week(8, 0x40), { day: 3, night: true });
@@ -320,8 +349,10 @@ const STAGES: Array<[string, Save, string, string]> = [
     ['the Fire Arrows won', fire, 'snowhead_boss_key', 'sleeping_giant'],
     ['the second temple done', mountainsDone, 'powder_keg', 'powder_keg'],
     ['Epona back', epona, 'enter_coast', 'enter_coast'],
-    ['the Hookshot won', eggsNeeded, 'eggs_to_lab', 'eggs_to_lab'],
-    ['the eggs hatched', eggsIn, 'bossa_nova', 'eggs_to_lab'],
+    ['the Hookshot won', eggsNeeded, 'fortress_eggs', 'fortress_eggs'],
+    ['the pirates’ eggs bottled', fortressEggs, 'pinnacle_eggs', 'fortress_eggs'],
+    ['all seven eggs bottled', allEggs, 'eggs_to_lab', 'fortress_eggs'],
+    ['the eggs hatched', eggsIn, 'bossa_nova', 'fortress_eggs'],
     ['the Bossa Nova learnt', bossaNova, 'wake_turtle', 'wake_turtle'],
     ['the turtle awake', turtleUp, 'great_bay_ice', 'wake_turtle'],
     ['the third temple done', seaDone, 'captains_hat', 'captains_hat'],
@@ -332,8 +363,8 @@ const STAGES: Array<[string, Save, string, string]> = [
     ['the Elegy learnt', elegy, 'climb_stone_tower', 'climb_stone_tower'],
     ['the tower climbed', towerClimbed, 'light_arrows', 'light_arrows'],
     ['the Light Arrows won', light, 'turn_tower', 'turn_tower'],
-    ['the tower turned', inverted, 'stone_tower_boss_key', 'stone_tower_boss_key'],
-    ['the last boss key held', towerKey, 'giants_mask', 'stone_tower_boss_key'],
+    ['the tower turned', inverted, 'stone_tower_boss_key', 'turn_tower'],
+    ['the last boss key held', towerKey, 'giants_mask', 'turn_tower'],
     ['all four remains', allRemains, 'last_midnight', 'last_midnight'],
     ['midnight with all four remains', lastMidnight, 'call_giants', 'last_midnight'],
     ['on the moon', onMoon, 'moon_field', 'last_midnight'],
@@ -357,6 +388,11 @@ describe('MM-42: Next names the right step', () => {
         expect(nextOf(stateOf(merge(seaFirst, item('fire_arrows'), goht)))).toBe('captains_hat');
     });
 
+    it('one egg short is not all of them', () => {
+        const three = merge(eggsNeeded, { switches: fortressBottled.switches?.slice(1) ?? [] });
+        expect(nextOf(stateOf(three))).toBe('fortress_eggs');
+    });
+
     it('does not count the roof’s open door in a later cycle as the end', () => {
         expect(nextOf(stateOf(merge(swampDone, week(8, 0x40), { day: 3, night: true })))).toBe('enter_mountains');
     });
@@ -370,6 +406,16 @@ const itemsIn = (c: Condition | undefined): string[] => {
     if ('any' in c) return c.any.flatMap(itemsIn);
     return 'not' in c ? itemsIn(c.not) : [];
 };
+
+describe('MM-40: someone who moves with the day is looked for in each place', () => {
+    it.each([
+        ['koume_potion', ['First Day', 'Second Day', 'Woods of Mystery']],
+        ['frozen_elder', ['on the first', 'on the second', 'on the third', 'Mountain Village itself']],
+    ])('%s', (id, places) => {
+        expect(places.filter(p => !stepOf(id).text.includes(p))).toEqual([]);
+        expect(stepOf(id).pinId).toBeUndefined();
+    });
+});
 
 describe('MM-43: a step points at the Map and lists its needs', () => {
     it("puts every step on one of the game's maps", () => {

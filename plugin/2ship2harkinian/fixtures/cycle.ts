@@ -1,8 +1,9 @@
 import type { TwoShipRawSnapshot } from '../decode.js';
 
 /*
- * What the Song of Time leaves of a hand-made save: Sram_SaveEndOfCycle in zeldaret/mm's
- * z_sram_NES.c. The week events it keeps are `sPersistentCycleWeekEventRegs`, one mask a byte; a
+ * What the Song of Time leaves of what the walkthrough reads in a hand-made save:
+ * Sram_SaveEndOfCycle in zeldaret/mm's z_sram_NES.c (c632c7af). Bottles, trade items and ammo,
+ * which it also empties, stay: no step reads them. The week events it keeps are `sPersistentCycleWeekEventRegs`, one mask a byte; a
  * byte not listed is cleared whole.
  */
 const KEPT_WEEK_EVENTS: Readonly<Record<number, number>> = {
@@ -73,5 +74,9 @@ export const afterSongOfTime = (snap: TwoShipRawSnapshot): TwoShipRawSnapshot =>
     strayFairies: 0,
     dungeonItemsByte: snap.dungeonItemsByte & ~BOSS_KEY,
     ...(snap.dungeonItems ? { dungeonItems: snap.dungeonItems.map(b => b & ~BOSS_KEY) } : {}),
+    /* the few flags a scene keeps (scene_table.h) are none the walkthrough reads */
+    ...(snap.sceneFlags
+        ? { sceneFlags: { ...snap.sceneFlags, switches: snap.sceneFlags.switches.map(() => 0) } }
+        : {}),
     weekEventReg: snap.weekEventReg.map((b, i) => b & (KEPT_WEEK_EVENTS[i] ?? 0)),
 });
