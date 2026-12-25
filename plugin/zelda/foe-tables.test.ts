@@ -2,7 +2,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { evidenceFaults, FoeSource, strongClaimFaults, weaponsClaimed, weaponsNamed, type FoeWeapons } from './foe-tables.js';
+import {
+    evidenceFaults,
+    FoeSource,
+    strongClaimFaults,
+    weaponsClaimed,
+    weaponsNamed,
+    type FoeWeapons,
+} from './foe-tables.js';
 import { tipFaults } from './foe-tips-check.js';
 
 /* the reader the gated tests trust, on a made-up actor: a claim the source denies is a fault */
@@ -48,7 +55,14 @@ describe('OOT-102, MM-102: reading a claim against an actor’s source', () => {
 
     it('bears out a hit, a stun and a harmless weapon, and faults the opposite of each', () => {
         expect(faults({ actor: own, hurts: ['stick'], stuns: ['nut'] })).toEqual([]);
-        expect(faults({ actor: own, hurts: ['nut'], stuns: ['stick'], harmless: ['stick'] })).toHaveLength(3);
+        expect(
+            faults({
+                actor: own,
+                hurts: ['nut'],
+                stuns: ['stick'],
+                harmless: ['stick'],
+            }),
+        ).toHaveLength(3);
     });
 
     it('takes a weapon no collider lets through as harmless, whatever its row', () => {
@@ -59,7 +73,9 @@ describe('OOT-102, MM-102: reading a claim against an actor’s source', () => {
 
     it('wants each function named to have a body', () => {
         expect(faults({ actor: own, code: ['EnOwn_Hurt'] })).toEqual([]);
-        expect(faults({ actor: own, code: ['EnOwn_Later'] })).toEqual(['En_Own: no function EnOwn_Later']);
+        expect(faults({ actor: own, code: ['EnOwn_Later'] })).toEqual([
+            'En_Own: no function EnOwn_Later',
+        ]);
     });
 
     it('wants the evidence to name a function that sets a mask as the game runs', () => {
@@ -77,19 +93,44 @@ describe('OOT-102, MM-102: reading a claim against an actor’s source', () => {
 
     it('takes "nothing" at its word: no damage, no effect', () => {
         expect(faults({ actor: own, nothing: ['bomb'] })).toEqual([]);
-        expect(faults({ actor: own, nothing: ['nut'] })).toEqual(['En_Own: nut is not doing nothing']);
+        expect(faults({ actor: own, nothing: ['nut'] })).toEqual([
+            'En_Own: nut is not doing nothing',
+        ]);
     });
 
     it('wants "only" to leave no other weapon that hurts', () => {
-        const both = actor('En_Both', table('sT', ['0, 0', '1, 0', '0, 0', '1, 0']) + collider('0xFFFFFFFF'));
+        const both = actor(
+            'En_Both',
+            table('sT', ['0, 0', '1, 0', '0, 0', '1, 0']) + collider('0xFFFFFFFF'),
+        );
         expect(faults({ actor: both, hurts: ['any'], only: 'table' })).toEqual([]);
         expect(faults({ actor: both, hurts: ['bomb'], only: 'table' })).toHaveLength(1);
     });
 
     it('reads which way a hookshot pulls from the actor’s flags', () => {
-        const pulled = actor('En_Pulled', `FLAGS (ACTOR_FLAG_HOOKSHOT_PULLS_PLAYER)\n${collider('0x00000001')}`);
+        const pulled = actor(
+            'En_Pulled',
+            `FLAGS (ACTOR_FLAG_HOOKSHOT_PULLS_PLAYER)\n${collider('0x00000001')}`,
+        );
         expect(faults({ actor: pulled, pulls: 'you' })).toEqual([]);
         expect(faults({ actor: pulled, pulls: 'it' })).toHaveLength(1);
+    });
+
+    it.each([
+        ['watches for a shot', 'shot = Actor_GetProjectileActor(play, &this->actor, 600.0f);'],
+        [
+            'watches for a shot in Majora’s Mask',
+            'shot = func_800BC270(play, &this->actor, 80.0f, 1);',
+        ],
+        ['turns hard', 'this->body.base.acFlags |= AC_HARD;'],
+        ['turns soft', 'this->body.base.acFlags &= ~AC_HARD;'],
+    ])('wants a note of when the claims hold for an enemy that %s', (what, line) => {
+        const name = `En_${what.replace(/\W/g, '')}`;
+        const shy = actor(name, `${collider('0xFFFFFFFF')}void X(void) {\n    ${line}\n}\n`);
+        expect(faults({ actor: shy })).toEqual([
+            `${name}: dodges or hardens: say when its claims hold`,
+        ]);
+        expect(faults({ actor: shy, when: 'on the ground' })).toEqual([]);
     });
 
     it('reads the numbered preset an actor asks for', () => {
@@ -116,7 +157,11 @@ describe('the weapons a tip names', () => {
     it('takes the longer wording first, and "any weapon" as every one it stands for', () => {
         expect(weaponsNamed('Use a big stick.', WEAPONS)).toEqual([['bomb']]);
         expect(weaponsNamed('Use a stick or any weapon.', WEAPONS)).toEqual([['stick'], ['any']]);
-        expect([...weaponsClaimed([{ actor: 'En_Own', hurts: ['any'] }], WEAPONS)].sort()).toEqual(['any', 'bomb', 'stick']);
+        expect([...weaponsClaimed([{ actor: 'En_Own', hurts: ['any'] }], WEAPONS)].sort()).toEqual([
+            'any',
+            'bomb',
+            'stick',
+        ]);
     });
 });
 
@@ -127,8 +172,15 @@ describe('the strong claims of a tip', () => {
     it('must each be made by its evidence', () => {
         const mild = { actor: 'En_Own', harmless: ['stick'] } as const;
         expect(said('Hit it, and a stick does nothing.', mild)).toEqual(['stick does nothing']);
-        expect(said('Hit it, and a stick does nothing.', { actor: 'En_Own', nothing: ['stick'] })).toEqual([]);
-        expect(said('The hookshot only pulls you to it.', mild)).toEqual(['the hookshot pulls you']);
+        expect(
+            said('Hit it, and a stick does nothing.', {
+                actor: 'En_Own',
+                nothing: ['stick'],
+            }),
+        ).toEqual([]);
+        expect(said('The hookshot only pulls you to it.', mild)).toEqual([
+            'the hookshot pulls you',
+        ]);
         expect(said('The hookshot pulls it to you.', { ...mild, pulls: 'it' })).toEqual([]);
         expect(said('Only a stick hurts it.', mild)).toEqual(['only']);
         expect(said('Only a stick hurts it.', { ...mild, only: 'code' })).toEqual([]);

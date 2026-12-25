@@ -15,7 +15,10 @@ import { guard, guardNotNull } from '@gameslate/sdk';
 
 /** Which way a hookshot pulls, in the tips' own words. */
 export type Pull = 'it' | 'you';
-const PULL_FLAGS = { it: 'ACTOR_FLAG_HOOKSHOT_PULLS_ACTOR', you: 'ACTOR_FLAG_HOOKSHOT_PULLS_PLAYER' };
+const PULL_FLAGS = {
+    it: 'ACTOR_FLAG_HOOKSHOT_PULLS_ACTOR',
+    you: 'ACTOR_FLAG_HOOKSHOT_PULLS_PLAYER',
+};
 
 /** What one actor's source says of the weapons a tip names. */
 export interface FoeEvidence<W extends string> {
@@ -37,6 +40,8 @@ export interface FoeEvidence<W extends string> {
     pulls?: Pull;
     /** no weapon outside this evidence does it damage: by its table, or by the functions in `code` */
     only?: 'table' | 'code';
+    /** when the claims hold, for an actor that dodges shots or turns hard and soft as it moves */
+    when?: string;
     /** what `code` decides, not the table: a bomb in the mouth, a ball of light knocked back */
     inCode?: readonly W[];
     /** the functions that hold when it is open, and what a weapon does beyond its row */
@@ -89,7 +94,9 @@ export function strongClaimFaults<W extends string>(
     const { nothing, pulls, only } = strongClaims(tip, weapons);
     const idle = new Set<W | 'any'>(evidence.flatMap(e => e.nothing ?? []));
     return [
-        ...nothing.filter(ids => !ids.some(id => idle.has(id))).map(ids => `${ids[0]} does nothing`),
+        ...nothing
+            .filter(ids => !ids.some(id => idle.has(id)))
+            .map(ids => `${ids[0]} does nothing`),
         ...(pulls && !evidence.some(e => e.pulls === pulls) ? [`the hookshot pulls ${pulls}`] : []),
         ...(only && !evidence.some(e => e.only) ? ['only'] : []),
     ];
@@ -147,7 +154,10 @@ export class FoeSource {
         const text = this.text(actor);
         const own = [...text.matchAll(/DamageTable\s+(\w+)(?:\[\])?\s*=\s*\{([\s\S]*?)\};/g)];
         const preset = /DamageTable_Get\((\w+)\)/.exec(text)?.[1];
-        guard(own.length > 0 || !text.includes('DMG_ENTRY'), () => `${actor}: its table wasn't read`);
+        guard(
+            own.length > 0 || !text.includes('DMG_ENTRY'),
+            () => `${actor}: its table wasn't read`,
+        );
         const wanted = table === undefined ? own : own.filter(m => m[1] === table);
         guard(table === undefined || wanted.length === 1, () => `${actor} has no table ${table}`);
         guard(wanted.length < 2, () => `${actor} has ${wanted.length} tables: name one`);
@@ -168,10 +178,19 @@ export class FoeSource {
 
     /** The functions that change a collider's mask as the game runs, which `touchedBy` can't see. */
     maskSetters(actor: string): string[] {
-        const functions = this.text(actor).matchAll(/^[\w* ]+\b(\w+)\([^;{]*\)\s*\{([\s\S]*?)^\}/gm);
+        const functions = this.text(actor).matchAll(
+            /^[\w* ]+\b(\w+)\([^;{]*\)\s*\{([\s\S]*?)^\}/gm,
+        );
         return [...functions]
             .filter(m => /\b(bumper|acDmgInfo)\.dmgFlags\s*[|&]?=[^=]/.test(m[2] ?? ''))
             .map(m => m[1] ?? '');
+    }
+
+    /** Whether it watches for shots, or turns its collider hard and soft: a table can't say when. */
+    changesGuard(actor: string): boolean {
+        return /Actor_GetProjectileActor|func_800BC(270|444)|_DodgeRanged\(|acFlags\s*[|&]=\s*~?\(?AC_HARD/.test(
+            this.text(actor),
+        );
     }
 
     /** Every weapon that can touch some part of the actor: its colliders' bumper masks together. */
@@ -211,20 +230,28 @@ export function evidenceFaults<W extends string>(
     const pulled = Object.values(PULL_FLAGS).some(flag => source.text(actor).includes(flag));
     const { pulls } = evidence;
     const claimed = weaponsClaimed([evidence], weapons);
-    const others = evidence.only === 'table'
-        ? Object.keys(weapons.rows).filter(isWeapon).filter(id => !claimed.has(id))
-        : [];
+    const others =
+        evidence.only === 'table'
+            ? Object.keys(weapons.rows)
+                  .filter(isWeapon)
+                  .filter(id => !claimed.has(id))
+            : [];
     const missing = (evidence.code ?? []).filter(name => !source.hasFunction(actor, name));
     /* a mask set at run time can deny what the written ones allow: the evidence must know of it */
     const setters = borrowedCollider ? [] : source.maskSetters(actor);
     const unread = setters.length > 0 && !setters.some(name => evidence.code?.includes(name));
     return [
+        ...(source.changesGuard(actor) && !evidence.when
+            ? [`${actor}: dodges or hardens: say when its claims hold`]
+            : []),
         ...(unread ? [`${actor}: name in code what sets its mask: ${setters.join(', ')}`] : []),
         ...check(evidence.hurts ?? [], 'hurting', row => row.damage > 0),
         ...check(evidence.stuns ?? [], 'stunning', row => row.damage === 0 && row.effect),
         ...check(evidence.harmless ?? [], 'harmless', row => row.damage === 0),
         ...check(idle, 'doing nothing', row => row.damage === 0 && !row.effect),
-        ...(idle.some(id => String(id) === 'hookshot') && pulled ? [`${actor}: a hookshot pulls`] : []),
+        ...(idle.some(id => String(id) === 'hookshot') && pulled
+            ? [`${actor}: a hookshot pulls`]
+            : []),
         ...(pulls && !source.text(actor).includes(PULL_FLAGS[pulls])
             ? [`${actor}: a hookshot does not pull ${pulls}`]
             : []),

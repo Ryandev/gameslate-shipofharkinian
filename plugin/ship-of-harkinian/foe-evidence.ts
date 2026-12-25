@@ -75,8 +75,9 @@ const REDEAD = [
 const WOLFOS = [
     {
         actor: 'En_Wf',
+        when: 'blocks or sidesteps a nut, arrow or hookshot it sees coming, not while it swipes',
         stuns: NUT_BOOMERANG_HOOKSHOT,
-        code: ['EnWf_Blocking', 'EnWf_Slash', 'EnWf_UpdateDamage'],
+        code: ['EnWf_DodgeRanged', 'EnWf_Blocking', 'EnWf_Slash', 'EnWf_UpdateDamage'],
     },
 ] as const;
 const KEESE = [{ actor: 'En_Firefly', hurts: ['any'], code: ['EnFirefly_UpdateDamage'] }] as const;
@@ -86,13 +87,30 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
     Stalfos: [
         {
             actor: 'En_Test',
+            when: 'blocks or sidesteps a nut or arrow and leaps the hookshot; it never watches for the boomerang',
             stuns: NUT_BOOMERANG_HOOKSHOT,
-            code: ['EnTest_UpdateDamage', 'EnTest_WalkAndBlock', 'EnTest_SetupStunned'],
+            code: [
+                'EnTest_ReactToProjectile',
+                'EnTest_UpdateDamage',
+                'EnTest_WalkAndBlock',
+                'EnTest_SetupStunned',
+            ],
         },
     ],
     /* attacks a player within reach who isn't facing it (func_80ADEC9C) */
-    Poe: [{ actor: 'En_Poh', hurts: ['any'], code: ['func_80ADEC9C', 'EnPoh_Disappear'] }],
-    Octorok: [{ actor: 'En_Okuta', code: ['EnOkuta_ProjectileFly', 'EnOkuta_ColliderCheck'] }],
+    Poe: [
+        {
+            actor: 'En_Poh',
+            hurts: ['any'],
+            code: ['func_80ADEC9C', 'EnPoh_Disappear'],
+        },
+    ],
+    Octorok: [
+        {
+            actor: 'En_Okuta',
+            code: ['EnOkuta_ProjectileFly', 'EnOkuta_ColliderCheck'],
+        },
+    ],
     Wallmaster: [{ actor: 'En_Wallmas', hurts: ['any'], stuns: NUT_BOOMERANG_HOOKSHOT }],
     Dodongo: [
         {
@@ -110,17 +128,28 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
     Peahat: [
         {
             actor: 'En_Peehat',
-            code: ['EnPeehat_Init', 'EnPeehat_Adult_CollisionCheck', 'EnPeehat_Larva_StateSeekPlayer'],
+            code: [
+                'EnPeehat_StateExplode',
+                'EnPeehat_Init',
+                'EnPeehat_Adult_CollisionCheck',
+                'EnPeehat_Larva_StateSeekPlayer',
+            ],
         },
     ],
     Dinolfos: [
-        { actor: 'En_Zf', stuns: NUT_BOOMERANG_HOOKSHOT, code: ['EnZf_JumpBack', 'EnZf_Slash'] },
+        {
+            actor: 'En_Zf',
+            when: 'sidesteps a nut or arrow and leaps the hookshot; it never watches for the boomerang',
+            stuns: NUT_BOOMERANG_HOOKSHOT,
+            code: ['EnZf_DodgeRangedEngaging', 'EnZf_JumpBack', 'EnZf_Slash'],
+        },
     ],
     Lizalfos: [
         {
             actor: 'En_Zf',
+            when: 'sidesteps a nut or arrow and leaps the hookshot; it never watches for the boomerang',
             stuns: NUT_BOOMERANG_HOOKSHOT,
-            code: ['EnZf_Slash', 'EnZf_HopAndTaunt'],
+            code: ['EnZf_DodgeRangedEngaging', 'EnZf_Slash', 'EnZf_HopAndTaunt'],
         },
     ],
     'King Dodongo': [
@@ -139,12 +168,27 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
             code: ['BossGoma_UpdateHit', 'BossGoma_FallStruckDown', 'BossGoma_FloorStunned'],
         },
     ],
-    'Gohma Larva': [{ actor: 'En_Goma', hurts: ['any'], stuns: ['nut'], code: ['EnGoma_UpdateHit'] }],
-    Shabom: [{ actor: 'En_Bubble', hurts: ['sword', 'stick'], inCode: ['boomerang', 'slingshot', 'arrow'], code: ['func_809CBCEC'] }],
+    'Gohma Larva': [
+        {
+            actor: 'En_Goma',
+            hurts: ['any'],
+            stuns: ['nut'],
+            code: ['EnGoma_UpdateHit'],
+        },
+    ],
+    Shabom: [
+        {
+            actor: 'En_Bubble',
+            hurts: ['sword', 'stick'],
+            inCode: ['boomerang', 'slingshot', 'arrow'],
+            code: ['func_809CBCEC'],
+        },
+    ],
     'Baby Dodongo': [{ actor: 'En_Dodojr', hurts: ['any'] }],
     'Dark Link': [
         {
             actor: 'En_Torch2',
+            when: 'he rolls from any arrow, nut, hookshot or explosion',
             borrowedCollider: true,
             hurts: ['sword', 'dinsFire'],
             /* his table takes these, but he rolls from any of them on its way, untouchable */
@@ -153,13 +197,19 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
         },
     ],
     Biri: [
-        { actor: 'En_Bili', hurts: ['sword', 'stick', 'boomerang', 'bomb'], stuns: ['nut'] },
+        {
+            actor: 'En_Bili',
+            hurts: ['sword', 'stick', 'boomerang', 'bomb'],
+            stuns: ['nut'],
+        },
     ],
     Tailpasaran: [
         {
             actor: 'En_Tp',
+            when: 'the head is hard and takes no damage; the tail is soft',
             hurts: ['sword', 'hammer', 'stick', 'boomerang'],
             nothing: ['bomb', 'arrow'],
+            code: ['EnTp_UpdateDamage'],
         },
     ],
     Skulltula: [
@@ -186,7 +236,11 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
         },
     ],
     Stinger: [
-        { actor: 'En_Eiyer', stuns: ['nut', 'boomerang'], code: ['EnEiyer_SetupAppearFromGround', 'EnEiyer_Stunned'] },
+        {
+            actor: 'En_Eiyer',
+            stuns: ['nut', 'boomerang'],
+            code: ['EnEiyer_SetupAppearFromGround', 'EnEiyer_Stunned'],
+        },
         { actor: 'En_Weiyer', stuns: ['nut', 'boomerang'] },
     ],
     Moblin: [
@@ -203,18 +257,32 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
             code: ['BossGanondrof_Paintings', 'BossGanondrof_Return', 'BossGanondrof_Stunned'],
         },
     ],
-    Armos: [{ actor: 'En_Am', hurts: ['bomb'], stuns: ['nut', 'boomerang'], inCode: ['smallSword'], code: ['EnAm_Stunned', 'EnAm_Statue'] }],
+    Armos: [
+        {
+            actor: 'En_Am',
+            hurts: ['bomb'],
+            stuns: ['nut', 'boomerang'],
+            inCode: ['smallSword'],
+            code: ['EnAm_Stunned', 'EnAm_Statue'],
+        },
+    ],
     'Deku Baba': [
         {
             actor: 'En_Dekubaba',
             table: 'sDekuBabaDamageTable',
+            when: 'hard while folded up on the ground, soft from the lunge on',
             hurts: ['any', 'boomerang'],
             stuns: ['nut'],
             inCode: ['stick'],
             code: ['EnDekubaba_StunnedVertical', 'EnDekubaba_DeadStickDrop', 'EnDekubaba_Lunge'],
         },
         /* upright, only blades and the boomerang touch it */
-        { actor: 'En_Karebaba', hurts: ['sword'], code: ['EnKarebaba_SetupUpright'] },
+        {
+            actor: 'En_Karebaba',
+            when: 'hard while folded up, soft once upright',
+            hurts: ['sword'],
+            code: ['EnKarebaba_SetupUpright'],
+        },
     ],
     'Mad Scrub': [{ actor: 'En_Dekunuts', code: ['EnDekunuts_BeginRun', 'EnDekunuts_Run'] }],
     Bari: [
@@ -236,14 +304,25 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
     ],
     'Blade Trap': [{ actor: 'En_Trap', code: ['EnTrap_Update'] }],
     Beamos: [
-        { actor: 'En_Vm', hurts: ['bomb'], only: 'code', code: ['EnVm_CheckHealth', 'EnVm_SetupStun', 'EnVm_Die'] },
+        {
+            actor: 'En_Vm',
+            hurts: ['bomb'],
+            only: 'code',
+            code: ['EnVm_CheckHealth', 'EnVm_SetupStun', 'EnVm_Die'],
+        },
     ],
     Floormaster: [
         {
             actor: 'En_Floormas',
+            when: 'hard from its hover until it lands, and while it splits',
             hurts: ['any'],
             stuns: NUT_BOOMERANG_HOOKSHOT,
-            code: ['EnFloormas_Split', 'EnFloormas_Merge'],
+            code: [
+                'EnFloormas_SetupHover',
+                'EnFloormas_MakeVulnerable',
+                'EnFloormas_Split',
+                'EnFloormas_Merge',
+            ],
         },
     ],
     Gibdo: REDEAD,
@@ -252,11 +331,19 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
     'Poe Sister': [
         {
             actor: 'En_Po_Sisters',
+            when: 'hard while she spins, untouchable while faded out',
             hurts: ['arrow', 'hookshot', 'sword'],
             code: ['func_80ADAD54', 'func_80ADC10C', 'func_80ADB770', 'func_80ADB338'],
         },
     ],
-    Skullwalltula: [{ actor: 'En_Sw', hurts: ['slingshot', 'arrow'], inCode: ['boomerang', 'hookshot'], code: ['func_80B0C9F0'] }],
+    Skullwalltula: [
+        {
+            actor: 'En_Sw',
+            hurts: ['slingshot', 'arrow'],
+            inCode: ['boomerang', 'hookshot'],
+            code: ['func_80B0C9F0'],
+        },
+    ],
     Volvagia: [
         {
             actor: 'Boss_Fd2',
@@ -274,11 +361,20 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
         { actor: 'En_Fw', code: ['EnFw_CheckCollider'] },
     ],
     'Dead Hand': [
-        { actor: 'En_Dh', hurts: ['sword'], nothing: ['arrow'], code: ['EnDh_Attack', 'EnDh_Walk'] },
+        {
+            actor: 'En_Dh',
+            hurts: ['sword'],
+            nothing: ['arrow'],
+            code: ['EnDh_Attack', 'EnDh_Walk'],
+        },
         { actor: 'En_Dha', code: ['EnDha_Wait'] },
     ],
     'Muscle Block': [
-        { actor: 'En_Brob', inCode: ['boomerang'], code: ['EnBrob_Update', 'func_809CB054'] },
+        {
+            actor: 'En_Brob',
+            inCode: ['boomerang'],
+            code: ['EnBrob_Update', 'func_809CB054'],
+        },
     ],
     Barinade: [
         {
@@ -295,7 +391,13 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
             code: ['BossMo_CoreCollisionCheck', 'BossMo_Tentacle'],
         },
     ],
-    Shellblade: [{ actor: 'En_Sb', hurts: ['sword', 'dinsFire'], code: ['EnSb_UpdateDamage', 'EnSb_Lunge'] }],
+    Shellblade: [
+        {
+            actor: 'En_Sb',
+            hurts: ['sword', 'dinsFire'],
+            code: ['EnSb_UpdateDamage', 'EnSb_Lunge'],
+        },
+    ],
     'Big Octo': [
         {
             actor: 'En_Bigokuta',
@@ -337,8 +439,14 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
     'Bongo Bongo': [
         {
             actor: 'Boss_Sst',
+            when: 'a hand turns hard while it punches, or once stunned; the head is soft only while stunned',
             hurts: ['arrow', 'hookshot', 'sword'],
-            code: ['BossSst_HeadSetupVulnerable', 'BossSst_HandStunned', 'BossSst_HeadCharge', 'BossSst_HeadVulnerable'],
+            code: [
+                'BossSst_HeadSetupVulnerable',
+                'BossSst_HandStunned',
+                'BossSst_HeadCharge',
+                'BossSst_HeadVulnerable',
+            ],
         },
     ],
     /* the switch on damageEffect runs only with the spikes in: unk_1E0 at 0.25 (EnNy_TurnToStone) */
@@ -349,7 +457,14 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
             code: ['EnNy_TurnToStone', 'EnNy_CollisionCheck'],
         },
     ],
-    'Iron Knuckle': [{ actor: 'En_Ik', hurts: ['sword'], inCode: ['arrow'], code: ['func_80A75FA0'] }],
+    'Iron Knuckle': [
+        {
+            actor: 'En_Ik',
+            hurts: ['sword'],
+            inCode: ['arrow'],
+            code: ['func_80A75FA0'],
+        },
+    ],
     'Flying Pot': [{ actor: 'En_Tubo_Trap', code: ['EnTuboTrap_HandleImpact'] }],
     Freezard: [
         {
@@ -366,10 +481,22 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
             code: ['func_80902348', 'BossGanon2_Update'],
         },
     ],
-    'Gerudo Thief': [{ actor: 'En_GeldB', code: ['EnGeldB_Block', 'EnGeldB_SpinAttack'] }],
+    'Gerudo Thief': [
+        {
+            actor: 'En_GeldB',
+            when: 'blocks or sidesteps shots and leaps the hookshot: the tip offers her none',
+            code: ['EnGeldB_Block', 'EnGeldB_SpinAttack'],
+        },
+    ],
     'White Wolfos': WOLFOS,
     Wolfos: WOLFOS,
     /* it burrows by day (func_80AFCF48) */
-    Stalchild: [{ actor: 'En_Skb', hurts: ['any'], code: ['func_80AFCF48', 'EnSkb_SetupAttack'] }],
+    Stalchild: [
+        {
+            actor: 'En_Skb',
+            hurts: ['any'],
+            code: ['func_80AFCF48', 'EnSkb_SetupAttack'],
+        },
+    ],
     Guay: [{ actor: 'En_Crow', hurts: ['any'] }],
 };

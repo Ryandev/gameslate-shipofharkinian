@@ -79,11 +79,22 @@ const REDEAD_ROWS = {
     harmless: ['arrow'],
 } as const;
 const REDEAD = [
-    { actor: 'En_Rd', ...REDEAD_ROWS, code: ['EnRd_AttemptPlayerFreeze', 'EnRd_Grab', 'EnRd_ShouldNotDance'] },
-    { actor: 'En_Railgibud', ...REDEAD_ROWS, code: ['EnRailgibud_CheckForGibdoMask'] },
+    {
+        actor: 'En_Rd',
+        ...REDEAD_ROWS,
+        code: ['EnRd_AttemptPlayerFreeze', 'EnRd_Grab', 'EnRd_ShouldNotDance'],
+    },
+    {
+        actor: 'En_Railgibud',
+        ...REDEAD_ROWS,
+        code: ['EnRailgibud_CheckForGibdoMask'],
+    },
 ] as const;
 const PIRATE_LEADER = [
-    { actor: 'En_Ge3', code: ['EnGe3_AveilsChamberIdle', 'EnGe3_ThrowPlayerOut'] },
+    {
+        actor: 'En_Ge3',
+        code: ['EnGe3_AveilsChamberIdle', 'EnGe3_ThrowPlayerOut'],
+    },
     { actor: 'Obj_Comb', hurts: ['arrow'] },
 ] as const;
 const KEESE = [{ actor: 'En_Firefly', hurts: ['any'], code: ['EnFirefly_UpdateDamage'] }] as const;
@@ -92,42 +103,76 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
     Gekko: [
         {
             actor: 'En_Pametfrog',
+            when: 'ducks shots while it rides the Snapper; soft on the ground and on the wall',
             hurts: ['sword', 'arrow', 'goronPunch'],
-            code: ['EnPametfrog_FallOffSnapper', 'EnPametfrog_SetupWallCrawl', 'EnPametfrog_SetupClimbDownWall'],
+            code: [
+                'EnPametfrog_FallOffSnapper',
+                'EnPametfrog_SetupWallCrawl',
+                'EnPametfrog_SetupClimbDownWall',
+            ],
         },
-        { actor: 'En_Bigpamet', hurts: ['bomb', 'groundPound', 'flowerLaunch'], code: ['func_80A286C0'] },
+        {
+            actor: 'En_Bigpamet',
+            hurts: ['bomb', 'groundPound', 'flowerLaunch'],
+            code: ['func_80A286C0'],
+        },
     ],
     Octorok: [
         {
             actor: 'En_Okuta',
+            when: 'only the blue one is hard, and the game never places it',
             hurts: ['arrow', 'hookshot'],
             code: ['EnOkuta_SetupHide', 'EnOkuta_Projectile_Fly'],
         },
     ],
     Wallmaster: [
-        { actor: 'En_Wallmas', hurts: ['sword', 'arrow'], stuns: ['nut'], harmless: ['hookshot'] },
+        {
+            actor: 'En_Wallmas',
+            hurts: ['sword', 'arrow'],
+            stuns: ['nut'],
+            harmless: ['hookshot'],
+        },
     ],
     /* func_80877278 is a bomb by its mouth, func_80877E60 the bomb going off inside */
     Dodongo: [
-        { actor: 'En_Dodongo', inCode: ['bomb'], code: ['EnDodongo_Init', 'EnDodongo_Update', 'func_80877278', 'func_80877E60'] },
+        {
+            actor: 'En_Dodongo',
+            inCode: ['bomb'],
+            code: ['EnDodongo_Init', 'EnDodongo_Update', 'func_80877278', 'func_80877E60'],
+        },
     ],
     Keese: KEESE,
     'Fire Keese': KEESE,
     'Ice Keese': KEESE,
     Tektite: [
-        { actor: 'En_Tite', hurts: ['any'], stuns: ['nut'], harmless: ['hookshot'] },
+        {
+            actor: 'En_Tite',
+            when: 'hard only while the blue one slides on ice',
+            hurts: ['any'],
+            stuns: ['nut'],
+            harmless: ['hookshot'],
+        },
     ],
-    Peahat: [{ actor: 'En_Peehat', code: ['EnPeehat_Update'] }],
+    Peahat: [{ actor: 'En_Peehat', code: ['EnPeehat_Update', 'func_808986A4'] }],
     Dinolfos: [
         {
             actor: 'En_Dinofos',
+            when: 'sidesteps arrows and the hookshot close in front; it does not watch for a nut',
             pulls: 'you',
             stuns: ['nut'],
             harmless: ['hookshot'],
+            inCode: ['arrow'],
             code: ['EnDinofos_Dodge', 'EnDinofos_BreatheFire', 'EnDinofos_Slash'],
         },
     ],
-    Shabom: [{ actor: 'En_Bubble', hurts: ['sword', 'goronPunch'], inCode: ['arrow'], code: ['EnBubble_Update'] }],
+    Shabom: [
+        {
+            actor: 'En_Bubble',
+            hurts: ['sword', 'goronPunch'],
+            inCode: ['arrow'],
+            code: ['EnBubble_Update'],
+        },
+    ],
     /* func_808A6220: which side takes what */
     Skulltula: [
         {
@@ -138,7 +183,12 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
         },
     ],
     'Death Armos': [
-        { actor: 'En_Famos', hurts: ['lightArrow'], only: 'code', code: ['EnFamos_UpdateFlipStatus', 'EnFamos_DeathSlam'] },
+        {
+            actor: 'En_Famos',
+            hurts: ['lightArrow'],
+            only: 'code',
+            code: ['EnFamos_UpdateFlipStatus', 'EnFamos_DeathSlam'],
+        },
     ],
     Armos: [
         {
@@ -150,7 +200,9 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
     ],
     'Deku Baba': [
         {
-            actor: 'En_Dekubaba', pulls: 'you',
+            actor: 'En_Dekubaba',
+            when: 'hard while folded up on the ground, soft from the lunge on',
+            pulls: 'you',
             hurts: ['sword', 'arrow'],
             stuns: ['nut'],
             harmless: ['hookshot'],
@@ -159,28 +211,56 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
     ],
     'Mad Scrub': [{ actor: 'En_Dekunuts', hurts: ['any'] }],
     'Red Bubble': [
-        { actor: 'En_Bbfall', hurts: ['any'], stuns: ['nut'], harmless: ['hookshot'] },
+        {
+            actor: 'En_Bbfall',
+            hurts: ['any'],
+            stuns: ['nut'],
+            harmless: ['hookshot'],
+        },
     ],
     'Blue Bubble': [
-        { actor: 'En_Bb', hurts: ['sword'], stuns: ['nut', 'hookshot'], code: ['EnBb_SetupDamage'] },
+        {
+            actor: 'En_Bb',
+            hurts: ['sword'],
+            stuns: ['nut', 'hookshot'],
+            code: ['EnBb_SetupDamage'],
+        },
     ],
     Gomess: [
         {
             actor: 'En_Death',
+            when: 'soft once the bats are gone; it can bat a shot away as it comes',
             hurts: ['lightArrow', 'sword', 'arrow'],
             code: ['EnDeath_UpdateCore', 'EnDeath_UpdateDamage'],
         },
     ],
     /* func_808CCDE4: a hit on the eye from the side it looks to */
-    Beamos: [{ actor: 'En_Vm', hurts: ['bomb', 'powderKeg'], only: 'table', code: ['func_808CCDE4'] }],
+    Beamos: [
+        {
+            actor: 'En_Vm',
+            hurts: ['bomb', 'powderKeg'],
+            only: 'table',
+            code: ['func_808CCDE4'],
+        },
+    ],
     Floormaster: [
-        { actor: 'En_Floormas', hurts: ['sword', 'arrow', 'goronPunch'], harmless: ['hookshot'], code: ['func_808D08D0'] },
+        {
+            actor: 'En_Floormas',
+            when: 'hard from its hover until it lands, and while it splits',
+            hurts: ['sword', 'arrow', 'goronPunch'],
+            harmless: ['hookshot'],
+            code: ['func_808D08D0', 'func_808D1380'],
+        },
     ],
     Gibdo: REDEAD,
     ReDead: REDEAD,
     'ReDead / Gibdo': REDEAD,
     Skullwalltula: [
-        { actor: 'En_Sw', table: 'sDamageTable', hurts: ['arrow', 'hookshot', 'zoraFins'] },
+        {
+            actor: 'En_Sw',
+            table: 'sDamageTable',
+            hurts: ['arrow', 'hookshot', 'zoraFins'],
+        },
     ],
     Shellblade: [
         {
@@ -196,10 +276,18 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
             code: ['EnBigslime_SetPlayerParams', 'EnBigslime_BreakIntoMinislime'],
         },
     ],
-    'Mini Baba': [{ actor: 'En_Karebaba', hurts: ['any'], nothing: ['nut'] }],
+    'Mini Baba': [
+        {
+            actor: 'En_Karebaba',
+            when: 'hard while folded up, soft once upright',
+            hurts: ['any'],
+            nothing: ['nut'],
+        },
+    ],
     'Like Like': [
         {
-            actor: 'En_Rr', pulls: 'you',
+            actor: 'En_Rr',
+            pulls: 'you',
             hurts: ['arrow', 'sword'],
             stuns: ['zoraFins'],
             harmless: ['hookshot'],
@@ -234,15 +322,40 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
     'Aviel (Pirate Leader)': PIRATE_LEADER,
     'Pirate Leader': PIRATE_LEADER,
     Wolfos: [
-        { actor: 'En_Wf', table: 'sDamageTable1', pulls: 'you', stuns: ['nut'], harmless: ['hookshot'] },
-        { actor: 'En_Wf', table: 'sDamageTable2', pulls: 'you', stuns: ['nut'], harmless: ['hookshot'] },
+        {
+            actor: 'En_Wf',
+            table: 'sDamageTable1',
+            when: 'blocks or backflips from arrows and the hookshot close in front; it does not watch for a nut',
+            pulls: 'you',
+            stuns: ['nut'],
+            harmless: ['hookshot'],
+            inCode: ['arrow'],
+            code: ['func_8099408C'],
+        },
+        {
+            actor: 'En_Wf',
+            table: 'sDamageTable2',
+            when: 'blocks or backflips from arrows and the hookshot close in front; it does not watch for a nut',
+            pulls: 'you',
+            stuns: ['nut'],
+            harmless: ['hookshot'],
+            inCode: ['arrow'],
+            code: ['func_8099408C'],
+        },
     ],
     Stalchild: [{ actor: 'En_Skb', hurts: ['any'] }],
     Guay: [{ actor: 'En_Crow', hurts: ['any'] }],
-    'Blade Trap': [{ actor: 'Obj_Toge', inCode: ['iceArrow'], code: ['ObjToge_Update', 'func_809A481C'] }],
+    'Blade Trap': [
+        {
+            actor: 'Obj_Toge',
+            inCode: ['iceArrow'],
+            code: ['ObjToge_Update', 'func_809A481C'],
+        },
+    ],
     Dragonfly: [
         {
-            actor: 'En_Grasshopper', pulls: 'it',
+            actor: 'En_Grasshopper',
+            pulls: 'it',
             hurts: ['arrow'],
             harmless: ['hookshot'],
             code: ['EnGrasshopper_LowerTail', 'EnGrasshopper_Attack'],
@@ -251,6 +364,7 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
     Garo: [
         {
             actor: 'En_Jso',
+            when: 'hard while he guards, soft from the dash until just after the slash',
             hurts: ['fireArrow', 'iceArrow', 'lightArrow', 'arrow'],
             code: ['EnJso_Guard', 'EnJso_DashAttack', 'EnJso_WaitAfterSlash'],
         },
@@ -258,6 +372,7 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
     'Garo Master': [
         {
             actor: 'En_Jso2',
+            when: 'hard until he slashes, soft until just after it',
             code: ['EnJso2_Guard', 'EnJso2_DashAttack', 'EnJso2_WaitAfterSlash', 'EnJso2_BlowUp'],
         },
     ],
@@ -268,7 +383,11 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
             hurts: ['arrow', 'sword'],
             code: ['EnKnight_FallOver', 'EnKnight_GetBackUp', 'EnKnight_Die'],
         },
-        { actor: 'En_Knight', table: 'sDamageTableFallenOver', hurts: ['arrow', 'mirrorLight'] },
+        {
+            actor: 'En_Knight',
+            table: 'sDamageTableFallenOver',
+            hurts: ['arrow', 'mirrorLight'],
+        },
         { actor: 'Boss_06', inCode: ['fireArrow'], code: ['Boss06_Update'] },
     ],
     Odolwa: [
@@ -287,7 +406,11 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
             hurts: ['fireArrow', 'sword'],
             code: ['Boss02_Twinmold_Update', 'Boss02_Tail_Update'],
         },
-        { actor: 'Boss_02', table: 'sRedTwinmoldDamageTable', hurts: ['iceArrow', 'sword'] },
+        {
+            actor: 'Boss_02',
+            table: 'sRedTwinmoldDamageTable',
+            hurts: ['iceArrow', 'sword'],
+        },
     ],
     Gyorg: [
         {
@@ -296,7 +419,13 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
             code: ['Boss03_UpdateCollision', 'Boss03_Stunned'],
         },
     ],
-    Wart: [{ actor: 'Boss_04', hurts: ['arrow', 'hookshot', 'sword'], code: ['Boss04_Update'] }],
+    Wart: [
+        {
+            actor: 'Boss_04',
+            hurts: ['arrow', 'hookshot', 'sword'],
+            code: ['Boss04_Update'],
+        },
+    ],
     'Bio Deku Baba': [
         {
             actor: 'Boss_05',
@@ -304,7 +433,12 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
             hurts: ['arrow', 'hookshot', 'zoraFins'],
             code: ['Boss05_LilyPadWithHead_UpdateDamage', 'Boss05_FallingHead_Fall'],
         },
-        { actor: 'Boss_05', table: 'sWalkingHeadDamageTable', hurts: ['sword'], stuns: ['nut'] },
+        {
+            actor: 'Boss_05',
+            table: 'sWalkingHeadDamageTable',
+            hurts: ['sword'],
+            stuns: ['nut'],
+        },
     ],
     Majora: [
         {
@@ -313,21 +447,41 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
             hurts: ['arrow', 'zoraFins', 'sword'],
             code: ['Boss07_Mask_UpdateDamage', 'Boss07_Mask_Stunned'],
         },
-        { actor: 'Boss_07', table: 'sMajorasIncarnationDamageTable', hurts: ['any'] },
-        { actor: 'Boss_07', table: 'sMajorasWrathDamageTable', hurts: ['any'], code: ['Boss07_Wrath_UpdateDamage'] },
+        {
+            actor: 'Boss_07',
+            table: 'sMajorasIncarnationDamageTable',
+            hurts: ['any'],
+        },
+        {
+            actor: 'Boss_07',
+            table: 'sMajorasWrathDamageTable',
+            hurts: ['any'],
+            code: ['Boss07_Wrath_UpdateDamage'],
+        },
     ],
     Snapper: [
         {
             actor: 'En_Kame',
+            when: 'hard in its shell, soft once flipped',
             hurts: ['bomb', 'flowerLaunch'],
             inCode: ['groundPound'],
-            code: ['EnKame_SetupFlip', 'EnKame_RetreatIntoShell', 'EnKame_Flip', 'EnKame_UpdateDamage'],
+            code: [
+                'EnKame_SetupFlip',
+                'EnKame_RetreatIntoShell',
+                'EnKame_Flip',
+                'EnKame_UpdateDamage',
+            ],
         },
-        { actor: 'En_Bigpamet', hurts: ['bomb', 'groundPound', 'flowerLaunch'], code: ['func_80A286C0'] },
+        {
+            actor: 'En_Bigpamet',
+            hurts: ['bomb', 'groundPound', 'flowerLaunch'],
+            code: ['func_80A286C0'],
+        },
     ],
     Chuchu: [
         {
-            actor: 'En_Slime', pulls: 'it',
+            actor: 'En_Slime',
+            pulls: 'it',
             hurts: ['sword', 'arrow', 'bomb'],
             harmless: ['goronPunch', 'bubble', 'hookshot'],
             code: ['EnSlime_ReactToBluntHit'],
@@ -338,6 +492,7 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
     Nejiron: [
         {
             actor: 'En_Baguo',
+            when: 'hard as it comes up; a hookshot, fins or a bomb set it off once it rolls',
             hurts: ['hookshot', 'zoraFins', 'bomb'],
             harmless: ['arrow'],
             code: ['EnBaguo_CheckForDetonation', 'EnBaguo_Roll'],
@@ -353,12 +508,18 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
             inCode: ['nut'],
             code: ['EnWiz_Appear', 'EnWiz_UpdateDamage', 'EnWiz_WindUp'],
         },
-        { actor: 'En_Wiz', table: 'sIceWizrobeDamageTable', hurts: ['arrow', 'hookshot'], code: ['EnWiz_Appear'] },
+        {
+            actor: 'En_Wiz',
+            table: 'sIceWizrobeDamageTable',
+            hurts: ['arrow', 'hookshot'],
+            code: ['EnWiz_Appear'],
+        },
     ],
     Boe: [{ actor: 'En_Mkk', hurts: ['any'] }],
     'Real Bombchu': [
         {
-            actor: 'En_Rat', pulls: 'it',
+            actor: 'En_Rat',
+            pulls: 'it',
             hurts: ['arrow'],
             stuns: ['nut'],
             harmless: ['hookshot'],
@@ -370,6 +531,7 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
     Eyegore: [
         {
             actor: 'En_Egol',
+            when: 'shuts its eye to shots as it walks or fires, not while bent down after a slam',
             hurts: ['arrow', 'hookshot', 'bomb'],
             nothing: ['sword'],
             code: ['EnEgol_SlamWait', 'EnEgol_CollisionCheck', 'EnEgol_Laser'],
@@ -393,8 +555,13 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
     Goht: [
         {
             actor: 'Boss_Hakugin',
+            when: 'his body is hard until he is downed, but his damage code takes the blow itself, so arrows still count',
             hurts: ['spikedRoll', 'arrow', 'bomb'],
-            code: ['BossHakugin_UpdateCrushingRocksCollision', 'BossHakugin_UpdateDamage', 'BossHakugin_Downed'],
+            code: [
+                'BossHakugin_UpdateCrushingRocksCollision',
+                'BossHakugin_UpdateDamage',
+                'BossHakugin_Downed',
+            ],
         },
     ],
     Eeno: [
@@ -408,6 +575,7 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
     'Poe Sister': [
         {
             actor: 'En_Po_Sisters',
+            when: 'hard while she spins, untouchable while faded out',
             hurts: ['arrow', 'hookshot', 'sword'],
             code: ['EnPoSisters_MegCloneVanish', 'EnPoSisters_SpinToInvis'],
         },
@@ -419,17 +587,32 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
             code: ['EnPp_Mask_Detach', 'EnPp_UpdateDamage'],
         },
     ],
-    Poe: [{ actor: 'En_Poh', pulls: 'it', harmless: ['hookshot'], code: ['func_80B2D7D4'] }],
+    Poe: [
+        {
+            actor: 'En_Poh',
+            pulls: 'it',
+            harmless: ['hookshot'],
+            code: ['func_80B2D7D4'],
+        },
+    ],
     'Big Poe': [
         {
-            actor: 'En_Bigpo', pulls: 'it',
+            actor: 'En_Bigpo',
+            when: 'hard while it spins',
+            pulls: 'it',
             hurts: ['arrow', 'sword'],
             harmless: ['hookshot'],
             code: ['EnBigpo_SetupSpinUp', 'EnBigpo_SpinAttack', 'EnBigpo_ApplyDamage'],
         },
     ],
     Leever: [
-        { actor: 'En_Neo_Reeba', pulls: 'it', hurts: ['sword', 'arrow'], harmless: ['hookshot'], nothing: ['nut'] },
+        {
+            actor: 'En_Neo_Reeba',
+            pulls: 'it',
+            hurts: ['sword', 'arrow'],
+            harmless: ['hookshot'],
+            nothing: ['nut'],
+        },
     ],
     'Deep Python': [
         {
@@ -441,6 +624,7 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
     'Fighter Pirate': [
         {
             actor: 'En_Kaizoku',
+            when: 'hard while she blocks, and she jumps from arrows and the hookshot',
             stuns: ['nut', 'zoraFins'],
             inCode: ['arrow'],
             code: ['EnKaizoku_Block', 'EnKaizoku_DodgeRanged', 'EnKaizoku_PlayerLoss'],
@@ -454,5 +638,12 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
             code: ['func_80C0E618', 'func_80C0C610'],
         },
     ],
-    Takkuri: [{ actor: 'En_Thiefbird', hurts: ['any'], code: ['func_80C12B1C'] }],
+    Takkuri: [
+        {
+            actor: 'En_Thiefbird',
+            when: 'swerves from shots only as it flies off with something',
+            hurts: ['any'],
+            code: ['func_80C12B1C'],
+        },
+    ],
 };
