@@ -58,7 +58,7 @@ const BOTTLES: CollectibleEntry[] = [
         id: 'bottle_aroma',
         name: "Madame Aroma's Chateau Romani",
         locationId: 'milk_bar',
-        where: "Bring her Kafei's letter to his mother, late on the last night. It comes from helping Kafei and Anju: the man at the Curiosity Shop's back door hands it over on the Final Day.",
+        where: "Bring her Kafei's letter to his mother on the last night, between 6 PM and 9 PM: from 10 PM the door wants Romani's Mask. The letter comes from helping Kafei and Anju: the man at the Curiosity Shop's back door hands it over on the Final Day.",
         needItems: ['kafeis_mask'],
         collectedBy: mmWeekEvent(57, 0x08), // EnAl
         pinId: 'act_r0_6',

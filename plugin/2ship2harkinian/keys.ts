@@ -37,8 +37,7 @@ const SMALL_KEYS: Record<Temple['id'], readonly Find[]> = {
         }),
         snowhead(1, {
             name: 'Broken bridge room',
-            where: 'Beat the Freezards and the chest is there, in ice on the west side. A Fire Arrow melts it.',
-            needItems: ['fire_arrows'],
+            where: 'Beat the Freezards and the chest is there, in ice on the west side. A Fire Arrow melts it, or get round it with the Hookshot or as a Zora.',
         }),
     ],
     great_bay: [
@@ -66,7 +65,7 @@ const SMALL_KEYS: Record<Temple['id'], readonly Find[]> = {
         }),
         stoneTower(5, {
             name: 'Death Armos passage',
-            where: 'Temple upside down, in the room with the Poes. Leave a statue on the floor switch with the Elegy of Emptiness to put out the fire round the chest.',
+            where: 'Temple upside down, in the room with the Poes. Fire rings the chest until the floor switch is held down: the Elegy of Emptiness leaves a statue on it.',
             needItems: ['deku_mask', 'song_elegy'],
         }),
     ],

@@ -96,7 +96,7 @@ const WOODFALL: Find[] = [
     }),
     woodfall.loose(45, {
         name: 'Room before the boss: burning pillar',
-        where: "In a bubble inside the ring of fire on a pillar. Pop it with an arrow and call the fairy over in the Great Fairy's Mask, or put the fire out with the crystal switch and glide there.",
+        where: "In a bubble inside the ring of fire on a pillar. Glide there once the crystal switch has put the fire out, or shoot the bubble and let the Great Fairy's Mask draw the fairy to you.",
         needItems: ['heros_bow'],
     }),
 ];
@@ -124,7 +124,7 @@ const SNOWHEAD: Find[] = [
     }),
     snowhead.chest(20, {
         name: 'Tall hall: lava floor',
-        where: 'At the very bottom. Cross the lava as a Goron and pound the big switch: the chest appears in another pit.',
+        where: "At the very bottom. Pound the large switch there as a Goron, whom the lava can't hurt, and the chest comes up in the next hollow.",
         needItems: ['goron_mask'],
     }),
     snowhead.chest(23, {
@@ -133,11 +133,11 @@ const SNOWHEAD: Find[] = [
     }),
     snowhead.chest(21, {
         name: 'Stacked blocks room: ledge',
-        where: 'Push the two blocks as far west as they go and the chest appears on the high ledge. Hook up to it, or come in from the compass room above and cross on the blocks.',
+        where: 'The chest comes up on the high ledge when both blocks stand at the west end. Hook up to it, or come in from the compass room above and cross on the blocks.',
     }),
     snowhead.broken(30, {
         name: 'Compass room: crate',
-        where: "In the crate on top of a pillar. Break it with a well-timed bomb and call the fairy down in the Great Fairy's Mask.",
+        where: "A crate stands on a pillar out of reach. Throw a bomb so it goes off up there, and call the fairy down in the Great Fairy's Mask.",
         needItems: ['great_fairys_mask'],
     }),
     snowhead.chest(25, {
@@ -207,7 +207,8 @@ const GREAT_BAY: Find[] = [
     }),
     greatBay.broken(29, {
         name: 'Compass room: pipe tunnel',
-        where: 'In a pot in the tunnel out to the whirlpool. The current only lets a Zora in once the water runs the other way.',
+        where: 'In a pot in the tunnel out to the whirlpool. Swim in from the compass room; from the whirlpool side the current keeps you out until the water runs the other way.',
+        needItems: ['zora_mask'],
     }),
     greatBay.chest(21, {
         name: 'North green pipe room',

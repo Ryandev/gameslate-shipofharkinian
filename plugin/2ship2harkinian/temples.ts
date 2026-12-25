@@ -61,7 +61,8 @@ export interface Find {
 
 /**
  * A temple's finds as rows. Stone Tower's temple has two maps with the same finds on both, so each
- * find has a row per map, and only the one for the way up the temple is now is in the list.
+ * find has a row per map: upside down the list has that map's, anywhere else (Twinmold's lair too) the
+ * upright one's.
  */
 export function templeRows(
     prefix: string,
