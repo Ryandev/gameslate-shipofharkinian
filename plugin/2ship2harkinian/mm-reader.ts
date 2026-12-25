@@ -1,6 +1,8 @@
 import type { Bytes } from '@gameslate/sdk';
 import type { GameMemory, PluginSession } from '@gameslate/sdk/plugin';
 import { seqlockSample } from '@gameslate/sdk/plugin';
+import type { ObjectNotesLayout } from '../zelda/enemy-health.js';
+import { withHealth } from '../zelda/enemy-health.js';
 import type { ActorLayout } from '../zelda/live.js';
 import {
     fieldsOf,
@@ -14,6 +16,8 @@ import {
 import { getMmEnemyLabel, getMmNpcLabel } from './actors.js';
 import type { MmSceneFlags, TwoShipRawSnapshot } from './decode.js';
 import { decodeTwoShipSnapshot } from './decode.js';
+import type { MmEnemyFields } from './enemy-health.js';
+import { mmHealthRule } from './enemy-health.js';
 import { dungeonIndexForScene } from './ids.js';
 
 /*
@@ -86,6 +90,14 @@ export interface MmControl {
     transModeOff: number;
 }
 
+/** Where a build keeps the enemies' health (optional: without it none is sent). */
+export interface MmEnemyHealth extends MmEnemyFields {
+    healthAt: number;
+    initAt: number;
+    drawAt: number;
+    notes: ObjectNotesLayout;
+}
+
 export interface MmBuild {
     save: Record<SaveField, number>;
     play: Record<PlayField, number>;
@@ -99,6 +111,7 @@ export interface MmBuild {
     control?: MmControl;
     /** the rooms entered within a PermanentSceneFlags entry, for a build where it's verified */
     permSceneRooms?: number;
+    enemyHealth?: MmEnemyHealth;
 }
 
 /** Where a running game keeps its state. */
@@ -231,12 +244,21 @@ function readControl(reader: GameMemory, b: MmBuild, play: bigint, link: bigint)
     };
 }
 
+/** The live enemies, with their health where the build has it; null when a read failed. */
+function readEnemies(reader: GameMemory, b: MmBuild, play: bigint): Snapshot['enemies'] | null {
+    const heads = [b.play.enemyActorFirst, b.play.bossActorFirst].map(off => play + BigInt(off));
+    const listed = listEnemies(reader, heads, b.actor, getMmEnemyLabel);
+    if (listed === null) return null;
+    const health = b.enemyHealth;
+    if (!health) return listed.map(e => e.actor);
+    return withHealth(reader, listed, { ...health, ruleFor: enemy => mmHealthRule(enemy, health) });
+}
+
 /** What PlayState holds, or null when the enemies couldn't be read. */
 function readPlay(reader: GameMemory, b: MmBuild, play: bigint): LiveFields | null {
     const at = (off: number): bigint => play + BigInt(off);
-    const heads = [at(b.play.enemyActorFirst), at(b.play.bossActorFirst)];
-    const listed = listEnemies(reader, heads, b.actor, getMmEnemyLabel);
-    if (listed === null) return null;
+    const enemies = readEnemies(reader, b, play);
+    if (enemies === null) return null;
     const { sceneRoom, ...scalars } = readPlayScalars(reader, b, at);
     const p = b.actor.platform;
     const linkAt = readPtrAt(reader, at(b.play.playerActorFirst), p);
@@ -249,7 +271,7 @@ function readPlay(reader: GameMemory, b: MmBuild, play: bigint): LiveFields | nu
         roomId: sceneRoom ?? linkRoom,
         pos: link ? link.pos : null,
         yawU16: link ? link.yawU16 : 0,
-        enemies: listed.map(e => e.actor),
+        enemies,
         npcs: readNpcs(
             reader,
             [at(b.play.npcActorFirst), at(b.play.propActorFirst), at(b.play.itemActionActorFirst)],

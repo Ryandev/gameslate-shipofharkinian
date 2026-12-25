@@ -53,3 +53,12 @@ P(cycleSceneFlags_collectible, (int)offsetof(CycleSceneFlags, collectible));
 P(permSceneFlags_rooms, (int)offsetof(PermanentSceneFlags, rooms));
 P(permSceneFlags_size, sizeof(PermanentSceneFlags));
 P(cycleSceneFlags_clearedRoom, (int)offsetof(CycleSceneFlags, clearedRoom));
+
+/* enemies' health (offsets.ts TWOSHIP_ENEMY_HEALTH_4_0_2): 203 (as offsets.ts has it), the
+ * actor's init function, cleared once it has run, 352, and draw function, 376, then the Poe Sister's own number, 315, and
+ * Meg's, 80 */
+P(actor_health, (int)offsetof(Actor, colChkInfo.health));
+P(actor_init, (int)offsetof(Actor, init));
+P(actor_draw, (int)offsetof(Actor, draw));
+P(actor_hintId, (int)offsetof(Actor, hintId));
+P(hint_poe_sister_meg, TATL_HINT_ID_POE_SISTER_MEG);

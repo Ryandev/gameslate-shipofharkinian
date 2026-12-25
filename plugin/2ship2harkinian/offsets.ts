@@ -92,6 +92,19 @@ export const TWOSHIP_PLAY_BYTES_4_0_2 = 0x1b2b0;
 /* offsetof(PermanentSceneFlags, rooms) on that build (the same probe, 2026-12-23) */
 export const TWOSHIP_PERM_SCENE_ROOMS_4_0_2 = 0x18;
 
+/*
+ * Enemies' health (enemy-health.ts): the actor's own fields are the probe's. 2Ship's notes of each
+ * actor's full health are C++ of its own, and the program exports a name for their id only, not for
+ * where they are kept: both read on 2026-12-25 from the official 2s2h.elf, by the build id below, in the code of
+ * ObjectExtension::GetInstance and GetActorMaximumHealth (README, Builds).
+ */
+export const TWOSHIP_ENEMY_HEALTH_4_0_2 = {
+    initAt: 0x160,
+    drawAt: 0x178,
+    hintId: 0x13b,
+    notes: { instance: 0x27c4f20, maximumHealthId: 0x26f8518 },
+} as const;
+
 /* ELF build ids the offsets above were verified against (memory-offsets.md). */
 export const TWOSHIP_SUPPORTED_BUILDS: ReadonlyMap<string, { region: string }> = new Map([
     ['6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86', { region: '2s2h-4.0.2-linux-x64' }],

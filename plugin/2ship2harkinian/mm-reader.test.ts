@@ -12,8 +12,9 @@ import {
     mmSavedSwitchSetBy,
     mmSwitchSet,
 } from '../zelda/live.js';
+import { fakeNotes, type FakeNote } from '../zelda/fake-notes.js';
 import { readWeekEventReg } from './mm-reader.js';
-import { TWOSHIP_CONTROL_4_0_2, TWOSHIP_OFFSETS_4_0_2 } from './offsets.js';
+import { TWOSHIP_CONTROL_4_0_2, TWOSHIP_ENEMY_HEALTH_4_0_2, TWOSHIP_OFFSETS_4_0_2 } from './offsets.js';
 import { MM_N64_CONTROL, MM_N64_OFFSETS, MM_N64_SYMBOLS } from './offsets-n64.js';
 import { twoShipPlugin } from './source.js';
 import { mmN64Plugin } from './source-n64.js';
@@ -37,6 +38,16 @@ interface SceneFlagWords {
 /** a temple's scene in place of South Clock Town, with its small-key byte */
 type Dungeon = { sceneId: number; slot: number; keysByte: number };
 
+/** A live enemy: its health as the actor holds it, and as 2Ship noted it when it was set up. */
+interface TestEnemy {
+    id: number;
+    params?: number;
+    left: number;
+    noted?: number;
+    hint?: number;
+    undrawn?: true;
+}
+
 /** A memory with the save, a PlayState and Link written at a build's offsets. */
 function memoryOf(build: {
     bigEndian: boolean;
@@ -55,6 +66,7 @@ function memoryOf(build: {
     /** live NPCs standing apart, in list order */
     npcs?: readonly { id: number; params: number }[];
     flags?: SceneFlagWords;
+    enemies?: { head: 'enemyActorFirst' | 'bossActorFirst'; list: readonly TestEnemy[] };
 }): GameMemory {
     const ram = new Uint8Array(RAM_BYTES);
     const v = new DataView(ram.buffer);
@@ -126,13 +138,30 @@ function memoryOf(build: {
         ptr(actor + a.update, build.play);
         link = actor + a.next;
     }
+    let enemyLink = build.play + p[build.enemies?.head ?? 'enemyActorFirst'];
+    const noted: FakeNote[] = [];
+    for (const [i, e] of (build.enemies?.list ?? []).entries()) {
+        const actor = build.link + 0x1_0000 + 0x400 * i;
+        ptr(enemyLink, actor);
+        v.setInt16(at(actor) + a.id, e.id, le);
+        v.setUint16(at(actor) + a.params, e.params ?? 0, le);
+        v.setFloat32(at(actor) + a.worldPos, 10 * i, le);
+        ptr(actor + a.update, build.play);
+        ram[at(actor) + a.health] = e.left;
+        ram[at(actor) + TWOSHIP_ENEMY_HEALTH_4_0_2.drawAt] = e.undrawn ? 0 : 1;
+        ram[at(actor) + TWOSHIP_ENEMY_HEALTH_4_0_2.hintId] = e.hint ?? 0xff;
+        if (e.noted !== undefined) noted.push({ object: BigInt(actor), value: e.noted });
+        enemyLink = actor + a.next;
+    }
+    const notes = fakeNotes(TWOSHIP_ENEMY_HEALTH_4_0_2.notes, noted);
     return {
         buildId: null,
         commandLine: [],
-        moduleBase: 0n,
+        moduleBase: notes.moduleBase,
         read: (address, n) => {
             const i = Number(address) - build.base;
-            return i >= 0 && i + n <= RAM_BYTES ? new Bytes(ram.slice(i, i + n)) : null;
+            const got = i >= 0 && i + n <= RAM_BYTES ? ram.slice(i, i + n) : notes.read(address, n);
+            return got ? new Bytes(got) : null;
         },
         isValidRange: (address, n) =>
             Number(address) >= build.base && Number(address) - build.base + n <= RAM_BYTES,
@@ -147,8 +176,10 @@ const pc = (
     dungeon?: Dungeon,
     npcs?: readonly { id: number; params: number }[],
     flags?: SceneFlagWords,
+    enemies?: Parameters<typeof memoryOf>[0]['enemies'],
 ) =>
     memoryOf({
+        enemies,
         npcs,
         flags,
         strayFairies,
@@ -165,8 +196,15 @@ const pc = (
     });
 
 const N64_BASE = 0x8000_0000;
-const n64 = (main: number, strayFairies?: number, dungeon?: Dungeon, flags?: SceneFlagWords) =>
+const n64 = (
+    main: number,
+    strayFairies?: number,
+    dungeon?: Dungeon,
+    flags?: SceneFlagWords,
+    enemies?: Parameters<typeof memoryOf>[0]['enemies'],
+) =>
     memoryOf({
+        enemies,
         flags,
         strayFairies,
         dungeon,
@@ -419,4 +457,172 @@ describe("Majora's Mask builds", () => {
             }
         },
     );
+});
+
+describe('MM-35, MM-36: enemies’ health', () => {
+    const enemiesOf = (memory: GameMemory) => twoShipPlugin.createSession(memory)?.poll()?.enemies;
+    const healthOf = (list: readonly TestEnemy[], head: 'enemyActorFirst' | 'bossActorFirst' = 'enemyActorFirst') =>
+        enemiesOf(pc(undefined, undefined, undefined, undefined, { head, list }))?.map(
+            ({ label, health, boss }) => ({ label, health, boss }),
+        );
+
+    it('hurt, at full, dead, and one 2Ship noted nothing of', () => {
+        expect(
+            healthOf([
+                { id: 0x19, left: 1, noted: 4 },
+                { id: 0x12, left: 3, noted: 3 },
+                { id: 0x01f3, left: 0, noted: 3 },
+                { id: 0x4c, left: 0xfe, noted: 8 }, // taken below 0
+                { id: 0xec, left: 2 },
+            ]),
+        ).toEqual([
+            { label: 'Dinolfos', health: { left: 1, full: 4 } },
+            { label: 'Tektite', health: { left: 3, full: 3 } },
+            { label: 'Poe' },
+            { label: 'ReDead' },
+            { label: 'Wolfos', health: { left: 2 } },
+        ]);
+    });
+
+    it('says nothing of an enemy whose hits the game doesn’t count', () => {
+        const none = [
+            0x1d, 0x2d, 0x47, 0x66, 0x8d, 0x9f, 0xfa, 0x103, 0x144, 0x155, 0x164, 0x16f, 0x17a, 0x1a8, 0x1d1, 0x21e,
+        ];
+        const read = healthOf(none.map(id => ({ id, left: 1, noted: 2 })));
+        expect(read).toHaveLength(none.length);
+        expect(read?.filter(e => e.health ?? e.boss)).toEqual([]);
+    });
+
+    it('gives an enemy that changes its form the full health of the form', () => {
+        expect(
+            healthOf([
+                { id: 0x07, params: 0, left: 2, noted: 3 }, // the Gekko alone
+                { id: 0x07, params: 3, left: 2, noted: 3 }, // on its Snapper
+                { id: 0x07, params: 5, left: 2, noted: 3 }, // in the scene between
+                { id: 0x4a, params: 0x8000, left: 2, noted: 3 }, // a Floormaster
+                { id: 0x4a, params: 0x10, left: 1, noted: 3 }, // a small one
+                { id: 0x01e6, params: 2, left: 1, noted: 2 },
+                { id: 0x01e6, params: 2, left: 1, noted: 2, undrawn: true }, // joined up again
+                { id: 0x01e6, params: 1, left: 1, noted: 2 }, // a large Eeno
+                { id: 0x01e6, params: 4, left: 1, noted: 2 }, // an Eeno's snowball
+                { id: 0x01e9, params: 0, left: 1, noted: 3 },
+                { id: 0x01e9, params: 8, left: 1, noted: 3 }, // a dead Hiploop's piece
+                { id: 0x012f, params: 201, left: 3, noted: 5, undrawn: true }, // a beaten remains
+                { id: 0x0208, params: 1, left: 4, noted: 10 },
+                { id: 0x0208, params: 3, left: 4, noted: 10 }, // a Big Poe's fire
+                { id: 0x012d, params: 4, left: 1, noted: 2 },
+                { id: 0x012d, params: 2, left: 1, noted: 2 }, // a lily pad with no head left
+            ])?.map(e => e.health),
+        ).toEqual([
+            { left: 2, full: 3 },
+            { left: 2, full: 6 },
+            undefined,
+            { left: 2, full: 3 },
+            { left: 1, full: 1 },
+            { left: 1, full: 2 },
+            undefined,
+            undefined,
+            undefined,
+            { left: 1, full: 3 },
+            undefined,
+            undefined,
+            { left: 4, full: 10 },
+            undefined,
+            { left: 1, full: 2 },
+            undefined,
+        ]);
+    });
+
+    it('shows no health for Meg, so nothing tells her from her copies', () => {
+        const sisters = [0x50, 0x51, 0x52, 0x53].map(hint => ({ id: 0x01e8, hint, left: 5, noted: 6 }));
+        expect(healthOf(sisters)?.map(e => e.health?.left)).toEqual([undefined, 5, 5, 5]);
+    });
+
+    it.each([
+        ['Odolwa', 0x0129, 0, 20],
+        ['Goht', 0x01dd, 0, 30],
+        ['Gyorg', 0x012b, 0, 10],
+        ['Twinmold', 0x012a, 0, 20],
+        ['Twinmold', 0x012a, 35, 20],
+        ['Majora', 0x012f, 10, 14],
+        ['Majora', 0x012f, 20, 30],
+        ['Majora', 0x012f, 30, 40],
+    ])('MM-36: %s (%i, %i) is a boss once hurt, until beaten', (label, id, params, full) => {
+        const at = (left: number) => healthOf([{ id, params, left, noted: full }], 'bossActorFirst');
+        expect(at(full)).toEqual([{ label, health: { left: full, full } }]);
+        expect(at(full - 1)).toEqual([{ label, health: { left: full - 1, full }, boss: true }]);
+        expect(at(0)).toEqual([{ label }]);
+    });
+
+    it('MM-36: a boss’s insects, trails, tail, seaweed and shots have none', () => {
+        const parts = [
+            [0x0129, 10],
+            [0x0129, 35],
+            [0x012a, 100],
+            [0x012a, 200],
+            [0x012b, 35],
+            [0x012f, 21],
+            [0x012f, 100],
+            [0x012f, 101],
+            [0x012f, 150],
+            [0x012f, 180],
+            [0x0115, 100],
+            [0x0115, 200],
+        ].map(([id = 0, params = 0]) => ({ id, params, left: 1, noted: 2 }));
+        const read = healthOf(parts, 'bossActorFirst');
+        expect(read).toHaveLength(parts.length);
+        expect(read?.filter(e => e.health ?? e.boss)).toEqual([]);
+    });
+
+    it('MM-36: a smaller fight, and Majora’s remains, have a bar but not the boss’s', () => {
+        const hurt = [
+            [0x0115, 0],
+            [0x0115, 35],
+            [0x012c, 0x64],
+            [0x43, 0],
+            [0x028f, 0],
+            [0x012f, 200],
+            [0x012f, 203],
+        ].map(([id = 0, params = 0]) => ({ id, params, left: 1, noted: 5 }));
+        const read = healthOf(hurt, 'bossActorFirst');
+        expect(read?.map(({ health, boss }) => ({ health, boss }))).toEqual(
+            hurt.map(() => ({ health: { left: 1, full: 5 } })),
+        );
+        /* 8 left while their intro plays, of the 5 2Ship notes: not yet the fight's count */
+        expect(
+            healthOf([200, 201].map((params, i) => ({ id: 0x012f, params, left: i ? 5 : 8, noted: 5 })), 'bossActorFirst')?.map(
+                e => e.health,
+            ),
+        ).toEqual([{ left: 8 }, { left: 5, full: 5 }]);
+    });
+
+    it('drops the sample when any address the health is read from can’t be', () => {
+        const memory = pc(undefined, undefined, undefined, undefined, {
+            head: 'enemyActorFirst',
+            list: [{ id: 0x19, left: 1, noted: 4 }],
+        });
+        const read: bigint[] = [];
+        const watch: GameMemory = { ...memory, read: (a, n) => (read.push(a), memory.read(a, n)) };
+        expect(enemiesOf(watch)?.map(e => e.health)).toEqual([{ left: 1, full: 4 }]);
+        const { enemyActorFirst, bossActorFirst } = TWOSHIP_OFFSETS_4_0_2.play;
+        const own = [0x40_0000 + enemyActorFirst, 0x40_0000 + bossActorFirst, 0x61_0000].map(off =>
+            BigInt(PC_BASE + off),
+        );
+        const inNotes = (a: bigint) =>
+            a > 0x10000n && (a < BigInt(PC_BASE) || a >= BigInt(PC_BASE + RAM_BYTES));
+        const notes = new Set(read.filter(a => own.includes(a) || inNotes(a)));
+        /* two list heads, the actor, the map's head, the note's id, a bucket, the way in and a node */
+        expect(notes.size).toBe(8);
+        for (const blocked of notes)
+            expect(enemiesOf({ ...memory, read: (a, n) => (a === blocked ? null : memory.read(a, n)) })).toBeUndefined();
+    });
+
+    it('none on the N64 cartridge, which notes no full health', () => {
+        const memory = n64(MM_N64_SYMBOLS.Play_Main, undefined, undefined, undefined, {
+            head: 'enemyActorFirst',
+            list: [{ id: 0x19, left: 1, noted: 4 }],
+        });
+        const enemies = mmN64Plugin.createSession(memory)?.poll()?.enemies;
+        expect(enemies?.map(({ label, health }) => ({ label, health }))).toEqual([{ label: 'Dinolfos' }]);
+    });
 });

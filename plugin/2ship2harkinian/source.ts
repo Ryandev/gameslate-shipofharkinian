@@ -17,6 +17,7 @@ import {
 import { createMmSession, type MmBuild } from './mm-reader.js';
 import {
     TWOSHIP_CONTROL_4_0_2,
+    TWOSHIP_ENEMY_HEALTH_4_0_2,
     TWOSHIP_OFFSETS_4_0_2 as O,
     TWOSHIP_PERM_SCENE_ROOMS_4_0_2,
     TWOSHIP_PLAY_BYTES_4_0_2,
@@ -28,13 +29,14 @@ import {
 const TWOSHIP_4_0_2: MmBuild = {
     save: O.save,
     play: O.play,
-    actor: { ...O.actor, bytes: 0x178, platform: PC_X64 },
+    actor: { ...O.actor, bytes: 0x180, platform: PC_X64 },
     /* the save proper, then the tail from fileNum, skipping the large gap between them */
     saveHeadBytes: 0x1040,
     saveTailBytes: 0x1260,
     playBytes: TWOSHIP_PLAY_BYTES_4_0_2,
     control: TWOSHIP_CONTROL_4_0_2,
     permSceneRooms: TWOSHIP_PERM_SCENE_ROOMS_4_0_2,
+    enemyHealth: { ...TWOSHIP_ENEMY_HEALTH_4_0_2, healthAt: O.actor.health },
 };
 
 export const twoShipPlugin: GamePlugin = {

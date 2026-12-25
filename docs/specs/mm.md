@@ -130,3 +130,11 @@
   rooms he hasn't been in this cycle, as OOT-35. _(the maintainer, 2026-12-24, with OOT-35)_
 - **MM-34** On a temple's map a pin goes with the room it is in, as OOT-36: at "Only what I've found" one in a
   room Link hasn't been in this cycle is neither drawn nor counted. _(2026-12-25, with OOT-36)_
+- **MM-35** A live enemy on 2 Ship 2 Harkinian's Map that has been hurt has a bar of what it has left, of
+  the full health 2Ship itself noted when the enemy appeared, as OOT-37: right for one hurt before the app
+  connected, none for a dead one, for one whose hits the game counts nowhere, for a Big Poe's fires and an
+  Eeno's snowballs, or for Meg among her copies; and a failed read drops the sample. _(the maintainer,
+  2026-12-24: "no enemy health bars", the core's #458)_
+- **MM-36** Odolwa, Goht, Gyorg, each Twinmold and Majora's Mask, Incarnation and Wrath have their bar along
+  the top of the Map from the first hit until they are beaten, and not before: their insects, tails, trails
+  and shots have none, and the remains beside Majora's Mask have an enemy's bar. _(#458)_
