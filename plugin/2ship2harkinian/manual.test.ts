@@ -20,8 +20,7 @@ const section = (id: string) => {
     return s;
 };
 const story = section(STORY_SECTION_ID).entries;
-/* a randomizer's own first line is no part of the story (MM-56) */
-const main = cat.missions.filter(m => m.group === 'main' && m.id !== 'randomizer');
+const main = cat.missions.filter(m => m.group === 'main');
 const reveal = (e: ReferenceEntry | undefined, s: GameState) =>
     e?.revealWhen ? evaluate(e.revealWhen, s, createEvaluationContext(cat, s)) : 'met';
 

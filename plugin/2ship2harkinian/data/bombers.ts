@@ -181,7 +181,7 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         rewardLabel: 'Letter to Kafei',
         needsText: 'The Room Key, or the Deku Flower upstairs',
         summary:
-            'Meet Anju in the downstairs kitchen and mail the letter before Day 2 afternoon.',
+            'Meet Anju in the downstairs kitchen and mail the letter before the Postman empties the boxes on the morning of Day 2.',
         completedByItems: ['letter_to_kafei', 'pendant_of_memories', 'couples_mask'],
     },
     {

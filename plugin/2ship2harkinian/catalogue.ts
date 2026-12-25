@@ -19,6 +19,7 @@ import {
 import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { PIECES_OF_HEART } from './hearts.js';
 import { itemEntries, mmManual } from './manual.js';
+import { walkthrough } from './walkthrough.js';
 import { MM_COUNTER_ROW } from '../zelda/counter-row.js';
 import {
     METER_COUNTERS,
@@ -154,20 +155,6 @@ const chapter = (m: Omit<CatalogueMission, 'group' | 'section'>): CatalogueMissi
     ...m,
     group: 'main',
     section: 'Main Story',
-});
-
-/* No line of the pack's can be drawn over a list, so it is the list's first row (MM-56): gone on
- * the plain game, and on the title, where the save type isn't read. */
-const NOT_THE_PLAIN_GAME: Condition = {
-    all: [{ not: { variant: 'vanilla' } }, { not: { at: 'file_select' } }],
-};
-const RANDOMIZER_NOTICE = chapter({
-    id: 'randomizer',
-    title: 'This is a randomizer file',
-    detail: 'The quests below are the ordinary game’s: items are elsewhere here, and the way through may not be the same.',
-    done: { variant: 'vanilla' },
-    availableWhen: NOT_THE_PLAIN_GAME,
-    revealWhen: NOT_THE_PLAIN_GAME,
 });
 
 const missions: CatalogueMission[] = [
@@ -396,7 +383,7 @@ export const catalogue: Catalogue = {
             slots: MM_BOSS_REMAINS.map(r => r.id),
         },
     ],
-    missions: [RANDOMIZER_NOTICE, ...missions],
+    missions,
     collectibles: [
         {
             id: 'pieces_of_heart',
@@ -425,4 +412,5 @@ export const catalogue: Catalogue = {
     itemGuide: [...maskGuide, ...itemEntries(items)],
     chips,
     pinRules,
+    walkthrough,
 };

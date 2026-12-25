@@ -5,7 +5,6 @@ import {
     createEvaluationContext,
     getCollectibleStatus,
     getMissionStatus,
-    isMissionAvailable,
     isPinCollected,
     isPinHidden,
     spoilerProblems,
@@ -520,16 +519,14 @@ describe('what the Song of Time does not undo', () => {
     });
 });
 
+/* The app says so in the walkthrough's place wherever the file's variant isn't the pack's own. */
 describe('MM-56: a randomizer file', () => {
-    const shown = (over: Partial<TwoShipRawSnapshot>) => {
-        const state = decodeTwoShipSnapshot(snapshot(over));
-        const ctx = createEvaluationContext(catalogue, state);
-        return catalogue.missions.filter(m => m.group === 'main' && isMissionAvailable(m, state, ctx)).map(m => m.id)[0];
-    };
-    it('says first of all that the quests are the ordinary game’s', () => expect(shown({ saveType: 1 })).toBe('randomizer'));
-    it('says nothing on the plain game', () => expect(shown({ saveType: 0 })).toBe('prologue'));
-    it.each([1, 2])('says nothing before a file is loaded (game mode %i)', gameMode =>
-        expect(shown({ gameMode, saveType: 0 })).toBe('prologue'));
+    it('is told the walkthrough is not for it, and the plain game is walked through', () => {
+        const shuffling = (saveType: number) =>
+            variantShuffling(decodeTwoShipSnapshot(snapshot({ saveType })), catalogue);
+        expect(catalogue.walkthrough?.chapters.length).toBeGreaterThan(0);
+        expect([0, 1].map(shuffling)).toEqual(['plain', 'unknown']);
+    });
 });
 
 describe('MM-58: facts of this game, not of the 3DS remake', () => {
