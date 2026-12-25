@@ -241,3 +241,7 @@
   opening its own chest with Show on map, and are not rows of Gear as well; Ref says what each is for. A bottle is
   counted on the Bottles card, and has a slot of its own only while the save names what is in it. _(the coordinator,
   2026-12-25, inventory review: "shown twice")_
+- **MM-85** In a Spider House the Gold Skulltulas card opens that house's 30, ticked by the game's own flags, each
+  with the room it's in, where, what it takes to reach and Show on map. Every token's pin has a row and every row a
+  pin. The Song of Time clears the ticks with the count, as the game does. _(the coordinator, 2026-12-25,
+  inventory review)_

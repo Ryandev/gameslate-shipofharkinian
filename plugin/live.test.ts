@@ -101,7 +101,7 @@ describe('in the sandbox', () => {
         );
         expect(open).toEqual({
             'ship-of-harkinian': ['heartContainers'],
-            '2ship2harkinian': ['skulltulas'],
+            '2ship2harkinian': [],
         });
     });
 

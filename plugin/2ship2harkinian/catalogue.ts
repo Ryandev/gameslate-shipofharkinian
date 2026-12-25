@@ -34,6 +34,7 @@ import {
 } from './keys.js';
 import { itemEntries, mmManual } from './manual.js';
 import { BOMB_BAG_SIZES, QUIVER_SIZES, SIZE_SETS, WALLET_SIZES } from './sizes.js';
+import { SKULLTULA_SET } from './skulltulas.js';
 import { walkthrough } from './walkthrough.js';
 import {
     METER_COUNTERS,
@@ -618,6 +619,7 @@ export const catalogue: Catalogue = {
         ...KEY_SETS,
         BOTTLE_SET,
         ...SIZE_SETS,
+        SKULLTULA_SET,
         {
             id: 'owl_statues',
             title: 'Owl Statues',
