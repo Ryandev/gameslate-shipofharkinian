@@ -1,4 +1,5 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import { DUNGEON_FINDS } from './carried.js';
 import { GUIDE_REFERENCE, usesOf } from './guide-reference.js';
 import { QUEST_ITEMS, QUEST_STATUS } from './quest-status.js';
 import { MANUAL } from './manual.js';
@@ -134,6 +135,7 @@ export const reference: ReferenceSection[] = [
         entries: SONGS.filter(s => s.warp).map(songEntry),
     },
     QUEST_ITEMS,
+    DUNGEON_FINDS,
     ...GUIDE_REFERENCE,
     {
         id: 'age_items',

@@ -17,6 +17,7 @@ import { missions } from './catalogue/missions.js';
 import { reference } from './catalogue/reference.js';
 import { walkthrough } from './catalogue/walkthrough.js';
 import { ITEM_GUIDE } from './catalogue/guide-reference.js';
+import { CARRIED_GUIDE, CARRIED_LAYOUT } from './catalogue/carried.js';
 import { CHEST_ITEMS, EQUIPMENT } from './catalogue/chests.js';
 import { HEARTS_SET } from './catalogue/hearts.js';
 import { KEY_SETS } from './catalogue/keys.js';
@@ -85,6 +86,7 @@ export const BOTTLES: CollectibleEntry[] = [
         name: 'Ruto’s letter',
         locationId: 'lake_hylia',
         where: 'A bottle in the shallows by the lab, holding the letter that moves King Zora.',
+        needItems: ['silver_scale'],
         collectedBy: RUTO_BOTTLE,
     },
     {
@@ -205,11 +207,11 @@ export const catalogue: Catalogue = {
     items: [...items, ...EQUIPMENT],
     counters,
     flagSets: ['gs', 'itemGetInf', 'eventChkInf', 'chests', 'collect', DUNGEON_ITEMS_SET],
-    inventoryLayouts,
+    inventoryLayouts: [...inventoryLayouts, CARRIED_LAYOUT],
     missions,
     collectibles,
     reference,
-    itemGuide: ITEM_GUIDE,
+    itemGuide: [...ITEM_GUIDE, ...CARRIED_GUIDE],
     walkthrough,
     chips,
     pinRules: [...MASTER_QUEST_PIN_RULES, ...chestItemRules(CHEST_ITEMS, AS_BUILT), ...ZELDA_ICON_RULES],

@@ -384,7 +384,9 @@ const SUBSCREEN_ITEMS: CatalogueSlot[] = [
 const SUBSCREEN_EQUIPMENT: CatalogueSlot[] = [
     'kokiri_sword',
     'master_sword',
-    'biggoron_sword',
+    /* one place in the game's grid for the two: the knife while it is the one held */
+    { id: 'biggoron_sword', when: { not: { has: 'giants_knife' } } },
+    { id: 'giants_knife', when: { has: 'giants_knife' } },
     'deku_shield',
     'hylian_shield',
     'mirror_shield',

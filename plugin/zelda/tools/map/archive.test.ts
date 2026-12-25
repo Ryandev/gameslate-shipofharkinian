@@ -239,9 +239,9 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
         expect(small.filter(p => p.label === 'Small Key').map(p => p.kind)).toEqual(Array(7).fill('objective'));
     });
 
-    it('OOT-81 to OOT-85: a list’s row names a pin its map has', () => {
-        const rows = (sohPack.catalogue.collectibles ?? [])
-            .flatMap(s => s.entries ?? [])
+    it('OOT-81 to OOT-87: a list’s row or a slot names a pin its map has', () => {
+        const { collectibles = [], itemGuide = [] } = sohPack.catalogue;
+        const rows = [...collectibles.flatMap(s => s.entries ?? []), ...itemGuide]
             .flatMap(e => (e.pinId && e.locationId ? [[e.locationId, e.pinId] as const] : []));
         expect(rows).toEqual(
             expect.arrayContaining([

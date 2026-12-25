@@ -223,3 +223,7 @@
 - **OOT-86** In a randomizer the Hearts, the Bottles and the four sizes are ticked by what Link has, and name
   nobody and no place; in Master Quest the smallest quiver and bags name their dungeon and no chest.
   _(the maintainer's session, 2026-12-25)_
+- **OOT-87** Everything Link can hold is a slot or a card on Items or an entry in Ref, never a plain row that opens
+  nothing. What he carries for a while (the trade items, the masks, letters, eggs, fish, Blue Fire) is in "Carrying
+  now" only while held. Each slot opens what the thing is for and where it came from. _(the maintainer's
+  session, 2026-12-25)_
