@@ -203,7 +203,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'koume_potion',
                     title: 'Fetch a potion for the guide',
-                    text: 'On the First Day, go back to the potion shop and tell the witch there what happened. From the Second Day she is out looking: meet her by the shop, then in the Woods of Mystery. The red potion costs nothing, and the first time the bottle is yours too; after that, bring an empty one.',
+                    text: 'On the First Day, tell the witch at the potion shop’s counter what happened. On the Second and Third her shop is empty: she is in the Woods of Mystery, and talks to you only as yourself, not in a mask that changes you. The red potion costs nothing, and the first time the bottle is yours too; after that, bring an empty one.',
                     done: thisCycle(KOUME_POTION, KOUME_SAVED, SONATA, ODOLWA),
                     locationId: 'magic_hags_potion_shop',
                 },
@@ -532,7 +532,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'garos_mask',
                     title: 'Beat the Gormans in a race',
-                    text: 'In daylight, before the third day, ride Epona to the track off Milk Road and talk to the brothers from the saddle. Win their race and they hand over a mask.',
+                    text: 'In daylight on any of the three days, ride Epona to the track off Milk Road and talk to the brothers from the saddle. A race costs 10 Rupees: win and they hand over a mask. If you have ridden along with Cremia’s milk cart, they are gone until you turn back time.',
                     done: has('garos_mask'),
                     locationId: 'gorman_track',
                     needs: ['song_epona'],
@@ -572,7 +572,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'elegy',
                     title: 'Beat the king in the castle',
-                    text: 'Turn the well’s light on the sun block with the Mirror Shield to come up in the castle yard. Go through the castle and over its roof, and set a powder keg on the cracked patch there: it lets light into the hall, for you to turn on the sun block. Burn the king’s curtains with Fire Arrows, fell him and his guards, and shine light on them while they lie there. He teaches you a song.',
+                    text: 'At the well’s end, turn its light on the sun block to come up in the castle. After a Song of Time, use the front gate instead: a floor switch there lets in light for its sun block. Go through and over the roof, and set a powder keg on the cracked patch: light falls into the hall, for you to turn on the block. Burn the king’s curtains with Fire Arrows, fell him and his guards, and shine light on them while they lie there. He teaches you a song.',
                     done: has('song_elegy'),
                     locationId: 'ancient_castle_of_ikana',
                     needs: ['mirror_shield', 'fire_arrows', 'gibdo_mask', 'goron_mask', 'deku_mask'],

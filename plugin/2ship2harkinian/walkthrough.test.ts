@@ -409,12 +409,20 @@ const itemsIn = (c: Condition | undefined): string[] => {
 
 describe('MM-40: someone who moves with the day is looked for in each place', () => {
     it.each([
-        ['koume_potion', ['First Day', 'Second Day', 'Woods of Mystery']],
-        ['frozen_elder', ['on the first', 'on the second', 'on the third', 'Mountain Village itself']],
-    ])('%s', (id, places) => {
+        ['koume_potion', ['First Day', 'Second and Third', 'Woods of Mystery', 'as yourself'], ['by the shop']],
+        ['frozen_elder', ['on the first', 'on the second', 'on the third', 'Mountain Village itself'], []],
+        /* the brothers race in daylight on all three days (EnIn) */
+        ['garos_mask', ['any of the three days', '10 Rupees'], ['before the third']],
+    ])('%s', (id, places, wrong) => {
         expect(places.filter(p => !stepOf(id).text.includes(p))).toEqual([]);
+        expect(wrong.filter(p => stepOf(id).text.includes(p))).toEqual([]);
         expect(stepOf(id).pinId).toBeUndefined();
     });
+});
+
+describe('MM-41: a step that is left after the Song of Time asks for no work twice', () => {
+    it('goes back into the castle by its front gate, not through the well', () =>
+        expect(stepOf('elegy').text).toMatch(/front gate.*floor switch.*sun block/));
 });
 
 describe('MM-43: a step points at the Map and lists its needs', () => {
