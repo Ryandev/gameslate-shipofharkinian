@@ -239,6 +239,12 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
         expect(small.filter(p => p.label === 'Small Key').map(p => p.kind)).toEqual(Array(7).fill('objective'));
     });
 
+    it('OOT-85: the Lost Woods’ target is on the floor that draws the room it hangs in', () => {
+        const [on, ...rest] = layersOf(maps(), 'lost_woods').filter(l => l.landmarks.some(p => p.id === 'woods_target'));
+        expect(rest).toEqual([]);
+        expect(on?.rooms).toContain(1);
+    });
+
     it('OOT-81 to OOT-87: a list’s row or a slot names a pin its map has', () => {
         const { collectibles = [], itemGuide = [] } = sohPack.catalogue;
         const rows = [...collectibles.flatMap(s => s.entries ?? []), ...itemGuide]

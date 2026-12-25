@@ -273,6 +273,16 @@ describe('OOT-28, MM-30: a dungeon map from a scene', () => {
     });
 
     it.each([
+        ['a small key', 'key_c1', { id: 0x15, params: 0x0111 }],
+        ['a hanging target', 'woods_target', { id: 0x1a3, params: 0 }],
+    ])('OOT-80, OOT-85: puts %s on the floor that draws its room, in an open place too', (_, pin, actor) => {
+        const high = { ...actor, x: 600, y: 1000, z: 50, rotX: 0, rotZ: 0 };
+        const scene: SceneData = { ...data, actors: new Map([...data.actors, [1, [high]]]) };
+        for (const id of ['fire_temple', 'gerudo_training_ground'])
+            expect(build('oot', id, scene).map(l => l.layer.landmarks.some(p => p.id === pin))).toEqual([false, true]);
+    });
+
+    it.each([
         ['oot', 'fire_temple', 'gerudo_training_ground'],
         ['mm', 'woodfall_temple', 'pirates_fortress_interior'],
     ] as const)('OOT-42, MM-39: %s puts a way out on the floor that draws its room, not its height’s', (game, dungeon, open) => {
