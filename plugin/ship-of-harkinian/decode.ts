@@ -88,14 +88,20 @@ const GAMEMODE_FILE_SELECT = 2;
 const GAMEMODE_END_CREDITS = 3;
 /* Scene setups 4+ are cutscene layers. */
 const FIRST_CUTSCENE_SETUP = 4;
-/* SoH's quest id; 2 (a randomizer save) isn't supported (README, Limitations) */
+/* SoH's quest id; 2 (a randomizer save) and 3 (a Boss Rush) aren't supported (README, Limitations) */
 const QUEST_VANILLA = 0;
 const QUEST_MASTER = 1;
+const QUEST_RANDOMIZER = 2;
+const QUEST_BOSS_RUSH = 3;
 /* since SoH 9.3: a timed run of the plain game or of Master Quest, on the same maps and flags
  * (IS_VANILLA and IS_MASTER_QUEST count them in) */
 const QUEST_SPEEDRUN = 4;
 const QUEST_SPEEDRUN_MASTER = 5;
-/* an undeclared variant id, which the core's variantShuffling reads as unknown */
+/* a variant for each quest with no difficulty of its own; the catalogue declares only the randomizer's */
+const OTHER_VARIANTS: ReadonlyMap<number, string> = new Map([
+    [QUEST_RANDOMIZER, 'randomizer'],
+    [QUEST_BOSS_RUSH, 'boss_rush'],
+]);
 const UNSUPPORTED_VARIANT = 'unsupported';
 const LINK_AGE_CHILD = 1;
 const EMPTY_ITEM_SLOT = 0xff;
@@ -143,15 +149,15 @@ function phaseFor(snap: SohRawSnapshot): GamePhase {
     return 'in_stage';
 }
 
-/* Another quest (a randomizer save) reads as UNSUPPORTED_VARIANT, which the catalogue doesn't
- * declare: the core takes it as unknown and withholds the curated hints and item-decided
- * objectives, where no variant at all would read as the plain game. */
+/* A randomizer is declared as shuffled, so the core says its items are. A Boss Rush, or a quest this doesn't
+ * know, reads as a variant the catalogue doesn't declare: unknown to the core. Either way it withholds the
+ * curated hints and item-decided objectives, where no variant at all would read as the plain game. */
 function questFields(questId: number): Pick<GameState, 'difficulty' | 'variant'> {
     if (questId === QUEST_MASTER || questId === QUEST_SPEEDRUN_MASTER)
         return { difficulty: 'master_quest', variant: 'master_quest' };
     if (questId === QUEST_VANILLA || questId === QUEST_SPEEDRUN)
         return { difficulty: 'normal', variant: 'vanilla' };
-    return { variant: UNSUPPORTED_VARIANT };
+    return { variant: OTHER_VARIANTS.get(questId) ?? UNSUPPORTED_VARIANT };
 }
 
 function addEquipment(items: Set<string>, snap: SohRawSnapshot): void {
@@ -241,8 +247,8 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
         ...trialFlags(snap.eventChkInf),
         master_quest: questFields(snap.questId).difficulty === 'master_quest',
         givers_read: snap.itemGetInf !== undefined,
-        /* and any other kind of file that doesn't keep things where the game put them (Boss Rush) */
-        randomizer: questFields(snap.questId).difficulty === undefined,
+        /* a randomizer, or any other kind of file that doesn't keep things where the game put them (Boss Rush) */
+        things_moved: questFields(snap.questId).difficulty === undefined,
         /* the Great Fairies on the mountain and in its crater: the meter, then its second half
          * (z_bg_dy_yoseizo.c); 0 for a moment while either fills it, as on loading a save */
         magic_acquired: snap.magicLevel >= 1,

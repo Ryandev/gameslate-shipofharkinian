@@ -564,7 +564,10 @@ const reference: ReferenceSection[] = [
 ];
 
 export const catalogue: Catalogue = {
-    variants: [{ id: 'vanilla', label: 'Vanilla' }],
+    variants: [
+        { id: 'vanilla', label: 'Vanilla' },
+        { id: 'randomizer', label: 'Randomizer', shuffled: true },
+    ],
     /* how to beat each enemy, on its card (foes.ts) */
     actorNotes: { file: 'notes/foes.json' },
     items,

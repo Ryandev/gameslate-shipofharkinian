@@ -2,7 +2,7 @@ import type { CollectibleEntry, CollectibleSet } from '@gameslate/sdk';
 import { ootCollectedBy } from '../../zelda/live.js';
 import { HEART_CONTAINER_FLAG, HEARTS_AT_THE_START, HEARTS_FROM_PIECES, lairScene } from '../dungeons.js';
 import { bossKeyNeeds } from './keys.js';
-import { anywhere, asMade } from './shuffled.js';
+import { anywhere, asMade } from '../../zelda/moved.js';
 
 /*
  * What the 20 hearts are made of, in our own words. A boss's Heart Container has a collectible flag of

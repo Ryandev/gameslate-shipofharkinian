@@ -1,4 +1,5 @@
 import type { Condition, PinRule } from '@gameslate/sdk';
+import { NOT_MOVED } from '../../zelda/moved.js';
 
 /*
  * Master Quest: the same land, but twelve dungeons with their chests, Gold Skulltulas, enemies and
@@ -17,8 +18,7 @@ export const AS_BUILT: Condition = {
  * As a list's row asks it: a difficulty that isn't there is an unknown, and a row whose `when` is unknown is
  * drawn, so the rows go by the flags, which are always read.
  */
-export const NOT_SHUFFLED: Condition = { not: { flag: 'randomizer' } };
-export const PLAIN_QUEST: Condition = { all: [NOT_SHUFFLED, { not: MASTER_QUEST }] };
+export const PLAIN_QUEST: Condition = { all: [NOT_MOVED, { not: MASTER_QUEST }] };
 
 /** The places SoH's location list gives chests of their own in Master Quest. */
 export const MASTER_QUEST_DUNGEONS = [

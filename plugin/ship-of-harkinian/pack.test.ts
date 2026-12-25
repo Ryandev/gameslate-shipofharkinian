@@ -221,12 +221,12 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
     });
 
     /* Regression guard: an undeclared variant withholds every curated hint. */
-    /* No randomizer support (2026-12-12): a randomizer save's quest is unknown, never plain. Nor is
-     * Master Quest's (OOT-54): its dungeons are laid out anew, and the walkthrough isn't theirs. */
-    it('OOT-54: only the plain game is the one the walkthrough knows', () => {
+    /* No randomizer support (2026-12-12): a randomizer save is shuffled, never plain. Master Quest (OOT-54) and
+     * Boss Rush are neither: the walkthrough isn't theirs, but nothing in them is shuffled. */
+    it('OOT-54, OOT-90: only the plain game is the one the walkthrough knows, only a randomizer is shuffled', () => {
         const shuffling = (questId: number) =>
             variantShuffling(decodeSohSnapshot(snapshot({ questId })), pack.catalogue);
-        expect([0, 1, 2].map(shuffling)).toEqual(['plain', 'unknown', 'unknown']);
+        expect([0, 1, 2, 3, 9].map(shuffling)).toEqual(['plain', 'unknown', 'shuffled', 'unknown', 'unknown']);
     });
 
     it.each([

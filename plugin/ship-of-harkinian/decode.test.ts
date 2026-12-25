@@ -224,9 +224,13 @@ describe("the player's save", () => {
             variant: 'master_quest',
         });
         expect(withEmerald({ questId: 0 })).toMatchObject({ difficulty: 'normal', variant: 'vanilla' });
-        /* a randomizer save (no randomizer support, 2026-12-12) is an unsupported quest */
-        expect(withEmerald({ questId: 2 }).variant).toBe('unsupported');
+        /* no difficulty: neither is a quest the pack covers (no randomizer support, 2026-12-12) */
+        expect([2, 3, 9].map(questId => withEmerald({ questId }).variant)).toEqual(['randomizer', 'boss_rush', 'unsupported']);
         expect(withEmerald({ questId: 2 })).not.toHaveProperty('difficulty');
+        /* OOT-90: things are where the game put them in either quest, and in no other kind of file */
+        expect([0, 1, 4, 5, 2, 3, 9].map(questId => withEmerald({ questId }).flags['things_moved'])).toEqual([
+            false, false, false, false, true, true, true,
+        ]);
         /* OOT-53: known not to be Master Quest, or every row that quest moves would go untracked */
         expect([0, 1, 2].map(questId => withEmerald({ questId }).flags['master_quest'])).toEqual([false, true, false]);
     });

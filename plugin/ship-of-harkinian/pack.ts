@@ -21,7 +21,7 @@ import { CARRIED_GUIDE, CARRIED_LAYOUT } from './catalogue/carried.js';
 import { CHEST_ITEMS, EQUIPMENT } from './catalogue/chests.js';
 import { HEARTS_SET } from './catalogue/hearts.js';
 import { KEY_SETS } from './catalogue/keys.js';
-import { anywhere, asMade } from './catalogue/shuffled.js';
+import { anywhere, asMade } from '../zelda/moved.js';
 import { SIZE_SETS } from './catalogue/sizes.js';
 import { AS_BUILT, MASTER_QUEST_PIN_RULES } from './catalogue/master-quest.js';
 
@@ -203,8 +203,12 @@ export const catalogue: Catalogue = {
     /* how to beat each enemy, on its card (foes.ts) */
     actorNotes: { file: 'notes/foes.json' },
     /* Master Quest isn't declared: its dungeons are laid out anew, so the walkthrough, written for
-     * the plain game, is kept back with the app's own line, as a randomizer's is (OOT-54) */
-    variants: [{ id: 'vanilla', label: 'Vanilla' }],
+     * the plain game, is kept back with the app's own line (OOT-54). Nor is Boss Rush, whose items aren't
+     * shuffled but handed out (OOT-90) */
+    variants: [
+        { id: 'vanilla', label: 'Vanilla' },
+        { id: 'randomizer', label: 'Randomizer', shuffled: true },
+    ],
     items: [...items, ...EQUIPMENT],
     counters,
     flagSets: ['gs', 'itemGetInf', 'eventChkInf', 'chests', 'collect', DUNGEON_ITEMS_SET],

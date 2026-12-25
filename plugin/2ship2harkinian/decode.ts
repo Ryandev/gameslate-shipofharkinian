@@ -94,6 +94,7 @@ const GAMEMODE_FILE_SELECT = 2;
 const GAMEMODE_END_CREDITS = 3;
 /* SaveType: only the plain game's saves are supported; a randomizer save (1) isn't */
 const SAVETYPE_NORMAL = 0;
+const SAVETYPE_RANDOMIZER = 1;
 const UNSUPPORTED_VARIANT = 'unsupported';
 const EMPTY_ITEM_SLOT = 0xff;
 /* PlayerForm values */
@@ -173,6 +174,8 @@ function flagsFor(snap: TwoShipRawSnapshot, items: Set<string>): Record<string, 
     return {
         first_cycle: snap.isFirstCycle !== 0 && !items.has('ocarina_of_time'),
         is_night: snap.isNight !== 0,
+        /* a randomizer: nothing is where the game put it (zelda/moved.ts) */
+        things_moved: snap.saveType !== SAVETYPE_NORMAL,
         form_human: snap.playerForm === FORM_HUMAN,
         form_deku: snap.playerForm === FORM_DEKU,
         form_goron: snap.playerForm === FORM_GORON,
@@ -317,13 +320,19 @@ function cycleDay(day: number): 1 | 2 | 3 | undefined {
     return undefined;
 }
 
+/* A randomizer is declared as shuffled, so the core says its items are; another save type reads as a variant the
+ * catalogue doesn't declare, unknown to the core. Either way curated hints are withheld, where no variant
+ * would read as plain. */
+function variantFor(saveType: number): string {
+    if (saveType === SAVETYPE_NORMAL) return 'vanilla';
+    return saveType === SAVETYPE_RANDOMIZER ? 'randomizer' : UNSUPPORTED_VARIANT;
+}
+
 function cycleFields(snap: TwoShipRawSnapshot): Pick<GameState, 'difficulty' | 'variant'> {
     const day = cycleDay(snap.day);
     return {
         ...(day !== undefined ? { difficulty: snap.isNight ? `night_${day}` : `day_${day}` } : {}),
-        /* another save type (a randomizer save) reads as a variant the catalogue doesn't declare:
-         * unknown to the core, which withholds curated hints, where none would read as plain */
-        variant: snap.saveType === SAVETYPE_NORMAL ? 'vanilla' : UNSUPPORTED_VARIANT,
+        variant: variantFor(snap.saveType),
     };
 }
 

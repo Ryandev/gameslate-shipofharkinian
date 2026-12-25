@@ -7,9 +7,10 @@ import {
     OOT_COMPASS_BIT,
     OOT_DUNGEON_MAP_BIT,
 } from '../../zelda/live.js';
+import { NOT_MOVED } from '../../zelda/moved.js';
 import { findDungeonScene, lairsOf } from '../dungeons.js';
 import { OOT_SCENE_IDS } from '../ids.js';
-import { MASTER_QUEST_DUNGEONS, NOT_SHUFFLED, PLAIN_QUEST } from './master-quest.js';
+import { MASTER_QUEST_DUNGEONS, PLAIN_QUEST } from './master-quest.js';
 
 /*
  * The small keys, Boss Keys, maps and compasses of the plain game's dungeons, in our own words. A name
@@ -191,7 +192,7 @@ const movedByMasterQuest = (scene: number): boolean => MASTER_QUEST_DUNGEONS.som
  * put them elsewhere: Master Quest's dungeons and a randomizer */
 const rowsWhen = (scene: number): Condition => ({
     all: [
-        movedByMasterQuest(scene) ? PLAIN_QUEST : NOT_SHUFFLED,
+        movedByMasterQuest(scene) ? PLAIN_QUEST : NOT_MOVED,
         { any: [at(scene), ...lairsOf(scene).map(at), OUTSIDE] },
     ],
 });

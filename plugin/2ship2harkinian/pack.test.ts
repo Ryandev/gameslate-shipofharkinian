@@ -111,11 +111,13 @@ const EVERYTHING_MET: GameState = (() => {
 
 describe('2ship2harkinian pack ↔ decoder', () => {
     /* Regression guard: an undeclared variant withholds every curated hint. */
-    /* No randomizer support (2026-12-12): a randomizer save's variant is unknown, never plain. */
-    it('declares every variant the decoder emits; another save type is unknown', () => {
+    /* No randomizer support (2026-12-12): a randomizer save is shuffled, never plain. */
+    it('MM-90: a randomizer is told as shuffled; a save type the pack does not know is unknown', () => {
         const shuffling = (saveType: number) =>
             variantShuffling(decodeTwoShipSnapshot(snapshot({ saveType })), pack.catalogue);
-        expect([0, 1].map(shuffling)).toEqual(['plain', 'unknown']);
+        expect([0, 1, 2].map(shuffling)).toEqual(['plain', 'shuffled', 'unknown']);
+        const moved = (saveType: number) => decodeTwoShipSnapshot(snapshot({ saveType })).flags['things_moved'];
+        expect([0, 1, 2].map(moved)).toEqual([false, true, true]);
     });
 
     it('every catalogue item is an id the decoder can emit', () => {
@@ -562,7 +564,7 @@ describe('MM-56: a randomizer file', () => {
         const shuffling = (saveType: number) =>
             variantShuffling(decodeTwoShipSnapshot(snapshot({ saveType })), catalogue);
         expect(catalogue.walkthrough?.chapters.length).toBeGreaterThan(0);
-        expect([0, 1].map(shuffling)).toEqual(['plain', 'unknown']);
+        expect([0, 1].map(shuffling)).toEqual(['plain', 'shuffled']);
     });
 });
 

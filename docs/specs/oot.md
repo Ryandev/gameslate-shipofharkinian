@@ -261,6 +261,9 @@
   its Boss Key does. What nearly any weapon does isn't named. Where one of several things does, the row says
   which. _(the lead's review, 2026-12-25: the Hearts and Boss Keys lists disagreed on the Water, Spirit and Shadow
   Temples)_
+- **OOT-90** A randomizer file is known for one: Missions says its items are shuffled, and the chat is told so. A
+  Boss Rush, whose items are handed out and not shuffled, is never called a randomizer, nor is Master Quest.
+  Neither is supported for it (the maintainer, 2026-12-12). _(the coordinator, 2026-12-25, randomizer audit)_
 - **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
