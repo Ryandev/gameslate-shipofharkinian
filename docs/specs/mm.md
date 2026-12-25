@@ -147,7 +147,7 @@
   OOT-40. _(gameslate-shipofharkinian#9)_
 - **MM-38** In the four temples, Stone Tower's inverted too, every live enemy and person names the cell of the room
   it is in, as OOT-41. _(the core's #484)_
-- **MM-39** In the temples a way out is drawn on a floor that draws its room, as OOT-42; one whose room
+- **MM-39** In every place of several floors a way out is drawn on a floor that draws its room, as OOT-42; one whose room
   the files don't tell goes by its height.
 - **MM-40** Missions in Majora's Mask opens on a walkthrough, as Ocarina of Time's does: the first
   three days in full, the mask salesman, then the four regions and their temples and the last
@@ -204,7 +204,8 @@
 - **MM-65** The Stray Fairies card on Items says how many of the temple's 15, in that temple's colour of
   fairy, and opens a list of them: the room each is in, what holds it and what it takes, ticked by its own flag,
   with Show on map to its pin. Every fairy pin has a row and every row a pin, and the list follows the
-  spoiler setting as Pieces of Heart does. Upside down, Stone Tower Temple lists the same 15 on that map. _(the
+  spoiler setting as Pieces of Heart does. Upside down, Stone Tower Temple lists the same 15, eleven on that map
+  and four on the other, which alone has their rooms (MM-122). _(the
   maintainer, 2026-12-25: "why is that not a popup like pieces of heart that can navigate me back to the map")_
 - **MM-66** The Small Keys card on Items opens a list of this temple's small keys: the room, how each is got, a
   tick once its chest is open, and Show on map to its pin. The card keeps the game's own number, the keys held,
@@ -268,6 +269,9 @@
   "Way to" that floor, a tunnel's two mouths say "Way through", and a current, a pit or a wrong turn that puts him
   where he came in says "Turns you back". The portals out of the Moon's four trials are pinned, and an exit none of his
   steps take (the end of a boat ride, a scene or a race) isn't. _(the lead's sweep, 2026-12-25)_
+- **MM-122** Nothing is pinned, and no floor drawn, for a room that only stands in for Stone Tower Temple the other
+  way up: its chests are pinned on the map of the way up they are got in. _(the lead's sweep, 2026-12-25: four fairy
+  chests hung over empty ground)_ Items' lists show each on that map from either way up.
 - **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_

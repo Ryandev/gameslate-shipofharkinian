@@ -73,7 +73,9 @@ describe.each(TEMPLES)('MM-66: the small keys of %s', (at, scene, lair, chests) 
 
     it('MM-67: its boss key, by its chest', () => {
         const state = save({ sceneId: scene, sceneFlags: opened(scene, [BOSS_KEY_CHEST]) });
-        expect(rowsIn('bossKey', state).map(r => r.at)).toEqual([`${at} chest_${BOSS_KEY_CHEST}`]);
+        /* Stone Tower's is in a room it has only upside down (MM-122) */
+        const on = at === 'stone_tower_temple' ? 'stone_tower_temple_inverted' : at;
+        expect(rowsIn('bossKey', state).map(r => r.at)).toEqual([`${on} chest_${BOSS_KEY_CHEST}`]);
         expect(ticked('bossKey', state)).toHaveLength(1);
         expect(ticked('smallKeys', state)).toHaveLength(0);
         expect(ticked('bossKey', save({ sceneId: scene }))).toHaveLength(0);

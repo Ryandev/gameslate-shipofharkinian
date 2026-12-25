@@ -26,6 +26,7 @@ import type { LayerNav, PlacedCrossing } from './nav.js';
 import { ownExitLabel, ownExitWays } from './own-exits.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
 import { getSceneNumber } from './scene-numbers.js';
+import { standInRooms } from './scene-data.js';
 import type { SceneData } from './scene-data.js';
 
 /* One location's map: each layer's floorplan, and the location entry that places them. */
@@ -76,6 +77,8 @@ interface Ctx {
     sceneAffine: Affine;
     refY: number;
     sceneNum: number;
+    /** rooms the scene lists that no one can be in */
+    standIns: ReadonlySet<number>;
     crossings: PlacedCrossing[];
 }
 
@@ -109,7 +112,7 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
     const affine = plan.ownAffine ?? ctx.sceneAffine;
     const loopsOf = (r: number) => ctx.scene.rooms.get(r)?.loops ?? [];
     const inLayer = new Set(plan.rooms);
-    const ghosts = plan.ownAffine ? [] : [...ctx.scene.rooms.keys()].filter(r => !inLayer.has(r));
+    const ghosts = plan.ownAffine ? [] : [...ctx.scene.rooms.keys()].filter(r => !inLayer.has(r) && !ctx.standIns.has(r));
     const fog = layerFog(ctx, ctx.scene, plan.rooms);
     const flat = fog
         ? foggedDrawing(affine, fog.shapes)
@@ -186,8 +189,9 @@ function roomBoundPins({ game, sceneNum, data }: Ctx): MapLandmark[] {
     return game === 'mm' ? [] : [...ootKeyPins(sceneNum, setups), ...ootPrizePins(setups)];
 }
 
-/* the layers a scene-wide pin may go on: its room's where every room has a map of its own, those that
- * draw its rooms where the map hides rooms, else all */
+/* the layers a scene-wide pin may go on: its room's where every room has a map of its own; else those
+ * that draw the rooms it is in, whatever its height (a way out can hang over the floor below, a target
+ * as high as the floor above); else all */
 function layersFor({ data }: Ctx, layers: readonly BuiltLayer[], { cell, world }: MapLandmark): readonly BuiltLayer[] {
     if (layers.every(l => l.plan.ownAffine !== undefined)) {
         const [x, y, z] = world;
@@ -195,11 +199,7 @@ function layersFor({ data }: Ctx, layers: readonly BuiltLayer[], { cell, world }
         const room = roomOf([at, at, at], data.roomBoxes);
         return room === undefined ? layers : layers.filter(l => l.plan.rooms.includes(room));
     }
-    if (cell === undefined || layers.every(l => l.fog === undefined)) return layers;
-    return drawingRoomsOf(cell, layers);
-}
-
-function drawingRoomsOf(cell: string, layers: readonly BuiltLayer[]): readonly BuiltLayer[] {
+    if (cell === undefined) return layers;
     const rooms = cellRooms(cell);
     const drawing = layers.filter(l => rooms.some(r => l.plan.rooms.includes(r)));
     return drawing.length > 0 ? drawing : layers;
@@ -207,13 +207,10 @@ function drawingRoomsOf(cell: string, layers: readonly BuiltLayer[]): readonly B
 
 /* each on the one of those its height falls in */
 function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
-    const place = (pin: MapLandmark, among: readonly BuiltLayer[]) => {
-        const on = layerForPin(among, pin.world);
+    for (const pin of [...sceneWidePins(ctx, layers), ...roomBoundPins(ctx)]) {
+        const on = layerForPin(layersFor(ctx, layers, pin), pin.world);
         on?.layer.landmarks.push(pinOnLayer(pin, on.fog));
-    };
-    for (const pin of sceneWidePins(ctx, layers)) place(pin, layersFor(ctx, layers, pin));
-    /* by the room, not the height: the Lost Woods' target hangs as high as the floor above */
-    for (const pin of roomBoundPins(ctx)) place(pin, pin.cell === undefined ? layers : drawingRoomsOf(pin.cell, layers));
+    }
 }
 
 /* every way between two of the scene's rooms: its doors', and its exits' that lead back into it */
@@ -250,6 +247,7 @@ export function buildLocationMap(
     const byExtent = sceneGeometry(data.collision, { boxes: data.roomBoxes, vertices: new Map() }, allRooms) ?? scene;
     const lowest = roomsByHeight(scene)[0];
     const sceneNum = getSceneNumber(game, spec);
+    const standIns = standInRooms(spec.scene);
     const base = {
         game,
         spec,
@@ -258,9 +256,11 @@ export function buildLocationMap(
         sceneAffine: computeAffine(scene.bounds),
         refY: lowest ? lowest[1].medY : 0,
         sceneNum,
+        standIns,
     };
     const ctx: Ctx = { ...base, crossings: waysBetweenRooms(base) };
-    const plans = namedLayers(base, byExtent);
+    /* off their floor only once the floors are planned, so no other room moves to another */
+    const plans = namedLayers(base, byExtent).map(p => ({ ...p, rooms: p.rooms.filter(r => !standIns.has(r)) }));
     const navs = sceneNavs(scene.rooms, plans, ctx.crossings);
     const layers = plans.map((plan, i) => {
         const nav = navs[i];

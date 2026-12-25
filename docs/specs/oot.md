@@ -155,7 +155,7 @@
   the game says it is in, the same cell as that room's pins, so at "Only what I've found" one in a room Link hasn't
   entered is neither on the Map nor told to the chat. One in no room names none and is drawn; in any other place
   none is named. _(the core's #484)_
-- **OOT-42** In those dungeons a way out and a Piece of Heart lying in the open are drawn on a floor that draws their
+- **OOT-42** In every place of several floors a way out and a Piece of Heart lying in the open are drawn on a floor that draws their
   room, whatever their height (one whose room the files don't tell goes by its height); and two enemies of one kind, one above the other, each have a pin naming their own room.
 - **OOT-50** Every Gold Skulltula, Piece of Heart and chest in the checklists is named by where it is, as a
   person would say it ("On the ledge above the door"), never by the randomizer list's shorthand ("OGC GS",

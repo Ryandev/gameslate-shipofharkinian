@@ -193,7 +193,12 @@ describe('MM-65: Stone Tower Temple upside down', () => {
         const caught = CAUGHT['stone_tower'] ?? [];
         const upright = rowsIn(save({ sceneId: 0x16 }));
         const inverted = rowsIn(save({ sceneId: INVERTED }));
-        expect(inverted.map(r => r.locationId)).toEqual(Array(15).fill('stone_tower_temple_inverted'));
+        /* but for the four in rooms it has only the right way up (MM-122) */
+        const elsewhere = inverted.filter(r => r.locationId !== 'stone_tower_temple_inverted');
+        expect(elsewhere.map(r => [r.locationId, r.pinId]).sort()).toEqual(
+            ['chest_11', 'chest_13', 'chest_15', 'chest_25'].map(pin => ['stone_tower_temple', pin]),
+        );
+        expect(inverted).toHaveLength(15);
         expect(inverted.map(r => [r.pinId, r.name])).toEqual(upright.map(r => [r.pinId, r.name]));
         expect(ticked(save({ sceneId: INVERTED, sceneFlags: flagsOf(0x16, caught) }))).toHaveLength(15);
     });

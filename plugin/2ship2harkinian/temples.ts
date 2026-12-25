@@ -9,7 +9,7 @@ export interface Temple {
     name: string;
     at: string;
     lair: string;
-    /** Stone Tower's temple the other way up: a map of its own, the same chests and flags */
+    /** Stone Tower's temple the other way up: a map of its own, the same flags, and most chests on both */
     inverted?: string;
     /** its own colour of Stray Fairy */
     fairyIcon: string;
@@ -57,12 +57,14 @@ export interface Find {
     name: string;
     where: string;
     needItems?: string[];
+    /** the one way up Stone Tower's temple has the room it is in; on the other map it has no pin */
+    roomOnly?: 'upright' | 'inverted';
 }
 
 /**
- * A temple's finds as rows. Stone Tower's temple has two maps with the same finds on both, so each
+ * A temple's finds as rows. Stone Tower's temple has two maps with most finds on both, so each
  * find has a row per map: upside down the list has that map's, anywhere else (Twinmold's lair too) the
- * upright one's.
+ * upright one's. A find whose room is there one way up only is shown on that way's map in both.
  */
 export function templeRows(
     prefix: string,
@@ -70,10 +72,11 @@ export function templeRows(
     finds: readonly Find[],
     here: Condition | undefined,
 ): CollectibleEntry[] {
+    const mapOf = { upright: t.at, inverted: t.inverted ?? t.at };
     const rowsAt = (locationId: string, suffix: string, when: Condition | undefined): CollectibleEntry[] =>
-        finds.map(f => ({
+        finds.map(({ roomOnly, ...f }) => ({
             id: `${prefix}_${t.id}_${f.pinId}${suffix}`,
-            locationId,
+            locationId: roomOnly === undefined ? locationId : mapOf[roomOnly],
             ...f,
             ...(when === undefined ? {} : { when }),
         }));

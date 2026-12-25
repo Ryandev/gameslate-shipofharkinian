@@ -8,7 +8,7 @@ import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import { ARCHIVES, closeArchives, openArchive } from './archive-files.js';
 import { buildLocationMap } from './location.js';
-import { readSceneData } from './scene-data.js';
+import { readSceneData, standInRooms } from './scene-data.js';
 import { getSceneNumber } from './scene-numbers.js';
 
 afterAll(closeArchives);
@@ -84,7 +84,9 @@ describe.each(['oot', 'mm'] as const)('%s dungeon maps from the archive', game =
             const scene = getSceneNumber(game, spec);
             const data = readSceneData(base, game, spec.scene);
             if (!data) throw new Error(`no ${spec.id}`);
-            const rooms = [...data.actors.keys()];
+            /* nobody can be in a room that only stands in for one (MM-122) */
+            const standIns = standInRooms(spec.scene);
+            const rooms = [...data.actors.keys()].filter(r => !standIns.has(r));
             const inAll = playing(game, scene, { rooms });
             const layers: MapLayer[] = buildLocationMap(game, spec, data)?.layers.map(l => l.layer) ?? [];
             const known = new Set(layers.flatMap(l => Object.keys(l.exploredWhen ?? {})));
