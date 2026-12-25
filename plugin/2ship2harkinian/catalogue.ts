@@ -19,6 +19,7 @@ import {
 import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { PIECES_OF_HEART } from './hearts.js';
 import { itemEntries, mmManual } from './manual.js';
+import { walkthrough } from './walkthrough.js';
 import { MM_COUNTER_ROW } from '../zelda/counter-row.js';
 import {
     METER_COUNTERS,
@@ -406,4 +407,5 @@ export const catalogue: Catalogue = {
     itemGuide: [...maskGuide, ...itemEntries(items)],
     chips,
     pinRules,
+    walkthrough,
 };

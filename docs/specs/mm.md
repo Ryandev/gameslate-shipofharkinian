@@ -144,3 +144,22 @@
   it is in, as OOT-41. _(the core's #484)_
 - **MM-39** In the temples a way out is drawn on a floor that draws its room, as OOT-42; one whose room
   the files don't tell goes by its height.
+- **MM-40** Missions in Majora's Mask opens on a walkthrough, as Ocarina of Time's does: the first
+  three days in full, the mask salesman, then the four regions and their temples and the last
+  midnight, one short step at a time, each saying where, with what and at what hour where that
+  matters. It is drawn in place of the Main Story list, so nothing is said twice.
+  _(the maintainer, 2026-12-25)_
+- **MM-41** A step ticks from the save, as the pack's own decoder reads it. One that rests on
+  something the Song of Time keeps stays ticked after it; one that rests on something the song wipes
+  comes back only while the player really has to do it again. _(the maintainer, 2026-12-25)_
+- **MM-42** Next names the right step at every stage of the story: a new game on the first day, the
+  roof on the last night, just back as a human, between temples in the usual order and out of it,
+  with all four remains, on the moon, and right after the Song of Time at each.
+  _(the maintainer, 2026-12-25)_
+- **MM-43** A step points at its place on the Map and lists what it needs, each an item the game's
+  Items page draws. _(the maintainer, 2026-12-25)_
+- **MM-44** A first-time player isn't told of a region, a temple's boss or the four Giants before
+  reaching them: at the default spoiler level a chapter ahead is held back until the step before it
+  is done, and no temple step's title names its boss. _(the maintainer, 2026-12-25)_
+- **MM-45** Masks the story doesn't need, a temple's Stray Fairies and the Notebook are no steps of
+  the walkthrough's chapters. _(the maintainer, 2026-12-25)_
