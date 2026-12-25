@@ -210,3 +210,8 @@
   its side is climbed back up (`walk`); a lift is a `lift`; a hole with something over it (a web, a pillar, a
   cracked floor, a Song of Time block) waits for that to be gone. _(the maintainer, 2026-12-25: "we are missing a few exits/links
   between floors here")_
+- **OOT-47** On Hybrid, a place's lines are those of the floors near Link's height, as the plain map's are
+  (the core's MAP-244), and not every storey's at once. A bed, a table or a block, up to about twice his
+  height, is lined from the floor it stands on, on both. An app older than that rule draws every line on
+  Hybrid, as before. _(the maintainer's session, 2026-12-25, from the pictures of the core's #575: the Forest
+  Temple and Snowhead stayed a tangle)_

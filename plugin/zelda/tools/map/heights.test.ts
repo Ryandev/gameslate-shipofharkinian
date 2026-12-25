@@ -1,11 +1,18 @@
-import { cellViewFor, decodeHeights, isValidAssetOutput, type GameState, type SpoilerLevel } from '@gameslate/sdk';
+import {
+    cellViewFor,
+    decodeHeights,
+    isValidAssetOutput,
+    type GameState,
+    type SpoilerLevel,
+} from '@gameslate/sdk';
+import { unmarkedLines } from '../../../testing/plan-walls.js';
 import { describe, expect, it } from 'vitest';
 import { ROOMS_ENTERED_SET } from '../../live.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { Vec3 } from './collision.js';
 import { verticesByPlace } from './floors.js';
 import type { Triangle } from './floors.js';
-import { floorEnds, heightAt } from './heights.js';
+import { FACE_MAX, feetOf, floorEnds, heightAt, heightsOf } from './heights.js';
 import { buildLocationMap } from './location.js';
 import type { SceneData } from './scene-data.js';
 
@@ -60,6 +67,57 @@ describe('floorEnds', () => {
     });
 });
 
+/** Each line of a floor's heights file: its two ends in the plan, and the heights it spans. */
+const wallsIn = ({ walls }: { walls: Float32Array }) =>
+    Array.from({ length: walls.length / 6 }, (_, i) => Array.from(walls.slice(i * 6, i * 6 + 6)));
+
+describe('OOT-47, MM-64: a line reaches down to the floor its face stands on', () => {
+    const FLOOR = square(0, 400, 0, 400);
+    /* a slab over x 100 to 200, z 100 to 200, turned over or not */
+    const slab = (y: number, flip = false): Triangle[] =>
+        square(100, 200, 100, 200, y).map(([a, b, c]): Triangle => (flip ? [a, c, b] : [a, b, c]));
+    const feet = (top: readonly Triangle[], under: readonly Triangle[]) =>
+        feetOf([...top, ...under], floorEnds(top, 200), 200);
+
+    it.each([
+        ['a kerb', 30, 0],
+        ['a bed', FACE_MAX, 0],
+        ['another storey', FACE_MAX + 1, FACE_MAX + 1],
+    ])('%s %i up is lined from %i', (_, y, foot) => {
+        for (const flip of [false, true]) expect(feet(slab(y, flip), FLOOR)).toEqual([foot, foot, foot, foot]);
+    });
+    it('is its own height with nothing under it, or only a lip', () => {
+        expect(feet(slab(50), [])).toEqual([50, 50, 50, 50]);
+        expect(feet(slab(50), square(0, 400, 0, 400, 41))).toEqual([50, 50, 50, 50]);
+    });
+    it('goes to the nearest floor under it, not the lowest', () => {
+        expect(feet(slab(120), [...FLOOR, ...square(0, 400, 0, 400, 60)])).toEqual([60, 60, 60, 60]);
+    });
+    it('finds a floor beside only part of a side, whichever way it is wound', () => {
+        /* beside the last of the side at x 200 */
+        for (const flip of [false, true]) {
+            const found = feet(slab(100, flip), square(201, 400, 160, 400));
+            expect(found.sort((a, b) => a - b)).toEqual([0, 100, 100, 100]);
+        }
+    });
+    it("gives a ramp's sides its foot, and nothing under the ground", () => {
+        const ramp: Triangle[] = [
+            [v(100, 0, 100), v(300, 200, 100), v(300, 200, 200)],
+            [v(100, 0, 100), v(300, 200, 200), v(100, 0, 200)],
+        ];
+        expect(Math.min(...feet(ramp, FLOOR))).toBe(0);
+    });
+    it("looks only at a room's own floors: another's, 100 under, would tell of it", () => {
+        const groups = [
+            { cell: 'room-0', floors: FLOOR },
+            { cell: 'room-1', floors: slab(100) },
+        ];
+        const { walls, cells } = decodeHeights(heightsOf({ scale: 1, tx: 0, ty: 0 }, groups, 200).data);
+        const high = wallsIn({ walls }).filter((_, i) => cells?.names[(cells.walls[i] ?? 0) - 1] === 'room-1');
+        expect(high.map(w => w[4])).toEqual([100, 100, 100, 100]);
+    });
+});
+
 /* made up: room 0 is a hall, room 1 lies right over it, 700 higher, and reaches further east; room 2 is
  * beside the hall with a pool; not a dungeon of either game */
 const ROOMS: Triangle[][] = [
@@ -100,6 +158,8 @@ function scene(): SceneData {
     };
 }
 
+/* the water's own edge, drawn whatever Link's height */
+const WATER_EDGE = '#1e3a5f';
 const FIRE_TEMPLE = 4;
 const entered = (rooms: number[]): GameState => {
     const bytes = new Array<number>(120 * 4).fill(0);
@@ -143,20 +203,46 @@ describe('OOT-35, MM-33: a map’s floors with their heights', () => {
         expect([...(cells?.triangles ?? []), ...(cells?.walls ?? [])]).not.toContain(0);
         expect(Object.keys(fire.layer.exploredWhen ?? {})).toEqual(expect.arrayContaining(cells?.names ?? ['none']));
         /* the quiet outline under the ground names them as well, the pool's in its room */
-        const edge = fire.drawing.layers.find(l => l.stroke === '#6e7586');
-        expect(edge?.cells).toEqual(['room-0', 'room-1', 'room-2']);
-        expect(edge?.ground).toBeUndefined();
+        const [rim, ends] = fire.drawing.layers.filter(l => l.lineCap === 'round');
+        expect([rim?.cells, ends?.cells]).toEqual([
+            ['room-0', 'room-1', 'room-2'],
+            ['room-0', 'room-1', 'room-2'],
+        ]);
     });
 
     it('is what the core takes, the rooms marked as the ground it draws itself', () => {
         expect(isValidAssetOutput({ kind: 'floorplan', id: 'a', drawing: fire.drawing })).toBe(true);
-        expect(fire.drawing.layers.map(l => [l.fill ?? l.stroke, l.ground ?? false])).toEqual([
-            ['#131c2e', false],
-            ['#0a1424', false],
-            ['#6e7586', false],
-            ['#13263e', true],
-            ['#38bdf8', true],
+        const role = (l: (typeof fire.drawing.layers)[number]) => (l.ground ? 'ground' : l.walls ? 'walls' : 'none');
+        expect(fire.drawing.layers.map(l => [l.fill ?? l.stroke, role(l)])).toEqual([
+            ['#131c2e', 'none'],
+            ['#0a1424', 'none'],
+            ['#13263e', 'none'],
+            ['#6e7586', 'walls'],
+            ['#13263e', 'ground'],
+            ['#38bdf8', 'ground'],
         ]);
+    });
+
+    it('OOT-47, MM-64: marks every line of its floors as a wall, on a map that hides rooms or not', () => {
+        for (const l of [fire, layerOf('gerudo_training_ground')]) expect(unmarkedLines(l.drawing, [WATER_EDGE])).toEqual([]);
+    });
+
+    it('holds a line for each it marks, the bed of the pool with them', () => {
+        const marked = fire.drawing.layers.find(l => l.walls);
+        const places = wallsIn(fire.heights);
+        const held = (x: number, y: number) =>
+            places.some(([x1 = 0, y1 = 0, x2 = 0, y2 = 0]) => {
+                const long = Math.hypot(x2 - x1, y2 - y1);
+                const along = ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / long;
+                const off = Math.abs((x - x1) * (y2 - y1) - (y - y1) * (x2 - x1)) / long;
+                return off < 0.2 && along > -0.2 && along < long + 0.2;
+            });
+        const lines = [...(marked?.paths.join('') ?? '').matchAll(/M([\d.-]+),([\d.-]+)L([\d.-]+),([\d.-]+)/g)].map(m =>
+            m.slice(1).map(Number),
+        );
+        expect(lines.length).toBeGreaterThan(8);
+        expect(lines.filter(([a = 0, b = 0, c = 0, d = 0]) => !held((a + c) / 2, (b + d) / 2))).toEqual([]);
+        expect(places.map(w => w[5])).toContain(-200);
     });
 
     it('keeps the pool out of the ground, so the water shows', () => {

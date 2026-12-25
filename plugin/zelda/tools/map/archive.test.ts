@@ -38,6 +38,7 @@ import type { SceneSpec } from '../data/specs.js';
 import type { ZeldaGame } from '../icons.js';
 import { actorModel, magicOf, pickedModel, type ModelPick } from '../model.js';
 import { modelTriangles } from '../display-list.js';
+import { unmarkedLines } from '../../../testing/plan-walls.js';
 import { ZeldaResources } from '../resources.js';
 import { renderToken } from '../token.js';
 import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon, type Portrait } from '../data/portraits.js';
@@ -166,6 +167,8 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
             for (const l of map.layers) {
                 expect(isValidAssetOutput({ kind: 'floorplan', id: l.layer.id, drawing: l.drawing }), l.layer.id).toBe(true);
                 expect(l.drawing.heights, `${l.layer.id} has heights`).toBeDefined();
+                /* the water's own edge is drawn whatever Link's height */
+                expect(unmarkedLines(l.drawing, ['#1e3a5f']), l.layer.id).toEqual([]);
                 checkLayer('oot', l.layer);
             }
             checkNavs(locId, map);
@@ -251,6 +254,8 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             for (const l of map.layers) {
                 expect(isValidAssetOutput({ kind: 'floorplan', id: l.layer.id, drawing: l.drawing }), l.layer.id).toBe(true);
                 expect(l.drawing.heights, `${l.layer.id} has heights`).toBeDefined();
+                /* the water's own edge is drawn whatever Link's height */
+                expect(unmarkedLines(l.drawing, ['#1e3a5f']), l.layer.id).toEqual([]);
                 checkLayer('mm', l.layer);
             }
             checkNavs(locId, map);

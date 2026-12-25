@@ -250,3 +250,5 @@
   with the room it's in, where, what it takes to reach and Show on map. Every token's pin has a row and every row a
   pin. The Song of Time clears the ticks with the count, as the game does. _(the coordinator, 2026-12-25,
   inventory review)_
+- **MM-64** On Hybrid, a place's lines are those of the floors near Link's height, with furniture's, as OOT-47.
+  _(2026-12-25)_
