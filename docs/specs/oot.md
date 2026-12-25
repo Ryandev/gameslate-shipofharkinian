@@ -215,3 +215,6 @@
   height, is lined from the floor it stands on, on both. An app older than that rule draws every line on
   Hybrid, as before. _(the maintainer's session, 2026-12-25, from the pictures of the core's #575: the Forest
   Temple and Snowhead stayed a tangle)_
+- **OOT-60** A dungeon's Boss Key, Dungeon Map or Compass chest is ticked on the Map by its own chest alone, never
+  by what is held in the dungeon Link is in. _(the review of 2026-12-25: at the Water Temple with its Boss Key, every
+  other temple's Boss Key chest read as opened)_

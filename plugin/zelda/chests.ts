@@ -26,24 +26,11 @@ export function equipmentItems(labels: Record<string, string>): CatalogueItem[] 
  * Holding the item says its chest was opened only where that chest is sure to hold it: `asBuilt`,
  * the condition that the save is the game as made. A randomizer's save puts anything in any chest,
  * so there a pin goes by its chest's own flag alone (the pin's `collectedBy`, from the maps).
+ * Only for an item one chest in the game holds: every temple has a Boss Key Chest, and a rule can't
+ * tell whose map is on screen.
  */
-const DUNGEON_ITEMS = [
-    ['boss_key', 'Boss Key Chest', 'has_boss_key'],
-    ['dungeon_map', 'Dungeon Map Chest', 'has_dungeon_map'],
-    ['compass', 'Compass Chest', 'has_compass'],
-].map(([item = '', chest = '', flag = '']) => ({
-    id: `chest_${item}`,
-    chest,
-    held: { any: [{ flag }, { has: item }] },
-}));
-
 export function chestItemRules(chests: readonly ChestItem[], asBuilt: Condition): PinRule[] {
-    const dungeonItems = DUNGEON_ITEMS.map(d => ({
-        id: d.id,
-        match: { label: d.chest },
-        collectedBy: { all: [asBuilt, d.held] },
-    }));
-    const items = chests.map(c => ({
+    return chests.map(c => ({
         id: `chest_${c.chest
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '_')
@@ -51,5 +38,4 @@ export function chestItemRules(chests: readonly ChestItem[], asBuilt: Condition)
         match: { label: c.chest },
         collectedBy: { all: [asBuilt, { any: c.items.map(has => ({ has })) }] },
     }));
-    return [...dungeonItems, ...items];
 }

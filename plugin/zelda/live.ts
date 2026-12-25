@@ -499,6 +499,12 @@ export function mmDungeonItemHeld(scene: number, bit: number): BitCondition {
     return chestBit(DUNGEON_ITEMS_SET, temple, bit);
 }
 
+/** An MM temple's chest opened, or what it holds, which outlasts its flag (the Song of Time), held: by the
+ * item only on an ordinary file, since a randomizer's may come from anywhere. */
+export const mmDungeonItemChestBy = (scene: number, flag: number, bit: number): Condition => ({
+    any: [mmChestCollectedBy(scene, flag), { all: [{ variant: 'vanilla' }, mmDungeonItemHeld(scene, bit)] }],
+});
+
 /** Holding an MM temple's Dungeon Map; undefined for a scene whose rooms the game doesn't keep. */
 export const mmDungeonMapHeld = (scene: number): BitCondition | undefined =>
     MM_TEMPLE_SCENES.includes(mmFlagScene(scene)) ? mmDungeonItemHeld(scene, MM_DUNGEON_MAP_BIT) : undefined;

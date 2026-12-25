@@ -1,11 +1,14 @@
 import { isPinCollected, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { decodeTwoShipSnapshot } from '../2ship2harkinian/decode.js';
+import { mmSnapshot } from '../2ship2harkinian/fixtures/snapshots.js';
+import { decodeSohSnapshot } from '../ship-of-harkinian/decode.js';
+import { waterTempleSnapshot } from '../ship-of-harkinian/fixtures/snapshots.js';
 import { CHEST_ITEMS as MM_CHEST_ITEMS } from '../2ship2harkinian/pins.js';
 import mm from '../2ship2harkinian/pack.js';
 import oot from '../ship-of-harkinian/pack.js';
 import { CHEST_ITEMS as OOT_CHEST_ITEMS } from '../ship-of-harkinian/catalogue/chests.js';
 import type { ChestItem } from './chests.js';
-import { chestItemRules } from './chests.js';
 import { MM_CHEST_GI_LABELS, OOT_CHEST_GI_LABELS } from './tools/data/actor-labels.js';
 import type { ChestLabel } from './tools/data/specs.js';
 
@@ -23,10 +26,6 @@ describe.each(GAMES)('%s chest rules', (_game, rows, labels) => {
     const produced = new Set([...labels.values()].map(l => l.label));
 
     it.each(rows.map(r => r.chest))('%s is a label the chest table gives a pin', chest => {
-        expect(produced).toContain(chest);
-    });
-
-    it.each(chestItemRules([], { all: [] }).map(r => r.match.label ?? ''))('%s is one too', chest => {
         expect(produced).toContain(chest);
     });
 });
@@ -61,5 +60,24 @@ describe('OOT-53, MM-50: a chest pin ticks by the item only where the game is as
         expect(isPinCollected(pin, rules, state('chests', quest, false))).toBe(byItem);
         /* its own flag always counts */
         expect(isPinCollected(pin, rules, state('chests', quest, true))).toBe(true);
+    });
+});
+
+/* The Map draws any place's pins from the state of the place Link is in, and every temple's chests
+ * have the same names. */
+describe('OOT-60, MM-71: what is held in one temple ticks no chest of another', () => {
+    const IN_WOODFALL = { ...mmSnapshot(), sceneId: 0x1b, dungeonItemsByte: 0x07 };
+    const IN_WATER_TEMPLE = { ...waterTempleSnapshot(), dungeonItemsByte: 0x07 };
+
+    it.each([
+        ['mm', mm, decodeTwoShipSnapshot(IN_WOODFALL)],
+        ['oot', oot, decodeSohSnapshot(IN_WATER_TEMPLE)],
+    ] as const)('%s', (_game, pack, state) => {
+        if (!state) throw new Error('no state');
+        expect(state.inventory).toEqual(expect.arrayContaining(['boss_key', 'dungeon_map', 'compass']));
+        for (const label of ['Boss Key Chest', 'Dungeon Map Chest', 'Compass Chest']) {
+            const elsewhere = { id: 'chest_9', label, collectedBy: { bit: { set: 'none', index: 0, mask: 1 } } };
+            expect(isPinCollected(elsewhere, pack.catalogue.pinRules, state), label).toBe(false);
+        }
     });
 });
