@@ -185,7 +185,7 @@
   smithy's once Link has been to the mountains), and says how many more there are; what is already won stays.
   A mask, a song or a prize Link hasn't got is not named in any of its lines. _(the launch review of 2026-12-25)_
 - **MM-55** An event is on now or soon only when Link holds what it takes and has done the step before it. _(the launch review of 2026-12-25)_
-- **MM-56** On a randomizer file Missions says the walkthrough isn't for it and leaves it out, as OOT-54. _(the launch review of 2026-12-25)_
+- **MM-56** On a randomizer file Missions leaves the walkthrough out and says why, as OOT-54. _(the launch review of 2026-12-25)_
 - **MM-57** The Stray Fairies count shows in the four temples only. _(the launch review of 2026-12-25)_
 - **MM-58** Songs, masks and items are told as this game has them, not as the 3DS remake does: the Song of
   Double Time skips to the next dawn or dusk. _(the launch review of 2026-12-25)_
