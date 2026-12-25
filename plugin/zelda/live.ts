@@ -408,15 +408,26 @@ export const ootRoomClearedBy = (scene: number, room: number): BitCondition =>
 export const ROOMS_ENTERED_SET = 'rooms';
 export const DUNGEON_ITEMS_SET = 'dungeonItems';
 const DUNGEON_MAP_BIT = 2;
+export const OOT_BOSS_KEY_BIT = 0;
+export const OOT_COMPASS_BIT = 1;
+export const OOT_DUNGEON_MAP_BIT = DUNGEON_MAP_BIT;
 /* the Deku Tree to the Ice Cavern: the scenes whose rooms OoT keeps, numbered as their items are */
 const OOT_MAPPED_DUNGEONS = 10;
 
 export const ootRoomEnteredBy = (scene: number, room: number): BitCondition =>
     chestBit(ROOMS_ENTERED_SET, scene * SCENE_FLAG_BYTES, room);
 
+/** OoT's flags of what was given (itemGetInf) and of what has happened (eventChkInf), each by its number. */
+export const ootItemGetInf = (flag: number): BitCondition => chestBit('itemGetInf', 0, flag);
+export const ootEventChkInf = (flag: number): BitCondition => chestBit('eventChkInf', 0, flag);
+
+/** Holding a dungeon's Boss Key, Compass or Map, by its bit; OoT keeps all three for good. */
+export const ootDungeonItemHeld = (scene: number, bit: number): BitCondition =>
+    chestBit(DUNGEON_ITEMS_SET, scene, bit);
+
 /** Holding an OoT dungeon's Map; undefined for a scene whose rooms the game doesn't keep. */
 export const ootDungeonMapHeld = (scene: number): BitCondition | undefined =>
-    scene < OOT_MAPPED_DUNGEONS ? chestBit(DUNGEON_ITEMS_SET, scene, DUNGEON_MAP_BIT) : undefined;
+    scene < OOT_MAPPED_DUNGEONS ? ootDungeonItemHeld(scene, OOT_DUNGEON_MAP_BIT) : undefined;
 
 /** An OoT switch flag below 0x20 (SavedSceneFlags.swch); 0x20 and up are temporary, never saved. */
 export const ootSwitchSetBy = (scene: number, flag: number): BitCondition =>

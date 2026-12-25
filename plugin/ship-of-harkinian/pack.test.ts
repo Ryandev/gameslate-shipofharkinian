@@ -5,6 +5,7 @@ import type { SohRawSnapshot } from './decode.js';
 import { decodeSohSnapshot } from './decode.js';
 import { OOT_ITEM_IDS } from './ids.js';
 import {
+    collectibleRowStatus,
     createEvaluationContext,
     evaluate,
     getCollectibleStatus,
@@ -15,6 +16,7 @@ import {
     variantShuffling,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { NAMED_FROM_THE_START } from '../testing/named-from-the-start.js';
 import pack from './pack.js';
 import { classifyActor, roomPins } from '../zelda/tools/map/room-pins.js';
 
@@ -95,7 +97,7 @@ function emittableItemIds(): Set<string> {
 describe('ship-of-harkinian pack ↔ decoder', () => {
     /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen (OOT-20) */
     it('OOT-20: gives no gated name away in always-drawn text', () =>
-        expect(spoilerProblems(pack.catalogue)).toEqual([]));
+        expect(spoilerProblems(pack.catalogue, { allowedNames: NAMED_FROM_THE_START })).toEqual([]));
 
     it('catalogue items and decoder emittable item ids match 1:1 (no drift, no uncatalogued items)', () => {
         const emittable = emittableItemIds();
@@ -107,7 +109,10 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
     });
 
     it('OOT-15: names each bottle by its giver, the how on its Where line and the age on its Needs', () => {
-        const bottles = pack.catalogue.collectibles?.find(s => s.id === 'bottles')?.entries ?? [];
+        const plain = decodeSohSnapshot(snapshot());
+        const bottles = (pack.catalogue.collectibles?.find(s => s.id === 'bottles')?.entries ?? []).filter(
+            b => collectibleRowStatus(b, plain) !== null,
+        );
         expect(bottles).toHaveLength(4);
         for (const b of bottles) {
             expect(b.where).toBeTruthy();
@@ -204,11 +209,15 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
     });
 
     it('every catalogue counter is emitted by the decoder (once Link has a magic meter)', () => {
-        const state = decodeSohSnapshot(snapshot({ magicLevel: 1, magicCapacity: 0x30 }));
-        const missing = pack.catalogue.counters
-            .map(c => c.id)
-            .filter(id => state.counters?.[id] === undefined);
-        expect(missing).toEqual([]);
+        const words = Array<number>(101).fill(0);
+        const streamed = { sceneChest: words, sceneCollect: words, dungeonItems: words.slice(0, 19) };
+        /* a dungeon's own are read in one, by whether its lists are true there (OOT-82); the rest anywhere */
+        const [FIELD, WATER_TEMPLE, MASTER_QUEST] = [0x51, 5, 1];
+        const states = [{ sceneNum: FIELD }, { sceneNum: WATER_TEMPLE }, { sceneNum: WATER_TEMPLE, questId: MASTER_QUEST }].map(
+            place => decodeSohSnapshot(snapshot({ magicLevel: 1, magicCapacity: 0x30, ...streamed, ...place })),
+        );
+        const read = new Set(states.flatMap(s => Object.keys(s.counters ?? {})));
+        expect(pack.catalogue.counters.map(c => c.id).filter(id => !read.has(id))).toEqual([]);
     });
 
     /* Regression guard: an undeclared variant withholds every curated hint. */

@@ -221,6 +221,40 @@
 - **OOT-61** On a dungeon's map each way between its rooms names the room it leaves, for the Map to keep the tag of a
   way to another floor back with a room not entered yet, once the core's own half of #604 does so (MAP-340). A place that hides no rooms names
   none. _(the core's #604, 2026-12-25)_
+- **OOT-80** Every small key and Boss Key of the game as made is on its place's map, once, and goes from it by the game's own flag:
+  the ones in chests, the ones that lie loose or that somebody drops, and the Forest Temple's Boss Key, whose chest
+  is in no room's list. A loose one is called "Small Key" and drawn as one. The Treasure Chest Game's
+  keys, which are part of its game, are left out.
+  _(the maintainer's session, 2026-12-25: "small key too?")_
+- **OOT-81** In a dungeon with small keys, a Boss Key or a Dungeon Map and Compass, Items has a card for each, which
+  opens a list of that dungeon's: each named by the place its pin names, with how to get there, what that takes and
+  the way to the pin. A key spent on a door stays found. The boss's room is still the
+  dungeon's. Outside the dungeons the cards are Small Keys found and Boss Keys found, over all of them, and open the
+  same lists.
+  _(the maintainer's session, 2026-12-25)_
+- **OOT-82** A list that isn't true on this file is not shown: in the twelve dungeons that Master Quest lays out anew, and
+  everywhere in a randomizer, the cards say what is held and open nothing, and there is no count of those found.
+  The Thieves' Hideout and Ganon's Tower are the same in both quests, so their lists open in both. The
+  Treasure Chest Game's keys are counted and open nothing. _(the maintainer's session, 2026-12-25)_
+- **OOT-83** An item that has been traded up still counts as had: with the Longshot, what takes the Hookshot is
+  ticked, and so for the gauntlets, the scales and the ocarina. _(the maintainer's session, 2026-12-25)_
+- **OOT-84** Every count toward a whole on Items opens its list. The Hearts card opens what the 20 are made of: the three at the
+  start, each of the eight bosses' Heart Containers, with the way in to the boss, and the nine the Pieces
+  of Heart come to, each ticked once had. _(the maintainer's session, 2026-12-25)_
+- **OOT-85** The Wallet, Quiver, Bomb Bag and Seed Bag cards on Items each open their sizes: ticked up to the one
+  owned, and for each still to get who gives it, what that takes and the way there. Two people each give
+  whichever size comes next, so the next names the one who hasn't given theirs yet. The horseback archery
+  and the Lost Woods' hanging target are on the Map. _(the maintainer's session, 2026-12-25)_
+- **OOT-86** In a randomizer or a Boss Rush the Hearts, the Bottles and the four sizes are ticked by what Link has, and name
+  nobody and no place; in Master Quest the smallest quiver and bags name their dungeon and no chest.
+  _(the maintainer's session, 2026-12-25)_
+- **OOT-87** Everything Link can hold is a slot or a card on Items or an entry in Ref, never a plain row that opens
+  nothing. What he carries for a while (the trade items, the masks, letters, eggs, fish, Blue Fire) is in "Carrying
+  now" only while held. Each slot opens what the thing is for and where it came from. _(the maintainer's
+  session, 2026-12-25)_
+- **OOT-88** With none held, the Small Keys, Boss Key, Dungeon Map and Compass cards, and the counts of keys
+  found, say so ("No", "0") at the middle spoiler level: none is a "?". The names Boss Key, Dungeon Map and Compass
+  are kept back nowhere else at that level either. _(the maintainer's session, 2026-12-25)_
 - **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_

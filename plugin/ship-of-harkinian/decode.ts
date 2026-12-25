@@ -5,11 +5,23 @@ import {
     meterCounters,
     noSaveRead,
     ootDungeonMapHeld,
+    OOT_BOSS_KEY_BIT,
+    OOT_COMPASS_BIT,
+    OOT_DUNGEON_MAP_BIT,
     readsPlayersSave,
     ROOMS_ENTERED_SET,
     zeldaPosition,
     type ZeldaSaveFields,
 } from '../zelda/live.js';
+import {
+    bossKeysFound,
+    hasBossKey,
+    hasMapAndCompass,
+    hasSmallKeys,
+    listIsTrue,
+    smallKeysFound,
+} from './catalogue/keys.js';
+import { BOSS_DUNGEONS, findDungeonScene, HEART_CONTAINER_FLAG, HEARTS_AT_THE_START, lairScene } from './dungeons.js';
 import { OOT_ITEM_IDS, OOT_QUEST_BITS, OOT_SCENE_IDS } from './ids.js';
 
 /* What the memory source reads each tick, already split into plain fields (see source.ts). */
@@ -87,8 +99,6 @@ const QUEST_SPEEDRUN_MASTER = 5;
 const UNSUPPORTED_VARIANT = 'unsupported';
 const LINK_AGE_CHILD = 1;
 const EMPTY_ITEM_SLOT = 0xff;
-/* The dungeon scenes (Deku Tree .. Ganon's Castle) whose dungeon items show in the bag. */
-const LAST_DUNGEON_SCENE = 0x0d;
 /* DUNGEON_KEY_BOSS: bit 0 of a scene's dungeon items */
 const DUNGEON_BOSS_KEY_BIT = 0x01;
 
@@ -108,6 +118,15 @@ const DUNGEON_ITEM_BITS: ReadonlyArray<readonly [number, string]> = [
     [0x01, 'boss_key'],
     [0x02, 'compass'],
     [0x04, 'dungeon_map'],
+];
+
+/* an upgrade takes its first form's place in the save and does all that did: who holds it lacks neither */
+const UPGRADES: ReadonlyArray<readonly [string, ...string[]]> = [
+    ['longshot', 'hookshot'],
+    ['ocarina_time', 'ocarina_fairy'],
+    ['golden_gauntlets', 'silver_gauntlets', 'gorons_bracelet'],
+    ['silver_gauntlets', 'gorons_bracelet'],
+    ['golden_scale', 'silver_scale'],
 ];
 
 function phaseFor(snap: SohRawSnapshot): GamePhase {
@@ -162,10 +181,12 @@ function inventoryFor(snap: SohRawSnapshot, equipped: string | null): Set<string
     addEquipment(items, snap);
     addUpgrades(items, snap.invUpgrades);
     for (const [bit, id] of OOT_QUEST_BITS) if ((snap.questItems >>> bit) & 1) items.add(id);
-    if (snap.sceneNum >= 0 && snap.sceneNum <= LAST_DUNGEON_SCENE) {
+    if (findDungeonScene(snap.sceneNum) !== undefined) {
         for (const [bit, id] of DUNGEON_ITEM_BITS) if (snap.dungeonItemsByte & bit) items.add(id);
     }
     if (equipped) items.add(equipped);
+    for (const [upgrade, ...replaced] of UPGRADES)
+        if (items.has(upgrade)) for (const id of replaced) items.add(id);
     return items;
 }
 
@@ -219,6 +240,9 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
         has_boss_key: (snap.dungeonItemsByte & 0x01) !== 0,
         ...trialFlags(snap.eventChkInf),
         master_quest: questFields(snap.questId).difficulty === 'master_quest',
+        givers_read: snap.itemGetInf !== undefined,
+        /* and any other kind of file that doesn't keep things where the game put them (Boss Rush) */
+        randomizer: questFields(snap.questId).difficulty === undefined,
         /* the Great Fairies on the mountain and in its crater: the meter, then its second half
          * (z_bg_dy_yoseizo.c); 0 for a moment while either fills it, as on loading a save */
         magic_acquired: snap.magicLevel >= 1,
@@ -241,9 +265,59 @@ function countBottles(invItems: readonly number[]): number {
     return count;
 }
 
+/* its keys are held and spent as a dungeon's are, in a slot of the save's that is its own */
+const TREASURE_CHEST_GAME_SCENE = 0x10;
+
+/*
+ * What Link holds of the dungeon he is in; outside them all, what is found over every one. `smallKeys`
+ * is what a door and a chip read. The cards are apart: one opens its list where that list is true, and
+ * another, with the same name, opens nothing where Master Quest or a randomizer moved the keys.
+ */
+function dungeonCounters(snap: SohRawSnapshot): Record<string, number> {
+    const quest = questFields(snap.questId).difficulty;
+    if (snap.sceneNum === TREASURE_CHEST_GAME_SCENE)
+        return { smallKeys: snap.smallKeys, smallKeysHeld: snap.smallKeys };
+    const dungeon = findDungeonScene(snap.sceneNum);
+    if (dungeon === undefined) return quest === 'normal' ? foundCounters(snap) : {};
+    const listed = listIsTrue(dungeon, quest);
+    const card = (id: string, value: number) => ({ [listed ? `${id}Here` : `${id}Held`]: value });
+    const held = (bit: number) => (snap.dungeonItemsByte >>> bit) & 1;
+    return {
+        ...(hasSmallKeys(dungeon)
+            ? { smallKeys: snap.smallKeys, ...card('smallKeys', snap.smallKeys) }
+            : {}),
+        ...(hasBossKey(dungeon) ? card('bossKey', held(OOT_BOSS_KEY_BIT)) : {}),
+        ...(hasMapAndCompass(dungeon)
+            ? { ...card('dungeonMap', held(OOT_DUNGEON_MAP_BIT)), ...card('compass', held(OOT_COMPASS_BIT)) }
+            : {}),
+    };
+}
+
+const foundCounters = (snap: SohRawSnapshot): Record<string, number> => ({
+    ...(snap.sceneChest && snap.sceneCollect
+        ? { smallKeysFound: smallKeysFound(snap.sceneChest, snap.sceneCollect) }
+        : {}),
+    ...(snap.dungeonItems ? { bossKeysFound: bossKeysFound(snap.dungeonItems) } : {}),
+});
+
+const HEALTH_UNITS_PER_HEART = 0x10;
+/* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
+const heartsOf = (snap: SohRawSnapshot): number => Math.trunc(snap.healthCapacity / HEALTH_UNITS_PER_HEART);
+
+/* three pieces set no flag the pack reads, so what the pieces came to is told by the hearts nothing else gave.
+ * A randomizer gives hearts for anything */
+function heartsFromPieces(snap: SohRawSnapshot): Record<string, number> {
+    const { sceneCollect } = snap;
+    if (!sceneCollect || questFields(snap.questId).difficulty === undefined) return {};
+    const fromBosses = Array.from({ length: BOSS_DUNGEONS }, (_, dungeon) => sceneCollect[lairScene(dungeon)] ?? 0).filter(
+        word => ((word >>> HEART_CONTAINER_FLAG) & 1) === 1,
+    ).length;
+    return { heartsFromPieces: heartsOf(snap) - HEARTS_AT_THE_START - fromBosses };
+}
+
 /*
  * v2 counters, decoded from already-sampled save fields (no extra memory reads):
- * healthCapacity is in 1/16 heart units; questItems bits 28..31 = loose Pieces of Heart;
+ * questItems bits 28..31 = loose Pieces of Heart;
  * upgrades: quiver<<0, bomb bag<<3, wallet<<12 (2 bits), bullet bag<<14 (z64item.h UpgradeType).
  */
 function countersFor(snap: SohRawSnapshot): Record<string, number> {
@@ -251,10 +325,10 @@ function countersFor(snap: SohRawSnapshot): Record<string, number> {
         ...meterCounters(snap),
         /* as the game holds them, a hacked save's too (fail-loud.md, "The game's own value") */
         rupees: snap.rupees,
-        smallKeys: snap.smallKeys,
+        ...dungeonCounters(snap),
         skulltulas: snap.gsTokens,
-        /* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
-        heartContainers: Math.trunc(snap.healthCapacity / 16),
+        heartContainers: heartsOf(snap),
+        ...heartsFromPieces(snap),
         heartPieces: (snap.questItems >>> 28) & 0xf,
         bottlesOwned: countBottles(snap.invItems),
         quiverTier: snap.invUpgrades & 0x7,

@@ -5,5 +5,6 @@ export const ZELDA_ICON_RULES: PinRule[] = [
     { id: 'icon_owl', match: { label: 'Owl Statue' }, icon: 'owl_statue' },
     { id: 'icon_skulltula', match: { labelContains: 'Skulltula' }, icon: 'gold_skulltula' },
     { id: 'icon_heart_piece', match: { labelContains: 'Piece of Heart' }, icon: 'heart_piece' },
+    { id: 'icon_small_key', match: { label: 'Small Key' }, icon: 'small_key' },
     { id: 'icon_boss', match: { kind: 'objective', labelContains: 'Boss' }, icon: 'boss_skull' },
 ];

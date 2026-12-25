@@ -12,6 +12,7 @@ import {
     type SpoilerView,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { NAMED_FROM_THE_START } from '../testing/named-from-the-start.js';
 import { drawnText, linesNaming } from '../zelda/drawn-text.js';
 import { decodeTwoShipSnapshot } from './decode.js';
 import { mmSnapshot } from './fixtures/snapshots.js';
@@ -105,5 +106,6 @@ describe("MM-18: what a reset keeps waits for the Song of Time", () => {
 });
 
 describe('MM-18: the contract', () => {
-    it('lists no always-drawn text giving a gated name away', () => expect(spoilerProblems(cat)).toEqual([]));
+    it('lists no always-drawn text giving a gated name away', () =>
+        expect(spoilerProblems(cat, { allowedNames: NAMED_FROM_THE_START })).toEqual([]));
 });

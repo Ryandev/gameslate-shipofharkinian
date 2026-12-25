@@ -7,6 +7,16 @@ import type {
 } from '@gameslate/sdk';
 import { slotItemIds } from '@gameslate/sdk';
 import { METER_COUNTERS } from '../../zelda/live.js';
+import { HEARTS_FROM_PIECES } from '../dungeons.js';
+import {
+    BOSS_KEYS_LIST,
+    BOSS_KEYS_TOTAL,
+    COMPASSES_LIST,
+    DUNGEON_MAPS_LIST,
+    SMALL_KEYS_LIST,
+    SMALL_KEYS_TOTAL,
+} from './keys.js';
+import { BOMB_BAG_SIZES, QUIVER_SIZES, SEED_BAG_SIZES, WALLET_SIZES } from './sizes.js';
 
 /*
  * Ocarina of Time items the catalogue's conditions and layouts refer to. Ids match what the
@@ -158,7 +168,7 @@ export const TRADE_SEQUENCE = [
     {
         id: 'poachers_saw',
         label: "Poacher's Saw",
-        next: 'Give it to the carpenter boss in Gerudo Valley',
+        next: 'The carpenters’ boss wants it, out in Gerudo Valley',
     },
     {
         id: 'broken_gorons_sword',
@@ -192,7 +202,7 @@ export const MASK_SHOP = [
     {
         id: 'skull_mask',
         label: 'Skull Mask',
-        buyer: 'Skull Kid in the Lost Woods',
+        buyer: 'A Skull Kid, on a stump in the Lost Woods',
         paidFlag: 'paid_skull_mask',
     },
     {
@@ -253,9 +263,42 @@ export const items: CatalogueItem[] = [
     ...spells,
 ];
 
+const HELD = { '0': 'No', '1': 'Yes' };
+const OF_THE_DUNGEON = [
+    { id: 'smallKeys', label: 'Small Keys', icon: 'small_key', list: SMALL_KEYS_LIST },
+    { id: 'bossKey', label: 'Boss Key', icon: 'boss_key', list: BOSS_KEYS_LIST, display: HELD },
+    { id: 'dungeonMap', label: 'Dungeon Map', icon: 'dungeon_map', list: DUNGEON_MAPS_LIST, display: HELD },
+    { id: 'compass', label: 'Compass', icon: 'compass', list: COMPASSES_LIST, display: HELD },
+];
+
+/* The decoder gives each card's value under one of two names (`dungeonCounters`): `…Here` where the
+ * plain game's list is true, `…Held` where it isn't, on a card that opens nothing. */
+const DUNGEON_CARDS: CatalogueCounter[] = [
+    ...OF_THE_DUNGEON.flatMap(({ id, list, ...shown }) => [
+        { id: `${id}Here`, ...shown, opens: { checklist: list } },
+        { id: `${id}Held`, ...shown },
+    ]),
+    {
+        id: 'smallKeysFound',
+        label: 'Small Keys found',
+        icon: 'small_key',
+        max: SMALL_KEYS_TOTAL,
+        opens: { checklist: SMALL_KEYS_LIST },
+    },
+    {
+        id: 'bossKeysFound',
+        label: 'Boss Keys found',
+        icon: 'boss_key',
+        max: BOSS_KEYS_TOTAL,
+        opens: { checklist: BOSS_KEYS_LIST },
+    },
+];
+
 /** Capacity tiers → display values (z64item.h UpgradeType capacities). */
 export const counters: CatalogueCounter[] = [
     { id: 'heartContainers', label: 'Hearts', icon: 'heart_container', max: 20 },
+    /* on no card: what the Hearts list says of the pieces */
+    { id: 'heartsFromPieces', label: 'Hearts from pieces', icon: 'heart_piece', max: HEARTS_FROM_PIECES },
     {
         id: 'heartPieces',
         label: 'Pieces of Heart',
@@ -267,7 +310,9 @@ export const counters: CatalogueCounter[] = [
     },
     { id: 'bottlesOwned', label: 'Bottles', icon: 'bottle', max: 4 },
     { id: 'skulltulas', label: 'Gold Skulltulas', icon: 'gold_skulltula', max: 100 },
+    /* what a door takes, on no card of its own: a chip and the map's doors read it */
     { id: 'smallKeys', label: 'Small Keys', icon: 'small_key', role: 'keys' },
+    ...DUNGEON_CARDS,
     ...METER_COUNTERS,
     { id: 'rupees', label: 'Rupees' },
     {
@@ -275,24 +320,30 @@ export const counters: CatalogueCounter[] = [
         label: 'Wallet',
         icon: 'adults_wallet',
         display: { '0': '99', '1': '200', '2': '500' },
+        /* the smallest is held from the start: its card is no spoiler at nought */
+        revealWhen: { counter: 'walletTier', gte: 0 },
+        opens: { checklist: WALLET_SIZES.id },
     },
     {
         id: 'quiverTier',
         label: 'Quiver',
         icon: 'quiver',
         display: { '0': 'None', '1': '30', '2': '40', '3': '50' },
+        opens: { checklist: QUIVER_SIZES.id },
     },
     {
         id: 'bombBagTier',
         label: 'Bomb Bag',
         icon: 'bomb_bag',
         display: { '0': 'None', '1': '20', '2': '30', '3': '40' },
+        opens: { checklist: BOMB_BAG_SIZES.id },
     },
     {
         id: 'bulletBagTier',
         label: 'Seed Bag',
         icon: 'bullet_bag',
         display: { '0': 'None', '1': '30', '2': '40', '3': '50' },
+        opens: { checklist: SEED_BAG_SIZES.id },
     },
     { id: 'isAdult', label: 'Age', display: { '0': 'Child', '1': 'Adult' } },
 ];
@@ -337,7 +388,9 @@ const SUBSCREEN_ITEMS: CatalogueSlot[] = [
 const SUBSCREEN_EQUIPMENT: CatalogueSlot[] = [
     'kokiri_sword',
     'master_sword',
-    'biggoron_sword',
+    /* one place in the game's grid for the two: the knife while it is the one held */
+    { id: 'biggoron_sword', when: { not: { has: 'giants_knife' } } },
+    { id: 'giants_knife', when: { has: 'giants_knife' } },
     'deku_shield',
     'hylian_shield',
     'mirror_shield',
@@ -356,6 +409,14 @@ export const PAUSE_SCREEN_ORDER = {
 };
 
 export const inventoryLayouts: CatalogueLayout[] = [
+    /* the dungeon Link is in; one that isn't read here is left out */
+    {
+        kind: 'counters',
+        id: 'here',
+        title: 'Keys & Tokens',
+        counters: [...DUNGEON_CARDS.map(c => c.id), 'skulltulas'],
+        hideMissing: true,
+    },
     {
         kind: 'counters',
         id: 'capacity',

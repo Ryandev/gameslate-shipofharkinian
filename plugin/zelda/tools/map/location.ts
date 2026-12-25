@@ -20,6 +20,7 @@ import { roomOf } from './floors.js';
 import type { Triangle } from './floors.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { navInCells, sceneCrossings, sceneNavs } from './nav.js';
+import { ootKeyPins, ootPrizePins } from './oot-spawn-pins.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
 import { ownExitWays } from './own-exits.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
@@ -163,6 +164,12 @@ function sceneWidePins({ game, spec, sceneNum, data }: Ctx): MapLandmark[] {
           ];
 }
 
+/* keys no chest in a room's list holds, and who gives a prize: each stands or hangs in the room that lists it */
+function roomBoundPins({ game, sceneNum, data }: Ctx): MapLandmark[] {
+    const setups = [data.actors, data.otherSetupActors];
+    return game === 'mm' ? [] : [...ootKeyPins(sceneNum, setups), ...ootPrizePins(setups)];
+}
+
 /* the layers a scene-wide pin may go on: its room's where every room has a map of its own, those that
  * draw its rooms where the map hides rooms, else all */
 function layersFor({ data }: Ctx, layers: readonly BuiltLayer[], { cell, world }: MapLandmark): readonly BuiltLayer[] {
@@ -173,6 +180,10 @@ function layersFor({ data }: Ctx, layers: readonly BuiltLayer[], { cell, world }
         return room === undefined ? layers : layers.filter(l => l.plan.rooms.includes(room));
     }
     if (cell === undefined || layers.every(l => l.fog === undefined)) return layers;
+    return drawingRoomsOf(cell, layers);
+}
+
+function drawingRoomsOf(cell: string, layers: readonly BuiltLayer[]): readonly BuiltLayer[] {
     const rooms = cellRooms(cell);
     const drawing = layers.filter(l => rooms.some(r => l.plan.rooms.includes(r)));
     return drawing.length > 0 ? drawing : layers;
@@ -180,10 +191,13 @@ function layersFor({ data }: Ctx, layers: readonly BuiltLayer[], { cell, world }
 
 /* each on the one of those its height falls in */
 function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
-    for (const pin of sceneWidePins(ctx)) {
-        const on = layerForPin(layersFor(ctx, layers, pin), pin.world);
+    const place = (pin: MapLandmark, among: readonly BuiltLayer[]) => {
+        const on = layerForPin(among, pin.world);
         on?.layer.landmarks.push(pinOnLayer(pin, on.fog));
-    }
+    };
+    for (const pin of sceneWidePins(ctx)) place(pin, layersFor(ctx, layers, pin));
+    /* by the room, not the height: the Lost Woods' target hangs as high as the floor above */
+    for (const pin of roomBoundPins(ctx)) place(pin, pin.cell === undefined ? layers : drawingRoomsOf(pin.cell, layers));
 }
 
 /* every way between two of the scene's rooms: its doors', and its exits' that lead back into it */

@@ -22,6 +22,7 @@ import {
 } from '@gameslate/sdk/host';
 import { zipSync } from 'fflate';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { NAMED_FROM_THE_START } from './testing/named-from-the-start.js';
 import twoShipPack from './2ship2harkinian/pack.js';
 import { twoShipPlugin } from './2ship2harkinian/source.js';
 import { shipOfHarkinianPlugin } from './ship-of-harkinian/source.js';
@@ -85,14 +86,13 @@ describe('in the sandbox', () => {
         for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);
         /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the core's
          * spoiler level would hold the gated thing back and the text would give it away */
-        for (const pack of plugin.live.packs) expect(spoilerProblems(pack.catalogue)).toEqual([]);
+        for (const pack of plugin.live.packs)
+            expect(spoilerProblems(pack.catalogue, { allowedNames: NAMED_FROM_THE_START })).toEqual([]);
     });
 
     /*
-     * Design rule 12 (ITEMS-42): a count toward a whole opens the checklist of what's left. One
-     * opens none yet (its pack's README, Limitations): Hearts in Ocarina of Time (the Piece of
-     * Heart checklist lists no Heart Container).
-     * Only shrinks.
+     * Design rule 12 (ITEMS-42): a count toward a whole opens the checklist of what's left. All of
+     * them do (OOT-84): a new one that opens nothing fails here.
      */
     it('lists every count toward a whole that opens nothing', () => {
         const open = Object.fromEntries(
@@ -102,7 +102,7 @@ describe('in the sandbox', () => {
             ]),
         );
         expect(open).toEqual({
-            'ship-of-harkinian': ['heartContainers'],
+            'ship-of-harkinian': [],
             '2ship2harkinian': [],
         });
     });

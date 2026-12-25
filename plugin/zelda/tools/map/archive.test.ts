@@ -31,6 +31,7 @@ import { FAIRY_SETS } from '../../../2ship2harkinian/fairies.js';
 import { PIECES_OF_HEART } from '../../../2ship2harkinian/hearts.js';
 import { KEY_SETS } from '../../../2ship2harkinian/keys.js';
 import { SIZE_SETS } from '../../../2ship2harkinian/sizes.js';
+import sohPack from '../../../ship-of-harkinian/pack.js';
 import { SKULLTULA_SET } from '../../../2ship2harkinian/skulltulas.js';
 import { MM_TEMPLES } from '../../../2ship2harkinian/temples.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
@@ -48,6 +49,7 @@ import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-fi
 import { buildLocationMap } from './location.js';
 import type { LocationMap } from './location.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
+import { ootKeyPins } from './oot-spawn-pins.js';
 import { readSceneData, type SceneData } from './scene-data.js';
 import { getSceneNumber } from './scene-numbers.js';
 
@@ -229,6 +231,43 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
         expect(without.sort()).toEqual(['ganon_boss', 'ganondorf_boss']);
         const perGrotto = layersOf(maps(), 'grottos').map(l => l.landmarks.filter(p => p.kind === 'exit').length);
         expect(perGrotto).toEqual(perGrotto.map(() => 1));
+    });
+
+    it('OOT-80: every small key and Boss Key is on its map once, each with a flag of its own', () => {
+        expect(
+            lostPins((data, spec) => ootKeyPins(getSceneNumber('oot', spec), [data.actors, data.otherSetupActors])),
+        ).toEqual([]);
+        const labelled = (...labels: string[]) =>
+            [...maps().keys()]
+                .filter(id => id !== 'treasure_box_shop')
+                .flatMap(id => pinsOf(maps(), id).filter(p => labels.includes(p.label)));
+        const small = labelled('Small Key', 'Small Key Chest');
+        const boss = labelled('Boss Key Chest');
+        /* the plain game's: six temples and the well, the training ground, the hideout and the castle */
+        expect([small.length, boss.length]).toEqual([47, 6]);
+        expect(new Set([...small, ...boss].map(p => JSON.stringify(p.collectedBy))).size).toBe(53);
+        expect(small.filter(p => p.label === 'Small Key').map(p => p.kind)).toEqual(Array(7).fill('objective'));
+    });
+
+    it('OOT-85: the Lost Woods’ target is on the floor that draws the room it hangs in', () => {
+        const [on, ...rest] = layersOf(maps(), 'lost_woods').filter(l => l.landmarks.some(p => p.id === 'woods_target'));
+        expect(rest).toEqual([]);
+        expect(on?.rooms).toContain(1);
+    });
+
+    it('OOT-81 to OOT-87: a list’s row or a slot names a pin its map has', () => {
+        const { collectibles = [], itemGuide = [] } = sohPack.catalogue;
+        const rows = [...collectibles.flatMap(s => s.entries ?? []), ...itemGuide]
+            .flatMap(e => (e.pinId && e.locationId ? [[e.locationId, e.pinId] as const] : []));
+        expect(rows).toEqual(
+            expect.arrayContaining([
+                ['gerudos_fortress', 'archery'],
+                ['lost_woods', 'woods_target'],
+                ['deku_tree', 'ex_2'],
+            ]),
+        );
+        const count = (place: string, id: string) => pinsOf(maps(), place).filter(p => p.id === id).length;
+        expect(rows.filter(([place, id]) => count(place, id) !== 1)).toEqual([]);
     });
 
     it('OOT-27: every Piece of Heart in the open is on its map, once and tracked', () => {
