@@ -1,0 +1,99 @@
+import { createEvaluationContext, layoutSlotViews, slotItemIds, type GameState } from '@gameslate/sdk';
+import { describe, expect, it } from 'vitest';
+import { catalogue } from './catalogue.js';
+import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from './decode.js';
+import { mmSnapshot } from './fixtures/snapshots.js';
+import { MM_ITEM_IDS, MM_QUEST_BITS } from './ids.js';
+
+/* MM-83: what Link carries, as slots that open what each thing does and where it came from. */
+
+const GEAR = ['items', 'equipment', 'carried'];
+const gridOf = (id: string) => {
+    const layout = catalogue.inventoryLayouts.find(l => l.id === id);
+    if (layout?.kind !== 'slotGrid') throw new Error(`no grid ${id}`);
+    return layout;
+};
+const entries = [...(catalogue.itemGuide ?? []), ...catalogue.reference.flatMap(s => s.entries)];
+
+const NO_ITEM = 0xff;
+const codeOf = (id: string): number => {
+    const code = Object.entries(MM_ITEM_IDS).find(([, v]) => v === id)?.[0];
+    if (code === undefined) throw new Error(`the game has no item ${id}`);
+    return Number(code);
+};
+const holding = (ids: string[], over: Partial<TwoShipRawSnapshot> = {}): GameState => {
+    const codes = ids.map(codeOf);
+    const invItems = [...codes, ...new Array<number>(48 - codes.length).fill(NO_ITEM)];
+    return decodeTwoShipSnapshot({ ...mmSnapshot(), invItems, ...over });
+};
+const drawn = (grid: string, state: GameState) =>
+    layoutSlotViews(gridOf(grid), state, createEvaluationContext(catalogue, state)).map(s => [s.id, s.status]);
+
+describe('MM-83: every thing carried has a slot', () => {
+    /* the core lists whatever has none as plain rows, which open nothing */
+    it('leaves nothing the save can hold to the plain list', () => {
+        const shown = new Set([
+            ...catalogue.inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' ? l.slots.flatMap(slotItemIds) : [])),
+            ...catalogue.reference.flatMap(s => s.entries.flatMap(e => (e.item === undefined ? [] : [e.item]))),
+        ]);
+        const EQUIPPED = ['kokiri_sword', 'razor_sword', 'gilded_sword', 'heros_shield', 'mirror_shield'];
+        const canHold = [...Object.values(MM_ITEM_IDS), ...MM_QUEST_BITS.map(([, id]) => id), ...EQUIPPED];
+        const plain = [...new Set(canHold)].filter(id => !shown.has(id));
+        expect(plain).toEqual(['bottle']);
+    });
+
+    it.each(GEAR)('each slot of %s opens what it does and where it came from', id => {
+        const told = gridOf(id)
+            .slots.flatMap(slotItemIds)
+            .map(item => [item, entries.find(e => e.item === item)] as const);
+        for (const [item, entry] of told) {
+            expect([item, entry?.summary ?? entry?.notes?.[0]]).toEqual([item, expect.any(String)]);
+            expect([item, entry?.where]).toEqual([item, expect.any(String)]);
+        }
+    });
+
+    it('a guide entry needs only items the pack knows', () => {
+        const known = new Set(catalogue.items.map(i => i.id));
+        expect(entries.flatMap(e => e.needs ?? []).filter(i => !known.has(i))).toEqual([]);
+    });
+});
+
+describe('MM-83: what is drawn', () => {
+    it('the items, held or still to find', () => {
+        const slots = new Map(drawn('items', holding(['hookshot', 'bombs'])).map(([id, s]) => [id, s]));
+        expect(slots.size).toBe(15);
+        expect([...slots].filter(([, s]) => s === 'collected').map(([id]) => id)).toEqual(['bombs', 'hookshot']);
+    });
+
+    /* equips.equipment: the sword in the low nibble, the shield in the next, from 1 */
+    it.each([
+        [0x11, 'kokiri_sword', 'heros_shield'],
+        [0x12, 'razor_sword', 'heros_shield'],
+        [0x23, 'gilded_sword', 'mirror_shield'],
+    ])('one slot for the sword and one for the shield: %i', (equipsMask, sword, shield) => {
+        const slots = drawn('equipment', holding([], { equipsMask, equippedBtn0: NO_ITEM }));
+        expect(slots.slice(0, 2)).toEqual([
+            [sword, 'collected'],
+            [shield, 'collected'],
+        ]);
+    });
+
+    it('what is only carried for a while is there while it is held, and never missing', () => {
+        expect(drawn('carried', holding([]))).toEqual([]);
+        expect(drawn('carried', holding(['swamp_title_deed', 'zora_egg']))).toEqual([
+            ['swamp_title_deed', 'collected'],
+            ['zora_egg', 'collected'],
+        ]);
+    });
+
+    it('the half-learnt lullaby goes once the whole song is known', () => {
+        const [half, whole] = ['song_lullaby_intro', 'song_goron_lullaby'].map(song => {
+            const bit = MM_QUEST_BITS.find(([, id]) => id === song)?.[0];
+            if (bit === undefined) throw new Error(`no quest bit for ${song}`);
+            return 1 << bit;
+        });
+        const at = (questItems: number) => drawn('carried', holding([], { questItems }));
+        expect(at(half ?? 0)).toEqual([['song_lullaby_intro', 'collected']]);
+        expect(at((half ?? 0) | (whole ?? 0))).toEqual([]);
+    });
+});

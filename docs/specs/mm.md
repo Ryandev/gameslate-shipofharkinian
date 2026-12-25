@@ -223,3 +223,8 @@
   give the next wallet, and the two shooting galleries the next quiver, in either order: the size still to get
   names the one still to visit. The Wallet's card shows at every spoiler level, as the first is held from
   the start. _(the coordinator, 2026-12-25, inventory review)_
+- **MM-83** What Link carries is on Items as slots, each opening what it does, where it came from, what that took,
+  and Show on map where there's a pin: Items in the order of the game's own screen, Equipment with one slot for
+  the sword and one for the shield, whichever is held, and Carrying now for what is traded on, delivered or
+  poured out, drawn only while held. A slot not yet found follows the spoiler setting, as the masks do.
+  _(the coordinator, 2026-12-25, inventory review: the plain Gear rows open nothing)_

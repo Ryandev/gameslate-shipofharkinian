@@ -2,7 +2,9 @@ import type {
     Catalogue,
     CatalogueCounter,
     CatalogueItem,
+    CatalogueLayout,
     CatalogueMission,
+    CatalogueSlot,
     Condition,
     ReferenceEntry,
     ReferenceSection,
@@ -87,14 +89,113 @@ const songs: CatalogueItem[] = songIds.map(id => ({
     category: 'song',
 }));
 
+const held = (category: string, labels: Record<string, string>): CatalogueItem[] =>
+    Object.entries(labels).map(([id, label]) => ({ id, label, icon: id, category }));
+
+/* What Link carries for a while: traded on, delivered, or poured out. Its slot is there only while he
+ * holds it, so one handed over doesn't read as missing. */
+const CARRIED = {
+    moons_tear: "Moon's Tear",
+    land_title_deed: 'Land Title Deed',
+    swamp_title_deed: 'Swamp Title Deed',
+    mountain_title_deed: 'Mountain Title Deed',
+    ocean_title_deed: 'Ocean Title Deed',
+    room_key: 'Stock Pot Inn Key',
+    letter_to_kafei: 'Letter to Kafei',
+    pendant_of_memories: 'Pendant of Memories',
+    letter_to_mama: 'Special Delivery to Mama',
+    deku_princess: 'Deku Princess (Bottled)',
+    spring_water: 'Spring Water',
+    hot_spring_water: 'Hot Spring Water',
+    zora_egg: 'Zora Egg',
+    gold_dust: 'Gold Dust',
+    magical_mushroom: 'Magical Mushroom',
+    seahorse: 'Seahorse',
+    chateau_romani: 'Chateau Romani',
+};
+
 export const items: CatalogueItem[] = [
     ...EQUIPMENT,
     ...masks,
     ...remains,
     ...songs,
     { id: 'ocarina_of_time', label: 'Ocarina of Time', icon: 'ocarina_of_time', category: 'item' },
-    /* in no grid: Quest's smithy entry draws it, and owning it ticks that entry */
-    { id: 'gilded_sword', label: 'Gilded Sword', icon: 'gilded_sword', category: 'equipment' },
+    /* what the grids below hold besides EQUIPMENT and the quest's */
+    ...held('equipment', {
+        razor_sword: 'Razor Sword',
+        gilded_sword: 'Gilded Sword',
+        fierce_deity_sword: 'Double Helix Sword',
+        heros_shield: "Hero's Shield",
+        bombers_notebook: "Bombers' Notebook",
+    }),
+    ...held('item', {
+        bombs: 'Bombs',
+        bombchu: 'Bombchu',
+        deku_stick: 'Deku Stick',
+        deku_nut: 'Deku Nut',
+        magic_beans: 'Magic Beans',
+        powder_keg: 'Powder Keg',
+        pictograph_box: 'Pictograph Box',
+        great_fairys_sword: "Great Fairy's Sword",
+    }),
+    ...held('item', CARRIED),
+    { id: 'song_lullaby_intro', label: 'Goron Lullaby Intro', icon: 'song_note_goron_lullaby', category: 'quest' },
+];
+
+const whileHeld = (id: string): CatalogueSlot => ({ id, when: { has: id } });
+
+/* Slots, not the core's plain Gear list, whose rows open nothing: a slot opens what the thing does and
+ * where it came from (MM-83). In the order of the game's own item screen. */
+const GEAR_LAYOUTS: CatalogueLayout[] = [
+    {
+        kind: 'slotGrid',
+        id: 'items',
+        title: 'Items',
+        columns: 6,
+        slots: [
+            'ocarina_of_time',
+            'heros_bow',
+            'fire_arrows',
+            'ice_arrows',
+            'light_arrows',
+            'bombs',
+            'bombchu',
+            'deku_stick',
+            'deku_nut',
+            'magic_beans',
+            'powder_keg',
+            'pictograph_box',
+            'lens_of_truth',
+            'hookshot',
+            'great_fairys_sword',
+        ],
+    },
+    {
+        kind: 'slotGrid',
+        id: 'equipment',
+        title: 'Equipment',
+        columns: 6,
+        slots: [
+            { chain: ['kokiri_sword', 'razor_sword', 'gilded_sword'] },
+            { chain: ['heros_shield', 'mirror_shield'] },
+            'bombers_notebook',
+            whileHeld('fierce_deity_sword'),
+        ],
+    },
+    {
+        kind: 'slotGrid',
+        id: 'carried',
+        title: 'Carrying now',
+        columns: 6,
+        slots: [
+            ...Object.keys(CARRIED).map(whileHeld),
+            /* half a song, until the other half is learnt */
+            {
+                id: 'song_lullaby_intro',
+                when: { all: [{ has: 'song_lullaby_intro' }, { not: { has: 'song_goron_lullaby' } }] },
+            },
+        ],
+    },
 ];
 
 const tier = (values: string[]) => Object.fromEntries(values.map((v, i) => [String(i), v]));
@@ -428,6 +529,7 @@ export const catalogue: Catalogue = {
                 'bombBagTier',
             ],
         },
+        ...GEAR_LAYOUTS,
         {
             kind: 'slotGrid',
             id: 'masks',

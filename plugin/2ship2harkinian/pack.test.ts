@@ -79,7 +79,7 @@ function emittableItemIds(): Set<string> {
         const invItems = [...chunk, ...Array<number>(48 - chunk.length).fill(0xff)];
         held(decodeTwoShipSnapshot(snapshot({ invItems }))).forEach(id => ids.add(id));
     }
-    held(decodeTwoShipSnapshot(snapshot({ questItems: 0x00ffffff }))).forEach(id =>
+    held(decodeTwoShipSnapshot(snapshot({ questItems: 0x01ffffff }))).forEach(id =>
         ids.add(id),
     );
     /* sword/shield levels live in equipsMask nibbles; dungeon items in dungeonItemsByte */

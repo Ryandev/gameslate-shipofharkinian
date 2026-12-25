@@ -14,6 +14,12 @@ export interface PersonText {
 export interface ItemText {
     summary: string;
     where: string;
+    /** what getting it takes: a sentence, then items by id */
+    needsText?: string;
+    needs?: string[];
+    /** the pin of who gives it, or of its chest, and the map that has it */
+    locationId?: string;
+    pinId?: string;
 }
 export interface ControlsText {
     title: string;
@@ -248,18 +254,26 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     heros_bow: {
         summary: 'Shoots arrows at distant targets and foes.',
         where: 'Woodfall Temple, in a chest after a Dinolfos fight',
+        locationId: 'woodfall_temple',
+        pinId: 'chest_27',
     },
     hookshot: {
         summary: 'Pulls you to wooden posts, and drags small enemies toward you.',
         where: 'Pirates’ Fortress, Great Bay Coast; a chest in a room you spy on first. Hylian Link only',
+        locationId: 'pirates_fortress_interior',
+        pinId: 'chest_2',
     },
     lens_of_truth: {
         summary: 'Reveals hidden things, unseen people and spirits, at the cost of magic.',
         where: 'Lone Peak Shrine, Snowhead; reach it by following the owl’s feathers',
+        locationId: 'grottos',
+        pinId: 'chest_1',
     },
     mirror_shield: {
         summary: 'Bounces beams of light, which melt undead foes and wake sun-marked blocks.',
         where: 'Beneath the Well, Ikana Canyon; light four torches with Fire Arrows',
+        locationId: 'beneath_the_well',
+        pinId: 'chest_27',
     },
     kokiri_sword: {
         summary: 'Your first sword, which the mountain smiths can reforge.',
@@ -268,18 +282,195 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     fire_arrows: {
         summary: 'Flaming arrows that light torches and melt ice; they cost magic.',
         where: 'Snowhead Temple, after a Wizzrobe fight',
+        locationId: 'snowhead_temple',
+        pinId: 'chest_27',
     },
     ice_arrows: {
         summary: 'Freezing arrows that make ice platforms from water; they cost magic.',
         where: 'Great Bay Temple, after its mini-boss Wart',
+        locationId: 'great_bay_temple',
+        pinId: 'chest_27',
     },
     light_arrows: {
         summary: 'Glowing arrows that flip the temple upside down and hurt bosses; they cost magic.',
         where: 'Stone Tower Temple, in the first half',
+        locationId: 'stone_tower_temple',
+        pinId: 'chest_27',
     },
     ocarina_of_time: {
         summary: 'Your ocarina: every song you learn is played on it.',
         where: 'The imp takes it at the start; you win it back in Clock Town',
+    },
+    razor_sword: {
+        summary: 'Hits twice as hard as your first sword, for 100 blows or until you turn back time.',
+        where: 'The Mountain Smithy makes it from the Kokiri Sword for 100 rupees, overnight',
+        needsText: 'A thawed furnace: a Fire Arrow or hot spring water does it',
+        locationId: 'mountain_smithy',
+        pinId: 'act_r0_2',
+    },
+    heros_shield: {
+        summary: 'Stops most blows while you crouch behind it. A Like Like can swallow it.',
+        where: 'You start with it, and the Trading Post in West Clock Town sells another',
+        locationId: 'trading_post',
+        pinId: 'act_r0_1',
+    },
+    fierce_deity_sword: {
+        summary: 'The Fierce Deity’s own blade. Lock on and swing, and it throws beams that cost magic.',
+        where: 'It comes and goes with the mask: you hold it only as the Fierce Deity',
+    },
+    bombers_notebook: {
+        summary: 'Keeps the people you meet, their hours, and what you have promised them.',
+        where: 'The Bombers in North Clock Town, for winning their hide-and-seek as yourself',
+    },
+    bombs: {
+        summary: 'Open cracked walls and clear boulders and big snowballs.',
+        where: 'The Bomb Shop in West Clock Town, once you own a Bomb Bag',
+        locationId: 'bomb_shop',
+        pinId: 'act_r0_0',
+    },
+    bombchu: {
+        summary: 'A bomb that runs ahead by itself, up walls too, until it hits something.',
+        where: 'The Bomb Shop in West Clock Town, once you own a Bomb Bag',
+        locationId: 'bomb_shop',
+        pinId: 'act_r0_0',
+    },
+    deku_stick: {
+        summary: 'Carries fire from one torch to the next, and hits hard before it snaps.',
+        where: 'Deku Babas leave them, and the Trading Post in West Clock Town sells them',
+        locationId: 'trading_post',
+        pinId: 'act_r0_1',
+    },
+    deku_nut: {
+        summary: 'Throw one down and the flash stuns what stands near.',
+        where: 'The Trading Post in West Clock Town',
+        locationId: 'trading_post',
+        pinId: 'act_r0_1',
+    },
+    magic_beans: {
+        summary: 'Plant one in soft soil and water it, and its leaf carries you up.',
+        where: 'The Bean Seller, in the hole in the Deku Palace’s garden. The first is free',
+        needs: ['deku_mask'],
+        locationId: 'grottos',
+        pinId: 'act_r12_1',
+    },
+    powder_keg: {
+        summary: 'Breaks the boulders no bomb will. You carry one at a time, as a Goron.',
+        where: 'The giant Goron in the cave at Goron Village, once you pass his test in spring. From then on the Bomb Shop has it too',
+        needs: ['goron_mask'],
+        locationId: 'goron_village',
+        pinId: 'act_r1_1',
+    },
+    pictograph_box: {
+        summary: 'Takes a picture and keeps one at a time. Some people pay for the right one.',
+        where: 'Koume at the Tourist Information, once you have brought her the potion in the woods',
+        locationId: 'tourist_information',
+        pinId: 'act_r0_0',
+    },
+    great_fairys_sword: {
+        summary: 'The hardest hitter you own. It takes both hands, so no shield with it.',
+        where: 'The Great Fairy of Ikana Canyon, for all 15 Stray Fairies of Stone Tower Temple',
+        locationId: 'ikana_canyon',
+        pinId: 'ex_9',
+    },
+    song_lullaby_intro: {
+        summary: 'The start of the Goron Lullaby, all that the Goron Elder could remember.',
+        where: 'The Goron Elder, thawed out of his snowball. His son in Goron Shrine knows the rest',
+        locationId: 'goron_shrine',
+        pinId: 'act_r0_21',
+    },
+    moons_tear: {
+        summary: 'The Business Scrub in South Clock Town gives his Deku Flower for it.',
+        where: 'It falls outside the Astral Observatory once you look at the moon through the telescope',
+        locationId: 'astral_observatory',
+        pinId: 'act_r1_0',
+    },
+    land_title_deed: {
+        summary: 'The Business Scrub by the Southern Swamp’s Tourist Information trades his own flower for it.',
+        where: 'The Business Scrub in South Clock Town, for the Moon’s Tear',
+        locationId: 'south_clock_town',
+        pinId: 'act_r0_0',
+    },
+    swamp_title_deed: {
+        summary: 'The Business Scrub in Goron Village trades his own flower for it.',
+        where: 'The Business Scrub in the Southern Swamp, for the Land Title Deed',
+    },
+    mountain_title_deed: {
+        summary: 'The Business Scrub in Zora Hall trades his own flower for it.',
+        where: 'The Business Scrub in Goron Village, for the Swamp Title Deed',
+        locationId: 'goron_village',
+        pinId: 'act_r0_3',
+    },
+    ocean_title_deed: {
+        summary: 'The Business Scrub in Ikana Canyon pays 200 rupees for it.',
+        where: 'The Business Scrub in Zora Hall, for the Mountain Title Deed',
+        locationId: 'zora_hall_rooms',
+        pinId: 'act_r2_0',
+    },
+    room_key: {
+        summary: 'Your room upstairs at the Stock Pot Inn. It lets you in at night, when the front door is locked.',
+        where: 'Anju at the inn’s desk, on the afternoon of the First Day',
+        locationId: 'stock_pot_inn',
+        pinId: 'act_r0_19',
+    },
+    letter_to_kafei: {
+        summary: 'Put it in a postbox before the postman empties them on the morning of the Second Day.',
+        where: 'Anju, in the inn’s kitchen on the first night',
+    },
+    pendant_of_memories: {
+        summary: 'Kafei’s promise. Take it to Anju.',
+        where: 'Kafei in his hideout off the Laundry Pool, on the Second Day',
+        locationId: 'laundry_pool',
+        pinId: 'ex_3',
+    },
+    letter_to_mama: {
+        summary: 'For Madame Aroma at the Milk Bar on the last night. The postman takes it as well: each gives something different.',
+        where: 'The man behind the Curiosity Shop, by the Laundry Pool door, on the Final Day',
+        locationId: 'laundry_pool',
+        pinId: 'ex_3',
+    },
+    deku_princess: {
+        summary: 'Let her out in front of the Deku King: she stops him punishing the monkey.',
+        where: 'Behind the vines in the room where Woodfall Temple lets you out, once its boss is beaten',
+    },
+    spring_water: {
+        summary: 'Makes a planted Magic Bean grow.',
+        where: 'Dip a bottle in the pool by the Bean Seller',
+        locationId: 'grottos',
+        pinId: 'act_r12_1',
+    },
+    hot_spring_water: {
+        summary: 'Melts ice, a frozen Goron included. It soon goes cold and is plain spring water again.',
+        where: 'The spring under the gravestone in the Goron Graveyard',
+        needs: ['goron_mask'],
+    },
+    zora_egg: {
+        summary: 'One of Lulu’s seven. Empty it into the tank at the Marine Research Lab.',
+        where: 'Four are in the Pirates’ Fortress, three in the holes at Pinnacle Rock',
+        needs: ['zora_mask'],
+    },
+    gold_dust: {
+        summary: 'The Mountain Smithy turns the Razor Sword into the Gilded Sword with it.',
+        where: 'The prize of the Goron race, in spring',
+        needs: ['goron_mask'],
+        locationId: 'goron_racetrack',
+        pinId: 'act_r0_0',
+    },
+    magical_mushroom: {
+        summary: 'Kotake makes blue potion of it at her shop.',
+        where: 'The Woods of Mystery. Wear the Mask of Scents to see where one grows',
+        needs: ['mask_of_scents'],
+    },
+    seahorse: {
+        summary: 'Let it out at Pinnacle Rock and follow it down through the murk.',
+        where: 'The fisherman on the Great Bay Coast, for a picture of a pirate',
+        needs: ['pictograph_box'],
+        locationId: 'fishermans_hut',
+        pinId: 'act_r0_0',
+    },
+    chateau_romani: {
+        summary: 'Fills hearts and magic, and your magic never runs down until you turn back time.',
+        where: 'The Milk Bar in East Clock Town, for 200 rupees',
+        needs: ['romanis_mask'],
     },
 };
 
