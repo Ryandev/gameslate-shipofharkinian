@@ -15,6 +15,8 @@ taken, no code:
   `sizes.ts` and `skulltulas.ts`: who or what gives each thing, and the flag kept for it.
 - `plugin/2ship2harkinian/enemy-health.ts` and `offsets.ts`: struct offsets and where each enemy's
   health is set.
+- `plugin/2ship2harkinian/foes.ts` and `foe-evidence.ts` (a test's): what each enemy's damage table,
+  colliders and code say hurts it.
 - `plugin/2ship2harkinian/tools/cartridge-icons.ts`: reads its layout files, which the player's PC
   downloads.
 - `plugin/zelda/tools/map/enemy-gone.ts`, `holes.ts` and `mm-collectibles.ts`: what each actor's
