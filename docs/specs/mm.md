@@ -184,3 +184,13 @@
   Double Time skips to the next dawn or dusk. _(the launch review of 2026-12-25)_
 - **MM-59** The song slots are four to a row, wide enough for "Inverted Song of Time" whole on a
   phone. _(the launch review of 2026-12-25)_
+- **MM-60** A floor nobody can be on is on neither map, as OOT-45. _(2026-12-25: the floor of a shaft only a
+  cutscene shows lay over the intro's Lost Woods, a plain grey octagon)_
+- **MM-61** Scenery that stands off by itself beyond the ground is left off a place's detailed map, as OOT-44.
+  _(2026-12-25)_
+- **MM-62** On a detailed map a floor the game draws nothing on, or only a level sheet of black, is in the colour of
+  the ground beside it, as OOT-46. _(2026-12-25: the black square in the Twisted Hallway, and
+  Snowhead's grey)_
+- **MM-63** Twinmold's lair is drawn with its sand, which the game keeps with the boss and not with the room.
+  The ground high above it, where the fight with the Giant's Mask is, is on the map but not painted over
+  the sand. _(2026-12-25: it was a plain grey disc)_

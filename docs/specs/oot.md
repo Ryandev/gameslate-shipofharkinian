@@ -175,3 +175,23 @@
 - **OOT-56** With all six trials done Next goes on to the tower, whatever was left undone by choice: no step
   of the walkthrough is optional. _(the launch review of 2026-12-25)_
 - **OOT-57** The Golden Scale asks for the weight at which the pond pays an adult: 13 pounds. _(the launch review of 2026-12-25)_
+- **OOT-43** A room the game shows as a painted picture (Link's House, the houses and most shops, the Market,
+  its entrance and back alley, the Temple of Time's courtyard) is drawn as a room seen from above: its floor
+  and what stands on it in the picture's own colours, laid back over the room from where it was
+  painted, each piece of furniture with a dark edge. What the picture never shows takes the look of the
+  same floor where it does; with no picture at all the room is in plain neutral colours. None
+  of the marker colours of its stand-in shapes shows. _(the maintainer's session, 2026-12-25: the first room of the
+  game was a flat bright green block)_
+- **OOT-44** Scenery that stands off by itself beyond the ground (a mountain hung in the sky, a castle's far
+  towers) is left off a place's detailed map; land that runs on from the ground, or lies near it, stays. A dungeon drawn floor by floor is as it was, here and in OOT-46.
+  _(2026-12-25: Kakariko Village's loose slab and specks)_
+- **OOT-45** A floor nobody can be on is on neither map, with what is drawn above it when it covers most of the place:
+  one the game draws nothing on, where nothing stands, no way in or out is, and which is out of reach of
+  every other floor, and which is dead level or pitched like a roof. A floor with any sign of use stays, whatever else is true of
+  it, and so does ground that rolls, which is not painted over what lies under it. Only a place
+  drawn whole loses any (not a dungeon drawn floor by floor), and only where the place keeps the
+  floors it is split into. _(2026-12-25: the grey
+  wheel round Lon Lon Ranch in Hyrule Field)_
+- **OOT-46** On a detailed map a floor the game draws nothing on, or only a level sheet of black, is in the colour of
+  the ground beside it, not a grey patch; where all is dark, in a plain colour that can be seen.
+  _(2026-12-25: Kakariko Village's grey patch)_

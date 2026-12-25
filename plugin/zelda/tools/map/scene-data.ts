@@ -1,7 +1,8 @@
+import { append } from '@gameslate/sdk';
 import type { ZeldaGame } from '../icons.js';
 import type { O2rArchive } from '../o2r.js';
 import { readCollision } from './collision.js';
-import type { Collision, Vec3 } from './collision.js';
+import type { SceneCollision, Vec3 } from './collision.js';
 import { boxOf, verticesByPlace } from './floors.js';
 import type { Box } from './floors.js';
 import { Reader } from './reader.js';
@@ -11,13 +12,17 @@ import type { ActorSpawn, TransitionActor } from './scene-commands.js';
 /* What a map needs from one scene's files in the archive. */
 
 export interface SceneData {
-    collision: Collision;
+    collision: SceneCollision;
     /** room number → its actor list (the room file's main header) */
     actors: Map<number, ActorSpawn[]>;
     /** room number → its actors in the other setups the player walks in (`PLAYED_SETUPS`) */
     otherSetupActors: Map<number, ActorSpawn[]>;
     /** the scene's doors between rooms (its transition actors) */
     transitionActors: TransitionActor[];
+    /** where the player may enter the scene */
+    starts: ActorSpawn[];
+    /** the pictures its rooms are painted as, by camera (none for a room built of shapes) */
+    pictures: string[];
     /** the scene's exit list */
     exits: number[];
     /** room number → the extent of the room's drawn vertices (rooms with none are left out) */
@@ -109,11 +114,13 @@ export function readSceneData(
     const files = filesIn(base, dir);
     const actors = new Map<number, ActorSpawn[]>();
     const otherSetupActors = new Map<number, ActorSpawn[]>();
+    const pictures: string[] = [];
     const roomBoxes = new Map<number, Box>();
     const roomVertices = new Map<number, ReadonlyMap<string, Vec3>>();
     scene.rooms.forEach((room, n) => {
         const main = readSceneCommands(mustRead(base, room), game);
         actors.set(n, main.actors);
+        append(pictures, main.pictures);
         otherSetupActors.set(n, otherSetupsOf(base, game, main.alternateHeaders));
         const vertices = files
             .filter(f => f.startsWith(`${room}Vtx_`))
@@ -128,6 +135,8 @@ export function readSceneData(
         actors,
         otherSetupActors,
         transitionActors: scene.transitionActors,
+        starts: scene.starts,
+        pictures,
         exits: scene.exits,
         roomBoxes,
         roomVertices,

@@ -32,6 +32,18 @@ describe('readCollision', () => {
         expect(exitIndexOf(0x1f00 | 0x2000)).toBe(0x1f);
     });
 
+    it("OOT-43: reads the scene's cameras, and the words each one's settings start at", () => {
+        const col = readCollision(collisionFile({
+            vertices: [],
+            polys: [],
+            surfaces: [],
+            cameras: [{ setting: 3, at: 0 }, { setting: 25, at: 1 }],
+            cameraWords: [[1, 2, 3], [-4, 5, 6000]],
+        }));
+        expect(col.cameras).toEqual([{ setting: 3, at: 0 }, { setting: 25, at: 1 }]);
+        expect(col.cameraWords).toEqual([{ x: 1, y: 2, z: 3 }, { x: -4, y: 5, z: 6000 }]);
+    });
+
     it('refuses what is not a whole collision header', () => {
         const other = bytes.slice();
         other.set([0x58], 4);

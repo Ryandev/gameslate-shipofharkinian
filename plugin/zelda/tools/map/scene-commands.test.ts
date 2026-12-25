@@ -15,6 +15,8 @@ describe('readSceneCommands', () => {
                 exits: [0x1234, 7],
                 actors: [],
                 transitionActors: [],
+                starts: [{ id: 0, x: 0, y: 0, z: 0, rotX: 0, rotZ: 0, params: 0 }],
+                pictures: [],
                 alternateHeaders: [],
             });
         }
@@ -49,6 +51,13 @@ describe('readSceneCommands', () => {
     it("reads a room's alternate headers, by setup, an empty one kept in its place", () => {
         const room = roomFile('oot', [], ['night', '', 'adultNight']);
         expect(readSceneCommands(room, 'oot').alternateHeaders).toEqual(['night', '', 'adultNight']);
+    });
+
+    it('OOT-43: reads the pictures a room is painted as, and where the player enters its scene', () => {
+        const room = roomFile('oot', [], [], { pictures: ['day', 'night'] });
+        expect(readSceneCommands(room, 'oot').pictures).toEqual(['day', 'night']);
+        const scene = readSceneCommands(sceneFile({ collision: 'col', rooms: ['r0'], start: [5, -6, 7] }), 'oot');
+        expect(scene.starts).toEqual([{ id: 0, x: 5, y: -6, z: 7, rotX: 0, rotZ: 0, params: 0 }]);
     });
 
     it('reads each game its own way where their commands differ', () => {

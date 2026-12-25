@@ -1,4 +1,4 @@
-import type { Collision, Vec3, WaterBox } from './collision.js';
+import type { Collision, CollisionPoly, Vec3, WaterBox } from './collision.js';
 import { FLOOR_PROPERTY_VOID, floorPropertyOf } from './collision.js';
 
 /*
@@ -45,19 +45,24 @@ export interface SceneFloors {
     byRoom: Map<number, Triangle[]>;
 }
 
-export function floorTriangles(col: Collision): Triangle[] {
-    const out: Triangle[] = [];
-    for (const p of col.polys) {
-        if (p.normalY <= FLOOR_MIN_NORMAL_Y) continue;
+/** A polygon's three corners. */
+export function cornersOf(col: Collision, p: CollisionPoly): Triangle {
+    const [a, b, c] = p.vertices.map(i => col.vertices[i]);
+    if (!a || !b || !c) throw new Error('a polygon names a missing vertex');
+    return [a, b, c];
+}
+
+/** The polygons that are floor. */
+export function floorPolys(col: Collision): CollisionPoly[] {
+    return col.polys.filter(p => {
+        if (p.normalY <= FLOOR_MIN_NORMAL_Y) return false;
         const surface = col.surfaces[p.type];
         if (surface === undefined) throw new Error('a polygon names a missing surface type');
-        if (floorPropertyOf(surface) === FLOOR_PROPERTY_VOID) continue;
-        const [a, b, c] = p.vertices.map(i => col.vertices[i]);
-        if (!a || !b || !c) throw new Error('a polygon names a missing vertex');
-        out.push([a, b, c]);
-    }
-    return out;
+        return floorPropertyOf(surface) !== FLOOR_PROPERTY_VOID;
+    });
 }
+
+export const floorTriangles = (col: Collision): Triangle[] => floorPolys(col).map(p => cornersOf(col, p));
 
 const centroid = (t: Triangle): Vec3 => ({
     x: (t[0].x + t[1].x + t[2].x) / 3,

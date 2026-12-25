@@ -13,8 +13,6 @@ const LOCO = 'LOCO';
 const VERTEX_INDEX_MASK = 0x1fff;
 /* polygon normals are s16 fixed point, 1.0 = 0x7FFF */
 const NORMAL_ONE = 0x7fff;
-const CAM_DATA_BYTES = 8;
-const CAM_POS_BYTES = 6;
 
 export interface Vec3 {
     x: number;
@@ -38,12 +36,25 @@ export interface WaterBox {
     zLength: number;
 }
 
+/** A camera the scene sets: its kind, and where its settings start in the camera positions. */
+export interface SceneCamera {
+    setting: number;
+    at: number;
+}
+
 export interface Collision {
     vertices: Vec3[];
     polys: CollisionPoly[];
     /** each surface type's first word (data[0]: exit index, floor property, …) */
     surfaces: number[];
     waterBoxes: WaterBox[];
+}
+
+/** A scene's whole collision file: its shapes, and the cameras kept with them. */
+export interface SceneCollision extends Collision {
+    cameras: SceneCamera[];
+    /** the cameras' settings, three words at a time: a place, a turn or a list of numbers */
+    cameraWords: Vec3[];
 }
 
 /** The polygon's exit index into the scene's exit list (0: none). */
@@ -91,7 +102,13 @@ function readWaterBox(r: Reader): WaterBox {
     return { xMin, ySurface, zMin, xLength, zLength };
 }
 
-export function readCollision(bytes: Uint8Array): Collision {
+function readCamera(r: Reader): SceneCamera {
+    const setting = r.u16();
+    r.skip(2);
+    return { setting, at: r.i32() };
+}
+
+export function readCollision(bytes: Uint8Array): SceneCollision {
     if (new Bytes(bytes).toString('latin1', 4, 8) !== LOCO) {
         throw new Error('not a collision header (LOCO)');
     }
@@ -100,12 +117,12 @@ export function readCollision(bytes: Uint8Array): Collision {
     const vertices = Array.from({ length: r.u32() }, () => readVertex(r));
     const polys = Array.from({ length: r.u32() }, () => readPoly(r, vertices.length));
     const surfaces = readSurfaces(r);
-    r.skip(r.u32() * CAM_DATA_BYTES);
-    r.skip(r.i32() * CAM_POS_BYTES);
+    const cameras = Array.from({ length: r.u32() }, () => readCamera(r));
+    const cameraWords = Array.from({ length: r.i32() }, () => readVertex(r));
     const waterBoxes = Array.from({ length: r.i32() }, () => readWaterBox(r));
     if (!r.done) throw new Error(`collision ends at ${r.at} of ${bytes.length} bytes`);
     if (polys.some(p => p.type >= surfaces.length)) {
         throw new Error('a polygon names a missing surface type');
     }
-    return { vertices, polys, surfaces, waterBoxes };
+    return { vertices, polys, surfaces, waterBoxes, cameras, cameraWords };
 }

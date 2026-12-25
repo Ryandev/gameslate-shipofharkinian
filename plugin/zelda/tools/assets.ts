@@ -7,7 +7,8 @@ import type { SceneSpec } from './data/specs.js';
 import { affineMatrix, VIEW_H, VIEW_W } from './map/affine.js';
 import { buildLocationMap } from './map/location.js';
 import type { LocationMap } from './map/location.js';
-import { hasScene, readSceneData } from './map/scene-data.js';
+import { floorTriangles } from './map/floors.js';
+import { hasScene, readSceneData, type SceneData } from './map/scene-data.js';
 import { MM_TINTED_ICONS, OOT_TINTED_ICONS } from './data/icon-tables.js';
 import { iconFrom, iconPaths, tintIcon, type ZeldaGame } from './icons.js';
 import type { RgbaImage } from './otex.js';
@@ -27,6 +28,10 @@ import {
     type LayerTask,
 } from './scene.js';
 import { walkEntry } from './scene-walk.js';
+import { paintedScene, standsIn } from './backdrop.js';
+import { DrawnGround, floorsApart, withoutLids, type Apart } from './scene-ground.js';
+import { SceneGrid } from './scene-grid.js';
+import { sceneryOf } from './scenery.js';
 
 /*
  * The Zelda ports' assets, built in the core's sandbox from the player's archives (oot.o2r /
@@ -130,12 +135,38 @@ function specOf(game: ZeldaGame, locId: string): SceneSpec {
     return spec;
 }
 
+/** A location of one layer: the whole scene, and what its map draws of it. */
+interface WholeScene extends Apart {
+    data: SceneData;
+    drawn: Batch[];
+}
+
+/* what a scene of one layer draws, and the floors in it nobody can be on; undefined for one drawn floor by
+ * floor, whose rooms hold no such scenery */
+function wholeSceneOf(resources: ZeldaResources, sceneKey: string, data: SceneData, map: LocationMap): WholeScene | undefined {
+    if (map.layers.length !== 1) return undefined;
+    const drawn = drawnBatches(resources, layerTask(sceneKey, map, 0));
+    if (!drawn.length) return undefined;
+    /* stand-ins have no lids to tell: nothing in them is drawn as the game shows it */
+    if (standsIn(drawn)) return { data, drawn, lids: [], aloft: [] };
+    const solid = drawn.filter(b => !b.translucent).flatMap(b => b.tris);
+    const ground = new DrawnGround(new SceneGrid(floorTriangles(data.collision)), solid);
+    const apart = floorsApart(data, ground);
+    return { data: withoutLids(data, apart.lids), drawn, ...apart };
+}
+
 /* a location's map; undefined when its scene has no floor to draw */
-function locationMap(resources: ZeldaResources, game: ZeldaGame, locId: string) {
+export function locationMap(resources: ZeldaResources, game: ZeldaGame, locId: string) {
     const spec = specOf(game, locId);
     const data = readSceneData(resources.base, game, spec.scene);
     if (!data) throw new Error(`${resources.base.name} has no scene ${spec.scene}`);
-    return { spec, map: buildLocationMap(game, spec, data) };
+    const map = buildLocationMap(game, spec, data);
+    const whole = map && wholeSceneOf(resources, spec.scene, data, map);
+    if (!whole?.lids.length) return { spec, map, whole };
+    const without = buildLocationMap(game, spec, whole.data);
+    /* where the lids decide how the place splits into floors, it keeps the floors it has, and them */
+    if (without?.layers.length !== 1) return { spec, map, whole: { ...whole, data, lids: [] } };
+    return { spec, map: without, whole };
 }
 
 /* One location's map: each layer's floorplan (`maps/<layer>.svg`) and walk graph
@@ -172,16 +203,34 @@ export function layerTask(sceneKey: string, map: LocationMap, index: number): La
  * comes again, the same as its plain map's: the core tells screens to look again only when a part
  * writes a place (MAP-52), and stores this one after the plain map it draws over (MAP-21). */
 function buildRenders(resources: ZeldaResources, game: ZeldaGame, locId: string): AssetOutput[] {
-    const { spec, map } = locationMap(resources, game, locId);
+    const { spec, map, whole } = locationMap(resources, game, locId);
     if (!map) return [];
-    const drawn = map.layers.flatMap((_, i) => buildLayer(resources, layerTask(spec.scene, map, i)));
+    const drawn = map.layers.flatMap((_, i) => {
+        const task = layerTask(spec.scene, map, i);
+        return buildLayer(resources, task, whole && wholeBatches(resources, spec.scene, whole));
+    });
     if (!drawn.length) return [];
     return [...drawn, { kind: 'location', id: locId, location: map.location }];
+}
+
+/** A whole scene's batches as its map draws them. */
+export function wholeBatches(resources: ZeldaResources, sceneKey: string, { data, drawn, ...apart }: WholeScene): Batch[] {
+    return standsIn(drawn)
+        ? paintedScene(resources, sceneKey, data, drawn)
+        : sceneryOf(resources, data, drawn, apart);
 }
 
 /* A layer's triangle batches in drawing order: a whole scene's collision underlay first, then
  * each entry list's triangles, translucent batches last. */
 function layerBatches(resources: ZeldaResources, task: LayerTask): Batch[] {
+    const drawn = drawnBatches(resources, task);
+    const rooms = roomFiles(resources.base, task.sceneKey, task.rooms);
+    const sub = rooms.length && task.wholeScene ? collisionSubfloor(resources.base, task.sceneKey) : [];
+    return sub.length ? [{ translucent: false, tris: sub }, ...drawn] : drawn;
+}
+
+/** What the game draws of a layer, its translucent batches last. */
+export function drawnBatches(resources: ZeldaResources, task: LayerTask): Batch[] {
     const base = resources.base;
     const rooms = roomFiles(base, task.sceneKey, task.rooms);
     if (!rooms.length) return [];
@@ -191,10 +240,6 @@ function layerBatches(resources: ZeldaResources, task: LayerTask): Batch[] {
             .filter(p => p.startsWith(dir) && p.includes('Tex_') && !p.includes('TLUT'))
             .sort()[0] ?? null;
     const batches: Batch[] = [];
-    if (task.wholeScene) {
-        const sub = collisionSubfloor(base, task.sceneKey);
-        if (sub.length) batches.push({ translucent: false, tris: sub });
-    }
     const ctx = { res: resources, sceneAnyTex, words: new Map(), vertices: new Map() };
     for (const dl of entryDisplayLists(base, task, rooms)) {
         const batch = walkEntry(ctx, dl);
@@ -205,8 +250,11 @@ function layerBatches(resources: ZeldaResources, task: LayerTask): Batch[] {
 }
 
 /** One map layer: its top-down render (`maps/<id>.webp`) and WebGL mesh with its atlas. */
-export function buildLayer(resources: ZeldaResources, task: LayerTask): AssetOutput[] {
-    const batches = layerBatches(resources, task);
+export function buildLayer(
+    resources: ZeldaResources,
+    task: LayerTask,
+    batches: Batch[] = layerBatches(resources, task),
+): AssetOutput[] {
     if (!batches.length) return [];
     const band: [number, number] | null = task.yRange
         ? [task.yRange[0] - 45, task.yRange[1] + 45]

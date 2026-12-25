@@ -139,6 +139,13 @@ export class ZeldaResources {
         return this.crcIndex.get(`${hi >>> 0}:${lo >>> 0}`);
     }
 
+    private readonly baked = new Map<string, Texture>();
+
+    /** Keep a picture made here under a name that `texture` then finds, at its own size. */
+    bake(name: string, image: RgbaImage): void {
+        this.baked.set(name, { image, width: image.width, height: image.height });
+    }
+
     /**
      * A texture as _get_texture returns it: decoded with its palette, an HD one fitted to
      * `maxDim`, and the vanilla size its UVs were authored for (a pack's texture keeps the base
@@ -146,6 +153,8 @@ export class ZeldaResources {
      */
     texture(path: string | null, tlutPath: string | null, maxDim: number): Texture | null {
         if (!path) return null;
+        const made = this.baked.get(path);
+        if (made) return made;
         const key = `${path}|${tlutPath ?? ''}|${maxDim}`;
         const known = this.textures.get(key);
         if (known !== undefined) return known;

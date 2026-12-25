@@ -60,13 +60,34 @@ const actorList = (b: Bytes, actors: readonly FixtureActor[]): Bytes => {
     return b;
 };
 
+/** What a room draws: its display lists, and the pictures it is painted as. */
+export interface FixtureMesh {
+    lists?: readonly string[];
+    pictures?: readonly string[];
+}
+
+/* 0x0A: a room of shapes (type 0), or one painted as pictures (type 1), its lists named after it */
+function mesh(b: Bytes, { lists = [], pictures = [] }: FixtureMesh): void {
+    b.u32(0x0a).u8(0);
+    if (pictures.length > 0) {
+        b.u8(1).u8(2).str('opa').str('xlu').u32(pictures.length);
+        for (const p of pictures) b.zeros(3).str(p).zeros(18);
+        b.u8(0).str('opa').str('xlu');
+    } else {
+        b.u8(0).u8(1).u8(0).str('opa').str('xlu');
+    }
+    /* named in a path list: a room's lists are found by their names alone */
+    for (const l of lists) b.u32(0x0d).u32(1).str(l);
+}
+
 /** A room file: an actor list, then a few commands the reader skips, and any alternate headers. */
 export function roomFile(
     game: ZeldaGame,
     actors: readonly FixtureActor[],
     alternateHeaders: readonly string[] = [],
+    drawn: FixtureMesh = {},
 ): Uint8Array {
-    const b = new Bytes().header('ROOM').u32(alternateHeaders.length > 0 ? 5 : 4);
+    const b = new Bytes().header('ROOM').u32((alternateHeaders.length > 0 ? 5 : 4) + (drawn.lists?.length ?? 0));
     if (alternateHeaders.length > 0) {
         b.u32(0x18).u32(alternateHeaders.length);
         for (const h of alternateHeaders) b.str(h);
@@ -74,7 +95,7 @@ export function roomFile(
     b.u32(0x08);
     b.zeros(game === 'mm' ? 6 : 5);
     actorList(b.u32(0x01), actors);
-    b.u32(0x0a).u8(0).u8(0).u8(1).u8(0).str('opa').str('xlu');
+    mesh(b, drawn);
     b.u32(0x14);
     return b.done();
 }
@@ -94,6 +115,8 @@ export interface FixtureSceneFile {
     rooms: readonly string[];
     exits?: readonly number[];
     doors?: readonly FixtureDoor[];
+    /** where the player enters */
+    start?: [number, number, number] | undefined;
 }
 
 /** A scene file: its collision, room list, exit list and doors, among commands the reader skips. */
@@ -112,7 +135,7 @@ export function sceneFile(scene: FixtureSceneFile): Uint8Array {
     for (const r of scene.rooms) b.str(r).zeros(8);
     b.u32(0x13).u32(scene.exits?.length ?? 0);
     for (const e of scene.exits ?? []) b.u16(e);
-    actorList(b.u32(0x00), [{ id: 0, pos: [0, 0, 0], params: 0 }]);
+    actorList(b.u32(0x00), [{ id: 0, pos: scene.start ?? [0, 0, 0], params: 0 }]);
     b.u32(0x0d).u32(1).str('path');
     return b.done();
 }
@@ -137,6 +160,9 @@ export interface FixtureCollision {
     /** each surface type's first word */
     surfaces: readonly number[];
     waterBoxes?: ReadonlyArray<{ x: number; y: number; z: number; xLength: number; zLength: number }>;
+    /** each camera's setting, and where its words start */
+    cameras?: ReadonlyArray<{ setting: number; at: number }> | undefined;
+    cameraWords?: ReadonlyArray<[number, number, number]> | undefined;
 }
 
 export function collisionFile(col: FixtureCollision): Uint8Array {
@@ -151,8 +177,12 @@ export function collisionFile(col: FixtureCollision): Uint8Array {
     }
     b.u32(col.surfaces.length);
     for (const w0 of col.surfaces) b.u32(0).u32(w0);
-    b.u32(1).zeros(8);
-    b.u32(1).zeros(6);
+    const cameras = col.cameras ?? [{ setting: 0, at: 0 }];
+    b.u32(cameras.length);
+    for (const c of cameras) b.u16(c.setting).u16(0).u32(c.at);
+    const words = col.cameraWords ?? [[0, 0, 0]];
+    b.u32(words.length);
+    for (const word of words) for (const v of word) b.u16(v);
     b.u32(col.waterBoxes?.length ?? 0);
     for (const w of col.waterBoxes ?? []) b.u16(w.x).u16(w.y).u16(w.z).u16(w.xLength).u16(w.zLength).zeros(4);
     return b.done();

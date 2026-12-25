@@ -1,3 +1,4 @@
+import { append } from '@gameslate/sdk';
 import type { ZeldaGame } from '../icons.js';
 import { Reader } from './reader.js';
 
@@ -5,7 +6,7 @@ import { Reader } from './reader.js';
  * A scene or room resource (O2R "scene" commands): after the 64-byte resource header, a u32
  * count, then each command as an i32 id and its fields. The layouts are the ports' resource
  * factories' (2 Ship 2 Harkinian's are CC0; the file format itself is a fact). Only the room list,
- * actor list, transition actors, exit list and alternate headers are kept; every other command is read past, so an unknown one or a
+ * actor list, transition actors, start positions, painted pictures, exit list and alternate headers are kept; every other command is read past, so an unknown one or a
  * length that doesn't end the file means the format isn't what this expects, and it throws.
  */
 
@@ -51,6 +52,10 @@ export interface SceneCommands {
     transitionActors: TransitionActor[];
     /** 0x13: the entrance each collision exit index leads to (exit n is entry n - 1) */
     exits: number[];
+    /** 0x00: where the player may enter (in a scene file) */
+    starts: ActorSpawn[];
+    /** 0x0A: the pictures a room is painted as, for each of its fixed cameras (in a room file) */
+    pictures: string[];
     /** 0x03: the collision header's resource path (in a scene file) */
     collision?: string;
     /** 0x18: the alternate headers' resource paths, by setup from 1 ('' for a setup without one) */
@@ -71,31 +76,36 @@ const strings: Skip = r => {
     for (let n = r.u32(); n > 0; n--) r.str();
 };
 
-/* 0x0A mesh header: polygon type 0 (opa/xlu lists), 1 (prerendered backgrounds), 2 (culled) */
-function skipMesh(r: Reader): void {
+/* 0x0A mesh header: polygon type 0 (opa/xlu lists), 1 (prerendered backgrounds), 2 (culled); the
+ * backgrounds' resource paths */
+function readMesh(r: Reader): string[] {
+    const pictures: string[] = [];
     r.i8();
     const type = r.i8();
     const parts = type === 1 ? 1 : r.i8();
     for (let p = 0; p < parts; p++) {
         if (type === 0) r.i8();
-        else if (type === 1) skipBackgrounds(r);
+        else if (type === 1) append(pictures, readBackgrounds(r));
         else if (type === 2) r.skip(9);
         else throw new Error(`mesh type ${type}`);
         r.str();
         r.str();
     }
+    return pictures;
 }
 
-function skipBackgrounds(r: Reader): void {
+function readBackgrounds(r: Reader): string[] {
+    const paths: string[] = [];
     r.u8();
     r.str();
     r.str();
     for (let n = r.u32(); n > 0; n--) {
         r.skip(3);
-        r.str();
+        paths.push(r.str());
         r.skip(18);
     }
     r.i8();
+    return paths;
 }
 
 /* 0x1F (MM): a list of cutscene scripts, each a resource name and four bytes of settings */
@@ -120,7 +130,6 @@ const SKIPS: Readonly<Record<number, Skip | Readonly<Record<ZeldaGame, Skip>>>> 
     0x06: counted(2),
     0x07: fixed(3),
     0x08: { mm: fixed(6), oot: fixed(5) },
-    0x0a: skipMesh,
     0x0b: counted(2),
     0x0c: counted(13),
     0x0d: strings,
@@ -152,6 +161,7 @@ const CMD_START_POSITIONS = 0x00;
 const CMD_ACTORS = 0x01;
 const CMD_COLLISION = 0x03;
 const CMD_ROOMS = 0x04;
+const CMD_MESH = 0x0a;
 const CMD_TRANSITION_ACTORS = 0x0e;
 const CMD_EXITS = 0x13;
 const CMD_ALTERNATE_HEADERS = 0x18;
@@ -204,12 +214,15 @@ export function readSceneCommands(bytes: Uint8Array, game: ZeldaGame): SceneComm
         actors: [],
         transitionActors: [],
         exits: [],
+        starts: [],
+        pictures: [],
         alternateHeaders: [],
     };
     for (let n = r.u32(); n > 0; n--) {
         const id = r.i32();
         if (id === CMD_ACTORS) out.actors = readActors(r);
-        else if (id === CMD_START_POSITIONS) readActors(r);
+        else if (id === CMD_START_POSITIONS) out.starts = readActors(r);
+        else if (id === CMD_MESH) out.pictures = readMesh(r);
         else if (id === CMD_ROOMS) out.rooms = readRooms(r);
         else if (id === CMD_COLLISION) out.collision = r.str();
         else if (id === CMD_TRANSITION_ACTORS) out.transitionActors = readTransitionActors(r);

@@ -1,5 +1,6 @@
 import type { O2rArchive } from './o2r.js';
 import { Bytes } from '@gameslate/sdk';
+import type { Vec3 } from './map/collision.js';
 
 /*
  * A map layer's geometry in the player's archive, as render_layer_task found it in the retired
@@ -69,6 +70,11 @@ export const SCENE_EXTRA_DLS: Readonly<Record<string, readonly string[]>> = {
         'objects/object_mtoride/gWoodfallSceneryTempleEntrancesDL',
         'objects/object_mtoride/gWoodfallSceneryTempleRampAndPlatformDL',
         'objects/object_mtoride/gWoodfallSceneryPoisonWaterDL',
+    ],
+    /* the sand of Twinmold's arena: its floor is the boss's own object, not the room's */
+    Z2_INISIE_BS: [
+        'objects/object_inibs_object/gTwinmoldArenaNormalModeSandDL',
+        'objects/object_inibs_object/gTwinmoldArenaNormalModeCenterPlatformDL',
     ],
     Z2_GORON_HAKA: ['objects/object_oyu/gGoronGraveyardHotSpringWaterDL'],
 };
@@ -159,8 +165,28 @@ function collisionOf(base: O2rArchive, sceneKey: string) {
     return { view, numVtx, offPoly, numPolys };
 }
 
-const flatTriangle = (v: [SceneVertex, SceneVertex, SceneVertex]): SceneTriangle => ({
-    v,
+const plainVertex = (p: Vec3, y: number): SceneVertex => ({
+    x: f32(p.x),
+    y: f32(y),
+    z: f32(p.z),
+    s: 0,
+    t: 0,
+    r: 255,
+    g: 255,
+    b: 255,
+    a: 255,
+});
+
+/** A floor in one plain colour (the map's neutral one unless told), just under where it is. */
+export const flatTriangle = (
+    [a, b, c]: readonly [Vec3, Vec3, Vec3],
+    rgb?: readonly [number, number, number],
+): SceneTriangle => ({
+    v: [
+        plainVertex(a, a.y - SUBFLOOR_DROP),
+        plainVertex(b, b.y - SUBFLOOR_DROP),
+        plainVertex(c, c.y - SUBFLOOR_DROP),
+    ],
     tex: null,
     tlut: null,
     cms: 0,
@@ -170,7 +196,7 @@ const flatTriangle = (v: [SceneVertex, SceneVertex, SceneVertex]): SceneTriangle
     uls: 0,
     ult: 0,
     lighting: true,
-    prim: SUBFLOOR_PRIM,
+    prim: rgb ? [rgb[0], rgb[1], rgb[2], 255] : SUBFLOOR_PRIM,
     secTex: null,
     cms1: 0,
     cmt1: 0,
@@ -182,16 +208,10 @@ export function collisionSubfloor(base: O2rArchive, sceneKey: string): SceneTria
     const col = collisionOf(base, sceneKey);
     if (!col) return [];
     const { view, numVtx, offPoly, numPolys } = col;
-    const vertex = (i: number): SceneVertex => ({
-        x: f32(view.getInt16(80 + i * 6, true)),
-        y: f32(view.getInt16(80 + i * 6 + 2, true) - SUBFLOOR_DROP),
-        z: f32(view.getInt16(80 + i * 6 + 4, true)),
-        s: 0,
-        t: 0,
-        r: 255,
-        g: 255,
-        b: 255,
-        a: 255,
+    const vertex = (i: number): Vec3 => ({
+        x: view.getInt16(80 + i * 6, true),
+        y: view.getInt16(80 + i * 6 + 2, true),
+        z: view.getInt16(80 + i * 6 + 4, true),
     });
     const out: SceneTriangle[] = [];
     for (let p = 0; p < numPolys; p++) {
@@ -200,7 +220,7 @@ export function collisionSubfloor(base: O2rArchive, sceneKey: string): SceneTria
         if (poly(5) / 32767 <= 0.42) continue;
         const idx = [poly(1) & 0x1fff, poly(2) & 0x1fff, poly(3) & 0x1fff];
         if (idx.some(i => i >= numVtx)) continue;
-        const v: [SceneVertex, SceneVertex, SceneVertex] = [
+        const v: [Vec3, Vec3, Vec3] = [
             vertex(idx[0] ?? 0),
             vertex(idx[1] ?? 0),
             vertex(idx[2] ?? 0),
@@ -212,7 +232,7 @@ export function collisionSubfloor(base: O2rArchive, sceneKey: string): SceneTria
 }
 
 /* the catch-all out-of-bounds squares (|x|, |z| ≥ 1990, huge) a detailed scene doesn't need */
-function isVoidSquare([a, b, c]: [SceneVertex, SceneVertex, SceneVertex]): boolean {
+export function isVoidSquare([a, b, c]: readonly [Vec3, Vec3, Vec3]): boolean {
     const area2 = Math.abs((b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z));
     return (
         area2 > 7_000_000 && [a, b, c].every(v => Math.abs(v.x) >= 1990 && Math.abs(v.z) >= 1990)
