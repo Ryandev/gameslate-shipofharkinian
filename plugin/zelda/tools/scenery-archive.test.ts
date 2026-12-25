@@ -78,6 +78,18 @@ const standsOn = (floor: readonly Triangle[], p: Vec3): boolean =>
 const everybody = (data: SceneData): Vec3[] =>
     [...data.actors.values(), ...data.otherSetupActors.values(), data.transitionActors, data.starts].flat();
 
+/* the ground above the ground that is painted although the game draws something under its middle */
+function paintedOver(floors: readonly Triangle[], drawn: readonly Batch[], after: readonly Batch[]): Triangle[] {
+    const place = (t: readonly Vec3[], drop = 0) => t.map(p => `${p.x} ${Math.round((p.y - drop) * 2)} ${p.z}`).join();
+    const plain = new Set(after.flatMap(b => b.tris).filter(t => t.tex === null).map(t => place(t.v)));
+    const solid = drawn.filter(b => !b.translucent).flatMap(b => b.tris);
+    return floors.filter(t => {
+        const middle = { x: (t[0].x + t[1].x + t[2].x) / 3, y: 0, z: (t[0].z + t[1].z + t[2].z) / 3 };
+        /* a plain floor is drawn 3.5 units down */
+        return plain.has(place(t, 3.5)) && solid.some(s => s.tex !== null && holds(s.v, middle));
+    });
+}
+
 /* every place drawn whole, as it was drawn before OOT-43 to OOT-46 and as it is now */
 function* placesOf(game: ZeldaGame) {
     const file = ARCHIVES[game];
@@ -114,6 +126,8 @@ describe.each(['oot', 'mm'] as const)('every place of %s drawn whole, from its a
                 const exits = (d: SceneData) => floorPolys(d.collision).filter(q => exitIndexOf(d.collision.surfaces[q.type] ?? 0) > 0).length;
                 expect({ id: p.id, lost, exits: exits(p.whole.data) }).toEqual({ id: p.id, lost: [], exits: exits(p.data) });
                 expect(p.map.layers).toHaveLength(buildLocationMap(game, p.spec, p.data)?.layers.length ?? 0);
+                const aloft = p.whole.aloft.flat().map(q => cornersOf(p.data.collision, q));
+                expect({ id: p.id, over: paintedOver(aloft, p.whole.drawn, p.after).length }).toEqual({ id: p.id, over: 0 });
                 /* no floor left out has anybody of its own */
                 for (const q of p.whole.lids.flat()) {
                     const t = cornersOf(p.data.collision, q);

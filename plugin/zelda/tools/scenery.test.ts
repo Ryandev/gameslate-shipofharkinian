@@ -127,6 +127,23 @@ describe("OOT-45, MM-60: ground above the ground", () => {
         const bare = mapOf({ floors: [{ tris: GROUND }, { tris: mound }], shapes: [{ tris: level([600, 1000], SQUARE, 0), texel: GRASS }] });
         expect(bare.tris.filter(t => t.v.some(p => p.y > 100))).toHaveLength(2);
     });
+
+    it('is judged by its smallest pieces too, each thinner than the grid they are looked up on', () => {
+        /* a rolling strip of slivers, 3 units wide where a cell is nearly 10 */
+        const height = (x: number) => 900 + (x % 2 ? 0.5 : 0);
+        const slivers = Array.from({ length: 60 }, (_, i): FixtureTriangle => [
+            [i * 3, height(i), 0], [i * 3, height(i), 3], [i * 3 + 3, height(i + 1), 3],
+        ]);
+        const slope: FixtureTriangle = [[0, 900, 3], [0, 960, 400], [400, 930, 400]];
+        const floors = [{ tris: GROUND }, { tris: [...slivers, slope] }];
+        const high = (made: ReturnType<typeof mapOf>) => made.tris.filter(t => t.v.some(p => p.y > 100)).length;
+        const over = mapOf({ floors });
+        expect(over.whole.aloft.flat().length).toBeGreaterThan(slivers.length);
+        expect(high(over)).toBe(0);
+        /* the same pieces over nothing are drawn, every one: none is left a hole */
+        const aside = { tris: level([600, 1000], SQUARE, 0), texel: GRASS };
+        expect(high(mapOf({ floors, shapes: [aside] }))).toBe(slivers.length + 1);
+    });
 });
 
 describe('OOT-46, MM-62: floors with nothing or only black drawn on them', () => {

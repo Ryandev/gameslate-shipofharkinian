@@ -72,6 +72,15 @@ export class DrawnGround {
         return { cells, drawn };
     }
 
+    /** Whether anything is drawn over or under this floor; one too small to cover a cell's middle goes by the cells it touches. */
+    crosses(floor: Triangle): boolean {
+        const { cells, drawn } = this.drawnOf(floor, Infinity);
+        if (cells > 0) return drawn > 0;
+        let any = false;
+        this.grid.touching(floor, cell => (any ||= this.surfaces.has(cell)));
+        return any;
+    }
+
     /** Whether the game draws this floor, but for a few cells at its edges. */
     draws(floor: Triangle): boolean {
         const { cells, drawn } = this.drawnOf(floor, facesUp(floor) >= LEVEL_NORMAL_Y ? LEVEL_SLACK : SLOPE_SLACK);

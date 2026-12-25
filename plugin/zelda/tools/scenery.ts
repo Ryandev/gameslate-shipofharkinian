@@ -135,7 +135,7 @@ function bareFloor(
     const bare = [
         ...floor.filter(t => !solid.draws(t) && !(floor.length > 24 && isVoidSquare(t))),
         /* ground aloft never hides what is drawn under it */
-        ...aloft.filter(t => solid.drawnOf(t, Infinity).drawn === 0),
+        ...aloft.filter(t => !solid.crosses(t)),
     ];
     const dark = new Set<number>();
     for (const t of black) grid.under(t.v, i => dark.add(i));
