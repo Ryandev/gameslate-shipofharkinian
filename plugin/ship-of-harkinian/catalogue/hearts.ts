@@ -8,7 +8,7 @@ import { anywhere, asMade } from './shuffled.js';
  * its own, the last of the boss's room, in both quests (Ship of Harkinian 9.3.3's Item_B_Heart, facts only).
  */
 
-/* a dungeon by its scene number, and what its boss can't be beaten without */
+/* a dungeon by its scene number, and what it takes to get to its boss and beat it */
 const boss = (scene: number, id: string, name: string, ...needItems: string[]): CollectibleEntry => ({
     id: `heart_container_${id}`,
     name,
@@ -28,7 +28,7 @@ const BOSSES: CollectibleEntry[] = [
     boss(4, 'fire_temple', 'The Fire Temple’s boss', 'megaton_hammer'),
     boss(5, 'water_temple', 'The Water Temple’s boss', 'hookshot'),
     boss(6, 'spirit_temple', 'The Spirit Temple’s boss', 'mirror_shield'),
-    boss(7, 'shadow_temple', 'The Shadow Temple’s boss', 'lens_of_truth', 'fairy_bow'),
+    boss(7, 'shadow_temple', 'The Shadow Temple’s boss', 'lens_of_truth', 'hover_boots'),
 ];
 
 const HEARTS = 'heartContainers';

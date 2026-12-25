@@ -117,8 +117,9 @@ describe.each(HELD)('OOT-81: %s, by the save’s word that it is held', (list, k
 });
 
 describe('OOT-81: a boss’s room and the rest of Hyrule', () => {
-    it.each([0, 1, 2, 3, 4, 5, 6, 7])('the lair after dungeon %i has its dungeon’s lists', dungeon => {
-        const lair = save({ sceneNum: 0x11 + dungeon });
+    /* Ganondorf's room, at the top of the tower, is numbered after the eight */
+    it.each([...[0, 1, 2, 3, 4, 5, 6, 7].map(d => [d, 0x11 + d]), [0x0a, 0x19]])('dungeon %i’s boss’s room, %i, has its lists', (dungeon, room) => {
+        const lair = save({ sceneNum: room });
         const inside = save({ sceneNum: dungeon });
         for (const list of ['small_keys', 'boss_keys', 'dungeon_maps', 'compasses'])
             expect(listed(list, lair)).toEqual(listed(list, inside));

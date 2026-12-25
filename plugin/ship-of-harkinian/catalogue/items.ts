@@ -168,7 +168,7 @@ export const TRADE_SEQUENCE = [
     {
         id: 'poachers_saw',
         label: "Poacher's Saw",
-        next: 'Give it to the carpenter boss in Gerudo Valley',
+        next: 'The carpenters’ boss wants it, out in Gerudo Valley',
     },
     {
         id: 'broken_gorons_sword',
@@ -202,7 +202,7 @@ export const MASK_SHOP = [
     {
         id: 'skull_mask',
         label: 'Skull Mask',
-        buyer: 'Skull Kid in the Lost Woods',
+        buyer: 'A Skull Kid, on a stump in the Lost Woods',
         paidFlag: 'paid_skull_mask',
     },
     {

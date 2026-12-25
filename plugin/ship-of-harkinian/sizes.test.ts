@@ -6,7 +6,7 @@ import { catalogue } from './pack.js';
 
 /* OOT-84 to OOT-86: the Hearts card's list, the sizes of what Link carries things in, and the Bottles. */
 
-const [MASTER_QUEST, RANDOMIZER] = [1, 2];
+const [MASTER_QUEST, RANDOMIZER, BOSS_RUSH] = [1, 2, 3];
 const SCENES = 101;
 /* inventory.upgrades: the quiver in bits 0-2, the bomb bag in 3-5, the wallet in 12-13, the seeds in 14-16 */
 const upgrades = (p: { quiver?: number; bombs?: number; wallet?: number; seeds?: number }) =>
@@ -117,6 +117,16 @@ describe('OOT-85: the next size names who still has one to give', () => {
         expect(next?.where).toMatch(asks);
     });
 
+    it.each([1, 2, 3])('each size once where the givers’ flags aren’t read: tier %i', tier => {
+        const invUpgrades = upgrades({ quiver: tier, bombs: tier, seeds: tier });
+        const state = decodeSohSnapshot({ ...sohSnapshot(), invUpgrades });
+        expect(state.flagSets?.['itemGetInf']).toBeUndefined();
+        for (const counter of ['quiverTier', 'bombBagTier', 'bulletBagTier']) {
+            expect(rows(counter, state)).toHaveLength(3);
+            expect(owned(counter, state)).toHaveLength(tier);
+        }
+    });
+
     it('with both bags given, each stands by the size it comes with in the usual order', () => {
         const both = rows('bombBagTier', save({ size: { bombs: 3 }, given: [BOWLING] }));
         expect(both.map(r => `${r.locationId} ${r.pinId}`).slice(1)).toEqual([goron, bowling]);
@@ -171,8 +181,8 @@ describe('OOT-84: what the hearts are made of', () => {
         expect(owned('heartContainers', save(had)).includes('hearts_from_pieces')).toBe(done));
 });
 
-describe('OOT-86: a randomizer’s lists name nobody and no place', () => {
-    const state = save({ questId: RANDOMIZER, hearts: 20, given: [0x02], size: { quiver: 1, bombs: 1, seeds: 1 } });
+describe.each([RANDOMIZER, BOSS_RUSH])('OOT-86: the lists of a file of kind %i name nobody and no place', questId => {
+    const state = save({ questId, hearts: 20, given: [0x02], size: { quiver: 1, bombs: 1, seeds: 1 } });
     it.each([
         ['walletTier', 3],
         ['quiverTier', 3],

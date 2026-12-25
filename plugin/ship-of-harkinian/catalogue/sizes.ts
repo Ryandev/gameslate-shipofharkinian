@@ -1,4 +1,4 @@
-import type { CollectibleEntry, CollectibleSet } from '@gameslate/sdk';
+import type { CollectibleEntry, CollectibleSet, Condition } from '@gameslate/sdk';
 import { ootEventChkInf, ootItemGetInf } from '../../zelda/live.js';
 import { eitherOrder, sizeRow, type Giver, type Size, type Told } from '../../zelda/sizes.js';
 import { MASTER_QUEST, PLAIN_QUEST } from './master-quest.js';
@@ -9,6 +9,9 @@ import { anywhere, asMade } from './shuffled.js';
  * and the flag each sets are Ship of Harkinian 9.3.3's source, facts only: z_en_sth.c, z_en_syateki_man.c,
  * z_en_ge1.c, z_en_bom_bowl_pit.c, z_en_go2.c and z_en_ex_item.c. Each gives whichever size is next.
  */
+
+/* an older reader leaves the givers' set out */
+const GIVERS_READ: Condition = { flag: 'givers_read' };
 
 const WALLET = 'walletTier';
 const QUIVER = 'quiverTier';
@@ -114,7 +117,7 @@ function sizes({ counter, first, bigger, givers }: Upgrade): CollectibleEntry[] 
     return [
         ...asMade([sizeRow(counter, first.size, first.plain)], PLAIN_QUEST),
         ...asMade([{ ...moved, id: `${moved.id}_master_quest` }], MASTER_QUEST),
-        ...asMade(eitherOrder(counter, bigger, givers)),
+        ...asMade(eitherOrder(counter, bigger, givers, GIVERS_READ)),
         ...anySize(counter, [first.size, ...bigger]),
     ];
 }

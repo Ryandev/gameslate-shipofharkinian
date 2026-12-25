@@ -29,14 +29,16 @@ export const sizeRow = (counter: string, size: Size, told: Told): CollectibleEnt
 /**
  * Two sizes and the two who give them in either order: the first giver's row is the smaller size's,
  * unless the second has given theirs and the first hasn't. Then they change places, so the size still to
- * get names the one still to visit.
+ * get names the one still to visit. `read` is met where the givers' flags can be told: without them the
+ * usual order is drawn, and not both.
  */
 export function eitherOrder(
     counter: string,
     [small, big]: [Size, Size],
     [first, second]: [Giver, Giver],
+    read?: Condition,
 ): CollectibleEntry[] {
-    const swapped: Condition = { all: [second.given, { not: first.given }] };
+    const swapped: Condition = { all: [...(read ? [read] : []), second.given, { not: first.given }] };
     const usual: Condition = { not: swapped };
     const other = (size: Size, told: Told): CollectibleEntry => {
         const row = sizeRow(counter, size, told);

@@ -13,12 +13,12 @@ const both = (a: Condition, b: Condition | undefined): Condition => (b === undef
 export const asMade = (rows: readonly CollectibleEntry[], where: Condition = NOT_SHUFFLED): CollectibleEntry[] =>
     rows.map(r => ({ ...r, when: both(where, r.when) }));
 
-/** A row for a randomizer's file: what it is, and nothing of where. */
+/** A row for such a file (a randomizer's, a Boss Rush's): what it is, and nothing of where. */
 export const anywhere = (id: string, name: string, collectedBy: Condition): CollectibleEntry => ({
     id: `${id}_anywhere`,
     name,
     locationName: 'Anywhere',
-    where: 'A randomizer can put this in any place.',
+    where: 'This kind of file doesn’t keep things where the game put them.',
     collectedBy,
     when: SHUFFLED,
 });

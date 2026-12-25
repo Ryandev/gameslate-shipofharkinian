@@ -220,7 +220,7 @@
   owned, and for each still to get who gives it, what that takes and the way there. Two people each give
   whichever size comes next, so the next names the one who hasn't given theirs yet. The horseback archery
   and the Lost Woods' hanging target are on the Map. _(the maintainer's session, 2026-12-25)_
-- **OOT-86** In a randomizer the Hearts, the Bottles and the four sizes are ticked by what Link has, and name
+- **OOT-86** In a randomizer or a Boss Rush the Hearts, the Bottles and the four sizes are ticked by what Link has, and name
   nobody and no place; in Master Quest the smallest quiver and bags name their dungeon and no chest.
   _(the maintainer's session, 2026-12-25)_
 - **OOT-87** Everything Link can hold is a slot or a card on Items or an entry in Ref, never a plain row that opens

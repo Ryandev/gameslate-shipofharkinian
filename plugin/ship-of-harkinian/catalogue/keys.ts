@@ -7,7 +7,7 @@ import {
     OOT_COMPASS_BIT,
     OOT_DUNGEON_MAP_BIT,
 } from '../../zelda/live.js';
-import { BOSS_DUNGEONS, findDungeonScene, lairScene } from '../dungeons.js';
+import { findDungeonScene, lairsOf } from '../dungeons.js';
 import { OOT_SCENE_IDS } from '../ids.js';
 import { MASTER_QUEST_DUNGEONS, NOT_SHUFFLED, PLAIN_QUEST } from './master-quest.js';
 
@@ -69,7 +69,7 @@ const SMALL_KEYS: ReadonlyMap<number, readonly Key[]> = new Map([
         0x05,
         [
             chest(1, 'Shellblades’ room, past the three torches', 'With the water at its lowest, light the torches at the foot of the east side and beat what is behind the gate.', 'iron_boots', 'fairy_bow'),
-            chest(10, 'In the dragon statue’s water', 'On the west side with the water at its lowest: hit the crystal in the dragon’s mouth, then sink through its gate.', 'iron_boots', 'hookshot'),
+            chest(10, 'In the dragon statue’s water', 'A gate shuts the way to it, on the west side with the water at its lowest. The crystal that opens it is in the dragon’s mouth.', 'iron_boots', 'hookshot'),
             chest(8, 'Middle floor, behind the bow target', 'With the water at its middle height, shoot the eye and be over the gap before the gate drops again.', 'fairy_bow', 'longshot'),
             chest(6, 'Under the central tower', 'Raise the water to the middle from within the tower. A block floats up and leaves a hole: sink down it and clear the room.', 'iron_boots', 'hookshot'),
             chest(0, 'Middle floor, behind a cracked wall', 'On the east side, a level above where Ruto met you, with the water at its middle height.', 'bombs'),
@@ -82,17 +82,17 @@ const SMALL_KEYS: ReadonlyMap<number, readonly Key[]> = new Map([
             as('Child', chest(0, 'Child’s side, between the two torches', 'The silver rupees lower a bridge to a flame, and a Deku Stick carries it to both torches.', 'deku_stick')),
             as('Adult', chest(7, 'Adult’s side, in the first room to the right', 'The silver rupees among the boulders open the door, and a Like Like waits behind it.', 'silver_gauntlets')),
             as('Child', chest(1, 'Where a block with a sun on it slides, once the torches burn', 'The silver rupees light one torch. Carry its fire to the others with a Deku Stick.', 'deku_stick')),
-            as('Adult', chest(2, 'On the hand of the statue indoors', 'Play Zelda’s Lullaby on the crest in one of its hands, then hook over to the other.', 'hookshot', 'song_lullaby')),
+            as('Adult', chest(2, 'On the hand of the statue indoors', 'It isn’t there until Zelda’s Lullaby is played, from the crest on the opposite hand. Only a hook crosses between the two.', 'hookshot', 'song_lullaby')),
             as('Adult', chest(5, 'Past the four Armos', 'Turn the light onto the sun on the wall to open the door. A Like Like is in the room behind.', 'mirror_shield')),
         ],
     ],
     [
         0x07,
         [
-            chest(2, 'For the silver rupees around the spinning scythe', 'The rupees open a barred room off the scythe’s, and the chest is in there.', 'hover_boots', 'longshot'),
-            chest(4, 'Over the falling spikes, on the high eastern ledge', 'Push the block under the spikes, then cross their tops to the cage’s roof. A switch there drops the chest.', 'gorons_bracelet', 'hookshot'),
-            loose(1, 'In the great spinning pot', 'Drop a Bomb Flower in from the ledge above, and the key flies out.'),
-            chest(20, 'Past the wind tunnel, under the pile of bones', 'Blow up the bones. Only the Lens shows what was beneath them.', 'bombs', 'lens_of_truth'),
+            chest(2, 'For the silver rupees around the spinning scythe', 'The rupees open a barred room off the scythe’s, and the chest is in there.', 'hover_boots'),
+            chest(4, 'Over the falling spikes, on the high eastern ledge', 'It hangs out of reach until the switch on the cage’s roof is pressed. The spikes are safe to stand on, once a block props them up.', 'gorons_bracelet'),
+            loose(1, 'In the great spinning pot', 'The pot only gives it up to an explosion inside. Bomb Flowers grow on the ledge over it.'),
+            chest(20, 'Past the wind tunnel, under the pile of bones', 'The chest can’t be seen without the Lens, and the bones have to go first.', 'bombs', 'lens_of_truth'),
             chest(13, 'Room of the unseen Floormaster', 'Look through the Lens to find it, and beat it.', 'lens_of_truth'),
         ],
     ],
@@ -115,7 +115,7 @@ const SMALL_KEYS: ReadonlyMap<number, readonly Key[]> = new Map([
             chest(3, 'Room of the turning eye statue', 'Shoot its eyes as it turns, before the time is up.', 'fairy_bow'),
             chest(4, 'Eye statue’s room, on the high ledge', 'Come in by the upper way, from the room of the great silver block, once the statue is beaten.', 'fairy_bow', 'hookshot', 'lens_of_truth'),
             chest(20, 'Past the silver block, in the north-east', 'In the room behind the great silver block.', 'silver_gauntlets', 'hookshot', 'lens_of_truth'),
-            chest(13, 'For the silver rupees under water', 'Sink for all of them before your air or the time is gone.', 'iron_boots', 'zora_tunic'),
+            chest(13, 'For the silver rupees under water', 'Sink for all of them before your air or the time is gone.', 'iron_boots', 'zora_tunic', 'hookshot', 'song_time'),
         ],
     ],
     [
@@ -164,7 +164,7 @@ const COMPASSES: ReadonlyMap<number, Key> = new Map([
     [0x02, chest(4, 'In the room of Shaboms', 'The room opens once the red tentacle is beaten. Pop every Shabom before the time is up.', 'boomerang')],
     [0x03, chest(15, 'Beth’s prize, the blue Poe sister', 'Shoot each of her portraits before she moves on, then beat her.', 'fairy_bow')],
     [0x04, chest(7, 'Side room of the fire maze', 'The door is in the north-east of the maze.')],
-    [0x05, chest(9, 'East side, in the lower room', 'Hook your way down the passage over the middle water. The chest is under water until you hit the crystal.', 'hookshot')],
+    [0x05, chest(9, 'East side, in the lower room', 'A crystal in the same room drains the water off it. The way in is a passage above the middle water, down by hook.', 'hookshot')],
     [0x06, as('Adult', chest(4, 'Adult’s side, answers Zelda’s Lullaby', 'Play it, then hook the chest that appears.', 'silver_gauntlets', 'song_lullaby', 'hookshot'))],
     [0x07, chest(3, 'Off the first passage, once the Gibdos fall', 'Past the great Beamos, behind a wall that is not there.', 'lens_of_truth')],
     [0x08, chest(1, 'Behind a false wall, in a middle cell', 'One wall of the cell lets you through. The Lens shows which.')],
@@ -183,7 +183,7 @@ const movedByMasterQuest = (scene: number): boolean => MASTER_QUEST_DUNGEONS.som
 const rowsWhen = (scene: number): Condition => ({
     all: [
         movedByMasterQuest(scene) ? PLAIN_QUEST : NOT_SHUFFLED,
-        { any: [at(scene), ...(scene < BOSS_DUNGEONS ? [at(lairScene(scene))] : []), OUTSIDE] },
+        { any: [at(scene), ...lairsOf(scene).map(at), OUTSIDE] },
     ],
 });
 

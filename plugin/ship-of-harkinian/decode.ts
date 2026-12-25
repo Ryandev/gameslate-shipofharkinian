@@ -240,6 +240,8 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
         has_boss_key: (snap.dungeonItemsByte & 0x01) !== 0,
         ...trialFlags(snap.eventChkInf),
         master_quest: questFields(snap.questId).difficulty === 'master_quest',
+        givers_read: snap.itemGetInf !== undefined,
+        /* and any other kind of file that doesn't keep things where the game put them (Boss Rush) */
         randomizer: questFields(snap.questId).difficulty === undefined,
         /* the Great Fairies on the mountain and in its crater: the meter, then its second half
          * (z_bg_dy_yoseizo.c); 0 for a moment while either fills it, as on loading a save */

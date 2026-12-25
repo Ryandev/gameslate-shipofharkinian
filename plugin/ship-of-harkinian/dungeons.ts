@@ -15,9 +15,20 @@ export const HEARTS_AT_THE_START = 3;
 export const HEARTS_FROM_PIECES = 9;
 export const HEART_CONTAINER_FLAG = 0x1f;
 
+/* the tower's boss waits in a room numbered apart from the eight */
+const GANONS_TOWER = 0x0a;
+const GANONDORF_LAIR = 0x19;
+
+/** The scenes a dungeon's boss is fought in: one, or none. */
+export function lairsOf(dungeon: number): number[] {
+    if (dungeon === GANONS_TOWER) return [GANONDORF_LAIR];
+    return dungeon < BOSS_DUNGEONS ? [lairScene(dungeon)] : [];
+}
+
 /** The dungeon a scene belongs to: itself, or the one whose boss's room it is, where the save's keys
  * are still the dungeon's. */
 export function findDungeonScene(scene: number): number | undefined {
     if (scene >= 0 && scene <= LAST_DUNGEON_SCENE) return scene;
+    if (scene === GANONDORF_LAIR) return GANONS_TOWER;
     return scene >= FIRST_LAIR_SCENE && scene <= LAST_LAIR_SCENE ? scene - FIRST_LAIR_SCENE : undefined;
 }
