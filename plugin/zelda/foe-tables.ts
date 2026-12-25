@@ -9,8 +9,8 @@ import { guard, guardNotNull } from '@gameslate/sdk';
  * An actor's damage table has one row a weapon, `DMG_ENTRY(damage, effect)`, and each of its
  * colliders a mask of the weapons that can touch it. An actor with no table takes each weapon's
  * own damage. The number is the damage itself in Ocarina of Time; in Majora's Mask it picks a
- * multiplier of the weapon's own (z_collision_check.c, sDamageMultipliers: 3 is a half, 4 a
- * quarter, 5 three times), so a bigger number there is not a harder hit.
+ * multiplier of the weapon's own damage (z_collision_check.c, sDamageMultipliers), so a bigger
+ * number there is not a harder hit.
  */
 
 /** What one actor's source says of the weapons a tip names. */
@@ -128,6 +128,14 @@ export class FoeSource {
         return rows;
     }
 
+    /** The functions that change a collider's mask as the game runs, which `touchedBy` can't see. */
+    maskSetters(actor: string): string[] {
+        const functions = this.text(actor).matchAll(/^[\w* ]+\b(\w+)\([^;{]*\)\s*\{([\s\S]*?)^\}/gm);
+        return [...functions]
+            .filter(m => /\b(bumper|acDmgInfo)\.dmgFlags\s*[|&]?=[^=]/.test(m[2] ?? ''))
+            .map(m => m[1] ?? '');
+    }
+
     /** Every weapon that can touch some part of the actor: its colliders' bumper masks together. */
     touchedBy(actor: string): number {
         const elements = this.text(actor).matchAll(
@@ -161,7 +169,11 @@ export function evidenceFaults<W extends string>(
             .filter(id => !weapons.rows[id].every(bit => holds(rowOf(bit))))
             .map(id => `${actor}: ${id} is not ${word}`);
     const missing = (evidence.code ?? []).filter(name => !source.hasFunction(actor, name));
+    /* a mask set at run time can deny what the written ones allow: the evidence must know of it */
+    const setters = borrowedCollider ? [] : source.maskSetters(actor);
+    const unread = setters.length > 0 && !setters.some(name => evidence.code?.includes(name));
     return [
+        ...(unread ? [`${actor}: name in code what sets its mask: ${setters.join(', ')}`] : []),
         ...check(evidence.hurts ?? [], 'hurting', row => row.damage > 0),
         ...check(evidence.stuns ?? [], 'stunning', row => row.damage === 0 && row.effect),
         ...check(evidence.harmless ?? [], 'harmless', row => row.damage === 0),

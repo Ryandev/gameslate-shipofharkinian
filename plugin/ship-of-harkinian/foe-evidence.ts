@@ -110,7 +110,7 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
     Peahat: [
         {
             actor: 'En_Peehat',
-            code: ['EnPeehat_Adult_CollisionCheck', 'EnPeehat_Larva_StateSeekPlayer'],
+            code: ['EnPeehat_Init', 'EnPeehat_Adult_CollisionCheck', 'EnPeehat_Larva_StateSeekPlayer'],
         },
     ],
     Dinolfos: [
@@ -146,9 +146,10 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
         {
             actor: 'En_Torch2',
             borrowedCollider: true,
-            hurts: ['sword', 'arrow', 'bomb', 'dinsFire'],
-            stuns: ['nut', 'hookshot'],
-            code: ['EnTorch2_SwingSword', 'EnTorch2_Backflip'],
+            hurts: ['sword', 'dinsFire'],
+            /* his table takes these, but he rolls from any of them on its way, untouchable */
+            inCode: ['arrow', 'bomb', 'nut', 'hookshot'],
+            code: ['EnTorch2_SwingSword', 'EnTorch2_GetAttackItem', 'EnTorch2_Update'],
         },
     ],
     Biri: [
@@ -164,8 +165,16 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
     Skulltula: [
         {
             actor: 'En_St',
-            inCode: ['nut', 'boomerang'],
-            code: ['EnSt_CheckHitBackside', 'EnSt_CheckHitFrontside', 'EnSt_DecrStunTimer'],
+            /* EnSt_InitColliders: which weapons the body takes from every side, which only the back */
+            inCode: ['nut', 'boomerang', 'arrow', 'bomb', 'hookshot', 'sword', 'stick'],
+            code: [
+                'EnSt_InitColliders',
+                'EnSt_SetLegsCylinderAC',
+                'EnSt_CheckBodyStickHit',
+                'EnSt_CheckHitBackside',
+                'EnSt_CheckHitFrontside',
+                'EnSt_DecrStunTimer',
+            ],
         },
     ],
     'Torch Slug': [
@@ -177,14 +186,14 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
         },
     ],
     Stinger: [
-        { actor: 'En_Eiyer', stuns: ['nut', 'boomerang'], code: ['EnEiyer_Stunned'] },
+        { actor: 'En_Eiyer', stuns: ['nut', 'boomerang'], code: ['EnEiyer_SetupAppearFromGround', 'EnEiyer_Stunned'] },
         { actor: 'En_Weiyer', stuns: ['nut', 'boomerang'] },
     ],
     Moblin: [
         {
             actor: 'En_Mb',
             table: 'sSpearMoblinDamageTable',
-            code: ['EnMb_SpearPatrolPrepareAndCharge', 'EnMb_ClubAttack'],
+            code: ['EnMb_SpearPatrolPrepareAndCharge', 'EnMb_ClubAttack', 'EnMb_Update'],
         },
     ],
     'Phantom Ganon': [
@@ -204,7 +213,8 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
             inCode: ['stick'],
             code: ['EnDekubaba_StunnedVertical', 'EnDekubaba_DeadStickDrop', 'EnDekubaba_Lunge'],
         },
-        { actor: 'En_Karebaba', hurts: ['any'] },
+        /* upright, only blades and the boomerang touch it */
+        { actor: 'En_Karebaba', hurts: ['sword'], code: ['EnKarebaba_SetupUpright'] },
     ],
     'Mad Scrub': [{ actor: 'En_Dekunuts', code: ['EnDekunuts_BeginRun', 'EnDekunuts_Run'] }],
     Bari: [
@@ -243,7 +253,7 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
         {
             actor: 'En_Po_Sisters',
             hurts: ['arrow', 'hookshot', 'sword'],
-            code: ['func_80ADC10C', 'func_80ADB770', 'func_80ADB338'],
+            code: ['func_80ADAD54', 'func_80ADC10C', 'func_80ADB770', 'func_80ADB338'],
         },
     ],
     Skullwalltula: [{ actor: 'En_Sw', hurts: ['slingshot', 'arrow'], inCode: ['boomerang', 'hookshot'], code: ['func_80B0C9F0'] }],
@@ -328,7 +338,7 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
         {
             actor: 'Boss_Sst',
             hurts: ['arrow', 'hookshot', 'sword'],
-            code: ['BossSst_HandStunned', 'BossSst_HeadCharge', 'BossSst_HeadVulnerable'],
+            code: ['BossSst_HeadSetupVulnerable', 'BossSst_HandStunned', 'BossSst_HeadCharge', 'BossSst_HeadVulnerable'],
         },
     ],
     /* the switch on damageEffect runs only with the spikes in: unk_1E0 at 0.25 (EnNy_TurnToStone) */

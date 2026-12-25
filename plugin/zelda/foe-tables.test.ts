@@ -62,6 +62,19 @@ describe('OOT-102, MM-102: reading a claim against an actor’s source', () => {
         expect(faults({ actor: own, code: ['EnOwn_Later'] })).toEqual(['En_Own: no function EnOwn_Later']);
     });
 
+    it('wants the evidence to name a function that sets a mask as the game runs', () => {
+        const shifty = actor(
+            'En_Shifty',
+            collider('0xFFFFFFFF') +
+                'void EnShifty_Up(EnShifty* this) {\n    this->body.info.bumper.dmgFlags = 0x2;\n}\n' +
+                'void EnShifty_Idle(EnShifty* this) {\n    if (x.bumper.dmgFlags == 2) {}\n}\n',
+        );
+        const fault = 'En_Shifty: name in code what sets its mask: EnShifty_Up';
+        expect(faults({ actor: shifty, hurts: ['any'] })).toEqual([fault]);
+        expect(faults({ actor: shifty, code: ['EnShifty_Idle'] })).toEqual([fault]);
+        expect(faults({ actor: shifty, hurts: ['any'], code: ['EnShifty_Up'] })).toEqual([]);
+    });
+
     it('reads the numbered preset an actor asks for', () => {
         const preset = actor('En_Preset', `DamageTable_Get(1);\n${collider('0xFFFFFFFF')}`);
         expect(faults({ actor: preset, hurts: ['bomb'], stuns: ['stick', 'nut'] })).toEqual([]);

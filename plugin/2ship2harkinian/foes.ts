@@ -29,10 +29,8 @@ export const MM_FOE_TIPS: Readonly<Record<string, string>> = {
     Dinolfos:
         'Step aside when it breathes fire, and strike straight after it slashes. A Deku Nut stuns it; the hookshot does nothing.',
     Shabom: 'Pop it with your sword or a Goron punch before it drifts into you. Arrows only push it away.',
-    Skulltula:
-        'Its front is armour. Wait for it to turn round, then hit the soft belly; a Deku Nut stuns it.',
-    'Death Armos':
-        'Only a light arrow works: hit the mark on it to turn it over, and its next slam breaks it. Don’t stand underneath.',
+    Skulltula: 'Your sword or the hookshot only works once it turns its back. Arrows or a bomb hurt it from the front too; a Deku Nut stuns it.',
+    'Death Armos': 'Only a light arrow works: hit the mark on it to turn it over, and its next slam breaks it. A second one turns it back. Don’t stand underneath.',
     Armos: 'Use a bomb, your sword or a Goron punch; arrows and Deku Nuts bounce off. Beaten, it spins about and blows up: get clear.',
     'Deku Baba':
         'Stand just out of reach, let it lunge, then cut it with your sword. A Deku Nut stuns it; arrows do little, and the hookshot nothing.',
@@ -42,7 +40,7 @@ export const MM_FOE_TIPS: Readonly<Record<string, string>> = {
         'Any weapon but the hookshot hurts it, flame or not. Your shield or a Deku Nut knocks it down first.',
     'Blue Bubble':
         'Don’t let it touch you: it jinxes your sword for a while. Shoot it, or knock it down with your shield or a Deku Nut. The hookshot does nothing.',
-    Gomess: 'A light arrow drives off the bats that cover its core. Then hit the core with your sword or arrows before they come back.',
+    Gomess: 'A light arrow drives off the bats that cover its core. Then hit the core with your sword before they come back; it can bat arrows away.',
     Beamos: 'Only a bomb or a powder keg destroys it. A hit on the eye while it looks at you shuts the beam off for a moment.',
     Floormaster:
         'Your sword, arrows or a Goron punch hurt it, the hookshot doesn’t. Beaten, it splits into three small hands: finish them before they join up again.',
@@ -55,14 +53,13 @@ export const MM_FOE_TIPS: Readonly<Record<string, string>> = {
         'As a Zora, hit the soft inside with your fins or a Zora punch while the shell is open. Shut, nothing gets in; back off when it lunges.',
     'Mad Jelly & Gekko':
         'Freeze the jelly with an ice arrow, then break it with a bomb or a Goron punch. When Gekko drops out, use your sword or arrows.',
-    'Mini Baba': 'One hit from any weapon finishes it, but a Deku Nut does nothing.',
+    'Mini Baba': 'One hit from any weapon finishes it once it is up, but a Deku Nut does nothing.',
     'Like Like':
         'It swallows you and eats a Hero’s Shield, so keep your distance. Arrows or your sword hurt it; Zora fins stun it, and the hookshot does nothing.',
     'Iron Knuckle':
         'One swing of the axe hurts badly: stay just out of reach, let it swing, then use your sword or, stronger, a Goron punch. Arrows only work once its armour is off.',
     'Flying Pot': 'Hold up your shield and it breaks on it. Any hit breaks it too.',
-    Freezard:
-        'Keep out of its freezing breath. A fire arrow, a bomb or a Goron punch hurts it most; your sword works too, and plain arrows bounce off.',
+    Freezard: 'Don’t stand in front: it breathes ice. A fire arrow melts it at once; a bomb, a Goron punch or your sword works too, and plain arrows bounce off.',
     'Gerudo Pirate':
         'If she sees you, you are thrown out. An arrow from out of her sight knocks out a patrolling one for a while; the Stone Mask, if you have it, hides you from her.',
     'Aviel (Pirate Leader)': PIRATE_LEADER,
@@ -83,12 +80,12 @@ export const MM_FOE_TIPS: Readonly<Record<string, string>> = {
     Odolwa: 'He guards while he stands waiting. Daze him with an arrow, Zora fins or a Deku Nut as he moves or attacks, then use your sword.',
     Twinmold:
         'Aim for the tail: fire arrows hurt the blue one most, ice arrows the red one. Wearing the Giant’s Mask, use your sword on the head or the tail.',
-    Gyorg: 'From the platform, shoot it with arrows to stun it. Then dive in as a Zora and hit it with your fins or a Zora punch before it wakes.',
+    Gyorg: 'From the platform, shoot it in the head with arrows to stun it. Then dive in as a Zora and hit it with your fins or a Zora punch before it wakes.',
     Wart: 'Knock the bubbles off it with arrows or the hookshot. Then hit the eye with your sword or arrows while it is open.',
     'Bio Deku Baba':
         'Cut it down by hitting the lily pad it hangs from with arrows, the hookshot or Zora fins. A Deku Nut stuns the walking head; then use your sword.',
-    Majora: 'Its face is hard: hit the back with arrows, Zora fins or your sword, then strike when it drops. After that, keep hitting, as each blow staggers it.',
-    Snapper: 'Its shell stops everything. Flip it with a bomb, a Goron ground pound or a launch from the Deku Flower under it, then hit the soft side.',
+    Majora: 'Its face is hard: hit the back with arrows, Zora fins or your sword, then the back again while it hangs stunned. After that, keep hitting, as each blow staggers it.',
+    Snapper: 'Its shell stops everything. Flip it with a bomb or a Goron ground pound, then hit the soft side. A launch from the Deku Flower under it finishes it at once.',
     Chuchu: 'Your sword, arrows or a bomb beat it. A Goron punch or a Deku bubble only bounces off, and the hookshot does nothing.',
     Desbreko:
         'As a Zora, use your fins or a Zora punch, and put up your barrier when it comes close: that hurts it too.',
@@ -97,8 +94,7 @@ export const MM_FOE_TIPS: Readonly<Record<string, string>> = {
     Nejiron:
         'It rolls at you and blows up when hit. Set it off from a distance with the hookshot, Zora fins or a bomb; arrows only push it back.',
     'Bad Bat': 'One hit from any weapon finishes it. Shoot it where it hangs, or strike as it swoops.',
-    Wizzrobe:
-        'It can only be hurt when it stops to cast: shoot it with arrows or the hookshot. A Deku Nut clears away its copies.',
+    Wizzrobe: 'Shoot it with arrows or the hookshot when it stops to cast; it can’t be hurt while it fades about. A Deku Nut clears away its copies.',
     Boe: 'One hit from any weapon finishes it, but they come in numbers. The Stone Mask, if you have it, hides you from them.',
     'Real Bombchu':
         'It runs at you and blows up. Shoot it with arrows before it gets close, or stop it with a Deku Nut; the hookshot does no harm.',
@@ -110,11 +106,11 @@ export const MM_FOE_TIPS: Readonly<Record<string, string>> = {
         'One arrow or hookshot to the soft body finishes it once it is up out of the water. Keep clear of its mouth: it sucks you in.',
     Dexihand:
         'It grabs you and throws you. Only a bomb, Zora fins or a Zora’s barrier hurts it, so throw from out of its reach.',
-    Goht: 'Roll into him as a spiked Goron to bring him down, or shoot arrows as he runs. While he is down, hit him with anything you have.',
+    Goht: 'Roll into him as a spiked Goron or catch him with a bomb to bring him down; arrows hurt him but don’t stop him. While he is down, hit him with anything you have.',
     Eeno: 'A fire arrow melts it at once. Otherwise a Goron punch does most, your sword or arrows work too, and a Deku Nut stuns it.',
     'Poe Sister':
         'Use arrows, the hookshot or your sword, and wait while she is faded out. If copies ring you, only one is real, and the others vanish when hit.',
-    Hiploop: 'Its mask guards its front. Pull that off with the hookshot, or break it with a bomb or a Goron punch, then use your sword. Or hit it from behind.',
+    Hiploop: 'Its mask guards it from every side. Face it and pull that off with the hookshot, or break it with a bomb or a Goron punch, then use your sword.',
     Poe: 'It fades out, and nothing touches it then. Turn away to draw it close, then strike as it attacks; the hookshot does nothing.',
     'Big Poe':
         'Nothing hurts it while it spins, so wait until it stops, then use arrows or your sword. The hookshot does nothing.',
@@ -123,7 +119,6 @@ export const MM_FOE_TIPS: Readonly<Record<string, string>> = {
         'As a Zora, wait for it to lunge out, then use your fins or a Zora punch. Your barrier hurts it too, and stops it grabbing you.',
     'Fighter Pirate':
         'She blocks swings and jumps clear of arrows, so strike as her own slash ends. A Deku Nut or Zora fins stun her. Lose, and you are thrown out.',
-    'Captain Keeta':
-        'Arrows stop him in his tracks but do no harm: get close and use your sword or a Goron punch. A Deku Nut stuns him.',
+    'Captain Keeta': 'Arrows stop him in his tracks but do no harm: get close and use your sword or a Goron punch.',
     Takkuri: 'It swoops in to steal from you: beat it to get your things back. Any weapon hurts it, and a Deku Nut stuns it.',
 };
