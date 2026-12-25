@@ -4,7 +4,7 @@ import { seqlockSample } from '@gameslate/sdk/plugin';
 import type { ObjectNotesLayout } from '../zelda/enemy-health.js';
 import { withHealth } from '../zelda/enemy-health.js';
 import type { ActorLayout } from '../zelda/live.js';
-import { sampleMemory, type SampleMemory } from '../zelda/sample.js';
+import { sampleMemory, wholeOrFailed, type SampleMemory } from '../zelda/sample.js';
 import {
     fieldsOf,
     mmCollectScene,
@@ -493,9 +493,9 @@ export function createMmSession(
                 return fieldsOf(buf, build.actor.platform).u32(0);
             };
             const sampled = seqlockSample(readFrame, () =>
-                readSnapshot(reader, build, where, play),
+                wholeOrFailed(memory, attempt => readSnapshot(attempt, build, where, play)),
             );
-            if (!sampled || reader.failed()) return null;
+            if (!sampled || sampled.value === 'failed' || reader.failed()) return null;
             return decodeTwoShipSnapshot({
                 timestamp: Date.now(),
                 frame: sampled.frame,

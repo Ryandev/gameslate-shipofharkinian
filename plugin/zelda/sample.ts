@@ -38,6 +38,17 @@ export function sampleMemory(memory: GameMemory): SampleMemory {
     };
 }
 
+/**
+ * One attempt at a sample: what `read` made of the memory, or 'failed' when any of it couldn't be
+ * read. Not null, which `seqlockSample` stops at: an actor freed mid-read fails an attempt whose
+ * frame has moved on, and the next attempt is whole.
+ */
+export function wholeOrFailed<T>(memory: GameMemory, read: (attempt: SampleMemory) => T | null): T | 'failed' {
+    const attempt = sampleMemory(memory);
+    const value = read(attempt);
+    return attempt.failed() || value === null ? 'failed' : value;
+}
+
 /* what was said, kept across sessions: the core tries again five times a second */
 const said = new Set<string>();
 

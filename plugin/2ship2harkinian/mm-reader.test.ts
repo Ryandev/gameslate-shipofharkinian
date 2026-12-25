@@ -705,6 +705,20 @@ describe('MM-37: a failed read', () => {
         expect(notWholeAfter).toEqual([]);
     });
 
+    it('reads again when the frame moved on under a failed read', () => {
+        const memory = onPc();
+        let frames = 0;
+        let failures = 0;
+        const read: GameMemory['read'] = (address, n) => {
+            const bytes = memory.read(address, n);
+            if (address === BigInt(PC_PLAY + TWOSHIP_OFFSETS_4_0_2.play.stateFrames) && bytes && frames++ === 0) bytes.data[0] = 0xff;
+            /* gone in the first attempt only */
+            return address === BigInt(PC_LINK) && failures++ === 0 ? null : bytes;
+        };
+        expect(twoShipPlugin.createSession({ ...memory, read })?.poll()).toMatchObject({ phase: 'in_stage' });
+        expect([frames, failures]).toEqual([4, 2]);
+    });
+
     /** `memory` with a pointer changed. */
     const pointing = (memory: GameMemory, at: number, to: bigint): GameMemory => ({
         ...memory,

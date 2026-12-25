@@ -402,6 +402,20 @@ describe.each([
         expect(notWholeAfter).toEqual([]);
     });
 
+    it('reads again when the frame moved on under a failed read', () => {
+        const memory = busy().memory;
+        let frames = 0;
+        let failures = 0;
+        const read: GameMemory['read'] = (address, n) => {
+            const bytes = memory.read(address, n);
+            if (address === at(PLAY + O.play.stateFrames) && bytes && frames++ === 0) bytes.data[0] = 0xff;
+            /* gone in the first attempt only */
+            return address === at(actorAt(2)) && failures++ === 0 ? null : bytes;
+        };
+        expect(shipOfHarkinianPlugin.createSession({ ...memory, read })?.poll()).toMatchObject({ phase: 'in_stage' });
+        expect([frames, failures]).toEqual([4, 2]);
+    });
+
     it('outside gameplay, too', () => {
         const { v, memory } = busy();
         v.setBigUint64(PLAY_PTR, 0n, true);

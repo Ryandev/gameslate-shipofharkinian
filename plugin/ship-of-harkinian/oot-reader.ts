@@ -2,7 +2,7 @@ import type { Bytes } from '@gameslate/sdk';
 import type { GameMemory, PluginSession } from '@gameslate/sdk/plugin';
 import { seqlockSample } from '@gameslate/sdk/plugin';
 import type { ActorLayout, Platform } from '../zelda/live.js';
-import { sampleMemory, type SampleMemory } from '../zelda/sample.js';
+import { sampleMemory, wholeOrFailed, type SampleMemory } from '../zelda/sample.js';
 import type { ObjectNotesLayout } from '../zelda/enemy-health.js';
 import { withHealth } from '../zelda/enemy-health.js';
 import { fieldsOf, listEnemies, readNpcs, readPlayerActor, readPtrAt } from '../zelda/live.js';
@@ -436,8 +436,10 @@ export function createOotSession(memory: GameMemory, b: OotBuild, loc: OotLocati
                 play === null
                     ? pollTick
                     : readAt(reader, play + BigInt(b.play.stateFrames), 4, b.actor.platform).u32(0);
-            const sampled = seqlockSample(readFrame, () => readSnapshot(reader, b, loc, play));
-            if (!sampled || reader.failed()) return null;
+            const sampled = seqlockSample(readFrame, () =>
+                wholeOrFailed(memory, attempt => readSnapshot(attempt, b, loc, play)),
+            );
+            if (!sampled || sampled.value === 'failed' || reader.failed()) return null;
             return decodeSohSnapshot({
                 timestamp: Date.now(),
                 frame: sampled.frame,
