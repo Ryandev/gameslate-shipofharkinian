@@ -75,7 +75,7 @@ export interface HealthRule {
     full: 'recorded' | number;
     /** the number its code sets, where the port notes some of these enemies only */
     ifUnrecorded?: number;
-    /** a boss, whose bar runs along the top of the Map once it has been hurt */
+    /** a boss, marked as one once it has been hurt */
     boss?: true;
     /** the fight ends with this much left, not at 0 */
     beatenAt?: number;
@@ -101,7 +101,8 @@ type EnemyHealth = Pick<EnemyActor, 'health' | 'boss'>;
 /*
  * Nothing at 0: a beaten enemy, or one whose code never set an amount. No full amount when more
  * is left than it says (the rule doesn't fit this one), so no bar is drawn rather than a wrong one.
- * A boss is one only once hurt: the game has named it by then, and its opening scene shows no bar.
+ * One never touched is at full, a full bar. A boss is marked as one only once hurt, when the game has
+ * named it; until then it is an enemy at full.
  */
 export function enemyHealth(left: number, full: number | undefined, isBoss: boolean): EnemyHealth {
     if (left <= 0) return {};

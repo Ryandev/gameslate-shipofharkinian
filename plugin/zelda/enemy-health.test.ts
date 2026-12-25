@@ -82,7 +82,7 @@ describe('the full health a port noted', () => {
 describe('what an enemy’s health says', () => {
     it.each<[string, Parameters<typeof enemyHealth>, ReturnType<typeof enemyHealth>]>([
         ['hurt', [3, 10, false], { health: { left: 3, full: 10 } }],
-        ['at full', [10, 10, false], { health: { left: 10, full: 10 } }],
+        ['never touched, at full', [10, 10, false], { health: { left: 10, full: 10 } }],
         ['with no full amount known', [3, undefined, false], { health: { left: 3 } }],
         ['with more left than the full amount', [11, 10, false], { health: { left: 11 } }],
         ['dead', [0, 10, false], {}],

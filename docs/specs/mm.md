@@ -130,16 +130,18 @@
   rooms he hasn't been in this cycle, as OOT-35. _(the maintainer, 2026-12-24, with OOT-35)_
 - **MM-34** On a temple's map a pin goes with the room it is in, as OOT-36: at "Only what I've found" one in a
   room Link hasn't been in this cycle is neither drawn nor counted. _(2026-12-25, with OOT-36)_
-- **MM-35** A live enemy on 2 Ship 2 Harkinian's Map that has been hurt has a bar of what it has left, of
-  the full health 2Ship itself noted when the enemy appeared, as OOT-37, or, for one whose health the game
-  sets only later (the Skulltula), of the number it sets: no bar on one never touched, right for one
-  hurt before the app connected, none for a dead one, for one whose hits the game counts nowhere, for a Big
-  Poe's fires and an Eeno's snowballs, or for Meg among her copies; and a failed read drops the sample.
+- **MM-35** A live enemy on 2 Ship 2 Harkinian's Map has a bar of what it has left, of the full health
+  2Ship itself noted when the enemy appeared, as OOT-37, or, for one whose health the game sets only later
+  (the Skulltula), of the number it sets. One never touched has a full bar (2 of 2 for the Skulltula), as
+  the core's MAP-301, and one hurt before the app connected has the right one. There is none for a dead
+  one, for one whose hits the game counts nowhere, for a Big Poe's fires and an Eeno's snowballs, or for
+  Meg among her copies; and a failed read drops the sample.
   _(the maintainer, 2026-12-24: "no enemy health bars", the core's #458; the Skulltula 2026-12-25, seen in
   play at 2 of 8 untouched)_
-- **MM-36** Odolwa, Goht, Gyorg, each Twinmold and Majora's Mask, Incarnation and Wrath have their bar along
-  the top of the Map from the first hit until they are beaten, and not before: their insects, tails, trails
-  and shots have none, and the remains beside Majora's Mask have an enemy's bar. _(#458)_
+- **MM-36** Odolwa, Goht, Gyorg, each Twinmold and Majora's Mask, Incarnation and Wrath have a bar as
+  any enemy has, full until the first hit (the core's MAP-300: none along the top of the Map), and are
+  marked as the boss from the first hit until they are beaten. Their insects, tails, trails and shots have
+  no bar, and the remains beside Majora's Mask have one but are not marked as the boss. _(#458, #553)_
 - **MM-37** A failed read drops the sample, and a program without its symbols is named in the log, as OOT-39 and
   OOT-40. _(gameslate-shipofharkinian#9)_
 - **MM-38** In the four temples, Stone Tower's inverted too, every live enemy and person names the cell of the room

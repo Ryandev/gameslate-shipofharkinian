@@ -135,15 +135,16 @@
   it, and one with neither names no room and shows.
   _(the maintainer's session, 2026-12-25, from OOT-35's pictures: a Well with one room entered showed the
   markers of all of them)_
-- **OOT-37** A live enemy on Ship of Harkinian's Map that has been hurt has a bar of what it has left, of
-  the full health the game itself noted when the enemy appeared, or the number the enemy's own code sets
-  where that note is missing or not its: no bar on one never touched, right too for one hurt before the app
-  connected. One whose hits the game counts nowhere, or whose bar would give away a trick (Meg among her
-  copies), has none; a dead one has none; and a failed read drops the sample. _(the maintainer,
-  2026-12-24: "no enemy health bars", the core's #458)_
-- **OOT-38** Each boss with a health count has its bar along the top of the Map from the first hit until it is
-  beaten, and not before: its copies, hands, tentacles and shots have none. Barinade's fight keeps no
-  count, so it has none. _(#458)_
+- **OOT-37** A live enemy on Ship of Harkinian's Map has a bar of what it has left, of the full health the
+  game itself noted when the enemy appeared, or the number the enemy's own code sets where that note is
+  missing or not its. One never touched has a full bar, as the core's MAP-301, and one hurt before the app
+  connected has the right one. One whose hits the game counts nowhere, or whose bar would give away a trick
+  (Meg among her copies), has none; a dead one has none; and a failed read drops the sample. _(the
+  maintainer, 2026-12-24: "no enemy health bars", the core's #458)_
+- **OOT-38** Each boss with a health count has a bar as any enemy has, full until the first hit (the core's
+  MAP-300: none along the top of the Map), and is marked as the boss from the first hit until it is beaten.
+  Its copies, hands, tentacles and shots have no bar. Barinade's fight keeps no count, so it has none.
+  _(#458, #553)_
 - **OOT-39** When any address a sample reads can't be read, or a pointer leads where nothing is mapped, that
   sample is dropped and the app keeps the last one: a room's switches never fall back to the saved ones, a boss's
   bar never blinks off and the phase never flickers. What the game rightly lacks (no gameplay on the file
