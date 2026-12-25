@@ -120,8 +120,8 @@
   one's rooms. _(the maintainer, 2026-12-23: "if the game supports it, we support it too (fog of
   war)"; gameslate-shipofharkinian#8)_
 - **MM-31** A build of the maps starts with the place Link is in: its plain map, then its detailed one.
-  Then come every other place's plain map, all the pictures (items, characters, enemies), and the other
-  places' detailed maps. The Map shows a detailed map as soon as it is
+  Then come every other place's plain map, all the pictures (items, characters, enemies), the other
+  places' detailed maps, and last the enemies' tips. The Map shows a detailed map as soon as it is
   built, not when the build ends. _(gameslate-shipofharkinian#7, the core's MAP-51, 2026-12-24;
   the pictures moved ahead of the other detailed maps the same day: last, they took nine minutes)_
 - **MM-32** The maps build from `~/Games/2Ship2Harkinan`, as the plugin first spelt it, or
@@ -256,3 +256,10 @@
   inventory review)_
 - **MM-64** On Hybrid, a place's lines are those of the floors near Link's height, with furniture's, as OOT-47.
   _(2026-12-25)_
+- **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
+  of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
+  name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
+- **MM-101** A tip can be read mid-fight on a phone: at most three short sentences and 170 characters. As a card shows
+  it whatever the spoiler setting, it names no place and no turn of the story. _(the lead's brief, 2026-12-25)_
+- **MM-102** A tip says only what this game does. Each weapon it names is borne out by the enemy's own damage table,
+  its colliders or a named piece of the game's code, and one it calls useless does no damage there. _(the lead's brief, 2026-12-25)_

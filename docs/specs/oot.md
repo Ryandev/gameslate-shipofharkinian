@@ -115,7 +115,7 @@
   _(the maintainer, 2026-12-23: gameslate-shipofharkinian#6)_
 - **OOT-32** A build of the maps starts with the place Link is in: its plain map, then its detailed one.
   Then come every other place's plain map, all the pictures (items, characters, enemies), the other
-  places' detailed maps, and last the check notes. The Map shows a detailed map as soon as it is
+  places' detailed maps, and last the check notes and the enemies' tips. The Map shows a detailed map as soon as it is
   built, not when the build ends. _(gameslate-shipofharkinian#7, the core's MAP-51, 2026-12-24;
   the pictures moved ahead of the other detailed maps the same day: last, they took nine minutes)_
 - **OOT-33** The maps build from `~/Games/ShipOfHarkinan`, as the plugin first spelt it, or
@@ -221,3 +221,10 @@
 - **OOT-61** On a dungeon's map each way between its rooms names the room it leaves, so the Map keeps the tag of a
   way to another floor back with a room not entered yet (the core's MAP-340). A place that hides no rooms names
   none. _(the core's #604, 2026-12-25)_
+- **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
+  of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
+  name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
+- **OOT-101** A tip can be read mid-fight on a phone: at most three short sentences and 170 characters. As a card shows
+  it whatever the spoiler setting, it names no place and no turn of the story. _(the lead's brief, 2026-12-25)_
+- **OOT-102** A tip says only what this game does. Each weapon it names is borne out by the enemy's own damage table,
+  its colliders or a named piece of the game's code, and one it calls useless does no damage there. _(the lead's brief, 2026-12-25)_

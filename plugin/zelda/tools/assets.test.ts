@@ -26,13 +26,13 @@ const kinds = (assets: readonly AssetDescriptor[]) =>
 const twoPlaces = {
     mm: {
         id: '2ship2harkinian',
-        last: [],
+        last: ['foes'],
         inputs: [archive('mm.o2r', { 'scenes/nonmq/Z2_CLOCKTOWER/x': new Uint8Array(1), 'scenes/nonmq/Z2_SEA/x': new Uint8Array(1), [`objects/${MM_PORTRAITS['anju']?.objectDir ?? ''}/gSkel`]: new Uint8Array(1) })],
         places: ['south_clock_town', 'great_bay_temple'],
     },
     oot: {
         id: 'ship-of-harkinian',
-        last: ['check-notes'],
+        last: ['check-notes', 'foes'],
         inputs: [archive(SOH_SOURCE_INPUT, {}), archive('oot.o2r', { 'scenes/shared/spot04_scene/x': new Uint8Array(1), 'scenes/nonmq/ydan_scene/x': new Uint8Array(1), [`objects/${OOT_PORTRAITS['saria']?.objectDir ?? ''}/gSkel`]: new Uint8Array(1) })],
         places: ['kokiri_forest', 'deku_tree'],
     },
