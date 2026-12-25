@@ -71,7 +71,7 @@ const equipment: ReferenceEntry[] = [
     item('silver_gauntlets', 'Silver Gauntlets', 'Lift and shift heavy silver rocks and blocks.', 'The child’s route through the Spirit Temple, on one of the great statue’s hands.', { ...chest(11, 'desert_colossus'), ...orUpgrade('silver_gauntlets', 'golden_gauntlets') }),
     item('golden_gauntlets', 'Golden Gauntlets', 'Lift the largest black pillars.', 'The Shadow trial inside Ganon’s Castle.', chest(5, 'inside_ganons_castle')),
     item('silver_scale', 'Silver Scale', 'Dive twice as deep.', 'The diving game by King Zora’s waterfall (child).', orUpgrade('silver_scale', 'golden_scale')),
-    item('golden_scale', 'Golden Scale', 'Dive deeper still.', 'Land a record fish at the Lake Hylia fishing pond as an adult.'),
+    item('golden_scale', 'Golden Scale', 'Dive deeper still.', 'As an adult, land a fish of 13 pounds or more at the Lake Hylia fishing pond, heavier than your record. A light 13 can just miss; 14 always wins.'),
 ];
 
 /* our own words, checked with `gameslate-plugin overlap` against private/oot/sources (2026-12-16) */
@@ -87,7 +87,28 @@ const secrets: ReferenceEntry[] = [
         title: 'Great Fairy of Power',
         reward: 'Magic, and a stronger spin attack.',
         where: 'Death Mountain’s peak: bomb the wall up there and play Zelda’s Lullaby on the crest inside.',
+        done: { flag: 'magic_acquired' },
         needs: ['bombs', 'song_lullaby'],
+    },
+    {
+        id: 'great_fairy_double_magic',
+        title: 'Great Fairy of the crater',
+        /* only an adult can swing the Hammer */
+        revealWhen: TIME_SKIPPED,
+        reward: 'A magic meter twice as long.',
+        where: 'Death Mountain Crater, by the way in from Goron City: smash the boulders with the Hammer and play Zelda’s Lullaby inside.',
+        done: { flag: 'double_magic' },
+        needs: ['megaton_hammer', 'song_lullaby'],
+    },
+    {
+        id: 'great_fairy_defense',
+        title: 'The last Great Fairy',
+        /* where the castle was, and with gauntlets from inside it */
+        revealWhen: TIME_SKIPPED,
+        reward: 'Your hearts take half the damage from then on.',
+        where: 'Outside Ganon’s Castle, left of the bridge: lift the stone pillar and play Zelda’s Lullaby in the fountain.',
+        done: { flag: 'double_defense' },
+        needs: ['golden_gauntlets', 'song_lullaby'],
     },
     {
         id: 'great_fairy_dins',

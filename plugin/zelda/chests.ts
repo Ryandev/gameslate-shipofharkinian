@@ -1,4 +1,4 @@
-import type { CatalogueItem, PinRule } from '@gameslate/sdk';
+import type { CatalogueItem, Condition, PinRule } from '@gameslate/sdk';
 
 /*
  * Pin rules shared by the Zelda packs (OoT, MM): a big-item chest is collected once the item is
@@ -22,23 +22,34 @@ export function equipmentItems(labels: Record<string, string>): CatalogueItem[] 
     }));
 }
 
-export const DUNGEON_ITEM_RULES: PinRule[] = [
+/*
+ * Holding the item says its chest was opened only where that chest is sure to hold it: `asBuilt`,
+ * the condition that the save is the game as made. A randomizer's save puts anything in any chest,
+ * so there a pin goes by its chest's own flag alone (the pin's `collectedBy`, from the maps).
+ */
+const DUNGEON_ITEMS = [
     ['boss_key', 'Boss Key Chest', 'has_boss_key'],
     ['dungeon_map', 'Dungeon Map Chest', 'has_dungeon_map'],
     ['compass', 'Compass Chest', 'has_compass'],
 ].map(([item = '', chest = '', flag = '']) => ({
     id: `chest_${item}`,
-    match: { label: chest },
-    collectedBy: { any: [{ flag }, { has: item }] },
+    chest,
+    held: { any: [{ flag }, { has: item }] },
 }));
 
-export function chestItemRules(chests: readonly ChestItem[]): PinRule[] {
-    return chests.map(c => ({
+export function chestItemRules(chests: readonly ChestItem[], asBuilt: Condition): PinRule[] {
+    const dungeonItems = DUNGEON_ITEMS.map(d => ({
+        id: d.id,
+        match: { label: d.chest },
+        collectedBy: { all: [asBuilt, d.held] },
+    }));
+    const items = chests.map(c => ({
         id: `chest_${c.chest
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '_')
             .replace(/_$/, '')}`,
         match: { label: c.chest },
-        collectedBy: { any: c.items.map(has => ({ has })) },
+        collectedBy: { all: [asBuilt, { any: c.items.map(has => ({ has })) }] },
     }));
+    return [...dungeonItems, ...items];
 }

@@ -155,3 +155,23 @@
   none is named. _(the core's #484)_
 - **OOT-42** In those dungeons a way out and a Piece of Heart lying in the open are drawn on a floor that draws their
   room, whatever their height (one whose room the files don't tell goes by its height); and two enemies of one kind, one above the other, each have a pin naming their own room.
+- **OOT-50** Every Gold Skulltula, Piece of Heart and chest in the checklists is named by where it is, as a
+  person would say it ("On the ledge above the door"), never by the randomizer list's shorthand ("OGC GS",
+  "HBA 1000 Points") nor by "Chest" or "GS" alone; what one needs is in the same plain words, and a build of
+  the notes stops on a check that has no name of ours. _(the launch review of 2026-12-25)_
+- **OOT-51** The Pieces of Heart checklist has all 36 that Quest counts, the business scrub's in a Hyrule Field
+  grotto and the Treasure Chest Game's among them, each tracked by the flag the game sets, the two for the
+  frogs and the one for 50 tokens included. The lost dog's, the 1,000-point archery's and the child's fishing
+  prize set no flag the checklist can read, so they are untracked. _(the launch review of 2026-12-25)_
+- **OOT-52** A chest has one name: its pin, the pin's card and its row in the checklist all begin with what the
+  Map calls it, with the place after. _(the launch review of 2026-12-25)_
+- **OOT-53** In a randomizer a chest's pin ticks by its own flag alone, never because the item the plain game
+  keeps in it is held; and its row in the checklist, and a token's, are told from the save as in the plain game. _(the launch review of 2026-12-25)_
+- **OOT-54** On a Master Quest file the walkthrough stays hidden, as in a randomizer; in the twelve dungeons it
+  lays out anew the ordinary chests, tokens, enemies and people are neither on the Map nor in the checklists;
+  and the ways out stay. _(the launch review of 2026-12-25)_
+- **OOT-55** Each Great Fairy who gives something for good is in Ref's Secrets, the one in Death Mountain
+  Crater who doubles the magic meter among them, and ticks from the save once met. _(the launch review of 2026-12-25)_
+- **OOT-56** With all six trials done Next goes on to the tower, whatever was left undone by choice: no step
+  of the walkthrough is optional. _(the launch review of 2026-12-25)_
+- **OOT-57** The Golden Scale asks for the weight at which the pond pays an adult: 13 pounds. _(the launch review of 2026-12-25)_

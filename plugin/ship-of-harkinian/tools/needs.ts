@@ -3,34 +3,35 @@
  * alternatives, each a list of needs ("Child", "Hookshot", "at night").
  */
 import { pyCompareStrings } from '../../shared/py.js';
-import { ENEMY_NAMES, FN_NAMES, ITEM_NAMES } from './data/names.js';
+import {
+    ADULT_ONLY,
+    AGE_NEEDS,
+    CHILD_ONLY,
+    ENEMY_NAMES,
+    EVENT_NAMES,
+    FN_NAMES,
+    ITEM_NAMES,
+    PLACE_WORDS,
+} from './data/names.js';
 import {
     pyCapitalize,
     pyIntDecimal,
     pyIsSpace,
-    pyIsUpper,
     pyRe,
     pySplit,
     pyStrip,
 } from '../../shared/py-text.js';
 import { append } from '@gameslate/sdk';
 
+/** Stands for a token data/names.ts doesn't name: an alternative that holds it is never shown. */
+export const UNNAMED = '?';
 export type Need = string | boolean | null;
 
-const HUMANIZE_PREFIX = /^(RG_|RE_|LOGIC_|SCENE_)/u;
-
-export function humanize(name: string): string {
-    const s = pyStrip(
-        name
-            .replace(HUMANIZE_PREFIX, '')
-            .replace(/(?<=[a-z])(?=[A-Z])/gu, ' ')
-            .replaceAll('_', ' '),
-    );
-    const words = pySplit(s);
-    if (pyIsUpper(s)) return words.map(pyCapitalize).join(' ');
-    /* CamelCase helper names (e.g. CanDoThing) read better lower-case after the first word */
-    const [first, ...rest] = words;
-    return first === undefined ? s : [first, ...rest.map(w => w.toLowerCase())].join(' ');
+/** A scene's constant as a place's name: SCENE_ZORAS_RIVER is "Zora’s River". */
+export function placeName(scene: string): string {
+    const words = pySplit(scene.replace(/^SCENE_/u, '').replaceAll('_', ' ')).map(pyCapitalize);
+    const [first, ...rest] = words.map(w => PLACE_WORDS.get(w) ?? w);
+    return first === undefined ? scene : [first, ...rest].join(' ');
 }
 
 /* Randomizer-only plumbing that never matters in a normal playthrough: treated as false. */
@@ -56,23 +57,24 @@ function heartsNeed(m: RegExpExecArray): Need {
 }
 
 function wordNeed(m: RegExpExecArray): Need {
-    const fn = m[1] ?? '';
-    return FN_NAMES.get(fn) ?? humanize(fn);
+    return FN_NAMES.get(m[1] ?? '') ?? UNNAMED;
 }
 
 /* re.match semantics: each pattern is anchored at the start only (and `$` only where Python had it). */
 const ATOM_RULES: AtomRule[] = [
     [
-        pyRe('^(CanUse|HasItem)\\((RG_{w}+)\\)$'),
-        m => ITEM_NAMES.get(m[2] ?? '') ?? humanize(m[2] ?? ''),
+        /* one of SoH's own has a stray ";" after it */
+        pyRe('^(CanUse|HasItem)\\((RG_{w}+)\\);?$'),
+        m => ITEM_NAMES.get(m[2] ?? '') ?? UNNAMED,
     ],
     [pyRe('^CanGetEnemyDrop\\({s}*RE_{w}+{s}*(?:,{s}*(ED_{w}+))?'), enemyDropNeed],
     [pyRe('^SmallKeys\\({s}*SCENE_{w}+{s}*,{s}*({d}+)'), smallKeysNeed],
     [
         pyRe('^CanKillEnemy\\((RE_{w}+)'),
-        m => ENEMY_NAMES.get(m[1] ?? '') ?? `a way to defeat ${humanize(m[1] ?? '')}`,
+        m => ENEMY_NAMES.get(m[1] ?? '') ?? UNNAMED,
     ],
-    [pyRe('^Get\\((LOGIC_{w}+)\\)'), m => humanize(m[1] ?? '')],
+    [pyRe('^Get\\((LOGIC_{w}+)\\)'), m => EVENT_NAMES.get(m[1] ?? '') ?? UNNAMED],
+    [pyRe('^GetGSCount\\(\\){s}*>={s}*({d}+)'), m => `${pyIntDecimal(m[1] ?? '')} tokens`],
     [pyRe('^Hearts\\(\\){s}*(>=|>){s}*({d}+)'), heartsNeed],
     [pyRe('^({w}+)'), wordNeed],
 ];
@@ -273,7 +275,19 @@ function compareAlternatives(a: NeedSet, b: NeedSet): number {
 
 const MAX_ALTERNATIVES = 3;
 
-/** Needs for a check from all its access expressions: null = unreachable/unknown, [] = none. */
+/* Link is one age at a time, and a need no one put in words says nothing. */
+const isShowable = (alt: NeedSet): boolean =>
+    !alt.includes(UNNAMED) &&
+    !(alt.some(n => CHILD_ONLY.has(n)) && alt.some(n => ADULT_ONLY.has(n)));
+
+/* "Hookshot or Boomerang" beside "Adult" is only the one that Link can use at that age. */
+function forAge(alt: NeedSet): NeedSet {
+    const age = AGE_NEEDS.find(([a]) => alt.includes(a))?.[1];
+    return age === undefined ? alt : union([], alt.map(n => age.get(n) ?? n));
+}
+
+/** Needs for a check from all its access expressions: null = unreachable or not in words, [] =
+ * none. */
 export function exprToNeeds(exprs: readonly string[]): string[][] | null {
     const alts: NeedSet[] = [];
     for (const e of exprs) {
@@ -283,7 +297,7 @@ export function exprToNeeds(exprs: readonly string[]): string[][] | null {
             if (!(err instanceof TokensExhausted)) throw err;
         }
     }
-    const kept = absorb(alts);
+    const kept = absorb(alts.filter(isShowable).map(forAge));
     if (kept.length === 0) return null;
     if (kept.some(a => a.length === 0)) return [];
     return [...kept]

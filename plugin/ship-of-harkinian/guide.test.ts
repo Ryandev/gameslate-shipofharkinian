@@ -167,9 +167,30 @@ describe("the OoT guide in Ganon's Castle", () => {
         expect(nextIn(state)).toEqual(['ganons_castle', 'ganondorf']);
     });
 
-    it('OOT-04: counts the last Great Fairy once the save has double defense', () => {
-        const state = endGame({ double_defense: true });
-        expect(getStepStatus(step('ganons_castle', 'last_great_fairy'), state, ctx)).toBe('done');
+    it('OOT-04, OOT-55: ticks off each Great Fairy from the save: the meter, its second half, double defense', () => {
+        const status = (id: string, flags: Record<string, boolean>) =>
+            getReferenceEntryStatus(entry(id), endGame(flags), ctx);
+        for (const [id, flag] of [
+            ['great_fairy_magic', 'magic_acquired'],
+            ['great_fairy_double_magic', 'double_magic'],
+            ['great_fairy_defense', 'double_defense'],
+        ] as const) {
+            expect(status(id, { [flag]: true })).toBe('done');
+            expect(status(id, { [flag]: false })).not.toBe('done');
+        }
+    });
+
+    it('OOT-56: goes on to the tower with every trial done, whatever was left undone by choice', () => {
+        const trials = ['forest', 'water', 'spirit', 'shadow', 'fire', 'light'];
+        const state = endGame({
+            ...Object.fromEntries(trials.map(t => [`${t}_trial_clear`, true])),
+            ganons_tower_barrier_dispelled: true,
+            double_defense: false,
+            ganons_tower_boss_key: false,
+        });
+        expect(nextIn(state)).toEqual(['ganons_castle', 'tower']);
+        const steps = walkthrough.chapters.flatMap(c => c.steps);
+        expect(steps.filter(s => /optional/i.test(`${s.title} ${s.text}`)).map(s => s.id)).toEqual([]);
     });
 });
 

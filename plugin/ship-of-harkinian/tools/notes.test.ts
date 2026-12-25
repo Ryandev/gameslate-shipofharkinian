@@ -3,13 +3,14 @@
  * tarball as the core hands it in. The golden file was written by tools/oot_check_notes.py from
  * the same fixtures; since contract 4 (sdk 0.4.0) its location notes are keyed by pin id
  * (`chest_<flag>`, `gs_<byte>_<mask>`, hearts left out), regenerated once and checked by hand.
- * The collectible sets are still the Python's, byte for byte.
+ * The names are ours since OOT-50 (TINY_PLACES), the rest of the collectible sets still the
+ * Python's.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { inputOf, SOH_TINY, sourceTarGz } from '../fixtures/tarball.js';
+import { inputOf, SOH_TINY, sourceTarGz, TINY_PLACES } from '../fixtures/tarball.js';
 import { SOH_SHA } from './build.js';
 import { checkNotesJson, OOT_LOC_MAP, readSohSource, toLocMap } from './notes.js';
 import { readSohTarball } from './soh-source.js';
@@ -21,9 +22,16 @@ const tinyLocMap = () =>
 
 describe('check notes from the source tarball', () => {
     it("match the golden file byte for byte (OOT-27: a grotto's heart by its collect flag)", () => {
-        expect(checkNotesJson(readSohSource(readSohTarball(tarball())), tinyLocMap())).toBe(
+        expect(checkNotesJson(readSohSource(readSohTarball(tarball())), tinyLocMap(), TINY_PLACES)).toBe(
             readFileSync(path.join(SOH_TINY, 'check-notes.golden.txt'), 'utf8'),
         );
+    });
+
+    it('OOT-50: stop on a check that has no name of ours, never showing the list’s own', () => {
+        const nameless = { ...TINY_PLACES, tokens: new Map([['1_4', 'On the wall']]) };
+        expect(() =>
+            checkNotesJson(readSohSource(readSohTarball(tarball())), tinyLocMap(), nameless),
+        ).toThrow('no name for 19_1 (RC_G2)');
     });
 
     it('keep only the files they are built from', () => {

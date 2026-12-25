@@ -9,7 +9,7 @@ import type {
     PackTheme,
 } from '@gameslate/sdk';
 import { readCounter } from '@gameslate/sdk';
-import { chestItemRules, DUNGEON_ITEM_RULES } from '../zelda/chests.js';
+import { chestItemRules } from '../zelda/chests.js';
 import { OOT_COUNTER_ROW } from '../zelda/counter-row.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';
 import { counters, inventoryLayouts, items, TRADE_SEQUENCE } from './catalogue/items.js';
@@ -18,6 +18,7 @@ import { reference } from './catalogue/reference.js';
 import { walkthrough } from './catalogue/walkthrough.js';
 import { ITEM_GUIDE } from './catalogue/guide-reference.js';
 import { CHEST_ITEMS, EQUIPMENT } from './catalogue/chests.js';
+import { AS_BUILT, MASTER_QUEST_PIN_RULES } from './catalogue/master-quest.js';
 
 /*
  * Ship of Harkinian (Ocarina of Time). Checklist entries come from notes/check-notes.json, which
@@ -188,13 +189,12 @@ const chips: CatalogueChip[] = [
 
 export const catalogue: Catalogue = {
     pinNotes: { file: LOCAL_NOTES },
-    variants: [
-        { id: 'vanilla', label: 'Vanilla' },
-        { id: 'master_quest', label: 'Master Quest' },
-    ],
+    /* Master Quest isn't declared: its dungeons are laid out anew, so the walkthrough, written for
+     * the plain game, is kept back with the app's own line, as a randomizer's is (OOT-54) */
+    variants: [{ id: 'vanilla', label: 'Vanilla' }],
     items: [...items, ...EQUIPMENT],
     counters,
-    flagSets: ['gs', 'itemGetInf'],
+    flagSets: ['gs', 'itemGetInf', 'eventChkInf'],
     inventoryLayouts,
     counterRow: OOT_COUNTER_ROW,
     missions,
@@ -203,7 +203,7 @@ export const catalogue: Catalogue = {
     itemGuide: ITEM_GUIDE,
     walkthrough,
     chips,
-    pinRules: [...DUNGEON_ITEM_RULES, ...chestItemRules(CHEST_ITEMS), ...ZELDA_ICON_RULES],
+    pinRules: [...MASTER_QUEST_PIN_RULES, ...chestItemRules(CHEST_ITEMS, AS_BUILT), ...ZELDA_ICON_RULES],
 };
 
 const WALLET_CAPACITY = [99, 200, 500];

@@ -9,7 +9,7 @@ import { pyJsonDumps } from '../../shared/py.js';
 import { decodeUtf8 } from '../../shared/utf8.js';
 import { OOT_SCENE_KEYS } from '../../zelda/tools/data/scene-keys.js';
 import type { LocMap, SohParsed } from './build.js';
-import { buildCheckNotes } from './build.js';
+import { buildCheckNotes, type CheckPlaces } from './build.js';
 import { parseLocations, parseLogic, parseSceneTable } from './parse.js';
 
 const SCENE_TABLE = 'soh/include/tables/scene_table.h';
@@ -56,8 +56,8 @@ export function toLocMap(record: Record<string, string>): LocMap {
  * check-notes.json's text: Python's json.dumps(indent=1, ensure_ascii=False) and a newline.
  * Checked against the core's pin notes schema, so a build the core can't read fails here.
  */
-export function checkNotesJson(parsed: SohParsed, locMap: LocMap): string {
-    const text = `${pyJsonDumps(buildCheckNotes(parsed, locMap), { indent: 1, ensureAscii: false })}\n`;
+export function checkNotesJson(parsed: SohParsed, locMap: LocMap, places?: CheckPlaces): string {
+    const text = `${pyJsonDumps(buildCheckNotes(parsed, locMap, places), { indent: 1, ensureAscii: false })}\n`;
     PinNotesFileSchema.parse(JSON.parse(text));
     return text;
 }

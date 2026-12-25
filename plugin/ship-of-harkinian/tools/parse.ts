@@ -119,6 +119,15 @@ export function shape(p: string[]): Shape | undefined {
     }
 }
 
+/* a gift from someone has no flag of its own there, and a scrub's isn't one number: its scene and
+ * name are all that's read (the scrub in a grotto that sells a Piece of Heart) */
+function flaglessShape(p: string[]): Shape | undefined {
+    const scene = p.find(a => a.startsWith('SCENE_'));
+    const name = p.find(a => a.startsWith('"'));
+    if (scene === undefined || name === undefined) return undefined;
+    return { scene, flag: 0, name: pyStripChars(name, '"') };
+}
+
 const LOCATION_PASSES: Array<{ fn: string; kind: LocationKind; requires: string }> = [
     { fn: 'Location::Chest', kind: 'chest', requires: 'ACTOR_EN_BOX' },
     { fn: 'Location::GSToken', kind: 'gs', requires: '' },
@@ -133,7 +142,7 @@ export function parseLocations(text: string): Location[] {
         for (const a of calls(text, fn)) {
             const p = splitArgs(a);
             if (requires !== '' && !p.includes(requires)) continue;
-            const sh = shape(p);
+            const sh = shape(p) ?? (kind === 'base' ? flaglessShape(p) : undefined);
             /* shape() found the name at index >= 1, so rc and quest exist */
             const [rc, quest] = p;
             if (sh && rc !== undefined && quest !== undefined) {

@@ -4,7 +4,7 @@ import { AssetOutputSchema, PluginManifestSchema } from '@gameslate/sdk';
 import type { AssetExtractor } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { inputOf, SOH_TINY, sourceTarGz } from '../fixtures/tarball.js';
+import { inputOf, SOH_TINY, sourceTarGz, TINY_PLACES } from '../fixtures/tarball.js';
 import { SOH_REPO, SOH_SHA } from './build.js';
 import { CHECK_NOTES, withCheckNotes } from './check-notes-asset.js';
 import { toLocMap } from './notes.js';
@@ -23,7 +23,7 @@ const source = inputOf(SOH_SOURCE_INPUT, sourceTarGz(SOH_TINY, `Shipwright-${SOH
 const golden = readFileSync(path.join(SOH_TINY, 'check-notes.golden.txt'), 'utf8');
 
 describe('the check-notes asset', () => {
-    const ex = withCheckNotes(maps, locMap);
+    const ex = withCheckNotes(maps, locMap, TINY_PLACES);
 
     it("is offered beside the maps when the run has SoH's source", () => {
         expect(ex.listAssets([source], 'folder')).toEqual({

@@ -1,8 +1,11 @@
+import { isPinCollected, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { CHEST_ITEMS as MM_CHEST_ITEMS } from '../2ship2harkinian/pins.js';
+import mm from '../2ship2harkinian/pack.js';
+import oot from '../ship-of-harkinian/pack.js';
 import { CHEST_ITEMS as OOT_CHEST_ITEMS } from '../ship-of-harkinian/catalogue/chests.js';
 import type { ChestItem } from './chests.js';
-import { DUNGEON_ITEM_RULES } from './chests.js';
+import { chestItemRules } from './chests.js';
 import { MM_CHEST_GI_LABELS, OOT_CHEST_GI_LABELS } from './tools/data/actor-labels.js';
 import type { ChestLabel } from './tools/data/specs.js';
 
@@ -23,7 +26,40 @@ describe.each(GAMES)('%s chest rules', (_game, rows, labels) => {
         expect(produced).toContain(chest);
     });
 
-    it.each(DUNGEON_ITEM_RULES.map(r => r.match.label ?? ''))('%s is one too', chest => {
+    it.each(chestItemRules([], { all: [] }).map(r => r.match.label ?? ''))('%s is one too', chest => {
         expect(produced).toContain(chest);
+    });
+});
+
+/* A randomizer's save puts anything in any chest: until 2026-12-25 holding the Kokiri Sword ticked
+ * the chest it is in on the ordinary game, opened or not. */
+describe('OOT-53, MM-50: a chest pin ticks by the item only where the game is as made', () => {
+    const state = (id: string, quest: Partial<GameState>, opened: boolean): GameState => ({
+        phase: 'in_stage',
+        provenance: { source: 'ram', asOf: 0 },
+        locationId: 'anywhere',
+        position: null,
+        objectives: {},
+        inventory: ['kokiri_sword', 'hookshot', 'boss_key'],
+        flags: { has_boss_key: true },
+        flagSets: { [id]: [opened ? 1 : 0] },
+        ...quest,
+    });
+    const own = { bit: { set: 'chests', index: 0, mask: 1 } };
+
+    it.each([
+        ['oot', oot, 'Kokiri Sword Chest', { difficulty: 'normal', variant: 'vanilla' }, true],
+        ['oot', oot, 'Kokiri Sword Chest', { difficulty: 'master_quest', variant: 'master_quest' }, true],
+        ['oot', oot, 'Kokiri Sword Chest', { variant: 'unsupported' }, false],
+        ['oot', oot, 'Boss Key Chest', { variant: 'unsupported' }, false],
+        ['mm', mm, 'Hookshot Chest', { difficulty: 'day_1', variant: 'vanilla' }, true],
+        ['mm', mm, 'Hookshot Chest', { difficulty: 'day_1', variant: 'unsupported' }, false],
+        ['mm', mm, 'Boss Key Chest', { difficulty: 'day_1', variant: 'unsupported' }, false],
+    ] as const)('%s %#: %s', (_game, pack, label, quest, byItem) => {
+        const rules = pack.catalogue.pinRules;
+        const pin = { id: 'chest_0', label, collectedBy: own };
+        expect(isPinCollected(pin, rules, state('chests', quest, false))).toBe(byItem);
+        /* its own flag always counts */
+        expect(isPinCollected(pin, rules, state('chests', quest, true))).toBe(true);
     });
 });

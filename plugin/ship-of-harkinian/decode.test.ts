@@ -227,6 +227,8 @@ describe("the player's save", () => {
         /* a randomizer save (no randomizer support, 2026-12-12) is an unsupported quest */
         expect(withEmerald({ questId: 2 }).variant).toBe('unsupported');
         expect(withEmerald({ questId: 2 })).not.toHaveProperty('difficulty');
+        /* OOT-53: known not to be Master Quest, or every row that quest moves would go untracked */
+        expect([0, 1, 2].map(questId => withEmerald({ questId }).flags['master_quest'])).toEqual([false, true, false]);
     });
 
     it.each([

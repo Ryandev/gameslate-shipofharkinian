@@ -1,6 +1,6 @@
 import type { CatalogueChip, PinRule } from '@gameslate/sdk';
 import type { ChestItem } from '../zelda/chests.js';
-import { chestItemRules, DUNGEON_ITEM_RULES, equipmentItems } from '../zelda/chests.js';
+import { chestItemRules, equipmentItems } from '../zelda/chests.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';
 import { MM_OWL_STATUES } from './data/masks.js';
 
@@ -123,8 +123,7 @@ export const pinRules: PinRule[] = [
         match: { at, labelContains: 'Gold Skulltula' },
         collectedBy: { counter, gte: 30 },
     })),
-    ...DUNGEON_ITEM_RULES,
-    ...chestItemRules(CHEST_ITEMS),
+    ...chestItemRules(CHEST_ITEMS, { variant: 'vanilla' }),
     ...woodsOfMysteryRules(),
     ...ZELDA_ICON_RULES,
 ];

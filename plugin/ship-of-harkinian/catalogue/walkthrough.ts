@@ -525,13 +525,6 @@ export const walkthrough: Walkthrough = {
                     needs: ['fire_arrows', 'lens_of_truth', 'megaton_hammer'],
                 },
                 {
-                    id: 'last_great_fairy',
-                    title: 'Optional: the last Great Fairy',
-                    text: 'Outside, left of the bridge, lift the stone pillar and play Zelda’s Lullaby in the fountain: your hearts take half damage from then on.',
-                    done: { flag: 'double_defense' },
-                    needs: ['golden_gauntlets', 'song_lullaby'],
-                },
-                {
                     id: 'fire_trial',
                     title: 'Fire trial',
                     text: 'Goron Tunic on. Silver rupees over lava, on platforms that sink under you unless you wear the Hover Boots. Lift the pillar off one with the Golden Gauntlets, then Longshot back to the exit, boots off.',

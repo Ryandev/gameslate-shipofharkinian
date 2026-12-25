@@ -1,7 +1,16 @@
 /* Display names for SoH logic tokens. */
 
+/** What a token asks of the player, in words; true: nothing, everyone has it in the plain game;
+ * false: a way only the randomizer's own rules allow. */
+export type Named = string | boolean;
+
 /* Randomizer items (RG_*) by display name. */
-export const ITEM_NAMES = new Map<string, string>([
+export const ITEM_NAMES = new Map<string, Named>([
+    /* Link swims, holds 99 rupees and is lent a rod: only the randomizer takes these away */
+    ['RG_BRONZE_SCALE', true],
+    ['RG_CHILD_WALLET', true],
+    ['RG_FISHING_POLE', true],
+    ['RG_MAGIC_SINGLE', 'magic'],
     ['RG_FAIRY_SLINGSHOT', 'Slingshot'],
     ['RG_FAIRY_BOW', 'Bow'],
     ['RG_BOOMERANG', 'Boomerang'],
@@ -59,7 +68,7 @@ export const ITEM_NAMES = new Map<string, string>([
 ]);
 
 /* Logic helper functions as a need. */
-export const FN_NAMES = new Map<string, string>([
+export const FN_NAMES = new Map<string, Named>([
     ['IsChild', 'Child'],
     ['IsAdult', 'Adult'],
     ['CanAttack', 'a weapon'],
@@ -81,17 +90,22 @@ export const FN_NAMES = new Map<string, string>([
     ['CanBreakCrates', 'a way to break crates'],
     ['CanBreakSmallCrates', 'a way to break crates'],
     ['CanBreakPots', 'a way to break pots'],
-    ['CanBonkTrees', 'a roll into trees'],
-    ['FireTimer', 'heat protection (Goron Tunic)'],
-    ['WaterTimer', 'breath (Zora Tunic)'],
+    ['CanBonkTrees', 'a roll into the tree'],
+    ['FireTimer', 'Goron Tunic'],
+    ['WaterTimer', 'Zora Tunic'],
     ['HasBottle', 'a bottle'],
     ['TakeDamage', 'enough hearts to take a hit'],
     ['CanPlantBean', 'Magic Beans'],
     ['CanShield', 'a shield'],
     ['CanDetonateUprightBombFlower', 'a way to light Bomb Flowers'],
     ['CanDetonateBombFlowers', 'a way to light Bomb Flowers'],
-    ['CanGroundJump', 'a ground jump'],
-    ['CanReflectNuts', 'a shield to reflect'],
+    /* a speedrunner's glitch */
+    ['CanGroundJump', false],
+    ['BombchusEnabled', true],
+    ['OcarinaButtons', true],
+    ['CanPassEnemy', true],
+    ['CanStandingShield', 'a shield'],
+    ['CanReflectNuts', 'a shield'],
     ['CanBreakUpperBeehives', 'a projectile'],
     ['CanBreakLowerBeehives', 'a projectile'],
     ['AtNight', 'at night'],
@@ -103,5 +117,84 @@ export const FN_NAMES = new Map<string, string>([
     ['CanOpenUnderwaterChest', 'Iron Boots'],
 ]);
 
-/* Enemies (RE_*) whose defeat reads better as a plain need. */
-export const ENEMY_NAMES = new Map<string, string>([['RE_GOLD_SKULLTULA', 'a weapon']]);
+/* What must have happened first (LOGIC_*), from where SoH's access logic sets each. */
+export const EVENT_NAMES = new Map<string, Named>([
+    ['LOGIC_COULD_PLAY_BOWLING', 'a Bomb Bag'],
+    ['LOGIC_DAMPES_WINDMILL_ACCESS', 'the Song of Time, from Dampé’s grave'],
+    ['LOGIC_GORON_CITY_CHILD_FIRE', 'the city’s torches lit'],
+    ['LOGIC_JABU_WEST_TENTACLE', 'the red tentacle cut'],
+    ['LOGIC_JABU_RUTO_IN_1F', 'Princess Ruto with you'],
+    ['LOGIC_FOREST_JOELLE', 'Joelle beaten'],
+    ['LOGIC_FOREST_BETH', 'Beth beaten'],
+    ['LOGIC_WATER_LOW_FROM_HIGH', 'the water lowered'],
+    ['LOGIC_WATER_MIDDLE', 'the water at the middle floor'],
+    ['LOGIC_WATER_HIGH', 'the water raised'],
+    ['LOGIC_BOTW_LOWERED_WATER', 'the water drained'],
+]);
+
+/* Enemies (RE_*) by name; a Gold Skulltula is what the player came for. */
+export const ENEMY_NAMES = new Map<string, string>([
+    ['RE_GOLD_SKULLTULA', 'a weapon'],
+    ['RE_BEAMOS', 'a way to beat the Beamos'],
+    ['RE_BLUE_BUBBLE', 'a way to beat the Blue Bubble'],
+    ['RE_DEAD_HAND', 'a way to beat Dead Hand'],
+    ['RE_DINOLFOS', 'a way to beat the Dinolfos'],
+    ['RE_FLOORMASTER', 'a way to beat the Floormaster'],
+    ['RE_GIBDO', 'a way to beat the Gibdos'],
+    ['RE_REDEAD', 'a way to beat the ReDeads'],
+    ['RE_SHABOM', 'a way to pop the Shaboms'],
+    ['RE_SHELL_BLADE', 'a way to beat the Shellblades'],
+    ['RE_SPIKE', 'a way to beat the Spikes'],
+    ['RE_STALFOS', 'a way to beat the Stalfos'],
+    ['RE_WOLFOS', 'a way to beat the Wolfos'],
+]);
+
+/* What only one of Link's ages can use: an alternative naming both can't happen. */
+export const CHILD_ONLY: ReadonlySet<string> = new Set([
+    'Child',
+    'Slingshot',
+    'Boomerang',
+    'Deku Sticks',
+    'Kokiri Sword',
+]);
+export const ADULT_ONLY: ReadonlySet<string> = new Set([
+    'Adult',
+    'Bow',
+    'Hookshot',
+    'Longshot',
+    'Megaton Hammer',
+    'Iron Boots',
+    'Hover Boots',
+    'Mirror Shield',
+    'Fire Arrows',
+    'Light Arrows',
+    'Silver Gauntlets',
+    'Master Sword',
+    "Biggoron's Sword",
+    'Goron Tunic',
+    'Zora Tunic',
+]);
+
+/* A need either age can meet, as the one named beside it meets it. */
+export const AGE_NEEDS: ReadonlyArray<readonly [string, ReadonlyMap<string, string>]> = [
+    ['Child', new Map([['Hookshot or Boomerang', 'Boomerang'], ['Slingshot or Bow', 'Slingshot']])],
+    ['Adult', new Map([['Hookshot or Boomerang', 'Hookshot'], ['Slingshot or Bow', 'Bow']])],
+];
+
+/* Possessives a scene's constant can't spell, and the small words of a title. */
+export const PLACE_WORDS = new Map<string, string>([
+    ['Dampes', 'Dampé’s'],
+    ['Dodongos', 'Dodongo’s'],
+    ['Fairys', 'Fairy’s'],
+    ['Familys', 'Family’s'],
+    ['Ganons', 'Ganon’s'],
+    ['Gerudos', 'Gerudo’s'],
+    ['Impas', 'Impa’s'],
+    ['Midos', 'Mido’s'],
+    ['Zoras', 'Zora’s'],
+    ['Redead', 'ReDead'],
+    ['And', 'and'],
+    ['Of', 'of'],
+    ['The', 'the'],
+    ['With', 'with'],
+]);

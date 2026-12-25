@@ -216,7 +216,7 @@ export const missions: CatalogueMission[] = [
             {
                 id: 'golden_scale_step',
                 /* adult only, as the Golden Scale's details say once it's held */
-                label: 'Catch a 10+ pound fish at Lake Hylia for the Golden Scale',
+                label: 'Land a record fish of 13 pounds or more at Lake Hylia for the Golden Scale',
                 done: { has: 'golden_scale' },
             },
         ],

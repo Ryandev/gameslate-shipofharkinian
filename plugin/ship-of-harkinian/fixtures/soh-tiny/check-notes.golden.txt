@@ -9,7 +9,7 @@
  "locations": {
   "alpha": {
    "chest_10": {
-    "name": "Alpha Chest",
+    "name": "Chest · By the door",
     "needs": [
      [
       "Child",
@@ -18,15 +18,15 @@
     ]
    },
    "gs_19_1": {
-    "name": "Gold Skulltula · Alpha Tree"
+    "name": "Gold Skulltula · In the tree"
    }
   },
   "beta": {
    "chest_3": {
-    "name": "Beta Heart Chest"
+    "name": "Chest · Up the stairs"
    },
    "gs_1_4": {
-    "name": "Gold Skulltula · Beta Wall",
+    "name": "Gold Skulltula · On the wall",
     "needs": [
      [
       "Hookshot"
@@ -40,10 +40,10 @@
   },
   "beta2": {
    "chest_3": {
-    "name": "Beta Heart Chest"
+    "name": "Chest · Up the stairs"
    },
    "gs_1_4": {
-    "name": "Gold Skulltula · Beta Wall",
+    "name": "Gold Skulltula · On the wall",
     "needs": [
      [
       "Hookshot"
@@ -60,7 +60,7 @@
   "gs": [
    {
     "id": "gs-1-1-4",
-    "name": "Beta Wall",
+    "name": "On the wall",
     "locationId": "beta",
     "locationName": "Beta",
     "collectedBy": {
@@ -78,11 +78,16 @@
       "Adult",
       "at night"
      ]
-    ]
+    ],
+    "when": {
+     "not": {
+      "flag": "master_quest"
+     }
+    }
    },
    {
     "id": "gs-0-19-1",
-    "name": "Alpha Tree",
+    "name": "In the tree",
     "locationId": "alpha",
     "locationName": "Alpha Room",
     "collectedBy": {
@@ -91,13 +96,18 @@
       "index": 19,
       "mask": 1
      }
+    },
+    "when": {
+     "not": {
+      "flag": "master_quest"
+     }
     }
    }
   ],
   "hearts": [
    {
     "id": "hearts-1-3-0",
-    "name": "Beta Heart Chest",
+    "name": "Up the stairs",
     "locationId": "beta",
     "locationName": "Beta",
     "collectedBy": {
@@ -110,7 +120,7 @@
    },
    {
     "id": "hearts-1-30-1",
-    "name": "Beta Ledge Heart",
+    "name": "On the ledge",
     "locationId": "beta",
     "locationName": "Beta",
     "collectedBy": {
@@ -124,7 +134,7 @@
    },
    {
     "id": "hearts-2-2-2",
-    "name": "Grotto Heart",
+    "name": "In a grotto",
     "locationName": "Grottos",
     "collectedBy": {
      "bit": {
@@ -136,7 +146,7 @@
    },
    {
     "id": "hearts-1-19-3",
-    "name": "Npc Heart",
+    "name": "From someone kind",
     "locationId": "beta",
     "locationName": "Beta",
     "collectedBy": {
@@ -149,7 +159,7 @@
    },
    {
     "id": "hearts-0-4-4",
-    "name": "Untracked Heart",
+    "name": "Not read",
     "locationId": "alpha",
     "locationName": "Alpha Room"
    }
@@ -157,7 +167,7 @@
   "chests": [
    {
     "id": "chests-0-10-0",
-    "name": "Alpha Chest",
+    "name": "Chest · By the door",
     "locationId": "alpha",
     "locationName": "Alpha Room",
     "collectedBy": {
@@ -172,11 +182,16 @@
       "Child",
       "Boomerang"
      ]
-    ]
+    ],
+    "when": {
+     "not": {
+      "flag": "master_quest"
+     }
+    }
    },
    {
     "id": "chests-1-3-1",
-    "name": "Beta Heart Chest",
+    "name": "Chest · Up the stairs",
     "locationId": "beta",
     "locationName": "Beta",
     "collectedBy": {

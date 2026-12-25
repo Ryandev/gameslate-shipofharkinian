@@ -144,3 +144,4 @@
   it is in, as OOT-41. _(the core's #484)_
 - **MM-39** In the temples a way out is drawn on a floor that draws its room, as OOT-42; one whose room
   the files don't tell goes by its height.
+- **MM-50** In a randomizer a chest's pin ticks by its own flag alone, as OOT-53. _(the launch review of 2026-12-25)_

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { InputFile } from '@gameslate/sdk';
 import { gzipSync } from 'fflate';
+import type { CheckPlaces } from '../tools/build.js';
 
 /* Test helpers: tar members as GitHub writes them, and soh-tiny as SoH's source tarball. */
 
@@ -60,3 +61,21 @@ export const inputOf = (name: string, bytes: Uint8Array): InputFile => ({
     size: bytes.length,
     read: (o, n) => bytes.slice(o, o + n),
 });
+
+/* the made-up scenes' own names; the real game's are held by check-names.test.ts */
+export const TINY_PLACES: CheckPlaces = {
+    chests: new Map([
+        ['0_10', 'By the door'],
+        ['1_3', 'Up the stairs'],
+    ]),
+    tokens: new Map([
+        ['1_4', 'On the wall'],
+        ['19_1', 'In the tree'],
+    ]),
+    hearts: new Map([
+        ['collect_1_30', 'On the ledge'],
+        ['collect_2_2', 'In a grotto'],
+        ['itemGetInf_19', 'From someone kind'],
+        ['scene_0', 'Not read'],
+    ]),
+};

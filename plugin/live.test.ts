@@ -274,11 +274,29 @@ describe("Majora's Mask assets in the sandbox", () => {
 
 /* "Closing the sandbox": the check notes moved from Node (extract.mjs) into the sandbox, which has
  * no TextDecoder, Buffer or zlib; the tarball comes in as a download the core fetched. */
+/* soh-tiny with one real place in it, so the shipped names (check-names.ts) have its checks */
+function dekuTreeSource(dir: string): string {
+    const root = path.join(dir, 'soh');
+    fs.cpSync(SOH_TINY, root, { recursive: true });
+    fs.writeFileSync(
+        path.join(root, 'soh/include/tables/scene_table.h'),
+        'DEFINE_SCENE(ydan_scene, g_ydan, SCENE_DEKU_TREE)\n',
+    );
+    fs.writeFileSync(
+        path.join(root, 'soh/soh/Enhancements/randomizer/location_list.cpp'),
+        [
+            'Location::Chest(RC_C1, RCQUEST_VANILLA, RCTYPE_CHEST, ACTOR_EN_BOX, SCENE_DEKU_TREE, 0x07E3, 3, "Map", RHT_X, RG_X);',
+            'Location::GSToken(RC_G1, RCQUEST_VANILLA, SCENE_DEKU_TREE, 0x01, "GS", RHT_X);',
+        ].join('\n'),
+    );
+    return root;
+}
+
 describe('Ocarina of Time check notes in the sandbox', () => {
     it('build from the downloaded source exactly as they do natively', async () => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'soh-notes-'));
         const tarball = path.join(dir, 'soh-source.tar.gz');
-        fs.writeFileSync(tarball, sourceTarGz(SOH_TINY, `Shipwright-${SOH_SHA}`));
+        fs.writeFileSync(tarball, sourceTarGz(dekuTreeSource(dir), `Shipwright-${SOH_SHA}`));
         const inputs = new InputSet([], undefined, [{ path: tarball, name: SOH_SOURCE_INPUT }]);
         const boxed = new AssetSandbox(await loadQuickJs(), {
             name: 'shipofharkinian',

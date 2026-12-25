@@ -1,6 +1,6 @@
 import type { AssetList, AssetOutput, InputFile, InputPick } from '@gameslate/sdk';
 import type { AssetExtractor } from '@gameslate/sdk/plugin';
-import type { LocMap } from './build.js';
+import type { CheckPlaces, LocMap } from './build.js';
 import { checkNotesJson, OOT_LOC_MAP, readSohSource } from './notes.js';
 import { readSohTarball, SOH_SOURCE_INPUT } from './soh-source.js';
 
@@ -16,7 +16,11 @@ const findSource = (inputs: readonly InputFile[]) =>
     inputs.find(f => f.name === SOH_SOURCE_INPUT);
 
 /** `extractor`'s assets, plus the check notes when the run has SoH's source. */
-export function withCheckNotes(extractor: AssetExtractor, locMap: LocMap = OOT_LOC_MAP): AssetExtractor {
+export function withCheckNotes(
+    extractor: AssetExtractor,
+    locMap: LocMap = OOT_LOC_MAP,
+    places?: CheckPlaces,
+): AssetExtractor {
     return {
         listAssets(inputs: readonly InputFile[], pick: InputPick): AssetList {
             const list = extractor.listAssets(inputs, pick);
@@ -30,7 +34,7 @@ export function withCheckNotes(extractor: AssetExtractor, locMap: LocMap = OOT_L
             if (id !== CHECK_NOTES) return extractor.buildAsset(id, inputs);
             const source = findSource(inputs);
             if (!source) throw new Error(`no ${SOH_SOURCE_INPUT} among the inputs`);
-            const json = checkNotesJson(readSohSource(readSohTarball(source)), locMap);
+            const json = checkNotesJson(readSohSource(readSohTarball(source)), locMap, places);
             return [{ kind: 'notes', id: CHECK_NOTES, json }];
         },
     };

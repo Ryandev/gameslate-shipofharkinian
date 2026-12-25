@@ -10,6 +10,7 @@ import {
     getCollectibleStatus,
     getMissionStatus,
     isPinCollected,
+    isPinHidden,
     spoilerProblems,
     variantShuffling,
 } from '@gameslate/sdk';
@@ -211,11 +212,62 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
     });
 
     /* Regression guard: an undeclared variant withholds every curated hint. */
-    /* No randomizer support (2026-12-12): a randomizer save's quest is unknown, never plain. */
-    it('declares every variant the decoder emits; another quest is unknown', () => {
+    /* No randomizer support (2026-12-12): a randomizer save's quest is unknown, never plain. Nor is
+     * Master Quest's (OOT-54): its dungeons are laid out anew, and the walkthrough isn't theirs. */
+    it('OOT-54: only the plain game is the one the walkthrough knows', () => {
         const shuffling = (questId: number) =>
             variantShuffling(decodeSohSnapshot(snapshot({ questId })), pack.catalogue);
-        expect([0, 1, 2].map(shuffling)).toEqual(['plain', 'plain', 'unknown']);
+        expect([0, 1, 2].map(shuffling)).toEqual(['plain', 'unknown', 'unknown']);
+    });
+
+    it.each([
+        ['no meter', 0, { magic_acquired: false, double_magic: false }],
+        ['a meter', 1, { magic_acquired: true, double_magic: false }],
+        ['the longer one', 2, { magic_acquired: true, double_magic: true }],
+    ])('OOT-55: reads which Great Fairies of magic were met from %s', (_, magicLevel, flags) => {
+        expect(decodeSohSnapshot(snapshot({ magicLevel })).flags).toMatchObject(flags);
+    });
+
+    it('OOT-51: streams the event flags the frogs and the House of Skulltula set', () => {
+        const eventChkInf = Array<number>(14).fill(0);
+        eventChkInf[0xd] = 1 << 6; /* EVENTCHKINF_SONGS_FOR_FROGS_STORMS, 0xd6 */
+        const state = decodeSohSnapshot(snapshot({ eventChkInf }));
+        const heart = (index: number, mask: number) =>
+            getCollectibleStatus(
+                { id: 'h', name: 'H', collectedBy: { bit: { set: 'eventChkInf', index, mask } } },
+                state,
+            );
+        expect([heart(26, 64), heart(26, 1), heart(27, 64)]).toEqual(['collected', 'missing', 'missing']);
+    });
+
+    describe('OOT-54: Master Quest', () => {
+        const at = (sceneNum: number, questId: number) => decodeSohSnapshot(snapshot({ sceneNum, questId }));
+        const hidden = (kind: string, label: string, state: GameState) =>
+            isPinHidden({ id: 'p', label, kind }, pack.catalogue.pinRules, state);
+
+        it.each([
+            ['objective', 'Small Key Chest'],
+            ['poi', 'Gold Skulltula'],
+            ['enemy', 'Keese'],
+            ['npc', 'Goron'],
+        ])("leaves a dungeon's ordinary %s off the Map", (kind, label) => {
+            expect(hidden(kind, label, at(0x04, 1))).toBe(true);
+            expect(hidden(kind, label, at(0x04, 0))).toBe(false);
+            /* outside the dungeons nothing moves */
+            expect(hidden(kind, label, at(0x55, 1))).toBe(false);
+        });
+
+        it('keeps the ways out, as the building is the same', () => {
+            expect(hidden('exit', 'Exit to Death Mountain Crater', at(0x04, 1))).toBe(false);
+        });
+    });
+
+    it('OOT-57: asks for the weight the pond pays for: 13 pounds as an adult', () => {
+        const texts = [
+            pack.catalogue.missions.flatMap(m => m.steps ?? []).find(s => s.id === 'golden_scale_step')?.label,
+            pack.catalogue.itemGuide?.find(e => e.id === 'golden_scale')?.where,
+        ];
+        for (const text of texts) expect(text).toMatch(/\b13 pounds or more\b/);
     });
 
     it('reports health and magic as percents, and no magic before the meter is found', () => {
