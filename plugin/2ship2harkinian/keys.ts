@@ -3,7 +3,7 @@ import { mmChestCollectedBy } from '../zelda/live.js';
 import { MM_TEMPLES, templeRows, type Find, type Temple } from './temples.js';
 
 /*
- * The small keys and boss keys of the four temples, in our own words: facts as in fairies.ts. The
+ * The small keys, boss keys, maps and compasses of the four temples, in our own words: facts as in fairies.ts. The
  * Song of Time shuts the chests again, as it takes the keys.
  */
 
@@ -100,6 +100,47 @@ const BOSS_KEYS: Record<Temple['id'], KeyChest> = {
     }),
 };
 
+const DUNGEON_MAPS: Record<Temple['id'], KeyChest> = {
+    woodfall: woodfall(29, {
+        name: 'Snapper room',
+        where: 'East of the water room. As each of the three Snappers passes over your Deku Flower, burst out from under it. Then the chest appears.',
+        needItems: ['deku_mask'],
+    }),
+    snowhead: snowhead(29, {
+        name: 'Map room',
+        where: 'In plain sight, with a Freezard by it.',
+    }),
+    great_bay: greatBay(29, {
+        name: 'Map room',
+        where: 'On a platform above the water, on the north side. Hook the chest, or freeze steps up to it.',
+        needItems: ['zora_mask'],
+    }),
+    stone_tower: stoneTower(29, {
+        name: 'Armos basement: behind a sun block',
+        where: 'Temple the right way up. Clear the block with turned light or a Light Arrow, then cross the lava as a Goron.',
+        needItems: ['goron_mask'],
+    }),
+};
+
+const COMPASSES: Record<Temple['id'], KeyChest> = {
+    woodfall: woodfall(28, {
+        name: 'Dragonfly room',
+        where: 'Off the block maze, behind a web to burn away. Beat the Dragonflies and the chest appears.',
+    }),
+    snowhead: snowhead(28, {
+        name: 'Compass room',
+        where: 'Through the locked door west of the entrance, in plain sight. White Wolfos come out of the snow.',
+    }),
+    great_bay: greatBay(28, {
+        name: 'Compass room',
+        where: 'On a ledge above the water. Climb out onto the lilies and hop over to it.',
+    }),
+    stone_tower: stoneTower(28, {
+        name: 'Mirror room',
+        where: 'Temple the right way up. Behind a sun block, with a Real Bombchu shut in beside it: turn the light onto the block, or use a Light Arrow.',
+    }),
+};
+
 /* the temple Link is in, its boss's room too; outside them all, every temple's, by temple */
 const placesOf = (t: Temple): Condition[] =>
     [t.at, t.lair, ...(t.inverted === undefined ? [] : [t.inverted])].map(at => ({ at }));
@@ -133,6 +174,8 @@ export function keysFound(chests: readonly number[]): { smallKeysFound: number; 
 
 export const SMALL_KEYS_LIST = 'small_keys';
 export const BOSS_KEYS_LIST = 'boss_keys';
+export const DUNGEON_MAPS_LIST = 'dungeon_maps';
+export const COMPASSES_LIST = 'compasses';
 
 /* The cards open these (`opens`) and don't total them: a card says the keys held, which a door
  * takes, and the list counts the keys found. */
@@ -150,5 +193,19 @@ export const KEY_SETS: CollectibleSet[] = [
         noun: 'Boss Key',
         icon: 'boss_key',
         entries: keyRows('boss_key', t => [BOSS_KEYS[t.id]]),
+    },
+    {
+        id: DUNGEON_MAPS_LIST,
+        title: 'Dungeon Maps found',
+        noun: 'Dungeon Map',
+        icon: 'dungeon_map',
+        entries: keyRows('dungeon_map', t => [DUNGEON_MAPS[t.id]]),
+    },
+    {
+        id: COMPASSES_LIST,
+        title: 'Compasses found',
+        noun: 'Compass',
+        icon: 'compass',
+        entries: keyRows('compass', t => [COMPASSES[t.id]]),
     },
 ];

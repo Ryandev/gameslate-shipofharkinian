@@ -228,3 +228,7 @@
   the sword and one for the shield, whichever is held, and Carrying now for what is traded on, delivered or
   poured out, drawn only while held. A slot not yet found follows the spoiler setting, as the masks do.
   _(the coordinator, 2026-12-25, inventory review: the plain Gear rows open nothing)_
+- **MM-84** Nothing stands on Items twice. In a temple the Boss Key, the Dungeon Map and the Compass are cards, each
+  opening its own chest with Show on map, and are not rows of Gear as well; Ref says what each is for. A bottle is
+  counted on the Bottles card, and has a slot of its own only while the save names what is in it. _(the coordinator,
+  2026-12-25, inventory review: "shown twice")_

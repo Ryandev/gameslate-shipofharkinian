@@ -36,10 +36,16 @@ describe('MM-83: every thing carried has a slot', () => {
             ...catalogue.inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' ? l.slots.flatMap(slotItemIds) : [])),
             ...catalogue.reference.flatMap(s => s.entries.flatMap(e => (e.item === undefined ? [] : [e.item]))),
         ]);
-        const EQUIPPED = ['kokiri_sword', 'razor_sword', 'gilded_sword', 'heros_shield', 'mirror_shield'];
-        const canHold = [...Object.values(MM_ITEM_IDS), ...MM_QUEST_BITS.map(([, id]) => id), ...EQUIPPED];
-        const plain = [...new Set(canHold)].filter(id => !shown.has(id));
-        expect(plain).toEqual(['bottle']);
+        /* in a temple, with every quest item, dungeon item and code of the game's in turn */
+        const always = { sceneId: 0x1b, questItems: 0x01ffffff, dungeonItemsByte: 0x07 };
+        const canHold = Object.keys(MM_ITEM_IDS).flatMap(code =>
+            [0x11, 0x22, 0x23].flatMap(equipsMask => {
+                const invItems = [Number(code), ...new Array<number>(47).fill(NO_ITEM)];
+                return decodeTwoShipSnapshot({ ...mmSnapshot(), ...always, invItems, equipsMask }).inventory ?? [];
+            }),
+        );
+        expect(canHold).toEqual(expect.arrayContaining(['boss_key', 'compass', 'dungeon_map', 'razor_sword']));
+        expect([...new Set(canHold)].filter(id => !shown.has(id))).toEqual([]);
     });
 
     it.each(GEAR)('each slot of %s opens what it does and where it came from', id => {
@@ -55,6 +61,27 @@ describe('MM-83: every thing carried has a slot', () => {
     it('a guide entry needs only items the pack knows', () => {
         const known = new Set(catalogue.items.map(i => i.id));
         expect(entries.flatMap(e => e.needs ?? []).filter(i => !known.has(i))).toEqual([]);
+    });
+});
+
+describe('MM-84: nothing stands on Items twice', () => {
+    it('a bottle is counted on its card; one whose contents the save names has a slot as well', () => {
+        const EMPTY = 0x12;
+        const state = decodeTwoShipSnapshot({
+            ...mmSnapshot(),
+            invItems: [...new Array<number>(18).fill(NO_ITEM), EMPTY, codeOf('spring_water'), ...new Array<number>(28).fill(NO_ITEM)],
+        });
+        expect(state.counters?.['bottlesOwned']).toBe(2);
+        expect(state.inventory).toContain('spring_water');
+        expect(state.inventory).not.toContain('bottle');
+    });
+
+    it('the Boss Key, Dungeon Map and Compass are cards, in no slot of a grid', () => {
+        const slots = catalogue.inventoryLayouts.flatMap(l =>
+            l.kind === 'slotGrid' ? l.slots.flatMap(slotItemIds) : [],
+        );
+        expect(slots.filter(id => ['boss_key', 'dungeon_map', 'compass'].includes(id))).toEqual([]);
+        expect(new Set(slots).size).toBe(slots.length);
     });
 });
 

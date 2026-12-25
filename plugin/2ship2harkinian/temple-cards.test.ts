@@ -57,6 +57,8 @@ describe('MM-65: the cards of the place Link is in', () => {
             [
                 ['Small Keys', '0', 'small_key'],
                 ['Boss Key', 'No', 'boss_key'],
+                ['Dungeon Map', 'No', 'dungeon_map'],
+                ['Compass', 'No', 'compass'],
                 ['Stray Fairies', '1/15', FAIRY],
             ],
         ],
@@ -67,20 +69,23 @@ describe('MM-65: the cards of the place Link is in', () => {
         ],
         [
             'a temple with its Boss Key and keys',
-            /* the Dungeon Map and Compass bits too: neither is the Boss Key */
-            decodeTwoShipSnapshot({ ...mmSnapshot(), sceneId: 0x1b, smallKeys: 3, dungeonItemsByte: 0x07 }),
+            decodeTwoShipSnapshot({ ...mmSnapshot(), sceneId: 0x1b, smallKeys: 3, dungeonItemsByte: 0x05 }),
             [
                 ['Small Keys', '3', 'small_key'],
                 ['Boss Key', 'Yes', 'boss_key'],
+                ['Dungeon Map', 'Yes', 'dungeon_map'],
+                ['Compass', 'No', 'compass'],
                 ['Stray Fairies', '1/15', FAIRY],
             ],
         ],
         [
-            'a temple with its Dungeon Map and Compass alone',
-            decodeTwoShipSnapshot({ ...mmSnapshot(), sceneId: 0x1b, dungeonItemsByte: 0x06 }),
+            'MM-84: a temple with its Compass alone',
+            decodeTwoShipSnapshot({ ...mmSnapshot(), sceneId: 0x1b, dungeonItemsByte: 0x02 }),
             [
                 ['Small Keys', '0', 'small_key'],
                 ['Boss Key', 'No', 'boss_key'],
+                ['Dungeon Map', 'No', 'dungeon_map'],
+                ['Compass', 'Yes', 'compass'],
                 ['Stray Fairies', '1/15', FAIRY],
             ],
         ],

@@ -148,7 +148,7 @@ export const BOMB_BAG_SIZES: CollectibleSet = {
         sizeRow(BOMB_BAG, { tier: 2, holds: '30 bombs' }, {
             locationId: 'bomb_shop',
             pinId: 'act_r0_0',
-            where: 'Stop the thief who robs an old lady in North Clock Town, just after midnight on the first night: the shop then has the bag for 90 rupees. If he gets away with it, the Curiosity Shop sells it on the last night for 100.',
+            where: 'In North Clock Town, just after midnight on the first night, stop the thief who robs an old lady: the shop then has the bag for 90 rupees. If he gets away with it, the Curiosity Shop sells it on the last night for 100.',
         }),
         sizeRow(BOMB_BAG, { tier: 3, holds: '40 bombs' }, {
             locationId: 'goron_village',
