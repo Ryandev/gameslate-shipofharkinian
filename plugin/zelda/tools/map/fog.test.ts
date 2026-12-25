@@ -197,7 +197,7 @@ describe.each(['oot', 'mm'] as const)('%s dungeon maps from the archive', game =
             const data = readSceneData(base, game, spec.scene);
             const map = data && buildLocationMap(game, spec, data);
             if (!data || !map?.layers.some(l => l.layer.exploredWhen)) continue;
-            const { byRoom } = sceneFloors(data.collision, { boxes: data.roomBoxes, vertices: data.roomVertices });
+            const { byRoom, submerged } = sceneFloors(data.collision, { boxes: data.roomBoxes, vertices: data.roomVertices });
             for (const { layer, drawing, affine } of map.layers) {
                 hiding++;
                 const heights = drawing.heights && decodeHeights(drawing.heights.data);
@@ -223,7 +223,12 @@ describe.each(['oot', 'mm'] as const)('%s dungeon maps from the archive', game =
                 for (const room of layer.rooms ?? []) {
                     expect(got.get(`room-${room}`) ?? [], `${layer.id} room ${room}`).toEqual(own(room));
                 }
-                /* a line stands on its own room's floor */
+                /* a line stands on its own room's floor, or on the bed of its own water, which is lined but
+                 * not shaded (OOT-47, MM-64) */
+                for (const room of layer.rooms ?? []) {
+                    const beds = (submerged.get(room) ?? []).flat().map(p => at([p.y], 0));
+                    spans.set(`room-${room}`, [...(spans.get(`room-${room}`) ?? []), ...beds]);
+                }
                 cells.walls.forEach((slot, w) => {
                     const ys = spans.get(cells.names[slot - 1] ?? '') ?? [];
                     expect(at(walls, w * 6 + 4), layer.id).toBeGreaterThanOrEqual(Math.min(...ys));
