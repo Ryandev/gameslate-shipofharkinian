@@ -259,6 +259,11 @@
   are kept back nowhere else at that level either. _(the maintainer's session, 2026-12-25)_
 - **MM-64** On Hybrid, a place's lines are those of the floors near Link's height, with furniture's, as OOT-47.
   _(2026-12-25)_
+- **MM-120** Each temple's boss, and Majora, has one pin, in its lair, where the game stands it. It is ticked "Beaten"
+  by the temple's cleared week event, which the Song of Time takes back as it brings the boss back; Majora leaves no
+  record, so is never ticked. Its name waits, below the spoiler level "Everything", until Link is in the lair, has
+  won, or holds its remains. Wart, in a temple's and a shrine's own room, is an enemy's pin as any other is.
+  _(the lead's sweep, 2026-12-25: no boss had a pin)_
 - **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_

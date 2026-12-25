@@ -18,6 +18,7 @@ import {
     MM_PAUSE_MASK_GRID_24,
     MM_QUICK_REFERENCE_CARDS,
 } from './schedule.js';
+import { PIN_CATEGORIES } from './pin-categories.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { BOTTLE_SET } from './bottles.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
@@ -660,6 +661,7 @@ export const catalogue: Catalogue = {
     reference: [...reference, ...mmManual({ main: missions.filter(m => m.group === 'main'), giantsMet: GIANTS_MET })],
     itemGuide: [...maskGuide, ...itemEntries(items)],
     chips,
+    pinCategories: [{ id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' }],
     pinRules,
     walkthrough,
 };

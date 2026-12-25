@@ -5,6 +5,7 @@ import type { ZeldaGame } from '../icons.js';
 import type { SceneSpec } from '../data/specs.js';
 import { affineMatrix, computeAffine, inBounds, VIEW_H, VIEW_W } from './affine.js';
 import type { Affine } from './affine.js';
+import { bossPins } from './boss-pins.js';
 import { calibrationLandmarks, pickCalibrationTriple } from './calibration.js';
 import { foggedDrawing, layerDrawing, shadedDrawing } from './floorplan.js';
 import { cellRooms, layerFog, pinOnLayer } from './fog.js';
@@ -153,12 +154,14 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
     return { plan, layer, drawing, affine, nav: fog ? navInCells(nav) : nav, fog };
 }
 
-/* the scene's exits and Pieces of Heart lying in the open */
+/* the scene's boss, exits and Pieces of Heart lying in the open */
 function sceneWidePins({ game, spec, sceneNum, data }: Ctx): MapLandmark[] {
     const rooms = { vertices: data.roomVertices, doors: data.transitionActors };
+    const boss = bossPins({ game, locationId: spec.id, sceneNum, actors: data.actors });
     return game === 'mm'
-        ? [...mmExitPins(data.collision, data.exits, rooms), ...mmHeartPieces(sceneNum, data.actors)]
+        ? [...boss, ...mmExitPins(data.collision, data.exits, rooms), ...mmHeartPieces(sceneNum, data.actors)]
         : [
+              ...boss,
               ...ootExitPins(data.collision, data.exits, { placeId: spec.id, rooms }),
               ...ootHeartPieces(sceneNum, [data.actors, data.otherSetupActors]),
           ];
