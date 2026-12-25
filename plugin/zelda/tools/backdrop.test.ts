@@ -78,7 +78,8 @@ function drawn(scene: DrawnScene): (x: number, z: number) => number[] {
 const redder = ([r = 0, , b = 0]: number[]) => r > b * 1.5;
 const bluer = ([r = 0, , b = 0]: number[]) => b > r * 1.5;
 
-describe('OOT-43: a room the game shows as a painted picture', () => {
+/* each test draws a whole room, seconds of work even alone: room for a loaded machine, not a budget */
+describe('OOT-43: a room the game shows as a painted picture', { timeout: 120_000 }, () => {
     it('wears its picture from above, each side on its own side', () => {
         const over = drawn(room());
         expect(redder(over(60, 60))).toBe(true);
