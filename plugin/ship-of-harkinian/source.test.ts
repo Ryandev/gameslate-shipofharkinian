@@ -2,9 +2,11 @@ import { Bytes, evaluate } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { ootChestCollectedBy, ootDungeonMapHeld, ootRoomClearedBy, ootRoomEnteredBy, ootSwitchSetBy } from '../zelda/live.js';
+import { failReadsInTurn } from '../zelda/failed-reads.js';
 import { fakeNotes, type FakeNote } from '../zelda/fake-notes.js';
 import {
     SOH_BUILDS,
+    SOH_CONTROL_9_1_2 as C,
     SOH_ENEMY_HEALTH_9_1_2,
     SOH_EXTRAS_9_1_2 as X,
     SOH_OFFSETS_9_1_2 as O,
@@ -323,5 +325,129 @@ describe.each([
         expect(health.size).toBe(10);
         for (const blocked of health)
             expect(enemiesOf({ ...memory, read: (a, n) => (a === blocked ? null : memory.read(a, n)) })).toBeUndefined();
+    });
+});
+
+describe.each([
+    ['9.1.2', SOH_9_1_2, O.save.shipQuestId],
+    ['9.3.3', SOH_9_3_3, N.save.shipQuestId],
+])('OOT-39: a failed read in %s', (_, buildId, questIdAt) => {
+    const LINK = 0x68000;
+    const actorAt = (i: number) => 0x69000 + i * 0x800;
+    /* the live scene; the save's own scene is the tower */
+    const FOREST_TEMPLE = 3;
+
+    /** Gameplay with Link, an enemy, a boss and a person in each list, live words unlike the saved. */
+    function busy() {
+        const actors = [
+            { head: O.play.enemyActorHead, id: 0x02 },
+            { head: O.play.bossActorHead, id: 0x27 }, // King Dodongo, who keeps his own count
+            { head: O.play.npcActorHead, id: 0x01ae },
+            { head: O.play.propActorHead, id: 0x01ae },
+            { head: O.play.itemActionActorHead, id: 0x01ae },
+        ];
+        const p = process64(buildId, [{ object: BASE + BigInt(actorAt(0)), value: 10 }]);
+        const { v, mem, sceneWord } = p;
+        for (const [i, { head, id }] of actors.entries()) {
+            const a = actorAt(i);
+            v.setBigUint64(PLAY + head, BASE + BigInt(a), true);
+            v.setUint16(a + O.actor.id, id, true);
+            v.setFloat32(a + O.actor.worldPos, 100 * i, true);
+            v.setBigUint64(a + O.actor.update, 0xdeadn, true);
+            v.setBigUint64(a + SOH_ENEMY_HEALTH_9_1_2.drawAt, 0xdeadn, true);
+            mem[a + O.actor.health] = 4;
+        }
+        v.setInt16(actorAt(1) + SOH_ENEMY_HEALTH_9_1_2.kingDodongoHealth, 5, true);
+        v.setBigUint64(PLAY + O.play.playerActorHead, BASE + BigInt(LINK), true);
+        v.setFloat32(LINK + O.actor.worldPos, 100, true);
+        v.setInt16(PLAY + O.play.sceneNum, FOREST_TEMPLE, true);
+        v.setUint32(sceneWord(FOREST_TEMPLE, X.save.sceneFlagsSwitch), 1 << 1, true);
+        v.setUint32(sceneWord(FOREST_TEMPLE, X.save.sceneFlagsClear), 1 << 2, true);
+        v.setUint32(PLAY + X.play.actorFlagsSwitch, 1 << 3, true);
+        v.setUint32(PLAY + X.play.actorFlagsClear, 1 << 4, true);
+        v.setUint32(PLAY + O.play.actorFlagsChest, 1 << 5, true);
+        v.setUint32(PLAY + O.play.actorFlagsCollect, 1 << 6, true);
+        return p;
+    }
+    const at = (off: number) => BASE + BigInt(off);
+
+    it('drops that sample, whichever address it is, and the next is whole again', () => {
+        const { whole, addresses, notDropped, notWholeAfter } = failReadsInTurn(shipOfHarkinianPlugin, busy().memory);
+        const met = (c: ReturnType<typeof ootSwitchSetBy>) => evaluate(c, whole) === 'met';
+        /* the live words, not the saved ones nor 0 */
+        expect([1, 3].map(f => met(ootSwitchSetBy(FOREST_TEMPLE, f)))).toEqual([false, true]);
+        expect([2, 4].map(r => met(ootRoomClearedBy(FOREST_TEMPLE, r)))).toEqual([false, true]);
+        expect(met(ootChestCollectedBy(FOREST_TEMPLE, 5))).toBe(true);
+        expect(whole).toMatchObject({ phase: 'in_stage', position: { x: 100 } });
+        expect(whole.enemies?.map(e => [e.label, e.health, e.boss])).toEqual([
+            ['Stalfos', { left: 4, full: 10 }, undefined],
+            ['King Dodongo', { left: 5, full: 12 }, true],
+        ]);
+        expect(whole.npcs).toHaveLength(3);
+
+        const { stateFrames, sceneNum, pauseState, csState, curRoomNum, playerActorHead } = O.play;
+        const { actorFlagsChest, actorFlagsCollect } = O.play;
+        const inPlay = [stateFrames, sceneNum, pauseState, csState, curRoomNum, playerActorHead];
+        const flags = [actorFlagsChest, actorFlagsCollect, X.play.actorFlagsSwitch, X.play.actorFlagsClear];
+        expect(addresses).toEqual(
+            expect.arrayContaining([
+                ...[SAVE, SAVE + questIdAt, PLAY_PTR, LINK].map(at),
+                ...[...inPlay, ...flags, C.play.transitionTrigger].map(off => at(PLAY + off)),
+                ...Object.values(C.player).map(off => at(LINK + off)),
+                ...[0, 1, 2, 3, 4].map(i => at(actorAt(i))),
+            ]),
+        );
+        /* no exceptions */
+        expect(notDropped).toEqual([]);
+        expect(notWholeAfter).toEqual([]);
+    });
+
+    it('outside gameplay, too', () => {
+        const { v, memory } = busy();
+        v.setBigUint64(PLAY_PTR, 0n, true);
+        const { addresses, notDropped } = failReadsInTurn(shipOfHarkinianPlugin, memory);
+        expect(addresses).toEqual([PLAY_PTR, SAVE, SAVE + questIdAt].map(at));
+        expect(notDropped).toEqual([]);
+    });
+
+    it.each([
+        ['the PlayState', PLAY_PTR],
+        ['Link', PLAY + O.play.playerActorHead],
+        ['an enemy', PLAY + O.play.enemyActorHead],
+        ['the enemy after the first', actorAt(0) + O.actor.next],
+        ['a person', PLAY + O.play.npcActorHead],
+    ])('drops the sample when the pointer to %s leads where nothing is mapped', (_what, pointer) => {
+        const { v, memory } = busy();
+        v.setBigUint64(pointer, BASE + BigInt(BYTES) + 0x1000n, true);
+        expect(shipOfHarkinianPlugin.createSession(memory)?.poll()).toBeNull();
+    });
+
+    it('goes on without what the game rightly lacks: Link and every actor, while a scene loads', () => {
+        const { v, memory } = busy();
+        const { playerActorHead, enemyActorHead, bossActorHead, npcActorHead } = O.play;
+        const { propActorHead, itemActionActorHead } = O.play;
+        for (const head of [playerActorHead, enemyActorHead, bossActorHead, npcActorHead, propActorHead, itemActionActorHead])
+            v.setBigUint64(PLAY + head, 0n, true);
+        v.setInt8(PLAY + O.play.curRoomNum, -1);
+        const { whole, notDropped } = failReadsInTurn(shipOfHarkinianPlugin, memory);
+        expect(whole).toMatchObject({ phase: 'cutscene', position: null, enemies: [], npcs: [] });
+        expect(notDropped).toEqual([]);
+    });
+
+    it.each([
+        [['gSaveContext'], `not read: build ${buildId} has no symbol gSaveContext`],
+        [['gPlayState'], `not read: build ${buildId} has no symbol gPlayState`],
+        [['gSaveContext', 'gPlayState'], `not read: build ${buildId} has no symbol gSaveContext or gPlayState`],
+    ])('OOT-40: without %j says so in the log, once however often the core tries', (missing, line) => {
+        const { memory } = process64(buildId);
+        const log: string[] = [];
+        const without: GameMemory = {
+            ...memory,
+            resolveSymbol: name => (missing.includes(name) ? null : memory.resolveSymbol(name)),
+            log: said => log.push(said),
+        };
+        expect(shipOfHarkinianPlugin.createSession(without)).toBeNull();
+        expect(shipOfHarkinianPlugin.createSession(without)).toBeNull();
+        expect(log).toEqual([line]);
     });
 });

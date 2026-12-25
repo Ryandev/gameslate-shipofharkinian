@@ -3,7 +3,6 @@
  * both run the decomp's Actor/PlayState structs, so reading actors and turning save fields into
  * GameState values works the same way; only the offsets differ (plugin/<id>/offsets.ts).
  */
-import type { GameMemory } from '@gameslate/sdk/plugin';
 import type {
     Bytes,
     CatalogueCounter,
@@ -14,6 +13,7 @@ import type {
     NpcActor,
     Position3D,
 } from '@gameslate/sdk';
+import type { SampleMemory } from './sample.js';
 
 /** An actor label, or a function choosing one from the actor's params (null = don't show). */
 export type ActorLabel = string | ((params: number) => string | null);
@@ -101,10 +101,8 @@ const NPC_LIST_STEPS = 48;
 /* Two NPCs with the same label closer than this are one NPC seen twice (e.g. a prop + its NPC). */
 const NPC_DUPLICATE_RADIUS = 18;
 
-export function readPtrAt(reader: GameMemory, at: bigint, p: Platform): bigint {
-    const buf = reader.read(at, p.pointerBytes);
-    return buf ? fieldsOf(buf, p).ptr(0) : 0n;
-}
+export const readPtrAt = (reader: SampleMemory, at: bigint, p: Platform): bigint =>
+    fieldsOf(reader.read(at, p.pointerBytes), p).ptr(0);
 
 const round1 = (v: number): number => Math.round(v * 10) / 10;
 
@@ -117,16 +115,14 @@ export interface PlayerActorFields {
     room: number;
 }
 
+/** Link's place, or null while there is no Link (a scene loading). */
 export function readPlayerActor(
-    reader: GameMemory,
+    reader: SampleMemory,
     playerPtr: bigint,
     layout: ActorLayout,
 ): PlayerActorFields | null {
-    if (playerPtr <= MIN_HEAP_POINTER || !reader.isValidRange(playerPtr, PLAYER_ACTOR_BYTES)) {
-        return null;
-    }
+    if (playerPtr <= MIN_HEAP_POINTER) return null;
     const a = reader.read(playerPtr, PLAYER_ACTOR_BYTES);
-    if (!a) return null;
     const f = fieldsOf(a, layout.platform);
     return {
         pos: {
@@ -192,14 +188,13 @@ export interface ListedActor {
 
 /** The actor at `at` if it is live, labelled and sanely placed, plus the pointer to the next one. */
 function readListedActor(
-    reader: GameMemory,
+    reader: SampleMemory,
     at: bigint,
     walk: ActorWalk,
     kept: readonly ListedActor[],
-): { listed: ListedActor | null; next: bigint } | null {
+): { listed: ListedActor | null; next: bigint } {
     const { layout } = walk;
     const buf = reader.read(at, layout.bytes);
-    if (!buf) return null;
     const f = fieldsOf(buf, layout.platform);
     const next = f.ptr(layout.next);
     const live = f.ptr(layout.update) !== 0n;
@@ -212,52 +207,42 @@ function readListedActor(
     return { listed: keep ? { actor, id, params, at, bytes: buf } : null, next };
 }
 
-/* Follows each list's `next` chain from PlayState's actor list heads, sharing one visited set.
- * `cutShort`: an address that is there couldn't be read, so actors may be missing. */
+/* Follows each list's `next` chain from PlayState's actor list heads, sharing one visited set. */
 function walkActorLists(
-    reader: GameMemory,
+    reader: SampleMemory,
     heads: readonly bigint[],
     walk: ActorWalk,
-): { actors: ListedActor[]; cutShort: boolean } {
+): ListedActor[] {
     const out: ListedActor[] = [];
-    let cutShort = false;
     const seen = new Set<bigint>();
     for (const head of heads) {
-        const { pointerBytes } = walk.layout.platform;
-        if (reader.read(head, pointerBytes) === null) cutShort = true;
         let cur = readPtrAt(reader, head, walk.layout.platform);
         for (let step = 0; step < walk.maxSteps; step++) {
             if (cur <= MIN_HEAP_POINTER || out.length >= MAX_ACTORS) break;
-            if (seen.has(cur) || !reader.isValidRange(cur, walk.layout.bytes)) break;
+            if (seen.has(cur)) break;
             seen.add(cur);
             const read = readListedActor(reader, cur, walk, out);
-            if (!read) {
-                cutShort = true;
-                break;
-            }
             if (read.listed) out.push(read.listed);
             cur = read.next;
         }
     }
-    return { actors: out, cutShort };
+    return out;
 }
 
-/** The live enemies, each with its address and bytes (`withHealth` reads their health from them);
- * null when a read failed, so a boss's bar doesn't blink off mid-fight. */
+/** The live enemies, each with its address and bytes (`withHealth` reads their health from them). */
 export function listEnemies(
-    reader: GameMemory,
+    reader: SampleMemory,
     heads: readonly bigint[],
     layout: ActorLayout,
     label: (actorId: number, params: number) => string | null,
-): ListedActor[] | null {
-    const { actors, cutShort } = walkActorLists(reader, heads, {
+): ListedActor[] {
+    return walkActorLists(reader, heads, {
         layout,
         label,
         idPrefix: 'live_',
         maxSteps: ENEMY_LIST_STEPS,
         isDuplicate: () => false,
     });
-    return cutShort ? null : actors;
 }
 
 /* exact in every JS engine (Math.hypot and ** aren't), so the sandbox decides as natively */
@@ -272,7 +257,7 @@ const isNearSameLabel = (actor: RawActor, kept: readonly ListedActor[]): boolean
     );
 
 export function readNpcs(
-    reader: GameMemory,
+    reader: SampleMemory,
     heads: readonly bigint[],
     layout: ActorLayout,
     label: (actorId: number, params: number) => string | null,
@@ -283,7 +268,7 @@ export function readNpcs(
         idPrefix: 'npc_',
         maxSteps: NPC_LIST_STEPS,
         isDuplicate: isNearSameLabel,
-    }).actors.map(n => n.actor);
+    }).map(n => n.actor);
 }
 
 const POSITIONED_PHASES = new Set<GamePhase>(['in_stage', 'paused', 'cutscene']);

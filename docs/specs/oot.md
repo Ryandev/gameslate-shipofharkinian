@@ -143,3 +143,9 @@
 - **OOT-38** Each boss with a health count has its bar along the top of the Map from the first hit until it is
   beaten, and not before: its copies, hands, tentacles and shots have none. Barinade's fight keeps no
   count, so it has none. _(#458)_
+- **OOT-39** When any address a sample reads can't be read, or a pointer leads where nothing is mapped, that
+  sample is dropped and the app keeps the last one: a room's switches never fall back to the saved ones, a boss's
+  bar never blinks off and the phase never flickers. What the game rightly lacks (no gameplay on the file
+  select, no Link while a scene loads) and what a build has no offset for are not failed reads. _(#9)_
+- **OOT-40** A supported version of the program without the `gSaveContext` or `gPlayState` symbol is not read,
+  and the log says which is missing, once, with no path. _(#9)_

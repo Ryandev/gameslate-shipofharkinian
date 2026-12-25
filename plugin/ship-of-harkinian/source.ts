@@ -1,5 +1,6 @@
 import type { GamePlugin } from '@gameslate/sdk/plugin';
 import { MIN_HEAP_POINTER, PC_X64, readPtrAt } from '../zelda/live.js';
+import { findPortGlobals } from '../zelda/sample.js';
 import { createOotSession, type OotBuild } from './oot-reader.js';
 import { SOH_BUILDS, type SohBuild } from './offsets.js';
 
@@ -21,25 +22,27 @@ export const shipOfHarkinianPlugin: GamePlugin = {
     supportedBuildIds: SOH_BUILDS,
     executableHints: ['soh.elf'],
 
-    createSession(reader) {
+    createSession(memory) {
         /* the running program's own id picks the offsets: one that isn't in the table is never read */
-        const known = reader.buildId === null ? undefined : SOH_BUILDS.get(reader.buildId);
+        const known = memory.buildId === null ? undefined : SOH_BUILDS.get(memory.buildId);
         if (!known) return null;
-        const saveAt = reader.resolveSymbol('gSaveContext');
-        const playPtrAt = reader.resolveSymbol('gPlayState');
-        if (!saveAt || !playPtrAt) return null;
+        const globals = findPortGlobals(memory);
+        if (!globals) return null;
+        const { saveAt, playPtrAt } = globals;
         const build = readerBuild(known);
-        return createOotSession(reader, build, {
+        return createOotSession(memory, build, {
             saveAt,
-            playState() {
+            /* the port clears its pointer as gameplay ends (Play_Destroy, z_play.c): null is by
+             * design (the logo, the file select), anything else a PlayState that must be there */
+            playState(reader) {
                 const play = readPtrAt(reader, playPtrAt, PC_X64);
-                return play > MIN_HEAP_POINTER && reader.isValidRange(play, build.playBytes)
+                return play > MIN_HEAP_POINTER && reader.holds(play, build.playBytes)
                     ? play
                     : null;
             },
             /* SoH's own field: vanilla, Master Quest or another quest (a randomizer save) */
-            questId: () =>
-                reader.read(saveAt + BigInt(known.offsets.save.shipQuestId), 1)?.readUInt8(0) ?? null,
+            questId: reader =>
+                reader.read(saveAt + BigInt(known.offsets.save.shipQuestId), 1).readUInt8(0),
         });
     },
 };

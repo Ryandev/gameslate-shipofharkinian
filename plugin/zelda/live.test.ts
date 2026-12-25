@@ -1,11 +1,12 @@
 import { gameMemoryOf, type FakeProcess } from './fake-process.js';
 import { describe, expect, it } from 'vitest';
 import type { ActorLabel, ActorLayout } from './live.js';
+import { sampleMemory } from './sample.js';
 import { labelActor, mmKeeseLabel, ootKeeseLabel, PC_X64, listEnemies, readNpcs, zeldaPosition } from './live.js';
 
 /* The plugin's view of the fake process (what the core hands a session). */
 const fakeReader = (...args: Parameters<typeof fakeReaderProcess>) =>
-    gameMemoryOf(fakeReaderProcess(...args));
+    sampleMemory(gameMemoryOf(fakeReaderProcess(...args)));
 
 /* A small actor layout and a fake process holding a few actors linked through `next`. */
 const LAYOUT: ActorLayout = {
@@ -60,7 +61,7 @@ function fakeReaderProcess(actors: FakeActor[], head: bigint): FakeProcess {
     };
 }
 
-const readEnemies = (...args: Parameters<typeof listEnemies>) => listEnemies(...args)?.map(e => e.actor);
+const readEnemies = (...args: Parameters<typeof listEnemies>) => listEnemies(...args).map(e => e.actor);
 
 const label = (id: number): string | null =>
     id === 7 ? 'Octorok' : id === 8 ? 'Shopkeeper' : null;
@@ -79,6 +80,13 @@ describe('Zelda actor lists', () => {
         expect(readEnemies(reader, [HEAD], LAYOUT, label)).toEqual([
             { id: 'live_200000', label: 'Octorok', x: 10, y: 5, z: -3, headingDeg: 90, roomId: 2 },
         ]);
+        expect(reader.failed()).toBe(false);
+    });
+
+    it('fails the sample when a list goes on where nothing is mapped', () => {
+        const reader = fakeReader([{ at: 0x200000n, id: 7, x: 0, z: 0, next: 0x200100n }], 0x200000n);
+        readNpcs(reader, [HEAD], LAYOUT, label);
+        expect(reader.failed()).toBe(true);
     });
 
     it('keeps one of two same-label NPCs standing on the same spot', () => {

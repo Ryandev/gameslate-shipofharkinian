@@ -14,6 +14,7 @@ import {
     PC_X64,
     readPtrAt,
 } from '../zelda/live.js';
+import { findPortGlobals } from '../zelda/sample.js';
 import { createMmSession, type MmBuild } from './mm-reader.js';
 import {
     TWOSHIP_CONTROL_4_0_2,
@@ -63,15 +64,17 @@ export const twoShipPlugin: GamePlugin = {
         flagSetPrefixes: [MM_CHEST_SET_PREFIX, MM_SWITCH_SET_PREFIX, MM_CLEAR_SET_PREFIX],
     },
 
-    createSession(reader) {
-        const saveAt = reader.resolveSymbol('gSaveContext');
-        const playPtrAt = reader.resolveSymbol('gPlayState');
-        if (!saveAt || !playPtrAt) return null;
-        return createMmSession(reader, TWOSHIP_4_0_2, {
+    createSession(memory) {
+        const globals = findPortGlobals(memory);
+        if (!globals) return null;
+        const { saveAt, playPtrAt } = globals;
+        return createMmSession(memory, TWOSHIP_4_0_2, {
             saveAt,
-            playState() {
+            /* the port clears its pointer as gameplay ends (Play_Destroy, z_play.c): null is by
+             * design (the logo, the file select), anything else a PlayState that must be there */
+            playState(reader) {
                 const play = readPtrAt(reader, playPtrAt, PC_X64);
-                return play > MIN_HEAP_POINTER && reader.isValidRange(play, TWOSHIP_4_0_2.playBytes)
+                return play > MIN_HEAP_POINTER && reader.holds(play, TWOSHIP_4_0_2.playBytes)
                     ? play
                     : null;
             },

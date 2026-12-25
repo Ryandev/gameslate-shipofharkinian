@@ -1,6 +1,7 @@
 import { Bytes, evaluate } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
+import { failReadsInTurn } from '../zelda/failed-reads.js';
 import { ootDungeonMapHeld, ootRoomEnteredBy } from '../zelda/live.js';
 import { OOT_N64_CONTROL as C, OOT_N64_OFFSETS as O, OOT_N64_SYMBOLS as S } from './offsets-n64.js';
 import { ootN64Plugin } from './source-n64.js';
@@ -112,5 +113,34 @@ describe('Ocarina of Time on the N64', () => {
         c.ram[c.phys(LINK) + C.player.csAction] = 0;
         c.ram[c.phys(PLAY) + C.play.transitionTrigger] = C.transTriggerStart;
         expect(ootN64Plugin.createSession(c.memory)?.poll()?.phase).toBe('loading');
+    });
+
+    it('OOT-39: a failed read, whichever address it is, drops the sample', () => {
+        const c = console64();
+        startGameplay(c, S.Play_Main);
+        const enemy = 0x80310000;
+        c.v.setUint32(c.phys(PLAY) + O.play.enemyActorHead, enemy);
+        c.v.setUint16(c.phys(enemy) + O.actor.id, 0x02);
+        c.v.setUint32(c.phys(enemy) + O.actor.update, PLAY);
+        const { whole, addresses, notDropped } = failReadsInTurn(ootN64Plugin, c.memory);
+        expect(whole).toMatchObject({ locationId: 'kokiri_forest', phase: 'in_stage', enemies: [{ label: 'Stalfos' }] });
+        const { stateMain, stateFrames, pauseState, csState, actorFlagsChest, actorFlagsCollect } = O.play;
+        const inPlay = [stateMain, stateFrames, pauseState, csState, actorFlagsChest, actorFlagsCollect];
+        expect(addresses).toEqual(
+            expect.arrayContaining([
+                S.cameraPlayState,
+                S.gSaveContext,
+                BigInt(enemy),
+                ...inPlay.map(off => BigInt(PLAY + off)),
+                ...Object.values(C.player).map(off => BigInt(LINK + off)),
+            ]),
+        );
+        expect(notDropped).toEqual([]);
+    });
+
+    it('OOT-39: what the pointer holds before a game is loaded is no PlayState, not a failed read', () => {
+        const c = console64();
+        c.v.setUint32(c.phys(S.cameraPlayState), 0x12345678);
+        expect(ootN64Plugin.createSession(c.memory)?.poll()).toMatchObject({ position: null });
     });
 });

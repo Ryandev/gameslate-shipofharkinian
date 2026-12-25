@@ -2,6 +2,7 @@ import type { Bytes } from '@gameslate/sdk';
 import type { GameMemory, PluginSession } from '@gameslate/sdk/plugin';
 import { seqlockSample } from '@gameslate/sdk/plugin';
 import type { ActorLayout, Platform } from '../zelda/live.js';
+import { sampleMemory, type SampleMemory } from '../zelda/sample.js';
 import type { ObjectNotesLayout } from '../zelda/enemy-health.js';
 import { withHealth } from '../zelda/enemy-health.js';
 import { fieldsOf, listEnemies, readNpcs, readPlayerActor, readPtrAt } from '../zelda/live.js';
@@ -107,10 +108,9 @@ export interface OotBuild {
 export interface OotLocation {
     saveAt: bigint;
     /** the PlayState while gameplay runs, else null */
-    playState(): bigint | null;
-    /** the quest (0 vanilla, 1 Master Quest; 2, a randomizer save, isn't supported), or null when
-     * it can't be read: the sample is dropped, since a guess would read as the plain game */
-    questId(): number | null;
+    playState(reader: SampleMemory): bigint | null;
+    /** the quest (0 vanilla, 1 Master Quest; 2, a randomizer save, isn't supported) */
+    questId(reader: SampleMemory): number;
 }
 
 export const INV_ITEM_SLOTS = 24;
@@ -161,61 +161,60 @@ const NO_LIVE: LiveFields = {
 };
 
 /** A number in the game's memory, read in the build's byte order. */
-function readAt(reader: GameMemory, address: bigint, bytes: number, p: Platform): Fields | null {
-    const buf = reader.read(address, bytes);
-    return buf ? fieldsOf(buf, p) : null;
-}
+const readAt = (reader: SampleMemory, address: bigint, bytes: number, p: Platform): Fields =>
+    fieldsOf(reader.read(address, bytes), p);
 
 /** PlayState's own fields: scene, room, pause/cutscene state and the live flag words. */
-function readPlayScalars(reader: GameMemory, b: OotBuild, at: (off: number) => bigint) {
+function readPlayScalars(reader: SampleMemory, b: OotBuild, at: (off: number) => bigint) {
     const p = b.actor.platform;
-    const room = reader.read(at(b.play.curRoomNum), 1)?.readInt8(0);
+    const room = reader.read(at(b.play.curRoomNum), 1).readInt8(0);
     return {
-        sceneNum: readAt(reader, at(b.play.sceneNum), 2, p)?.s16(0),
-        sceneRoom: room !== undefined && room >= 0 ? room : undefined,
-        pauseState: readAt(reader, at(b.play.pauseState), 2, p)?.u16(0) ?? 0,
-        csState: reader.read(at(b.play.csState), 1)?.readUInt8(0) ?? 0,
-        liveChestFlags: readAt(reader, at(b.play.actorFlagsChest), 4, p)?.u32(0) ?? 0,
-        liveCollectFlags: readAt(reader, at(b.play.actorFlagsCollect), 4, p)?.u32(0) ?? 0,
+        sceneNum: readAt(reader, at(b.play.sceneNum), 2, p).s16(0),
+        /* below 0: no room set yet */
+        sceneRoom: room >= 0 ? room : undefined,
+        pauseState: readAt(reader, at(b.play.pauseState), 2, p).u16(0),
+        csState: reader.read(at(b.play.csState), 1).readUInt8(0),
+        liveChestFlags: readAt(reader, at(b.play.actorFlagsChest), 4, p).u32(0),
+        liveCollectFlags: readAt(reader, at(b.play.actorFlagsCollect), 4, p).u32(0),
         ...(b.extras
             ? {
-                  liveSwitchFlags:
-                      readAt(reader, at(b.extras.play.actorFlagsSwitch), 4, p)?.u32(0) ?? 0,
-                  liveClearFlags: readAt(reader, at(b.extras.play.actorFlagsClear), 4, p)?.u32(0) ?? 0,
+                  liveSwitchFlags: readAt(reader, at(b.extras.play.actorFlagsSwitch), 4, p).u32(0),
+                  liveClearFlags: readAt(reader, at(b.extras.play.actorFlagsClear), 4, p).u32(0),
               }
             : {}),
     };
 }
 
-/* Player_InBlockingCsMode, split: a screen transition, or the player without control (no player
- * at all counts: nobody to control). */
-function readControl(reader: GameMemory, b: OotBuild, play: bigint, link: bigint) {
+/* Player_InBlockingCsMode, split: a screen transition, or the player without control. */
+function readControl(reader: SampleMemory, b: OotBuild, play: bigint, link: bigint | null) {
     const c = b.control;
     if (!c) return {};
-    const u8 = (at: bigint) => reader.read(at, 1)?.readUInt8(0) ?? 0;
-    const flags1 = reader.read(link + BigInt(c.player.stateFlags1), 4);
-    const trigger = reader.read(play + BigInt(c.play.transitionTrigger), 1)?.readInt8(0);
+    const u8 = (at: bigint) => reader.read(at, 1).readUInt8(0);
+    const trigger = reader.read(play + BigInt(c.play.transitionTrigger), 1).readInt8(0);
+    const inTransition = trigger === c.transTriggerStart;
+    /* no player at all counts: nobody to control */
+    if (link === null) return { inTransition, playerInCutscene: true };
+    const flags1 = readAt(reader, link + BigInt(c.player.stateFlags1), 4, b.actor.platform).u32(0);
+    const flags3 = u8(link + BigInt(c.player.stateFlags3));
+    const csAction = u8(link + BigInt(c.player.csAction));
     return {
-        inTransition: trigger === c.transTriggerStart,
+        inTransition,
         playerInCutscene:
-            !link ||
-            ((flags1 ? fieldsOf(flags1, b.actor.platform).u32(0) : 0) & c.stateFlags1Blocking) !==
-                0 ||
-            (u8(link + BigInt(c.player.stateFlags3)) & c.stateFlags3Blocking) !== 0 ||
-            u8(link + BigInt(c.player.csAction)) !== 0,
+            (flags1 & c.stateFlags1Blocking) !== 0 ||
+            (flags3 & c.stateFlags3Blocking) !== 0 ||
+            csAction !== 0,
     };
 }
 
-/** The live enemies, with their health where the build has it; null when a read failed. */
+/** The live enemies, with their health where the build has it; null when it couldn't be read. */
 function readEnemies(
-    reader: GameMemory,
+    reader: SampleMemory,
     b: OotBuild,
     play: bigint,
     linkHealthCapacity: number,
 ): Snapshot['enemies'] | null {
     const heads = [b.play.enemyActorHead, b.play.bossActorHead].map(off => play + BigInt(off));
     const listed = listEnemies(reader, heads, b.actor, getOotEnemyLabel);
-    if (listed === null) return null;
     const health = b.enemyHealth;
     if (!health) return listed.map(e => e.actor);
     return withHealth(reader, listed, {
@@ -224,9 +223,9 @@ function readEnemies(
     });
 }
 
-/** What PlayState holds, or null when the enemies couldn't be read. */
+/** What PlayState holds, or null when the enemies' health couldn't be read. */
 function readPlay(
-    reader: GameMemory,
+    reader: SampleMemory,
     b: OotBuild,
     play: bigint,
     linkHealthCapacity: number,
@@ -240,7 +239,7 @@ function readPlay(
     const linkRoom = link && link.room >= 0 ? link.room : undefined;
     return {
         ...scalars,
-        ...readControl(reader, b, play, playerPtr),
+        ...readControl(reader, b, play, link ? playerPtr : null),
         /* The scene's room wins; Link's actor room covers rooms the scene hasn't set. */
         roomId: sceneRoom ?? linkRoom,
         pos: link ? link.pos : null,
@@ -390,14 +389,12 @@ function readSaveFields(b: OotBuild, save: Bytes, f: Fields) {
 }
 
 function readSnapshot(
-    reader: GameMemory,
+    reader: SampleMemory,
     b: OotBuild,
     loc: OotLocation,
     play: bigint | null,
 ): Snapshot | null {
     const save = reader.read(loc.saveAt, b.saveBytes);
-    const questId = loc.questId();
-    if (!save || questId === null) return null;
     const f = fieldsOf(save, b.actor.platform);
     const hasPlay = play !== null;
     const live = hasPlay ? readPlay(reader, b, play, f.s16(b.save.healthCapacity)) : NO_LIVE;
@@ -406,7 +403,7 @@ function readSnapshot(
     return {
         ...readSaveFields(b, save, f),
         hasValidSave: hasValidSave(b, save, f, hasPlay),
-        questId,
+        questId: loc.questId(reader),
         sceneNum,
         roomId: live.roomId,
         pauseState: live.pauseState,
@@ -424,24 +421,23 @@ function readSnapshot(
     };
 }
 
-export function createOotSession(reader: GameMemory, b: OotBuild, loc: OotLocation): PluginSession {
+export function createOotSession(memory: GameMemory, b: OotBuild, loc: OotLocation): PluginSession {
     /* Outside gameplay there is no PlayState frame counter: count polls instead. */
     let fallbackTick = 0;
     return {
         poll() {
-            reader.refreshMappings();
-            const play = loc.playState();
+            memory.refreshMappings();
+            const reader = sampleMemory(memory);
+            const play = loc.playState(reader);
             /* One tick per poll, so the seqlock's before/after reads agree; incrementing per read
              * made them always differ and menus were never reported. */
             const pollTick = ++fallbackTick;
-            const readFrame = (): number | null =>
+            const readFrame = (): number =>
                 play === null
                     ? pollTick
-                    : (readAt(reader, play + BigInt(b.play.stateFrames), 4, b.actor.platform)?.u32(
-                          0,
-                      ) ?? null);
+                    : readAt(reader, play + BigInt(b.play.stateFrames), 4, b.actor.platform).u32(0);
             const sampled = seqlockSample(readFrame, () => readSnapshot(reader, b, loc, play));
-            if (!sampled) return null;
+            if (!sampled || reader.failed()) return null;
             return decodeSohSnapshot({
                 timestamp: Date.now(),
                 frame: sampled.frame,

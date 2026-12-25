@@ -12,6 +12,7 @@ import {
     mmSavedSwitchSetBy,
     mmSwitchSet,
 } from '../zelda/live.js';
+import { failReadsInTurn } from '../zelda/failed-reads.js';
 import { fakeNotes, type FakeNote } from '../zelda/fake-notes.js';
 import { readWeekEventReg } from './mm-reader.js';
 import { TWOSHIP_CONTROL_4_0_2, TWOSHIP_ENEMY_HEALTH_4_0_2, TWOSHIP_OFFSETS_4_0_2 } from './offsets.js';
@@ -624,5 +625,128 @@ describe('MM-35, MM-36: enemies’ health', () => {
         });
         const enemies = mmN64Plugin.createSession(memory)?.poll()?.enemies;
         expect(enemies?.map(({ label, health }) => ({ label, health }))).toEqual([{ label: 'Dinolfos' }]);
+    });
+});
+
+describe('MM-37: a failed read', () => {
+    /* saved and live words unlike each other */
+    const flags: SceneFlagWords = {
+        sceneId: 0x21,
+        saved: { 0x21: [1 << 6, 1 << 7, 1 << 8, 1 << 9, 1 << 10] },
+        live: { chest: 1 << 11, switches: [1 << 12, 1 << 13, 1 << 14, 1 << 15], collectible: 1 << 16 },
+    };
+    const boss = { head: 'bossActorFirst', list: [{ id: 0x0129, left: 7, noted: 20 }] } as const;
+    const onPc = () => pc(undefined, undefined, undefined, flags, boss);
+    const onN64 = () => n64(MM_N64_SYMBOLS.Play_Main, undefined, undefined, flags, boss);
+    const PC_PLAY = PC_BASE + 0x40_0000;
+    const PC_LINK = PC_BASE + 0x60_0000;
+
+    it.each([
+        {
+            build: '2 Ship 2 Harkinian',
+            plugin: twoShipPlugin,
+            memory: onPc,
+            offsets: TWOSHIP_OFFSETS_4_0_2,
+            control: TWOSHIP_CONTROL_4_0_2,
+            play: PC_PLAY,
+            link: PC_LINK,
+            others: [PC_BASE + 0x100, PC_BASE + 0x1000],
+            bossHas: { health: { left: 7, full: 20 }, boss: true },
+        },
+        {
+            build: 'the N64 cartridge',
+            plugin: mmN64Plugin,
+            memory: onN64,
+            offsets: MM_N64_OFFSETS,
+            control: MM_N64_CONTROL,
+            play: 0x8030_0000,
+            link: 0x8038_0000,
+            others: [
+                Number(MM_N64_SYMBOLS.sCamPlayState),
+                Number(MM_N64_SYMBOLS.gSaveContext),
+                0x8030_0000 + MM_N64_OFFSETS.play.stateMain,
+            ],
+            bossHas: {},
+        },
+    ])('in $build drops that sample, whichever address it is, and the next is whole again', b => {
+        const { whole, addresses, notDropped, notWholeAfter } = failReadsInTurn(b.plugin, b.memory());
+        expect(evaluate(mmSavedSwitchSetBy(0x21, 7), whole)).toBe('unmet');
+        expect(evaluate(mmSavedSwitchSetBy(0x21, 12), whole)).toBe('met');
+        expect(whole).toMatchObject({ phase: 'in_stage', enemies: [{ label: 'Odolwa', ...b.bossHas }] });
+        const p = b.offsets.play;
+        const inPlay = [
+            p.stateFrames,
+            p.sceneId,
+            p.pauseState,
+            p.pauseDebug,
+            p.csState,
+            p.curRoomNum,
+            p.actorFlagsSwitches,
+            p.playerActorFirst,
+            p.enemyActorFirst,
+            p.bossActorFirst,
+            p.npcActorFirst,
+            p.propActorFirst,
+            p.itemActionActorFirst,
+            ...Object.values(b.control.play),
+        ];
+        expect(addresses).toEqual(
+            expect.arrayContaining(
+                [
+                    ...b.others,
+                    b.link,
+                    ...inPlay.map(off => b.play + off),
+                    ...Object.values(b.control.player).map(off => b.link + off),
+                ].map(BigInt),
+            ),
+        );
+        /* no exceptions */
+        expect(notDropped).toEqual([]);
+        expect(notWholeAfter).toEqual([]);
+    });
+
+    /** `memory` with a pointer changed. */
+    const pointing = (memory: GameMemory, at: number, to: bigint): GameMemory => ({
+        ...memory,
+        read: (address, n) => {
+            if (address !== BigInt(at)) return memory.read(address, n);
+            const bytes = new Uint8Array(8);
+            new DataView(bytes.buffer).setBigUint64(0, to, true);
+            return new Bytes(bytes);
+        },
+    });
+
+    it.each([
+        ['the PlayState', PC_BASE + 0x100],
+        ['Link', PC_PLAY + TWOSHIP_OFFSETS_4_0_2.play.playerActorFirst],
+        ['a boss', PC_PLAY + TWOSHIP_OFFSETS_4_0_2.play.bossActorFirst],
+        ['a person', PC_PLAY + TWOSHIP_OFFSETS_4_0_2.play.npcActorFirst],
+    ])('drops the sample when the pointer to %s leads where nothing is mapped', (_, at) => {
+        const memory = pointing(onPc(), at, BigInt(PC_BASE + RAM_BYTES + 0x1000));
+        expect(twoShipPlugin.createSession(memory)?.poll()).toBeNull();
+    });
+
+    it('goes on without Link while a scene loads, and outside gameplay', () => {
+        const noLink = pointing(onPc(), PC_PLAY + TWOSHIP_OFFSETS_4_0_2.play.playerActorFirst, 0n);
+        const loading = failReadsInTurn(twoShipPlugin, noLink);
+        expect(loading.whole).toMatchObject({ phase: 'cutscene', position: null });
+        expect(loading.notDropped).toEqual([]);
+        const menu = failReadsInTurn(twoShipPlugin, pointing(onPc(), PC_BASE + 0x100, 0n));
+        expect(menu.whole.position).toBeNull();
+        /* the pointer and the save's two blocks */
+        expect(menu.addresses).toHaveLength(3);
+        expect(menu.notDropped).toEqual([]);
+    });
+
+    it('MM-37: without a symbol says so in the log, once however often the core tries', () => {
+        const log: string[] = [];
+        const without: GameMemory = {
+            ...onPc(),
+            resolveSymbol: name => (name === 'gPlayState' ? null : BigInt(PC_BASE + 0x1000)),
+            log: said => log.push(said),
+        };
+        expect(twoShipPlugin.createSession(without)).toBeNull();
+        expect(twoShipPlugin.createSession(without)).toBeNull();
+        expect(log).toEqual(['not read: build unknown has no symbol gPlayState']);
     });
 });

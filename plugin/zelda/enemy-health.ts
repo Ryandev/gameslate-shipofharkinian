@@ -30,10 +30,13 @@ const MAX_CHAIN = 64;
 /** A read that failed: the sample is dropped. */
 export const UNREAD = Symbol('unread');
 
+/** What these reads need of the game's memory; a `SampleMemory` is one too */
+type HealthMemory = Pick<GameMemory, 'moduleBase' | 'read'>;
+
 type FullHealthOf = (actorAt: bigint) => number | undefined | typeof UNREAD;
 
 /** The full health the port noted for an actor; undefined when it noted none. */
-export function recordedHealthReader(reader: GameMemory, layout: ObjectNotesLayout): FullHealthOf | null {
+export function recordedHealthReader(reader: HealthMemory, layout: ObjectNotesLayout): FullHealthOf | null {
     const header = reader.read(reader.moduleBase + BigInt(layout.instance), MAP.bytes);
     const id = reader.read(reader.moduleBase + BigInt(layout.maximumHealthId), 4)?.readUInt32LE(0);
     if (!header || id === undefined) return null;
@@ -107,7 +110,7 @@ export function enemyHealth(left: number, full: number | undefined, isBoss: bool
 
 /** The enemies with their health, or null when a read of it failed. */
 export function withHealth(
-    reader: GameMemory,
+    reader: HealthMemory,
     enemies: readonly ListedActor[],
     how: EnemyHealthReader,
 ): EnemyActor[] | null {

@@ -38,14 +38,15 @@ export const mmN64Plugin: GamePlugin = {
     /* found by its ROM on an emulator's command line, not by an executable */
     executableHints: [],
 
-    createSession(reader) {
-        return createMmSession(reader, MM_N64_US, {
+    createSession(memory) {
+        return createMmSession(memory, MM_N64_US, {
             saveAt: S.gSaveContext,
-            playState() {
+            playState(reader) {
                 const play = readPtrAt(reader, S.sCamPlayState, N64);
+                /* outside gameplay it can hold anything: no PlayState, not a failed read */
                 if (!reader.isValidRange(play, MM_N64_PLAY_BYTES)) return null;
                 /* the pointer outlives the PlayState: trust it only while Play_Main runs it */
-                const main = reader.read(play + BigInt(O.play.stateMain), 4)?.readUInt32BE(0);
+                const main = reader.read(play + BigInt(O.play.stateMain), 4).readUInt32BE(0);
                 return main === S.Play_Main ? play : null;
             },
             saveType: () => VANILLA,

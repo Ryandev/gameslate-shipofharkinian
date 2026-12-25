@@ -138,3 +138,5 @@
 - **MM-36** Odolwa, Goht, Gyorg, each Twinmold and Majora's Mask, Incarnation and Wrath have their bar along
   the top of the Map from the first hit until they are beaten, and not before: their insects, tails, trails
   and shots have none, and the remains beside Majora's Mask have an enemy's bar. _(#458)_
+- **MM-37** A failed read drops the sample, and a program without its symbols is named in the log, as OOT-39 and
+  OOT-40. _(gameslate-shipofharkinian#9)_
