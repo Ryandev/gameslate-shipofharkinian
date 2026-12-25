@@ -23,6 +23,7 @@ import {
     OOT_PICTURED_TOKENS,
     OOT_TOKENS_NOT_THEIR_PROP,
 } from '../data/pictured-tokens.js';
+import { ITEM_TEXT } from '../../../2ship2harkinian/data/manual-text.js';
 import { BOTTLE_SET } from '../../../2ship2harkinian/bottles.js';
 import { HEARTS_SET } from '../../../2ship2harkinian/heart-containers.js';
 import { FAIRY_SETS } from '../../../2ship2harkinian/fairies.js';
@@ -329,6 +330,42 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             ['bottle_dampe', 'Empty Bottle Chest'],
             ['bottle_aroma', 'Madame Aroma'],
         ]);
+    });
+
+    it('MM-83: each item’s Show on map finds its chest or whoever gives it', () => {
+        const pinned = Object.entries(ITEM_TEXT).filter(([, t]) => t.pinId !== undefined);
+        expect(pinned.length).toBeGreaterThan(0);
+        const labels = pinned.map(([id, t]) => [id, pinsOf(maps(), t.locationId ?? '').find(p => p.id === t.pinId)?.label]);
+        expect(Object.fromEntries(labels)).toEqual({
+            heros_bow: "Hero's Bow Chest",
+            hookshot: 'Hookshot Chest',
+            lens_of_truth: 'Lens of Truth Chest',
+            mirror_shield: 'Mirror Shield Chest',
+            fire_arrows: 'Fire Arrow Chest',
+            ice_arrows: 'Ice Arrow Chest',
+            light_arrows: 'Light Arrow Chest',
+            razor_sword: 'Zubora',
+            heros_shield: 'Trading Post Shopkeeper',
+            bombs: 'Bomb Shop Owner',
+            bombchu: 'Bomb Shop Owner',
+            deku_stick: 'Trading Post Shopkeeper',
+            deku_nut: 'Trading Post Shopkeeper',
+            magic_beans: 'Bean Seller',
+            powder_keg: 'Goron',
+            pictograph_box: 'Koume',
+            great_fairys_sword: "Exit to Great Fairy's Fountain",
+            song_lullaby_intro: "Goron Elder's Son",
+            moons_tear: 'Prof. Shikashi',
+            land_title_deed: 'Business Scrub',
+            mountain_title_deed: 'Business Scrub',
+            ocean_title_deed: 'Business Scrub',
+            room_key: 'Anju',
+            pendant_of_memories: "Kafei's Hideout",
+            letter_to_mama: "Kafei's Hideout",
+            spring_water: 'Bean Seller',
+            gold_dust: "Goron Elder's Son",
+            seahorse: 'Fisherman',
+        });
     });
 
     it('MM-82: each size’s Show on map finds who gives it', () => {

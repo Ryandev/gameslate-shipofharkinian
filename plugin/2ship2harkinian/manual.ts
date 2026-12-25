@@ -51,7 +51,7 @@ export function itemEntries(items: readonly CatalogueItem[]): ReferenceEntry[] {
     return Object.entries(ITEM_TEXT).map(([id, t]) => {
         const item = items.find(i => i.id === id);
         if (!item) throw new Error(`the manual describes ${id}, which isn't a catalogue item`);
-        return { id, title: item.label, item: id, summary: t.summary, where: t.where };
+        return { id, title: item.label, item: id, ...t };
     });
 }
 
