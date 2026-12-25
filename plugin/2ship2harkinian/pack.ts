@@ -47,6 +47,8 @@ const masksHeld = (owned: MmOwnedCounts) => owned.regularMasks + owned.transform
 function timelines(state: GameState): TimelineView[] {
     /* no cycle phase read (the title, the file select): every entry's timing would be a guess */
     if (state.difficulty === undefined) return [];
+    /* an entry is what somebody gives and is ticked by holding it: neither is so where things are moved (MM-93) */
+    if (state.flags?.['things_moved']) return [];
     const s = evaluateMmBomberSchedule(state);
     const known = s.entries.filter(e => isEntryKnown(e, state));
     const unmet = s.entries.length - known.length;

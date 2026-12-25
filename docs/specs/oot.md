@@ -272,6 +272,9 @@
   plain game all of it is as it was. _(the coordinator, 2026-12-25, randomizer audit)_
 - **OOT-93** In a randomizer the Gold Skulltulas card counts the spiders beaten, by their own flags, as its list
   does, and not the tokens held. _(the coordinator, 2026-12-25: "count the spiders' own flags in a randomizer")_
+- **OOT-94** On a Master Quest file, the sheet of an item that lies in one of the twelve dungeons Master Quest lays
+  out anew doesn't send the player to the plain game's chest: it is the item's name and tick alone. Every other
+  item's sheet is as in the plain game. _(the coordinator, 2026-12-25, randomizer audit)_
 - **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_

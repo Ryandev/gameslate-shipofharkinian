@@ -417,7 +417,7 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
     });
 
     it('MM-68: each bottle’s Show on map finds a pin on its map', () => {
-        const rows = BOTTLE_SET.entries ?? [];
+        const rows = (BOTTLE_SET.entries ?? []).filter(e => e.pinId !== undefined);
         expect(rows).toHaveLength(6);
         const labels = rows.map(e => {
             const pin = pinsOf(maps(), e.locationId ?? '').find(p => p.id === e.pinId);

@@ -23,7 +23,7 @@ import { HEARTS_SET } from './catalogue/hearts.js';
 import { KEY_SETS } from './catalogue/keys.js';
 import { asMade, howMany } from '../zelda/moved.js';
 import { SIZE_SETS } from './catalogue/sizes.js';
-import { AS_BUILT, MASTER_QUEST_PIN_RULES } from './catalogue/master-quest.js';
+import { AS_BUILT, asPlainQuest, MASTER_QUEST_PIN_RULES } from './catalogue/master-quest.js';
 
 /*
  * Ship of Harkinian (Ocarina of Time). Checklist entries come from notes/check-notes.json, which
@@ -214,7 +214,7 @@ export const catalogue: Catalogue = {
     missions,
     collectibles,
     reference,
-    itemGuide: asMade([...ITEM_GUIDE, ...CARRIED_GUIDE]),
+    itemGuide: asPlainQuest([...ITEM_GUIDE, ...CARRIED_GUIDE]),
     walkthrough,
     chips,
     pinRules: [...MASTER_QUEST_PIN_RULES, ...chestItemRules(CHEST_ITEMS, AS_BUILT), ...ZELDA_ICON_RULES],

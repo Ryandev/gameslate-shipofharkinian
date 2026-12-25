@@ -15,11 +15,13 @@ import {
     holdingEverything,
     inPlay,
     MOVED_FILES,
+    packOf,
     PLAIN_FILES,
     referenceDrawn,
     rowsDrawn,
     type FileKind,
 } from '../testing/file-kinds.js';
+import { MASTER_QUEST_DUNGEONS } from '../ship-of-harkinian/catalogue/master-quest.js';
 import { MOVED, NOT_MOVED } from './moved.js';
 
 /* A file whose things aren't where the game put them, in both games (moved.ts). */
@@ -170,6 +172,28 @@ describe('OOT-92, MM-92: a plain file, and one not read yet, say all they did', 
             expect(rows.map(r => r.id).filter(standsIn)).toEqual([]);
             expect(rows.length).toBeGreaterThan(20);
         }
+    });
+});
+
+describe('MM-93: the Bombers’ Notebook', () => {
+    const notebook = (id: number) => packOf('mm').ui?.timelines?.(inPlay({ game: 'mm', id }, 0x6f, { day: 1 }))?.map(t => t.id);
+    it('is left out where nobody gives what they gave, and there in the plain game', () => {
+        const [PLAIN, RANDOMIZER] = [0, 1];
+        expect([PLAIN, RANDOMIZER].map(notebook)).toEqual([['bombers_notebook'], []]);
+    });
+});
+
+describe('OOT-94: the item sheets on a Master Quest file', () => {
+    const cat = catalogueOf('oot');
+    const [PLAIN, MASTER_QUEST] = [0, 1];
+    const placed = (id: number) =>
+        guideDrawn(cat, inPlay({ game: 'oot', id }, 0x51)).flatMap(e => (e.locationId === undefined ? [] : [[e.id, e.locationId]]));
+    it('leave out what lies in a dungeon Master Quest lays out anew, and keep the rest', () => {
+        const isMoved = ([, at]: string[]) => MASTER_QUEST_DUNGEONS.some(d => d === at);
+        const plain = placed(PLAIN);
+        expect(plain.filter(isMoved).map(([id]) => id)).toEqual(expect.arrayContaining(['slingshot', 'longshot', 'iron_boots']));
+        expect(placed(MASTER_QUEST)).toEqual(plain.filter(p => !isMoved(p)));
+        expect(placed(MASTER_QUEST).map(([id]) => id)).toEqual(expect.arrayContaining(['hookshot', 'mirror_shield']));
     });
 });
 

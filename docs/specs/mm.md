@@ -269,6 +269,8 @@
 - **MM-92** As OOT-92, in Majora's Mask: in a randomizer the Pieces of Heart, key, map and compass cards open nothing,
   the Hearts, Bottles and sizes lists say how much is held and not from whom, and an item's sheet is its name and
   its tick alone. _(the coordinator, 2026-12-25, randomizer audit)_
+- **MM-93** In a randomizer the Bombers' Notebook is left out: each entry names what somebody gives, and is ticked by
+  holding it. _(the coordinator, 2026-12-25, randomizer audit)_
 - **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
