@@ -201,3 +201,15 @@
   is in no room's list. A loose one is called "Small Key" and drawn as one. The Treasure Chest Game's
   keys, which are part of its game, are left out.
   _(the maintainer's session, 2026-12-25: "small key too?")_
+- **OOT-81** In a dungeon with small keys, a Boss Key or a Dungeon Map and Compass, Items has a card for each, which
+  opens a list of that dungeon's: each named by the place its pin names, with how to get there, what that takes and
+  the way to the pin. A key spent on a door stays found. The boss's room is still the
+  dungeon's. Outside the dungeons the cards are Small Keys found and Boss Keys found, over all of them, and open the
+  same lists.
+  _(the maintainer's session, 2026-12-25)_
+- **OOT-82** A list that isn't true on this file is not shown: in the twelve dungeons that Master Quest lays out anew, and
+  everywhere in a randomizer, the cards say what is held and open nothing, and there is no count of those found.
+  The Thieves' Hideout and Ganon's Tower are the same in both quests, so their lists open in both. The
+  Treasure Chest Game's keys are counted and open nothing. _(the maintainer's session, 2026-12-25)_
+- **OOT-83** An item that has been traded up still counts as had: with the Longshot, what takes the Hookshot is
+  ticked, and so for the gauntlets, the scales and the ocarina. _(the maintainer's session, 2026-12-25)_

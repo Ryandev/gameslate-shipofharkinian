@@ -7,6 +7,14 @@ import type {
 } from '@gameslate/sdk';
 import { slotItemIds } from '@gameslate/sdk';
 import { METER_COUNTERS } from '../../zelda/live.js';
+import {
+    BOSS_KEYS_LIST,
+    BOSS_KEYS_TOTAL,
+    COMPASSES_LIST,
+    DUNGEON_MAPS_LIST,
+    SMALL_KEYS_LIST,
+    SMALL_KEYS_TOTAL,
+} from './keys.js';
 
 /*
  * Ocarina of Time items the catalogue's conditions and layouts refer to. Ids match what the
@@ -253,13 +261,51 @@ export const items: CatalogueItem[] = [
     ...spells,
 ];
 
+/* its card is no spoiler while none is held: without this it is a "?" until one is */
+const safeAtNought = (counter: string) => ({ revealWhen: { counter, gte: 0 } });
+
+const HELD = { '0': 'No', '1': 'Yes' };
+const OF_THE_DUNGEON = [
+    { id: 'smallKeys', label: 'Small Keys', icon: 'small_key', list: SMALL_KEYS_LIST },
+    { id: 'bossKey', label: 'Boss Key', icon: 'boss_key', list: BOSS_KEYS_LIST, display: HELD },
+    { id: 'dungeonMap', label: 'Dungeon Map', icon: 'dungeon_map', list: DUNGEON_MAPS_LIST, display: HELD },
+    { id: 'compass', label: 'Compass', icon: 'compass', list: COMPASSES_LIST, display: HELD },
+];
+
+/* The decoder gives each card's value under one of two names (`dungeonCounters`): `…Here` where the
+ * plain game's list is true, `…Held` where it isn't, on a card that opens nothing. */
+const DUNGEON_CARDS: CatalogueCounter[] = [
+    ...OF_THE_DUNGEON.flatMap(({ id, list, ...shown }) => [
+        { id: `${id}Here`, ...shown, ...safeAtNought(`${id}Here`), opens: { checklist: list } },
+        { id: `${id}Held`, ...shown, ...safeAtNought(`${id}Held`) },
+    ]),
+    {
+        id: 'smallKeysFound',
+        label: 'Small Keys found',
+        icon: 'small_key',
+        max: SMALL_KEYS_TOTAL,
+        ...safeAtNought('smallKeysFound'),
+        opens: { checklist: SMALL_KEYS_LIST },
+    },
+    {
+        id: 'bossKeysFound',
+        label: 'Boss Keys found',
+        icon: 'boss_key',
+        max: BOSS_KEYS_TOTAL,
+        ...safeAtNought('bossKeysFound'),
+        opens: { checklist: BOSS_KEYS_LIST },
+    },
+];
+
 /** Capacity tiers → display values (z64item.h UpgradeType capacities). */
 export const counters: CatalogueCounter[] = [
     { id: 'heartContainers', label: 'Hearts', icon: 'heart_container', max: 20 },
     { id: 'heartPieces', label: 'Pieces of Heart', icon: 'heart_piece', max: 4 },
     { id: 'bottlesOwned', label: 'Bottles', icon: 'bottle', max: 4 },
     { id: 'skulltulas', label: 'Gold Skulltulas', icon: 'gold_skulltula', max: 100 },
+    /* what a door takes, on no card of its own: a chip and the map's doors read it */
     { id: 'smallKeys', label: 'Small Keys', icon: 'small_key', role: 'keys' },
+    ...DUNGEON_CARDS,
     ...METER_COUNTERS,
     { id: 'rupees', label: 'Rupees' },
     {
@@ -348,6 +394,14 @@ export const PAUSE_SCREEN_ORDER = {
 };
 
 export const inventoryLayouts: CatalogueLayout[] = [
+    /* the dungeon Link is in; one that isn't read here is left out */
+    {
+        kind: 'counters',
+        id: 'here',
+        title: 'Keys & Tokens',
+        counters: [...DUNGEON_CARDS.map(c => c.id), 'skulltulas'],
+        hideMissing: true,
+    },
     {
         kind: 'counters',
         id: 'capacity',

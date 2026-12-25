@@ -109,11 +109,27 @@ describe('Ship of Harkinian: what keeps enemies away, and the end-game flags', (
         [3, 3],
         [0x7f, 127],
     ])("OOT-21: reads the scene's small-key byte %i as %i keys", (byte, keys) => {
-        const { mem, memory } = process64();
-        mem[SAVE + O.save.invDungeonKeys + TOWER] = byte;
+        const FOREST_TEMPLE = 3;
+        const { v, mem, memory } = process64();
+        v.setInt16(PLAY + O.play.sceneNum, FOREST_TEMPLE, true);
+        mem[SAVE + O.save.invDungeonKeys + FOREST_TEMPLE] = byte;
         const state = shipOfHarkinianPlugin.createSession(memory)?.poll();
         expect(state).not.toBeNull();
         expect(state?.counters?.['smallKeys']).toBe(keys);
+    });
+
+    it("OOT-81: reads a boss's room as its dungeon's: the keys, the Boss Key, the Map and the Compass", () => {
+        const [SPIRIT_TEMPLE, SPIRIT_BOSS] = [6, 0x17];
+        const { v, mem, memory } = process64();
+        v.setInt16(PLAY + O.play.sceneNum, SPIRIT_BOSS, true);
+        mem[SAVE + O.save.invDungeonKeys + SPIRIT_TEMPLE] = 2;
+        mem[SAVE + O.save.invDungeonItems + SPIRIT_TEMPLE] = 0x05;
+        expect(shipOfHarkinianPlugin.createSession(memory)?.poll()?.counters).toMatchObject({
+            smallKeysHere: 2,
+            bossKeyHere: 1,
+            compassHere: 0,
+            dungeonMapHere: 1,
+        });
     });
 });
 

@@ -204,11 +204,15 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
     });
 
     it('every catalogue counter is emitted by the decoder (once Link has a magic meter)', () => {
-        const state = decodeSohSnapshot(snapshot({ magicLevel: 1, magicCapacity: 0x30 }));
-        const missing = pack.catalogue.counters
-            .map(c => c.id)
-            .filter(id => state.counters?.[id] === undefined);
-        expect(missing).toEqual([]);
+        const words = Array<number>(101).fill(0);
+        const streamed = { sceneChest: words, sceneCollect: words, dungeonItems: words.slice(0, 19) };
+        /* a dungeon's own are read in one, by whether its lists are true there (OOT-82); the rest anywhere */
+        const [FIELD, WATER_TEMPLE, MASTER_QUEST] = [0x51, 5, 1];
+        const states = [{ sceneNum: FIELD }, { sceneNum: WATER_TEMPLE }, { sceneNum: WATER_TEMPLE, questId: MASTER_QUEST }].map(
+            place => decodeSohSnapshot(snapshot({ magicLevel: 1, magicCapacity: 0x30, ...streamed, ...place })),
+        );
+        const read = new Set(states.flatMap(s => Object.keys(s.counters ?? {})));
+        expect(pack.catalogue.counters.map(c => c.id).filter(id => !read.has(id))).toEqual([]);
     });
 
     /* Regression guard: an undeclared variant withholds every curated hint. */

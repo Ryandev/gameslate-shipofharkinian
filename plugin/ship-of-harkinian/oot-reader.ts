@@ -11,6 +11,7 @@ import type { OotEnemyFields } from './enemy-health.js';
 import { ootHealthRule } from './enemy-health.js';
 import type { SohRawSnapshot } from './decode.js';
 import { decodeSohSnapshot } from './decode.js';
+import { findDungeonScene } from './dungeons.js';
 
 /*
  * Reading Ocarina of Time's save and PlayState into a snapshot. One reader for every build that
@@ -340,11 +341,13 @@ function dungeonFields(
     save: Bytes,
     sceneNum: number,
 ): Pick<Snapshot, 'dungeonItemsByte' | 'smallKeys'> {
-    if (sceneNum < 0 || sceneNum >= DUNGEON_SCENES) return { dungeonItemsByte: 0, smallKeys: 0 };
+    /* a boss's room is numbered past the dungeons, and has its dungeon's keys */
+    const dungeon = findDungeonScene(sceneNum) ?? sceneNum;
+    if (dungeon < 0 || dungeon >= DUNGEON_SCENES) return { dungeonItemsByte: 0, smallKeys: 0 };
     return {
-        dungeonItemsByte: save.readUInt8(b.save.invDungeonItems + sceneNum),
+        dungeonItemsByte: save.readUInt8(b.save.invDungeonItems + dungeon),
         /* below 0 (0xFF) is the game's "no keys yet", whose counter it hides (z_parameter.c:1500, :3251) */
-        smallKeys: Math.max(0, save.readInt8(b.save.invDungeonKeys + sceneNum)),
+        smallKeys: Math.max(0, save.readInt8(b.save.invDungeonKeys + dungeon)),
     };
 }
 

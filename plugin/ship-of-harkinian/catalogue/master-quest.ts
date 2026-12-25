@@ -13,6 +13,13 @@ export const AS_BUILT: Condition = {
     any: [{ difficulty: 'normal' }, { difficulty: 'master_quest' }],
 };
 
+/**
+ * As a list's row asks it: a difficulty that isn't there is an unknown, and a row whose `when` is unknown is
+ * drawn, so the rows go by the flags, which are always read.
+ */
+export const NOT_SHUFFLED: Condition = { not: { flag: 'randomizer' } };
+export const PLAIN_QUEST: Condition = { all: [NOT_SHUFFLED, { not: MASTER_QUEST }] };
+
 /** The places SoH's location list gives chests of their own in Master Quest. */
 export const MASTER_QUEST_DUNGEONS = [
     'deku_tree',
