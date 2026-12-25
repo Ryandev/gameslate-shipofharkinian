@@ -75,7 +75,7 @@ describe('OOT-60, MM-71: what is held in one temple ticks no chest of another', 
     ] as const)('%s', (_game, pack, state) => {
         if (!state) throw new Error('no state');
         expect(state.inventory).toEqual(expect.arrayContaining(['boss_key', 'dungeon_map', 'compass']));
-        for (const label of ['Boss Key Chest', 'Dungeon Map Chest', 'Compass Chest']) {
+        for (const label of ['Boss Key Chest', 'Dungeon Map Chest', 'Compass Chest', 'Small Key Chest', 'Small Key']) {
             const elsewhere = { id: 'chest_9', label, collectedBy: { bit: { set: 'none', index: 0, mask: 1 } } };
             expect(isPinCollected(elsewhere, pack.catalogue.pinRules, state), label).toBe(false);
         }

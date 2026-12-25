@@ -16,6 +16,7 @@ import {
     variantShuffling,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { NAMED_FROM_THE_START } from '../testing/named-from-the-start.js';
 import pack from './pack.js';
 import { classifyActor, roomPins } from '../zelda/tools/map/room-pins.js';
 
@@ -96,7 +97,7 @@ function emittableItemIds(): Set<string> {
 describe('ship-of-harkinian pack ↔ decoder', () => {
     /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen (OOT-20) */
     it('OOT-20: gives no gated name away in always-drawn text', () =>
-        expect(spoilerProblems(pack.catalogue)).toEqual([]));
+        expect(spoilerProblems(pack.catalogue, { allowedNames: NAMED_FROM_THE_START })).toEqual([]));
 
     it('catalogue items and decoder emittable item ids match 1:1 (no drift, no uncatalogued items)', () => {
         const emittable = emittableItemIds();

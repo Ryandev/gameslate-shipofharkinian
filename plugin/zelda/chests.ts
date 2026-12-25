@@ -12,6 +12,15 @@ export interface ChestItem {
     items: string[];
 }
 
+/*
+ * A name kept back until found hides every card, heading and row that says it (the core's
+ * SPOILERS-07), whatever that card's own `revealWhen`: with no Boss Key the card "Boss Key: No" was a
+ * "?". Every dungeon has these three and their names tell nothing, so they are never kept back.
+ */
+const NAMED_FROM_THE_START = new Set(['boss_key', 'dungeon_map', 'compass']);
+/* met in any save: an empty `all` is refused by the schema */
+const ALWAYS: Condition = { counter: 'heartContainers', gte: 0 };
+
 /** Catalogue entries for equipment the chest rules reference, so the contract check sees them. */
 export function equipmentItems(labels: Record<string, string>): CatalogueItem[] {
     return Object.entries(labels).map(([id, label]) => ({
@@ -19,6 +28,7 @@ export function equipmentItems(labels: Record<string, string>): CatalogueItem[] 
         label,
         icon: id,
         category: 'equipment',
+        ...(NAMED_FROM_THE_START.has(id) ? { revealWhen: ALWAYS } : {}),
     }));
 }
 

@@ -1,6 +1,5 @@
 import {
     collectibleRowStatus,
-    evaluate,
     findCounterChecklist,
     getCounterView,
     layoutCounterIds,
@@ -206,14 +205,6 @@ describe('the cards of the place Link is in', () => {
     ])('%s', (_, over, expected) => expect(cards(save(over))).toEqual([...expected, TOKENS]));
 
     it('the title: no save read, no card', () => expect(cards(save({ gameMode: 1 }))).toEqual([]));
-
-    it('one that is at nought is still named, at every spoiler level', () => {
-        const state = save({ sceneNum: 5 });
-        for (const id of ['smallKeysHere', 'bossKeyHere', 'dungeonMapHere', 'compassHere']) {
-            const reveal = catalogue.counters.find(c => c.id === id)?.revealWhen;
-            expect([id, reveal && evaluate(reveal, state)]).toEqual([id, 'met']);
-        }
-    });
 
     it('a locked door still reads the keys held, whichever quest', () => {
         for (const questId of [PLAIN, MASTER_QUEST, RANDOMIZER])

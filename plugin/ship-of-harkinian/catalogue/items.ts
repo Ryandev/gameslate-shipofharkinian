@@ -263,9 +263,6 @@ export const items: CatalogueItem[] = [
     ...spells,
 ];
 
-/* its card is no spoiler while none is held: without this it is a "?" until one is */
-const safeAtNought = (counter: string) => ({ revealWhen: { counter, gte: 0 } });
-
 const HELD = { '0': 'No', '1': 'Yes' };
 const OF_THE_DUNGEON = [
     { id: 'smallKeys', label: 'Small Keys', icon: 'small_key', list: SMALL_KEYS_LIST },
@@ -278,15 +275,14 @@ const OF_THE_DUNGEON = [
  * plain game's list is true, `…Held` where it isn't, on a card that opens nothing. */
 const DUNGEON_CARDS: CatalogueCounter[] = [
     ...OF_THE_DUNGEON.flatMap(({ id, list, ...shown }) => [
-        { id: `${id}Here`, ...shown, ...safeAtNought(`${id}Here`), opens: { checklist: list } },
-        { id: `${id}Held`, ...shown, ...safeAtNought(`${id}Held`) },
+        { id: `${id}Here`, ...shown, opens: { checklist: list } },
+        { id: `${id}Held`, ...shown },
     ]),
     {
         id: 'smallKeysFound',
         label: 'Small Keys found',
         icon: 'small_key',
         max: SMALL_KEYS_TOTAL,
-        ...safeAtNought('smallKeysFound'),
         opens: { checklist: SMALL_KEYS_LIST },
     },
     {
@@ -294,7 +290,6 @@ const DUNGEON_CARDS: CatalogueCounter[] = [
         label: 'Boss Keys found',
         icon: 'boss_key',
         max: BOSS_KEYS_TOTAL,
-        ...safeAtNought('bossKeysFound'),
         opens: { checklist: BOSS_KEYS_LIST },
     },
 ];
@@ -325,7 +320,8 @@ export const counters: CatalogueCounter[] = [
         label: 'Wallet',
         icon: 'adults_wallet',
         display: { '0': '99', '1': '200', '2': '500' },
-        ...safeAtNought('walletTier'),
+        /* the smallest is held from the start: its card is no spoiler at nought */
+        revealWhen: { counter: 'walletTier', gte: 0 },
         opens: { checklist: WALLET_SIZES.id },
     },
     {

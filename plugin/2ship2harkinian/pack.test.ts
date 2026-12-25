@@ -12,6 +12,7 @@ import {
 } from '@gameslate/sdk';
 import { TimelineViewSchema, variantShuffling, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { NAMED_FROM_THE_START } from '../testing/named-from-the-start.js';
 import { catalogue, shortMaskName } from './catalogue.js';
 import { MM_MASK_GUIDE, MM_PAUSE_MASK_GRID_24 } from './data/masks.js';
 import { MM_OCARINA_SONGS } from './data/songs.js';
@@ -431,7 +432,7 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
     });
 
     it('MM-18: gives no gated name away in always-drawn text', () =>
-        expect(spoilerProblems(catalogue)).toEqual([]));
+        expect(spoilerProblems(catalogue, { allowedNames: NAMED_FROM_THE_START })).toEqual([]));
 
     const entries = [...entriesOf(catalogue.reference ?? []), ...(catalogue.itemGuide ?? [])];
 
