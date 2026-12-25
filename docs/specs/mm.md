@@ -79,7 +79,7 @@
 - **MM-22** A Map token draws its actor: the model the actor's own code loads, from the skeleton
   it poses where the object holds several (never a prop's, such as the Happy Mask Salesman's Deku
   Mask) or the display lists it draws, in the colours its code gives them, each part where the code
-  draws it and none it hides, with something drawn; a
+  draws it and none it hides, with something drawn, filling the token (a Boe's puff is most of a clear triangle); a
   face has the textures its actor's code gives it, eyes open unless that has them shut; a person with a Characters picture is
   drawn as the picture. Every person, enemy and boss named on the Map has a token, except where the picture would tell who
   someone is or the core makes no slug of the name ('??? (Hand)'); the shopkeepers
@@ -102,7 +102,8 @@
   chest shuts, but holds only a Recovery Heart. _(found 2026-12-23)_
 - **MM-27** Items' Pieces of Heart opens a checklist of the game's 52, each with where it is and how to
   get it, ticked by the flag the game keeps for it through the Song of Time, and those with a pin open the Map on
-  it. The moon's four are named once Link holds all four Boss Remains. _(design rule 12, 2026-12-23)_
+  it. The moon's four are named once Link holds all four Boss Remains. The card counts the four toward the next
+  heart; the list is headed "Pieces of Heart found" and counts its own 52. _(design rule 12, 2026-12-23)_
 - **MM-28** A grotto's own map takes in its water as well as its floor, and draws it, so Link and what hangs
   over the water are on the map (the Bio Deku Baba grotto's Piece of Heart; Ocarina's grottos too).
   _(found 2026-12-23 by MM-27's check: that pin fell off the drawn frame)_
@@ -175,7 +176,9 @@
   or the door's where those differ. A sword left with the smith is there to collect on Day 3, not missed.
   One done this cycle is done, though the Song of Time keeps nothing of it, or the item it gave has gone on. _(the launch review of 2026-12-25)_
 - **MM-52** A Great Fairy's fountain is done for good once what she gives is held, though the Song of Time
-  empties the count of her fairies. _(the launch review of 2026-12-25)_
+  empties the count of her fairies. Until then its card says where the fountain is, which is outside the temple,
+  and which of two things is left: finding the 15, or taking them to her. _(the launch review of 2026-12-25; a
+  look at the pictures the same day: 15 of 15 said nothing was ready)_
 - **MM-53** The last quest ticks while Link is on the moon, and for good once in its Deku, Goron or Zora trial, which
   the game keeps; it waits on no flag the game never sets. The save holds nothing of the last fight, so the Moon and Majora's Lair each say what to do there instead. _(the launch review of 2026-12-25)_
 - **MM-54** The Bombers' Notebook gives an event once the save's own notebook has the person in it (the
@@ -226,7 +229,8 @@
   the cards read "0" and "No" where the save isn't asked)_
 - **MM-81** The Hearts card on Items opens what its 20 are made of: the three at the start, each temple boss's
   Heart Container, ticked by its own flag, with Show on map to the way in to the boss, and the 13 that the 52
-  Pieces of Heart make, a row that says where their list is. _(the coordinator, 2026-12-25, inventory review)_
+  Pieces of Heart make, a row that says where their list is. Each row says how many of the 20 it is, and the
+  Pieces of Heart's shows at every spoiler level. _(the coordinator, 2026-12-25, inventory review)_
 - **MM-82** The Wallet, Quiver and Bomb Bag cards on Items each open their sizes: ticked up to the one owned, and
   each with where it comes from, what it takes and Show on map. The bank and the Oceanside Spider House each
   give the next wallet, and the two shooting galleries the next quiver, in either order: the size still to get
@@ -238,7 +242,8 @@
   poured out, drawn only while held. A slot not yet found follows the spoiler setting, as the masks do.
   _(the coordinator, 2026-12-25, inventory review: the plain Gear rows open nothing)_
 - **MM-84** Nothing stands on Items twice. In a temple the Boss Key, the Dungeon Map and the Compass are cards, each
-  opening its own chest with Show on map, and are not rows of Gear as well; Ref says what each is for. A bottle is
+  opening its own chest with Show on map, and are not rows of Gear as well; Ref says what each is for. The Map and
+  Compass tick by being held, which the Song of Time leaves, the Boss Key by its chest, which it shuts. A bottle is
   counted on the Bottles card, and has a slot of its own only while the save names what is in it. _(the coordinator,
   2026-12-25, inventory review: "shown twice")_
 - **MM-85** In a Spider House the Gold Skulltulas card opens that house's 30, ticked by the game's own flags, each

@@ -1,4 +1,4 @@
-import { collectReferences, evaluate, type Condition, type GameState } from '@gameslate/sdk';
+import { collectReferences, evaluate, findCounterChecklist, type Condition, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { mmHeartPieces } from '../zelda/tools/map/mm-pins.js';
 import { roomPins } from '../zelda/tools/map/room-pins.js';
@@ -106,7 +106,14 @@ describe('MM-27: the Pieces of Heart checklist', () => {
                 .map(id => `heart_${id}`)
                 .sort(),
         );
-        expect(catalogue.collectibles.find(s => s.counter === 'heartPieces')?.entries).toBe(PIECES_OF_HEART);
+        expect(findCounterChecklist(catalogue, 'heartPieces')?.entries).toBe(PIECES_OF_HEART);
+    });
+
+    /* the core heads a list with the total of the counter it names: "2/4 collected", over 52 */
+    it('is headed by its own rows, not by the four pieces toward the next heart', () => {
+        const set = findCounterChecklist(catalogue, 'heartPieces');
+        expect(set?.title).toBe('Pieces of Heart found');
+        expect(set?.counter).toBeUndefined();
     });
 
     it.each(Object.entries(KEPT))('%s: its place, and the one kept flag that ticks it', (id, [place, kept]) => {

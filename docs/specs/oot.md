@@ -164,7 +164,8 @@
 - **OOT-51** The Pieces of Heart checklist has all 36 that Quest counts, the business scrub's in a Hyrule Field
   grotto and the Treasure Chest Game's among them, each tracked by the flag the game sets, the two for the
   frogs and the one for 50 tokens included. The lost dog's, the 1,000-point archery's and the child's fishing
-  prize set no flag the checklist can read, so they are untracked. _(the launch review of 2026-12-25)_
+  prize set no flag the checklist can read, so they are untracked. The card counts the four toward the next
+  heart; the list is headed "Pieces of Heart found" and counts its own. _(the launch review of 2026-12-25)_
 - **OOT-52** A chest has one name: its pin, the pin's card and its row in the checklist all begin with what the
   Map calls it, with the place after. _(the launch review of 2026-12-25)_
 - **OOT-53** In a randomizer a chest's pin ticks by its own flag alone, never because the item the plain game

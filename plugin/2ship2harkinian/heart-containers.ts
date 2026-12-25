@@ -3,7 +3,7 @@ import { mmCollectedBy } from '../zelda/live.js';
 import { PIECES_OF_HEART } from './hearts.js';
 
 /*
- * What the 20 hearts are made of, in our own words. A boss's Heart Container has a collectible flag
+ * What the 20 hearts are made of, in our own words, each row with how many it is. A boss's Heart Container has a collectible flag
  * of its own, the last of the boss's room, which that room keeps through the Song of Time (2 Ship 2
  * Harkinian 4.0.2, CC0-1.0: Item_B_Heart and the scene table's persistent flags).
  */
@@ -24,28 +24,28 @@ const BOSSES: Boss[] = [
         id: 'woodfall',
         lairScene: 0x1f,
         at: 'woodfall_temple',
-        name: "Woodfall Temple's boss",
+        name: "1 heart: Woodfall Temple's boss",
         needItems: ['boss_key', 'heros_bow', 'deku_mask'],
     },
     {
         id: 'snowhead',
         lairScene: 0x44,
         at: 'snowhead_temple',
-        name: "Snowhead Temple's boss",
+        name: "1 heart: Snowhead Temple's boss",
         needItems: ['boss_key', 'fire_arrows', 'goron_mask'],
     },
     {
         id: 'great_bay',
         lairScene: 0x5f,
         at: 'great_bay_temple',
-        name: "Great Bay Temple's boss",
+        name: "1 heart: Great Bay Temple's boss",
         needItems: ['boss_key', 'ice_arrows', 'fire_arrows', 'zora_mask', 'hookshot'],
     },
     {
         id: 'stone_tower',
         lairScene: 0x36,
         at: 'stone_tower_temple_inverted',
-        name: "Stone Tower Temple's boss",
+        name: "1 heart: Stone Tower Temple's boss",
         needItems: ['boss_key', 'light_arrows', 'hookshot'],
     },
 ];
@@ -77,7 +77,7 @@ export const HEARTS_SET: CollectibleSet = {
     entries: [
         {
             id: 'hearts_start',
-            name: 'Three to begin with',
+            name: '3 hearts: yours to begin with',
             locationName: 'From the start',
             where: 'Yours from the first day on.',
             collectedBy: { counter: 'heartContainers', gte: HEARTS_AT_THE_START },
@@ -85,10 +85,12 @@ export const HEARTS_SET: CollectibleSet = {
         ...BOSSES.map(container),
         {
             id: 'hearts_from_pieces',
-            name: 'Thirteen from Pieces of Heart',
+            name: '13 hearts: from Pieces of Heart',
             locationName: 'All over Termina',
             where: 'Four pieces make a heart, and there are 52. The Pieces of Heart card on Items lists them all.',
             collectedBy: everyPiece,
+            /* names no place or boss: shown at every spoiler level, so the rows can be added up */
+            revealWhen: { counter: 'heartContainers', gte: 0 },
         },
     ],
 };

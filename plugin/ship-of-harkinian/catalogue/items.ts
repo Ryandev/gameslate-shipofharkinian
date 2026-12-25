@@ -256,7 +256,15 @@ export const items: CatalogueItem[] = [
 /** Capacity tiers → display values (z64item.h UpgradeType capacities). */
 export const counters: CatalogueCounter[] = [
     { id: 'heartContainers', label: 'Hearts', icon: 'heart_container', max: 20 },
-    { id: 'heartPieces', label: 'Pieces of Heart', icon: 'heart_piece', max: 4 },
+    {
+        id: 'heartPieces',
+        label: 'Pieces of Heart',
+        icon: 'heart_piece',
+        max: 4,
+        /* the card counts the four toward the next heart, its list all 36: named here, not by the
+         * list's own counter, whose "2/4 collected" would head it */
+        opens: { checklist: 'pieces_of_heart' },
+    },
     { id: 'bottlesOwned', label: 'Bottles', icon: 'bottle', max: 4 },
     { id: 'skulltulas', label: 'Gold Skulltulas', icon: 'gold_skulltula', max: 100 },
     { id: 'smallKeys', label: 'Small Keys', icon: 'small_key', role: 'keys' },

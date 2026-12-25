@@ -148,10 +148,9 @@ const collectibles: CollectibleSet[] = [
     },
     {
         id: 'pieces_of_heart',
-        title: 'Pieces of Heart',
+        title: 'Pieces of Heart found',
         noun: 'Piece of Heart',
         icon: 'heart_piece',
-        counter: 'heartPieces',
         localSource: { file: LOCAL_NOTES, key: 'collectibleSets.hearts' },
     },
     {

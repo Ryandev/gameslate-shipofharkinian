@@ -104,7 +104,7 @@ const BOSS_KEYS: Record<Temple['id'], KeyChest> = {
 const DUNGEON_MAPS: Record<Temple['id'], KeyChest> = {
     woodfall: woodfall(29, {
         name: 'Snapper room',
-        where: 'East of the water room, once its three Snappers are beaten. Their shells turn everything but a launch from a Deku Flower right beneath them.',
+        where: 'East of the water room, once its three Snappers are beaten. Launch from a Deku Flower right under one to beat it at a stroke. A blast or a Goron’s pound tips it over, and then a sword hurts it.',
         needItems: ['deku_mask'],
     }),
     snowhead: snowhead(29, {
@@ -130,7 +130,7 @@ const COMPASSES: Record<Temple['id'], KeyChest> = {
     }),
     snowhead: snowhead(28, {
         name: 'Compass room',
-        where: 'In plain sight, but the room costs a small key: its door is off the entrance room, on the west. Expect White Wolfos.',
+        where: 'In plain sight, but the usual way in costs a small key: a door off the entrance room, on the west. Expect White Wolfos.',
     }),
     great_bay: greatBay(28, {
         name: 'Compass room',
