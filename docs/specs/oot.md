@@ -218,8 +218,8 @@
 - **OOT-60** A dungeon's Boss Key, Dungeon Map or Compass chest is ticked on the Map by its own chest alone, never
   by what is held in the dungeon Link is in. _(the review of 2026-12-25: at the Water Temple with its Boss Key, every
   other temple's Boss Key chest read as opened)_
-- **OOT-61** On a dungeon's map each way between its rooms names the room it leaves, so the Map keeps the tag of a
-  way to another floor back with a room not entered yet (the core's MAP-340). A place that hides no rooms names
+- **OOT-61** On a dungeon's map each way between its rooms names the room it leaves, for the Map to keep the tag of a
+  way to another floor back with a room not entered yet, once the core's own half of #604 does so (MAP-340). A place that hides no rooms names
   none. _(the core's #604, 2026-12-25)_
 - **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a

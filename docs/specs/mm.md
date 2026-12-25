@@ -224,8 +224,8 @@
   walk data, as OOT-59, and so is a way out that leads back into the same place: the Ancient Castle of Ikana's
   front hall, both ways, and the two holes in its roof, down only. _(the maintainer, 2026-12-25)_
 - **MM-71** A temple's Boss Key, Dungeon Map or Compass chest is never ticked on the Map by what is held in the
-  temple Link is in, when he looks at another's, as OOT-60. The Map and Compass chests are ticked by their own
-  temple's being held, which the Song of Time leaves, as their lists are. _(the review of 2026-12-25)_
+  temple Link is in, when he looks at another's, as OOT-60. On an ordinary file (MM-50) the Map and Compass
+  chests are ticked by their own temple's being held, which the Song of Time leaves, as their lists are. _(the review of 2026-12-25)_
 - **MM-72** Each way between a temple's rooms names the room it leaves, as OOT-61. _(the core's #604, 2026-12-25)_
 - **MM-80** Outside the temples Items has no Small Keys or Boss Key card, as no key is held there to count. In
   their place "Small Keys found" and "Boss Keys found" say how many over all four temples, by the chests' own
