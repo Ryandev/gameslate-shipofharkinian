@@ -18,8 +18,8 @@
   _(the maintainer, 2026-12-12, issue #13)_
 - **MM-07** A route on a Majora's Mask map goes up and down floors where the game joins two rooms
   on different floors: a door (locked ones naming what opens them, as MM-06), a staircase, a
-  sloped hall, or a hole dropped through (down only). Only joins the scene data holds count;
-  none is guessed from the geometry. _(the maintainer, 2026-12-12, issue #13: Woodfall Temple's
+  sloped hall, or a hole (up it too where the scene marks a wall there as climbed, MM-70). Only joins
+  the scene data holds count; none is guessed from the geometry. _(the maintainer, 2026-12-12, issue #13: Woodfall Temple's
   small-key door between rooms 1 and 3, the door between 5 and 6 and its staircases first)_
 - **MM-08** A reward given by count is listed by count, one line a tier with the count first: the
   bank's rewards under the rupees deposited (200, 5000), never in a sentence. _(the maintainer,
@@ -79,7 +79,7 @@
 - **MM-22** A Map token draws its actor: the model the actor's own code loads, from the skeleton
   it poses where the object holds several (never a prop's, such as the Happy Mask Salesman's Deku
   Mask) or the display lists it draws, in the colours its code gives them, each part where the code
-  draws it and none it hides, with something drawn; a
+  draws it and none it hides, with something drawn, filling the token (a Boe's puff is most of a clear triangle); a
   face has the textures its actor's code gives it, eyes open unless that has them shut; a person with a Characters picture is
   drawn as the picture. Every person, enemy and boss named on the Map has a token, except where the picture would tell who
   someone is or the core makes no slug of the name ('??? (Hand)'); the shopkeepers
@@ -102,7 +102,8 @@
   chest shuts, but holds only a Recovery Heart. _(found 2026-12-23)_
 - **MM-27** Items' Pieces of Heart opens a checklist of the game's 52, each with where it is and how to
   get it, ticked by the flag the game keeps for it through the Song of Time, and those with a pin open the Map on
-  it. The moon's four are named once Link holds all four Boss Remains. _(design rule 12, 2026-12-23)_
+  it. The moon's four are named once Link holds all four Boss Remains. The card counts the four toward the next
+  heart; the list is headed "Pieces of Heart found" and counts its own 52. _(design rule 12, 2026-12-23)_
 - **MM-28** A grotto's own map takes in its water as well as its floor, and draws it, so Link and what hangs
   over the water are on the map (the Bio Deku Baba grotto's Piece of Heart; Ocarina's grottos too).
   _(found 2026-12-23 by MM-27's check: that pin fell off the drawn frame)_
@@ -119,8 +120,8 @@
   one's rooms. _(the maintainer, 2026-12-23: "if the game supports it, we support it too (fog of
   war)"; gameslate-shipofharkinian#8)_
 - **MM-31** A build of the maps starts with the place Link is in: its plain map, then its detailed one.
-  Then come every other place's plain map, all the pictures (items, characters, enemies), and the other
-  places' detailed maps. The Map shows a detailed map as soon as it is
+  Then come every other place's plain map, all the pictures (items, characters, enemies), the other
+  places' detailed maps, and last the enemies' tips. The Map shows a detailed map as soon as it is
   built, not when the build ends. _(gameslate-shipofharkinian#7, the core's MAP-51, 2026-12-24;
   the pictures moved ahead of the other detailed maps the same day: last, they took nine minutes)_
 - **MM-32** The maps build from `~/Games/2Ship2Harkinan`, as the plugin first spelt it, or
@@ -130,16 +131,18 @@
   rooms he hasn't been in this cycle, as OOT-35. _(the maintainer, 2026-12-24, with OOT-35)_
 - **MM-34** On a temple's map a pin goes with the room it is in, as OOT-36: at "Only what I've found" one in a
   room Link hasn't been in this cycle is neither drawn nor counted. _(2026-12-25, with OOT-36)_
-- **MM-35** A live enemy on 2 Ship 2 Harkinian's Map that has been hurt has a bar of what it has left, of
-  the full health 2Ship itself noted when the enemy appeared, as OOT-37, or, for one whose health the game
-  sets only later (the Skulltula), of the number it sets: no bar on one never touched, right for one
-  hurt before the app connected, none for a dead one, for one whose hits the game counts nowhere, for a Big
-  Poe's fires and an Eeno's snowballs, or for Meg among her copies; and a failed read drops the sample.
+- **MM-35** A live enemy on 2 Ship 2 Harkinian's Map has a bar of what it has left, of the full health
+  2Ship itself noted when the enemy appeared, as OOT-37, or, for one whose health the game sets only later
+  (the Skulltula), of the number it sets. One never touched has a full bar (2 of 2 for the Skulltula), as
+  the core's MAP-301, and one hurt before the app connected has the right one. There is none for a dead
+  one, for one whose hits the game counts nowhere, for a Big Poe's fires and an Eeno's snowballs, or for
+  Meg among her copies; and a failed read drops the sample.
   _(the maintainer, 2026-12-24: "no enemy health bars", the core's #458; the Skulltula 2026-12-25, seen in
   play at 2 of 8 untouched)_
-- **MM-36** Odolwa, Goht, Gyorg, each Twinmold and Majora's Mask, Incarnation and Wrath have their bar along
-  the top of the Map from the first hit until they are beaten, and not before: their insects, tails, trails
-  and shots have none, and the remains beside Majora's Mask have an enemy's bar. _(#458)_
+- **MM-36** Odolwa, Goht, Gyorg, each Twinmold and Majora's Mask, Incarnation and Wrath have a bar as
+  any enemy has, full until the first hit (the core's MAP-300: none along the top of the Map), and are
+  marked as the boss from the first hit until they are beaten. Their insects, tails, trails and shots have
+  no bar, and the remains beside Majora's Mask have one but are not marked as the boss. _(#458, #553)_
 - **MM-37** A failed read drops the sample, and a program without its symbols is named in the log, as OOT-39 and
   OOT-40. _(gameslate-shipofharkinian#9)_
 - **MM-38** In the four temples, Stone Tower's inverted too, every live enemy and person names the cell of the room
@@ -173,7 +176,9 @@
   or the door's where those differ. A sword left with the smith is there to collect on Day 3, not missed.
   One done this cycle is done, though the Song of Time keeps nothing of it, or the item it gave has gone on. _(the launch review of 2026-12-25)_
 - **MM-52** A Great Fairy's fountain is done for good once what she gives is held, though the Song of Time
-  empties the count of her fairies. _(the launch review of 2026-12-25)_
+  empties the count of her fairies. Until then its card says where the fountain is, which is outside the temple,
+  and which of two things is left: finding the 15, or taking them to her. _(the launch review of 2026-12-25; a
+  look at the pictures the same day: 15 of 15 said nothing was ready)_
 - **MM-53** The last quest ticks while Link is on the moon, and for good once in its Deku, Goron or Zora trial, which
   the game keeps; it waits on no flag the game never sets. The save holds nothing of the last fight, so the Moon and Majora's Lair each say what to do there instead. _(the launch review of 2026-12-25)_
 - **MM-54** The Bombers' Notebook gives an event once the save's own notebook has the person in it (the
@@ -211,13 +216,25 @@
 - **MM-68** The Bottles card opens the six bottles: who gives each or which chest holds it, where, what it takes,
   and Show on map. Each is ticked by its giver's own flag or its chest, which the Song of Time keeps; the list is
   headed by the count of bottles held. _(the maintainer, 2026-12-25: "and bottles")_
+- **MM-69** Each floor of a temple's map is named by the floors the game's own map says its rooms are on, as
+  OOT-58: Woodfall Temple's are "2F", "1F" and "1F lower". A place whose floors the game doesn't number (the
+  Ancient Castle of Ikana, Pirates' Fortress, the Deku Shrine, the moon) keeps `B1/1F` and `2F+`, by height.
+  _(the maintainer, 2026-12-25)_
+- **MM-70** Every door, staircase, hall, hole, ladder, vine and lift between two of our floors is a link in the
+  walk data, as OOT-59, and so is a way out that leads back into the same place: the Ancient Castle of Ikana's
+  front hall, both ways, and the two holes in its roof, down only. _(the maintainer, 2026-12-25)_
+- **MM-71** A temple's Boss Key, Dungeon Map or Compass chest is never ticked on the Map by what is held in the
+  temple Link is in, when he looks at another's, as OOT-60. On an ordinary file (MM-50) the Map and Compass
+  chests are ticked by their own temple's being held, which the Song of Time leaves, as their lists are. _(the review of 2026-12-25)_
+- **MM-72** Each way between a temple's rooms names the room it leaves, as OOT-61. _(the core's #604, 2026-12-25)_
 - **MM-80** Outside the temples Items has no Small Keys or Boss Key card, as no key is held there to count. In
   their place "Small Keys found" and "Boss Keys found" say how many over all four temples, by the chests' own
   flags, and open the same lists; with those flags not read they are left out. _(the coordinator, 2026-12-25:
   the cards read "0" and "No" where the save isn't asked)_
 - **MM-81** The Hearts card on Items opens what its 20 are made of: the three at the start, each temple boss's
   Heart Container, ticked by its own flag, with Show on map to the way in to the boss, and the 13 that the 52
-  Pieces of Heart make, a row that says where their list is. _(the coordinator, 2026-12-25, inventory review)_
+  Pieces of Heart make, a row that says where their list is. Each row says how many of the 20 it is, and the
+  Pieces of Heart's shows at every spoiler level. _(the coordinator, 2026-12-25, inventory review)_
 - **MM-82** The Wallet, Quiver and Bomb Bag cards on Items each open their sizes: ticked up to the one owned, and
   each with where it comes from, what it takes and Show on map. The bank and the Oceanside Spider House each
   give the next wallet, and the two shooting galleries the next quiver, in either order: the size still to get
@@ -229,10 +246,20 @@
   poured out, drawn only while held. A slot not yet found follows the spoiler setting, as the masks do.
   _(the coordinator, 2026-12-25, inventory review: the plain Gear rows open nothing)_
 - **MM-84** Nothing stands on Items twice. In a temple the Boss Key, the Dungeon Map and the Compass are cards, each
-  opening its own chest with Show on map, and are not rows of Gear as well; Ref says what each is for. A bottle is
+  opening its own chest with Show on map, and are not rows of Gear as well; Ref says what each is for. The Map and
+  Compass tick by being held, which the Song of Time leaves, the Boss Key by its chest, which it shuts. A bottle is
   counted on the Bottles card, and has a slot of its own only while the save names what is in it. _(the coordinator,
   2026-12-25, inventory review: "shown twice")_
 - **MM-85** In a Spider House the Gold Skulltulas card opens that house's 30, ticked by the game's own flags, each
   with the room it's in, where, what it takes to reach and Show on map. Every token's pin has a row and every row a
   pin. The Song of Time clears the ticks with the count, as the game does. _(the coordinator, 2026-12-25,
   inventory review)_
+- **MM-64** On Hybrid, a place's lines are those of the floors near Link's height, with furniture's, as OOT-47.
+  _(2026-12-25)_
+- **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
+  of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
+  name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
+- **MM-101** A tip can be read mid-fight on a phone: at most three short sentences and 170 characters. As a card shows
+  it whatever the spoiler setting, it names no place and no turn of the story. _(the lead's brief, 2026-12-25)_
+- **MM-102** A tip says only what this game does. Each weapon it names is borne out by the enemy's own damage table,
+  its colliders or a named piece of the game's code, and one it calls useless does no damage there. _(the lead's brief, 2026-12-25)_

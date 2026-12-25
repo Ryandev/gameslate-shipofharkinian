@@ -75,15 +75,45 @@ export function renderToken(
 ): RgbaImage | null {
     if (!tris.length) return null;
     const frame = framing(tris, hangs);
+    const drawn = drawAll(res, tris, frame);
+    /* a puff's triangle is mostly clear, so its corners say little of its size: drawn again to fit */
+    const seen = tris.some(t => t.tint?.puff) ? seenFrame(drawn, frame) : null;
+    const { rgba } = seen ? drawAll(res, tris, seen) : drawn;
+    for (let i = 3; i < rgba.length; i += 4) {
+        if ((rgba[i] ?? 0) > 0) return { width: S, height: S, pixels: rgba };
+    }
+    return null;
+}
+
+type Frame = ReturnType<typeof framing>;
+
+function drawAll(res: ZeldaResources, tris: readonly Triangle[], frame: Frame): Raster {
     const raster: Raster = {
         z: new Float32Array(S * S).fill(-1e9),
         rgba: new Uint8Array(S * S * 4),
     };
     for (const t of tris) drawTriangle(res, raster, frame, t);
-    for (let i = 3; i < raster.rgba.length; i += 4) {
-        if ((raster.rgba[i] ?? 0) > 0) return { width: S, height: S, pixels: raster.rgba };
+    return raster;
+}
+
+/* the framing that fits the pixels drawn under `frame`; null when there are none */
+function seenFrame({ rgba }: Raster, frame: Frame): Frame | null {
+    let [minX, maxX, minY, maxY] = [S, -1, S, -1];
+    for (let at = 0; at < S * S; at++) {
+        if (!rgba[at * 4 + 3]) continue;
+        const [x, y] = [at % S, Math.floor(at / S)];
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
     }
-    return null;
+    if (maxX < 0) return null;
+    const span = Math.max(maxX - minX, maxY - minY) + 1;
+    return {
+        scale: (frame.scale * (S - 2 * PAD)) / span,
+        midX: frame.midX + ((minX + maxX + 1) / 2 - S / 2) / frame.scale,
+        midY: frame.midY - ((minY + maxY + 1) / 2 - S / 2) / frame.scale,
+    };
 }
 
 /** A triangle on screen: its pixel bounds and the float32 terms of its barycentric weights. */
@@ -104,7 +134,7 @@ type Projected = [number, number, number];
 
 function onScreen(
     p: readonly [Projected, Projected, Projected],
-    frame: ReturnType<typeof framing>,
+    frame: Frame,
 ): OnScreen | null {
     const su = ([x]: Projected) => S * 0.5 + (x - frame.midX) * frame.scale;
     const sv = ([, y]: Projected) => S * 0.5 - (y - frame.midY) * frame.scale;
@@ -155,7 +185,7 @@ function cover(
 function drawTriangle(
     res: ZeldaResources,
     raster: Raster,
-    frame: ReturnType<typeof framing>,
+    frame: Frame,
     t: Triangle,
 ): void {
     const p: [Projected, Projected, Projected] = [

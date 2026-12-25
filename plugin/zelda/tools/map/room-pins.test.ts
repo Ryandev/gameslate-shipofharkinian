@@ -1,4 +1,6 @@
+import { isPinCollected, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { DUNGEON_ITEMS_SET } from '../../live.js';
 import { classifyActor, roomPins } from './room-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
@@ -226,5 +228,53 @@ describe('roomPins', () => {
             ['gs_16_4', 'Gold Skulltula', 300],
         ]);
         expect(pins[1]?.collectedBy).toEqual({ bit: { set: 'gs', index: 16, mask: 4 } });
+    });
+});
+
+/* the Song of Time shuts these chests again and leaves what was in them, as the lists say (MM-84) */
+describe('MM-71: a temple’s Dungeon Map and Compass chests are ticked by its own being held', () => {
+    const [SNOWHEAD, SNOWHEAD_ITEMS, WOODFALL_ITEMS] = [0x21, 1, 0];
+    const pinOf = (gi: number) => {
+        const [found] = roomPins({
+            game: 'mm',
+            sceneKey: 'S',
+            sceneNum: SNOWHEAD,
+            actors: new Map([[0, [actor(0x0006, (gi << 5) | 9)]]]),
+            otherSetupActors: new Map(),
+            rooms: [0],
+            hidesRooms: true,
+            inBounds: () => true,
+        });
+        if (!found) throw new Error('no pin');
+        return found;
+    };
+    const holding = (temple: number, bits: number, variant = 'vanilla'): GameState => {
+        const items = [0, 0, 0, 0];
+        items[temple] = bits;
+        return {
+            phase: 'in_stage',
+            provenance: { source: 'ram', asOf: 0 },
+            locationId: 'woodfall_temple',
+            position: null,
+            objectives: {},
+            inventory: [],
+            flags: {},
+            variant,
+            flagSets: { [DUNGEON_ITEMS_SET]: items },
+        };
+    };
+
+    it.each([
+        ['Dungeon Map Chest', 0x3e, 0x04],
+        ['Compass Chest', 0x3f, 0x02],
+    ])('%s', (name, gi, bit) => {
+        const pin = pinOf(gi);
+        expect([pin.id, pin.label]).toEqual(['chest_9', name]);
+        const ticked = (state: GameState) => isPinCollected(pin, [], state);
+        expect(ticked(holding(SNOWHEAD_ITEMS, bit))).toBe(true);
+        expect(ticked(holding(SNOWHEAD_ITEMS, 0x07 & ~bit))).toBe(false);
+        expect(ticked(holding(WOODFALL_ITEMS, 0x07))).toBe(false);
+        /* a randomizer's may be anywhere (MM-50) */
+        expect(ticked(holding(SNOWHEAD_ITEMS, bit, 'unsupported'))).toBe(false);
     });
 });

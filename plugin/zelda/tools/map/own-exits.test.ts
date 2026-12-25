@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { mmSwitchSetBy } from '../../live.js';
+import type { Vec3 } from './collision.js';
+import type { Box } from './floors.js';
+import { LABELS } from './door-rules.js';
+import type { DoorScene } from './door-rules.js';
+import { ownExitWays } from './own-exits.js';
+import type { SceneData } from './scene-data.js';
+
+/* A hand-made castle (no game data): room 0 with two ways out, room 1 beside it, room 2 beyond. */
+
+const CASTLE = 0x1d;
+const v = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
+const box = (x: number): Box => ({ min: v(x, -10, 0), max: v(x + 400, 10, 400) });
+const entrance = (scene: number, spawn: number) => (scene << 9) | (spawn << 4);
+const s: DoorScene = { game: 'mm', sceneNum: CASTLE, sceneKey: 'Z2_CASTLE', doors: [] };
+const start = (x: number) => ({ id: 0, x, y: 0, z: 50, rotX: 0, rotZ: 0, params: 0 });
+
+/** One way out in room 0, wide in x, leading to `exit`. */
+const data = (exit: number, over: Partial<SceneData> = {}): SceneData => ({
+    collision: {
+        vertices: [v(100, 0, 100), v(300, 0, 100), v(100, 0, 140)],
+        polys: [{ type: 0, vertices: [0, 1, 2], normalY: 1 }],
+        surfaces: [1 << 8],
+        waterBoxes: [],
+        cameras: [],
+        cameraWords: [],
+    },
+    actors: new Map(),
+    otherSetupActors: new Map(),
+    transitionActors: [],
+    starts: [start(10), start(950)],
+    spawns: [
+        { start: 0, room: 0 },
+        { start: 1, room: 2 },
+    ],
+    mapRooms: [],
+    pictures: [],
+    exits: [exit],
+    roomBoxes: new Map([[0, box(0)], [1, box(400)], [2, box(800)]]),
+    roomVertices: new Map(),
+    ...over,
+});
+const way = { from: 0, to: 2, kind: 'teleport', a: [100, 120], b: [300, 120], dest: [950, 50] };
+
+describe('MM-70: a way out that leads back into the same place', () => {
+    it('joins its room to the one it leads to, landing where that entrance does', () => {
+        expect(ownExitWays(s, data(entrance(0x1a, 1)))).toEqual([way]);
+    });
+
+    it('waits for what is over it', () => {
+        const over = new Map([[0, [{ ...start(200), id: 0x0285, params: 0x4a00 }]]]);
+        expect(ownExitWays(s, data(entrance(0x1a, 1), { actors: over }))).toEqual([
+            { ...way, requires: mmSwitchSetBy(CASTLE, 0x25), requiresLabel: LABELS.cracked },
+        ]);
+    });
+
+    it('is none out of the scene, into its own room, by a door between the two, or in Ocarina of Time', () => {
+        const back = data(entrance(0x1a, 1));
+        const door = { front: 2, back: 0, id: 0x1e, x: 250, y: 0, z: 120, rotY: 0, params: 0 };
+        expect(ownExitWays(s, data(entrance(0x10, 1)))).toEqual([]);
+        expect(ownExitWays(s, data(entrance(0x1a, 0)))).toEqual([]);
+        expect(ownExitWays({ ...s, doors: [door] }, back)).toEqual([]);
+        expect(ownExitWays({ ...s, doors: [{ ...door, back: 1 }] }, back)).toEqual([way]);
+        expect(ownExitWays({ ...s, game: 'oot' }, back)).toEqual([]);
+        expect(() => ownExitWays(s, data(entrance(0x1a, 7)))).toThrow(/no start for its own entrance/);
+    });
+});

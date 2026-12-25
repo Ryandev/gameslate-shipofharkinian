@@ -408,7 +408,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'lens_of_truth',
                     title: 'Find the Lens of Truth, as a child',
-                    text: 'Play the Song of Storms inside the windmill as a child to drain the well. Fake walls and hidden holes everywhere; the Lens is with the many-handed creature in the deepest pit.',
+                    text: 'Play the Song of Storms inside the windmill as a child to drain the well. Fake walls and hidden holes everywhere; the Lens is with the many-handed creature, on the floor you climb down to.',
                     done: { has: 'lens_of_truth' },
                     pinId: 'chest_3',
                     locationId: 'bottom_of_the_well',

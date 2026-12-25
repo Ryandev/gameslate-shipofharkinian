@@ -101,6 +101,8 @@ export interface MmGreatFairyMeta {
     place: string;
     /** where its Stray Fairies are */
     temple: string;
+    /** where the fountain itself is, which no temple holds: the maps' "Exit to Great Fairy's Fountain" */
+    where: string;
     statKey?: 'fairiesWoodfall' | 'fairiesSnowhead' | 'fairiesGreatBay' | 'fairiesStoneTower';
     target: number;
     iconId: string;
@@ -114,6 +116,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         id: 'clock_town',
         place: 'Clock Town',
         temple: 'North Clock Town',
+        where: 'North Clock Town',
         target: 1,
         iconId: 'great_fairys_mask',
         reward: "Magic Meter & Great Fairy's Mask",
@@ -123,6 +126,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         id: 'woodfall',
         place: 'Woodfall',
         temple: 'Woodfall Temple',
+        where: 'Woodfall, outside the temple',
         statKey: 'fairiesWoodfall',
         target: 15,
         iconId: 'stray_fairy_woodfall',
@@ -133,6 +137,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         id: 'snowhead',
         place: 'Snowhead',
         temple: 'Snowhead Temple',
+        where: 'Snowhead, outside the temple',
         statKey: 'fairiesSnowhead',
         target: 15,
         iconId: 'stray_fairy_snowhead',
@@ -143,6 +148,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         id: 'great_bay',
         place: 'Great Bay',
         temple: 'Great Bay Temple',
+        where: 'Zora Cape',
         statKey: 'fairiesGreatBay',
         target: 15,
         iconId: 'stray_fairy_great_bay',
@@ -153,6 +159,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         id: 'stone_tower',
         place: 'Stone Tower',
         temple: 'Stone Tower Temple',
+        where: 'Ikana Canyon',
         statKey: 'fairiesStoneTower',
         target: 15,
         iconId: 'stray_fairy_stone_tower',

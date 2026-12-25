@@ -152,10 +152,9 @@ const collectibles: CollectibleSet[] = [
     },
     {
         id: 'pieces_of_heart',
-        title: 'Pieces of Heart',
+        title: 'Pieces of Heart found',
         noun: 'Piece of Heart',
         icon: 'heart_piece',
-        counter: 'heartPieces',
         localSource: { file: LOCAL_NOTES, key: 'collectibleSets.hearts' },
     },
     {
@@ -201,6 +200,8 @@ const chips: CatalogueChip[] = [
 
 export const catalogue: Catalogue = {
     pinNotes: { file: LOCAL_NOTES },
+    /* how to beat each enemy, on its card (foes.ts) */
+    actorNotes: { file: 'notes/foes.json' },
     /* Master Quest isn't declared: its dungeons are laid out anew, so the walkthrough, written for
      * the plain game, is kept back with the app's own line, as a randomizer's is (OOT-54) */
     variants: [{ id: 'vanilla', label: 'Vanilla' }],

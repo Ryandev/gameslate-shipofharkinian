@@ -492,10 +492,10 @@ describe('MM-35, MM-36: enemies’ health', () => {
         ]);
     });
 
-    it('gives a Skulltula its own full health, set only after 2Ship has noted the default 8', () => {
+    it('gives a Skulltula its own full health, 2 of 2 untouched, set only after 2Ship has noted the default 8', () => {
         expect(
             healthOf([
-                { id: 0x24, left: 2, noted: 8 }, // never touched: no bar
+                { id: 0x24, left: 2, noted: 8 }, // never touched: a full bar
                 { id: 0x24, left: 1, noted: 8 },
                 { id: 0x24, left: 8, noted: 8, undrawn: true }, // still waiting for its object
             ])?.map(e => e.health),
@@ -592,7 +592,7 @@ describe('MM-35, MM-36: enemies’ health', () => {
         expect(read?.filter(e => e.health ?? e.boss)).toEqual([]);
     });
 
-    it('MM-36: a smaller fight, and Majora’s remains, have a bar but not the boss’s', () => {
+    it('MM-36: a smaller fight, and Majora’s remains, have a bar but aren’t the boss', () => {
         const hurt = [
             [0x0115, 0],
             [0x0115, 35],

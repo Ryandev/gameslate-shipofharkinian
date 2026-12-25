@@ -3,6 +3,7 @@ import { decodeTwoShipSnapshot } from './decode.js';
 import { MM_ITEM_IDS } from './ids.js';
 import {
     createEvaluationContext,
+    evaluate,
     getCollectibleStatus,
     getMissionStatus,
     isPinCollected,
@@ -416,8 +417,8 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
     /* the design audit's M5: the reward was the title, the place and needs one detail line */
     it.each<[string, string, string | undefined, string, string]>([
         ['fairy_clock_town', 'Clock Town', 'North Clock Town', '1 Stray Fairy', "Magic Meter & Great Fairy's Mask"],
-        ['fairy_woodfall', 'Woodfall', 'Woodfall Temple', '15 Stray Fairies', 'Great Spin Attack'],
-        ['fairy_stone_tower', 'Stone Tower', 'Stone Tower Temple', '15 Stray Fairies', "Great Fairy's Sword"],
+        ['fairy_woodfall', 'Woodfall', 'Woodfall, outside the temple', 'The 15 Stray Fairies of Woodfall Temple', 'Great Spin Attack'],
+        ['fairy_stone_tower', 'Stone Tower', 'Ikana Canyon', 'The 15 Stray Fairies of Stone Tower Temple', "Great Fairy's Sword"],
         ['spider_swamp', 'Swamp Spider House', undefined, '30 Gold Skulltulas', 'Mask of Truth'],
         ['spider_ocean', 'Oceanside Spider House', undefined, '30 Gold Skulltulas, claimed on Day 1', "Giant's Wallet"],
     ])('MM-17: %s is titled %s, with its Where, Needs and Reward lines and no detail', (id, title, where, needs, reward) => {
@@ -504,6 +505,21 @@ describe('what the Song of Time does not undo', () => {
         const carried = decodeTwoShipSnapshot(snapshot({ dungeonFairies: [15, 15, 15, 15] }));
         expect(status(id, carried)).toBe('active');
     });
+
+    it.each(['woodfall', 'snowhead', 'great_bay', 'stone_tower'])(
+        'MM-52: with all 15 of %s in hand only the walk to her fountain is left to do',
+        id => {
+            const left = (n: number) => {
+                const state = decodeTwoShipSnapshot(snapshot({ dungeonFairies: [n, n, n, n] }));
+                const ctx = createEvaluationContext(catalogue, state);
+                const steps = catalogue.missions.find(m => m.id === `fairy_${id}`)?.steps ?? [];
+                expect(steps).toHaveLength(2);
+                return steps.filter(s => evaluate(s.done, state, ctx) !== 'met').map(s => s.id);
+            };
+            expect(left(14)).toEqual(['find', 'return']);
+            expect(left(15)).toEqual(['return']);
+        },
+    );
 
     /* scenes by the decomp's numbers; the trials' bits are set by their entrance scenes' own scripts */
     it('MM-53: the last quest is done while Link is on the moon, and for good once in a trial', () => {

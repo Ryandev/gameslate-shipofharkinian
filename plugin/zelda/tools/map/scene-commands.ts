@@ -6,7 +6,7 @@ import { Reader } from './reader.js';
  * A scene or room resource (O2R "scene" commands): after the 64-byte resource header, a u32
  * count, then each command as an i32 id and its fields. The layouts are the ports' resource
  * factories' (2 Ship 2 Harkinian's are CC0; the file format itself is a fact). Only the room list,
- * actor list, transition actors, start positions, painted pictures, exit list and alternate headers are kept; every other command is read past, so an unknown one or a
+ * actor list, transition actors, start positions, painted pictures, exit list, spawns, map data and alternate headers are kept; every other command is read past, so an unknown one or a
  * length that doesn't end the file means the format isn't what this expects, and it throws.
  */
 
@@ -43,6 +43,19 @@ export interface TransitionActor {
     params: number;
 }
 
+/** One way into a scene: which of its start positions the player stands at, and the room it is in. */
+export interface SpawnPoint {
+    start: number;
+    room: number;
+}
+
+/** What MM's own map keeps of a room: the height its floor is numbered by, and the floors above it reaches. */
+export interface MapRoom {
+    y: number;
+    /** how many more of the map's floors it is shown on, going up */
+    extraFloors: number;
+}
+
 export interface SceneCommands {
     /** 0x04: the room resource paths, in room order */
     rooms: string[];
@@ -54,6 +67,10 @@ export interface SceneCommands {
     exits: number[];
     /** 0x00: where the player may enter (in a scene file) */
     starts: ActorSpawn[];
+    /** 0x06: the ways in, by an entrance's spawn number (in a scene file) */
+    spawns: SpawnPoint[];
+    /** 0x1C, MM only: each room as the game's map has it, null for one it leaves out (in a scene file) */
+    mapRooms: Array<MapRoom | null>;
     /** 0x0A: the pictures a room is painted as, for each of its fixed cameras (in a room file) */
     pictures: string[];
     /** 0x03: the collision header's resource path (in a scene file) */
@@ -127,7 +144,6 @@ const SKIPS: Readonly<Record<number, Skip | Readonly<Record<ZeldaGame, Skip>>>> 
         oot: fixed(5),
     },
     0x05: fixed(4),
-    0x06: counted(2),
     0x07: fixed(3),
     0x08: { mm: fixed(6), oot: fixed(5) },
     0x0b: counted(2),
@@ -149,10 +165,6 @@ const SKIPS: Readonly<Record<number, Skip | Readonly<Record<ZeldaGame, Skip>>>> 
     0x19: { oot: fixed(5), mm: fixed(0) },
     0x1a: r => void r.str(),
     0x1b: counted(16),
-    0x1c: r => {
-        const n = r.u32();
-        r.skip(2 + n * 10);
-    },
     0x1e: counted(10),
     0x1f: skipCutsceneList,
 };
@@ -163,8 +175,6 @@ const CMD_COLLISION = 0x03;
 const CMD_ROOMS = 0x04;
 const CMD_MESH = 0x0a;
 const CMD_TRANSITION_ACTORS = 0x0e;
-const CMD_EXITS = 0x13;
-const CMD_ALTERNATE_HEADERS = 0x18;
 
 function readActors(r: Reader): ActorSpawn[] {
     const out: ActorSpawn[] = [];
@@ -206,6 +216,41 @@ function readRooms(r: Reader): string[] {
     return out;
 }
 
+/* a room the game's map leaves out names no picture */
+const NO_MAP = 0xffff;
+const EXTRA_FLOORS_SHIFT = 2;
+const EXTRA_FLOORS_MASK = 7;
+
+/* the map's scale, then each room's picture, centre (x, floor y, z) and flags (MapDataRoom) */
+function readMapRooms(r: Reader): Array<MapRoom | null> {
+    const n = r.u32();
+    r.skip(2);
+    return Array.from({ length: n }, () => {
+        const picture = r.u16();
+        r.skip(2);
+        const y = r.i16();
+        r.skip(2);
+        const extraFloors = (r.u16() >> EXTRA_FLOORS_SHIFT) & EXTRA_FLOORS_MASK;
+        return picture === NO_MAP ? null : { y, extraFloors };
+    });
+}
+
+/* the kept commands that are one plain list each */
+const LISTS: Readonly<Record<number, (r: Reader, out: SceneCommands) => void>> = {
+    0x06: (r, out) => {
+        out.spawns = Array.from({ length: r.u32() }, () => ({ start: r.u8(), room: r.u8() }));
+    },
+    0x13: (r, out) => {
+        out.exits = Array.from({ length: r.u32() }, () => r.u16());
+    },
+    0x18: (r, out) => {
+        out.alternateHeaders = Array.from({ length: r.u32() }, () => r.str());
+    },
+    0x1c: (r, out) => {
+        out.mapRooms = readMapRooms(r);
+    },
+};
+
 /** The commands of one scene or room resource. Throws on anything it can't read to the end. */
 export function readSceneCommands(bytes: Uint8Array, game: ZeldaGame): SceneCommands {
     const r = new Reader(bytes, RESOURCE_HEADER_BYTES);
@@ -215,6 +260,8 @@ export function readSceneCommands(bytes: Uint8Array, game: ZeldaGame): SceneComm
         transitionActors: [],
         exits: [],
         starts: [],
+        spawns: [],
+        mapRooms: [],
         pictures: [],
         alternateHeaders: [],
     };
@@ -226,9 +273,7 @@ export function readSceneCommands(bytes: Uint8Array, game: ZeldaGame): SceneComm
         else if (id === CMD_ROOMS) out.rooms = readRooms(r);
         else if (id === CMD_COLLISION) out.collision = r.str();
         else if (id === CMD_TRANSITION_ACTORS) out.transitionActors = readTransitionActors(r);
-        else if (id === CMD_EXITS) out.exits = Array.from({ length: r.u32() }, () => r.u16());
-        else if (id === CMD_ALTERNATE_HEADERS)
-            out.alternateHeaders = Array.from({ length: r.u32() }, () => r.str());
+        else if (LISTS[id]) LISTS[id](r, out);
         else {
             const skip = SKIPS[id];
             if (!skip) throw new Error(`unknown scene command 0x${id.toString(16)}`);

@@ -29,8 +29,8 @@ import type { TransitionActor } from './scene-commands.js';
  *   front room is the one above it (OoT EnHoll_VerticalBgCover and _VerticalInvisible, MM
  *   EnHoll_VerticalIdle and _VerticalBgCoverIdle load sides[0] when the player is higher), dropped
  *   through into the back room. OoT's large hole loads only sides[1]
- *   (EnHoll_VerticalDownBgCoverLarge); the others could be climbed back up by a ladder, a vine or
- *   a Deku Flower, which the scene data doesn't say, so no route climbs one.
+ *   (EnHoll_VerticalDownBgCoverLarge); the others are gone back up where the scene has a way
+ *   (`holeWays`, holes.ts).
  * - MM's Door_Spiral (z_door_spiral.c, z_player.c): a staircase that puts the player at another
  *   transition actor, the one its params name (params >> 10), in that one's front room.
  *
@@ -95,6 +95,11 @@ export const LABELS = {
     bossKey: 'the boss key',
     switch: 'the switch that opens it',
     clear: 'the room cleared of enemies',
+    web: 'the web over it broken',
+    pillar: 'the pillar over it knocked down',
+    cracked: 'the cracked floor over it broken',
+    lift: 'the lift working',
+    songBlock: 'the Song of Time played to move the block',
 } as const;
 
 /** The door's switch flag as a condition, or undefined when the live state doesn't stream it. */
@@ -199,19 +204,12 @@ function enDoorRule(c: Ctx, type: number, flag: number, game: ZeldaGame): Rule |
 }
 
 /* a loading hole: from the room above (the front) down into the back room only */
-const hole = (halfWidth: number, unmodelled?: string): Rule => ({
-    forward: 'never',
-    back: 'free',
-    kind: 'drop',
-    halfWidth,
-    ...(unmodelled ? { unmodelled } : {}),
-});
-const CLIMB_UNMODELLED = 'a hole a route only drops through: a way back up (a ladder, a vine, a Deku Flower) is not in the scene data';
+const hole = (halfWidth: number): Rule => ({ forward: 'never', back: 'free', kind: 'drop', halfWidth });
 
 function ootHollRule(c: Ctx, type: number, flag: number): Rule {
     if (type === 0 || type === 6) return free('walk', OOT_NARROW_HALL_HALF_WIDTH);
     if (type === 4) return free('walk', OOT_HALL_HALF_WIDTH);
-    if (type === 2 || type === 5) return hole(HOLE_RADIUS, CLIMB_UNMODELLED);
+    if (type === 2 || type === 5) return hole(HOLE_RADIUS);
     if (type === 1) return hole(OOT_DOWN_HOLE_RADIUS);
     if (type === 3) {
         const sw = switchNeed(c, flag);
@@ -230,7 +228,7 @@ function mmHollRule(c: Ctx, type: number): Rule | null {
     if (type === 0)
         return free('walk', c.s.sceneKey === MM_IKANA_CANYON ? MM_IKANA_HALL_HALF_WIDTH : MM_HALL_HALF_WIDTH);
     if (type === 2) return free('walk', MM_TRANSPARENT_HALL_HALF_WIDTH);
-    if (type === 1 || type === 3) return hole(HOLE_RADIUS, CLIMB_UNMODELLED);
+    if (type === 1 || type === 3) return hole(HOLE_RADIUS);
     /* EN_HOLL_TYPE_SCENE_CHANGER: out of the scene */
     if (type === 4) return null;
     throw new Error(`an En_Holl of type ${type} between rooms ${c.back} and ${c.front}`);

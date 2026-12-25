@@ -129,6 +129,25 @@ describe("a pick's colours and framing", () => {
         expect(colourOf([0, 0, 0, 255], black)).toEqual([0, 0, 0]);
     });
 
+    it('MM-22: frames a puff by what is drawn of it, not by the flat triangle it lies on', () => {
+        /* the small triangle's texture is bright, so drawn; the large one's black, so clear */
+        const res = {
+            texture: (path: string) => resources({})(path === EYES ? [255, 255, 255, 255] : [0, 0, 0, 255]).texture(path, null, 128),
+        } as unknown as ZeldaResources;
+        const tint = { dark: [0, 0, 0], bright: [0, 0, 0], puff: true } as const;
+        const [small] = tris({ tint });
+        if (!small) throw new Error('no triangle');
+        const [p0, p1, p2] = small.v;
+        const large: Triangle = {
+            ...small,
+            tex: MOUTH,
+            v: [p0, { ...p1, x: p1.x * 4 }, { ...p2, y: p2.y * 4 }],
+        };
+        const px = renderToken(res, [small, large])?.pixels ?? [];
+        const rows = [...px].flatMap((v, i) => (i % 4 === 3 && v > 0 ? [Math.floor(i / 512)] : []));
+        expect(Math.max(...rows) - Math.min(...rows)).toBeGreaterThan(100);
+    });
+
     it('OOT-24: frames a tall figure from its head, and one that hangs from its lower end', () => {
         /* two triangles, one at each end of a tall figure: the framing keeps one */
         const [low, high] = [0, 1000].map(y => tris({}).map(t => shifted(t, y)));

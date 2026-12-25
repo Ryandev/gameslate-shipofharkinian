@@ -231,6 +231,8 @@ describe('OOT-28, MM-30: a dungeon map from a scene', () => {
         actors: new Map(floors.map((_, r) => [r, []])),
         otherSetupActors: new Map(),
         starts: [],
+        spawns: [],
+        mapRooms: floors.map(([a]) => ({ y: a.y, extraFloors: 0 })),
         pictures: [],
         transitionActors: [],
         exits: [],

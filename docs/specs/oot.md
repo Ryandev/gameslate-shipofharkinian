@@ -1,7 +1,7 @@
 # Ocarina of Time
 
-- **OOT-01** A dungeon's floors are named as the game names them: `B1/1F`, `2F`, `3F+` (or
-  `2F+` when it splits in two), never "Upper Floors". _(the maintainer, 2026-12-09)_
+- **OOT-01** A dungeon's floors are named as the game names them, never "Upper Floors"
+  _(the maintainer, 2026-12-09)_: by the floors its own pause map numbers, as OOT-58.
 - **OOT-02** Every song has its own coloured note on the Quest page, no two alike; the warp
   songs take their temple's colour. _(the maintainer, 2026-12-09)_
 - **OOT-03** The Bottles checklist agrees with the Bottles count: with every bottle held, none is
@@ -27,8 +27,8 @@
   the map draws, built from the player's own `oot.o2r`; a locked door names what opens it, as the
   game decides it. _(the maintainer, 2026-12-12, issue #13: "then OoT")_
 - **OOT-11** A route on an Ocarina of Time map goes up and down floors where the game joins two
-  rooms on different floors, as MM-07: a door, a sloped hall, or a hole dropped through (down
-  only), from the scene data alone. _(the maintainer, 2026-12-12, issue #13)_
+  rooms on different floors, as MM-07: a door, a sloped hall, or a hole (up it too where the
+  scene marks a wall there as climbed, OOT-59), from the scene data alone. _(the maintainer, 2026-12-12, issue #13)_
 - **OOT-12** The Gold Skulltulas entry in Quest gives where they hide, what reaches them and the
   House of Skulltula's rewards apart, each reward on its own line with the token count first
   (10, 20, 30, 40, 50, 100). _(the maintainer, 2026-12-16: "I'd split per reward line and lead
@@ -115,7 +115,7 @@
   _(the maintainer, 2026-12-23: gameslate-shipofharkinian#6)_
 - **OOT-32** A build of the maps starts with the place Link is in: its plain map, then its detailed one.
   Then come every other place's plain map, all the pictures (items, characters, enemies), the other
-  places' detailed maps, and last the check notes. The Map shows a detailed map as soon as it is
+  places' detailed maps, and last the check notes and the enemies' tips. The Map shows a detailed map as soon as it is
   built, not when the build ends. _(gameslate-shipofharkinian#7, the core's MAP-51, 2026-12-24;
   the pictures moved ahead of the other detailed maps the same day: last, they took nine minutes)_
 - **OOT-33** The maps build from `~/Games/ShipOfHarkinan`, as the plugin first spelt it, or
@@ -135,15 +135,16 @@
   it, and one with neither names no room and shows.
   _(the maintainer's session, 2026-12-25, from OOT-35's pictures: a Well with one room entered showed the
   markers of all of them)_
-- **OOT-37** A live enemy on Ship of Harkinian's Map that has been hurt has a bar of what it has left, of
-  the full health the game itself noted when the enemy appeared, or the number the enemy's own code sets
-  where that note is missing or not its: no bar on one never touched, right too for one hurt before the app
-  connected. One whose hits the game counts nowhere, or whose bar would give away a trick (Meg among her
-  copies), has none; a dead one has none; and a failed read drops the sample. _(the maintainer,
-  2026-12-24: "no enemy health bars", the core's #458)_
-- **OOT-38** Each boss with a health count has its bar along the top of the Map from the first hit until it is
-  beaten, and not before: its copies, hands, tentacles and shots have none. Barinade's fight keeps no
-  count, so it has none. _(#458)_
+- **OOT-37** A live enemy on Ship of Harkinian's Map has a bar of what it has left, of the full health the
+  game itself noted when the enemy appeared, or the number the enemy's own code sets where that note is
+  missing or not its. One never touched has a full bar, as the core's MAP-301, and one hurt before the app
+  connected has the right one. One whose hits the game counts nowhere, or whose bar would give away a trick
+  (Meg among her copies), has none; a dead one has none; and a failed read drops the sample. _(the
+  maintainer, 2026-12-24: "no enemy health bars", the core's #458)_
+- **OOT-38** Each boss with a health count has a bar as any enemy has, full until the first hit (the core's
+  MAP-300: none along the top of the Map), and is marked as the boss from the first hit until it is beaten.
+  Its copies, hands, tentacles and shots have no bar. Barinade's fight keeps no count, so it has none.
+  _(#458, #553)_
 - **OOT-39** When any address a sample reads can't be read, or a pointer leads where nothing is mapped, that
   sample is dropped and the app keeps the last one: a room's switches never fall back to the saved ones, a boss's
   bar never blinks off and the phase never flickers. What the game rightly lacks (no gameplay on the file
@@ -163,7 +164,8 @@
 - **OOT-51** The Pieces of Heart checklist has all 36 that Quest counts, the business scrub's in a Hyrule Field
   grotto and the Treasure Chest Game's among them, each tracked by the flag the game sets, the two for the
   frogs and the one for 50 tokens included. The lost dog's, the 1,000-point archery's and the child's fishing
-  prize set no flag the checklist can read, so they are untracked. _(the launch review of 2026-12-25)_
+  prize set no flag the checklist can read, so they are untracked. The card counts the four toward the next
+  heart; the list is headed "Pieces of Heart found" and counts its own. _(the launch review of 2026-12-25)_
 - **OOT-52** A chest has one name: its pin, the pin's card and its row in the checklist all begin with what the
   Map calls it, with the place after. _(the launch review of 2026-12-25)_
 - **OOT-53** In a randomizer a chest's pin ticks by its own flag alone, never because the item the plain game
@@ -196,6 +198,29 @@
 - **OOT-46** On a detailed map a floor the game draws nothing on, or only a level sheet of black, is in the colour of
   the ground beside it, not a grey patch; where all is dark, in a plain colour that can be seen.
   _(2026-12-25: Kakariko Village's grey patch)_
+- **OOT-58** Each floor of a dungeon's map is named by the floors the game's pause map says its rooms are on:
+  one ("1F"), two or more that don't follow on ("B1/1F", "2F/3F/5F"), or three or more that do ("B1-2F").
+  A tall room counts as the floor it is drawn at. Where two of ours have one name, the lower is "1F lower".
+  How the rooms are split into floors doesn't change. A place the pause map numbers no floors of
+  (Ganon's Castle and Tower, the Gerudo Training Ground, the Lost Woods, Dampé's grave) keeps `B1/1F`, `2F`,
+  `3F+` or `2F+`, by height. _(the maintainer, 2026-12-25: the game's map has every room of our 2F and B1/1F
+  on its 1F, in Woodfall Temple; "I dont want to break out maps because of that")_
+- **OOT-59** Every door, hall, hole, ladder, vine and lift between two of our floors is a link in the walk data,
+  both ways where Link can go both ways, at its place, with what opens it: a hole with a vine or ladder down
+  its side is climbed back up (`walk`); a lift is a `lift`; a hole with something over it (a web, a pillar, a
+  cracked floor, a Song of Time block) waits for that to be gone. _(the maintainer, 2026-12-25: "we are missing a few exits/links
+  between floors here")_
+- **OOT-47** On Hybrid, a place's lines are those of the floors near Link's height, as the plain map's are
+  (the core's MAP-244), and not every storey's at once. A bed, a table or a block, up to about twice his
+  height, is lined from the floor it stands on, on both. An app older than that rule draws every line on
+  Hybrid, as before. _(the maintainer's session, 2026-12-25, from the pictures of the core's #575: the Forest
+  Temple and Snowhead stayed a tangle)_
+- **OOT-60** A dungeon's Boss Key, Dungeon Map or Compass chest is ticked on the Map by its own chest alone, never
+  by what is held in the dungeon Link is in. _(the review of 2026-12-25: at the Water Temple with its Boss Key, every
+  other temple's Boss Key chest read as opened)_
+- **OOT-61** On a dungeon's map each way between its rooms names the room it leaves, for the Map to keep the tag of a
+  way to another floor back with a room not entered yet, once the core's own half of #604 does so (MAP-340). A place that hides no rooms names
+  none. _(the core's #604, 2026-12-25)_
 - **OOT-80** Every small key and Boss Key of the game as made is on its place's map, once, and goes from it by the game's own flag:
   the ones in chests, the ones that lie loose or that somebody drops, and the Forest Temple's Boss Key, whose chest
   is in no room's list. A loose one is called "Small Key" and drawn as one. The Treasure Chest Game's
@@ -227,3 +252,10 @@
   nothing. What he carries for a while (the trade items, the masks, letters, eggs, fish, Blue Fire) is in "Carrying
   now" only while held. Each slot opens what the thing is for and where it came from. _(the maintainer's
   session, 2026-12-25)_
+- **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
+  of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
+  name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
+- **OOT-101** A tip can be read mid-fight on a phone: at most three short sentences and 170 characters. As a card shows
+  it whatever the spoiler setting, it names no place and no turn of the story. _(the lead's brief, 2026-12-25)_
+- **OOT-102** A tip says only what this game does. Each weapon it names is borne out by the enemy's own damage table,
+  its colliders or a named piece of the game's code, and one it calls useless does no damage there. _(the lead's brief, 2026-12-25)_

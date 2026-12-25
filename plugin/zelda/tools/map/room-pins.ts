@@ -15,6 +15,9 @@ import {
     cellId,
     gsCollectedBy,
     mmChestCollectedBy,
+    MM_COMPASS_BIT,
+    MM_DUNGEON_MAP_BIT,
+    mmDungeonItemChestBy,
     mmLastingChestCollectedBy,
     MM_SAVED_COLLECT_FLAGS,
     mmKeeseLabel,
@@ -123,8 +126,24 @@ const GI_BOTTLE = 0x5a;
 const PLAIN_ROT_X = 0x4000;
 const LASTING_FLAG_SHIFT = 7;
 
+/* what a temple's chest gives that the Song of Time leaves: its bit among the temple's items */
+const KEPT_DUNGEON_ITEMS = new Map([
+    [0x3e, MM_DUNGEON_MAP_BIT],
+    [0x3f, MM_COMPASS_BIT],
+]);
+
 function lastingChest({ id, rotX, params }: ActorSpawn): Pick<ActorPin, 'tracked'> {
     const item = (params >> 5) & 0x7f;
+    const kept = KEPT_DUNGEON_ITEMS.get(item);
+    if (kept !== undefined) {
+        const chestFlag = params & 0x1f;
+        return {
+            tracked: scene => ({
+                id: `chest_${chestFlag}`,
+                collectedBy: mmDungeonItemChestBy(scene, chestFlag, kept),
+            }),
+        };
+    }
     const lasting = (rotX >> LASTING_FLAG_SHIFT) & 0x7f;
     if (item !== GI_HEART_PIECE && item !== GI_BOTTLE) return {};
     if ((id & PLAIN_ROT_X) === 0 || lasting === 0 || lasting >= MM_SAVED_COLLECT_FLAGS) return {};

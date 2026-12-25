@@ -2,7 +2,7 @@ import sohPack from '../pack.js';
 import { OOT_ICON_SYMBOLS, OOT_TINTED_ICONS } from '../../zelda/tools/data/icon-tables.js';
 import { GUIDE_REFERENCE, ITEM_GUIDE } from './guide-reference.js';
 import type { CatalogueLayout, GameState } from '@gameslate/sdk';
-import { createEvaluationContext, layoutSlotViews, slotItemIds } from '@gameslate/sdk';
+import { createEvaluationContext, findCounterChecklist, layoutSlotViews, slotItemIds } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from '../pack.js';
 import { inventoryLayouts } from './items.js';
@@ -61,6 +61,14 @@ describe('the subscreen grids', () => {
         expect(ids).toContain('ocarina_time');
         expect(ids).not.toContain('ocarina_fairy');
     });
+});
+
+/* the core heads a list with the total of the counter it names: "2/4 collected", over 36 */
+it('OOT-51: the Pieces of Heart list is headed by its own rows, not by the four toward the next heart', () => {
+    const set = findCounterChecklist(catalogue, 'heartPieces');
+    expect(set?.id).toBe('pieces_of_heart');
+    expect(set?.title).toBe('Pieces of Heart found');
+    expect(set?.counter).toBeUndefined();
 });
 
 describe('counter icons', () => {

@@ -266,7 +266,7 @@ export const OOT_HINTS: readonly HintSpec[] = [
         locations: ['kakariko_village', 'bottom_of_the_well'],
         tiers: [
             "Once the windmill has drained the well, climb down as a child and don't trust every wall.",
-            "Some walls and floors down here are illusions. Zelda's Lullaby, played on the Triforce mark in the central chamber, drains the flooded parts of the first floor.",
+            "Some walls and floors down here are illusions. Zelda's Lullaby, played on the Triforce mark in the central chamber, drains the water from the floor you climbed down to.",
             "Play Zelda's Lullaby on the Triforce mark to drain the water so you can explore the remainder of that floor. When you find Dead Hand, let one of its hands grab you, break free and slash its face when it comes close. Defeating it earns the Lens of Truth.",
         ],
         age: 'child',

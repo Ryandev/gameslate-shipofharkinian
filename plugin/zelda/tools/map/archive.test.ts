@@ -5,6 +5,7 @@ import {
     LocationMetaSchema,
     NavGraphSchema,
     navGraphProblems,
+    navLinkCellProblems,
     signedTriangleArea2D,
     worldToMapPoint,
     type CollectibleEntry,
@@ -39,6 +40,7 @@ import type { SceneSpec } from '../data/specs.js';
 import type { ZeldaGame } from '../icons.js';
 import { actorModel, magicOf, pickedModel, type ModelPick } from '../model.js';
 import { modelTriangles } from '../display-list.js';
+import { unmarkedLines } from '../../../testing/plan-walls.js';
 import { ZeldaResources } from '../resources.js';
 import { renderToken } from '../token.js';
 import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon, type Portrait } from '../data/portraits.js';
@@ -127,6 +129,12 @@ function checkNavs(locId: string, map: LocationMap): void {
     for (const l of map.layers) expect(NavGraphSchema.parse(l.nav.graph)).toEqual(l.nav.graph);
     const graphs = Object.fromEntries(map.layers.map(l => [l.layer.id, l.nav.graph]));
     expect(navGraphProblems(graphs), locId).toEqual([]);
+    expect(navLinkCellProblems(locId, graphs, map.layers.map(l => l.layer))).toEqual([]);
+    /* OOT-61, MM-72: each names the room it leaves, on a map that hides rooms and on no other */
+    for (const { layer, nav } of map.layers) {
+        const rooms = nav.graph.links.map(l => (layer.exploredWhen ? `room-${nav.rooms[l.from]}` : undefined));
+        expect(nav.graph.links.map(l => l.cell), layer.id).toEqual(rooms);
+    }
 }
 
 const referenceLocations = (game: ZeldaGame): Record<string, { map?: { layers: MapLayer[] } }> =>
@@ -168,6 +176,8 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
             for (const l of map.layers) {
                 expect(isValidAssetOutput({ kind: 'floorplan', id: l.layer.id, drawing: l.drawing }), l.layer.id).toBe(true);
                 expect(l.drawing.heights, `${l.layer.id} has heights`).toBeDefined();
+                /* the water's own edge is drawn whatever Link's height */
+                expect(unmarkedLines(l.drawing, ['#1e3a5f']), l.layer.id).toEqual([]);
                 checkLayer('oot', l.layer);
             }
             checkNavs(locId, map);
@@ -290,6 +300,8 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             for (const l of map.layers) {
                 expect(isValidAssetOutput({ kind: 'floorplan', id: l.layer.id, drawing: l.drawing }), l.layer.id).toBe(true);
                 expect(l.drawing.heights, `${l.layer.id} has heights`).toBeDefined();
+                /* the water's own edge is drawn whatever Link's height */
+                expect(unmarkedLines(l.drawing, ['#1e3a5f']), l.layer.id).toEqual([]);
                 checkLayer('mm', l.layer);
             }
             checkNavs(locId, map);

@@ -7,7 +7,7 @@ import { boxOf, verticesByPlace } from './floors.js';
 import type { Box } from './floors.js';
 import { Reader } from './reader.js';
 import { readSceneCommands } from './scene-commands.js';
-import type { ActorSpawn, TransitionActor } from './scene-commands.js';
+import type { ActorSpawn, MapRoom, SpawnPoint, TransitionActor } from './scene-commands.js';
 
 /* What a map needs from one scene's files in the archive. */
 
@@ -21,6 +21,10 @@ export interface SceneData {
     transitionActors: TransitionActor[];
     /** where the player may enter the scene */
     starts: ActorSpawn[];
+    /** the start and room each entrance's spawn number puts the player in */
+    spawns: SpawnPoint[];
+    /** room number → how MM's own map has it (null: left out); none in OoT, whose code holds its map */
+    mapRooms: Array<MapRoom | null>;
     /** the pictures its rooms are painted as, by camera (none for a room built of shapes) */
     pictures: string[];
     /** the scene's exit list */
@@ -136,6 +140,8 @@ export function readSceneData(
         otherSetupActors,
         transitionActors: scene.transitionActors,
         starts: scene.starts,
+        spawns: scene.spawns,
+        mapRooms: scene.mapRooms,
         pictures,
         exits: scene.exits,
         roomBoxes,

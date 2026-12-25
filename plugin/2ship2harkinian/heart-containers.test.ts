@@ -50,6 +50,12 @@ describe('MM-81: what the hearts are made of', () => {
         expect(getCounterView(counter, save(5))?.text).toBe('5/20');
     });
 
+    it('says on each row how many of the 20 it is', () => {
+        const each = (hearts().entries ?? []).map(e => Number(/^(\d+) hearts?: /.exec(e.name)?.[1]));
+        expect(each).toEqual([3, 1, 1, 1, 1, 13]);
+        expect(each.reduce((a, b) => a + b, 0)).toBe(20);
+    });
+
     /* the boss rooms' scene numbers, transcribed apart from the module */
     it.each([
         ['heart_container_woodfall', 0x1f],

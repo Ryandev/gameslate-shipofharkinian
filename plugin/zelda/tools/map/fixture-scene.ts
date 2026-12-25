@@ -117,11 +117,24 @@ export interface FixtureSceneFile {
     doors?: readonly FixtureDoor[];
     /** where the player enters */
     start?: [number, number, number] | undefined;
+    /** each spawn's start position and room */
+    spawns?: ReadonlyArray<[start: number, room: number]>;
+    /** MM's map data: each room's picture, floor height and flags */
+    mapRooms?: ReadonlyArray<{ picture: number; y: number; flags: number }>;
 }
 
 /** A scene file: its collision, room list, exit list and doors, among commands the reader skips. */
 export function sceneFile(scene: FixtureSceneFile): Uint8Array {
-    const b = new Bytes().header('ROOM').u32(scene.doors ? 6 : 5);
+    const b = new Bytes().header('ROOM');
+    b.u32(5 + [scene.doors, scene.spawns, scene.mapRooms].filter(Boolean).length);
+    if (scene.spawns) {
+        b.u32(0x06).u32(scene.spawns.length);
+        for (const [start, room] of scene.spawns) b.u8(start).u8(room);
+    }
+    if (scene.mapRooms) {
+        b.u32(0x1c).u32(scene.mapRooms.length).u16(100);
+        for (const r of scene.mapRooms) b.u16(r.picture).u16(1).u16(r.y).u16(2).u16(r.flags);
+    }
     if (scene.doors) {
         b.u32(0x0e).u32(scene.doors.length);
         for (const d of scene.doors) {

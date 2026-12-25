@@ -211,7 +211,15 @@ const tier = (values: string[]) => Object.fromEntries(values.map((v, i) => [Stri
 
 export const counters: CatalogueCounter[] = [
     { id: 'heartContainers', label: 'Hearts', icon: 'heart_container', max: 20 },
-    { id: 'heartPieces', label: 'Pieces of Heart', icon: 'heart_piece', max: 4 },
+    {
+        id: 'heartPieces',
+        label: 'Pieces of Heart',
+        icon: 'heart_piece',
+        max: 4,
+        /* the card counts the four toward the next heart, its list all 52: named here, not by the
+         * list's own counter, whose "2/4 collected" would head it */
+        opens: { checklist: 'pieces_of_heart' },
+    },
     { id: 'bottlesOwned', label: 'Bottles', icon: 'bottle', max: 6 },
     {
         id: 'walletTier',
@@ -426,11 +434,24 @@ const missions: CatalogueMission[] = [
         title: f.place,
         group: 'side',
         section: 'Great Fairy Fountains',
-        where: f.temple,
-        needsText: `${f.target} Stray ${f.target === 1 ? 'Fairy' : 'Fairies'}`,
+        where: f.where,
+        needsText: f.statKey ? `The ${f.target} Stray Fairies of ${f.temple}` : '1 Stray Fairy',
         reward: f.reward,
         done: f.rewarded,
-        ...(f.statKey ? { progress: { counter: f.statKey, target: f.target } } : {}),
+        /* the steps say it when all are in hand and only the walk is left: a full count alone doesn't */
+        ...(f.statKey
+            ? {
+                  progress: { counter: f.statKey, target: f.target },
+                  steps: [
+                      {
+                          id: 'find',
+                          label: `Find all ${f.target}`,
+                          done: { counter: f.statKey, gte: f.target },
+                      },
+                      { id: 'return', label: 'Take them to the Great Fairy’s Fountain', done: f.rewarded },
+                  ],
+              }
+            : {}),
         ask: `How do I return all the Stray Fairies for the ${f.temple} Great Fairy?`,
     })),
     {
@@ -544,6 +565,8 @@ const reference: ReferenceSection[] = [
 
 export const catalogue: Catalogue = {
     variants: [{ id: 'vanilla', label: 'Vanilla' }],
+    /* how to beat each enemy, on its card (foes.ts) */
+    actorNotes: { file: 'notes/foes.json' },
     items,
     counters,
     flagSets: [
@@ -608,10 +631,9 @@ export const catalogue: Catalogue = {
     collectibles: [
         {
             id: 'pieces_of_heart',
-            title: 'Pieces of Heart',
+            title: 'Pieces of Heart found',
             noun: 'Piece of Heart',
             icon: 'heart_piece',
-            counter: 'heartPieces',
             entries: PIECES_OF_HEART,
         },
         HEARTS_SET,

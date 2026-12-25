@@ -20,6 +20,8 @@ export const HEIGHTS_REACH = 900;
 export interface FloorGroup {
     cell?: string;
     floors: readonly Triangle[];
+    /** floors under water: not shaded, so the water shows, but lined as the others are */
+    beds?: readonly Triangle[];
 }
 
 export type Segment = readonly [Vec3, Vec3];
@@ -67,8 +69,9 @@ const between = (a: Vec3, b: Vec3, share: number): Vec3 => ({
 /**
  * Where floors end: the sides only one triangle has, less the stretches (each about `stretch` long)
  * where another floor goes on past them at the same height, as where one long side meets several.
+ * Only `of`'s own sides, when it is given: some of the floors.
  */
-export function floorEnds(floors: readonly Triangle[], stretch: number): Segment[] {
+export function floorEnds(floors: readonly Triangle[], stretch: number, of = floors): Segment[] {
     const solid = [...new Set(floors)].filter(t => areaOf(t) !== 0);
     const corner = (p: Vec3) => `${p.x},${p.y},${p.z}`;
     const sideKey = (a: Vec3, b: Vec3) => [corner(a), corner(b)].sort().join('|');
@@ -77,7 +80,8 @@ export function floorEnds(floors: readonly Triangle[], stretch: number): Segment
     for (const [a, b] of solid.flatMap(sidesOf)) count.set(sideKey(a, b), (count.get(sideKey(a, b)) ?? 0) + 1);
     const near = floorsNear(solid, stretch * 4);
     const ends: Segment[] = [];
-    for (const t of solid) {
+    const asked = new Set(of);
+    for (const t of solid.filter(o => asked.has(o))) {
         const turn = Math.sign(areaOf(t));
         for (const [a, b] of sidesOf(t)) {
             if (count.get(sideKey(a, b)) !== 1) continue;
@@ -108,24 +112,66 @@ export function floorEnds(floors: readonly Triangle[], stretch: number): Segment
     return ends;
 }
 
+/** The tallest face whose line is drawn from the floor it stands on: a bed, a table or a block, about
+ * twice Link's height. A higher ledge is another storey, and is drawn from its own. */
+export const FACE_MAX = 130;
+
+/* where along an end the floor under it is looked for */
+const LOOKED_AT = [0.25, 0.5, 0.75];
+
+/**
+ * Each end's lowest height, or that of the next floor under it where that is no further down than
+ * FACE_MAX: the foot of the face between the two.
+ */
+export function feetOf(floors: readonly Triangle[], ends: readonly Segment[], stretch: number): number[] {
+    const near = floorsNear(floors, stretch * 4);
+    return ends.map(([a, b]) => {
+        const lowest = Math.min(a.y, b.y);
+        const long = Math.hypot(b.x - a.x, b.z - a.z);
+        if (long === 0) return lowest;
+        const [ox, oz] = [((b.z - a.z) * PAST_SIDE) / long, (-(b.x - a.x) * PAST_SIDE) / long];
+        const under = LOOKED_AT.map(share => between(a, b, share)).flatMap(p =>
+            [1, -1].flatMap(way => {
+                const [x, z] = [p.x + way * ox, p.z + way * oz];
+                return near(x, z).flatMap(t => {
+                    const y = heightAt(t, x, z);
+                    return y === undefined || p.y - y <= STEP ? [] : [{ y, drop: p.y - y }];
+                });
+            }),
+        );
+        const next = under.reduce((least, u) => (u.drop < least.drop ? u : least), { y: lowest, drop: Infinity });
+        return next.drop <= FACE_MAX ? Math.min(lowest, next.y) : lowest;
+    });
+}
+
 const onMap = (affine: Affine, p: Vec3): Point => [toU(affine, p.x), toV(affine, p.z)];
 
-/** The heights file of a drawing framed by `affine`: x and y in the drawing's units, heights in the game's. */
+/**
+ * The heights file of a drawing framed by `affine`: x and y in the drawing's units, heights in the game's.
+ * The app draws a line while Link is near its span, so furniture's reaches down to the floor it stands on.
+ */
 export function heightsOf(
     affine: Affine,
     groups: readonly FloorGroup[],
     stretch: number,
 ): NonNullable<FloorplanDrawingOutput['heights']> {
     const floors = groups.flatMap(g => g.floors.map(t => ({ cell: g.cell, t })));
-    const ends = groups.flatMap(g => floorEnds(g.floors, stretch).map(side => ({ cell: g.cell, side })));
+    const ends = groups.flatMap(g => {
+        const beds = g.beds ?? [];
+        const all = [...g.floors, ...beds];
+        /* the shore is an end of the dry floor, though the ground goes on under the water */
+        const sides = [...floorEnds(g.floors, stretch), ...floorEnds(all, stretch, beds)];
+        const feet = feetOf(all, sides, stretch);
+        return sides.map((side, i) => ({ cell: g.cell, side, foot: feet[i] ?? Math.min(side[0].y, side[1].y) }));
+    });
     const named = groups.some(g => g.cell !== undefined);
     return {
         data: encodeHeights({
             triangles: floors.map(({ t }) => t.flatMap(p => [...onMap(affine, p), p.y])),
-            walls: ends.map(({ side: [a, b] }) => [
+            walls: ends.map(({ side: [a, b], foot }) => [
                 ...onMap(affine, a),
                 ...onMap(affine, b),
-                Math.min(a.y, b.y),
+                foot,
                 Math.max(a.y, b.y),
             ]),
             ...(named ? { triangleCells: floors.map(f => f.cell), wallCells: ends.map(e => e.cell) } : {}),
