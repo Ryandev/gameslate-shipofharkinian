@@ -315,14 +315,23 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
     it.each([
         ['small_keys', 'Small Key', 9 + 4],
         ['boss_keys', 'Boss Key', 4 + 1],
-        ['dungeon_maps', 'Dungeon Map', 4 + 1],
-        ['compasses', 'Compass', 4 + 1],
-    ])('MM-66, MM-67, MM-84: every key, map and compass on a temple’s map is on its list, by the same flag: %s', (id, label, count) => {
+    ])('MM-66, MM-67: every key on a temple’s map is on its list, by the same flag: %s', (id, label, count) => {
         const rows = KEY_SETS.find(s => s.id === id)?.entries ?? [];
         const { pinned, listed } = pinnedAndListed(label, rows);
         /* Stone Tower's are on both its maps */
         expect(pinned).toHaveLength(count);
         expect(listed).toEqual(pinned);
+    });
+
+    /* a row is ticked by the item held, which outlasts the chest's flag; the pin is the chest's */
+    it.each([
+        ['dungeon_maps', 'Dungeon Map'],
+        ['compasses', 'Compass'],
+    ])('MM-84: every temple’s chest is on its list: %s', (id, label) => {
+        const { pinned, listed } = pinnedAndListed(label, KEY_SETS.find(s => s.id === id)?.entries ?? []);
+        const placed = (rows: unknown[][]) => rows.map(([at, pin]) => [at, pin]);
+        expect(pinned).toHaveLength(4 + 1);
+        expect(placed(listed)).toEqual(placed(pinned));
     });
 
     it('MM-68: each bottle’s Show on map finds a pin on its map', () => {

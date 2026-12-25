@@ -1,10 +1,11 @@
 import type { CollectibleSet, Condition } from '@gameslate/sdk';
-import { mmChestCollectedBy } from '../zelda/live.js';
+import { MM_COMPASS_BIT, MM_DUNGEON_MAP_BIT, mmChestCollectedBy, mmDungeonItemHeld } from '../zelda/live.js';
 import { MM_TEMPLES, templeRows, type Find, type Temple } from './temples.js';
 
 /*
- * The small keys, boss keys, maps and compasses of the four temples, in our own words: facts as in fairies.ts. The
- * Song of Time shuts the chests again, as it takes the keys.
+ * The small keys, boss keys, maps and compasses of the four temples, in our own words: facts as in
+ * fairies.ts. The Song of Time shuts the chests again, as it takes the keys. It leaves the maps and
+ * compasses, so those are ticked by the save's word that one is held, never by its chest.
  */
 
 interface KeyChest {
@@ -103,7 +104,7 @@ const BOSS_KEYS: Record<Temple['id'], KeyChest> = {
 const DUNGEON_MAPS: Record<Temple['id'], KeyChest> = {
     woodfall: woodfall(29, {
         name: 'Snapper room',
-        where: 'East of the water room. As each of the three Snappers passes over your Deku Flower, burst out from under it. Then the chest appears.',
+        where: 'East of the water room, once its three Snappers are beaten. Their shells turn everything but a launch from a Deku Flower right beneath them.',
         needItems: ['deku_mask'],
     }),
     snowhead: snowhead(29, {
@@ -125,21 +126,26 @@ const DUNGEON_MAPS: Record<Temple['id'], KeyChest> = {
 const COMPASSES: Record<Temple['id'], KeyChest> = {
     woodfall: woodfall(28, {
         name: 'Dragonfly room',
-        where: 'Off the block maze, behind a web to burn away. Beat the Dragonflies and the chest appears.',
+        where: 'Off the block maze, once its Dragonflies are beaten. A web shuts the door until you burn it.',
     }),
     snowhead: snowhead(28, {
         name: 'Compass room',
-        where: 'Through the locked door west of the entrance, in plain sight. White Wolfos come out of the snow.',
+        where: 'In plain sight, but the room costs a small key: its door is off the entrance room, on the west. Expect White Wolfos.',
     }),
     great_bay: greatBay(28, {
         name: 'Compass room',
-        where: 'On a ledge above the water. Climb out onto the lilies and hop over to it.',
+        where: 'On a ledge that the lilies lead up to. It takes no item.',
     }),
     stone_tower: stoneTower(28, {
-        name: 'Mirror room',
+        name: 'Deep pool: behind a sun block',
         where: 'Temple the right way up. Behind a sun block, with a Real Bombchu shut in beside it: turn the light onto the block, or use a Light Arrow.',
     }),
 };
+
+const heldIn = (chest: KeyChest, item: number): Find => ({
+    ...chest.find,
+    collectedBy: mmDungeonItemHeld(chest.scene, item),
+});
 
 /* the temple Link is in, its boss's room too; outside them all, every temple's, by temple */
 const placesOf = (t: Temple): Condition[] =>
@@ -147,14 +153,9 @@ const placesOf = (t: Temple): Condition[] =>
 const OUTSIDE: Condition = { not: { any: MM_TEMPLES.flatMap(placesOf) } };
 const hereOrOutside = (t: Temple): Condition => ({ any: [...placesOf(t), OUTSIDE] });
 
-const keyRows = (prefix: string, chestsOf: (t: Temple) => readonly KeyChest[]) =>
+const keyRows = (prefix: string, findsOf: (t: Temple) => readonly Find[]) =>
     MM_TEMPLES.flatMap(t =>
-        templeRows(
-            prefix,
-            t,
-            chestsOf(t).map(c => c.find),
-            hereOrOutside(t),
-        ),
+        templeRows(prefix, t, findsOf(t), hereOrOutside(t)),
     );
 
 const ALL_SMALL_KEYS = Object.values(SMALL_KEYS).flat();
@@ -185,27 +186,27 @@ export const KEY_SETS: CollectibleSet[] = [
         title: 'Small Keys found',
         noun: 'Small Key',
         icon: 'small_key',
-        entries: keyRows('small_key', t => SMALL_KEYS[t.id]),
+        entries: keyRows('small_key', t => SMALL_KEYS[t.id].map(c => c.find)),
     },
     {
         id: BOSS_KEYS_LIST,
         title: 'Boss Keys found',
         noun: 'Boss Key',
         icon: 'boss_key',
-        entries: keyRows('boss_key', t => [BOSS_KEYS[t.id]]),
+        entries: keyRows('boss_key', t => [BOSS_KEYS[t.id].find]),
     },
     {
         id: DUNGEON_MAPS_LIST,
         title: 'Dungeon Maps found',
         noun: 'Dungeon Map',
         icon: 'dungeon_map',
-        entries: keyRows('dungeon_map', t => [DUNGEON_MAPS[t.id]]),
+        entries: keyRows('dungeon_map', t => [heldIn(DUNGEON_MAPS[t.id], MM_DUNGEON_MAP_BIT)]),
     },
     {
         id: COMPASSES_LIST,
         title: 'Compasses found',
         noun: 'Compass',
         icon: 'compass',
-        entries: keyRows('compass', t => [COMPASSES[t.id]]),
+        entries: keyRows('compass', t => [heldIn(COMPASSES[t.id], MM_COMPASS_BIT)]),
     },
 ];

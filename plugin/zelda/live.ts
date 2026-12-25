@@ -14,6 +14,7 @@ import type {
     PlacedActor,
     Position3D,
 } from '@gameslate/sdk';
+import { guard } from '@gameslate/sdk';
 import type { SampleMemory } from './sample.js';
 
 /** An actor label, or a function choosing one from the actor's params (null = don't show). */
@@ -487,11 +488,20 @@ const MM_TEMPLE_SCENES = [0x1b, 0x21, 0x49, 0x16];
 export const mmRoomEnteredBy = (scene: number, room: number): BitCondition =>
     chestBit(ROOMS_ENTERED_SET, mmFlagScene(scene) * SCENE_FLAG_BYTES, room);
 
-/** Holding an MM temple's Dungeon Map; undefined for a scene whose rooms the game doesn't keep. */
-export function mmDungeonMapHeld(scene: number): BitCondition | undefined {
+/* inventory.dungeonItems' bits; the Song of Time clears the Boss Key's alone (Sram_SaveEndOfCycle) */
+export const MM_COMPASS_BIT = 1;
+export const MM_DUNGEON_MAP_BIT = DUNGEON_MAP_BIT;
+
+/** Holding an MM temple's Dungeon Map or Compass, by its bit. */
+export function mmDungeonItemHeld(scene: number, bit: number): BitCondition {
     const temple = MM_TEMPLE_SCENES.indexOf(mmFlagScene(scene));
-    return temple < 0 ? undefined : chestBit(DUNGEON_ITEMS_SET, temple, DUNGEON_MAP_BIT);
+    guard(temple >= 0, `scene ${scene} is no temple's`);
+    return chestBit(DUNGEON_ITEMS_SET, temple, bit);
 }
+
+/** Holding an MM temple's Dungeon Map; undefined for a scene whose rooms the game doesn't keep. */
+export const mmDungeonMapHeld = (scene: number): BitCondition | undefined =>
+    MM_TEMPLE_SCENES.includes(mmFlagScene(scene)) ? mmDungeonItemHeld(scene, MM_DUNGEON_MAP_BIT) : undefined;
 
 /** The save's week events (weekEventReg, 100 bytes), as `PACK_WEEKEVENTREG_FLAG(index, mask)`. */
 export const MM_WEEK_EVENTS_SET = 'weekEvents';

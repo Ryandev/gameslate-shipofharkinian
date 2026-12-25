@@ -162,6 +162,8 @@ function inventoryFor(snap: TwoShipRawSnapshot, equipped: string | null): Set<st
     for (const [bit, id] of MM_QUEST_BITS) if ((snap.questItems >>> bit) & 1) items.add(id);
     for (const [bit, id] of DUNGEON_ITEM_BITS) if (snap.dungeonItemsByte & bit) items.add(id);
     if (equipped) items.add(equipped);
+    /* on the B button for as long as the mask is worn, and in no slot of the save's */
+    if (snap.playerForm === FORM_FIERCE_DEITY) items.add('fierce_deity_sword');
     return items;
 }
 

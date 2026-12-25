@@ -81,14 +81,20 @@ describe.each(TEMPLES)('MM-66: the small keys of %s', (at, scene, lair, chests) 
 });
 
 describe.each([
-    ['dungeonMap', 0x1d],
-    ['compass', 0x1c],
-])('MM-84: the %s card opens its chest', (counter, flag) => {
-    it.each(TEMPLES)('in %s', (at, scene) => {
-        const state = save({ sceneId: scene, sceneFlags: opened(scene, [flag]) });
+    ['dungeonMap', 0x1d, 0x04],
+    ['compass', 0x1c, 0x02],
+])('MM-84: the %s card opens its chest', (counter, flag, held) => {
+    /* inventory.dungeonItems, a byte a temple in the order the save keeps them */
+    const ORDER = [0x1b, 0x21, 0x49, 0x16];
+    const holding = (scene: number, item: number) => ORDER.map(s => (s === scene ? item : 0));
+
+    /* the Song of Time leaves it held and shuts the chest: still found, as the card says */
+    it.each(TEMPLES)('in %s, ticked while the save has it, whatever its chest says', (at, scene) => {
+        const state = save({ sceneId: scene, dungeonItems: holding(scene, held) });
         expect(rowsIn(counter, state).map(r => r.at)).toEqual([`${at} chest_${flag}`]);
         expect(ticked(counter, state)).toHaveLength(1);
-        expect(ticked(counter, save({ sceneId: scene }))).toHaveLength(0);
+        for (const others of [holding(scene, 0x07 & ~held), holding(-1, 0), ORDER.map(s => (s === scene ? 0 : 0x07))])
+            expect(ticked(counter, save({ sceneId: scene, dungeonItems: others }))).toHaveLength(0);
     });
 });
 

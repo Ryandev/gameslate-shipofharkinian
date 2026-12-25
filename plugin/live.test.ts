@@ -86,10 +86,9 @@ describe('in the sandbox', () => {
     });
 
     /*
-     * Design rule 12 (ITEMS-42): a count toward a whole opens the checklist of what's left. These
-     * open none yet (each pack's README, Limitations): Hearts in Ocarina of Time (the Piece of
-     * Heart checklist lists no Heart Container), and the Spider House's Gold Skulltulas in Majora's
-     * Mask (each token is a pin on its map).
+     * Design rule 12 (ITEMS-42): a count toward a whole opens the checklist of what's left. One
+     * opens none yet (its pack's README, Limitations): Hearts in Ocarina of Time (the Piece of
+     * Heart checklist lists no Heart Container).
      * Only shrinks.
      */
     it('lists every count toward a whole that opens nothing', () => {
