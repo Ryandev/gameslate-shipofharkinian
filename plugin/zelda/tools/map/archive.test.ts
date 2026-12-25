@@ -24,6 +24,7 @@ import {
     OOT_TOKENS_NOT_THEIR_PROP,
 } from '../data/pictured-tokens.js';
 import { BOTTLE_SET } from '../../../2ship2harkinian/bottles.js';
+import { HEARTS_SET } from '../../../2ship2harkinian/heart-containers.js';
 import { FAIRY_SETS } from '../../../2ship2harkinian/fairies.js';
 import { PIECES_OF_HEART } from '../../../2ship2harkinian/hearts.js';
 import { KEY_SETS } from '../../../2ship2harkinian/keys.js';
@@ -326,6 +327,18 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             ['bottle_beavers', 'Beaver Bro'],
             ['bottle_dampe', 'Empty Bottle Chest'],
             ['bottle_aroma', 'Madame Aroma'],
+        ]);
+    });
+
+    it('MM-81: each Heart Container’s Show on map finds the way in to its boss', () => {
+        const pins = (HEARTS_SET.entries ?? []).flatMap(e =>
+            e.pinId === undefined ? [] : [pinsOf(maps(), e.locationId ?? '').find(p => p.id === e.pinId)?.label],
+        );
+        expect(pins).toEqual([
+            "Exit to Odolwa's Lair",
+            "Exit to Goht's Lair",
+            "Exit to Gyorg's Lair",
+            "Exit to Twinmold's Lair",
         ]);
     });
 

@@ -224,3 +224,6 @@
   their place "Small Keys found" and "Boss Keys found" say how many over all four temples, by the chests' own
   flags, and open the same lists; with those flags not read they are left out. _(the coordinator, 2026-12-25:
   the cards read "0" and "No" where the save isn't asked)_
+- **MM-81** The Hearts card on Items opens what its 20 are made of: the three at the start, each temple boss's
+  Heart Container, ticked by its own flag, with Show on map to the way in to the boss, and the 13 that the 52
+  Pieces of Heart make, a row that says where their list is. _(the coordinator, 2026-12-25, inventory review)_

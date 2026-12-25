@@ -19,6 +19,7 @@ import {
 import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { BOTTLE_SET } from './bottles.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
+import { HEARTS_SET } from './heart-containers.js';
 import { PIECES_OF_HEART } from './hearts.js';
 import { BOSS_KEYS_LIST, BOSS_KEYS_TOTAL, KEY_SETS, SMALL_KEYS_LIST, SMALL_KEYS_TOTAL } from './keys.js';
 import { itemEntries, mmManual } from './manual.js';
@@ -446,6 +447,7 @@ export const catalogue: Catalogue = {
             counter: 'heartPieces',
             entries: PIECES_OF_HEART,
         },
+        HEARTS_SET,
         ...FAIRY_SETS,
         ...KEY_SETS,
         BOTTLE_SET,
