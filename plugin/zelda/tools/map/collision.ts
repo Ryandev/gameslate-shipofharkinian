@@ -45,7 +45,7 @@ export interface SceneCamera {
 export interface Collision {
     vertices: Vec3[];
     polys: CollisionPoly[];
-    /** each surface type's first word (data[0]: exit index, floor property, …) */
+    /** each surface type's first word (data[0]: exit index, wall type, floor property, …) */
     surfaces: number[];
     waterBoxes: WaterBox[];
 }
@@ -59,6 +59,8 @@ export interface SceneCollision extends Collision {
 
 /** The polygon's exit index into the scene's exit list (0: none). */
 export const exitIndexOf = (surface: number): number => (surface >>> 8) & 0x1f;
+/** What kind of wall the polygon is, to Link (2: a ladder, 4: one he climbs; 0: plain). */
+export const wallTypeOf = (surface: number): number => (surface >>> 21) & 0x1f;
 /** The floor property (12: a void-out floor). */
 export const floorPropertyOf = (surface: number): number => (surface >>> 26) & 0xf;
 export const FLOOR_PROPERTY_VOID = 12;

@@ -125,7 +125,7 @@ describe('En_Holl: halls and holes', () => {
         ['OoT 0, a narrow hall', scene('oot', [door(OOT, 0 << 6)]), walk, 100],
         ['OoT 4, a hall', scene('oot', [door(OOT, 4 << 6)]), walk, 200],
         /* MM-07, OOT-11: a hole's front room is above it (sides[0] when the player is higher):
-         * dropped through, never climbed by the data alone */
+         * the door says only that; what is at the hole says more (holes.test.ts) */
         ['OoT 2, a hole: down to the back room only', scene('oot', [door(OOT, 2 << 6)]), drop, 120],
         ['OoT 5, a covered hole: down to the back room only', scene('oot', [door(OOT, 5 << 6)]), drop, 120],
         ['OoT 1, the large hole: down to the back room only', scene('oot', [door(OOT, 1 << 6)]), drop, 500],
@@ -139,12 +139,6 @@ describe('En_Holl: halls and holes', () => {
     ])('%s', (_, s, expected, halfWidth) => {
         expect(ways(s)).toEqual(expected);
         expect(doorPlan(s, 0).halfWidth).toBe(halfWidth);
-    });
-
-    it("says a hole that could be climbed is only dropped through; OoT's large hole can't be", () => {
-        expect(doorPlan(scene('mm', [door(MM, 1 << 7)]), 0).unmodelled).toMatch(/way back up/);
-        expect(doorPlan(scene('oot', [door(OOT, 5 << 6)]), 0).unmodelled).toMatch(/way back up/);
-        expect(doorPlan(scene('oot', [door(OOT, 1 << 6)]), 0).unmodelled).toBeUndefined();
     });
 });
 

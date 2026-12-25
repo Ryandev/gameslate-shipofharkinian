@@ -78,6 +78,21 @@ export function roomsOfWayOut(corners: readonly Vec3[], { vertices, doors }: Way
     return [...new Set([...drawing, ...byDoor])].sort((a, b) => a - b);
 }
 
+/** Each exit's separate ways out, by their corners, in exit order. */
+export function waysOutByExit(col: Collision): Array<[exit: number, ways: Vec3[][]]> {
+    const polygons = new Map<number, Vec3[][]>();
+    for (const p of col.polys) {
+        const surface = col.surfaces[p.type];
+        if (surface === undefined) throw new Error('a polygon names a missing surface type');
+        const exit = exitIndexOf(surface);
+        if (!exit) continue;
+        const list = polygons.get(exit) ?? [];
+        list.push(polygonCorners(col, p.vertices));
+        polygons.set(exit, list);
+    }
+    return [...polygons].sort((a, b) => a[0] - b[0]).map(([exit, list]) => [exit, waysOut(list)]);
+}
+
 /**
  * One pin per way out the scene's collision holds (its polygons that load another scene), at the
  * mean of their corners. One exit can be in many places (every grotto's, the Lost Woods' wrong
@@ -89,33 +104,21 @@ export function exitPins(
     exits: readonly number[],
     { nameOf, rooms }: { nameOf: (entrance: number) => ExitName; rooms: WayOutRooms },
 ): MapLandmark[] {
-    const polygons = new Map<number, Vec3[][]>();
-    for (const p of col.polys) {
-        const surface = col.surfaces[p.type];
-        if (surface === undefined) throw new Error('a polygon names a missing surface type');
-        const exit = exitIndexOf(surface);
-        if (!exit) continue;
-        const list = polygons.get(exit) ?? [];
-        list.push(polygonCorners(col, p.vertices));
-        polygons.set(exit, list);
-    }
-    return [...polygons]
-        .sort((a, b) => a[0] - b[0])
-        .flatMap(([exit, list]) => {
-            const entrance = exits[exit - 1];
-            if (entrance === undefined) throw new Error(`exit ${exit} is not in the exit list`);
-            const { label, revealWhen, hiddenWhen } = nameOf(entrance);
-            return waysOut(list).map((pts, i): MapLandmark => {
-                const inRooms = roomsOfWayOut(pts, rooms);
-                return {
-                    id: i === 0 ? `ex_${exit}` : `ex_${exit}_${i + 1}`,
-                    label,
-                    world: [mean(pts, p => p.x), mean(pts, p => p.y), mean(pts, p => p.z)],
-                    kind: 'exit',
-                    ...(revealWhen ? { revealWhen } : { spoilerFree: true }),
-                    ...(hiddenWhen ? { hiddenWhen } : {}),
-                    ...(inRooms.length > 0 ? { cell: cellId(inRooms) } : {}),
-                };
-            });
+    return waysOutByExit(col).flatMap(([exit, ways]) => {
+        const entrance = exits[exit - 1];
+        if (entrance === undefined) throw new Error(`exit ${exit} is not in the exit list`);
+        const { label, revealWhen, hiddenWhen } = nameOf(entrance);
+        return ways.map((pts, i): MapLandmark => {
+            const inRooms = roomsOfWayOut(pts, rooms);
+            return {
+                id: i === 0 ? `ex_${exit}` : `ex_${exit}_${i + 1}`,
+                label,
+                world: [mean(pts, p => p.x), mean(pts, p => p.y), mean(pts, p => p.z)],
+                kind: 'exit',
+                ...(revealWhen ? { revealWhen } : { spoilerFree: true }),
+                ...(hiddenWhen ? { hiddenWhen } : {}),
+                ...(inRooms.length > 0 ? { cell: cellId(inRooms) } : {}),
+            };
         });
+    });
 }

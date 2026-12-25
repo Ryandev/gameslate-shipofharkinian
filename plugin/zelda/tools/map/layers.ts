@@ -114,7 +114,7 @@ function floorSplits(ys: number[]): number[] {
     return splits.length ? splits : [Math.floor(ys.length / 2)];
 }
 
-/* Named as the games' own dungeon maps name floors (the maintainer, 2026-12-09): short, by level. */
+/* By height, for a place whose floors the game's own map doesn't number (floor-names.ts names the rest). */
 const TWO_FLOOR_NAMES = ['B1/1F', '2F+'];
 const THREE_FLOOR_NAMES = ['B1/1F', '2F', '3F+'];
 

@@ -16,6 +16,8 @@ describe('readSceneCommands', () => {
                 actors: [],
                 transitionActors: [],
                 starts: [{ id: 0, x: 0, y: 0, z: 0, rotX: 0, rotZ: 0, params: 0 }],
+                spawns: [],
+                mapRooms: [],
                 pictures: [],
                 alternateHeaders: [],
             });
@@ -58,6 +60,30 @@ describe('readSceneCommands', () => {
         expect(readSceneCommands(room, 'oot').pictures).toEqual(['day', 'night']);
         const scene = readSceneCommands(sceneFile({ collision: 'col', rooms: ['r0'], start: [5, -6, 7] }), 'oot');
         expect(scene.starts).toEqual([{ id: 0, x: 5, y: -6, z: 7, rotX: 0, rotZ: 0, params: 0 }]);
+    });
+
+    it("MM-69, MM-70: reads which start and room each spawn is, and each room as the game's map has it", () => {
+        const scene = sceneFile({
+            collision: 'col',
+            rooms: ['r0', 'r1', 'r2'],
+            spawns: [
+                [0, 2],
+                [3, 1],
+            ],
+            mapRooms: [
+                { picture: 0x10, y: -1505, flags: 0 },
+                /* two more floors up, beside the flag bits around them */
+                { picture: 0x11, y: 40, flags: 0xffe3 | (2 << 2) },
+                { picture: 0xffff, y: 9, flags: 0 },
+            ],
+        });
+        expect(readSceneCommands(scene, 'mm')).toMatchObject({
+            spawns: [
+                { start: 0, room: 2 },
+                { start: 3, room: 1 },
+            ],
+            mapRooms: [{ y: -1505, extraFloors: 0 }, { y: 40, extraFloors: 2 }, null],
+        });
     });
 
     it('reads each game its own way where their commands differ', () => {

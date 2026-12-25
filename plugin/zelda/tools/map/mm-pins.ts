@@ -14,7 +14,7 @@ import type { ActorSpawn } from './scene-commands.js';
  * Where each entrance scene (an MM entrance is scene << 9 | spawn << 4 | layer) leads, in our own
  * words. The scene order is the game's entrance scene table.
  */
-const MM_ENTRANCE_SCENE_NAMES: readonly string[] = [
+export const MM_ENTRANCE_SCENE_NAMES: readonly string[] = [
     "Mayor's Residence",
     "Majora's Lair",
     "Magic Hags' Potion Shop",

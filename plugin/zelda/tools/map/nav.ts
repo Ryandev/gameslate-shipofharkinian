@@ -2,6 +2,8 @@ import type { NavGraph, NavLink } from '@gameslate/sdk';
 import type { RoomGeom } from './geometry.js';
 import { doorPlan, doorYaw } from './door-rules.js';
 import type { Crossing, DoorScene } from './door-rules.js';
+import { holeWays } from './holes.js';
+import type { HoleScene } from './holes.js';
 
 /*
  * Each layer's walk graph (sdk NavGraph) for routing room to room: one area per room on the layer,
@@ -17,7 +19,7 @@ export interface PlacedCrossing extends Crossing {
 }
 
 /** Every way through every door of a scene, with each door's opening across its position. */
-export function sceneCrossings(s: DoorScene): PlacedCrossing[] {
+export function sceneCrossings(s: DoorScene, inside: HoleScene): PlacedCrossing[] {
     return s.doors.flatMap((door, i) => {
         const plan = doorPlan(s, i);
         const yaw = doorYaw(s.game, door.rotY);
@@ -26,7 +28,9 @@ export function sceneCrossings(s: DoorScene): PlacedCrossing[] {
         const dz = -Math.sin(yaw) * plan.halfWidth;
         const a: [number, number] = [door.x - dx, door.z - dz];
         const b: [number, number] = [door.x + dx, door.z + dz];
-        return plan.crossings.map(c => ({ ...c, a, b }));
+        return plan.crossings
+            .flatMap(c => (c.kind === 'drop' ? holeWays(s, door, c, inside) : [c]))
+            .map(c => ({ ...c, a, b }));
     });
 }
 

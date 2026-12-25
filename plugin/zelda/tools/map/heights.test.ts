@@ -90,6 +90,8 @@ function scene(): SceneData {
         actors: new Map(drawn.map((_, r) => [r, []])),
         otherSetupActors: new Map(),
         starts: [],
+        spawns: [],
+        mapRooms: [],
         pictures: [],
         transitionActors: [],
         exits: [],

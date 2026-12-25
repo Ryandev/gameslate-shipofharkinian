@@ -148,7 +148,9 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's walk graphs from the oot.o2r i
     const sw = (flag: number): [Condition, string] => [ootSwitchSetBy(DEKU_TREE, flag), LABELS.switch];
     const cleared = (room: number): [Condition, string] => [ootRoomClearedBy(DEKU_TREE, room), LABELS.clear];
 
-    /* OOT-11: the way between the floors is the drop from the lobby into room 3, the basement, and
+    const web = (flag: number): [Condition, string] => [ootSwitchSetBy(DEKU_TREE, flag), LABELS.web];
+
+    /* OOT-11: the way between the floors is the hole from the lobby into room 3, the basement, and
      * from there into room 9. Room 3's drawn extent holds its neighbours', so until floors were filed
      * by what each room draws it had none to walk, and none of these */
     it("OOT-10, OOT-11: Inside the Deku Tree: each floor's rooms and doors", () => {
@@ -162,7 +164,7 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's walk graphs from the oot.o2r i
                     [2, 1, 'door'],
                     [10, 0, 'door'],
                     [0, 10, 'door'],
-                    [0, '3 on l1', 'drop'],
+                    [0, '3 on l1', 'drop', ...web(0x05)],
                 ],
             },
             'deku_tree-l1': {
@@ -180,7 +182,10 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's walk graphs from the oot.o2r i
                     [7, 6, 'door'],
                     [4, 5, 'door', ...sw(0x04)],
                     [5, 4, 'door'],
-                    [3, 9, 'drop'],
+                    /* vines climb back up both holes */
+                    [3, '0 on l2', 'walk', ...web(0x05)],
+                    [3, 9, 'drop', ...web(0x06)],
+                    [9, 3, 'walk', ...web(0x06)],
                     [3, 7, 'walk'],
                     [7, 3, 'walk'],
                 ],

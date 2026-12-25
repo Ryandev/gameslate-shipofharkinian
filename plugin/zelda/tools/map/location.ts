@@ -12,6 +12,7 @@ import type { LayerFog } from './fog.js';
 import { sceneGeometry } from './geometry.js';
 import type { SceneGeom } from './geometry.js';
 import { floorEnds, heightsOf } from './heights.js';
+import { nameFloors, roomFloors } from './floor-names.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
 import { mmExitPins, mmHeartPieces } from './mm-pins.js';
@@ -20,6 +21,7 @@ import type { Triangle } from './floors.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { sceneCrossings, sceneNavs } from './nav.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
+import { ownExitWays } from './own-exits.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
 import { getSceneNumber } from './scene-numbers.js';
 import type { SceneData } from './scene-data.js';
@@ -184,6 +186,24 @@ function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
     }
 }
 
+/* every way between two of the scene's rooms: its doors', and its exits' that lead back into it */
+function waysBetweenRooms(ctx: Omit<Ctx, 'crossings'>): PlacedCrossing[] {
+    const { game, sceneNum, spec, data, scene } = ctx;
+    const doors = { game, sceneNum, sceneKey: spec.scene, doors: data.transitionActors };
+    const floorHeights = (r: number) => (scene.floors.byRoom.get(r) ?? []).flatMap(t => t.map(p => p.y));
+    const inside = { ...data, floorHeights };
+    return [...sceneCrossings(doors, inside), ...ownExitWays(doors, data)];
+}
+
+/* the scene's layers, named by the game's own floors where its map numbers them */
+function namedLayers({ game, spec, data, scene }: Omit<Ctx, 'crossings'>, byExtent: SceneGeom): LayerPlan[] {
+    const plans = planLayers(spec.id, byExtent, r => scene.rooms.get(r)?.ownMedY);
+    if (plans.length < 2) return plans;
+    const place = { game, locId: spec.id, sceneKey: spec.scene };
+    const floors = roomFloors(place, data.mapRooms, r => scene.rooms.get(r)?.medY);
+    return floors ? nameFloors(plans, floors) : plans;
+}
+
 /** Undefined when the scene has no floor to draw. */
 export function buildLocationMap(
     game: ZeldaGame,
@@ -200,7 +220,7 @@ export function buildLocationMap(
     const byExtent = sceneGeometry(data.collision, { boxes: data.roomBoxes, vertices: new Map() }, allRooms) ?? scene;
     const lowest = roomsByHeight(scene)[0];
     const sceneNum = getSceneNumber(game, spec);
-    const ctx: Ctx = {
+    const base = {
         game,
         spec,
         data,
@@ -208,9 +228,9 @@ export function buildLocationMap(
         sceneAffine: computeAffine(scene.bounds),
         refY: lowest ? lowest[1].medY : 0,
         sceneNum,
-        crossings: sceneCrossings({ game, sceneNum, sceneKey: spec.scene, doors: data.transitionActors }),
     };
-    const plans = planLayers(spec.id, byExtent, r => scene.rooms.get(r)?.ownMedY);
+    const ctx: Ctx = { ...base, crossings: waysBetweenRooms(base) };
+    const plans = namedLayers(base, byExtent);
     const navs = sceneNavs(scene.rooms, plans, ctx.crossings);
     const layers = plans.map((plan, i) => {
         const nav = navs[i];

@@ -18,8 +18,8 @@
   _(the maintainer, 2026-12-12, issue #13)_
 - **MM-07** A route on a Majora's Mask map goes up and down floors where the game joins two rooms
   on different floors: a door (locked ones naming what opens them, as MM-06), a staircase, a
-  sloped hall, or a hole dropped through (down only). Only joins the scene data holds count;
-  none is guessed from the geometry. _(the maintainer, 2026-12-12, issue #13: Woodfall Temple's
+  sloped hall, or a hole (up it too where the scene marks a wall there as climbed, MM-70). Only joins
+  the scene data holds count; none is guessed from the geometry. _(the maintainer, 2026-12-12, issue #13: Woodfall Temple's
   small-key door between rooms 1 and 3, the door between 5 and 6 and its staircases first)_
 - **MM-08** A reward given by count is listed by count, one line a tier with the count first: the
   bank's rewards under the rupees deposited (200, 5000), never in a sentence. _(the maintainer,
@@ -211,3 +211,10 @@
 - **MM-68** The Bottles card opens the six bottles: who gives each or which chest holds it, where, what it takes,
   and Show on map. Each is ticked by its giver's own flag or its chest, which the Song of Time keeps; the list is
   headed by the count of bottles held. _(the maintainer, 2026-12-25: "and bottles")_
+- **MM-69** Each floor of a temple's map is named by the floors the game's own map says its rooms are on, as
+  OOT-58: Woodfall Temple's are "2F", "1F" and "1F lower". A place whose floors the game doesn't number (the
+  Ancient Castle of Ikana, Pirates' Fortress, the Deku Shrine, the moon) keeps `B1/1F` and `2F+`, by height.
+  _(the maintainer, 2026-12-25)_
+- **MM-70** Every door, staircase, hall, hole, ladder, vine and lift between two of our floors is a link in the
+  walk data, as OOT-59, and so is a way out that leads back into the same place: the Ancient Castle of Ikana's
+  front hall, both ways, and the two holes in its roof, down only. _(the maintainer, 2026-12-25)_
