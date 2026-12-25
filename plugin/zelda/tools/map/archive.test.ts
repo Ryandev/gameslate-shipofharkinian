@@ -30,6 +30,7 @@ import { FAIRY_SETS } from '../../../2ship2harkinian/fairies.js';
 import { PIECES_OF_HEART } from '../../../2ship2harkinian/hearts.js';
 import { KEY_SETS } from '../../../2ship2harkinian/keys.js';
 import { SIZE_SETS } from '../../../2ship2harkinian/sizes.js';
+import { SKULLTULA_SET } from '../../../2ship2harkinian/skulltulas.js';
 import { MM_TEMPLES } from '../../../2ship2harkinian/temples.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
@@ -287,9 +288,9 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
     /* what a temple holds, pinned and listed: a pin with no row, a row whose pin is gone, or two that
      * disagree on the flag */
     const templeMaps = MM_TEMPLES.flatMap(t => (t.inverted === undefined ? [t.at] : [t.at, t.inverted]));
-    const pinnedAndListed = (label: string, rows: readonly CollectibleEntry[]) => {
+    const pinnedAndListed = (label: string, rows: readonly CollectibleEntry[], on: readonly string[] = templeMaps) => {
         const byText = (a: unknown, b: unknown) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1);
-        const pinned = templeMaps.flatMap(id =>
+        const pinned = on.flatMap(id =>
             pinsOf(maps(), id)
                 .filter(p => p.label.startsWith(label))
                 .map(p => [id, p.id, p.collectedBy]),
@@ -301,6 +302,13 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
     it('MM-65: every Stray Fairy on a temple’s map is on its list, by the same flag', () => {
         const { pinned, listed } = pinnedAndListed('Stray Fairy', FAIRY_SETS.flatMap(s => s.entries ?? []));
         expect(pinned).toHaveLength(75);
+        expect(listed).toEqual(pinned);
+    });
+
+    it('MM-85: every Gold Skulltula in the Spider Houses is on the list, by the same flag', () => {
+        const houses = ['swamp_spider_house', 'oceanside_spider_house'];
+        const { pinned, listed } = pinnedAndListed('Gold Skulltula', SKULLTULA_SET.entries ?? [], houses);
+        expect(pinned).toHaveLength(60);
         expect(listed).toEqual(pinned);
     });
 
