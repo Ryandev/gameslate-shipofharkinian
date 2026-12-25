@@ -151,7 +151,8 @@ function scene(): SceneData {
         spawns: [],
         mapRooms: [],
         pictures: [],
-        transitionActors: [],
+        /* an ordinary door between the hall and the room beside it */
+        transitionActors: [{ front: 0, back: 2, id: 0x0009, x: 1000, y: 0, z: 75, rotY: 0, params: 0 }],
         exits: [],
         roomBoxes: new Map(drawn.map((ts, r) => [r, box(ts)])),
         roomVertices: new Map(drawn.map((ts, r) => [r, verticesByPlace(ts.flat())])),
@@ -173,6 +174,19 @@ function layerOf(id: string) {
     if (!layer?.drawing.heights || others.length > 0) throw new Error(`no one shaded floor of ${id}`);
     return { ...layer, heights: decodeHeights(layer.drawing.heights.data) };
 }
+
+describe('OOT-61, MM-72: a way through names the room it leaves', () => {
+    const named = (id: string) => layerOf(id).nav.graph.links.map(l => [l.from, l.to, l.cell]);
+
+    it('on a map that hides rooms, so a hidden one’s ways out stay hidden', () => {
+        expect(named('fire_temple')).toEqual([[2, 0, 'room-2'], [0, 2, 'room-0']]);
+        const { exploredWhen } = layerOf('fire_temple').layer;
+        expect(Object.keys(exploredWhen ?? {})).toEqual(expect.arrayContaining(['room-0', 'room-2']));
+    });
+    it('and none on a map that hides nothing', () => {
+        expect(named('gerudo_training_ground')).toEqual([[2, 0, undefined], [0, 2, undefined]]);
+    });
+});
 
 describe('OOT-35, MM-33: a map’s floors with their heights', () => {
     const fire = layerOf('fire_temple');

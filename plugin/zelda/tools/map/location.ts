@@ -19,7 +19,7 @@ import { mmExitPins, mmHeartPieces } from './mm-pins.js';
 import { roomOf } from './floors.js';
 import type { Triangle } from './floors.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
-import { sceneCrossings, sceneNavs } from './nav.js';
+import { navInCells, sceneCrossings, sceneNavs } from './nav.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
 import { ownExitWays } from './own-exits.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
@@ -149,7 +149,7 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
         landmarks: [...calibrationLandmarks(triple), ...pins.map(p => pinOnLayer(p, fog))],
         ...(fog ? { exploredWhen: fog.exploredWhen } : {}),
     };
-    return { plan, layer, drawing, affine, nav, fog };
+    return { plan, layer, drawing, affine, nav: fog ? navInCells(nav) : nav, fog };
 }
 
 /* the scene's exits and Pieces of Heart lying in the open */

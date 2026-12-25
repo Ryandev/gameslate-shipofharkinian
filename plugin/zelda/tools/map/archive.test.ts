@@ -5,6 +5,7 @@ import {
     LocationMetaSchema,
     NavGraphSchema,
     navGraphProblems,
+    navLinkCellProblems,
     signedTriangleArea2D,
     worldToMapPoint,
     type CollectibleEntry,
@@ -126,6 +127,12 @@ function checkNavs(locId: string, map: LocationMap): void {
     for (const l of map.layers) expect(NavGraphSchema.parse(l.nav.graph)).toEqual(l.nav.graph);
     const graphs = Object.fromEntries(map.layers.map(l => [l.layer.id, l.nav.graph]));
     expect(navGraphProblems(graphs), locId).toEqual([]);
+    expect(navLinkCellProblems(locId, graphs, map.layers.map(l => l.layer))).toEqual([]);
+    /* OOT-61, MM-72: each names the room it leaves, on a map that hides rooms and on no other */
+    for (const { layer, nav } of map.layers) {
+        const rooms = nav.graph.links.map(l => (layer.exploredWhen ? `room-${nav.rooms[l.from]}` : undefined));
+        expect(nav.graph.links.map(l => l.cell), layer.id).toEqual(rooms);
+    }
 }
 
 const referenceLocations = (game: ZeldaGame): Record<string, { map?: { layers: MapLayer[] } }> =>

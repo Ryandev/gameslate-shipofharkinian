@@ -57,7 +57,8 @@ lines where they end, which the app shades by their height next to Link (OOT-35,
 names its room, so the app leaves a hidden room's out. An older core can't write that file, and
 the dungeon's map with it; and one older than 0.34.0 would draw the enemies of a hidden room, whose live
 actors each name their room too (OOT-41, MM-38). How to Play's rows name their buttons (PAD-01), which
-a core older than 0.36.0 refuses, so the plugin declares `minSdk` 0.36.0.
+a core older than 0.36.0 refuses; and each way between a dungeon's rooms names the room it leaves (OOT-61, MM-72),
+which one older than 0.39.0 drops, so the plugin declares `minSdk` 0.39.0.
 
 A build makes the place Link is in first, its plain map and then its detailed one, then every other
 place's plain map, all the pictures, the other detailed maps, and last Ocarina's check notes (OOT-32, MM-31). Each of a place's two

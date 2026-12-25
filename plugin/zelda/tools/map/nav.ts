@@ -1,4 +1,5 @@
-import type { NavGraph, NavLink } from '@gameslate/sdk';
+import { guardNotNull, type NavGraph, type NavLink } from '@gameslate/sdk';
+import { cellId } from '../../live.js';
 import type { RoomGeom } from './geometry.js';
 import { doorPlan, doorYaw } from './door-rules.js';
 import type { Crossing, DoorScene } from './door-rules.js';
@@ -46,6 +47,17 @@ export interface LayerNav {
     graph: NavGraph;
     /** area index → room number */
     rooms: number[];
+}
+
+/** The graph of a map that hides rooms: each way through names the cell of the room it leaves, so the app
+ * keeps its tag back with the room (the core's MAP-340). */
+export function navInCells({ graph, rooms }: LayerNav): LayerNav {
+    const links = graph.links.map(l => {
+        const room = rooms[l.from];
+        guardNotNull(room, `a way through leaves area ${l.from}, which is no room`);
+        return { ...l, cell: cellId([room]) };
+    });
+    return { graph: { ...graph, links }, rooms };
 }
 
 /** A layer as the walk graphs see it: its map id and the rooms the map puts on it. */
