@@ -258,7 +258,7 @@
 - **OOT-120** Each boss has one pin, in its lair, where the game stands it: the eight temples', Ganondorf and Ganon. It
   is ticked "Beaten" by the game's own record of the win (the lair's clear flag; the last two keep none, so are
   never ticked). Its name waits, below the spoiler level "Everything", until Link has been in the lair: he is there,
-  the fight is on record as begun, or it is won. _(the lead's sweep, 2026-12-25: no boss had a pin)_
+  the fight is on record as begun (but in a Boss Rush, which starts with all of them marked so), or it is won. _(the lead's sweep, 2026-12-25: no boss had a pin)_
 - **OOT-121** A chest that the game fills differently for the child and the adult is named by the Piece of Heart it holds in
   either: the one on the roofs of Gerudo's Fortress read "Odd Mushroom Chest". _(the lead's sweep, 2026-12-25)_
 - **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip

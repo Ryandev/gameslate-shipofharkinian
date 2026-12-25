@@ -74,22 +74,46 @@ describe('MM-121: what a way back into the same place is called', () => {
     ];
     const whole = floors.slice(0, 1).map(f => ({ ...f, rooms: [0, 1, 2] }));
 
-    it('names the floor it leads to', () => {
-        const to = entrance(0x1a, 1);
-        expect(ownExitLabel(s, data(to), floors)(to)).toBe('Way to 2F');
+    const canyon = { game: 'mm', sceneKey: 'Z2_IKANA' } as const;
+    const [low, high] = floors;
+    const [all] = whole;
+    /* a second way out at x 800, by where spawn 1 puts him, leading to spawn 0, by the first */
+    const tunnel = (first: number, second: number): SceneData => {
+        const one = data(first);
+        return {
+            ...one,
+            collision: {
+                ...one.collision,
+                vertices: [...one.collision.vertices, v(900, 0, 100), v(1000, 0, 100), v(900, 0, 140)],
+                polys: [...one.collision.polys, { type: 1, vertices: [3, 4, 5], normalY: 1 }],
+                surfaces: [1 << 8, 2 << 8],
+            },
+            exits: [first, second],
+        };
+    };
+
+    it('names the floor it leads to, unless it is drawn on that one', () => {
+        const up = entrance(0x1a, 1);
+        const same = entrance(0x1a, 0);
+        expect(ownExitLabel(s, data(up), floors)(up, low)).toBe('Way to 2F');
+        expect(ownExitLabel(s, data(up), floors)(up, high)).toBe('Turns you back');
+        expect(ownExitLabel(s, data(same), floors)(same, low)).toBe('Turns you back');
     });
 
-    it('is a way through at the mouth of another, and turns him back anywhere else', () => {
-        const canyon = { game: 'mm', sceneKey: 'Z2_IKANA' } as const;
-        const near = entrance(0x10, 0);
-        const far = entrance(0x10, 1);
-        expect(ownExitLabel(canyon, data(near), whole)(near)).toBe('Way through');
-        expect(ownExitLabel(canyon, data(far), whole)(far)).toBe('Turns you back');
+    it('is a way through at the mouth of another, never at its own, and turns him back anywhere else', () => {
+        const [near, far] = [entrance(0x10, 0), entrance(0x10, 1)];
+        const label = ownExitLabel(canyon, tunnel(far, near), whole);
+        expect([label(far, all), label(near, all)]).toEqual(['Way through', 'Way through']);
+        /* the only mouth near where it leads is its own: a pit by the start */
+        expect(ownExitLabel(canyon, data(near), whole)(near, all)).toBe('Turns you back');
+        expect(ownExitLabel(canyon, data(far), whole)(far, all)).toBe('Turns you back');
+        /* and one out of the place near it is no mouth of a tunnel */
+        expect(ownExitLabel(canyon, tunnel(far, entrance(0x34, 0)), whole)(far, all)).toBe('Turns you back');
     });
 
     it('leaves every other way out its own name', () => {
         const out = entrance(0x10, 1);
-        expect(ownExitLabel(s, data(out), floors)(out)).toBeUndefined();
-        expect(ownExitLabel({ ...s, game: 'oot' }, data(out), floors)(entrance(0x1a, 1))).toBeUndefined();
+        expect(ownExitLabel(s, data(out), floors)(out, low)).toBeUndefined();
+        expect(ownExitLabel({ ...s, game: 'oot' }, data(out), floors)(entrance(0x1a, 1), low)).toBeUndefined();
     });
 });

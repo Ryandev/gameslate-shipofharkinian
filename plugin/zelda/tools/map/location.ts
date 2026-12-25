@@ -12,6 +12,7 @@ import { cellRooms, layerFog, pinOnLayer } from './fog.js';
 import type { LayerFog } from './fog.js';
 import { sceneGeometry } from './geometry.js';
 import type { SceneGeom } from './geometry.js';
+import type { WayOutPlace } from './exit-pins.js';
 import { floorEnds, heightsOf } from './heights.js';
 import { nameFloors, roomFloors } from './floor-names.js';
 import { planLayers, roomsByHeight } from './layers.js';
@@ -158,7 +159,10 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
 }
 
 /* the scene's boss, exits and Pieces of Heart lying in the open */
-function sceneWidePins({ game, spec, sceneNum, data }: Ctx, layers: readonly BuiltLayer[]): MapLandmark[] {
+function sceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): MapLandmark[] {
+    const { game, spec, sceneNum, data } = ctx;
+    const plans = layers.map(l => l.plan);
+    const ownLabel = ownExitLabel({ game, sceneKey: spec.scene }, data, plans);
     const rooms = { vertices: data.roomVertices, doors: data.transitionActors };
     const boss = bossPins({ game, locationId: spec.id, sceneNum, actors: data.actors });
     return game === 'mm'
@@ -167,11 +171,7 @@ function sceneWidePins({ game, spec, sceneNum, data }: Ctx, layers: readonly Bui
               ...mmExitPins(data.collision, data.exits, {
                   rooms,
                   walked: exit => isWalkedExit(spec.scene, exit),
-                  ownLabel: ownExitLabel(
-                      { game, sceneKey: spec.scene },
-                      data,
-                      layers.map(l => l.plan),
-                  ),
+                  ownLabel: (entrance, at) => ownLabel(entrance, layerOf(ctx, layers, at)?.plan),
               }),
               ...mmPortalPins(data.exits, data.actors),
               ...mmGibdoPins(sceneNum, data.actors),
@@ -193,7 +193,7 @@ function roomBoundPins({ game, sceneNum, data }: Ctx): MapLandmark[] {
 /* the layers a scene-wide pin may go on: its room's where every room has a map of its own; else those
  * that draw the rooms it is in, whatever its height (a way out can hang over the floor below, a target
  * as high as the floor above); else all */
-function layersFor({ data }: Ctx, layers: readonly BuiltLayer[], { cell, world }: MapLandmark): readonly BuiltLayer[] {
+function layersFor({ data }: Ctx, layers: readonly BuiltLayer[], { cell, world }: WayOutPlace): readonly BuiltLayer[] {
     if (layers.every(l => l.plan.ownAffine !== undefined)) {
         const [x, y, z] = world;
         const at = { x, y, z };
@@ -206,10 +206,13 @@ function layersFor({ data }: Ctx, layers: readonly BuiltLayer[], { cell, world }
     return drawing.length > 0 ? drawing : layers;
 }
 
-/* each on the one of those its height falls in */
+/* the one of those its height falls in */
+const layerOf = (ctx: Ctx, layers: readonly BuiltLayer[], at: WayOutPlace): BuiltLayer | undefined =>
+    layerForPin(layersFor(ctx, layers, at), at.world);
+
 function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
     for (const pin of [...sceneWidePins(ctx, layers), ...roomBoundPins(ctx)]) {
-        const on = layerForPin(layersFor(ctx, layers, pin), pin.world);
+        const on = layerOf(ctx, layers, pin);
         on?.layer.landmarks.push(pinOnLayer(pin, on.fog));
     }
 }

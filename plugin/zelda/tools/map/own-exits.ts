@@ -75,28 +75,39 @@ export function ownExitWays(s: DoorScene, data: SceneData): PlacedCrossing[] {
     });
 }
 
+interface Floor {
+    name: string;
+    rooms: readonly number[];
+}
+
 /**
  * What a way back into the scene is called, since "Exit to" where Link already is says nothing: the floor
- * it leads to, "Way through" when he comes out by another such way (a tunnel's two mouths), else "Turns you
- * back" (a current, a pit or a wrong turn puts him where he came in). Undefined for any other exit.
+ * it leads to when it isn't the one the way is drawn on (`from`), "Way through" when he comes out by
+ * another such way (a tunnel's two mouths), else "Turns you back" (a current, a pit or a wrong turn puts
+ * him where he came in). Undefined for any other exit.
  */
 export function ownExitLabel(
     s: SceneOf,
     data: SceneData,
-    floors: readonly { name: string; rooms: readonly number[] }[],
-): (entrance: number) => string | undefined {
+    floors: readonly Floor[],
+): (entrance: number, from: Floor | undefined) => string | undefined {
     const own = OWN_ENTRANCE_SCENE[s.sceneKey] ?? ONE_FLOOR_ENTRANCE_SCENE[s.sceneKey];
     if (s.game !== 'mm' || own === undefined) return () => undefined;
-    const isOwn = (exit: number) => leadsTo(own, data.exits[exit - 1] ?? -1);
-    const mouths = waysOutByExit(data.collision)
-        .filter(([exit]) => isOwn(exit))
-        .flatMap(([, ways]) => ways.map(w => opening(w).mid));
-    return entrance => {
+    const mouths = waysOutByExit(data.collision).flatMap(([exit, ways]) =>
+        ways.map(w => ({ leadsTo: data.exits[exit - 1] ?? -1, at: opening(w).mid })),
+    );
+    return (entrance, from) => {
         if (!leadsTo(own, entrance)) return undefined;
         const { room, at } = landing(s, data, entrance);
-        const floor = floors.find(f => f.rooms.includes(room));
-        if (floors.length > 1 && floor) return `Way to ${floor.name}`;
-        const atMouth = mouths.some(m => Math.hypot(m.x - at.x, m.y - at.y, m.z - at.z) < MOUTH_REACH);
-        return atMouth ? 'Way through' : 'Turns you back';
+        const to = floors.find(f => f.rooms.includes(room));
+        if (to && to !== from) return `Way to ${to.name}`;
+        /* a way out near where it leads itself is no second mouth */
+        const atAnother = mouths.some(
+            m =>
+                leadsTo(own, m.leadsTo) &&
+                m.leadsTo !== entrance &&
+                Math.hypot(m.at.x - at.x, m.at.y - at.y, m.at.z - at.z) < MOUTH_REACH,
+        );
+        return atAnother ? 'Way through' : 'Turns you back';
     };
 }

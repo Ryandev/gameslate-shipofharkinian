@@ -38,7 +38,7 @@ const state = (over: Partial<GameState>): GameState => ({
     inventory: [],
     counters: {},
     objectives: {},
-    flags: {},
+    flags: { randomizer: false },
     flagSets: { clears: Array<number>(500).fill(0), eventChkInf: Array<number>(28).fill(0), weekEvents: Array<number>(100).fill(0) },
     ...over,
 });
@@ -70,7 +70,12 @@ describe('OOT-120: a boss has a pin in its lair, named once met', () => {
         expect(pin.spoilerFree).toBeUndefined();
         expect(isMet(pin.revealWhen, state({}))).toBe(false);
         expect(isMet(pin.revealWhen, state({ locationId }))).toBe(true);
-        if (begun !== undefined) expect(isMet(pin.revealWhen, withBit('eventChkInf', begun >> 3, 1 << (begun & 7)))).toBe(true);
+        if (begun !== undefined) {
+            const fought = withBit('eventChkInf', begun >> 3, 1 << (begun & 7));
+            expect(isMet(pin.revealWhen, fought)).toBe(true);
+            /* a Boss Rush starts with every fight marked begun */
+            expect(isMet(pin.revealWhen, { ...fought, flags: { randomizer: true } })).toBe(false);
+        }
         const won = withBit('clears', sceneNum * 4, 1 << ROOM);
         const isRecorded = !['ganondorf_boss', 'ganon_boss'].includes(locationId);
         expect(isMet(pin.collectedBy, won)).toBe(isRecorded);
@@ -113,9 +118,11 @@ describe('MM-120: a boss has a pin in its lair, named once met', () => {
         expect(isMet(pin.collectedBy, won)).toBe(true);
         expect(isMet(pin.revealWhen, won)).toBe(true);
         /* the Song of Time brings the boss back: still named, no longer beaten */
-        const nextCycle = state({ inventory: [remains] });
+        const nextCycle = state({ inventory: [remains], variant: 'vanilla' });
         expect(isMet(pin.collectedBy, nextCycle)).toBe(false);
         expect(isMet(pin.revealWhen, nextCycle)).toBe(true);
+        /* a randomizer's save, where they may come from anywhere, reads as another variant */
+        expect(isMet(pin.revealWhen, { ...nextCycle, variant: 'other' })).toBe(false);
     });
 
     it('covers every lair; Wart is an enemy as any other', () => {

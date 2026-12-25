@@ -1,6 +1,7 @@
 import type { Condition, MapLandmark } from '@gameslate/sdk';
-import { ootRoomClearedBy } from '../zelda/live.js';
+import { ootEventChkInf, ootRoomClearedBy } from '../zelda/live.js';
 import type { BossLair } from '../zelda/tools/map/boss-pins.js';
+import { NOT_SHUFFLED } from './catalogue/master-quest.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 
 /*
@@ -29,9 +30,8 @@ export const OOT_BOSS_LAIRS: Readonly<Record<string, OotBoss>> = {
     ganon_boss: { actorId: 0x17a, unrecorded: true },
 };
 
-const eventSet = (flag: number): Condition => ({
-    bit: { set: 'eventChkInf', index: flag >> 3, mask: 1 << (flag & 7) },
-});
+/* a Boss Rush starts with every fight marked begun (BossRush_InitSave) */
+const begun = (flag: number): Condition => ({ all: [NOT_SHUFFLED, ootEventChkInf(flag)] });
 
 /** What a lair's boss pin says of the fight: its name waits until Link has stood in the lair. */
 export function ootBossStatus(
@@ -46,7 +46,7 @@ export function ootBossStatus(
         revealWhen: {
             any: [
                 { at: locationId },
-                ...(boss.begunFlag === undefined ? [] : [eventSet(boss.begunFlag)]),
+                ...(boss.begunFlag === undefined ? [] : [begun(boss.begunFlag)]),
                 ...(beaten ? [beaten] : []),
             ],
         },

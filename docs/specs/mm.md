@@ -263,10 +263,10 @@
 - **MM-120** Each temple's boss, and Majora, has one pin, in its lair, where the game stands it. It is ticked "Beaten"
   by the temple's cleared week event, which the Song of Time takes back as it brings the boss back; Majora leaves no
   record, so is never ticked. Its name waits, below the spoiler level "Everything", until Link is in the lair, has
-  won, or holds its remains. Wart, in a temple's and a shrine's own room, is an enemy's pin as any other is.
+  won, or holds its remains (but in a randomizer, which may hand them out anywhere). Wart, in a temple's and a shrine's own room, is an enemy's pin as any other is.
   _(the lead's sweep, 2026-12-25: no boss had a pin)_
-- **MM-121** No way out is called "Exit to" the place Link is already in: one that leads to another floor says
-  "Way to" that floor, a tunnel's two mouths say "Way through", and a current, a pit or a wrong turn that puts him
+- **MM-121** No way out is called "Exit to" the place Link is already in: one that leads to another floor than its
+  pin's says "Way to" that floor, a tunnel's two mouths say "Way through", and a current, a pit or a wrong turn that puts him
   where he came in says "Turns you back". The portals out of the Moon's four trials are pinned, and an exit none of his
   steps take (the end of a boat ride, a scene or a race) isn't. _(the lead's sweep, 2026-12-25)_
 - **MM-122** Nothing is pinned, and no floor drawn, for a room that only stands in for Stone Tower Temple the other

@@ -1,7 +1,7 @@
 import type { MapLandmark } from '@gameslate/sdk';
 import { cellId, mmCollectedBy, mmSavedSwitchSetBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
 import type { Collision } from './collision.js';
-import { exitPins, type WayOutRooms } from './exit-pins.js';
+import { exitPins, type WayOutPlace, type WayOutRooms } from './exit-pins.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import type { ActorSpawn } from './scene-commands.js';
 
@@ -164,11 +164,11 @@ export const mmExitPins = (
         walked = () => true,
     }: {
         rooms: WayOutRooms;
-        ownLabel?: (entrance: number) => string | undefined;
+        ownLabel?: (entrance: number, at: WayOutPlace) => string | undefined;
         walked?: (exit: number) => boolean;
     },
 ): MapLandmark[] =>
-    exitPins(col, exits, { nameOf: entrance => ({ label: ownLabel(entrance) ?? mmExitLabel(entrance) }), rooms, walked });
+    exitPins(col, exits, { nameOf: (entrance, at) => ({ label: ownLabel(entrance, at) ?? mmExitLabel(entrance) }), rooms, walked });
 
 /* the first exit of a scene that Link's own steps don't take (Player_HandleExitsAndVoids, 2 Ship 2
  * Harkinian 4.0.2) */

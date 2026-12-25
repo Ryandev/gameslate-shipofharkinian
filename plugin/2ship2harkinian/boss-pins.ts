@@ -10,6 +10,9 @@ import { PIN_CATEGORIES } from './pin-categories.js';
  * nothing, so its pin is never ticked.
  */
 
+/* a randomizer may hand Link any boss's remains */
+const AS_MADE: Condition = { variant: 'vanilla' };
+
 interface MmBoss extends BossLair {
     won?: { cleared: Condition; remains: string };
 }
@@ -29,7 +32,7 @@ export function mmBossStatus(locationId: string): Pick<MapLandmark, 'category' |
     const { won } = boss;
     return {
         category: PIN_CATEGORIES.bosses,
-        revealWhen: { any: [{ at: locationId }, ...(won ? [won.cleared, { has: won.remains }] : [])] },
+        revealWhen: { any: [{ at: locationId }, ...(won ? [won.cleared, { all: [AS_MADE, { has: won.remains }] }] : [])] },
         ...(won ? { collectedBy: won.cleared } : {}),
     };
 }
