@@ -197,6 +197,24 @@ describe('roomPins', () => {
         expect(one([a, { ...a, x: 500 }]).map(p => p.id)).toEqual([id, `${id}_act_r0_1`]);
     });
 
+    it('OOT-121: a chest that holds a Piece of Heart in another setup is named by it', () => {
+        const holding = (item: number) => actor(0x000a, (item << 5) | 3);
+        const named = (main: number, other: number) =>
+            roomPins({
+                game: 'oot',
+                sceneKey: 'S',
+                sceneNum: 5,
+                actors: new Map([[0, [holding(main)]]]),
+                otherSetupActors: new Map([[0, [holding(other)]]]),
+                rooms: [0],
+                inBounds: () => true,
+                hidesRooms: false,
+            }).map(p => [p.id, p.label, p.kind]);
+        const heart = ['chest_3', 'Piece of Heart Chest', 'objective'];
+        expect(named(0x1f, 0x3e)).toEqual([heart]);
+        expect(named(0x3e, 0x1f)).toEqual([heart]);
+    });
+
     it("pins the chests and tokens of a room's other setups once, and none of their creatures", () => {
         const chest = (flag: number, x: number) => actor(0x000a, (0x48 << 5) | flag, x);
         const nightToken = actor(0x0095, 0xb104, 300);

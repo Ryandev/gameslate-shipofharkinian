@@ -208,6 +208,11 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
         expect(pins.some(p => p.kind === 'enemy')).toBe(true);
     });
 
+    it("OOT-121: the chest on the roofs of Gerudo's Fortress is the Piece of Heart's", () => {
+        const chests = pinsOf(maps(), 'gerudos_fortress').filter(p => p.id.startsWith('chest_'));
+        expect(chests.map(p => [p.label, p.kind])).toEqual([['Piece of Heart Chest', 'objective']]);
+    });
+
     /* what the scene's own data holds, by id, against what reached its map */
     const lostPins = (wanted: (data: SceneData, spec: SceneSpec) => MapLandmark[]): string[] => {
         const base = openArchive(ARCHIVES.oot ?? '');
