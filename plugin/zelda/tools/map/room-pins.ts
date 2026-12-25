@@ -21,6 +21,7 @@ import {
     ootKeeseLabel,
 } from '../../live.js';
 import { roundTo } from './affine.js';
+import { cellId } from './fog.js';
 import { mmEnemyGoneWhen, ootEnemyGoneWhen } from './enemy-gone.js';
 import { mmCollectible } from './mm-collectibles.js';
 import type { MmCollectible } from './mm-collectibles.js';
@@ -176,6 +177,12 @@ export function classifyActor(
         : classifyMmActor(sceneKey, actor);
 }
 
+/** A pin and the rooms whose actor lists hold it: an actor by a door is often in both rooms' lists. */
+interface RoomPin {
+    pin: MapLandmark;
+    rooms: Set<number>;
+}
+
 export interface RoomPinsInput {
     game: ZeldaGame;
     sceneKey: string;
@@ -189,9 +196,9 @@ export interface RoomPinsInput {
     inBounds: (wx: number, wz: number, margin: number) => boolean;
 }
 
-/** Same label within `dist` of a pin already placed (pins hold rounded positions). */
-const isDuplicate = (pins: readonly MapLandmark[], label: string, a: ActorSpawn, dist: number) =>
-    pins.some(p => p.label === label && Math.hypot(a.x - p.world[0], a.z - p.world[2]) < dist);
+/** The pin already placed with this label within `dist` (pins hold rounded positions). */
+const findDuplicate = (pins: readonly RoomPin[], label: string, a: ActorSpawn, dist: number) =>
+    pins.find(({ pin }) => pin.label === label && Math.hypot(a.x - pin.world[0], a.z - pin.world[2]) < dist);
 
 /*
  * A chest's or token's pin is known by its flag, so the check notes (built from Ship of
@@ -219,10 +226,10 @@ function trackedPin(
     return undefined;
 }
 
-function mainSetupPins(input: RoomPinsInput): MapLandmark[] {
+function mainSetupPins(input: RoomPinsInput): RoomPin[] {
     const { game, sceneKey, actors, rooms, inBounds } = input;
     const enemyGoneWhen = game === 'oot' ? ootEnemyGoneWhen : mmEnemyGoneWhen;
-    const pins: MapLandmark[] = [];
+    const pins: RoomPin[] = [];
     for (const r of rooms) {
         (actors.get(r) ?? []).forEach((a, idx) => {
             if (!inBounds(a.x, a.z, PIN_MARGIN)) return;
@@ -233,16 +240,21 @@ function mainSetupPins(input: RoomPinsInput): MapLandmark[] {
                 kind === 'enemy' || kind === 'npc' ? CREATURE_DEDUP_DIST : OBJECT_DEDUP_DIST;
             const actorId = `act_r${r}_${idx}`;
             const tracked = trackedPin(input, actor);
-            const taken = tracked !== undefined && pins.some(p => p.id === tracked.id);
+            const taken = tracked !== undefined && pins.some(p => p.pin.id === tracked.id);
             /* a flag of its own is a find of its own, however near the last one */
-            if ((tracked === undefined || taken) && isDuplicate(pins, label, a, dist)) return;
+            const same = tracked === undefined || taken ? findDuplicate(pins, label, a, dist) : undefined;
+            if (same) {
+                same.rooms.add(r);
+                return;
+            }
             const goneWhen = kind === 'enemy' ? enemyGoneWhen(input.sceneNum, r, a) : undefined;
-            pins.push({
+            const pin: MapLandmark = {
                 id: tracked === undefined ? actorId : taken ? `${tracked.id}_${actorId}` : tracked.id,
                 ...pinBody(actor, a),
                 ...(tracked ? { collectedBy: tracked.collectedBy } : {}),
                 ...(goneWhen ? { hiddenWhen: goneWhen } : {}),
-            });
+            };
+            pins.push({ pin, rooms: new Set([r]) });
         });
     }
     return pins;
@@ -258,25 +270,37 @@ const pinBody = ({ label, kind, spoilerFree }: ActorPin, a: ActorSpawn) => ({
 /*
  * Only the chests and tokens of the other setups (OoT's night and adult ones) are pinned: they
  * are checks the player can still find, known by their flag. Their enemies and NPCs belong to
- * another age or time of day, so they stay off. A flag already pinned is the same check.
+ * another age or time of day, so they stay off. A flag already pinned is the same check, seen from
+ * this room too.
  */
-function otherSetupPins(input: RoomPinsInput, pins: readonly MapLandmark[]): MapLandmark[] {
+function otherSetupPins(input: RoomPinsInput, pins: readonly RoomPin[]): RoomPin[] {
     const { game, sceneKey, otherSetupActors, rooms, inBounds } = input;
-    const ids = new Set(pins.map(p => p.id));
-    const out: MapLandmark[] = [];
+    const byId = new Map(pins.map(p => [p.pin.id, p]));
+    const out: RoomPin[] = [];
     for (const r of rooms) {
         for (const a of otherSetupActors.get(r) ?? []) {
             const actor = inBounds(a.x, a.z, PIN_MARGIN) && classifyActor(game, sceneKey, a);
             const tracked = actor ? trackedPin(input, actor) : undefined;
-            if (!actor || !tracked || ids.has(tracked.id)) continue;
-            ids.add(tracked.id);
-            out.push({ id: tracked.id, ...pinBody(actor, a), collectedBy: tracked.collectedBy });
+            if (!actor || !tracked) continue;
+            const same = byId.get(tracked.id);
+            if (same) {
+                same.rooms.add(r);
+                continue;
+            }
+            const pin = { id: tracked.id, ...pinBody(actor, a), collectedBy: tracked.collectedBy };
+            const placed: RoomPin = { pin, rooms: new Set([r]) };
+            byId.set(tracked.id, placed);
+            out.push(placed);
         }
     }
     return out;
 }
 
+/** Each pin names the cell of the rooms that list it; `pinOnLayer` keeps it where the map hides rooms. */
 export function roomPins(input: RoomPinsInput): MapLandmark[] {
     const pins = mainSetupPins(input);
-    return [...pins, ...otherSetupPins(input, pins)];
+    return [...pins, ...otherSetupPins(input, pins)].map(({ pin, rooms }) => ({
+        ...pin,
+        cell: cellId([...rooms].sort((a, b) => a - b)),
+    }));
 }

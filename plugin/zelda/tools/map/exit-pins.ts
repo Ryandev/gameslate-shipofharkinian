@@ -2,7 +2,9 @@ import { append, type MapLandmark } from '@gameslate/sdk';
 import { roundTo } from './affine.js';
 import type { Collision, Vec3 } from './collision.js';
 import { exitIndexOf } from './collision.js';
-import { boxOf, type Box } from './floors.js';
+import { boxOf, placeOf, type Box, type DrawnRooms } from './floors.js';
+import { cellId } from './fog.js';
+import type { TransitionActor } from './scene-commands.js';
 
 /** What an exit is called, when that's safe to say (absent: from the start), and when it's not there. */
 export interface ExitName extends Pick<MapLandmark, 'revealWhen' | 'hiddenWhen'> {
@@ -51,16 +53,41 @@ function waysOut(polygons: readonly Vec3[][]): Vec3[][] {
     return ways;
 }
 
+/** What tells the room of a way out: what each room draws, and the doors, each naming its two rooms. */
+export interface WayOutRooms {
+    vertices: DrawnRooms['vertices'];
+    doors: readonly Pick<TransitionActor, 'front' | 'back' | 'x' | 'y' | 'z'>[];
+}
+
+/* a boss's door stands this near the way out behind it; no other way out has a door as near */
+const DOOR_REACH = 200;
+const DOOR_STEP = 100;
+
+/**
+ * The rooms a way out is in: those that draw a corner of it, and the two of the one door beside it, so a
+ * boss's door shows from the side Link comes to it by. None when neither tells: rooms' extents overlap, so
+ * they don't say.
+ */
+export function roomsOfWayOut(corners: readonly Vec3[], { vertices, doors }: WayOutRooms): number[] {
+    const drawing = [...vertices].filter(([, drawn]) => corners.some(p => drawn.has(placeOf(p)))).map(([room]) => room);
+    const beside = doors.filter(d =>
+        corners.some(p => Math.hypot(p.x - d.x, p.z - d.z) <= DOOR_REACH && Math.abs(p.y - d.y) <= DOOR_STEP),
+    );
+    const [door] = beside.length === 1 ? beside : [];
+    const byDoor = [door?.front, door?.back].filter(r => typeof r === 'number');
+    return [...new Set([...drawing, ...byDoor])].sort((a, b) => a - b);
+}
+
 /**
  * One pin per way out the scene's collision holds (its polygons that load another scene), at the
  * mean of their corners. One exit can be in many places (every grotto's, the Lost Woods' wrong
  * turns): the first keeps the exit's own id. `exits` is the scene's exit list: collision exit n
- * leads to entrance exits[n - 1].
+ * leads to entrance exits[n - 1]. Each names the cell of the rooms it is in, where they can be told.
  */
 export function exitPins(
     col: Collision,
     exits: readonly number[],
-    nameOf: (entrance: number) => ExitName,
+    { nameOf, rooms }: { nameOf: (entrance: number) => ExitName; rooms: WayOutRooms },
 ): MapLandmark[] {
     const polygons = new Map<number, Vec3[][]>();
     for (const p of col.polys) {
@@ -78,15 +105,17 @@ export function exitPins(
             const entrance = exits[exit - 1];
             if (entrance === undefined) throw new Error(`exit ${exit} is not in the exit list`);
             const { label, revealWhen, hiddenWhen } = nameOf(entrance);
-            return waysOut(list).map(
-                (pts, i): MapLandmark => ({
+            return waysOut(list).map((pts, i): MapLandmark => {
+                const inRooms = roomsOfWayOut(pts, rooms);
+                return {
                     id: i === 0 ? `ex_${exit}` : `ex_${exit}_${i + 1}`,
                     label,
                     world: [mean(pts, p => p.x), mean(pts, p => p.y), mean(pts, p => p.z)],
                     kind: 'exit',
                     ...(revealWhen ? { revealWhen } : { spoilerFree: true }),
                     ...(hiddenWhen ? { hiddenWhen } : {}),
-                }),
-            );
+                    ...(inRooms.length > 0 ? { cell: cellId(inRooms) } : {}),
+                };
+            });
         });
 }

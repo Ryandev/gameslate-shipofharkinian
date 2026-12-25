@@ -4,6 +4,8 @@ import type { Collision } from './collision.js';
 import { ootExitName, ootExitPins, ootHeartPieces } from './oot-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
+const NO_ROOMS = { vertices: new Map(), doors: [] };
+
 const state = (over: Partial<GameState>): GameState => ({
     phase: 'in_stage',
     provenance: { source: 'ram', asOf: 0 },
@@ -79,7 +81,7 @@ it('OOT-26: pins an exit where its polygons are, spoiler-free only when its name
         surfaces: [0, 1 << 8, 2 << 8],
         waterBoxes: [],
     };
-    const pins = ootExitPins(col, [0x209, 0x169], 'lost_woods');
+    const pins = ootExitPins(col, [0x209, 0x169], { placeId: 'lost_woods', rooms: NO_ROOMS });
     expect(pins[0]).toEqual({
         id: 'ex_1',
         label: 'Exit to Kokiri Forest',
@@ -105,7 +107,7 @@ it("OOT-26: takes the child's shop doors off the Market once it lies in ruins", 
     };
     const exits = [0x033, 0x138, 0x171, 0x530];
     const shown = (placeId: string, isAdult: boolean) =>
-        ootExitPins(col, exits, placeId)
+        ootExitPins(col, exits, { placeId, rooms: NO_ROOMS })
             .filter(p => !p.hiddenWhen || evaluate(p.hiddenWhen, state({ flags: { is_adult: isAdult } })) !== 'met')
             .map(p => p.label);
     const left = ['Exit to Market Entrance', 'Exit to the castle grounds', 'Exit to Temple of Time Courtyard'];

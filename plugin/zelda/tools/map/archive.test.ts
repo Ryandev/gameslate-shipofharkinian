@@ -201,7 +201,10 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
     };
 
     it('OOT-26: every way out is on its map, one on each grotto', () => {
-        expect(lostPins((data, spec) => ootExitPins(data.collision, data.exits, spec.id))).toEqual([]);
+        expect(lostPins((data, spec) => ootExitPins(data.collision, data.exits, {
+            placeId: spec.id,
+            rooms: { vertices: data.roomVertices, doors: data.transitionActors },
+        }))).toEqual([]);
         /* only the two last fights have no way out */
         const without = [...maps().keys()].filter(id => !pinsOf(maps(), id).some(p => p.kind === 'exit'));
         expect(without.sort()).toEqual(['ganon_boss', 'ganondorf_boss']);

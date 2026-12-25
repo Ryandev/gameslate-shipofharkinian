@@ -6,7 +6,8 @@ import { affineMatrix, computeAffine, inBounds, VIEW_H, VIEW_W } from './affine.
 import type { Affine } from './affine.js';
 import { calibrationLandmarks, pickCalibrationTriple } from './calibration.js';
 import { foggedDrawing, layerDrawing, shadedDrawing } from './floorplan.js';
-import { cellId, layerFog } from './fog.js';
+import { cellId, layerFog, pinOnLayer } from './fog.js';
+import type { LayerFog } from './fog.js';
 import { sceneGeometry } from './geometry.js';
 import type { SceneGeom } from './geometry.js';
 import { floorEnds, heightsOf } from './heights.js';
@@ -39,6 +40,8 @@ export interface BuiltLayer {
     drawing: FloorplanDrawingOutput;
     /** where the player can walk on it, room to room */
     nav: LayerNav;
+    /** the rooms it hides until they are entered; undefined where the game keeps none */
+    fog: LayerFog | undefined;
 }
 
 export interface LocationMap {
@@ -139,18 +142,19 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
         affine: affineMatrix(affine),
         headingOffsetDeg: HEADING_OFFSET_DEG,
         headingSign: HEADING_SIGN,
-        landmarks: [...calibrationLandmarks(triple), ...pins],
+        landmarks: [...calibrationLandmarks(triple), ...pins.map(p => pinOnLayer(p, fog))],
         ...(fog ? { exploredWhen: fog.exploredWhen } : {}),
     };
-    return { plan, layer, drawing, affine, nav };
+    return { plan, layer, drawing, affine, nav, fog };
 }
 
 /* the scene's exits and Pieces of Heart lying in the open */
 function sceneWidePins({ game, spec, sceneNum, data }: Ctx): MapLandmark[] {
+    const rooms = { vertices: data.roomVertices, doors: data.transitionActors };
     return game === 'mm'
-        ? [...mmExitPins(data.collision, data.exits), ...mmHeartPieces(sceneNum, data.actors)]
+        ? [...mmExitPins(data.collision, data.exits, rooms), ...mmHeartPieces(sceneNum, data.actors)]
         : [
-              ...ootExitPins(data.collision, data.exits, spec.id),
+              ...ootExitPins(data.collision, data.exits, { placeId: spec.id, rooms }),
               ...ootHeartPieces(sceneNum, [data.actors, data.otherSetupActors]),
           ];
 }
@@ -163,7 +167,8 @@ function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
         const at = { x, y, z };
         const room = roomsApart ? roomOf([at, at, at], ctx.data.roomBoxes) : undefined;
         const among = room === undefined ? layers : layers.filter(l => l.plan.rooms.includes(room));
-        layerForPin(among, pin.world)?.layer.landmarks.push(pin);
+        const on = layerForPin(among, pin.world);
+        on?.layer.landmarks.push(pinOnLayer(pin, on.fog));
     }
 }
 

@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition, MapLandmark } from '@gameslate/sdk';
 import {
     mmDungeonMapHeld,
     mmRoomEnteredBy,
@@ -32,6 +32,8 @@ export interface FogShapes {
 export interface LayerFog {
     shapes: FogShapes;
     exploredWhen: Record<string, Condition>;
+    /** seen once any of these rooms is */
+    seenWith: (rooms: readonly number[]) => Condition;
 }
 
 /** Whether the player has seen a room of the scene; undefined where the game keeps no rooms. */
@@ -45,8 +47,23 @@ function roomSeenBy(game: ZeldaGame, scene: number): ((room: number) => Conditio
 /* the grid's square is cut in this many along each side where water meets another room's floor */
 const WATER_PARTS = 4;
 
-/** The cell of the floor these rooms draw. */
+/** The cell of what these rooms share: a floor each draws, a pin in each. */
 export const cellId = (rooms: readonly number[]): string => `room-${rooms.join('.')}`;
+
+/** The rooms `cellId` made a cell of. */
+export const cellRooms = (cell: string): number[] => cell.replace('room-', '').split('.').map(Number);
+
+/**
+ * A pin as a layer's map holds it (the core's MAP-99): on a map that hides rooms, with the cell of the
+ * rooms it is in, and the layer told when that cell is seen where no shape of it has said so (a pin of
+ * two rooms, or of a room another floor draws). Any other map has no cells, so the pin names none.
+ */
+export function pinOnLayer(pin: MapLandmark, fog: LayerFog | undefined): MapLandmark {
+    const { cell, ...rest } = pin;
+    if (!fog || cell === undefined) return rest;
+    fog.exploredWhen[cell] ??= fog.seenWith(cellRooms(cell));
+    return pin;
+}
 
 /**
  * A layer's rooms as cells, each `room-<n>`; undefined where the game keeps no rooms entered. Where
@@ -74,13 +91,17 @@ export function layerFog(
         }
         return over;
     };
+    const seenWith = (some: readonly number[]): Condition => {
+        const [only, ...others] = some;
+        return only !== undefined && others.length === 0 ? seenBy(only) : { any: some.map(seenBy) };
+    };
     const exploredWhen: Record<string, Condition> = {};
     const shapesOf = (cellsOf: (room: number) => Cells, roomsOver: Map<number, Set<number>>, grid: number): CellShape[] => {
         const parts = new Map<string, Cells>();
         for (const square of new Set(rooms.flatMap(r => [...cellsOf(r)]))) {
             const over = [...(roomsOver.get(square) ?? [])].sort((a, b) => a - b);
             const id = cellId(over);
-            exploredWhen[id] = over.length === 1 ? seenBy(over[0] ?? 0) : { any: over.map(seenBy) };
+            exploredWhen[id] = seenWith(over);
             parts.set(id, (parts.get(id) ?? new Set()).add(square));
         }
         return [...parts].map(([cell, squares]) => ({ cell, loops: cellLoops(squares, grid) }));
@@ -101,5 +122,5 @@ export function layerFog(
         exploredWhen[cellId([room])] = seenBy(room);
         return loops.length ? [{ cell: cellId([room]), loops }] : [];
     });
-    return { shapes: { water, floors, outlines }, exploredWhen };
+    return { shapes: { water, floors, outlines }, exploredWhen, seenWith };
 }

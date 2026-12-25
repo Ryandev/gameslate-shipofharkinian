@@ -188,6 +188,7 @@ describe('layerForPin', () => {
             headingSign: -1,
             landmarks: [],
         },
+        fog: undefined,
         drawing: { width: 1, height: 1, background: '#000000', layers: [] },
         nav: { graph: { schemaVersion: 1, areas: [], links: [] }, rooms: [] },
     });

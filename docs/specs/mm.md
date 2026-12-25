@@ -128,3 +128,5 @@
   the first. _(gameslate-shipofharkinian#7, 2026-12-24)_
 - **MM-33** Every place's plain map shades its floor by its height next to Link, and a temple's leaves out the
   rooms he hasn't been in this cycle, as OOT-35. _(the maintainer, 2026-12-24, with OOT-35)_
+- **MM-34** On a temple's map a pin goes with the room it is in, as OOT-36: at "Only what I've found" one in a
+  room Link hasn't been in this cycle is neither drawn nor counted. _(2026-12-25, with OOT-36)_

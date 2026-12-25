@@ -4,6 +4,8 @@ import { mmExitLabel, mmExitPins, mmHeartPieces } from './mm-pins.js';
 
 const entrance = (scene: number, spawn: number, layer = 0) => (scene << 9) | (spawn << 4) | layer;
 
+const NO_ROOMS = { vertices: new Map(), doors: [] };
+
 describe('mmExitLabel', () => {
     it("names the entrance's scene, or the spawn when it is a place of its own", () => {
         expect(mmExitLabel(entrance(0x6c, 3, 2))).toBe('Exit to South Clock Town');
@@ -38,7 +40,7 @@ describe('mmExitPins', () => {
     };
 
     it('pins each exit at the mean of its polygons’ corners, rounded to a tenth', () => {
-        expect(mmExitPins(col, [entrance(0x2a, 0), entrance(0x69, 1)])).toEqual([
+        expect(mmExitPins(col, [entrance(0x2a, 0), entrance(0x69, 1)], NO_ROOMS)).toEqual([
             {
                 id: 'ex_1',
                 label: 'Exit to Termina Field',
@@ -65,14 +67,14 @@ describe('mmExitPins', () => {
             surfaces: [0, 1 << 8],
             waterBoxes: [],
         };
-        expect(mmExitPins(spread, [entrance(0x69, 1)]).map(p => [p.id, p.world[0]])).toEqual([
+        expect(mmExitPins(spread, [entrance(0x69, 1)], NO_ROOMS).map(p => [p.id, p.world[0]])).toEqual([
             ['ex_1', 93.3],
             ['ex_1_2', 903.3],
         ]);
     });
 
     it('refuses an exit the exit list lacks', () => {
-        expect(() => mmExitPins(col, [entrance(0x2a, 0)])).toThrow(/exit 2/);
+        expect(() => mmExitPins(col, [entrance(0x2a, 0)], NO_ROOMS)).toThrow(/exit 2/);
     });
 });
 
@@ -92,7 +94,7 @@ describe('mmHeartPieces', () => {
             ]],
         ]);
         expect(mmHeartPieces(0x5a, actors)).toEqual([
-            { id: 'hp_r0_0', label: 'Piece of Heart', world: [1, 2, 3], kind: 'poi' }, // flag 0 is never set
+            { id: 'hp_r0_0', label: 'Piece of Heart', world: [1, 2, 3], kind: 'poi', cell: 'room-0' }, // flag 0 is never set
             {
                 id: 'heart_c30',
                 label: 'Piece of Heart',
@@ -100,6 +102,7 @@ describe('mmHeartPieces', () => {
                 kind: 'poi',
                 /* Mountain Village in spring keeps its flags under the winter one's scene */
                 collectedBy: { bit: { set: 'collect', index: 0x50 * 4 + 3, mask: 0x40 } },
+                cell: 'room-2',
             },
         ]);
     });

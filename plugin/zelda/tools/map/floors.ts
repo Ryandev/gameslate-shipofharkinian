@@ -31,7 +31,7 @@ export interface DrawnRooms {
     vertices: ReadonlyMap<number, ReadonlyMap<string, Vec3>>;
 }
 
-const placeOf = (p: Vec3): string => `${p.x},${p.y},${p.z}`;
+export const placeOf = (p: Vec3): string => `${p.x},${p.y},${p.z}`;
 
 export const verticesByPlace = (points: readonly Vec3[]): ReadonlyMap<string, Vec3> =>
     new Map(points.map(p => [placeOf(p), p]));

@@ -3,7 +3,8 @@ import { TIME_SKIPPED } from '../../../ship-of-harkinian/catalogue/reveals.js';
 import { ootCollectedBy } from '../../live.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { Collision } from './collision.js';
-import { exitPins, type ExitName } from './exit-pins.js';
+import { exitPins, type ExitName, type WayOutRooms } from './exit-pins.js';
+import { cellId } from './fog.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 /*
@@ -169,13 +170,19 @@ const RUINED_MARKET_EXITS: ReadonlySet<string> = new Set([
     'Exit to the castle grounds',
 ]);
 
-export const ootExitPins = (col: Collision, exits: readonly number[], placeId: string): MapLandmark[] =>
-    exitPins(col, exits, entrance => {
+export function ootExitPins(
+    col: Collision,
+    exits: readonly number[],
+    { placeId, rooms }: { placeId: string; rooms: WayOutRooms },
+): MapLandmark[] {
+    const nameOf = (entrance: number): ExitName => {
         const name = ootExitName(entrance);
         return placeId === MARKET && !RUINED_MARKET_EXITS.has(name.label)
             ? { ...name, hiddenWhen: { flag: 'is_adult' } }
             : name;
-    });
+    };
+    return exitPins(col, exits, { nameOf, rooms });
+}
 
 const OOT_EN_ITEM00 = 0x0015;
 const ITEM00_HEART_PIECE = 6;
@@ -196,22 +203,28 @@ export function ootHeartPieces(
     scene: number,
     setups: readonly ReadonlyMap<number, readonly ActorSpawn[]>[],
 ): MapLandmark[] {
-    const pins = new Map<string, MapLandmark>();
-    for (const a of setups.flatMap(rooms => [...rooms.values()].flat())) {
+    const pins = new Map<string, { pin: MapLandmark; rooms: Set<number> }>();
+    const listed = setups.flatMap(rooms => [...rooms].flatMap(([room, list]) => list.map(a => ({ room, a }))));
+    for (const { room, a } of listed) {
         if (a.id !== OOT_EN_ITEM00 || (a.params & 0xff) !== ITEM00_HEART_PIECE) continue;
         const flag = (a.params >> 8) & 0x3f;
         if (neverMet(scene, flag)) continue;
         const collectedBy: Condition | undefined =
             flag > 0 && flag < SAVED_COLLECT_FLAGS ? ootCollectedBy(scene, flag) : undefined;
         const id = collectedBy ? `heart_c${flag}` : `heart_at_${a.x}_${a.y}_${a.z}`;
-        if (pins.has(id)) continue;
-        pins.set(id, {
+        const same = pins.get(id);
+        if (same) {
+            same.rooms.add(room);
+            continue;
+        }
+        const pin: MapLandmark = {
             id,
             label: 'Piece of Heart',
             world: [a.x, a.y, a.z],
             kind: 'poi',
             ...(collectedBy ? { collectedBy } : {}),
-        });
+        };
+        pins.set(id, { pin, rooms: new Set([room]) });
     }
-    return [...pins.values()];
+    return [...pins.values()].map(({ pin, rooms }) => ({ ...pin, cell: cellId([...rooms].sort((a, b) => a - b)) }));
 }

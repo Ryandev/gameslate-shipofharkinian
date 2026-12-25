@@ -127,3 +127,11 @@
   and shows once he has been in one of them: nothing of any other room shows as shading, over, under or
   beside one he has. A floor at a doorway belongs to the room that draws nearest the rest of it. _(the maintainer, 2026-12-24: "the maps look
   massively cleaner")_
+- **OOT-36** On a dungeon's map that hides rooms, a pin goes with the room it is in: at "Only what I've
+  found" a chest, a token, an enemy, a person or a way out in a room Link hasn't been in is neither drawn nor
+  counted, until the room is entered or its thing found (the core's MAP-99). One in two rooms, such as a
+  boss's door, shows with either. The room is the one whose own list holds it in the player's files, never
+  worked out from where rooms overlap; a way out is in the rooms that draw it and those of the door beside
+  it, and one with neither names no room and shows.
+  _(the maintainer's session, 2026-12-25, from OOT-35's pictures: a Well with one room entered showed the
+  markers of all of them)_

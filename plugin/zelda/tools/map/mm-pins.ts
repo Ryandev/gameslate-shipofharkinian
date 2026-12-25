@@ -1,7 +1,8 @@
 import type { MapLandmark } from '@gameslate/sdk';
 import { mmCollectedBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
 import type { Collision } from './collision.js';
-import { exitPins } from './exit-pins.js';
+import { exitPins, type WayOutRooms } from './exit-pins.js';
+import { cellId } from './fog.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import type { ActorSpawn } from './scene-commands.js';
 
@@ -154,8 +155,8 @@ export function mmExitLabel(entrance: number): string {
     return `Exit to ${name}`;
 }
 
-export const mmExitPins = (col: Collision, exits: readonly number[]): MapLandmark[] =>
-    exitPins(col, exits, entrance => ({ label: mmExitLabel(entrance) }));
+export const mmExitPins = (col: Collision, exits: readonly number[], rooms: WayOutRooms): MapLandmark[] =>
+    exitPins(col, exits, { nameOf: entrance => ({ label: mmExitLabel(entrance) }), rooms });
 
 const MM_EN_ITEM00 = 0x000e;
 const ITEM00_HEART_PIECE = 6;
@@ -181,6 +182,7 @@ export function mmHeartPieces(
                 ...(flag > 0 && flag < MM_SAVED_COLLECT_FLAGS
                     ? { collectedBy: mmCollectedBy(scene, flag) }
                     : {}),
+                cell: cellId([room]),
             });
         }
     }
