@@ -9,13 +9,14 @@ import type { ActorSpawn, TransitionActor } from './scene-commands.js';
 /*
  * What the scene keeps at a hole between two rooms (OOT-59, MM-70): a wall the game marks as climbed
  * running up through it, a lift riding in it, or a thing over it until its switch flag is set. Read
- * from the actors' code in the decompilations door-rules.ts names (z_bg_ydan_sp.c, z_bg_hidan_hrock.c,
- * z_bg_hidan_kowarerukabe.c, z_bg_mori_elevator.c, z_bg_jya_lift.c, z_bg_jya_1flift.c, z_bg_haka_megane.c;
- * z_bg_ikana_bombwall.c, z_bg_ikninside.c, z_bg_f40_block.c).
+ * from the actors' code in Ship of Harkinian 9.1.2 (z_bg_ydan_sp.c, z_bg_hidan_hrock.c,
+ * z_bg_hidan_kowarerukabe.c, z_bg_mori_elevator.c, z_bg_jya_lift.c, z_bg_jya_1flift.c, z_bg_haka_megane.c,
+ * z_obj_timeblock.c)
+ * and 2 Ship 2 Harkinian at 99a989d (z_bg_ikana_bombwall.c, z_bg_ikninside.c, z_bg_f40_block.c).
  */
 
 /* the wall types Link climbs: a ladder (its wall flag 1) and a climbing wall or vine (its wall flag 3),
- * sWallFlags in both games' z_bgcheck.c */
+ * z_bgcheck.c in both ports: D_80119D90 in Ocarina of Time's, sWallFlags in Majora's Mask's */
 const LADDER = 2;
 const CLIMBING_WALL = 4;
 /* a hole's climb runs down its side: the actor stands mid-hole, a wall within this of it */
@@ -82,6 +83,8 @@ interface Cover {
 const LOW6 = 0x3f;
 const byHighBits = (params: number) => (params & 0xfe00) >> 9;
 
+/* A false floor (Bg_Haka_Megane) is no cover: its mesh's polygons are marked for actors to pass through
+ * (COLPOLY_IGNORE_ENTITY), so Link falls with the Lens of Truth or without. */
 const COVERS: Record<DoorScene['game'], ReadonlyMap<number, Cover>> = {
     oot: new Map<number, Cover>([
         /* Bg_Ydan_Sp: a web, over a floor (type 0) or on a wall */
@@ -92,6 +95,9 @@ const COVERS: Record<DoorScene['game'], ReadonlyMap<number, Cover>> = {
         [0x00cf, { flag: p => ((p & 0xff) === 0 ? (p >> 8) & LOW6 : undefined), label: LABELS.cracked }],
         /* Bg_Jya_Lift: hangs in the hole, then stays down */
         [0x0157, { flag: p => p & LOW6, label: LABELS.lift }],
+        /* Obj_Timeblock: a Song of Time block there from the start and gone for an adult once its flag is set
+         * (bit 15, without bits 6 and 10), as the ones by a hole are; the other kinds go by other rules */
+        [0x01d1, { flag: p => ((p & 0x8440) === 0x8000 ? p & LOW6 : undefined), label: LABELS.songBlock }],
     ]),
     mm: new Map<number, Cover>([
         /* Bg_Ikana_Bombwall: a cracked floor (bit 8), or a wall */
@@ -119,10 +125,6 @@ const OOT_LIFTS: ReadonlyMap<number, LiftNeed> = new Map<number, LiftNeed>([
     ],
 ]);
 
-/* Bg_Haka_Megane type 7: the Shadow Temple's false floor, solid but while the Lens of Truth is on */
-const FALSE_FLOOR = { id: 0x00ae, type: 7 };
-const LENS: Way = { requires: { has: 'lens_of_truth' }, requiresLabel: LABELS.lens };
-
 const ACTOR_ID_MASK = 0x1fff;
 
 /** The actors of these rooms standing at a place, by id. */
@@ -140,7 +142,6 @@ export function coverOver(
     { rooms, at }: { rooms: readonly number[]; at: Point },
 ): Way {
     for (const actor of actorsAt(inside, rooms, at)) {
-        if (s.game === 'oot' && actor.id === FALSE_FLOOR.id && actor.params === FALSE_FLOOR.type) return LENS;
         const cover = COVERS[s.game].get(actor.id);
         const flag = cover?.flag(actor.params);
         const requires = flag === undefined ? undefined : switchCondition(s, flag);

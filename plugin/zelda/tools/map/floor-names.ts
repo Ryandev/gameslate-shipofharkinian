@@ -9,8 +9,10 @@ import type { MapRoom } from './scene-commands.js';
  * Majora's Mask counts them from each room's height in the scene's map data (command 0x1C;
  * MapDisp_InitSceneFloorData, z_map_disp.c), up from the lowest, which is 1F but for the temples
  * its code numbers from a basement. Ocarina of Time's are in its code alone (z_map_data.c), so the
- * floor each room is on is listed here; a room it shows on several is on the one it is drawn at.
- * `floor-names-archive.test.ts` holds both to the game's own.
+ * floor each room is on is listed here, which room is on which floor and no height (ids commit: the
+ * core's data-licensing.md, 2026-12-06); a room it shows on several is on the one it is drawn at.
+ * `floor-names-archive.test.ts` holds Ocarina of Time's list to that code, and Majora's Mask's names to
+ * the ones read off its map data.
  */
 
 /** Ocarina of Time's rooms by the floor its pause map has them on. */
@@ -61,7 +63,7 @@ export const MM_LOWEST_FLOOR: Readonly<Record<string, number>> = {
     Z2_INISIE_R: 0,
 };
 
-/* heights this near are one floor of MM's map */
+/* heights nearer than this are one floor of MM's map */
 const SAME_FLOOR = 5;
 
 /** The game's floors a room is on: the one it is drawn at, and the lowest it reaches down to. */
@@ -82,7 +84,7 @@ function mmRoomFloors(
     const heights: number[] = [];
     for (const y of rooms.flatMap(r => (r ? [r.y] : [])).sort((a, b) => a - b)) {
         const below = heights.at(-1);
-        if (below === undefined || y - below > SAME_FLOOR) heights.push(y);
+        if (below === undefined || y - below >= SAME_FLOOR) heights.push(y);
     }
     const out = new Map<number, RoomFloors>();
     rooms.forEach((room, n) => {

@@ -99,7 +99,7 @@ export const LABELS = {
     pillar: 'the pillar over it knocked down',
     cracked: 'the cracked floor over it broken',
     lift: 'the lift working',
-    lens: 'the Lens of Truth',
+    songBlock: 'the Song of Time played to move the block',
 } as const;
 
 /** The door's switch flag as a condition, or undefined when the live state doesn't stream it. */

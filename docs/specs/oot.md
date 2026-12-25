@@ -206,5 +206,5 @@
 - **OOT-59** Every door, hall, hole, ladder, vine and lift between two of our floors is a link in the walk data,
   both ways where Link can go both ways, at its place, with what opens it: a hole with a vine or ladder down
   its side is climbed back up (`walk`); a lift is a `lift`; a hole with something over it (a web, a pillar, a
-  cracked floor) waits for that to be gone. _(the maintainer, 2026-12-25: "we are missing a few exits/links
+  cracked floor, a Song of Time block) waits for that to be gone. _(the maintainer, 2026-12-25: "we are missing a few exits/links
   between floors here")_

@@ -60,6 +60,14 @@ function floorLinks({ map }: Place): FloorLink[] {
     );
 }
 
+/* the holes between two rooms of one floor that wait for something */
+const coveredWithinFloors = ({ map }: Place): string[] =>
+    map.layers.flatMap(l =>
+        l.nav.graph.links
+            .filter(k => k.kind === 'drop' && k.toLayer === undefined && k.requiresLabel !== undefined)
+            .map(k => `${l.nav.rooms[k.from]} to ${l.nav.rooms[k.to]}: ${k.requiresLabel}`),
+    );
+
 const NEAR = 1;
 const near = (at: readonly [number, number], d: { x: number; z: number }) => Math.hypot(at[0] - d.x, at[1] - d.z) <= NEAR;
 
@@ -251,13 +259,21 @@ describe.skipIf(!ARCHIVES.oot)("OOT-59: Ocarina of Time's ways between floors", 
             ],
             shadow_temple: [
                 '5 to 8: door, a small key',
-                '6 to 21: drop, the Lens of Truth',
+                '6 to 21: drop',
                 '7 to 5: door, the room cleared of enemies',
                 '8 to 5: door, a small key',
-                '21 to 6: walk, the Lens of Truth',
             ],
             gerudo_training_ground: ['1 to 2: door, the switch that opens it', '5 to 4: door, the switch that opens it'],
             ganons_tower: ['4 to 5: door, the room cleared of enemies', '5 to 8: door, the boss key'],
+        });
+    });
+
+    it('has a hole within a floor wait for what covers it too', { timeout: TIMEOUT_MS }, () => {
+        const covered = places('oot').map(p => [p.id, coveredWithinFloors(p)] as const);
+        expect(Object.fromEntries(covered.filter(([, holes]) => holes.length > 0))).toEqual({
+            deku_tree: ['3 to 9: the web over it broken'],
+            fire_temple: ['5 to 4: the cracked floor over it broken'],
+            water_temple: ['7 to 21: the Song of Time played to move the block'],
         });
     });
 });
