@@ -18,6 +18,7 @@ import { mmExitPins, mmHeartPieces } from './mm-pins.js';
 import { roomOf } from './floors.js';
 import type { Triangle } from './floors.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
+import { ootKeyPins } from './oot-spawn-pins.js';
 import { sceneCrossings, sceneNavs } from './nav.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
@@ -150,7 +151,7 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
     return { plan, layer, drawing, affine, nav, fog };
 }
 
-/* the scene's exits and Pieces of Heart lying in the open */
+/* the scene's exits, Pieces of Heart lying in the open and keys no chest in a room's list holds */
 function sceneWidePins({ game, spec, sceneNum, data }: Ctx): MapLandmark[] {
     const rooms = { vertices: data.roomVertices, doors: data.transitionActors };
     return game === 'mm'
@@ -158,6 +159,7 @@ function sceneWidePins({ game, spec, sceneNum, data }: Ctx): MapLandmark[] {
         : [
               ...ootExitPins(data.collision, data.exits, { placeId: spec.id, rooms }),
               ...ootHeartPieces(sceneNum, [data.actors, data.otherSetupActors]),
+              ...ootKeyPins(sceneNum, [data.actors, data.otherSetupActors]),
           ];
 }
 

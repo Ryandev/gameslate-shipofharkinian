@@ -1,9 +1,10 @@
 import type { Condition, MapLandmark } from '@gameslate/sdk';
 import { TIME_SKIPPED } from '../../../ship-of-harkinian/catalogue/reveals.js';
-import { cellId, ootCollectedBy } from '../../live.js';
+import { ootCollectedBy } from '../../live.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { Collision } from './collision.js';
 import { exitPins, type ExitName, type WayOutRooms } from './exit-pins.js';
+import { onePinEach, SAVED_COLLECT_FLAGS } from './oot-spawn-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 /*
@@ -185,8 +186,6 @@ export function ootExitPins(
 
 const OOT_EN_ITEM00 = 0x0015;
 const ITEM00_HEART_PIECE = 6;
-/* SavedSceneFlags.collect holds a scene's first 32; those above are gone on leaving it */
-const SAVED_COLLECT_FLAGS = 0x20;
 /*
  * Gerudo's Fortress lists one (flag 1) in the child's day alone, where Link never goes as a child;
  * grown, he finds a chest there instead. Pinned, it would never go.
@@ -202,28 +201,18 @@ export function ootHeartPieces(
     scene: number,
     setups: readonly ReadonlyMap<number, readonly ActorSpawn[]>[],
 ): MapLandmark[] {
-    const pins = new Map<string, { pin: MapLandmark; rooms: Set<number> }>();
-    const listed = setups.flatMap(rooms => [...rooms].flatMap(([room, list]) => list.map(a => ({ room, a }))));
-    for (const { room, a } of listed) {
-        if (a.id !== OOT_EN_ITEM00 || (a.params & 0xff) !== ITEM00_HEART_PIECE) continue;
+    return onePinEach(setups, a => {
+        if (a.id !== OOT_EN_ITEM00 || (a.params & 0xff) !== ITEM00_HEART_PIECE) return undefined;
         const flag = (a.params >> 8) & 0x3f;
-        if (neverMet(scene, flag)) continue;
+        if (neverMet(scene, flag)) return undefined;
         const collectedBy: Condition | undefined =
             flag > 0 && flag < SAVED_COLLECT_FLAGS ? ootCollectedBy(scene, flag) : undefined;
-        const id = collectedBy ? `heart_c${flag}` : `heart_at_${a.x}_${a.y}_${a.z}`;
-        const same = pins.get(id);
-        if (same) {
-            same.rooms.add(room);
-            continue;
-        }
-        const pin: MapLandmark = {
-            id,
+        return {
+            id: collectedBy ? `heart_c${flag}` : `heart_at_${a.x}_${a.y}_${a.z}`,
             label: 'Piece of Heart',
             world: [a.x, a.y, a.z],
             kind: 'poi',
             ...(collectedBy ? { collectedBy } : {}),
         };
-        pins.set(id, { pin, rooms: new Set([room]) });
-    }
-    return [...pins.values()].map(({ pin, rooms }) => ({ ...pin, cell: cellId([...rooms].sort((a, b) => a - b)) }));
+    });
 }

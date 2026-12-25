@@ -196,3 +196,8 @@
 - **OOT-46** On a detailed map a floor the game draws nothing on, or only a level sheet of black, is in the colour of
   the ground beside it, not a grey patch; where all is dark, in a plain colour that can be seen.
   _(2026-12-25: Kakariko Village's grey patch)_
+- **OOT-80** Every small key and Boss Key of the game as made is on its place's map, once, and goes from it by the game's own flag:
+  the ones in chests, the ones that lie loose or that somebody drops, and the Forest Temple's Boss Key, whose chest
+  is in no room's list. A loose one is called "Small Key" and drawn as one. The Treasure Chest Game's
+  keys, which are part of its game, are left out.
+  _(the maintainer's session, 2026-12-25: "small key too?")_

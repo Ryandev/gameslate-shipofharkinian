@@ -46,6 +46,7 @@ import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-fi
 import { buildLocationMap } from './location.js';
 import type { LocationMap } from './location.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
+import { ootKeyPins } from './oot-spawn-pins.js';
 import { readSceneData, type SceneData } from './scene-data.js';
 import { getSceneNumber } from './scene-numbers.js';
 
@@ -219,6 +220,22 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
         expect(without.sort()).toEqual(['ganon_boss', 'ganondorf_boss']);
         const perGrotto = layersOf(maps(), 'grottos').map(l => l.landmarks.filter(p => p.kind === 'exit').length);
         expect(perGrotto).toEqual(perGrotto.map(() => 1));
+    });
+
+    it('OOT-80: every small key and Boss Key is on its map once, each with a flag of its own', () => {
+        expect(
+            lostPins((data, spec) => ootKeyPins(getSceneNumber('oot', spec), [data.actors, data.otherSetupActors])),
+        ).toEqual([]);
+        const labelled = (...labels: string[]) =>
+            [...maps().keys()]
+                .filter(id => id !== 'treasure_box_shop')
+                .flatMap(id => pinsOf(maps(), id).filter(p => labels.includes(p.label)));
+        const small = labelled('Small Key', 'Small Key Chest');
+        const boss = labelled('Boss Key Chest');
+        /* the plain game's: six temples and the well, the training ground, the hideout and the castle */
+        expect([small.length, boss.length]).toEqual([47, 6]);
+        expect(new Set([...small, ...boss].map(p => JSON.stringify(p.collectedBy))).size).toBe(53);
+        expect(small.filter(p => p.label === 'Small Key').map(p => p.kind)).toEqual(Array(7).fill('objective'));
     });
 
     it('OOT-27: every Piece of Heart in the open is on its map, once and tracked', () => {
