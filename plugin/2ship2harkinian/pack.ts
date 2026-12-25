@@ -7,7 +7,8 @@ import type {
 } from '@gameslate/sdk';
 import { readCounter } from '@gameslate/sdk';
 import { catalogue } from './catalogue.js';
-import type { EvaluatedMmScheduleEntry, MmCyclePhase, MmOwnedCounts } from './schedule.js';
+import { isEntryKnown, veil } from './notebook.js';
+import type { MmCyclePhase, MmOwnedCounts } from './schedule.js';
 import { evaluateMmBomberSchedule, MM_PAUSE_MASK_GRID_24 } from './schedule.js';
 
 /*
@@ -43,43 +44,39 @@ function statusStrip(state: GameState): StatusStripView | null {
 /* "masks" counts as Items' Masks grid does, the four forms included, so one word is one number (rule 7) */
 const masksHeld = (owned: MmOwnedCounts) => owned.regularMasks + owned.transformationMasks;
 
-const TIMING: Record<
-    EvaluatedMmScheduleEntry['timingStatus'],
-    TimelineView['entries'][number]['status']
-> = {
-    active_now: 'now',
-    upcoming: 'soon',
-    active_phase: 'soon',
-    tonight: 'soon',
-    passed: 'missed',
-    other_day: 'later',
-};
-
 function timelines(state: GameState): TimelineView[] {
     /* no cycle phase read (the title, the file select): every entry's timing would be a guess */
     if (state.difficulty === undefined) return [];
     const s = evaluateMmBomberSchedule(state);
+    const known = s.entries.filter(e => isEntryKnown(e, state));
+    const unmet = s.entries.length - known.length;
     /* the mask count only when the inventory is read: 0/24 would claim the masks are missing */
-    const subtitle = [s.clockText, s.owned && `${masksHeld(s.owned)}/${MM_PAUSE_MASK_GRID_24.length} masks`]
+    const subtitle = [
+        s.clockText,
+        s.owned && `${masksHeld(s.owned)}/${MM_PAUSE_MASK_GRID_24.length} masks`,
+        unmet > 0 && `${unmet} more as you meet people`,
+    ]
         .filter(Boolean)
         .join(' · ');
+    const held = new Set(state.inventory ?? []);
+    const text = (t: string) => veil(t, held);
     return [
         {
             id: 'bombers_notebook',
             title: "Bombers' Notebook",
             ...(subtitle ? { subtitle } : {}),
-            entries: s.entries.map(e => ({
+            entries: known.map(e => ({
                 id: e.id,
                 title: e.title,
                 when: e.timeLabel,
                 /* the place, the needs and the reward on their own labelled lines, never run
                  * into the title or the detail (MM-10, MM-13) */
                 where: e.locationLabel,
-                ...(e.needsText ? { needsText: e.needsText } : {}),
-                reward: e.rewardLabel,
-                detail: e.summary,
-                status: e.reward === 'obtained' ? 'done' : TIMING[e.timingStatus],
-                ask: `How do I complete "${e.title}" (${e.timeLabel}, ${e.locationLabel}) for the ${e.rewardLabel}?`,
+                ...(e.needsText ? { needsText: text(e.needsText) } : {}),
+                reward: text(e.rewardLabel),
+                detail: text(e.summary),
+                status: e.reward === 'obtained' ? 'done' : e.timingStatus,
+                ask: `How do I complete "${e.title}" (${e.timeLabel}, ${e.locationLabel})?`,
             })),
         },
     ];

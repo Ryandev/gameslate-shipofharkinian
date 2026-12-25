@@ -87,6 +87,9 @@ function memoryOf(build: {
     v.setInt32(at(build.save) + s.day, 2, le);
     v.setInt32(at(build.save) + s.isNight, 1, le);
     ram[at(build.save) + s.playerForm] = 4;
+    /* double defense, between the flags before it and the owl statues, which stay 0 */
+    ram[at(build.save) + s.doubleDefense] = 1;
+    ram[at(build.save) + s.magicLevel] = 2;
     if (build.strayFairies !== undefined)
         for (let slot = 0; slot < 5; slot++)
             v.setInt8(at(build.save) + s.invStrayFairies + slot, build.strayFairies);
@@ -262,6 +265,9 @@ describe("Majora's Mask builds", () => {
             met_anju: true,
             met_guru_guru: true,
             met_kafei: false,
+            /* MM-52: the Great Fairies' magic */
+            double_magic: true,
+            double_defense: true,
         });
     });
 
@@ -374,10 +380,11 @@ describe("Majora's Mask builds", () => {
         ]);
     });
 
+    const WOODFALL_TEMPLE: Dungeon = { sceneId: 0x1b, slot: 0, keysByte: 0 };
     /* MM-19: the count starts at 0 and has no "none" marker, so a hacked -2 is shown as -2 */
     it.each([
-        ['2 Ship 2 Harkinian on PC', () => twoShipPlugin.createSession(pc(-2))],
-        ['the N64 cartridge', () => mmN64Plugin.createSession(n64(MM_N64_SYMBOLS.Play_Main, -2))],
+        ['2 Ship 2 Harkinian on PC', () => twoShipPlugin.createSession(pc(-2, WOODFALL_TEMPLE))],
+        ['the N64 cartridge', () => mmN64Plugin.createSession(n64(MM_N64_SYMBOLS.Play_Main, -2, WOODFALL_TEMPLE))],
     ])("MM-19: %s reads a hacked save's stray fairies as the game holds them", (_, session) => {
         const state = session()?.poll();
         expect(state).not.toBeNull();

@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { decodeTwoShipSnapshot } from './decode.js';
 import { mmSnapshot } from './fixtures/snapshots.js';
+import { veil } from './notebook.js';
+import pack from './pack.js';
 import {
     evaluateMmBomberSchedule,
     formatTerminaClock,
     MM_MASK_GUIDE,
     MM_OCARINA_SONGS,
     MM_PAUSE_MASK_GRID_24,
+    MM_BOMBER_SCHEDULE,
     MM_QUICK_REFERENCE_CARDS,
+    type MmTimingStatus,
 } from './schedule.js';
 
 describe("Majora's Mask 3-Day Clock & Bomber's Schedule", () => {
@@ -31,6 +35,7 @@ describe("Majora's Mask 3-Day Clock & Bomber's Schedule", () => {
             equippedBtn0: 0x00,
             invItems: [0x00, 0x32, 0x37, 0x47, ...Array<number>(44).fill(0xff)], // ocarina, deku_mask, kafeis_mask, blast_mask
             strayFairies: 0,
+            doubleDefense: 0,
             pos: { x: 0, y: 0, z: 0 },
             yawU16: 0,
         });
@@ -58,11 +63,12 @@ describe("Majora's Mask 3-Day Clock & Bomber's Schedule", () => {
             return found;
         };
         const kafeiHideout = entry('kafei_pendant_day2');
-        expect(kafeiHideout.timingStatus).toBe('active_now');
+        /* the letter wasn't posted this cycle, so there is no one to meet there (MM-51) */
+        expect(kafeiHideout.timingStatus).toBe('missed');
         expect(kafeiHideout.isHere).toBe(true);
         expect(kafeiHideout.reward).toBe('missing');
         expect(entry('sakon_robbery').reward).toBe('obtained');
-        expect(entry('cremia_milk_escort').timingStatus).toBe('tonight');
+        expect(entry('cremia_milk_escort').timingStatus).toBe('missed');
     });
 });
 
@@ -87,5 +93,204 @@ describe('Quick Reference (Ocarina melodies + cycle cheat sheets)', () => {
             for (const n of song.notes) expect(validNotes.has(n)).toBe(true);
             expect(['utility', 'story']).toContain(song.category);
         }
+    });
+});
+
+type Clock = readonly [day: 1 | 2 | 3, hour: number, minute: number];
+/** Minutes since the Dawn of the First Day; hours past midnight belong to the day before them. */
+const at = ([day, h, m]: Clock): number => (day - 1) * 1440 + (h < 6 ? h + 18 : h - 6) * 60 + m;
+
+/*
+ * When each is over, by the guide's own hours: [opens, closes], written apart from the pack's table.
+ * Hours past midnight are the night of the same day.
+ */
+const OPEN: Record<string, Array<readonly [Clock, Clock]>> = {
+    kafeis_mask_aroma: [[[1, 10, 0], [1, 20, 0]], [[2, 10, 0], [2, 20, 0]]],
+    anju_inn_key: [[[1, 13, 50], [1, 16, 10]]],
+    anju_kafei_talk: [[[1, 14, 15], [1, 20, 0]]],
+    romani_practice: [[[1, 6, 0], [1, 18, 0]]],
+    anju_midnight_letter: [[[1, 23, 30], [2, 6, 0]]],
+    sakon_robbery: [[[1, 0, 0], [1, 0, 30]]],
+    romani_aliens: [[[1, 2, 30], [1, 5, 15]]],
+    kamaro_dance: [[[1, 0, 0], [2, 6, 0]], [[2, 0, 0], [3, 6, 0]]],
+    guru_guru_laundry: [[[1, 18, 0], [2, 6, 0]], [[2, 18, 0], [3, 6, 0]]],
+    cucco_shack_grog: [[[1, 6, 0], [1, 20, 0]], [[2, 6, 0], [2, 20, 0]], [[3, 6, 0], [3, 20, 0]]],
+    gorman_horse_race: [[[1, 6, 0], [1, 18, 0]], [[2, 6, 0], [2, 18, 0]], [[3, 6, 0], [3, 18, 0]]],
+    mountain_smithy_gilded: [[[1, 6, 0], [3, 6, 0]]],
+    kafei_pendant_day2: [[[2, 15, 10], [2, 22, 0]]],
+    cremia_milk_escort: [[[2, 18, 0], [2, 19, 0]]],
+    milk_bar_gorman_troupe: [[[1, 22, 0], [1, 5, 0]], [[2, 22, 0], [2, 5, 0]]],
+    day3_curiosity_and_sakon: [[[3, 13, 0], [3, 5, 59]]],
+};
+const HALF_HOURS = Array.from({ length: 3 * 48 }, (_, i) => i * 30);
+
+/* what every event takes, and nothing it earns: no mask that would tick one off */
+const bits = (...set: Array<readonly [number, number]>): number[] => {
+    const reg = Array<number>(100).fill(0);
+    for (const [i, m] of set) reg[i] = (reg[i] ?? 0) | m;
+    return reg;
+};
+const ALL_MET = [[66, 0xff], [67, 0xff], [68, 0x0f], [0, 0x20]] as const;
+function moment(sinceDawn: number, inventory: string[], weekEventReg: number[] = bits(...ALL_MET)) {
+    const day = Math.floor(sinceDawn / 1440) + 1;
+    const intoDay = sinceDawn % 1440;
+    const state = decodeTwoShipSnapshot({ ...mmSnapshot(), isFirstCycle: 0, day, isNight: intoDay < 720 ? 0 : 1, weekEventReg });
+    return { ...state, inventory, counters: { ...state.counters, rupees: 200, clockMinutes: (intoDay + 360) % 1440 } };
+}
+
+describe("MM-51: the Bombers' Notebook's times, every half-hour of the three days", () => {
+    const TOOLS = [
+        ...['song_healing', 'song_time', 'song_epona', 'kafeis_mask', 'powder_keg', 'heros_bow'],
+        ...['razor_sword', 'gold_dust', 'bremen_mask', 'romanis_mask', 'deku_mask', 'goron_mask', 'zora_mask'],
+    ];
+    const timeAt = (id: string, sinceDawn: number): MmTimingStatus | undefined => {
+        const entry = MM_BOMBER_SCHEDULE.find(e => e.id === id);
+        /* promised, defended, met, posted: all this cycle's steps, so that only the hour decides */
+        const week = bits(...ALL_MET, [21, 0x20], [22, 0x01], [27, 0x02], [91, 0x04], [50, 0x88], [51, 0x20]);
+        return entry && evaluateMmBomberSchedule(moment(sinceDawn, TOOLS, week)).entries.find(e => e.id === id)?.timingStatus;
+    };
+
+    it('covers every event', () => expect(Object.keys(OPEN).sort()).toEqual(MM_BOMBER_SCHEDULE.map(e => e.id).sort()));
+
+    it.each(Object.entries(OPEN))('%s', (id, open) => {
+        const expected = HALF_HOURS.map(t => {
+            if (open.some(([from, to]) => at(from) <= t && t < at(to))) return 'now';
+            const next = open.find(([from]) => at(from) > t);
+            if (!next) return 'missed';
+            return Math.floor(at(next[0]) / 1440) === Math.floor(t / 1440) ? 'soon' : 'later';
+        });
+        expect(HALF_HOURS.map(t => timeAt(id, t))).toEqual(expected);
+    });
+
+    it('says over, never later, for a first-day event on the third', () =>
+        expect(timeAt('anju_inn_key', at([3, 12, 0]))).toBe('missed'));
+
+    it('goes by the half-day when the clock is not read', () => {
+        const { counters: _clock, ...state } = moment(at([1, 12, 0]), TOOLS);
+        const status = (id: string) => evaluateMmBomberSchedule(state).entries.find(e => e.id === id)?.timingStatus;
+        expect(status('anju_inn_key')).toBe('soon');
+        expect(status('anju_kafei_talk')).toBe('soon');
+        expect(status('kamaro_dance')).toBe('soon');
+        const { counters: _late, ...night } = moment(at([3, 0, 0]), TOOLS);
+        expect(evaluateMmBomberSchedule(night).entries.find(e => e.id === 'guru_guru_laundry')?.timingStatus).toBe('missed');
+    });
+});
+
+describe("MM-54, MM-55: what the Notebook tells, and when it says now", () => {
+    const notebook = (state: ReturnType<typeof moment>) => {
+        const [view] = pack.ui?.timelines?.(state) ?? [];
+        if (!view) throw new Error('no notebook');
+        return view;
+    };
+    const NOON = at([1, 14, 30]);
+    const status = (state: ReturnType<typeof moment>, id: string) => notebook(state).entries.find(e => e.id === id)?.status;
+
+    it('MM-54: names no one Link has not met, and says how many more there are', () => {
+        const fresh = notebook(moment(0, [], bits()));
+        expect(fresh.entries).toEqual([]);
+        expect(fresh.subtitle).toContain(`${MM_BOMBER_SCHEDULE.length} more as you meet people`);
+    });
+
+    it("MM-54: opens a person's entries once the game writes them in its notebook", () => {
+        const anju = notebook(moment(NOON, [], bits([66, 0x01])));
+        expect(anju.entries.map(e => e.id).sort()).toEqual(['anju_inn_key', 'anju_kafei_talk', 'anju_midnight_letter']);
+    });
+
+    it('MM-54: keeps what is already won, met or not', () =>
+        expect(status(moment(NOON, ['bremen_mask'], bits()), 'guru_guru_laundry')).toBe('done'));
+
+    it('MM-54: names no mask, song or prize Link has not got, in any line', () => {
+        const all = notebook(moment(NOON, []));
+        expect(all.entries).toHaveLength(MM_BOMBER_SCHEDULE.length);
+        const lines = all.entries.flatMap(e => [e.title, e.where, e.needsText, e.detail, e.ask, JSON.stringify(e.reward)]);
+        const told = /(Kafei|Bremen|Kamaro|Romani|Keaton|Garo|Blast|Couple|Troupe Leader)('s)? Mask|Postman's Hat|Bunny Hood|Song of|Epona's Song|Gilded Sword|Pendant of/;
+        expect(lines.filter(l => l && told.test(l))).toEqual([]);
+    });
+
+    it.each([
+        ["Kafei's Mask, worn", [], 'A mask you haven’t found, worn'],
+        ["Kafei's Mask, worn", ['kafeis_mask'], "Kafei's Mask, worn"],
+        ["Couple's Mask & Postman's Hat", [], 'Two masks you haven’t found'],
+        ['The Inverted Song of Time, and the Bow', ['song_time'], 'The Inverted Song of Time, and the Bow'],
+        ['The Inverted Song of Time, and the Bow', [], 'A song you haven’t learned, and the Bow'],
+    ])('MM-54: veils %j, holding %j', (text, held, shown) => expect(veil(text, new Set(held))).toBe(shown));
+
+    it.each([
+        ['anju_kafei_talk', NOON, [], ['kafeis_mask']],
+        ['kafeis_mask_aroma', NOON, [], ['song_healing']],
+        ['cucco_shack_grog', NOON, [], ['bremen_mask']],
+        ['gorman_horse_race', NOON, [], ['song_epona']],
+        ['romani_aliens', at([1, 3, 0]), [], ['heros_bow']],
+        ['sakon_robbery', at([1, 0, 0]), ['song_healing'], ['song_healing', 'kokiri_sword']],
+        ['milk_bar_gorman_troupe', at([1, 23, 0]), ['romanis_mask'], ['romanis_mask', 'deku_mask', 'goron_mask', 'zora_mask']],
+    ])('MM-55: %s is on now only with what it takes', (id, t, without, held) => {
+        expect(status(moment(t, without), id)).toBe('later');
+        expect(status(moment(t, held), id)).toBe('now');
+    });
+
+    it.each([
+        ['kafei_pendant_day2', at([2, 8, 0]), [50, 0x20]],
+        ['day3_curiosity_and_sakon', at([3, 14, 0]), [50, 0x80]],
+        ['cremia_milk_escort', at([2, 8, 0]), [22, 0x01]],
+    ] as const)('MM-51: %s is missed once the event it follows from is', (id, t, bit) => {
+        expect(status(moment(t, []), id)).toBe('missed');
+        expect(status(moment(t, [], bits(...ALL_MET, bit)), id)).not.toBe('missed');
+    });
+
+    it.each([
+        ['anju_midnight_letter', at([1, 23, 30]), [[50, 0x08]]],
+        ['kafei_pendant_day2', at([2, 16, 0]), [[27, 0x10], [91, 0x04]]],
+        ['cremia_milk_escort', at([2, 18, 0]), [[22, 0x01]]],
+        ['day3_curiosity_and_sakon', at([3, 14, 0]), [[50, 0x80]]],
+    ] as const)('MM-55: %s is on now only once the step before it is done', (id, t, did) => {
+        expect(['later', 'missed']).toContain(status(moment(t, ['heros_bow']), id));
+        expect(status(moment(t, ['heros_bow'], bits(...ALL_MET, ...did)), id)).toBe('now');
+    });
+
+    /* each hour and bit from the decomp: z_en_kgy.c, z_kankyo.c and z_en_pst.c, z_en_test3.c */
+    const HAD_LETTER = [50, 0x20] as const;
+    const POSTED = [27, 0x02] as const;
+    const PENDANT = [50, 0x80] as const;
+    const SMITHY = 'mountain_smithy_gilded';
+    const HIDEOUT = 'kafei_pendant_day2';
+    const IKANA = 'day3_curiosity_and_sakon';
+    it.each([
+        ['a sword for each day', SMITHY, at([1, 12, 0]), ['kokiri_sword'], [], 'now'],
+        ['the first sword a day late', SMITHY, at([2, 14, 0]), ['kokiri_sword'], [], 'missed'],
+        ['the sword still at the smithy', SMITHY, at([2, 7, 0]), [], [], 'later'],
+        ['no Gold Dust', SMITHY, at([2, 14, 0]), ['razor_sword'], [], 'later'],
+        ['Gold Dust', SMITHY, at([2, 14, 0]), ['razor_sword', 'gold_dust'], [], 'now'],
+        ['a letter sent in time', HIDEOUT, at([2, 16, 0]), [], [POSTED, [91, 0x04]], 'now'],
+        ['a letter handed to the Postman', HIDEOUT, at([2, 16, 0]), [], [POSTED, [28, 0x08]], 'now'],
+        ['a letter sent late', HIDEOUT, at([2, 16, 0]), [], [POSTED, [91, 0x08]], 'missed'],
+        ['a letter kept, boxes still full', HIDEOUT, at([2, 11, 0]), [], [HAD_LETTER], 'later'],
+        ['a letter kept, boxes emptied', HIDEOUT, at([2, 12, 0]), [], [HAD_LETTER], 'missed'],
+        ['Sakon at large', IKANA, at([3, 14, 0]), [], [PENDANT], 'now'],
+        ['Sakon stopped', IKANA, at([3, 14, 0]), [], [PENDANT, [33, 0x08]], 'missed'],
+        ['Sakon dead', IKANA, at([3, 14, 0]), [], [PENDANT, [79, 0x40]], 'missed'],
+        ['Kafei gone home alone', IKANA, at([3, 22, 30]), [], [PENDANT], 'missed'],
+        ['out of the hideout', IKANA, at([3, 22, 30]), [], [PENDANT, [51, 0x20]], 'now'],
+    ] as const)('MM-51, MM-55: with %s, %s', (_, id, t, held, did, expected) =>
+        expect(status(moment(t, ['song_healing', ...held], bits(...ALL_MET, ...did)), id)).toBe(expected));
+
+    it('MM-51: the hideout is not lost while Link is inside it past seven', () => {
+        const state = moment(at([3, 19, 30]), [], bits(...ALL_MET, PENDANT));
+        expect(status({ ...state, locationId: 'sakons_hideout' }, IKANA)).toBe('now');
+    });
+
+    it("MM-55: the Gormans' race takes its 50 Rupees", () => {
+        const state = moment(NOON, ['song_epona']);
+        expect(status({ ...state, counters: { ...state.counters, rupees: 49 } }, 'gorman_horse_race')).toBe('later');
+    });
+
+    it.each([
+        ['romani_aliens', [22, 0x01]],
+        ['anju_kafei_talk', [50, 0x08]],
+        ['anju_midnight_letter', [50, 0x20]],
+        ['kafei_pendant_day2', [50, 0x80]],
+    ] as const)('MM-51: %s done this cycle is done, not missed, though nothing of it is kept', (id, bit) => {
+        const late = at([3, 12, 0]);
+        expect(status(moment(late, []), id)).toBe('missed');
+        expect(status(moment(late, [], bits(...ALL_MET, bit)), id)).toBe('done');
     });
 });

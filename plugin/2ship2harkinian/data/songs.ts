@@ -34,7 +34,7 @@ export const MM_OCARINA_SONGS: MmOcarinaSongMeta[] = [
         id: 'song_double_time',
         name: 'Song of Double Time',
         notes: ['right', 'right', 'A', 'A', 'down', 'down'],
-        effect: 'Jumps forward to the chosen hour on the current day/night.',
+        effect: 'Skips ahead to the next dawn or dusk.',
         category: 'utility',
         unlockedBy: 'song_time',
     },

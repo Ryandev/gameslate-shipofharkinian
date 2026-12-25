@@ -1,5 +1,8 @@
 /* Hand-written Majora's Mask reference data (names, places, timings), shared by the catalogue and the schedule. */
 
+import type { Condition } from '@gameslate/sdk';
+import { mmWeekEvent } from '../../zelda/live.js';
+
 export const MM_TRANSFORMATION_MASKS = [
     'deku_mask',
     'goron_mask',
@@ -91,6 +94,7 @@ export const MM_OWL_STATUES: MmOwlStatueMeta[] = [
     { bit: 9, locationId: 'stone_tower', name: 'Stone Tower' },
 ];
 
+/* Her magic is the save's own, not a count of fairies: the Song of Time empties the count (MM-52). */
 export interface MmGreatFairyMeta {
     id: string;
     /** the fountain's place: the mission's title, under the Great Fairy Fountains heading */
@@ -101,6 +105,8 @@ export interface MmGreatFairyMeta {
     target: number;
     iconId: string;
     reward: string;
+    /** what she gave is held: kept for good */
+    rewarded: Condition;
 }
 
 export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
@@ -111,6 +117,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         target: 1,
         iconId: 'great_fairys_mask',
         reward: "Magic Meter & Great Fairy's Mask",
+        rewarded: { has: 'great_fairys_mask' },
     },
     {
         id: 'woodfall',
@@ -120,6 +127,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         target: 15,
         iconId: 'stray_fairy_woodfall',
         reward: 'Great Spin Attack',
+        rewarded: mmWeekEvent(23, 0x02), // RECEIVED_GREAT_SPIN_ATTACK, kept by the Song of Time
     },
     {
         id: 'snowhead',
@@ -129,6 +137,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         target: 15,
         iconId: 'stray_fairy_snowhead',
         reward: 'Extended Magic Meter (2×)',
+        rewarded: { flag: 'double_magic' },
     },
     {
         id: 'great_bay',
@@ -138,6 +147,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         target: 15,
         iconId: 'stray_fairy_great_bay',
         reward: 'Double Defense (Gold Rim Hearts)',
+        rewarded: { flag: 'double_defense' },
     },
     {
         id: 'stone_tower',
@@ -147,6 +157,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         target: 15,
         iconId: 'stray_fairy_stone_tower',
         reward: "Great Fairy's Sword",
+        rewarded: { flag: 'has_great_fairys_sword' },
     },
 ];
 
@@ -225,7 +236,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         id: 'stone_mask',
         name: 'Stone Mask',
         category: 'regular',
-        region: "Road to Ikana (or Pirates' Fortress)",
+        region: 'Road to Ikana',
         timing: 'Any Day',
         hint: 'Use the Lens of Truth to spot invisible soldier Shiro inside the ring of stones on Road to Ikana and give him a Red or Blue Potion.',
     },

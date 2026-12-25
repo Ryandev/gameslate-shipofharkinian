@@ -145,3 +145,22 @@
 - **MM-39** In the temples a way out is drawn on a floor that draws its room, as OOT-42; one whose room
   the files don't tell goes by its height.
 - **MM-50** In a randomizer a chest's pin ticks by its own flag alone, as OOT-53. _(the launch review of 2026-12-25)_
+- **MM-51** Every event of the Bombers' Notebook says at each half-hour of the three days what is true of it:
+  now while it is on, soon if it comes before the next dawn, later on a day after, and missed once its last
+  time is past, the event it follows from was missed or its own last chance is gone (a letter posted too late, a thief
+  stopped, a sword not brought on the first day), never later. One done this cycle is done, though the Song of Time keeps nothing of it. _(the launch review of 2026-12-25)_
+- **MM-52** A Great Fairy's fountain is done for good once what she gives is held, though the Song of Time
+  empties the count of her fairies. _(the launch review of 2026-12-25)_
+- **MM-53** The last quest ticks once Link has been taken up to the moon, which the game keeps; the save holds
+  nothing of the last fight, so the Moon and Majora's Lair each say what to do there instead. _(the launch review of 2026-12-25)_
+- **MM-54** The Bombers' Notebook gives an event once the save's own notebook has the person in it (the
+  smithy's once Link has been to the mountains), and says how many more there are; what is already won stays.
+  A mask, a song or a prize Link hasn't got is not named in any of its lines. _(the launch review of 2026-12-25)_
+- **MM-55** An event is on now or soon only when Link holds what it takes and has done the step before it. _(the launch review of 2026-12-25)_
+- **MM-56** In a randomizer file Main Quests begins by saying so, and that the quests are the ordinary
+  game's. _(the launch review of 2026-12-25)_
+- **MM-57** The Stray Fairies count shows in the four temples only. _(the launch review of 2026-12-25)_
+- **MM-58** Songs, masks and items are told as this game has them, not as the 3DS remake does: the Song of
+  Double Time skips to the next dawn or dusk. _(the launch review of 2026-12-25)_
+- **MM-59** The song slots are four to a row, wide enough for "Inverted Song of Time" whole on a
+  phone. _(the launch review of 2026-12-25)_

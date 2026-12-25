@@ -62,3 +62,6 @@ P(actor_init, (int)offsetof(Actor, init));
 P(actor_draw, (int)offsetof(Actor, draw));
 P(actor_hintId, (int)offsetof(Actor, hintId));
 P(hint_poe_sister_meg, TATL_HINT_ID_POE_SISTER_MEG);
+
+/* the Great Bay fairy's gift (offsets.ts doubleDefense): 66 */
+P(doubleDefense, (int)offsetof(SaveContext, save.saveInfo.playerData.doubleDefense));

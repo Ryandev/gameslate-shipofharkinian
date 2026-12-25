@@ -36,6 +36,7 @@ export const MM_N64_OFFSETS = {
         magicLevel: 0x38,
         magic: 0x39,
         rupees: 0x3a,
+        doubleDefense: 0x42,
         owlActivationFlags: 0x46,
         savedSceneId: 0x4a,
         equipsButtonItems: 0x4c,

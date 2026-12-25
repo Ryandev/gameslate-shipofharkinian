@@ -5,6 +5,7 @@ import {
     createEvaluationContext,
     getCollectibleStatus,
     getMissionStatus,
+    isMissionAvailable,
     isPinCollected,
     isPinHidden,
     spoilerProblems,
@@ -12,13 +13,15 @@ import {
 import { TimelineViewSchema, variantShuffling, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue, shortMaskName } from './catalogue.js';
-import { MM_PAUSE_MASK_GRID_24 } from './data/masks.js';
+import { MM_MASK_GUIDE, MM_PAUSE_MASK_GRID_24 } from './data/masks.js';
+import { MM_OCARINA_SONGS } from './data/songs.js';
 import { MM_BOMBER_SCHEDULE } from './data/bombers.js';
 import { ITEM_TEXT } from './data/manual-text.js';
 import { countedRewardsInProse, entriesOf } from '../zelda/entry-prose.js';
 import pack from './pack.js';
 import { twoShipPlugin } from './source.js';
 import { mmChestSet } from '../zelda/live.js';
+import { MM_SCENES } from '../zelda/tools/data/mm-scenes.js';
 
 function snapshot(overrides: Partial<TwoShipRawSnapshot> = {}): TwoShipRawSnapshot {
     return {
@@ -54,6 +57,7 @@ function snapshot(overrides: Partial<TwoShipRawSnapshot> = {}): TwoShipRawSnapsh
         dungeonItemsByte: 0,
         smallKeys: 0,
         strayFairies: 0,
+        doubleDefense: 0,
         weekEventReg: Array<number>(100).fill(0),
         pos: null,
         yawU16: 0,
@@ -89,6 +93,21 @@ function emittableItemIds(): Set<string> {
     return ids;
 }
 
+/** The week events with these bits set, as [index, mask]. */
+function week(...bits: Array<readonly [number, number]>): number[] {
+    const reg = Array<number>(100).fill(0);
+    for (const [i, m] of bits) reg[i] = (reg[i] ?? 0) | m;
+    return reg;
+}
+
+/* Everyone in the notebook, the mountains seen, and every item held: nothing left to hold back. */
+const EVERYTHING_MET: GameState = (() => {
+    const state = decodeTwoShipSnapshot(
+        snapshot({ day: 1, weekEventReg: week([66, 0xff], [67, 0xff], [68, 0x0f], [0, 0x20]) }),
+    );
+    return { ...state, inventory: [...pack.catalogue.items.map(i => i.id), ...emittableItemIds()] };
+})();
+
 describe('2ship2harkinian pack ↔ decoder', () => {
     /* Regression guard: an undeclared variant withholds every curated hint. */
     /* No randomizer support (2026-12-12): a randomizer save's variant is unknown, never plain. */
@@ -106,7 +125,7 @@ describe('2ship2harkinian pack ↔ decoder', () => {
     it('every catalogue counter is emitted by the decoder', () => {
         const state = decodeTwoShipSnapshot(snapshot());
         /* skulltulas/swamp/ocean counts only exist inside the spider houses */
-        const sceneOnly = new Set(['skulltulas', 'swampSkulltulas', 'oceanSkulltulas']);
+        const sceneOnly = new Set(['strayFairies', 'skulltulas', 'swampSkulltulas', 'oceanSkulltulas']);
         const missing = pack.catalogue.counters
             .map(c => c.id)
             .filter(id => !sceneOnly.has(id) && state.counters?.[id] === undefined);
@@ -140,14 +159,12 @@ describe('2ship2harkinian pack ↔ decoder', () => {
         const strip = pack.ui?.statusStrip?.(state);
         expect(strip?.label).toBe('Final Night');
         expect(strip?.tone).toBe('warning');
-        const [bombers] = pack.ui?.timelines?.(state) ?? [];
-        expect(bombers?.entries.length).toBeGreaterThan(5);
+        expect(pack.ui?.timelines?.(state)?.map(t => t.id)).toEqual(['bombers_notebook']);
     });
 
     /* MM-10: the reward on its own line, never the detail's first sentence */
     it("gives each Bombers' Notebook entry its reward apart from how to get it", () => {
-        const state = decodeTwoShipSnapshot(snapshot({ day: 1 }));
-        const [bombers] = pack.ui?.timelines?.(state) ?? [];
+        const [bombers] = pack.ui?.timelines?.(EVERYTHING_MET) ?? [];
         const entries = bombers?.entries ?? [];
         expect(entries.length).toBe(MM_BOMBER_SCHEDULE.length);
         for (const event of MM_BOMBER_SCHEDULE) {
@@ -160,7 +177,7 @@ describe('2ship2harkinian pack ↔ decoder', () => {
 
     /* MM-13: the place, the needs and the reward each on its own line, not in the title or detail */
     describe("a Bombers' Notebook entry's Where and Needs lines", () => {
-        const entries = pack.ui?.timelines?.(decodeTwoShipSnapshot(snapshot({ day: 1 })))[0]?.entries ?? [];
+        const entries = pack.ui?.timelines?.(EVERYTHING_MET)[0]?.entries ?? [];
         const entry = (id: string) => {
             const found = entries.find(e => e.id === id);
             if (!found) throw new Error(`no notebook entry ${id}`);
@@ -206,7 +223,7 @@ describe('2ship2harkinian pack ↔ decoder', () => {
     /* Regression: an unread inventory read as "0/20 masks" in the notebook and to the AI. */
     it('claims no mask counts or rewards when the inventory is not read', () => {
         const invItems = [0x37, ...Array<number>(47).fill(0xff)]; /* Kafei's Mask */
-        const read = decodeTwoShipSnapshot(snapshot({ day: 2, invItems }));
+        const read = decodeTwoShipSnapshot(snapshot({ day: 2, invItems, weekEventReg: week([66, 0x80]) }));
         const { inventory: _unread, ...unread } = read;
         const aroma = (state: GameState) =>
             pack.ui
@@ -458,5 +475,73 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
         expect(guide.find(e => e.id === 'captains_hat')?.needs).toEqual(['song_sonata']);
         expect(guide.find(e => e.id === 'great_fairys_mask')?.needsText).toBe('Human Form');
         expect(guide.filter(e => /require|\(human form\)/i.test(e.where ?? '')).map(e => e.id)).toEqual([]);
+    });
+});
+
+describe('what the Song of Time does not undo', () => {
+    const status = (id: string, state: GameState) => {
+        const m = catalogue.missions.find(x => x.id === id);
+        if (!m) throw new Error(`no mission ${id}`);
+        return getMissionStatus(m, state, createEvaluationContext(catalogue, state));
+    };
+    const holding = (...codes: number[]) => ({ invItems: [...codes, ...Array<number>(48 - codes.length).fill(0xff)] });
+    const code = (id: string) => Number(Object.entries(MM_ITEM_IDS).find(([, v]) => v === id)?.[0]);
+
+    it.each<[string, Partial<TwoShipRawSnapshot>]>([
+        ['fairy_clock_town', holding(code('great_fairys_mask'))],
+        ['fairy_woodfall', { weekEventReg: week([23, 0x02]) }],
+        ['fairy_snowhead', { magicLevel: 2 }],
+        ['fairy_great_bay', { doubleDefense: 1 }],
+        ['fairy_stone_tower', holding(code('great_fairys_sword'))],
+    ])('MM-52: %s stays done by what she gave, with no fairy held in the new cycle', (id, rewarded) => {
+        const fairies = { dungeonFairies: [0, 0, 0, 0] as [number, number, number, number] };
+        expect(status(id, decodeTwoShipSnapshot(snapshot({ ...fairies, ...rewarded })))).toBe('done');
+        expect(status(id, decodeTwoShipSnapshot(snapshot(fairies)))).toBe('active');
+        /* all fifteen in hand is not yet her reward */
+        const carried = decodeTwoShipSnapshot(snapshot({ dungeonFairies: [15, 15, 15, 15] }));
+        expect(status(id, carried)).toBe('active');
+    });
+
+    it('MM-53: the last quest is done once Link has been to the moon, and stays so', () => {
+        const remains = { questItems: 0b1111 };
+        expect(status('moon', decodeTwoShipSnapshot(snapshot(remains)))).toBe('active');
+        expect(status('moon', decodeTwoShipSnapshot(snapshot({ ...remains, weekEventReg: week([3, 0x08]) })))).toBe('done');
+    });
+
+    it('MM-53: the Moon and the last fight each say what to do there', () => {
+        for (const id of ['the_moon', 'majoras_lair'])
+            expect(MM_SCENES.find(s => s.id === id)?.objectives?.map(o => o.id)).toEqual(['last_fight']);
+    });
+
+    it('MM-53: no quest waits on a flag the decoder never gives', () => {
+        const flags = decodeTwoShipSnapshot(snapshot()).flags;
+        const asked = JSON.stringify(catalogue.missions).matchAll(/"flag":"([^"]+)"/g);
+        expect([...asked].map(m => m[1]).filter(id => id !== undefined && !(id in flags))).toEqual([]);
+    });
+});
+
+describe('MM-56: a randomizer file', () => {
+    const shown = (over: Partial<TwoShipRawSnapshot>) => {
+        const state = decodeTwoShipSnapshot(snapshot(over));
+        const ctx = createEvaluationContext(catalogue, state);
+        return catalogue.missions.filter(m => m.group === 'main' && isMissionAvailable(m, state, ctx)).map(m => m.id)[0];
+    };
+    it('says first of all that the quests are the ordinary game’s', () => expect(shown({ saveType: 1 })).toBe('randomizer'));
+    it('says nothing on the plain game', () => expect(shown({ saveType: 0 })).toBe('prologue'));
+    it.each([1, 2])('says nothing before a file is loaded (game mode %i)', gameMode =>
+        expect(shown({ gameMode, saveType: 0 })).toBe('prologue'));
+});
+
+describe('MM-58: facts of this game, not of the 3DS remake', () => {
+    it('the Song of Double Time skips to the next dawn or dusk; no hour is chosen', () => {
+        const effect = MM_OCARINA_SONGS.find(s => s.id === 'song_double_time')?.effect;
+        expect(effect).toMatch(/next dawn or dusk/);
+        expect(effect).not.toMatch(/hour|chosen/);
+    });
+    it('Shiro waits on the road to Ikana, and nowhere else', () =>
+        expect(MM_MASK_GUIDE['stone_mask']?.region).toBe('Road to Ikana'));
+    it('MM-59: the songs sit four to a row, so that no name is cut short', () => {
+        const songs = catalogue.reference.filter(s => s.slots && s.entries.some(e => e.sequence));
+        expect(songs.map(s => s.slots?.columns)).toEqual([4, 4]);
     });
 });

@@ -42,6 +42,7 @@ type SaveField =
     | 'magicLevel'
     | 'magic'
     | 'rupees'
+    | 'doubleDefense'
     | 'owlActivationFlags'
     | 'savedSceneId'
     | 'equipsButtonItems'
@@ -413,6 +414,7 @@ function readSaveFields(b: MmBuild, s: Save) {
         magicLevel: head.readInt8(b.save.magicLevel),
         magic: head.readInt8(b.save.magic),
         magicCapacity: t.s16(s.inTail(b.save.magicCapacity)),
+        doubleDefense: head.readUInt8(b.save.doubleDefense),
         rupees: h.s16(b.save.rupees),
         equipsMask: h.u16(b.save.equipsMask),
         equippedBtn0: equippedButton(b, head, playerForm),

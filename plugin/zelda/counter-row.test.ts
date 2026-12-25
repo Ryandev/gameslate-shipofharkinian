@@ -55,12 +55,11 @@ describe('the counter row', () => {
 
     it.each<[string, GameState, unknown[]]>([
         [
-            'Clock Town: no Skulltulas outside a Spider House',
+            'Clock Town: no Skulltulas outside a Spider House, no Stray Fairies outside a temple (MM-57)',
             decodeTwoShipSnapshot(mmSnapshot()),
             [
                 ['Small Key', '00', true, SMALL_KEY],
                 ['Boss Key', 'No', true, BOSS_KEY],
-                ['Stray Fairies', '01', false, undefined],
             ],
         ],
         [
@@ -70,12 +69,11 @@ describe('the counter row', () => {
                 ['Small Key', '00', true, SMALL_KEY],
                 ['Boss Key', 'No', true, BOSS_KEY],
                 ['Skulltulas', '05', false, SKULLTULA],
-                ['Stray Fairies', '01', false, undefined],
             ],
         ],
         [
             'a temple with its Boss Key and keys',
-            decodeTwoShipSnapshot({ ...mmSnapshot(), smallKeys: 3, dungeonItemsByte: 0x01 }),
+            decodeTwoShipSnapshot({ ...mmSnapshot(), sceneId: 0x1b, smallKeys: 3, dungeonItemsByte: 0x01 }),
             [
                 ['Small Key', '03', false, SMALL_KEY],
                 ['Boss Key', 'Yes', false, BOSS_KEY],

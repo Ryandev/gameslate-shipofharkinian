@@ -27,6 +27,7 @@ import {
     MM_COLLECT_SET,
     MM_SAVED_SWITCHES_SET,
     MM_WEEK_EVENTS_SET,
+    mmWeekEvent,
     DUNGEON_ITEMS_SET,
     ROOMS_ENTERED_SET,
 } from '../zelda/live.js';
@@ -144,11 +145,29 @@ export const counters: CatalogueCounter[] = [
 /* The Giants are first seen once a boss falls and its Giant is freed: any Boss Remains held. */
 const GIANTS_MET: Condition = { any: MM_BOSS_REMAINS.map(r => ({ has: r.id })) };
 
+/* z64save.h's WEEKEVENTREG_ENTERED_THE_MOON, set on the first way in and kept for good: the save
+ * holds nothing of the last fight itself (MM-53). */
+const ENTERED_THE_MOON = mmWeekEvent(3, 0x08);
+
 /* Main-story chapters share a group and section; each is a plain mission otherwise. */
 const chapter = (m: Omit<CatalogueMission, 'group' | 'section'>): CatalogueMission => ({
     ...m,
     group: 'main',
     section: 'Main Story',
+});
+
+/* No line of the pack's can be drawn over a list, so it is the list's first row (MM-56): gone on
+ * the plain game, and on the title, where the save type isn't read. */
+const NOT_THE_PLAIN_GAME: Condition = {
+    all: [{ not: { variant: 'vanilla' } }, { not: { at: 'file_select' } }],
+};
+const RANDOMIZER_NOTICE = chapter({
+    id: 'randomizer',
+    title: 'This is a randomizer file',
+    detail: 'The quests below are the ordinary game’s: items are elsewhere here, and the way through may not be the same.',
+    done: { variant: 'vanilla' },
+    availableWhen: NOT_THE_PLAIN_GAME,
+    revealWhen: NOT_THE_PLAIN_GAME,
 });
 
 const missions: CatalogueMission[] = [
@@ -241,7 +260,7 @@ const missions: CatalogueMission[] = [
         group: 'main',
         section: 'Main Story',
         detail: 'Clock Tower Rooftop · Midnight Day 3',
-        done: { flag: 'game_complete' },
+        done: ENTERED_THE_MOON,
         revealWhen: GIANTS_MET,
         availableWhen: { all: MM_BOSS_REMAINS.map(r => ({ has: r.id })) },
         ask: 'All four Giants are free. What do I do on the Clock Tower at the end of the third day?',
@@ -254,7 +273,7 @@ const missions: CatalogueMission[] = [
         where: f.temple,
         needsText: `${f.target} Stray ${f.target === 1 ? 'Fairy' : 'Fairies'}`,
         reward: f.reward,
-        done: f.statKey ? { counter: f.statKey, gte: f.target } : { has: 'great_fairys_mask' },
+        done: f.rewarded,
         ...(f.statKey ? { progress: { counter: f.statKey, target: f.target } } : {}),
         ask: `How do I return all the Stray Fairies for the ${f.temple} Great Fairy?`,
     })),
@@ -303,13 +322,13 @@ const reference: ReferenceSection[] = [
         id: 'songs_utility',
         title: 'Time & Utility Melodies',
         defaultOpen: true,
-        slots: { columns: 6 },
+        slots: { columns: 4 },
         entries: MM_OCARINA_SONGS.filter(s => s.category === 'utility').map(songEntry),
     },
     {
         id: 'songs_story',
         title: 'Temple Awakening & Story',
-        slots: { columns: 6 },
+        slots: { columns: 4 },
         entries: MM_OCARINA_SONGS.filter(s => s.category === 'story').map(songEntry),
     },
     ...MM_QUICK_REFERENCE_CARDS.map(card => ({
@@ -377,7 +396,7 @@ export const catalogue: Catalogue = {
             slots: MM_BOSS_REMAINS.map(r => r.id),
         },
     ],
-    missions,
+    missions: [RANDOMIZER_NOTICE, ...missions],
     collectibles: [
         {
             id: 'pieces_of_heart',

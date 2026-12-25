@@ -23,7 +23,8 @@ describe('decodeTwoShipSnapshot', () => {
         expect(state.difficulty).toBe('night_1');
         expect(state.equipped).toBe('deku_mask');
         expect(state.flags['form_deku']).toBe(true);
-        expect(state.counters?.['strayFairies']).toBe(1);
+        /* a town has no count of its own (MM-57) */
+        expect(state.counters).not.toHaveProperty('strayFairies');
         /* contract 4: no `stats` copy of the counters */
         expect(state).not.toHaveProperty('stats');
         expect(decodeTwoShipSnapshot(woodfallSnapshot()).locationId).toBe('woodfall');
@@ -203,11 +204,22 @@ describe("the player's save", () => {
     });
 });
 
+describe('MM-57: the Stray Fairies count', () => {
+    it.each([
+        ['Woodfall Temple', 0x1b, 3],
+        ['Gyorg’s room', 0x5f, 3],
+        ['South Clock Town', 0x6f, undefined],
+        ['Woodfall, outside the temple', 0x46, undefined],
+    ])('in %s is %s', (_, sceneId, count) =>
+        expect(decodeTwoShipSnapshot({ ...mmSnapshot(), sceneId, strayFairies: 3 }).counters?.['strayFairies']).toBe(count));
+});
+
 /* fail-loud.md, "The game's own value" (decided 2026-12-17): a hacked save shows as held */
 describe("a hacked save's counters", () => {
     it('MM-19: are shown as the game holds them, not clamped', () => {
         const state = decodeTwoShipSnapshot({
             ...mmSnapshot(),
+            sceneId: 0x1b, // Woodfall Temple: a count of its own
             health: 0x30,
             healthCapacity: 0x10,
             magicLevel: 1,
@@ -228,6 +240,7 @@ describe("a hacked save's counters", () => {
         });
         const negative = decodeTwoShipSnapshot({
             ...mmSnapshot(),
+            sceneId: 0x1b,
             health: -0x18,
             rupees: -5,
             strayFairies: -2,

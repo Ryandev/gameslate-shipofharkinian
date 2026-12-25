@@ -40,6 +40,7 @@ SC(health, save.saveInfo.playerData.health);
 SC(magicLevel, save.saveInfo.playerData.magicLevel);
 SC(magic, save.saveInfo.playerData.magic);
 SC(rupees, save.saveInfo.playerData.rupees);
+SC(doubleDefense, save.saveInfo.playerData.doubleDefense);
 SC(owlActivationFlags, save.saveInfo.playerData.owlActivationFlags);
 SC(savedSceneId, save.saveInfo.playerData.savedSceneId);
 SC(equipsButtonItems, save.saveInfo.equips.buttonItems);

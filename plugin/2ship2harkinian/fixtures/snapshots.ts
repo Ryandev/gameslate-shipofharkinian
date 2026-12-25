@@ -29,6 +29,7 @@ export const mmSnapshot = (): TwoShipRawSnapshot => ({
     dungeonItemsByte: 0,
     smallKeys: 0,
     strayFairies: 1,
+    doubleDefense: 0,
     weekEventReg: Array<number>(100).fill(0),
     pos: { x: -12, y: 0, z: 240 },
     yawU16: 0x4000, // East

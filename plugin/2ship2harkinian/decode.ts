@@ -18,7 +18,7 @@ import {
     zeldaPosition,
     type ZeldaSaveFields,
 } from '../zelda/live.js';
-import { MM_ITEM_IDS, MM_NOTEBOOK_MET, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
+import { dungeonIndexForScene, MM_ITEM_IDS, MM_NOTEBOOK_MET, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
 
 /** Every scene's flag words, by scene number: `switches` has two a scene. */
 export interface MmSceneFlags {
@@ -54,6 +54,8 @@ export interface TwoShipRawSnapshot {
     magicLevel: number;
     magic: number;
     magicCapacity: number;
+    /** save.saveInfo.playerData.doubleDefense, 1 once the Great Bay fairy gave it */
+    doubleDefense: number;
     rupees: number;
     equipsMask: number;
     equippedBtn0: number;
@@ -118,6 +120,8 @@ const HEALTH_UNITS_PER_HEART = 0x10;
 /* Scene ids of the two Spider Houses, whose skulltula counts share skullTokenCount. */
 const SCENE_SWAMP_SPIDER_HOUSE = 0x27;
 const SCENE_OCEAN_SPIDER_HOUSE = 0x28;
+/* magicLevel: 0 no meter, 1 the meter, 2 the longer one */
+const DOUBLE_MAGIC_LEVEL = 2;
 const MINUTES_PER_DAY = 1440;
 const U16_RANGE = 65536;
 
@@ -177,6 +181,9 @@ function flagsFor(snap: TwoShipRawSnapshot, items: Set<string>): Record<string, 
         has_boss_key: (snap.dungeonItemsByte & 0x01) !== 0,
         has_compass: (snap.dungeonItemsByte & 0x02) !== 0,
         has_dungeon_map: (snap.dungeonItemsByte & 0x04) !== 0,
+        double_magic: snap.magicLevel >= DOUBLE_MAGIC_LEVEL,
+        has_great_fairys_sword: items.has('great_fairys_sword'),
+        double_defense: snap.doubleDefense !== 0,
         ...Object.fromEntries(MM_NOTEBOOK_MET.map(([id, index, mask]) => [`met_${id}`, week(index, mask)])),
     };
 }
@@ -213,7 +220,8 @@ function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
         /* as the game holds them, a hacked save's too (fail-loud.md, "The game's own value") */
         rupees: snap.rupees,
         smallKeys: snap.smallKeys,
-        strayFairies: snap.strayFairies,
+        /* a temple's own; elsewhere there are none to count (MM-57) */
+        ...(dungeonIndexForScene(snap.sceneId) < 0 ? {} : { strayFairies: snap.strayFairies }),
         /* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
         heartContainers: Math.trunc(snap.healthCapacity / HEALTH_UNITS_PER_HEART),
         heartPieces: (snap.questItems >>> 28) & 0x0f,

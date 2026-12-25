@@ -1,11 +1,12 @@
 import type { GameState } from '@gameslate/sdk';
-import { readCounter } from '@gameslate/sdk';
+import { evaluate, readCounter } from '@gameslate/sdk';
 import type {
     EvaluatedMmScheduleEntry,
     MmCyclePhase,
     MmRewardStatus,
     MmScheduleEntry,
     MmTimingStatus,
+    MmWindow,
 } from './data/bombers.js';
 import { MM_BOMBER_SCHEDULE } from './data/bombers.js';
 import { MM_BOSS_REMAINS, MM_REGULAR_MASKS, MM_TRANSFORMATION_MASKS } from './data/masks.js';
@@ -24,15 +25,8 @@ const PHASES: readonly MmCyclePhase[] = [
     'day_3',
     'night_3',
 ];
-const NIGHT_OF: Record<1 | 2 | 3, MmCyclePhase> = { 1: 'night_1', 2: 'night_2', 3: 'night_3' };
-const STATUS_RANK: Record<MmTimingStatus, number> = {
-    active_now: 0,
-    upcoming: 1,
-    active_phase: 2,
-    tonight: 3,
-    other_day: 4,
-    passed: 5,
-};
+const HALF_DAY_MINUTES = 720;
+const STATUS_RANK: Record<MmTimingStatus, number> = { now: 0, soon: 1, later: 2, missed: 3 };
 
 function isPhase(value: string | undefined): value is MmCyclePhase {
     return PHASES.some(p => p === value);
@@ -47,13 +41,6 @@ export function formatTerminaClock(clockMinutes?: number): string | null {
     const period = h24 >= 12 ? 'PM' : 'AM';
     const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
     return `${h12}:${String(m).padStart(2, '0')} ${period}`;
-}
-
-function isMinuteInWindow(clockMin: number, startMin: number, endMin: number): boolean {
-    if (startMin <= endMin) {
-        return clockMin >= startMin && clockMin <= endMin;
-    }
-    return clockMin >= startMin || clockMin <= endMin;
 }
 
 /*
@@ -87,17 +74,46 @@ function readCycleClock(state: GameState): CycleClock {
     };
 }
 
-function timingFor(ev: MmScheduleEntry, clock: CycleClock): MmTimingStatus {
-    const { currentPhase, currentDayNum, isNightNow, clockMin } = clock;
-    if (ev.phases.includes(currentPhase)) {
-        if (clockMin === undefined) return 'active_phase';
-        if (isMinuteInWindow(clockMin, ev.startMin, ev.endMin)) return 'active_now';
-        const curOff = toHalfDayOffset(clockMin, isNightNow);
-        const startOff = toHalfDayOffset(ev.startMin, isNightNow);
-        return startOff > curOff ? 'upcoming' : 'passed';
-    }
-    if (!isNightNow && ev.phases.includes(NIGHT_OF[currentDayNum])) return 'tonight';
-    return 'other_day';
+/** Where the cycle is: one minute, or the whole half-day when the clock isn't read. */
+function cycleSpan(clock: CycleClock): MmWindow {
+    const { currentDayNum, isNightNow, clockMin } = clock;
+    const half = (currentDayNum - 1) * MINUTES_PER_DAY + (isNightNow ? HALF_DAY_MINUTES : 0);
+    if (clockMin === undefined) return { from: half, to: half + HALF_DAY_MINUTES };
+    const from = half + toHalfDayOffset(clockMin, isNightNow);
+    return { from, to: from + 1 };
+}
+
+/* What the clock says, whatever it takes: past every window it is missed until the next cycle. */
+function timeOf(ev: MmScheduleEntry, clock: CycleClock): MmTimingStatus {
+    const span = cycleSpan(clock);
+    const next = ev.windows.find(w => w.to > span.from);
+    if (!next) return 'missed';
+    if (next.from <= span.from) return clock.clockMin === undefined ? 'soon' : 'now';
+    return next.from < clock.currentDayNum * MINUTES_PER_DAY ? 'soon' : 'later';
+}
+
+/* It is past a deadline of its own, and nothing brings it back this cycle. */
+function isPastItsLastChance(ev: MmScheduleEntry, state: GameState): boolean {
+    const { from } = cycleSpan(readCycleClock(state));
+    return (ev.lostFrom ?? []).some(
+        last => last.minute <= from && evaluate(last.unless, state) === 'unmet',
+    );
+}
+
+/* The event it follows from is over, and was not done this cycle: there is no doing this one. */
+function isLostWithTheOneBefore(ev: MmScheduleEntry, state: GameState): boolean {
+    const before = MM_BOMBER_SCHEDULE.find(e => e.id === ev.after);
+    if (!before || (before.doneWhen && evaluate(before.doneWhen, state) === 'met')) return false;
+    return timingFor(before, state) === 'missed';
+}
+
+/** The time, but nothing is on now or soon that Link hasn't what it takes for (MM-55). */
+export function timingFor(ev: MmScheduleEntry, state: GameState): MmTimingStatus {
+    const time = timeOf(ev, readCycleClock(state));
+    const isLost = isPastItsLastChance(ev, state) || isLostWithTheOneBefore(ev, state);
+    if (time === 'missed' || isLost) return 'missed';
+    if (time === 'later') return time;
+    return evaluate(ev.doable, state) === 'met' ? time : 'later';
 }
 
 function compareEntries(a: EvaluatedMmScheduleEntry, b: EvaluatedMmScheduleEntry): number {
@@ -127,8 +143,9 @@ export interface MmOwnedCounts {
     bossRemains: number;
 }
 
-function rewardFor(ev: MmScheduleEntry, held: ReadonlySet<string> | null): MmRewardStatus {
+function rewardFor(ev: MmScheduleEntry, held: ReadonlySet<string> | null, state: GameState): MmRewardStatus {
     if (!held) return 'untracked';
+    if (ev.doneWhen && evaluate(ev.doneWhen, state) === 'met') return 'obtained';
     return ev.completedByItems.some(id => held.has(id)) ? 'obtained' : 'missing';
 }
 
@@ -145,16 +162,14 @@ export function evaluateMmBomberSchedule(state: GameState): MmBomberScheduleView
     const { currentDayNum, isNightNow, clockMin } = clock;
     const held = state.inventory ? new Set(state.inventory) : null;
 
-    const halfDayElapsed = clockMin !== undefined ? toHalfDayOffset(clockMin, isNightNow) : 0;
-    const elapsedTotalMin =
-        (currentDayNum - 1) * MINUTES_PER_DAY + (isNightNow ? 720 : 0) + halfDayElapsed;
+    const elapsedTotalMin = cycleSpan(clock).from;
     const remainingMin = Math.max(0, CYCLE_MINUTES - elapsedTotalMin);
 
     const entries = MM_BOMBER_SCHEDULE.map(ev => ({
         ...ev,
-        reward: rewardFor(ev, held),
+        reward: rewardFor(ev, held, state),
         isHere: state.locationId === ev.locationId,
-        timingStatus: timingFor(ev, clock),
+        timingStatus: timingFor(ev, state),
     })).sort(compareEntries);
 
     return {

@@ -668,12 +668,29 @@ const SCENES: readonly SceneSpec[] = [
         scene: 'Z2_YOUSEI_IZUMI',
     },
     { id: 'grottos', name: 'Hidden Grotto', act: 'Underground', scene: 'KAKUSIANA' },
-    { id: 'the_moon', name: 'The Moon', act: 'Finale', scene: 'Z2_SOUGEN' },
+    {
+        id: 'the_moon',
+        name: 'The Moon',
+        act: 'Finale',
+        scene: 'Z2_SOUGEN',
+        objectives: [
+            {
+                id: 'last_fight',
+                label: "Speak to the child wearing Majora's Mask when you are ready for the last fight",
+            },
+        ],
+    },
     { id: 'moon_deku_trial', name: 'Moon — Deku Trial', act: 'The Moon', scene: 'Z2_LAST_DEKU' },
     { id: 'moon_goron_trial', name: 'Moon — Goron Trial', act: 'The Moon', scene: 'Z2_LAST_GORON' },
     { id: 'moon_zora_trial', name: 'Moon — Zora Trial', act: 'The Moon', scene: 'Z2_LAST_ZORA' },
     { id: 'moon_link_trial', name: 'Moon — Link Trial', act: 'The Moon', scene: 'Z2_LAST_LINK' },
-    { id: 'majoras_lair', name: "Majora's Lair", act: 'Finale', scene: 'Z2_LAST_BS' },
+    {
+        id: 'majoras_lair',
+        name: "Majora's Lair",
+        act: 'Finale',
+        scene: 'Z2_LAST_BS',
+        objectives: [{ id: 'last_fight', label: "Beat Majora's Mask in its three forms before the moon falls" }],
+    },
     {
         id: 'giants_chamber',
         name: 'Chamber of the Four Giants',
