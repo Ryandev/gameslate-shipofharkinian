@@ -23,6 +23,7 @@ import { HEARTS_SET } from './heart-containers.js';
 import { PIECES_OF_HEART } from './hearts.js';
 import { BOSS_KEYS_LIST, BOSS_KEYS_TOTAL, KEY_SETS, SMALL_KEYS_LIST, SMALL_KEYS_TOTAL } from './keys.js';
 import { itemEntries, mmManual } from './manual.js';
+import { BOMB_BAG_SIZES, QUIVER_SIZES, SIZE_SETS, WALLET_SIZES } from './sizes.js';
 import { walkthrough } from './walkthrough.js';
 import {
     METER_COUNTERS,
@@ -107,18 +108,23 @@ export const counters: CatalogueCounter[] = [
         label: 'Wallet',
         icon: 'adults_wallet',
         display: tier(['99', '200', '500']),
+        /* the smallest is held from the start: its card is no spoiler at nought */
+        revealWhen: { counter: 'walletTier', gte: 0 },
+        opens: { checklist: WALLET_SIZES.id },
     },
     {
         id: 'quiverTier',
         label: 'Quiver',
         icon: 'heros_bow',
         display: tier(['None', '30', '40', '50']),
+        opens: { checklist: QUIVER_SIZES.id },
     },
     {
         id: 'bombBagTier',
         label: 'Bomb Bag',
         icon: 'bomb_bag',
         display: tier(['None', '20', '30', '40']),
+        opens: { checklist: BOMB_BAG_SIZES.id },
     },
     /* the temple the player is in, whichever it is: a chip's count, on no card */
     { id: 'strayFairies', label: 'Stray Fairies', max: 15 },
@@ -451,6 +457,7 @@ export const catalogue: Catalogue = {
         ...FAIRY_SETS,
         ...KEY_SETS,
         BOTTLE_SET,
+        ...SIZE_SETS,
         {
             id: 'owl_statues',
             title: 'Owl Statues',

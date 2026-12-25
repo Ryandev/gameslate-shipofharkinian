@@ -227,3 +227,8 @@
 - **MM-81** The Hearts card on Items opens what its 20 are made of: the three at the start, each temple boss's
   Heart Container, ticked by its own flag, with Show on map to the way in to the boss, and the 13 that the 52
   Pieces of Heart make, a row that says where their list is. _(the coordinator, 2026-12-25, inventory review)_
+- **MM-82** The Wallet, Quiver and Bomb Bag cards on Items each open their sizes: ticked up to the one owned, and
+  each with where it comes from, what it takes and Show on map. The bank and the Oceanside Spider House each
+  give the next wallet, and the two shooting galleries the next quiver, in either order: the size still to get
+  names the one still to visit. The Wallet's card shows at every spoiler level, as the first is held from
+  the start. _(the coordinator, 2026-12-25, inventory review)_

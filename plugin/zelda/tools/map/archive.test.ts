@@ -28,6 +28,7 @@ import { HEARTS_SET } from '../../../2ship2harkinian/heart-containers.js';
 import { FAIRY_SETS } from '../../../2ship2harkinian/fairies.js';
 import { PIECES_OF_HEART } from '../../../2ship2harkinian/hearts.js';
 import { KEY_SETS } from '../../../2ship2harkinian/keys.js';
+import { SIZE_SETS } from '../../../2ship2harkinian/sizes.js';
 import { MM_TEMPLES } from '../../../2ship2harkinian/temples.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
@@ -327,6 +328,25 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             ['bottle_beavers', 'Beaver Bro'],
             ['bottle_dampe', 'Empty Bottle Chest'],
             ['bottle_aroma', 'Madame Aroma'],
+        ]);
+    });
+
+    it('MM-82: each size’s Show on map finds who gives it', () => {
+        const rows = SIZE_SETS.flatMap(s => s.entries ?? []).filter(e => e.pinId !== undefined);
+        const labels = rows.map(e => [e.id, pinsOf(maps(), e.locationId ?? '').find(p => p.id === e.pinId)?.label]);
+        expect(labels).toEqual([
+            ['walletTier_1', 'Bank Teller'],
+            ['walletTier_2', 'Townsperson'],
+            ['walletTier_1_other', 'Townsperson'],
+            ['walletTier_2_other', 'Bank Teller'],
+            ['quiverTier_1', "Hero's Bow Chest"],
+            ['quiverTier_2', 'Shooting Gallery Owner'],
+            ['quiverTier_3', 'Swamp Shooting Gallery Owner'],
+            ['quiverTier_2_other', 'Swamp Shooting Gallery Owner'],
+            ['quiverTier_3_other', 'Shooting Gallery Owner'],
+            ['bombBagTier_1', 'Bomb Shop Owner'],
+            ['bombBagTier_2', 'Bomb Shop Owner'],
+            ['bombBagTier_3', 'Business Scrub'],
         ]);
     });
 
