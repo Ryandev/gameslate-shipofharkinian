@@ -1,12 +1,12 @@
 import { defineConfig } from 'vitest/config';
 
-/* Only the time limits: which files are tests, and that they run in Node, stay vitest's own. */
 export default defineConfig({
     test: {
-        /* room for a loaded machine, not a budget: a test that names a limit of its own keeps it. At
-         * vitest's 5 s a painted room's test ran out on GitHub's runner and stopped 0.8.29's release */
+        /* room for a loaded machine or a slow CI runner, not a budget (testing.md, "Time under
+         * load"): vitest's 5 s default failed an ordinary test on GitHub; a test of a time budget
+         * injects its clock */
         testTimeout: 30_000,
-        /* its own default is 10 s */
+        /* its own default is 10 s: a setup that searches a memory image ran past it (core #248) */
         hookTimeout: 30_000,
     },
 });
