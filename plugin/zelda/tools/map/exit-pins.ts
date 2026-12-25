@@ -102,9 +102,14 @@ export function waysOutByExit(col: Collision): Array<[exit: number, ways: Vec3[]
 export function exitPins(
     col: Collision,
     exits: readonly number[],
-    { nameOf, rooms }: { nameOf: (entrance: number) => ExitName; rooms: WayOutRooms },
+    {
+        nameOf,
+        rooms,
+        walked = () => true,
+    }: { nameOf: (entrance: number) => ExitName; rooms: WayOutRooms; walked?: (exit: number) => boolean },
 ): MapLandmark[] {
     return waysOutByExit(col).flatMap(([exit, ways]) => {
+        if (!walked(exit)) return [];
         const entrance = exits[exit - 1];
         if (entrance === undefined) throw new Error(`exit ${exit} is not in the exit list`);
         const { label, revealWhen, hiddenWhen } = nameOf(entrance);

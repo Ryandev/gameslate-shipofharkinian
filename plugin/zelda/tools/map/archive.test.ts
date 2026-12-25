@@ -489,6 +489,15 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
         expect(new Set(hearts.map(p => JSON.stringify(p.collectedBy))).size).toBe(hearts.length);
     });
 
+    it('MM-121: no way out names the place it is in, but one that says it is another part of it', () => {
+        const named = MM_SCENES.flatMap(({ id, name }) =>
+            pinsOf(maps(), id).filter(p => p.kind === 'exit' && p.label === `Exit to ${name}`).map(p => `${id}: ${p.id}`),
+        );
+        expect(named).toEqual([]);
+        for (const id of ['moon_deku_trial', 'moon_goron_trial', 'moon_zora_trial', 'moon_link_trial'])
+            expect(pinsOf(maps(), id).filter(p => p.label === 'Exit to The Moon'), id).toHaveLength(1);
+    });
+
     it('pins the exits and the freestanding Pieces of Heart', () => {
         const all = [...maps().keys()].flatMap(id => pinsOf(maps(), id));
         expect(all.filter(p => p.kind === 'exit').length).toBeGreaterThanOrEqual(270);

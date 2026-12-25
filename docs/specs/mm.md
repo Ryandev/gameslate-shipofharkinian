@@ -264,6 +264,10 @@
   record, so is never ticked. Its name waits, below the spoiler level "Everything", until Link is in the lair, has
   won, or holds its remains. Wart, in a temple's and a shrine's own room, is an enemy's pin as any other is.
   _(the lead's sweep, 2026-12-25: no boss had a pin)_
+- **MM-121** No way out is called "Exit to" the place Link is already in: one that leads to another floor says
+  "Way to" that floor, a tunnel's two mouths say "Way through", and a current, a pit or a wrong turn that puts him
+  where he came in says "Turns you back". The portals out of the Moon's four trials are pinned, and an exit none of his
+  steps take (the end of a boat ride, a scene or a race) isn't. _(the lead's sweep, 2026-12-25)_
 - **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Collision } from './collision.js';
-import { mmExitLabel, mmExitPins, mmHeartPieces } from './mm-pins.js';
+import { isWalkedExit, mmExitLabel, mmExitPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
 
 const entrance = (scene: number, spawn: number, layer = 0) => (scene << 9) | (spawn << 4) | layer;
 
@@ -40,7 +40,7 @@ describe('mmExitPins', () => {
     };
 
     it('pins each exit at the mean of its polygons’ corners, rounded to a tenth', () => {
-        expect(mmExitPins(col, [entrance(0x2a, 0), entrance(0x69, 1)], NO_ROOMS)).toEqual([
+        expect(mmExitPins(col, [entrance(0x2a, 0), entrance(0x69, 1)], { rooms: NO_ROOMS })).toEqual([
             {
                 id: 'ex_1',
                 label: 'Exit to Termina Field',
@@ -67,14 +67,14 @@ describe('mmExitPins', () => {
             surfaces: [0, 1 << 8],
             waterBoxes: [],
         };
-        expect(mmExitPins(spread, [entrance(0x69, 1)], NO_ROOMS).map(p => [p.id, p.world[0]])).toEqual([
+        expect(mmExitPins(spread, [entrance(0x69, 1)], { rooms: NO_ROOMS }).map(p => [p.id, p.world[0]])).toEqual([
             ['ex_1', 93.3],
             ['ex_1_2', 903.3],
         ]);
     });
 
     it('refuses an exit the exit list lacks', () => {
-        expect(() => mmExitPins(col, [entrance(0x2a, 0)], NO_ROOMS)).toThrow(/exit 2/);
+        expect(() => mmExitPins(col, [entrance(0x2a, 0)], { rooms: NO_ROOMS })).toThrow(/exit 2/);
     });
 });
 
@@ -105,5 +105,38 @@ describe('mmHeartPieces', () => {
                 cell: 'room-2',
             },
         ]);
+    });
+});
+
+describe('MM-121: ways out by where they lead', () => {
+    const door = (scene: number, spawn: number) => [entrance(scene, spawn)];
+    const col: Collision = {
+        vertices: [{ x: 0, y: 0, z: 0 }, { x: 10, y: 0, z: 0 }, { x: 0, y: 0, z: 10 }],
+        polys: [{ type: 0, vertices: [0, 1, 2], normalY: 0 }],
+        surfaces: [1 << 8],
+        waterBoxes: [],
+    };
+
+    it('takes the name of a way back into the scene from who knows its floors', () => {
+        const ownLabel = (e: number) => (e >> 9 === 0x1a ? 'Way to 2F' : undefined);
+        const labels = (exits: number[]) => mmExitPins(col, exits, { rooms: NO_ROOMS, ownLabel }).map(p => p.label);
+        expect(labels(door(0x1a, 3))).toEqual(['Way to 2F']);
+        expect(labels(door(0x10, 8))).toEqual(['Exit to Ikana Canyon']);
+    });
+
+    it('leaves out the exits no step of his takes', () => {
+        const walked = (e: number) => isWalkedExit('Z2_DEKU_KING', e);
+        expect([1, 2, 3, 4].map(walked)).toEqual([true, true, false, false]);
+        expect(isWalkedExit('Z2_IKANA', 21)).toBe(true);
+        expect(mmExitPins(col, door(0x1a, 3), { rooms: NO_ROOMS, walked: () => false })).toEqual([]);
+    });
+
+    it('pins an open portal by the exit its params name, and no other kind of portal', () => {
+        const portal = (params: number) => ({ id: 0x4038, x: 1, y: 2, z: 3, rotX: 0, rotZ: 0, params });
+        const pins = mmPortalPins([entrance(0x64, 0)], new Map([[4, [portal(0x0102), portal(0)]]]));
+        expect(pins).toEqual([
+            { id: 'portal_r4_1', label: 'Exit to The Moon', world: [1, 2, 3], kind: 'exit', spoilerFree: true, cell: 'room-4' },
+        ]);
+        expect(() => mmPortalPins([], new Map([[0, [portal(0)]]]))).toThrow('exit 0');
     });
 });

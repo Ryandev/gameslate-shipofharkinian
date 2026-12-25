@@ -154,8 +154,61 @@ export function mmExitLabel(entrance: number): string {
     return `Exit to ${name}`;
 }
 
-export const mmExitPins = (col: Collision, exits: readonly number[], rooms: WayOutRooms): MapLandmark[] =>
-    exitPins(col, exits, { nameOf: entrance => ({ label: mmExitLabel(entrance) }), rooms });
+/** `ownLabel` names a way that leads back into the scene itself: "Exit to" where Link already is says nothing. */
+export const mmExitPins = (
+    col: Collision,
+    exits: readonly number[],
+    {
+        rooms,
+        ownLabel = () => undefined,
+        walked = () => true,
+    }: {
+        rooms: WayOutRooms;
+        ownLabel?: (entrance: number) => string | undefined;
+        walked?: (exit: number) => boolean;
+    },
+): MapLandmark[] =>
+    exitPins(col, exits, { nameOf: entrance => ({ label: ownLabel(entrance) ?? mmExitLabel(entrance) }), rooms, walked });
+
+/* the first exit of a scene that Link's own steps don't take (Player_HandleExitsAndVoids, 2 Ship 2
+ * Harkinian 4.0.2) */
+const FIRST_UNWALKED_EXIT: ReadonlyMap<string, number> = new Map([
+    ['Z2_GORONRACE', 3],
+    ['Z2_DEKU_KING', 3],
+    ['Z2_20SICHITAI', 0x15],
+    ['Z2_20SICHITAI2', 0x15],
+    ['Z2_11GORONNOSATO', 6],
+]);
+export const isWalkedExit = (sceneKey: string, exit: number): boolean =>
+    exit < (FIRST_UNWALKED_EXIT.get(sceneKey) ?? Infinity);
+
+const MM_DOOR_WARP = 0x0038;
+/* the portal that stands open; a temple's own kinds open only once its boss has been beaten */
+const OPEN_PORTAL = 0;
+
+/** The ways out that are a portal, not a doorway (the Moon's four trials): DoorWarp1's params name the exit. */
+export function mmPortalPins(
+    exits: readonly number[],
+    actors: ReadonlyMap<number, readonly ActorSpawn[]>,
+): MapLandmark[] {
+    return [...actors].flatMap(([room, list]) =>
+        list.flatMap((a, idx): MapLandmark[] => {
+            if ((a.id & MM_ACTOR_ID_MASK) !== MM_DOOR_WARP || (a.params & 0xff) !== OPEN_PORTAL) return [];
+            const entrance = exits[a.params >> 8];
+            if (entrance === undefined) throw new Error(`a portal names exit ${a.params >> 8}, not in the exit list`);
+            return [
+                {
+                    id: `portal_r${room}_${idx}`,
+                    label: mmExitLabel(entrance),
+                    world: [a.x, a.y, a.z],
+                    kind: 'exit',
+                    spoilerFree: true,
+                    cell: cellId([room]),
+                },
+            ];
+        }),
+    );
+}
 
 const MM_EN_ITEM00 = 0x000e;
 const ITEM00_HEART_PIECE = 6;

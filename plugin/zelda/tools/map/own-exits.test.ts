@@ -4,7 +4,7 @@ import type { Vec3 } from './collision.js';
 import type { Box } from './floors.js';
 import { LABELS } from './door-rules.js';
 import type { DoorScene } from './door-rules.js';
-import { ownExitWays } from './own-exits.js';
+import { ownExitLabel, ownExitWays } from './own-exits.js';
 import type { SceneData } from './scene-data.js';
 
 /* A hand-made castle (no game data): room 0 with two ways out, room 1 beside it, room 2 beyond. */
@@ -64,5 +64,32 @@ describe('MM-70: a way out that leads back into the same place', () => {
         expect(ownExitWays({ ...s, doors: [{ ...door, back: 1 }] }, back)).toEqual([way]);
         expect(ownExitWays({ ...s, game: 'oot' }, back)).toEqual([]);
         expect(() => ownExitWays(s, data(entrance(0x1a, 7)))).toThrow(/no start for its own entrance/);
+    });
+});
+
+describe('MM-121: what a way back into the same place is called', () => {
+    const floors = [
+        { name: '1F', rooms: [0, 1] },
+        { name: '2F', rooms: [2] },
+    ];
+    const whole = floors.slice(0, 1).map(f => ({ ...f, rooms: [0, 1, 2] }));
+
+    it('names the floor it leads to', () => {
+        const to = entrance(0x1a, 1);
+        expect(ownExitLabel(s, data(to), floors)(to)).toBe('Way to 2F');
+    });
+
+    it('is a way through at the mouth of another, and turns him back anywhere else', () => {
+        const canyon = { game: 'mm', sceneKey: 'Z2_IKANA' } as const;
+        const near = entrance(0x10, 0);
+        const far = entrance(0x10, 1);
+        expect(ownExitLabel(canyon, data(near), whole)(near)).toBe('Way through');
+        expect(ownExitLabel(canyon, data(far), whole)(far)).toBe('Turns you back');
+    });
+
+    it('leaves every other way out its own name', () => {
+        const out = entrance(0x10, 1);
+        expect(ownExitLabel(s, data(out), floors)(out)).toBeUndefined();
+        expect(ownExitLabel({ ...s, game: 'oot' }, data(out), floors)(entrance(0x1a, 1))).toBeUndefined();
     });
 });

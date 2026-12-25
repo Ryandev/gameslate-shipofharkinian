@@ -16,14 +16,14 @@ import { floorEnds, heightsOf } from './heights.js';
 import { nameFloors, roomFloors } from './floor-names.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
-import { mmExitPins, mmHeartPieces } from './mm-pins.js';
+import { isWalkedExit, mmExitPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
 import { roomOf } from './floors.js';
 import type { Triangle } from './floors.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { navInCells, sceneCrossings, sceneNavs } from './nav.js';
 import { ootKeyPins, ootPrizePins } from './oot-spawn-pins.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
-import { ownExitWays } from './own-exits.js';
+import { ownExitLabel, ownExitWays } from './own-exits.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
 import { getSceneNumber } from './scene-numbers.js';
 import type { SceneData } from './scene-data.js';
@@ -155,11 +155,24 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
 }
 
 /* the scene's boss, exits and Pieces of Heart lying in the open */
-function sceneWidePins({ game, spec, sceneNum, data }: Ctx): MapLandmark[] {
+function sceneWidePins({ game, spec, sceneNum, data }: Ctx, layers: readonly BuiltLayer[]): MapLandmark[] {
     const rooms = { vertices: data.roomVertices, doors: data.transitionActors };
     const boss = bossPins({ game, locationId: spec.id, sceneNum, actors: data.actors });
     return game === 'mm'
-        ? [...boss, ...mmExitPins(data.collision, data.exits, rooms), ...mmHeartPieces(sceneNum, data.actors)]
+        ? [
+              ...boss,
+              ...mmExitPins(data.collision, data.exits, {
+                  rooms,
+                  walked: exit => isWalkedExit(spec.scene, exit),
+                  ownLabel: ownExitLabel(
+                      { game, sceneKey: spec.scene },
+                      data,
+                      layers.map(l => l.plan),
+                  ),
+              }),
+              ...mmPortalPins(data.exits, data.actors),
+              ...mmHeartPieces(sceneNum, data.actors),
+          ]
         : [
               ...boss,
               ...ootExitPins(data.collision, data.exits, { placeId: spec.id, rooms }),
@@ -198,7 +211,7 @@ function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
         const on = layerForPin(among, pin.world);
         on?.layer.landmarks.push(pinOnLayer(pin, on.fog));
     };
-    for (const pin of sceneWidePins(ctx)) place(pin, layersFor(ctx, layers, pin));
+    for (const pin of sceneWidePins(ctx, layers)) place(pin, layersFor(ctx, layers, pin));
     /* by the room, not the height: the Lost Woods' target hangs as high as the floor above */
     for (const pin of roomBoundPins(ctx)) place(pin, pin.cell === undefined ? layers : drawingRoomsOf(pin.cell, layers));
 }
