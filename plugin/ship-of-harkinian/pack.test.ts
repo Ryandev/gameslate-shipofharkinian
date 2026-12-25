@@ -264,6 +264,7 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
         const pin = classifyActor('oot', 'S', { id: 0x000a, x: 0, y: 0, z: 0, rotX: 0, rotZ: 0, params });
         expect(pin).toMatchObject({ label: 'Hylian Shield Chest', chestFlag: 6 });
         const [mapPin] = roomPins({
+            hidesRooms: false,
             game: 'oot',
             sceneKey: 'S',
             sceneNum: 0x55,

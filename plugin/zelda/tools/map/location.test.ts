@@ -257,6 +257,39 @@ describe('OOT-28, MM-30: a dungeon map from a scene', () => {
         ]);
     });
 
+    it('OOT-42: puts a Piece of Heart on the floor that draws its room, not the one its height falls in', () => {
+        /* in the low room 1, as high as the high rooms' floors */
+        const heart = { id: 0x15, x: 600, y: 1000, z: 50, rotX: 0, rotZ: 0, params: 0x0106 };
+        const scene: SceneData = { ...data, actors: new Map([...data.actors, [1, [heart]]]) };
+        const at = (id: string) =>
+            build('oot', id, scene).map(l => l.layer.landmarks.some(p => p.id === 'heart_c1'));
+        expect(at('fire_temple')).toEqual([false, true]);
+        /* where the map hides no rooms its height decides, as for every pin of an open place */
+        expect(at('gerudo_training_ground')).toEqual([true, false]);
+    });
+
+    it.each([
+        ['oot', 'fire_temple', 'gerudo_training_ground'],
+        ['mm', 'woodfall_temple', 'pirates_fortress_interior'],
+    ] as const)('OOT-42, MM-39: %s puts a way out on the floor that draws its room, not its height’s', (game, dungeon, open) => {
+        /* a wall from a corner of the low room 1's floor, its middle as high as the high rooms' floors */
+        const { collision } = data;
+        const at = collision.vertices.length;
+        const scene: SceneData = {
+            ...data,
+            exits: [0],
+            collision: {
+                ...collision,
+                vertices: [...collision.vertices, v(500, 0, 0), v(500, 1500, 0), v(520, 1500, 0)],
+                polys: [...collision.polys, { type: 1, vertices: [at, at + 1, at + 2], normalY: 0 }],
+                surfaces: [0, 1 << 8],
+            },
+        };
+        const has = (id: string) => build(game, id, scene).map(l => l.layer.landmarks.some(p => p.id === 'ex_1'));
+        expect(has(dungeon)).toEqual([false, true]);
+        expect(has(open)).toEqual([true, false]);
+    });
+
     it('has no fog in a place whose rooms the game keeps no record of', () => {
         const none = { fog: undefined, floors: undefined };
         expect(cellsOf('oot', 'gerudo_training_ground')).toEqual([none, none]);

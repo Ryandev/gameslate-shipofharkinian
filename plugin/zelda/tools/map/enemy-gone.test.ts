@@ -26,6 +26,7 @@ describe('ootEnemyGoneWhen: when an enemy pin is gone, by the game’s spawn rul
 
     it('OOT-05: puts the condition on the OoT enemy pin, and none on an NPC', () => {
         const pins = roomPins({
+            hidesRooms: false,
             game: 'oot',
             sceneKey: 'S',
             sceneNum: 5,
@@ -92,6 +93,7 @@ describe('mmEnemyGoneWhen: when an enemy pin is gone, by the game’s spawn rule
 
     it('MM-29: puts the condition on the enemy pin, and none on a chest or a person', () => {
         const pins = roomPins({
+            hidesRooms: false,
             game: 'mm',
             sceneKey: 'S',
             sceneNum: 0x21,

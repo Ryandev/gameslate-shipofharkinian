@@ -357,6 +357,9 @@ describe.each([
             v.setBigUint64(a + SOH_ENEMY_HEALTH_9_1_2.drawAt, 0xdeadn, true);
             mem[a + O.actor.health] = 4;
         }
+        v.setInt8(actorAt(0) + O.actor.room, 6);
+        v.setInt8(actorAt(1) + O.actor.room, 17);
+        v.setInt8(actorAt(2) + O.actor.room, -1);
         v.setInt16(actorAt(1) + SOH_ENEMY_HEALTH_9_1_2.kingDodongoHealth, 5, true);
         v.setBigUint64(PLAY + O.play.playerActorHead, BASE + BigInt(LINK), true);
         v.setFloat32(LINK + O.actor.worldPos, 100, true);
@@ -383,7 +386,9 @@ describe.each([
             ['Stalfos', { left: 4, full: 10 }, undefined],
             ['King Dodongo', { left: 5, full: 12 }, true],
         ]);
-        expect(whole.npcs).toHaveLength(3);
+        /* OOT-41: each names the room its own struct holds, and none for -1 */
+        expect(whole.enemies?.map(e => e.cell)).toEqual(['room-6', 'room-17']);
+        expect(whole.npcs?.map(n => n.cell)).toEqual([undefined, 'room-0', 'room-0']);
 
         const { stateFrames, sceneNum, pauseState, csState, curRoomNum, playerActorHead } = O.play;
         const { actorFlagsChest, actorFlagsCollect } = O.play;

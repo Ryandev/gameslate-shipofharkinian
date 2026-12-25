@@ -1,12 +1,13 @@
 import type { FloorplanDrawingOutput, LocationMetaSchema, MapLandmark, MapLayer } from '@gameslate/sdk';
 import type { z } from 'zod';
+import { cellId } from '../../live.js';
 import type { ZeldaGame } from '../icons.js';
 import type { SceneSpec } from '../data/specs.js';
 import { affineMatrix, computeAffine, inBounds, VIEW_H, VIEW_W } from './affine.js';
 import type { Affine } from './affine.js';
 import { calibrationLandmarks, pickCalibrationTriple } from './calibration.js';
 import { foggedDrawing, layerDrawing, shadedDrawing } from './floorplan.js';
-import { cellId, layerFog, pinOnLayer } from './fog.js';
+import { cellRooms, layerFog, pinOnLayer } from './fog.js';
 import type { LayerFog } from './fog.js';
 import { sceneGeometry } from './geometry.js';
 import type { SceneGeom } from './geometry.js';
@@ -130,6 +131,7 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
         actors: ctx.data.actors,
         otherSetupActors: ctx.data.otherSetupActors,
         rooms: plan.rooms,
+        hidesRooms: fog !== undefined,
         inBounds: (wx, wz, margin) => inBounds(affine, wx, wz, margin),
     });
     const layer: MapLayer = {
@@ -159,15 +161,25 @@ function sceneWidePins({ game, spec, sceneNum, data }: Ctx): MapLandmark[] {
           ];
 }
 
-/* each on the layer its height falls in, or, where every room has a map of its own, its room's */
-function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
-    const roomsApart = layers.every(l => l.plan.ownAffine !== undefined);
-    for (const pin of sceneWidePins(ctx)) {
-        const [x, y, z] = pin.world;
+/* the layers a scene-wide pin may go on: its room's where every room has a map of its own, those that
+ * draw its rooms where the map hides rooms, else all */
+function layersFor({ data }: Ctx, layers: readonly BuiltLayer[], { cell, world }: MapLandmark): readonly BuiltLayer[] {
+    if (layers.every(l => l.plan.ownAffine !== undefined)) {
+        const [x, y, z] = world;
         const at = { x, y, z };
-        const room = roomsApart ? roomOf([at, at, at], ctx.data.roomBoxes) : undefined;
-        const among = room === undefined ? layers : layers.filter(l => l.plan.rooms.includes(room));
-        const on = layerForPin(among, pin.world);
+        const room = roomOf([at, at, at], data.roomBoxes);
+        return room === undefined ? layers : layers.filter(l => l.plan.rooms.includes(room));
+    }
+    if (cell === undefined || layers.every(l => l.fog === undefined)) return layers;
+    const rooms = cellRooms(cell);
+    const drawing = layers.filter(l => rooms.some(r => l.plan.rooms.includes(r)));
+    return drawing.length > 0 ? drawing : layers;
+}
+
+/* each on the one of those its height falls in */
+function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
+    for (const pin of sceneWidePins(ctx)) {
+        const on = layerForPin(layersFor(ctx, layers, pin), pin.world);
         on?.layer.landmarks.push(pinOnLayer(pin, on.fog));
     }
 }

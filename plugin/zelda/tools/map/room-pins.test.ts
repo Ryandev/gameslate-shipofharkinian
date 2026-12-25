@@ -88,6 +88,7 @@ describe('roomPins', () => {
         [1, [actor(0x0002, 0, 5000, 0), actor(0x0002, 0, 50, 0), actor(0x7fff)]],
     ]);
     const pins = roomPins({
+        hidesRooms: false,
         game: 'oot',
         sceneKey: 'S',
         sceneNum: 0x05,
@@ -108,6 +109,7 @@ describe('roomPins', () => {
     it("pins two OoT chests side by side, since each has a flag of its own", () => {
         const chests = [actor(0x000a, (0x3f << 5) | 1), actor(0x000a, (0x3f << 5) | 2, 4)];
         const pins = roomPins({
+            hidesRooms: false,
             game: 'oot',
             sceneKey: 'S',
             sceneNum: 5,
@@ -131,6 +133,7 @@ describe('roomPins', () => {
         ['a Piece of Heart, past the saved word', 0x4006, 0x0c, 0x20 << 7, undefined],
     ])("MM-26: a chest of %s: its lasting flag", (_what, id, item, rotX, lasting) => {
         const [pin] = roomPins({
+            hidesRooms: false,
             game: 'mm',
             sceneKey: 'S',
             sceneNum: 5,
@@ -176,6 +179,7 @@ describe('roomPins', () => {
     ] as const)('pins %s by its flag', (_what, game, a, id, collectedBy) => {
         const one = (spawns: ActorSpawn[]) =>
             roomPins({
+                hidesRooms: false,
                 game,
                 sceneKey: 'S',
                 sceneNum: 5,
@@ -195,6 +199,7 @@ describe('roomPins', () => {
         const chest = (flag: number, x: number) => actor(0x000a, (0x48 << 5) | flag, x);
         const nightToken = actor(0x0095, 0xb104, 300);
         const pins = roomPins({
+            hidesRooms: false,
             game: 'oot',
             sceneKey: 'S',
             sceneNum: 0x52,

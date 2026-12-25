@@ -1,9 +1,9 @@
 import { append, type MapLandmark } from '@gameslate/sdk';
+import { cellId } from '../../live.js';
 import { roundTo } from './affine.js';
 import type { Collision, Vec3 } from './collision.js';
 import { exitIndexOf } from './collision.js';
 import { boxOf, placeOf, type Box, type DrawnRooms } from './floors.js';
-import { cellId } from './fog.js';
 import type { TransitionActor } from './scene-commands.js';
 
 /** What an exit is called, when that's safe to say (absent: from the start), and when it's not there. */

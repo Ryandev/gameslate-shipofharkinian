@@ -54,8 +54,9 @@ it (sha256-checked) on the player's PC when the build needs it (`yarn check-note
 
 Beside each plain map goes a heights file (`maps/<layer>.heights.bin`): the same floors as triangles, and the
 lines where they end, which the app shades by their height next to Link (OOT-35, MM-33). In a dungeon each
-names its room (sdk 0.33.0), so the app leaves a hidden room's out. An older core can't write that file, and
-the dungeon's map with it, so the plugin declares `minSdk` 0.33.0.
+names its room, so the app leaves a hidden room's out. An older core can't write that file, and
+the dungeon's map with it; and one older than 0.34.0 would draw the enemies of a hidden room, whose live
+actors each name their room too (OOT-41, MM-38). So the plugin declares `minSdk` 0.34.0.
 
 A build makes the place Link is in first, its plain map and then its detailed one, then every other
 place's plain map, all the pictures, the other detailed maps, and last Ocarina's check notes (OOT-32, MM-31). Each of a place's two

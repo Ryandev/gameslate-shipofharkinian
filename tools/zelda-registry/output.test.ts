@@ -44,6 +44,7 @@ const mmHints = HintGraphSchema.parse(readJson('games/2ship2harkinian/hints.json
 /* the pins the extractor makes for these MM actors in one room (an Owl Statue, a Stray Fairy) */
 const mmPins = (actors: Array<{ id: number; params: number }>): MapLandmark[] =>
     roomPins({
+        hidesRooms: false,
         game: 'mm',
         sceneKey: 'Z2_21MITURINMAE',
         sceneNum: 0x46,

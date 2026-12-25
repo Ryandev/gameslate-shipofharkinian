@@ -1,5 +1,6 @@
 import type { Condition, MapLandmark } from '@gameslate/sdk';
 import {
+    cellId,
     mmDungeonMapHeld,
     mmRoomEnteredBy,
     ootDungeonMapHeld,
@@ -46,9 +47,6 @@ function roomSeenBy(game: ZeldaGame, scene: number): ((room: number) => Conditio
 
 /* the grid's square is cut in this many along each side where water meets another room's floor */
 const WATER_PARTS = 4;
-
-/** The cell of what these rooms share: a floor each draws, a pin in each. */
-export const cellId = (rooms: readonly number[]): string => `room-${rooms.join('.')}`;
 
 /** The rooms `cellId` made a cell of. */
 export const cellRooms = (cell: string): number[] => cell.replace('room-', '').split('.').map(Number);

@@ -271,6 +271,22 @@ export function readNpcs(
     }).map(n => n.actor);
 }
 
+/** The map cell of what these rooms share (a floor each draws, a pin in each), or of one room. */
+export const cellId = (rooms: readonly number[]): string => `room-${rooms.join('.')}`;
+
+/**
+ * The live actors, each with the cell of the room the game says it is in, so the core hides it with
+ * that room (MAP-151). None where the game keeps no rooms entered (`mapHeld` undefined: the map has no
+ * cells), nor for one in no room.
+ */
+export const inRoomCells = <T extends EnemyActor>(
+    actors: readonly T[],
+    mapHeld: BitCondition | undefined,
+): T[] =>
+    actors.map(a =>
+        mapHeld === undefined || a.roomId === undefined ? a : { ...a, cell: cellId([a.roomId]) },
+    );
+
 const POSITIONED_PHASES = new Set<GamePhase>(['in_stage', 'paused', 'cutscene']);
 
 /** The player's GameState position from Link's actor, when the phase has one. */

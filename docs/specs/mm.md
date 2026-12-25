@@ -140,3 +140,7 @@
   and shots have none, and the remains beside Majora's Mask have an enemy's bar. _(#458)_
 - **MM-37** A failed read drops the sample, and a program without its symbols is named in the log, as OOT-39 and
   OOT-40. _(gameslate-shipofharkinian#9)_
+- **MM-38** In the four temples, Stone Tower's inverted too, every live enemy and person names the cell of the room
+  it is in, as OOT-41. _(the core's #484)_
+- **MM-39** In the temples a way out is drawn on a floor that draws its room, as OOT-42; one whose room
+  the files don't tell goes by its height.

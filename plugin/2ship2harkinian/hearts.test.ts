@@ -166,6 +166,7 @@ describe("MM-27: a row's pin is the one the map builds", () => {
     });
     const pinsIn = (sceneNum: number, a: ActorSpawn) =>
         roomPins({
+            hidesRooms: false,
             game: 'mm',
             sceneKey: 'S',
             sceneNum,

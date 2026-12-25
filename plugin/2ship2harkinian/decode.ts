@@ -1,8 +1,10 @@
 import type { EnemyActor, GamePhase, GameState, NpcActor } from '@gameslate/sdk';
 import {
+    inRoomCells,
     meterCounters,
     mmChestSet,
     mmClearSet,
+    mmDungeonMapHeld,
     mmSwitchSet,
     MM_CHESTS_SET,
     MM_CLEARS_SET,
@@ -306,6 +308,7 @@ function saveFields(snap: TwoShipRawSnapshot): ZeldaSaveFields {
 
 export function decodeTwoShipSnapshot(snap: TwoShipRawSnapshot): GameState {
     const phase = phaseFor(snap);
+    const mapHeld = mmDungeonMapHeld(snap.sceneId);
     return {
         phase,
         provenance: { source: 'ram', asOf: snap.timestamp, frame: snap.frame },
@@ -313,8 +316,8 @@ export function decodeTwoShipSnapshot(snap: TwoShipRawSnapshot): GameState {
         /* the clock and the save type are the save's: on the title and file select not the player's */
         ...(readsPlayersSave(phase) ? cycleFields(snap) : {}),
         position: zeldaPosition(snap.pos, snap.yawU16, snap.roomId, phase),
-        ...(snap.enemies !== undefined ? { enemies: snap.enemies } : {}),
-        ...(snap.npcs !== undefined ? { npcs: snap.npcs } : {}),
+        ...(snap.enemies !== undefined ? { enemies: inRoomCells(snap.enemies, mapHeld) } : {}),
+        ...(snap.npcs !== undefined ? { npcs: inRoomCells(snap.npcs, mapHeld) } : {}),
         ...(readsPlayersSave(phase) ? saveFields(snap) : noSaveRead()),
     };
 }

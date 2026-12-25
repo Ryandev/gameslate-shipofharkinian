@@ -149,3 +149,9 @@
   select, no Link while a scene loads) and what a build has no offset for are not failed reads. _(#9)_
 - **OOT-40** A supported version of the program without the `gSaveContext` or `gPlayState` symbol is not read,
   and the log says which is missing, once, with no path. _(#9)_
+- **OOT-41** In the ten dungeons whose rooms the game keeps, every live enemy and person names the cell of the room
+  the game says it is in, the same cell as that room's pins, so at "Only what I've found" one in a room Link hasn't
+  entered is neither on the Map nor told to the chat. One in no room names none and is drawn; in any other place
+  none is named. _(the core's #484)_
+- **OOT-42** In those dungeons a way out and a Piece of Heart lying in the open are drawn on a floor that draws their
+  room, whatever their height (one whose room the files don't tell goes by its height); and two enemies of one kind, one above the other, each have a pin naming their own room.

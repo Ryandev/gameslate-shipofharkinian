@@ -12,6 +12,7 @@ import type { ChestLabel } from '../data/specs.js';
 import { findMmNpcParamLabel } from '../../../2ship2harkinian/actors.js';
 import { findOotNpcParamLabel } from '../../../ship-of-harkinian/actors.js';
 import {
+    cellId,
     gsCollectedBy,
     mmChestCollectedBy,
     mmLastingChestCollectedBy,
@@ -21,7 +22,6 @@ import {
     ootKeeseLabel,
 } from '../../live.js';
 import { roundTo } from './affine.js';
-import { cellId } from './fog.js';
 import { mmEnemyGoneWhen, ootEnemyGoneWhen } from './enemy-gone.js';
 import { mmCollectible } from './mm-collectibles.js';
 import type { MmCollectible } from './mm-collectibles.js';
@@ -193,12 +193,22 @@ export interface RoomPinsInput {
     /** each room's actors in its other setups (`SceneData.otherSetupActors`) */
     otherSetupActors: ReadonlyMap<number, readonly ActorSpawn[]>;
     rooms: readonly number[];
+    /** the map hides rooms, so an enemy above another of its kind, maybe in another room, is its own */
+    hidesRooms: boolean;
     inBounds: (wx: number, wz: number, margin: number) => boolean;
 }
 
-/** The pin already placed with this label within `dist` (pins hold rounded positions). */
-const findDuplicate = (pins: readonly RoomPin[], label: string, a: ActorSpawn, dist: number) =>
-    pins.find(({ pin }) => pin.label === label && Math.hypot(a.x - pin.world[0], a.z - pin.world[2]) < dist);
+/** The pin already placed with this label within `dist` (pins hold rounded positions), at any height unless told. */
+const findDuplicate = (
+    pins: readonly RoomPin[],
+    label: string,
+    a: ActorSpawn,
+    { dist, byHeight }: { dist: number; byHeight: boolean },
+) =>
+    pins.find(({ pin }) => {
+        const dy = byHeight ? a.y - pin.world[1] : 0;
+        return pin.label === label && Math.hypot(a.x - pin.world[0], dy, a.z - pin.world[2]) < dist;
+    });
 
 /*
  * A chest's or token's pin is known by its flag, so the check notes (built from Ship of
@@ -242,7 +252,7 @@ function mainSetupPins(input: RoomPinsInput): RoomPin[] {
             const tracked = trackedPin(input, actor);
             const taken = tracked !== undefined && pins.some(p => p.pin.id === tracked.id);
             /* a flag of its own is a find of its own, however near the last one */
-            const same = tracked === undefined || taken ? findDuplicate(pins, label, a, dist) : undefined;
+            const same = tracked === undefined || taken ? findDuplicate(pins, label, a, { dist, byHeight: input.hidesRooms }) : undefined;
             if (same) {
                 same.rooms.add(r);
                 return;

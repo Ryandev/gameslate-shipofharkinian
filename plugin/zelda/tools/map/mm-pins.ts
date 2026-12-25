@@ -1,8 +1,7 @@
 import type { MapLandmark } from '@gameslate/sdk';
-import { mmCollectedBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
+import { cellId, mmCollectedBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
 import type { Collision } from './collision.js';
 import { exitPins, type WayOutRooms } from './exit-pins.js';
-import { cellId } from './fog.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import type { ActorSpawn } from './scene-commands.js';
 

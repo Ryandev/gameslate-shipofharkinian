@@ -88,6 +88,7 @@ it("MM-26: a beehive's Piece of Heart", () => {
 
 describe('MM-24: the pins of a temple room', () => {
     const pins = roomPins({
+        hidesRooms: false,
         game: 'mm',
         sceneKey: 'Z2_MITURIN',
         sceneNum: SCENE,

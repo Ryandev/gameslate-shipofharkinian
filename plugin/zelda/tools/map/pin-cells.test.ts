@@ -60,6 +60,7 @@ const pins = roomPins({
     sceneNum: FIRE_TEMPLE,
     actors: rooms.main,
     otherSetupActors: rooms.night,
+    hidesRooms: true,
     rooms: [0, 1],
     inBounds: () => true,
 });
@@ -84,6 +85,23 @@ describe('OOT-36, MM-34: a pin goes with the room it is in', () => {
             ['chest_3', 'room-0.1'],
             ['chest_5', 'room-0'],
         ]);
+    });
+
+    it('OOT-42: keeps two enemies one above the other apart, each in its own room', () => {
+        const above = { ...spawn(KEESE, 100), y: 700 };
+        const stacked = (hidesRooms: boolean) => roomPins({
+            hidesRooms,
+            game: 'oot',
+            sceneKey: 'S',
+            sceneNum: FIRE_TEMPLE,
+            actors: new Map([[0, [spawn(KEESE, 100)]], [1, [above]]]),
+            otherSetupActors: new Map(),
+            rooms: [0, 1],
+            inBounds: () => true,
+        });
+        expect(stacked(true).map(p => [p.world[1], p.cell])).toEqual([[0, 'room-0'], [700, 'room-1']]);
+        /* a town's flat map would show one marker on the other */
+        expect(stacked(false).map(p => p.world[1])).toEqual([0]);
     });
 
     it('takes a Piece of Heart from the room that lists it, in any setup', () => {
@@ -158,7 +176,7 @@ describe.each(['oot', 'mm'] as const)('%s dungeon maps from the archive', game =
         });
     };
 
-    it.skipIf(!file)('OOT-36, MM-34: every pin names a cell its layer has, of the rooms that list it', () => {
+    it.skipIf(!file)('OOT-36, OOT-42, MM-34, MM-39: every pin names a cell its layer has, of the rooms that list it, on a floor that draws one', () => {
         const all = dungeons();
         expect(all).toHaveLength(game === 'oot' ? 10 : 5);
         const none: string[] = [];
@@ -170,10 +188,11 @@ describe.each(['oot', 'mm'] as const)('%s dungeon maps from the archive', game =
                     const at = `${id} ${pin.id}`;
                     if (pin.cell === undefined) none.push(at);
                     else if (!Object.hasOwn(layer.exploredWhen ?? {}, pin.cell)) wrong.push(`${at}: ${pin.cell} is no cell`);
+                    else if (!cellRooms(pin.cell).some(r => layer.rooms?.includes(r))) wrong.push(`${at}: ${layer.id} doesn't draw ${pin.cell}`);
                     else if (pin.kind !== 'exit') {
-                        const [x, , z] = pin.world;
+                        const [x, y, z] = pin.world;
                         /* pins hold the first list's place; another room's copy may stand a step off */
-                        const listing = (r: number) => lists.some(([n, l]) => n === r && l.some(a => Math.hypot(a.x - x, a.z - z) < 24));
+                        const listing = (r: number) => lists.some(([n, l]) => n === r && l.some(a => Math.hypot(a.x - x, a.y - y, a.z - z) < 24));
                         if (!cellRooms(pin.cell).every(listing)) wrong.push(`${at}: not in ${pin.cell}`);
                     }
                 }

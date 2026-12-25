@@ -1,10 +1,9 @@
 import type { Condition, MapLandmark } from '@gameslate/sdk';
 import { TIME_SKIPPED } from '../../../ship-of-harkinian/catalogue/reveals.js';
-import { ootCollectedBy } from '../../live.js';
+import { cellId, ootCollectedBy } from '../../live.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { Collision } from './collision.js';
 import { exitPins, type ExitName, type WayOutRooms } from './exit-pins.js';
-import { cellId } from './fog.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 /*

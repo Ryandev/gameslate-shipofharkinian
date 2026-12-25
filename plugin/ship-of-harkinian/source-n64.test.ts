@@ -94,6 +94,19 @@ describe('Ocarina of Time on the N64', () => {
         expect(state?.counters?.['smallKeys']).toBe(keys);
     });
 
+    it('OOT-41: an enemy names the cell of the room its struct holds, which the rooms entered leave unknown', () => {
+        const c = console64();
+        startGameplay(c, S.Play_Main);
+        const enemy = 0x80310000;
+        c.v.setInt16(c.phys(PLAY) + O.play.sceneNum, FOREST_TEMPLE);
+        c.v.setUint32(c.phys(PLAY) + O.play.enemyActorHead, enemy);
+        c.v.setUint16(c.phys(enemy) + O.actor.id, 0x02);
+        c.v.setInt8(c.phys(enemy) + O.actor.room, 6);
+        c.v.setUint32(c.phys(enemy) + O.actor.update, PLAY);
+        const state = ootN64Plugin.createSession(c.memory)?.poll();
+        expect(state?.enemies?.map(e => [e.label, e.cell])).toEqual([['Stalfos', 'room-6']]);
+    });
+
     it('ignores the PlayState pointer once gameplay has ended (another state runs it)', () => {
         const c = console64();
         startGameplay(c, 0x80012345);

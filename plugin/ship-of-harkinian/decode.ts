@@ -1,8 +1,10 @@
 import type { EnemyActor, GamePhase, GameState, NpcActor } from '@gameslate/sdk';
 import {
     DUNGEON_ITEMS_SET,
+    inRoomCells,
     meterCounters,
     noSaveRead,
+    ootDungeonMapHeld,
     readsPlayersSave,
     ROOMS_ENTERED_SET,
     zeldaPosition,
@@ -305,6 +307,7 @@ function saveFields(snap: SohRawSnapshot): ZeldaSaveFields {
 
 export function decodeSohSnapshot(snap: SohRawSnapshot): GameState {
     const phase = phaseFor(snap);
+    const mapHeld = ootDungeonMapHeld(snap.sceneNum);
     return {
         phase,
         provenance: { source: 'ram', asOf: snap.timestamp, frame: snap.frame },
@@ -312,8 +315,8 @@ export function decodeSohSnapshot(snap: SohRawSnapshot): GameState {
         /* the quest id is the save's: on the title and file select it isn't the player's quest */
         ...(readsPlayersSave(phase) ? questFields(snap.questId) : {}),
         position: zeldaPosition(snap.pos, snap.yawU16, snap.roomId, phase),
-        ...(snap.enemies !== undefined ? { enemies: snap.enemies } : {}),
-        ...(snap.npcs !== undefined ? { npcs: snap.npcs } : {}),
+        ...(snap.enemies !== undefined ? { enemies: inRoomCells(snap.enemies, mapHeld) } : {}),
+        ...(snap.npcs !== undefined ? { npcs: inRoomCells(snap.npcs, mapHeld) } : {}),
         ...(readsPlayersSave(phase) ? saveFields(snap) : noSaveRead()),
     };
 }
