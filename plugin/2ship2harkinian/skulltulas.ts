@@ -1,5 +1,6 @@
 import type { CollectibleEntry, CollectibleSet, Condition } from '@gameslate/sdk';
 import { mmChestCollectedBy } from '../zelda/live.js';
+import { asMade } from '../zelda/moved.js';
 
 /*
  * The 30 Gold Skulltulas of each Spider House, in our own words. The flags, the rooms and what each one
@@ -104,5 +105,5 @@ export const SKULLTULA_SET: CollectibleSet = {
     noun: 'Gold Skulltula',
     icon: 'gold_skulltula',
     counter: 'skulltulas',
-    entries: [...SWAMP, ...OCEAN],
+    entries: asMade([...SWAMP, ...OCEAN]),
 };

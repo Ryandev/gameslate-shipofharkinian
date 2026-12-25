@@ -296,6 +296,8 @@ export const counters: CatalogueCounter[] = [
     { id: 'oceanSkulltulas', label: 'Oceanside Spider House', icon: 'gold_skulltula', max: 30 },
     /* the Spider House the player is in: the counter row's Skulltulas */
     { id: 'skulltulas', label: 'Gold Skulltulas here', icon: 'gold_skulltula', max: 30 },
+    /* in a randomizer it counts tokens from anywhere, not this house's spiders: it opens no list */
+    { id: 'skulltulasHeld', label: 'Gold Skulltula tokens', icon: 'gold_skulltula', max: 30, amount: true },
     /* each temple's count in its own stray fairy, the colour the game gives that temple's */
     ...MM_GREAT_FAIRY_FOUNTAINS.flatMap(f =>
         f.statKey
@@ -598,6 +600,7 @@ export const catalogue: Catalogue = {
                 'bossKeysFound',
                 ...FAIRY_COUNTERS.map(c => c.id),
                 'skulltulas',
+                'skulltulasHeld',
             ],
             hideMissing: true,
         },

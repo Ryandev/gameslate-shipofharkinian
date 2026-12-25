@@ -1,6 +1,7 @@
 import type { CatalogueCounter, CollectibleSet } from '@gameslate/sdk';
 import { mmChestCollectedBy, mmCollectedBy, mmSavedSwitchSetBy } from '../zelda/live.js';
-import { fairiesHereCounter, MM_TEMPLES, templeRows, type Find, type Temple } from './temples.js';
+import { asMade } from '../zelda/moved.js';
+import { fairiesHeldCounter, fairiesHereCounter, MM_TEMPLES, templeRows, type Find, type Temple } from './temples.js';
 
 /*
  * The 15 Stray Fairies of each temple, in our own words. The flag numbers, and what each one takes,
@@ -334,20 +335,20 @@ const FAIRIES_PER_TEMPLE = 15;
 const setIdOf = (t: Temple) => `stray_fairies_${t.id}`;
 
 /* one counter a temple, so each has its own colour of fairy: only the one Link is in is read */
-export const FAIRY_COUNTERS: CatalogueCounter[] = MM_TEMPLES.map(t => ({
-    id: fairiesHereCounter(t),
-    label: 'Stray Fairies',
-    icon: t.fairyIcon,
-    max: FAIRIES_PER_TEMPLE,
-    /* the list counts its own rows: a Great Fairy who has been given hers empties the count, while
-     * the temple's fairies stay caught */
-    opens: { checklist: setIdOf(t) },
-}));
+export const FAIRY_COUNTERS: CatalogueCounter[] = MM_TEMPLES.flatMap(t => {
+    const card = { label: 'Stray Fairies', icon: t.fairyIcon, max: FAIRIES_PER_TEMPLE };
+    return [
+        /* the list counts its own rows: a Great Fairy who has been given hers empties the count, while
+         * the temple's fairies stay caught */
+        { id: fairiesHereCounter(t), ...card, opens: { checklist: setIdOf(t) } },
+        { id: fairiesHeldCounter(t), ...card, amount: true },
+    ];
+});
 
 export const FAIRY_SETS: CollectibleSet[] = MM_TEMPLES.map(t => ({
     id: setIdOf(t),
     title: `${t.name} Stray Fairies`,
     noun: `${t.name} Stray Fairy`,
     icon: t.fairyIcon,
-    entries: templeRows('fairy', t, FINDS[t.id], undefined),
+    entries: asMade(templeRows('fairy', t, FINDS[t.id], undefined)),
 }));

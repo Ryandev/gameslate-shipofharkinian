@@ -19,7 +19,7 @@ import {
     type ZeldaSaveFields,
 } from '../zelda/live.js';
 import { keysFound } from './keys.js';
-import { fairiesHereCounter, MM_TEMPLES } from './temples.js';
+import { fairiesHeldCounter, fairiesHereCounter, MM_TEMPLES } from './temples.js';
 import { dungeonIndexForScene, MM_ITEM_IDS, MM_NOTEBOOK_MET, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
 
 /** Every scene's flag words, by scene number: `switches` has two a scene. */
@@ -174,8 +174,7 @@ function flagsFor(snap: TwoShipRawSnapshot, items: Set<string>): Record<string, 
     return {
         first_cycle: snap.isFirstCycle !== 0 && !items.has('ocarina_of_time'),
         is_night: snap.isNight !== 0,
-        /* a randomizer: nothing is where the game put it (zelda/moved.ts) */
-        things_moved: snap.saveType !== SAVETYPE_NORMAL,
+        things_moved: isMoved(snap),
         form_human: snap.playerForm === FORM_HUMAN,
         form_deku: snap.playerForm === FORM_DEKU,
         form_goron: snap.playerForm === FORM_GORON,
@@ -210,11 +209,16 @@ function fairyCounters(fairies: TwoShipRawSnapshot['dungeonFairies']): Record<st
     };
 }
 
-/* the count of the temple Link is in, also under that temple's own name: its card has its colour */
+/* a randomizer, or a save type this doesn't know: nothing is where the game put it (zelda/moved.ts) */
+const isMoved = (snap: TwoShipRawSnapshot): boolean => snap.saveType !== SAVETYPE_NORMAL;
+
+/* the count of the temple Link is in, also under that temple's own name: its card has its colour. Where the
+ * fairies come from anywhere it has another, on a card that opens no list (MM-91) */
 function fairiesHere(snap: TwoShipRawSnapshot): Record<string, number> {
     const temple = MM_TEMPLES[dungeonIndexForScene(snap.sceneId)];
     if (!temple) return {};
-    return { strayFairies: snap.strayFairies, [fairiesHereCounter(temple)]: snap.strayFairies };
+    const card = isMoved(snap) ? fairiesHeldCounter : fairiesHereCounter;
+    return { strayFairies: snap.strayFairies, [card(temple)]: snap.strayFairies };
 }
 
 /* a temple's keys, map and compass are read in it alone; outside, the keys found over them all, by the chests' flags */
@@ -234,11 +238,12 @@ function skulltulaCounters(snap: TwoShipRawSnapshot): Record<string, number> {
     if (snap.skullTokenCount === undefined) return {};
     const swampSkulltulas = (snap.skullTokenCount >>> 16) & 0xffff;
     const oceanSkulltulas = snap.skullTokenCount & 0xffff;
+    const card = isMoved(snap) ? 'skulltulasHeld' : 'skulltulas';
     const here: Record<string, number> =
         snap.sceneId === SCENE_SWAMP_SPIDER_HOUSE
-            ? { skulltulas: swampSkulltulas }
+            ? { [card]: swampSkulltulas }
             : snap.sceneId === SCENE_OCEAN_SPIDER_HOUSE
-              ? { skulltulas: oceanSkulltulas }
+              ? { [card]: oceanSkulltulas }
               : {};
     return { swampSkulltulas, oceanSkulltulas, ...here };
 }

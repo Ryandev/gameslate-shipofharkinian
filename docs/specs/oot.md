@@ -264,6 +264,8 @@
 - **OOT-90** A randomizer file is known for one: Missions says its items are shuffled, and the chat is told so. A
   Boss Rush, whose items are handed out and not shuffled, is never called a randomizer, nor is Master Quest.
   Neither is supported for it (the maintainer, 2026-12-12). _(the coordinator, 2026-12-25, randomizer audit)_
+- **OOT-91** In a randomizer or a Boss Rush a pin on the Map ticks by its own flag alone, whatever is held and
+  however full a count is. _(the coordinator, 2026-12-25, randomizer audit)_
 - **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_

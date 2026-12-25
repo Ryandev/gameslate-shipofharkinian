@@ -128,12 +128,15 @@ describe('2ship2harkinian pack ↔ decoder', () => {
     it('every catalogue counter is emitted by the decoder, somewhere', () => {
         const words = (n: number) => new Array<number>(n).fill(0);
         const sceneFlags = { chests: words(120), collect: words(120), switches: words(240), clears: words(120) };
-        /* Clock Town, each temple, and the two Spider Houses: some counts are one place's alone */
+        /* Clock Town, each temple, and the two Spider Houses: some counts are one place's alone, and some a
+         * randomizer's (MM-91) */
+        const [PLAIN, RANDOMIZER] = [0, 1];
         const emitted = new Set(
             [0x6f, 0x1b, 0x21, 0x49, 0x16, 0x27, 0x28].flatMap(sceneId =>
-                Object.keys(
-                    decodeTwoShipSnapshot(snapshot({ sceneId, sceneFlags, skullTokenCount: 0 })).counters ?? {},
-                ),
+                [PLAIN, RANDOMIZER].flatMap(saveType => {
+                    const at = snapshot({ sceneId, sceneFlags, skullTokenCount: 0, saveType });
+                    return Object.keys(decodeTwoShipSnapshot(at).counters ?? {});
+                }),
             ),
         );
         expect(pack.catalogue.counters.map(c => c.id).filter(id => !emitted.has(id))).toEqual([]);

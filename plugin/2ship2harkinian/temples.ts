@@ -49,6 +49,8 @@ export const MM_TEMPLES: readonly Temple[] = [
 
 /** The counter that holds a temple's Stray Fairies while Link is in it (decode.ts). */
 export const fairiesHereCounter = (t: Temple): string => `fairiesHere_${t.id}`;
+/** The same count on a file whose fairies come from anywhere: on a card that opens no list. */
+export const fairiesHeldCounter = (t: Temple): string => `fairiesHeld_${t.id}`;
 
 /** What a row says of its find, in our own words: the room, how it is got, what that takes. */
 export interface Find {

@@ -262,6 +262,10 @@
   _(2026-12-25)_
 - **MM-90** A randomizer file is known for one, as OOT-90: Missions says its items are shuffled, and the chat is told
   so. _(the coordinator, 2026-12-25, randomizer audit)_
+- **MM-91** In a randomizer a pin on the Map ticks by its own flag alone, whatever is held and however full a count
+  is. The Stray Fairies and Gold Skulltulas cards say how many there are and open no list. A pin with
+  no flag of its own (the owl statues, Clock Town's fairy) waits for the player to mark it. _(the coordinator,
+  2026-12-25, randomizer audit: 15 fairies from anywhere ticked all 15 of the temple's, over a list that said 0/15)_
 - **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
