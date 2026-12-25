@@ -21,7 +21,7 @@ import { CARRIED_GUIDE, CARRIED_LAYOUT } from './catalogue/carried.js';
 import { CHEST_ITEMS, EQUIPMENT } from './catalogue/chests.js';
 import { HEARTS_SET } from './catalogue/hearts.js';
 import { KEY_SETS } from './catalogue/keys.js';
-import { anywhere, asMade } from '../zelda/moved.js';
+import { asMade, howMany } from '../zelda/moved.js';
 import { SIZE_SETS } from './catalogue/sizes.js';
 import { AS_BUILT, MASTER_QUEST_PIN_RULES } from './catalogue/master-quest.js';
 
@@ -165,9 +165,7 @@ const collectibles: CollectibleSet[] = [
         counter: 'bottlesOwned',
         entries: [
             ...asMade(BOTTLES),
-            ...['One', 'Two', 'Three', 'Four'].map((name, i) =>
-                anywhere(`bottle_${i + 1}`, name, { counter: 'bottlesOwned', gte: i + 1 }),
-            ),
+            ...howMany('bottle', 'bottlesOwned', BOTTLES.length),
         ],
     },
     HEARTS_SET,
@@ -216,7 +214,7 @@ export const catalogue: Catalogue = {
     missions,
     collectibles,
     reference,
-    itemGuide: [...ITEM_GUIDE, ...CARRIED_GUIDE],
+    itemGuide: asMade([...ITEM_GUIDE, ...CARRIED_GUIDE]),
     walkthrough,
     chips,
     pinRules: [...MASTER_QUEST_PIN_RULES, ...chestItemRules(CHEST_ITEMS, AS_BUILT), ...ZELDA_ICON_RULES],
@@ -229,14 +227,14 @@ function describeState(state: GameState): string[] {
     const adult = readCounter(state, 'isAdult');
     if (adult !== undefined) facts.push(`Link is ${adult ? 'an adult' : 'a child'}`);
     const hearts = readCounter(state, 'heartContainers');
-    const pieces = readCounter(state, 'heartPieces');
+    const pieces = readCounter(state, 'heartPieces') ?? readCounter(state, 'heartPiecesHeld');
     if (hearts !== undefined) {
         facts.push(`${hearts} heart containers${pieces ? ` plus ${pieces}/4 pieces` : ''}`);
     }
     const wallet = readCounter(state, 'walletTier');
     if (wallet !== undefined) facts.push(`wallet holds ${WALLET_CAPACITY[wallet] ?? 99} rupees`);
     const gs = readCounter(state, 'skulltulas');
-    if (gs !== undefined) facts.push(`${gs} Gold Skulltula tokens`);
+    if (gs !== undefined) facts.push(state.flags?.['things_moved'] ? `${gs} Gold Skulltulas beaten` : `${gs} Gold Skulltula tokens`);
     return facts;
 }
 

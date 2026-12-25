@@ -60,14 +60,14 @@ describe.each(TEMPLES)('MM-66: the small keys of %s', (at, scene, lair, chests) 
     it('lists this temple’s and no other’s, in the boss’s room too', () => {
         for (const sceneId of [scene, lair])
             expect(
-                rowsIn('smallKeys', save({ sceneId }))
+                rowsIn('smallKeysHere', save({ sceneId }))
                     .map(r => r.at)
                     .sort(),
             ).toEqual(chests.map(c => `${at} chest_${c}`).sort());
     });
 
     it.each(chests)('chest %i ticks its own row alone', chest =>
-        expect(ticked('smallKeys', save({ sceneId: scene, sceneFlags: opened(scene, [chest]) }))).toEqual([
+        expect(ticked('smallKeysHere', save({ sceneId: scene, sceneFlags: opened(scene, [chest]) }))).toEqual([
             `${at} chest_${chest}`,
         ]));
 
@@ -75,7 +75,7 @@ describe.each(TEMPLES)('MM-66: the small keys of %s', (at, scene, lair, chests) 
         const state = save({ sceneId: scene, sceneFlags: opened(scene, [BOSS_KEY_CHEST]) });
         expect(rowsIn('bossKey', state).map(r => r.at)).toEqual([`${at} chest_${BOSS_KEY_CHEST}`]);
         expect(ticked('bossKey', state)).toHaveLength(1);
-        expect(ticked('smallKeys', state)).toHaveLength(0);
+        expect(ticked('smallKeysHere', state)).toHaveLength(0);
         expect(ticked('bossKey', save({ sceneId: scene }))).toHaveLength(0);
     });
 });
@@ -103,30 +103,30 @@ describe('MM-66: found, not held', () => {
     const spent = save({ sceneId: 0x1b, smallKeys: 0, sceneFlags: opened(0x1b, [1]) });
 
     it('a key spent on a door is still found', () => {
-        expect(cardText('smallKeys', spent)).toBe('0');
-        expect(ticked('smallKeys', spent)).toEqual(['woodfall_temple chest_1']);
+        expect(cardText('smallKeysHere', spent)).toBe('0');
+        expect(ticked('smallKeysHere', spent)).toEqual(['woodfall_temple chest_1']);
     });
 
     /* the sheet heads a set that names a counter with that counter: the keys held, not those found */
     it('the list counts its own rows, and says what it counts', () => {
-        expect(setOf('smallKeys').counter).toBeUndefined();
-        expect(setOf('smallKeys').title).toBe('Small Keys found');
+        expect(setOf('smallKeysHere').counter).toBeUndefined();
+        expect(setOf('smallKeysHere').title).toBe('Small Keys found');
         expect(setOf('bossKey').counter).toBeUndefined();
     });
 
     it('the Song of Time shuts the chests', () =>
-        expect(ticked('smallKeys', save({ sceneId: 0x1b }))).toEqual([]));
+        expect(ticked('smallKeysHere', save({ sceneId: 0x1b }))).toEqual([]));
 });
 
 describe('MM-66: outside the temples', () => {
     it('lists every temple’s once, the inverted one’s left out', () => {
         const state = save({ sceneId: 0x6f, sceneFlags: opened(0x21, [3]) });
         expect(
-            rowsIn('smallKeys', state)
+            rowsIn('smallKeysHere', state)
                 .map(r => r.at)
                 .sort(),
         ).toEqual([...ALL_SMALL_KEYS].sort());
-        expect(ticked('smallKeys', state)).toEqual(['snowhead_temple chest_3']);
+        expect(ticked('smallKeysHere', state)).toEqual(['snowhead_temple chest_3']);
         expect(rowsIn('bossKey', state)).toHaveLength(4);
     });
 });
@@ -135,10 +135,10 @@ describe('MM-66: Stone Tower Temple upside down', () => {
     it('lists the same keys on that map, by the same flags', () => {
         const state = save({ sceneId: INVERTED, sceneFlags: opened(0x16, [1, 2, 4, 5, BOSS_KEY_CHEST]) });
         const inverted = [1, 2, 4, 5].map(c => `stone_tower_temple_inverted chest_${c}`);
-        expect(ticked('smallKeys', state).sort()).toEqual(inverted);
-        expect(rowsIn('smallKeys', state)).toHaveLength(4);
+        expect(ticked('smallKeysHere', state).sort()).toEqual(inverted);
+        expect(rowsIn('smallKeysHere', state)).toHaveLength(4);
         expect(ticked('bossKey', state)).toEqual(['stone_tower_temple_inverted chest_30']);
-        for (const r of [...rowsIn('smallKeys', state), ...rowsIn('bossKey', state)])
+        for (const r of [...rowsIn('smallKeysHere', state), ...rowsIn('bossKey', state)])
             expect(r.where).toMatch(/right way up|upside down/);
     });
 });
@@ -146,7 +146,7 @@ describe('MM-66: Stone Tower Temple upside down', () => {
 describe('MM-66: the rows', () => {
     it('need only items the pack knows', () => {
         const items = new Set(catalogue.items.map(i => i.id));
-        const needs = ['smallKeys', 'bossKey', 'dungeonMap', 'compass'].flatMap(c =>
+        const needs = ['smallKeysHere', 'bossKey', 'dungeonMap', 'compass'].flatMap(c =>
             (setOf(c).entries ?? []).flatMap(e => e.needItems ?? []),
         );
         expect(needs.length).toBeGreaterThan(0);

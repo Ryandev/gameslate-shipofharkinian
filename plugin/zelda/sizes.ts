@@ -1,4 +1,5 @@
 import type { CollectibleEntry, Condition } from '@gameslate/sdk';
+import { anywhere } from './moved.js';
 
 /*
  * The sizes of what an upgrade makes bigger (a wallet, a quiver, a bag), as the rows of a list. The save
@@ -25,6 +26,10 @@ export const sizeRow = (counter: string, size: Size, told: Told): CollectibleEnt
     ...told,
     collectedBy: { counter, gte: size.tier },
 });
+
+/** The sizes with nobody's name on them, for a file whose givers give something else. */
+export const anySize = (counter: string, all: readonly Size[]): CollectibleEntry[] =>
+    all.map(({ tier, holds }) => anywhere(`${counter}_${tier}`, holds, { counter, gte: tier }));
 
 /**
  * Two sizes and the two who give them in either order: the first giver's row is the smaller size's,

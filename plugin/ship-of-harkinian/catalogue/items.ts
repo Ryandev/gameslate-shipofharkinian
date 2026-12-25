@@ -308,6 +308,8 @@ export const counters: CatalogueCounter[] = [
          * list's own counter, whose "2/4 collected" would head it */
         opens: { checklist: 'pieces_of_heart' },
     },
+    /* where the pieces are somewhere else: the same card, opening nothing */
+    { id: 'heartPiecesHeld', label: 'Pieces of Heart', icon: 'heart_piece', max: 4, amount: true },
     { id: 'bottlesOwned', label: 'Bottles', icon: 'bottle', max: 4 },
     { id: 'skulltulas', label: 'Gold Skulltulas', icon: 'gold_skulltula', max: 100 },
     /* what a door takes, on no card of its own: a chip and the map's doors read it */
@@ -423,6 +425,7 @@ export const inventoryLayouts: CatalogueLayout[] = [
         title: 'Hearts, Bottles & Capacity',
         counters: [
             'heartPieces',
+            'heartPiecesHeld',
             'heartContainers',
             'bottlesOwned',
             'walletTier',
@@ -430,6 +433,7 @@ export const inventoryLayouts: CatalogueLayout[] = [
             'bombBagTier',
             'bulletBagTier',
         ],
+        hideMissing: true,
     },
     { kind: 'slotGrid', id: 'items', title: 'Items', columns: 6, slots: SUBSCREEN_ITEMS },
     { kind: 'slotGrid', id: 'equipment', title: 'Equipment', columns: 6, slots: SUBSCREEN_EQUIPMENT },

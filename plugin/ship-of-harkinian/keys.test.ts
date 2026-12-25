@@ -74,6 +74,7 @@ const listed = (list: string, state: GameState) => rowsIn(list, state).map(r => 
 const ticked = (list: string, state: GameState) => rowsIn(list, state).flatMap(r => (r.status === 'collected' ? [r.at] : []));
 
 /** The cards at the top of Items, each with the list it opens. */
+const NO_SPIDERS = [0, 0, 0, 0, 0, 0];
 const cards = (state: GameState) => {
     const layout = catalogue.inventoryLayouts[0];
     if (layout?.kind !== 'counters') throw new Error('no layout of cards');
@@ -192,11 +193,11 @@ describe('the cards of the place Link is in', () => {
         ],
         [
             'OOT-82: the hideout in a randomizer is not',
-            { sceneNum: HIDEOUT, questId: RANDOMIZER, smallKeys: 1 },
+            { sceneNum: HIDEOUT, questId: RANDOMIZER, smallKeys: 1, gsFlags: NO_SPIDERS },
             [['Small Keys', '1', undefined]],
         ],
         ['OOT-82: outside in Master Quest', { sceneNum: FIELD, questId: MASTER_QUEST }, []],
-        ['OOT-82: outside in a randomizer', { sceneNum: FIELD, questId: RANDOMIZER }, []],
+        ['OOT-82: outside in a randomizer', { sceneNum: FIELD, questId: RANDOMIZER, gsFlags: NO_SPIDERS }, []],
         [
             'OOT-82: the Treasure Chest Game',
             { sceneNum: TREASURE_CHEST_GAME, smallKeys: 1 },

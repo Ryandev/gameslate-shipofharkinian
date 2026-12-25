@@ -5,6 +5,7 @@ import {
     mmSavedSwitchSetBy,
     mmWeekEvent,
 } from '../zelda/live.js';
+import { asMade } from '../zelda/moved.js';
 import { MM_BOSS_REMAINS } from './data/masks.js';
 import { MM_SCENE_IDS } from './ids.js';
 
@@ -392,7 +393,7 @@ const MOON: CollectibleEntry[] = [
     }),
 ];
 
-export const PIECES_OF_HEART: CollectibleEntry[] = [
+export const PIECES_OF_HEART: CollectibleEntry[] = asMade([
     ...CLOCK_TOWN,
     ...TERMINA_FIELD,
     ...SWAMP,
@@ -400,4 +401,4 @@ export const PIECES_OF_HEART: CollectibleEntry[] = [
     ...GREAT_BAY,
     ...IKANA,
     ...MOON,
-];
+]);

@@ -221,16 +221,19 @@ function fairiesHere(snap: TwoShipRawSnapshot): Record<string, number> {
     return { strayFairies: snap.strayFairies, [card(temple)]: snap.strayFairies };
 }
 
-/* a temple's keys, map and compass are read in it alone; outside, the keys found over them all, by the chests' flags */
+/* a temple's keys, map and compass are read in it alone; outside, the keys found over them all, by the chests'
+ * flags. Where they come from anywhere the cards open nothing, and nothing is found outside (MM-92) */
 function keyCounters(snap: TwoShipRawSnapshot): Record<string, number> {
+    const card = (id: string) => (isMoved(snap) ? `${id}Held` : id);
     if (dungeonIndexForScene(snap.sceneId) >= 0)
         return {
             smallKeys: snap.smallKeys,
-            bossKey: snap.dungeonItemsByte & 0x01,
-            compass: (snap.dungeonItemsByte >>> 1) & 0x01,
-            dungeonMap: (snap.dungeonItemsByte >>> 2) & 0x01,
+            [isMoved(snap) ? 'smallKeysHeld' : 'smallKeysHere']: snap.smallKeys,
+            [card('bossKey')]: snap.dungeonItemsByte & 0x01,
+            [card('compass')]: (snap.dungeonItemsByte >>> 1) & 0x01,
+            [card('dungeonMap')]: (snap.dungeonItemsByte >>> 2) & 0x01,
         };
-    return snap.sceneFlags === undefined ? {} : keysFound(snap.sceneFlags.chests);
+    return snap.sceneFlags === undefined || isMoved(snap) ? {} : keysFound(snap.sceneFlags.chests);
 }
 
 /* skullTokenCount packs Swamp (high u16) and Ocean (low u16); `skulltulas` is the current house's. */
@@ -260,7 +263,7 @@ function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
         ...fairiesHere(snap),
         /* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
         heartContainers: Math.trunc(snap.healthCapacity / HEALTH_UNITS_PER_HEART),
-        heartPieces: (snap.questItems >>> 28) & 0x0f,
+        [isMoved(snap) ? 'heartPiecesHeld' : 'heartPieces']: (snap.questItems >>> 28) & 0x0f,
         bottlesOwned: snap.invItems.slice(BOTTLE_SLOTS[0], BOTTLE_SLOTS[1]).filter(v => v !== EMPTY_ITEM_SLOT)
             .length,
         quiverTier: upg & 0x07,

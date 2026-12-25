@@ -1,5 +1,6 @@
 import { guardNotNull, type CollectibleEntry, type CollectibleSet, type Condition } from '@gameslate/sdk';
 import { mmCollectedBy } from '../zelda/live.js';
+import { anywhere, asMade } from '../zelda/moved.js';
 import { PIECES_OF_HEART } from './hearts.js';
 
 /*
@@ -9,6 +10,7 @@ import { PIECES_OF_HEART } from './hearts.js';
  */
 const HEART_CONTAINER_FLAG = 0x1f;
 const HEARTS_AT_THE_START = 3;
+const MOST_HEARTS = 20;
 
 interface Boss {
     id: string;
@@ -75,22 +77,25 @@ export const HEARTS_SET: CollectibleSet = {
     icon: 'heart_container',
     counter: 'heartContainers',
     entries: [
-        {
-            id: 'hearts_start',
-            name: '3 hearts: yours to begin with',
-            locationName: 'From the start',
-            where: 'Yours from the first day on.',
-            collectedBy: { counter: 'heartContainers', gte: HEARTS_AT_THE_START },
-        },
-        ...BOSSES.map(container),
-        {
-            id: 'hearts_from_pieces',
-            name: '13 hearts: from Pieces of Heart',
-            locationName: 'All over Termina',
-            where: 'Four pieces make a heart, and there are 52. The Pieces of Heart card on Items lists them all.',
-            collectedBy: everyPiece,
-            /* names no place or boss: shown at every spoiler level, so the rows can be added up */
-            revealWhen: { counter: 'heartContainers', gte: 0 },
-        },
+        ...asMade([
+            {
+                id: 'hearts_start',
+                name: '3 hearts: yours to begin with',
+                locationName: 'From the start',
+                where: 'Yours from the first day on.',
+                collectedBy: { counter: 'heartContainers', gte: HEARTS_AT_THE_START },
+            },
+            ...BOSSES.map(container),
+            {
+                id: 'hearts_from_pieces',
+                name: '13 hearts: from Pieces of Heart',
+                locationName: 'All over Termina',
+                where: 'Four pieces make a heart, and there are 52. The Pieces of Heart card on Items lists them all.',
+                collectedBy: everyPiece,
+                /* names no place or boss: shown at every spoiler level, so the rows can be added up */
+                revealWhen: { counter: 'heartContainers', gte: 0 },
+            },
+        ]),
+        anywhere('hearts', 'All 20', { counter: 'heartContainers', gte: MOST_HEARTS }),
     ],
 };

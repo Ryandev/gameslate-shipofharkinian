@@ -1,4 +1,4 @@
-import type { CollectibleEntry, Condition } from '@gameslate/sdk';
+import type { CollectibleEntry, Condition, ReferenceEntry } from '@gameslate/sdk';
 
 /*
  * A file whose things aren't where the game put them (a randomizer's, OoT's Boss Rush): the decoders say so with
@@ -27,3 +27,21 @@ export const anywhere = (id: string, name: string, collectedBy: Condition): Coll
     collectedBy,
     when: STANDS_IN,
 });
+
+const HOW_MANY = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+/** A row for each of so many: where they come from is anybody's guess, but not how many Link has. */
+export const howMany = (id: string, counter: string, most: number): CollectibleEntry[] =>
+    HOW_MANY.slice(0, most).map((name, i) => anywhere(`${id}_${i + 1}`, name, { counter, gte: i + 1 }));
+
+/* what an entry says of getting the thing, apart from what the thing is and does; its notes add to it */
+const OF_GETTING_IT = ['where', 'area', 'pinId', 'locationId', 'needs', 'needsText', 'reward'] as const;
+const TELLS = ['summary', 'uses', 'sequence', 'rows'] as const;
+
+/** An entry of the reference: as made, and beside it what is left of it where things are moved, if anything is.
+ * `summary` is said there in place of one that tells how the thing is got. */
+export function asMadeOrMoved(e: ReferenceEntry, summary = e.summary): ReferenceEntry[] {
+    if (!OF_GETTING_IT.some(k => e[k] !== undefined)) return [e];
+    const { where: _w, area: _a, pinId: _p, locationId: _l, needs: _n, needsText: _t, reward: _r, notes: _o, ...what } = e;
+    const moved = { ...what, id: `${e.id}_moved`, ...(summary === undefined ? {} : { summary }), when: both(STANDS_IN, e.when) };
+    return [...asMade([e]), ...(TELLS.some(k => moved[k] !== undefined) ? [moved] : [])];
+}

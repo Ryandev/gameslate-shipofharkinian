@@ -14,7 +14,7 @@ import { TimelineViewSchema, variantShuffling, type GameState } from '@gameslate
 import { describe, expect, it } from 'vitest';
 import { NAMED_FROM_THE_START } from '../testing/named-from-the-start.js';
 import { catalogue, shortMaskName } from './catalogue.js';
-import { MM_MASK_GUIDE, MM_PAUSE_MASK_GRID_24 } from './data/masks.js';
+import { MM_BOSS_REMAINS, MM_MASK_GUIDE, MM_PAUSE_MASK_GRID_24 } from './data/masks.js';
 import { MM_OCARINA_SONGS } from './data/songs.js';
 import { MM_BOMBER_SCHEDULE } from './data/bombers.js';
 import { ITEM_TEXT } from './data/manual-text.js';
@@ -476,8 +476,9 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
 
     it("MM-09: a mask's slot opens its Where and Needs lines, not one line of prose", () => {
         const guide = catalogue.itemGuide ?? [];
-        /* the masks, then the manual's items (2026-12-21) */
-        expect(guide.map(e => e.item)).toEqual([...MM_PAUSE_MASK_GRID_24, ...Object.keys(ITEM_TEXT)]);
+        /* the masks, the remains, then the manual's items (2026-12-21) */
+        const remains = MM_BOSS_REMAINS.map(r => r.id);
+        expect(guide.map(e => e.item)).toEqual([...MM_PAUSE_MASK_GRID_24, ...remains, ...Object.keys(ITEM_TEXT)]);
         expect(catalogue.items.filter(i => i.source && guide.some(e => e.item === i.id))).toEqual([]);
         const geros = guide.find(e => e.id === 'don_geros_mask');
         expect(geros?.where).toBe('Mountain Village · Any Day');

@@ -69,14 +69,14 @@ export const HEARTS_SET: CollectibleSet = {
     icon: 'heart_container',
     counter: HEARTS,
     entries: [
-        {
-            id: 'hearts_start',
-            name: 'Three to begin with',
-            locationName: 'From the start',
-            where: 'Yours from the first day on.',
-            collectedBy: { counter: HEARTS, gte: HEARTS_AT_THE_START },
-        },
         ...asMade([
+            {
+                id: 'hearts_start',
+                name: 'Three to begin with',
+                locationName: 'From the start',
+                where: 'Yours from the first day on.',
+                collectedBy: { counter: HEARTS, gte: HEARTS_AT_THE_START },
+            },
             ...BOSSES,
             {
                 id: 'hearts_from_pieces',

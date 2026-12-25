@@ -189,11 +189,10 @@ describe.each([RANDOMIZER, BOSS_RUSH])('OOT-86: the lists of a file of kind %i n
         ['bombBagTier', 3],
         ['bulletBagTier', 3],
         ['bottlesOwned', 4],
-        ['heartContainers', 2],
+        ['heartContainers', 1],
     ])('%s', (counter, count) => {
-        const listed = rows(counter, state).filter(r => r.locationName !== 'From the start');
-        expect(rows(counter, state)).toHaveLength(count);
-        expect(listed.length).toBeGreaterThan(0);
+        const listed = rows(counter, state);
+        expect(listed).toHaveLength(count);
         for (const r of listed) {
             expect([r.id, r.locationName, r.locationId, r.pinId, r.needItems, r.needs]).toEqual([
                 r.id,

@@ -160,6 +160,9 @@ function questFields(questId: number): Pick<GameState, 'difficulty' | 'variant'>
     return { variant: OTHER_VARIANTS.get(questId) ?? UNSUPPORTED_VARIANT };
 }
 
+/* a randomizer, or any other kind of file that doesn't keep things where the game put them (Boss Rush) */
+const isMoved = (snap: SohRawSnapshot): boolean => questFields(snap.questId).difficulty === undefined;
+
 function addEquipment(items: Set<string>, snap: SohRawSnapshot): void {
     if (snap.invEquipment & 0x0001) items.add('kokiri_sword');
     if (snap.invEquipment & 0x0002) items.add('master_sword');
@@ -247,8 +250,7 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
         ...trialFlags(snap.eventChkInf),
         master_quest: questFields(snap.questId).difficulty === 'master_quest',
         givers_read: snap.itemGetInf !== undefined,
-        /* a randomizer, or any other kind of file that doesn't keep things where the game put them (Boss Rush) */
-        things_moved: questFields(snap.questId).difficulty === undefined,
+        things_moved: isMoved(snap),
         /* the Great Fairies on the mountain and in its crater: the meter, then its second half
          * (z_bg_dy_yoseizo.c); 0 for a moment while either fills it, as on loading a save */
         magic_acquired: snap.magicLevel >= 1,
@@ -314,11 +316,21 @@ const heartsOf = (snap: SohRawSnapshot): number => Math.trunc(snap.healthCapacit
  * A randomizer gives hearts for anything */
 function heartsFromPieces(snap: SohRawSnapshot): Record<string, number> {
     const { sceneCollect } = snap;
-    if (!sceneCollect || questFields(snap.questId).difficulty === undefined) return {};
+    if (!sceneCollect || isMoved(snap)) return {};
     const fromBosses = Array.from({ length: BOSS_DUNGEONS }, (_, dungeon) => sceneCollect[lairScene(dungeon)] ?? 0).filter(
         word => ((word >>> HEART_CONTAINER_FLAG) & 1) === 1,
     ).length;
     return { heartsFromPieces: heartsOf(snap) - HEARTS_AT_THE_START - fromBosses };
+}
+
+const bitsSet = (words: readonly number[]): number =>
+    words.reduce((sum, word) => sum + word.toString(2).replaceAll('0', '').length, 0);
+
+/* the tokens held, which are the spiders beaten. Where a token comes from anywhere it is the spiders' own flags,
+ * which the list on the card goes by too (OOT-93) */
+function skulltulas(snap: SohRawSnapshot): Record<string, number> {
+    if (!isMoved(snap)) return { skulltulas: snap.gsTokens };
+    return snap.gsFlags ? { skulltulas: bitsSet(snap.gsFlags) } : {};
 }
 
 /*
@@ -332,10 +344,10 @@ function countersFor(snap: SohRawSnapshot): Record<string, number> {
         /* as the game holds them, a hacked save's too (fail-loud.md, "The game's own value") */
         rupees: snap.rupees,
         ...dungeonCounters(snap),
-        skulltulas: snap.gsTokens,
+        ...skulltulas(snap),
         heartContainers: heartsOf(snap),
         ...heartsFromPieces(snap),
-        heartPieces: (snap.questItems >>> 28) & 0xf,
+        [isMoved(snap) ? 'heartPiecesHeld' : 'heartPieces']: (snap.questItems >>> 28) & 0xf,
         bottlesOwned: countBottles(snap.invItems),
         quiverTier: snap.invUpgrades & 0x7,
         bombBagTier: (snap.invUpgrades >> 3) & 0x7,

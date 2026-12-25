@@ -266,6 +266,12 @@
   Neither is supported for it (the maintainer, 2026-12-12). _(the coordinator, 2026-12-25, randomizer audit)_
 - **OOT-91** In a randomizer or a Boss Rush a pin on the Map ticks by its own flag alone, whatever is held and
   however full a count is. _(the coordinator, 2026-12-25, randomizer audit)_
+- **OOT-92** In a randomizer or a Boss Rush no list, item sheet or Quest entry gives a Where, a Show on map, or what
+  getting the thing takes: the game's own places aren't this file's. Quest still says what a thing does. An item's
+  sheet is its name and its tick alone. The Pieces of Heart card opens nothing. People keep their place. In the
+  plain game all of it is as it was. _(the coordinator, 2026-12-25, randomizer audit)_
+- **OOT-93** In a randomizer the Gold Skulltulas card counts the spiders beaten, by their own flags, as its list
+  does, and not the tokens held. _(the coordinator, 2026-12-25: "count the spiders' own flags in a randomizer")_
 - **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_

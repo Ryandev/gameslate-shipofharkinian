@@ -1,5 +1,6 @@
 import type { CollectibleSet, Condition } from '@gameslate/sdk';
 import { MM_COMPASS_BIT, MM_DUNGEON_MAP_BIT, mmChestCollectedBy, mmDungeonItemHeld } from '../zelda/live.js';
+import { asMade } from '../zelda/moved.js';
 import { MM_TEMPLES, templeRows, type Find, type Temple } from './temples.js';
 
 /*
@@ -155,7 +156,7 @@ const hereOrOutside = (t: Temple): Condition => ({ any: [...placesOf(t), OUTSIDE
 
 const keyRows = (prefix: string, findsOf: (t: Temple) => readonly Find[]) =>
     MM_TEMPLES.flatMap(t =>
-        templeRows(prefix, t, findsOf(t), hereOrOutside(t)),
+        asMade(templeRows(prefix, t, findsOf(t), hereOrOutside(t))),
     );
 
 const ALL_SMALL_KEYS = Object.values(SMALL_KEYS).flat();

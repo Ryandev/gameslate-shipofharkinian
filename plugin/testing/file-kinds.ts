@@ -1,4 +1,13 @@
-import type { Catalogue, GameState } from '@gameslate/sdk';
+import {
+    belongsNow,
+    createEvaluationContext,
+    referenceNow,
+    type Catalogue,
+    type CollectibleEntry,
+    type GameState,
+    type ReferenceEntry,
+    type ReferenceSection,
+} from '@gameslate/sdk';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from '../2ship2harkinian/decode.js';
 import { mmSnapshot } from '../2ship2harkinian/fixtures/snapshots.js';
 import mm from '../2ship2harkinian/pack.js';
@@ -72,3 +81,11 @@ export function holdingEverything(file: FileKind, scene: number): GameState {
               };
     return { ...inPlay(file, scene, full), inventory: catalogueOf(file.game).items.map(i => i.id) };
 }
+
+/** What a list, the item guide or the reference holds of what is drawn in a state. */
+export const rowsDrawn = (cat: Catalogue, rows: readonly CollectibleEntry[], state: GameState): CollectibleEntry[] =>
+    rows.filter(e => belongsNow(e.when, state, createEvaluationContext(cat, state)));
+export const guideDrawn = (cat: Catalogue, state: GameState): ReferenceEntry[] =>
+    (cat.itemGuide ?? []).filter(e => belongsNow(e.when, state, createEvaluationContext(cat, state)));
+export const referenceDrawn = (cat: Catalogue, state: GameState): ReferenceSection[] =>
+    referenceNow(cat.reference, state, createEvaluationContext(cat, state));

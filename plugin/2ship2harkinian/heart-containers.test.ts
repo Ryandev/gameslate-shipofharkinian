@@ -10,6 +10,7 @@ import { catalogue } from './catalogue.js';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from './decode.js';
 import { mmSnapshot } from './fixtures/snapshots.js';
 import { PIECES_OF_HEART } from './hearts.js';
+import { rowsDrawn } from '../testing/file-kinds.js';
 
 /* MM-81: what the 20 hearts are made of, opened from the Hearts card on Items. */
 
@@ -51,7 +52,7 @@ describe('MM-81: what the hearts are made of', () => {
     });
 
     it('says on each row how many of the 20 it is', () => {
-        const each = (hearts().entries ?? []).map(e => Number(/^(\d+) hearts?: /.exec(e.name)?.[1]));
+        const each = rowsDrawn(catalogue, hearts().entries ?? [], save(3)).map(e => Number(/^(\d+) hearts?: /.exec(e.name)?.[1]));
         expect(each).toEqual([3, 1, 1, 1, 1, 13]);
         expect(each.reduce((a, b) => a + b, 0)).toBe(20);
     });
