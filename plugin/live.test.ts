@@ -157,13 +157,19 @@ const BOW = 'icon_item_static_yar/gItemIconBowTex';
 const BOMBS = 'icon_item_static_yar/gItemIconBombTex';
 
 /* The binary outputs inlined, so a sandbox build compares with a native one. */
+const withHeights = <D extends { heights?: object }>(o: { kind: 'floorplan'; id: string; drawing: D }, data: Iterable<number>) => ({
+    ...o,
+    drawing: { ...o.drawing, heights: { ...o.drawing.heights, data: [...data] } },
+});
 const inlined = (built: BuiltAsset) =>
     built.outputs.map(o =>
         o.kind === 'image'
             ? { ...o, pixels: [...(built.binaries[o.pixels] ?? [])] }
             : o.kind === 'mesh'
               ? { ...o, data: [...(built.binaries[o.data] ?? [])] }
-              : o,
+              : o.kind === 'floorplan' && o.drawing.heights
+                ? withHeights(o, built.binaries[o.drawing.heights.data] ?? [])
+                : o,
     );
 const nativeInlined = (outputs: AssetOutput[]) =>
     outputs.map(o =>
@@ -171,7 +177,9 @@ const nativeInlined = (outputs: AssetOutput[]) =>
             ? { ...o, pixels: [...o.pixels] }
             : o.kind === 'mesh'
               ? { ...o, data: [...o.data] }
-              : o,
+              : o.kind === 'floorplan' && o.drawing.heights
+                ? withHeights(o, o.drawing.heights.data)
+                : o,
     );
 
 const fileInput = (file: string, name: string): InputFile => {

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-    FloorplanDrawingSchema,
+    isValidAssetOutput,
     LocationMetaSchema,
     NavGraphSchema,
     navGraphProblems,
@@ -155,7 +155,8 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
         for (const [locId, map] of maps()) {
             LocationMetaSchema.parse(map.location);
             for (const l of map.layers) {
-                FloorplanDrawingSchema.parse(l.drawing);
+                expect(isValidAssetOutput({ kind: 'floorplan', id: l.layer.id, drawing: l.drawing }), l.layer.id).toBe(true);
+                expect(l.drawing.heights, `${l.layer.id} has heights`).toBeDefined();
                 checkLayer('oot', l.layer);
             }
             checkNavs(locId, map);
@@ -236,7 +237,8 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
         for (const [locId, map] of maps()) {
             LocationMetaSchema.parse(map.location);
             for (const l of map.layers) {
-                FloorplanDrawingSchema.parse(l.drawing);
+                expect(isValidAssetOutput({ kind: 'floorplan', id: l.layer.id, drawing: l.drawing }), l.layer.id).toBe(true);
+                expect(l.drawing.heights, `${l.layer.id} has heights`).toBeDefined();
                 checkLayer('mm', l.layer);
             }
             checkNavs(locId, map);

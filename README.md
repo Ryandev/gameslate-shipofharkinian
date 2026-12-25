@@ -37,7 +37,7 @@ Everything drawn from the game's files is built on the player's PC from their ow
 `mm.o2r` (and texture packs in `mods/`), via the cog's build button or `gameslate extract-assets
 <game-id>`, inside GameSlate's QuickJS asset sandbox: item icons, actor tokens, and each
 location's map. A map (`map.<location>`) is traced from the scene's collision: the walkable floors
-outlined room by room (rooms from the room meshes' extents), split into floors by height, with the
+outlined room by room (each filed under the room that draws it), split into floors by height, with the
 water, map frames, calibration points and pins for the actors the room files spawn (chests, Gold
 Skulltulas, Stray Fairies, Owl Statues, enemies, NPCs), plus each scene's exits and freestanding
 Pieces of Heart. Each layer also gets a walk graph (`navs/<layer>.json`) for routing room to room:
@@ -51,6 +51,11 @@ layers' top-down renders and 3D meshes are `render.<location>`. Ocarina of Time'
 at the pinned commit, which the manifest declares as the `soh-source` download: GameSlate fetches
 it (sha256-checked) on the player's PC when the build needs it (`yarn check-notes --tarball FILE
 --out FILE` runs the same step by hand). Nothing from a game file is committed to this repository.
+
+Beside each plain map goes a heights file (`maps/<layer>.heights.bin`): the same floors as triangles, and the
+lines where they end, which the app shades by their height next to Link (OOT-35, MM-33). In a dungeon each
+names its room (sdk 0.33.0), so the app leaves a hidden room's out. An older core can't write that file, and
+the dungeon's map with it, so the plugin declares `minSdk` 0.33.0.
 
 A build makes the place Link is in first, its plain map and then its detailed one, then every other
 place's plain map, all the pictures, the other detailed maps, and last Ocarina's check notes (OOT-32, MM-31). Each of a place's two

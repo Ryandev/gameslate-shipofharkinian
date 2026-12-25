@@ -7,7 +7,7 @@ import {
 } from '../../live.js';
 import type { ZeldaGame } from '../icons.js';
 import type { SceneGeom } from './geometry.js';
-import { cellLoops } from './raster.js';
+import { cellLoops, refineCells, trianglesToCells } from './raster.js';
 import type { Cells, Loop } from './raster.js';
 
 /*
@@ -42,41 +42,60 @@ function roomSeenBy(game: ZeldaGame, scene: number): ((room: number) => Conditio
     return room => ({ any: [entered(scene, room), map] });
 }
 
-const cellId = (rooms: readonly number[]): string => `room-${rooms.join('.')}`;
+/* the grid's square is cut in this many along each side where water meets another room's floor */
+const WATER_PARTS = 4;
+
+/** The cell of the floor these rooms draw. */
+export const cellId = (rooms: readonly number[]): string => `room-${rooms.join('.')}`;
 
 /**
  * A layer's rooms as cells, each `room-<n>`; undefined where the game keeps no rooms entered. Where
  * rooms lie over one another, or several draw the same floor, the shared part is a cell of its own
  * (`room-2.5`), seen with any of them, so the fog of one never covers another the player has been in.
+ * Water is cut finer, to another room's floor as it lies: the app's shaded ground follows the floor's own
+ * line, so by the grid's squares a strip of a hidden room's water would show beside it, or that water's
+ * fog cover the edge of a floor the player has been on.
  */
 export function layerFog(
     where: { game: ZeldaGame; sceneNum: number },
-    scene: Pick<SceneGeom, 'grid' | 'rooms' | 'roomWater'>,
+    scene: Pick<SceneGeom, 'grid' | 'rooms' | 'roomWater' | 'floors'>,
     rooms: readonly number[],
 ): LayerFog | undefined {
     const seenBy = roomSeenBy(where.game, where.sceneNum);
     if (!seenBy) return undefined;
-    const roomsOver = new Map<number, Set<number>>();
-    for (const room of rooms) {
-        for (const part of [scene.rooms.get(room), scene.roomWater.get(room)]) {
-            for (const square of part?.cells ?? []) {
-                roomsOver.set(square, (roomsOver.get(square) ?? new Set()).add(room));
+    const floorOf = (room: number): Cells => scene.rooms.get(room)?.cells ?? new Set();
+    const waterOf = (room: number): Cells => scene.roomWater.get(room)?.cells ?? new Set();
+    const roomsAt = (cellsOf: ReadonlyArray<(room: number) => Cells>): Map<number, Set<number>> => {
+        const over = new Map<number, Set<number>>();
+        for (const room of rooms) {
+            for (const square of cellsOf.flatMap(of => [...of(room)])) {
+                over.set(square, (over.get(square) ?? new Set()).add(room));
             }
         }
-    }
+        return over;
+    };
     const exploredWhen: Record<string, Condition> = {};
-    const shapesOf = (cellsOf: (room: number) => Cells | undefined): CellShape[] => {
+    const shapesOf = (cellsOf: (room: number) => Cells, roomsOver: Map<number, Set<number>>, grid: number): CellShape[] => {
         const parts = new Map<string, Cells>();
-        for (const square of new Set(rooms.flatMap(r => [...(cellsOf(r) ?? [])]))) {
+        for (const square of new Set(rooms.flatMap(r => [...cellsOf(r)]))) {
             const over = [...(roomsOver.get(square) ?? [])].sort((a, b) => a - b);
             const id = cellId(over);
             exploredWhen[id] = over.length === 1 ? seenBy(over[0] ?? 0) : { any: over.map(seenBy) };
             parts.set(id, (parts.get(id) ?? new Set()).add(square));
         }
-        return [...parts].map(([cell, squares]) => ({ cell, loops: cellLoops(squares, scene.grid) }));
+        return [...parts].map(([cell, squares]) => ({ cell, loops: cellLoops(squares, grid) }));
     };
-    const water = shapesOf(r => scene.roomWater.get(r)?.cells);
-    const floors = shapesOf(r => scene.rooms.get(r)?.cells);
+    const fine = scene.grid / WATER_PARTS;
+    const fineWater = new Map(rooms.map(r => [r, refineCells(waterOf(r), WATER_PARTS)]));
+    const fineWaterOf = (room: number): Cells => fineWater.get(room) ?? new Set();
+    const wet = new Set([...fineWater.values()].flatMap(cells => [...cells]));
+    /* only where there is water: cutting every floor this fine slows a build by a third */
+    const fineFloorOf = (room: number): Cells => {
+        const floor = wet.size > 0 ? trianglesToCells(scene.floors.byRoom.get(room) ?? [], fine) : [];
+        return new Set([...floor].filter(square => wet.has(square)));
+    };
+    const water = shapesOf(fineWaterOf, roomsAt([fineFloorOf, fineWaterOf]), fine);
+    const floors = shapesOf(floorOf, roomsAt([floorOf, waterOf]), scene.grid);
     const outlines = rooms.flatMap(room => {
         const loops = (scene.rooms.get(room) ?? scene.roomWater.get(room))?.loops ?? [];
         exploredWhen[cellId([room])] = seenBy(room);

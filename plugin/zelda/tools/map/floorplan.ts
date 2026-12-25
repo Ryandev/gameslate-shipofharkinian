@@ -2,6 +2,7 @@ import type { FloorplanDrawingOutput, FloorplanLayer } from '@gameslate/sdk';
 import { roundTo, toU, toV, VIEW_H, VIEW_W } from './affine.js';
 import type { Affine } from './affine.js';
 import type { CellShape, FogShapes } from './fog.js';
+import type { Segment } from './heights.js';
 import type { Loop } from './raster.js';
 
 /*
@@ -15,6 +16,8 @@ const GRID = { colour: '#131c2e', start: 50, step: 75 };
 const WATER = { fill: '#0a192f', stroke: '#1e3a5f', opacity: 0.55 };
 const GHOST = { fill: '#0e1624', stroke: '#1c2a42', opacity: 0.5 };
 const ROOM = { fill: '#13263e', stroke: '#38bdf8', strokeWidth: 1.5 };
+/* under the ground the app shades: it keeps the darkest of it, and the water, apart from the page */
+const SHADED_EDGE = { stroke: '#6e7586', strokeWidth: 2 };
 
 const hex2 = (n: number): string => Math.round(n).toString(16).padStart(2, '0');
 
@@ -88,6 +91,43 @@ export function foggedDrawing(affine: Affine, { water, floors, outlines }: FogSh
             ...drawn({ fill: ROOM.fill, fillRule: 'evenodd' }, floors),
             ...drawn({ stroke: ROOM.stroke, strokeWidth: ROOM.strokeWidth }, outlines),
         ],
+    };
+}
+
+/** Where one room's floor and water end; `cell` is left out where the map hides no rooms. */
+export interface EdgeShape {
+    cell?: string;
+    ends: readonly Segment[];
+}
+
+/**
+ * A drawing with its floors' heights: an app that shades the ground draws that in place of the rooms
+ * (their fills and outlines, marked `ground`), over a quiet outline of its own. Any other draws the
+ * rooms as well, over that outline, which then shows where a floor's own line leaves the grid's squares.
+ */
+export function shadedDrawing(
+    affine: Affine,
+    flat: FloorplanDrawingOutput,
+    { heights, edges }: { heights: NonNullable<FloorplanDrawingOutput['heights']>; edges: readonly EdgeShape[] },
+): FloorplanDrawingOutput {
+    const isRoom = (l: FloorplanLayer): boolean => l.fill === ROOM.fill || l.stroke === ROOM.stroke;
+    const at = (x: number, z: number): string => `${num(toU(affine, x))},${num(toV(affine, z))}`;
+    const drawn = edges.filter(e => e.ends.length > 0);
+    const cells = drawn.flatMap(e => (e.cell === undefined ? [] : [e.cell]));
+    const edge: FloorplanLayer = {
+        ...SHADED_EDGE,
+        lineCap: 'round',
+        paths: drawn.map(e => e.ends.map(([a, b]) => `M${at(a.x, a.z)}L${at(b.x, b.z)}`).join('')),
+        ...(cells.length > 0 ? { cells } : {}),
+    };
+    return {
+        ...flat,
+        layers: [
+            ...flat.layers.filter(l => !isRoom(l)),
+            ...(drawn.length > 0 ? [edge] : []),
+            ...flat.layers.filter(isRoom).map((l): FloorplanLayer => ({ ...l, ground: true })),
+        ],
+        heights,
     };
 }
 

@@ -121,3 +121,9 @@
 - **OOT-33** The maps build from `~/Games/ShipOfHarkinan`, as the plugin first spelt it, or
   `~/Games/ShipOfHarkinian`: the cog offers each that holds the port's files, and the command line takes
   the first. _(gameslate-shipofharkinian#7, 2026-12-24)_
+- **OOT-35** Every place's plain map (the outline, not the drawn one) shades its floor by its height next to
+  Link: lighter above him, darker below, smooth across slopes (the core's MAP-65 and MAP-109 to 114). On a
+  dungeon's map each floor and line belongs to the room that draws it, or to each room that draws all of it,
+  and shows once he has been in one of them: nothing of any other room shows as shading, over, under or
+  beside one he has. A floor at a doorway belongs to the room that draws nearest the rest of it. _(the maintainer, 2026-12-24: "the maps look
+  massively cleaner")_

@@ -1,4 +1,4 @@
-import { AssetOutputSchema } from '@gameslate/sdk';
+import { isValidAssetOutput } from '@gameslate/sdk';
 import type { AssetDescriptor, InputFile } from '@gameslate/sdk';
 import { currentLocationFirst } from '@gameslate/sdk/assets-core';
 import { zipSync } from 'fflate';
@@ -81,7 +81,7 @@ describe('the Zelda extractor', () => {
 
     it('builds a location entry whose layers name the floorplans built with it', () => {
         const outputs = ex.buildAsset('map.clock_tower_rooftop', inputs);
-        for (const o of outputs) AssetOutputSchema.parse(o);
+        expect(outputs.filter(o => !isValidAssetOutput(o)).map(o => o.id)).toEqual([]);
         const floorplans = outputs.filter(o => o.kind === 'floorplan').map(o => o.id);
         const location = outputs.find(o => o.kind === 'location');
         if (location?.kind !== 'location') throw new Error('no location output');

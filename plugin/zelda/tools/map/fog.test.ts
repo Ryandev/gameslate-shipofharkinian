@@ -1,11 +1,13 @@
 import type { GameState } from '@gameslate/sdk';
-import { cellViewFor, FloorplanDrawingSchema, MapLayerSchema } from '@gameslate/sdk';
+import { cellViewFor, decodeHeights, FloorplanDrawingSchema, MapLayerSchema } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { DUNGEON_ITEMS_SET, ROOMS_ENTERED_SET } from '../../live.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import { ARCHIVES, closeArchives, openArchive } from './archive-files.js';
 import { foggedDrawing } from './floorplan.js';
+import { sceneFloors } from './floors.js';
+import type { Triangle } from './floors.js';
 import { layerFog } from './fog.js';
 import type { SceneGeom } from './geometry.js';
 import { buildLocationMap } from './location.js';
@@ -17,21 +19,25 @@ import { readSceneData } from './scene-data.js';
 afterAll(closeArchives);
 
 const GRID = 10;
-/** the grid squares of a rectangle of floor */
-function squares(x0: number, x1: number, z1 = 100): Cells {
+/** a rectangle of floor */
+function rect(x0: number, x1: number, z1 = 100): Triangle[] {
     const v = (x: number, z: number) => ({ x, y: 0, z });
-    return trianglesToCells([[v(x0, 0), v(x1, 0), v(x1, z1)], [v(x0, 0), v(x1, z1), v(x0, z1)]], GRID);
+    return [[v(x0, 0), v(x1, 0), v(x1, z1)], [v(x0, 0), v(x1, z1), v(x0, z1)]];
 }
+/** the grid squares of one */
+const squares = (x0: number, x1: number, z1 = 100): Cells => trianglesToCells(rect(x0, x1, z1), GRID);
 const NO_EXTENT = { xMin: 0, xMax: 0, zMin: 0, zMax: 0 };
 const floor = (cells: Cells) => ({
     cells, loops: cellLoops(cells, GRID), medY: 0, ownMedY: 0, minY: 0, maxY: 0, cx: 0, cz: 0, extent: NO_EXTENT,
 });
 const pool = (cells: Cells) => ({ cells, loops: cellLoops(cells, GRID), extent: NO_EXTENT });
-/* room 3 lies half over room 1; room 4 is all water; room 9 is on another floor */
-const scene: Pick<SceneGeom, 'grid' | 'rooms' | 'roomWater'> = {
+/* room 3 lies half over room 1, its floor ending within a square of the grid; room 4 is all water;
+ * room 9 is on another floor */
+const scene: Pick<SceneGeom, 'grid' | 'rooms' | 'roomWater' | 'floors'> = {
     grid: GRID,
-    rooms: new Map([[1, floor(squares(0, 100))], [3, floor(squares(50, 150))], [9, floor(squares(0, 100))]]),
+    rooms: new Map([[1, floor(squares(0, 100))], [3, floor(squares(50, 117.5))], [9, floor(squares(0, 100))]]),
     roomWater: new Map([[1, pool(squares(100, 120))], [4, pool(squares(300, 400))]]),
+    floors: { byRoom: new Map([[1, rect(0, 100)], [3, rect(50, 117.5)]]), submerged: new Map() },
 };
 const FIRE_TEMPLE = 4;
 const SNOWHEAD = 0x21;
@@ -116,18 +122,19 @@ describe('OOT-28, MM-30: a dungeon floor’s rooms hidden until they are entered
         expect(grid?.cells).toBeUndefined();
         expect(new Set(rest.flatMap(l => l.cells ?? []))).toEqual(new Set(Object.keys(fog.exploredWhen)));
         /* the fixture's own rectangles, x from and to; every one is 100 deep. Room 1 is its floor (0 to
-         * 100) and its pool (100 to 120), room 3 runs from 50 to 150, so they share 50 to 120 */
+         * 100) and its pool (100 to 120), room 3 runs from 50 to 117.5, so to 120 in squares */
         const span = (n: number[]) => [Math.min(...n), Math.max(...n)];
-        const across = (path: string) => {
+        const extent = (path: string) => {
             const n = (path.match(/-?[\d.]+/g) ?? []).map(Number);
-            expect(span(n.filter((_, i) => i % 2 === 1))).toEqual([0, 100]);
-            return span(n.filter((_, i) => i % 2 === 0));
+            return [span(n.filter((_, i) => i % 2 === 0)), span(n.filter((_, i) => i % 2 === 1))];
         };
-        const shapes = rest.map(l => Object.fromEntries(l.paths.map((p, i) => [l.cells?.[i] ?? '', across(p)])));
+        const shapes = rest.map(l => Object.fromEntries(l.paths.map((p, i) => [l.cells?.[i] ?? '', extent(p)])));
+        const deep = [0, 100];
         expect(shapes).toEqual([
-            { 'room-1.3': [100, 120], 'room-4': [300, 400] },
-            { 'room-1': [0, 50], 'room-1.3': [50, 120], 'room-3': [120, 150] },
-            { 'room-1': [0, 100], 'room-3': [50, 150], 'room-4': [300, 400] },
+            /* the pool is seen with room 3 as far as its floor goes, not to the end of its last square */
+            { 'room-1': [[117.5, 120], deep], 'room-1.3': [[100, 117.5], deep], 'room-4': [[300, 400], deep] },
+            { 'room-1': [[0, 50], deep], 'room-1.3': [[50, 120], deep] },
+            { 'room-1': [[0, 100], deep], 'room-3': [[50, 120], deep], 'room-4': [[300, 400], deep] },
         ]);
         expect(rest.map(l => l.fill)).toEqual(['#0a1424', '#13263e', undefined]);
     });
@@ -180,6 +187,82 @@ describe.each(['oot', 'mm'] as const)('%s dungeon maps from the archive', game =
                       'stone_tower_temple_inverted',
                   ],
         );
+    }, 120_000);
+
+    it.skipIf(!file)('OOT-35, MM-33: shades every dungeon, each triangle and line of it naming its own room', () => {
+        if (!file) throw new Error('no archive');
+        const base = openArchive(file);
+        let hiding = 0;
+        for (const spec of game === 'oot' ? OOT_SCENES : MM_SCENES) {
+            const data = readSceneData(base, game, spec.scene);
+            const map = data && buildLocationMap(game, spec, data);
+            if (!data || !map?.layers.some(l => l.layer.exploredWhen)) continue;
+            const { byRoom } = sceneFloors(data.collision, { boxes: data.roomBoxes, vertices: data.roomVertices });
+            for (const { layer, drawing, affine } of map.layers) {
+                hiding++;
+                const heights = drawing.heights && decodeHeights(drawing.heights.data);
+                if (!heights?.cells) throw new Error(`${layer.id} has no heights naming cells`);
+                const { cells, triangles, walls } = heights;
+                const drawn = new Set(drawing.layers.flatMap(l => l.cells ?? []));
+                expect(cells.names.filter(n => !drawn.has(n) || !layer.exploredWhen?.[n]), layer.id).toEqual([]);
+                expect([...cells.triangles, ...cells.walls].filter(slot => slot === 0), layer.id).toEqual([]);
+                /* each room's triangles are its own floors, all of them, at their heights */
+                const at = (from: ArrayLike<number>, i: number) => Math.round((from[i] ?? NaN) * 10);
+                const own = (room: number) =>
+                    (byRoom.get(room) ?? []).map(t =>
+                        t.flatMap(p => [p.x * affine.scale + affine.tx, p.z * affine.scale + affine.ty, p.y])
+                            .map(n => at(new Float32Array([n]), 0)).join());
+                const got = new Map<string, string[]>();
+                const spans = new Map<string, number[]>();
+                cells.triangles.forEach((slot, t) => {
+                    const cell = cells.names[slot - 1] ?? '';
+                    const nine = Array.from({ length: 9 }, (_, i) => at(triangles, t * 9 + i));
+                    got.set(cell, [...(got.get(cell) ?? []), nine.join()]);
+                    spans.set(cell, [...(spans.get(cell) ?? []), ...nine.filter((_, i) => i % 3 === 2)]);
+                });
+                for (const room of layer.rooms ?? []) {
+                    expect(got.get(`room-${room}`) ?? [], `${layer.id} room ${room}`).toEqual(own(room));
+                }
+                /* a line stands on its own room's floor */
+                cells.walls.forEach((slot, w) => {
+                    const ys = spans.get(cells.names[slot - 1] ?? '') ?? [];
+                    expect(at(walls, w * 6 + 4), layer.id).toBeGreaterThanOrEqual(Math.min(...ys));
+                    expect(at(walls, w * 6 + 5), layer.id).toBeLessThanOrEqual(Math.max(...ys));
+                });
+            }
+        }
+        expect(hiding).toBeGreaterThan(0);
+    }, 120_000);
+
+    it.skipIf(!file)('OOT-28, MM-30: lays no hidden room’s water, or its fog, over the floor of a room entered', () => {
+        if (!file) throw new Error('no archive');
+        const base = openArchive(file);
+        let over = 0;
+        const fogged: string[] = [];
+        for (const spec of game === 'oot' ? OOT_SCENES : MM_SCENES) {
+            const data = readSceneData(base, game, spec.scene);
+            const map = data && buildLocationMap(game, spec, data);
+            if (!data || !map?.layers.some(l => l.layer.exploredWhen)) continue;
+            const { byRoom } = sceneFloors(data.collision, { boxes: data.roomBoxes, vertices: data.roomVertices });
+            for (const { layer, drawing, affine } of map.layers) {
+                const water = drawing.layers.find(l => l.fill === '#0a1424');
+                const middles = (room: number) => (byRoom.get(room) ?? []).map(t => [
+                    ((t[0].x + t[1].x + t[2].x) / 3) * affine.scale + affine.tx,
+                    ((t[0].z + t[1].z + t[2].z) / 3) * affine.scale + affine.ty,
+                ] as const);
+                water?.paths.forEach((path, i) => {
+                    const cell = water.cells?.[i] ?? '';
+                    const seenWith = cell.replace('room-', '').split('.').map(Number);
+                    for (const room of layer.rooms ?? []) {
+                        const under = middles(room).filter(p => holds(path, p)).length;
+                        over += under;
+                        if (under > 0 && !seenWith.includes(room)) fogged.push(`${layer.id} ${cell} over ${room}: ${under}`);
+                    }
+                });
+            }
+        }
+        expect(over).toBeGreaterThan(0);
+        expect(fogged).toEqual([]);
     }, 120_000);
 
     it.skipIf(!file)('OOT-28, MM-30: uncovers the floor under a room’s own actors with that room', () => {

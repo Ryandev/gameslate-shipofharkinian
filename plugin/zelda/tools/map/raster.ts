@@ -56,6 +56,18 @@ export function trianglesToCells(tris: readonly Triangle[], g: number): Cells {
     return out;
 }
 
+/** The same squares cut in `parts` along each side: the cells of a grid `parts` times finer. */
+export function refineCells(cells: Cells, parts: number): Cells {
+    const out: Cells = new Set();
+    for (const key of cells) {
+        const [i, j] = cellOf(key);
+        for (let n = 0; n < parts * parts; n++) {
+            out.add(cellKey(i * parts + (n % parts), j * parts + Math.floor(n / parts)));
+        }
+    }
+    return out;
+}
+
 /* each cell side facing an empty cell, as a corner-to-corner edge with the cell on its left */
 const SIDES: ReadonlyArray<[number, number, [number, number], [number, number]]> = [
     [0, -1, [0, 0], [1, 0]],

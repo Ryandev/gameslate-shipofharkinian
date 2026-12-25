@@ -1,6 +1,6 @@
 import type { Collision } from './collision.js';
 import { boxOf, sceneFloors } from './floors.js';
-import type { Box, DrawnRooms, Triangle } from './floors.js';
+import type { Box, DrawnRooms, SceneFloors, Triangle } from './floors.js';
 import { cellLoops, gridSize, trianglesToCells } from './raster.js';
 import type { Cells, Loop } from './raster.js';
 
@@ -48,6 +48,8 @@ export interface SceneGeom {
     waterLoops: Loop[];
     /** the water over each room's own floors, for the rooms with any */
     roomWater: ReadonlyMap<number, RoomWater>;
+    /** the floors and water beds themselves, by room */
+    floors: Pick<SceneFloors, 'byRoom' | 'submerged'>;
 }
 
 const extentOf = (box: Box): Extent => ({
@@ -129,5 +131,6 @@ export function sceneGeometry(
         rooms,
         waterLoops: cellLoops(trianglesToCells([...floors.submerged.values()].flat(), g), g),
         roomWater: new Map([...floors.submerged].map(([id, tris]) => [id, roomWater(tris, g)])),
+        floors,
     };
 }

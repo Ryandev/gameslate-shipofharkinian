@@ -94,7 +94,7 @@ describe('sceneFloors', () => {
         const both = tri(210, 0, 210);
         /* no corner of it is drawn, but room 0 draws on its level across it, and room 1 above it */
         const slab = tri(110, 0, 200, 60);
-        const neither = tri(250, 0, 110);
+        const neither = tri(150, 0, 110);
         const col: Collision = {
             vertices: [...mine, ...both, ...slab, ...neither],
             polys: [0, 3, 6, 9].map(i => ({ type: 0, vertices: [i, i + 1, i + 2], normalY: 1 })),
@@ -105,7 +105,44 @@ describe('sceneFloors', () => {
             boxes: new Map([[0, box(0, -10, 0, 1000, 10, 1000)], [1, box(100, -10, 100, 300, 10, 300)]]),
             vertices: new Map([[0, drawn(mine, both, tri(115, 0, 205))], [1, drawn(both, tri(115, 8, 205), tri(120, 8, 210))]]),
         });
-        expect(floors.byRoom).toEqual(new Map([[0, [mine, both, slab]], [1, [both, neither]]]));
+        /* the last is in both extents, and room 0 draws nearest it */
+        expect(floors.byRoom).toEqual(new Map([[0, [mine, both, slab, neither]], [1, [both]]]));
+    });
+
+    it('OOT-28: files a floor at a doorway two rooms share under the room it is in', () => {
+        /* both rooms draw the doorway's two corners; the third, inside room 1, neither does */
+        const inside = tri(110, 0, 10);
+        const [a, b, c] = inside;
+        const col: Collision = {
+            vertices: inside,
+            polys: [{ type: 0, vertices: [0, 1, 2], normalY: 1 }],
+            surfaces: [0],
+            waterBoxes: [],
+        };
+        const filed = (nearRest: Vec3[]) =>
+            sceneFloors(col, {
+                boxes: new Map([[0, box(0, -10, 0, 200, 10, 100)], [1, box(100, -10, 0, 200, 10, 100)]]),
+                vertices: new Map([[0, verticesByPlace([a, c])], [1, verticesByPlace([a, c, ...nearRest])]]),
+            }).byRoom;
+        expect([...filed([{ ...b, y: 3 }]).keys()]).toEqual([1]);
+        /* neither draws nearer the rest of it: it is both's */
+        expect([...filed([]).keys()]).toEqual([0, 1]);
+    });
+
+    it('OOT-35: files no floor under a room that lies outside it, though it draws on its level there', () => {
+        /* room 1 stops short of the floor's middle but draws on its level; room 0 holds it, drawn lower */
+        const edge = tri(100, 0, 0, 90);
+        const col: Collision = {
+            vertices: edge,
+            polys: [{ type: 0, vertices: [0, 1, 2], normalY: 1 }],
+            surfaces: [0],
+            waterBoxes: [],
+        };
+        const floors = sceneFloors(col, {
+            boxes: new Map([[0, box(100, -50, 0, 200, 10, 100)], [1, box(0, -10, 0, 110, 10, 100)]]),
+            vertices: new Map([[0, drawn(tri(120, -40, 10))], [1, drawn(tri(101, 0, 5, 5))]]),
+        });
+        expect([...floors.byRoom.keys()]).toEqual([0]);
     });
 
     it('sets the water beds apart and sorts the rest into rooms', () => {

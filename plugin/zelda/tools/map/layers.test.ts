@@ -21,6 +21,7 @@ const scene = (heights: number[], allRooms = heights.map((_, i) => i)): SceneGeo
     rooms: new Map(heights.map((y, i) => [i, room(y, i * 1000)])),
     waterLoops: [],
     roomWater: new Map(),
+    floors: { byRoom: new Map(), submerged: new Map() },
 });
 
 describe('planLayers', () => {

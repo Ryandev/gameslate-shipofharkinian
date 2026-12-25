@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Triangle } from './floors.js';
-import { cellLoops, gridSize, trianglesToCells } from './raster.js';
+import { cellLoops, gridSize, refineCells, trianglesToCells } from './raster.js';
 import type { Cells, Loop } from './raster.js';
 
 const tri = (a: [number, number], b: [number, number], c: [number, number]): Triangle => [
@@ -81,6 +81,13 @@ describe('cellLoops', () => {
         expect(inside(loops, 5, 5)).toBe(true);
         expect(inside(loops, 15, 15)).toBe(true);
         expect(inside(loops, 15, 5)).toBe(false);
+    });
+
+    it('cuts cells finer without moving their outline', () => {
+        const block = trianglesToCells([tri([-20, 0], [50, 0], [50, 50]), tri([-20, 0], [50, 50], [-20, 50])], 10);
+        const fine = refineCells(block, 4);
+        expect(fine.size).toBe(block.size * 16);
+        expect(cellLoops(fine, 2.5)).toEqual(cellLoops(block, 10));
     });
 
     it('draws nothing for no cells', () => {

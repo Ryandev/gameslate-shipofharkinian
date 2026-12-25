@@ -5,14 +5,16 @@ import type { SceneSpec } from '../data/specs.js';
 import { affineMatrix, computeAffine, inBounds, VIEW_H, VIEW_W } from './affine.js';
 import type { Affine } from './affine.js';
 import { calibrationLandmarks, pickCalibrationTriple } from './calibration.js';
-import { foggedDrawing, layerDrawing } from './floorplan.js';
-import { layerFog } from './fog.js';
+import { foggedDrawing, layerDrawing, shadedDrawing } from './floorplan.js';
+import { cellId, layerFog } from './fog.js';
 import { sceneGeometry } from './geometry.js';
 import type { SceneGeom } from './geometry.js';
+import { floorEnds, heightsOf } from './heights.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
 import { mmExitPins, mmHeartPieces } from './mm-pins.js';
 import { roomOf } from './floors.js';
+import type { Triangle } from './floors.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { sceneCrossings, sceneNavs } from './nav.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
@@ -69,13 +71,39 @@ interface Ctx {
     crossings: PlacedCrossing[];
 }
 
+/* a floor's end is followed in steps of this share of the grid's square */
+const STRETCH_OF_GRID = 0.25;
+
+/* a layer's drawing with its floors' heights: each room by itself, naming its cell, where the map
+ * hides rooms; otherwise as one, so no line crosses a doorway. As it is for a layer all under water. */
+function withHeights(
+    { scene }: Ctx,
+    plan: LayerPlan,
+    { affine, flat, hidesRooms }: { affine: Affine; flat: FloorplanDrawingOutput; hidesRooms: boolean },
+): FloorplanDrawingOutput {
+    const stretch = scene.grid * STRETCH_OF_GRID;
+    const of = (tris: ReadonlyMap<number, readonly Triangle[]>, rooms: readonly number[]) => [
+        ...new Set(rooms.flatMap(r => tris.get(r) ?? [])),
+    ];
+    const groups = (hidesRooms ? plan.rooms.map(r => [r]) : [plan.rooms]).map(rooms => ({
+        ...(hidesRooms ? { cell: cellId(rooms) } : {}),
+        floors: of(scene.floors.byRoom, rooms),
+        beds: of(scene.floors.submerged, rooms),
+    }));
+    if (groups.every(g => g.floors.length === 0)) return flat;
+    return shadedDrawing(affine, flat, {
+        heights: heightsOf(affine, groups, stretch),
+        edges: groups.map(({ floors, beds, ...cell }) => ({ ...cell, ends: floorEnds([...floors, ...beds], stretch) })),
+    });
+}
+
 function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav): BuiltLayer {
     const affine = plan.ownAffine ?? ctx.sceneAffine;
     const loopsOf = (r: number) => ctx.scene.rooms.get(r)?.loops ?? [];
     const inLayer = new Set(plan.rooms);
     const ghosts = plan.ownAffine ? [] : [...ctx.scene.rooms.keys()].filter(r => !inLayer.has(r));
     const fog = layerFog(ctx, ctx.scene, plan.rooms);
-    const drawing = fog
+    const flat = fog
         ? foggedDrawing(affine, fog.shapes)
         : layerDrawing({
               affine,
@@ -85,6 +113,7 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
               ghostRooms: ghosts.map(loopsOf),
               rooms: plan.rooms.map(loopsOf),
           });
+    const drawing = withHeights(ctx, plan, { affine, flat, hidesRooms: fog !== undefined });
     const triple = pickCalibrationTriple({
         affine,
         layerRooms: plan.rooms,

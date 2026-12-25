@@ -151,15 +151,51 @@ function roomsLevelWith(t: Triangle, vertices: DrawnRooms['vertices']): number[]
     return highest(vertices.keys(), r => [...(vertices.get(r)?.values() ?? [])].filter(on).length);
 }
 
+/* whether the rooms draw every corner of the floor, not only some, as at a doorway they share */
+const drawnWhole = (t: Triangle, rooms: readonly number[], vertices: DrawnRooms['vertices']): boolean =>
+    t.every(p => rooms.every(r => vertices.get(r)?.has(placeOf(p))));
+
+/** How far a floor's corners lie from the nearest places the room draws, together. */
+function cornerGap(t: Triangle, drawn: ReadonlyMap<string, Vec3>): number {
+    const nearest = [Infinity, Infinity, Infinity];
+    for (const p of drawn.values()) {
+        t.forEach((c, i) => {
+            nearest[i] = Math.min(nearest[i] ?? Infinity, Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z));
+        });
+    }
+    return nearest.reduce((sum, d) => sum + d, 0);
+}
+
+/** Of these rooms, those that draw nearest the floor's corners; none when none draws anything. */
+function roomsNearest(t: Triangle, among: Iterable<number>, vertices: DrawnRooms['vertices']): number[] {
+    let best: number[] = [];
+    let least = Infinity;
+    for (const room of among) {
+        const gap = cornerGap(t, vertices.get(room) ?? new Map());
+        if (gap < least) [best, least] = [[room], gap];
+        else if (gap === least && gap < Infinity) best.push(room);
+    }
+    return best;
+}
+
 /*
- * The rooms a floor is filed under: each that draws it, else the one whose extent holds it best.
- * Rooms' extents overlap in every dungeon, so the extent alone often names the room beside it.
+ * The rooms a floor is filed under: each that draws all of it, or the one that draws the most of it;
+ * else, of the rooms whose extent holds it, the one that draws on its level across it, or nearest it.
+ * Rooms' extents overlap in every dungeon, so the extent alone often names the room beside it, or the
+ * one below. Rooms that draw equally many of its corners, but not all, meet at it (a doorway, the edge of a
+ * pit): it is the one's that draws nearest the rest of it, or the other would show it before Link has
+ * been in.
  */
 function fileUnder(t: Triangle, rooms: DrawnRooms): number[] {
     const drawing = roomsDrawing(t, rooms.vertices);
-    if (drawing.length) return drawing;
-    const level = roomsLevelWith(t, rooms.vertices);
-    return level.length ? level : [roomOf(t, rooms.boxes)];
+    if (drawing.length === 1 || (drawing.length > 1 && drawnWhole(t, drawing, rooms.vertices))) return drawing;
+    if (drawing.length > 1) return roomsNearest(t, drawing, rooms.vertices);
+    const c = centroid(t);
+    const around = new Set([...rooms.boxes].filter(([, box]) => contains(box, c)).map(([r]) => r));
+    const level = roomsLevelWith(t, rooms.vertices).filter(r => around.has(r));
+    if (level.length) return level;
+    const near = roomsNearest(t, around, rooms.vertices);
+    return near.length ? near : [roomOf(t, rooms.boxes)];
 }
 
 export function sceneFloors(col: Collision, rooms: DrawnRooms): SceneFloors {

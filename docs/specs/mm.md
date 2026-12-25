@@ -126,3 +126,5 @@
 - **MM-32** The maps build from `~/Games/2Ship2Harkinan`, as the plugin first spelt it, or
   `~/Games/2Ship2Harkinian`: the cog offers each that holds the port's files, and the command line takes
   the first. _(gameslate-shipofharkinian#7, 2026-12-24)_
+- **MM-33** Every place's plain map shades its floor by its height next to Link, and a temple's leaves out the
+  rooms he hasn't been in this cycle, as OOT-35. _(the maintainer, 2026-12-24, with OOT-35)_
