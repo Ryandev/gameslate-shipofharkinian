@@ -248,6 +248,113 @@ describe('OOT-81: the rows', () => {
     });
 });
 
+/*
+ * OOT-89: what no way to each goes without, from the dungeon's door. Transcribed apart from catalogue/keys.ts and
+ * hearts.ts, by taking each item in turn out of a full bag and asking the rules Ship of Harkinian 9.1.2's
+ * randomizer goes by, with no tricks, whether the place can still be reached (facts only).
+ */
+const NEVER_WITHOUT: Record<string, Record<string, string>> = {
+    small_keys: {
+        'forest_temple chest_13': 'fairy_bow gorons_bracelet',
+        'fire_temple chest_1': 'goron_tunic',
+        'fire_temple chest_2': 'goron_tunic bombs',
+        'fire_temple chest_4': 'goron_tunic',
+        'fire_temple chest_3': 'goron_tunic gorons_bracelet',
+        'fire_temple chest_6': 'goron_tunic gorons_bracelet',
+        'fire_temple chest_8': 'goron_tunic gorons_bracelet',
+        'fire_temple chest_11': 'goron_tunic gorons_bracelet bombs',
+        'fire_temple chest_9': 'goron_tunic gorons_bracelet megaton_hammer song_time',
+        'water_temple chest_1': 'iron_boots zora_tunic song_lullaby',
+        'water_temple chest_10': 'iron_boots song_lullaby hookshot',
+        'water_temple chest_8': 'iron_boots zora_tunic song_lullaby gorons_bracelet fairy_bow',
+        'water_temple chest_6': 'iron_boots zora_tunic song_lullaby hookshot',
+        'water_temple chest_0': 'iron_boots zora_tunic song_lullaby bombs',
+        'water_temple chest_3': 'song_lullaby hookshot song_time fairy_bow',
+        'spirit_temple chest_7': 'silver_gauntlets',
+        'spirit_temple chest_1': 'bombs',
+        'spirit_temple chest_2': 'silver_gauntlets song_lullaby',
+        'spirit_temple chest_5': 'silver_gauntlets bombs mirror_shield',
+        'shadow_temple chest_2': 'lens_of_truth hover_boots',
+        'shadow_temple chest_4': 'lens_of_truth hover_boots bombs gorons_bracelet',
+        'shadow_temple key_c1': 'lens_of_truth hover_boots bombs hookshot',
+        'shadow_temple chest_20': 'lens_of_truth hover_boots bombs hookshot',
+        'shadow_temple chest_13': 'lens_of_truth hover_boots bombs hookshot song_lullaby',
+        'gerudo_training_ground chest_1': 'bombs',
+        'gerudo_training_ground chest_11': 'lens_of_truth',
+        'gerudo_training_ground chest_16': 'hookshot megaton_hammer',
+        'gerudo_training_ground chest_3': 'hookshot fairy_bow',
+        'gerudo_training_ground chest_4': 'hookshot fairy_bow lens_of_truth',
+        'gerudo_training_ground chest_20': 'hookshot silver_gauntlets lens_of_truth',
+        'gerudo_training_ground chest_13': 'hookshot iron_boots zora_tunic song_time',
+        'inside_ganons_castle chest_16': 'golden_gauntlets lens_of_truth',
+        'inside_ganons_castle chest_17': 'golden_gauntlets song_lullaby',
+    },
+    boss_keys: {
+        'forest_temple chest_14': 'fairy_bow gorons_bracelet',
+        'fire_temple chest_12': 'megaton_hammer',
+        'water_temple chest_5': 'iron_boots zora_tunic longshot',
+        'spirit_temple chest_10': 'silver_gauntlets song_lullaby hookshot fairy_bow',
+        'shadow_temple chest_11': 'lens_of_truth hover_boots bombs hookshot song_lullaby dins_fire',
+    },
+    dungeon_maps: {
+        'jabu_jabu chest_2': 'boomerang',
+        'fire_temple chest_10': 'goron_tunic gorons_bracelet',
+        'water_temple chest_2': 'iron_boots zora_tunic song_lullaby',
+        'shadow_temple chest_1': 'lens_of_truth',
+        'ice_cavern chest_0': 'bottle',
+    },
+    compasses: {
+        'jabu_jabu chest_4': 'boomerang',
+        'forest_temple chest_15': 'fairy_bow gorons_bracelet',
+        'fire_temple chest_7': 'goron_tunic gorons_bracelet',
+        'water_temple chest_9': 'iron_boots zora_tunic hookshot',
+        'spirit_temple chest_4': 'silver_gauntlets song_lullaby hookshot',
+        'shadow_temple chest_3': 'lens_of_truth hover_boots',
+        'ice_cavern chest_1': 'bottle',
+    },
+    hearts: {
+        'deku_tree ex_2': 'slingshot',
+        'dodongos_cavern ex_2': 'bombs',
+        'jabu_jabu ex_2': 'boomerang',
+        'forest_temple ex_2': 'fairy_bow gorons_bracelet',
+        'fire_temple ex_2': 'goron_tunic megaton_hammer',
+        'water_temple ex_2': 'longshot song_lullaby',
+        'spirit_temple ex_2': 'silver_gauntlets bombs hookshot mirror_shield',
+        'shadow_temple ex_2': 'lens_of_truth hover_boots bombs hookshot song_lullaby',
+    },
+};
+
+describe('OOT-89: a row names everything it takes', () => {
+    const rowAt = (list: string, at: string) => {
+        const row = setOf(list).entries.find(e => `${e.locationId} ${e.pinId}` === at);
+        if (!row) throw new Error(`no row ${at} in ${list}`);
+        return row;
+    };
+
+    it.each(Object.entries(NEVER_WITHOUT).flatMap(([list, rows]) => Object.entries(rows).map(r => [list, ...r] as const)))(
+        '%s, %s',
+        (list, at, items) => expect(rowAt(list, at).needItems).toEqual(expect.arrayContaining(items.split(' '))),
+    );
+
+    it.each(Object.entries(BOSS_KEYS).filter(([scene]) => Number(scene) !== TOWER))(
+        'the boss of scene %s takes all its Boss Key does',
+        scene => {
+            const place = OOT_SCENE_IDS[Number(scene)];
+            const key = setOf('boss_keys').entries.find(e => e.locationId === place);
+            expect(key?.needItems).toBeDefined();
+            expect(rowAt('hearts', `${place} ex_2`).needItems).toEqual(expect.arrayContaining(key?.needItems ?? []));
+        },
+    );
+
+    it.each([
+        ['small_keys', 'bottom_of_the_well key_c1', [['Deku Stick'], ['Din’s Fire']]],
+        ['small_keys', 'spirit_temple chest_0', [['Child', 'Boomerang'], ['Child', 'Fairy Slingshot']]],
+        ['small_keys', 'spirit_temple chest_7', [['Adult', 'Fairy Bow'], ['Adult', 'Hookshot']]],
+        ['hearts', 'fire_temple ex_2', [['Hover Boots'], ['Bombs', 'Goron’s Bracelet']]],
+        ['hearts', 'shadow_temple ex_2', [['Fairy Bow'], ['Longshot', 'Scarecrow’s Song']]],
+    ])('and where one of several does, which: %s, %s', (list, at, any) => expect(rowAt(list, at).needs).toEqual(any));
+});
+
 describe('OOT-83: an upgrade is all it replaced', () => {
     const [HOOKSHOT, LONGSHOT, OCARINA_OF_TIME, NONE] = [0x0a, 0x0b, 0x08, 0xff];
     const bag = (...codes: number[]) => [...codes, ...Array<number>(24 - codes.length).fill(NONE)];

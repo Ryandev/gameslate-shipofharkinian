@@ -256,7 +256,8 @@
   inventory review)_
 - **MM-86** With none held, the Small Keys, Boss Key, Dungeon Map and Compass cards, and the counts of keys
   found, say so ("No", "0") at the middle spoiler level: none is a "?". The names Boss Key, Dungeon Map and Compass
-  are kept back nowhere else at that level either. _(the maintainer's session, 2026-12-25)_
+  are kept back nowhere else at that level either, the title screen and file select included. _(the maintainer's session,
+  2026-12-25)_
 - **MM-64** On Hybrid, a place's lines are those of the floors near Link's height, with furniture's, as OOT-47.
   _(2026-12-25)_
 - **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip

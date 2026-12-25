@@ -18,8 +18,9 @@ export interface ChestItem {
  * "?". Every dungeon has these three and their names tell nothing, so they are never kept back.
  */
 const NAMED_FROM_THE_START = new Set(['boss_key', 'dungeon_map', 'compass']);
-/* met in any save: an empty `all` is refused by the schema */
-const ALWAYS: Condition = { counter: 'heartContainers', gte: 0 };
+/* Met whether or not a save is read: on the title screen and file select no counter is, and one that isn't
+ * read is unknown, not nought. No place has this id. (The schema refuses an empty `all`.) */
+const ALWAYS: Condition = { not: { at: 'nowhere' } };
 
 /** Catalogue entries for equipment the chest rules reference, so the contract check sees them. */
 export function equipmentItems(labels: Record<string, string>): CatalogueItem[] {
