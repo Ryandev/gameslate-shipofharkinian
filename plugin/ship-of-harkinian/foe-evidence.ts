@@ -67,7 +67,7 @@ const REDEAD = [
     {
         actor: 'En_Rd',
         hurts: ['sword', 'stick'],
-        harmless: ['arrow', 'bomb'],
+        nothing: ['arrow', 'bomb'],
         /* the Sun's Song freezes it, its stare, its grab */
         code: ['func_80AE2C1C', 'func_80AE4114'],
     },
@@ -159,7 +159,7 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
         {
             actor: 'En_Tp',
             hurts: ['sword', 'hammer', 'stick', 'boomerang'],
-            harmless: ['bomb', 'arrow'],
+            nothing: ['bomb', 'arrow'],
         },
     ],
     Skulltula: [
@@ -182,7 +182,7 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
             actor: 'En_Bw',
             hurts: ['jumpAttack', 'bomb', 'arrow'],
             stuns: ['nut', 'hookshot'],
-            harmless: ['smallSword'],
+            nothing: ['smallSword'],
         },
     ],
     Stinger: [
@@ -236,7 +236,7 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
     ],
     'Blade Trap': [{ actor: 'En_Trap', code: ['EnTrap_Update'] }],
     Beamos: [
-        { actor: 'En_Vm', hurts: ['bomb'], code: ['EnVm_CheckHealth', 'EnVm_SetupStun', 'EnVm_Die'] },
+        { actor: 'En_Vm', hurts: ['bomb'], only: 'code', code: ['EnVm_CheckHealth', 'EnVm_SetupStun', 'EnVm_Die'] },
     ],
     Floormaster: [
         {
@@ -274,7 +274,7 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
         { actor: 'En_Fw', code: ['EnFw_CheckCollider'] },
     ],
     'Dead Hand': [
-        { actor: 'En_Dh', hurts: ['sword'], harmless: ['arrow'], code: ['EnDh_Attack', 'EnDh_Walk'] },
+        { actor: 'En_Dh', hurts: ['sword'], nothing: ['arrow'], code: ['EnDh_Attack', 'EnDh_Walk'] },
         { actor: 'En_Dha', code: ['EnDha_Wait'] },
     ],
     'Muscle Block': [
@@ -319,7 +319,7 @@ export const OOT_FOE_EVIDENCE: FoeEvidenceBook<OotWeapon> = {
             code: ['EnRr_GrabPlayer', 'EnRr_SetupReleasePlayer', 'EnRr_Death'],
         },
     ],
-    'Parasitic Tentacle': [{ actor: 'En_Ba', hurts: ['boomerang'] }],
+    'Parasitic Tentacle': [{ actor: 'En_Ba', hurts: ['boomerang'], only: 'table' }],
     Anubis: [
         {
             actor: 'En_Anubice',

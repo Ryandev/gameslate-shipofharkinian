@@ -13,6 +13,10 @@ import { guard, guardNotNull } from '@gameslate/sdk';
  * number there is not a harder hit.
  */
 
+/** Which way a hookshot pulls, in the tips' own words. */
+export type Pull = 'it' | 'you';
+const PULL_FLAGS = { it: 'ACTOR_FLAG_HOOKSHOT_PULLS_ACTOR', you: 'ACTOR_FLAG_HOOKSHOT_PULLS_PLAYER' };
+
 /** What one actor's source says of the weapons a tip names. */
 export interface FoeEvidence<W extends string> {
     /** the actor's overlay, `En_Test` */
@@ -27,6 +31,12 @@ export interface FoeEvidence<W extends string> {
     stuns?: readonly W[];
     /** does no damage: masked out, or a row of 0 */
     harmless?: readonly W[];
+    /** does nothing at all: no damage, no effect, and a hookshot takes no hold */
+    nothing?: readonly W[];
+    /** a hookshot takes hold and pulls the enemy to the player, or the player to it */
+    pulls?: Pull;
+    /** no weapon outside this evidence does it damage: by its table, or by the functions in `code` */
+    only?: 'table' | 'code';
     /** what `code` decides, not the table: a bomb in the mouth, a ball of light knocked back */
     inCode?: readonly W[];
     /** the functions that hold when it is open, and what a weapon does beyond its row */
@@ -58,6 +68,33 @@ export function weaponsNamed<W extends string>(tip: string, { words }: FoeWeapon
     return named;
 }
 
+/** What a tip claims beyond naming a weapon: does nothing, pulls, and is the only one. */
+export function strongClaims<W extends string>(tip: string, weapons: FoeWeapons<W>) {
+    const clauses = tip.split(/[.;:]|, (?:and|but|so) /);
+    return {
+        nothing: clauses
+            .filter(c => /\b(do|does) nothing\b/.test(c))
+            .flatMap(c => weaponsNamed(c, weapons)),
+        pulls: /hookshot (?:only )?pulls (it|you)\b/.exec(tip)?.[1],
+        only: /\bOnly [^.;:]*\b(hurts?|works?|destroys?)\b/.test(tip),
+    };
+}
+
+/** The strong claims of a tip that its evidence doesn't make. */
+export function strongClaimFaults<W extends string>(
+    tip: string,
+    evidence: readonly FoeEvidence<W>[],
+    weapons: FoeWeapons<W>,
+): string[] {
+    const { nothing, pulls, only } = strongClaims(tip, weapons);
+    const idle = new Set<W | 'any'>(evidence.flatMap(e => e.nothing ?? []));
+    return [
+        ...nothing.filter(ids => !ids.some(id => idle.has(id))).map(ids => `${ids[0]} does nothing`),
+        ...(pulls && !evidence.some(e => e.pulls === pulls) ? [`the hookshot pulls ${pulls}`] : []),
+        ...(only && !evidence.some(e => e.only) ? ['only'] : []),
+    ];
+}
+
 /** Every weapon the evidence of one enemy speaks of. */
 export function weaponsClaimed<W extends string>(
     evidence: readonly FoeEvidence<W>[],
@@ -68,6 +105,7 @@ export function weaponsClaimed<W extends string>(
             ...(e.hurts ?? []),
             ...(e.stuns ?? []),
             ...(e.harmless ?? []),
+            ...(e.nothing ?? []),
             ...(e.inCode ?? []),
         ]),
     );
@@ -87,7 +125,7 @@ const EVERY_WEAPON = 0xffffffff;
 const rowsIn = (text: string): Row[] =>
     [...text.matchAll(/DMG_ENTRY\(\s*(\d+)\s*,\s*([^)]+?)\s*\)/g)].map(m => ({
         damage: Number(m[1]),
-        effect: !/^(0|0x0|\w*DMGEFF\w*_(NONE|IMMUNE))$/.test(m[2] ?? ''),
+        effect: !/^(0|0x0|\w*DMGEFF\w*_(NONE|IMMUNE(_\w)?))$/.test(m[2] ?? ''),
     }));
 
 /** Reads the actors of one checkout: `src` is its folder holding `overlays/` and `code/`. */
@@ -168,6 +206,14 @@ export function evidenceFaults<W extends string>(
             .flatMap(id => (id === 'any' ? weapons.any : [id]))
             .filter(id => !weapons.rows[id].every(bit => holds(rowOf(bit))))
             .map(id => `${actor}: ${id} is not ${word}`);
+    const isWeapon = (id: string): id is W => id in weapons.rows;
+    const idle = evidence.nothing ?? [];
+    const pulled = Object.values(PULL_FLAGS).some(flag => source.text(actor).includes(flag));
+    const { pulls } = evidence;
+    const claimed = weaponsClaimed([evidence], weapons);
+    const others = evidence.only === 'table'
+        ? Object.keys(weapons.rows).filter(isWeapon).filter(id => !claimed.has(id))
+        : [];
     const missing = (evidence.code ?? []).filter(name => !source.hasFunction(actor, name));
     /* a mask set at run time can deny what the written ones allow: the evidence must know of it */
     const setters = borrowedCollider ? [] : source.maskSetters(actor);
@@ -177,6 +223,12 @@ export function evidenceFaults<W extends string>(
         ...check(evidence.hurts ?? [], 'hurting', row => row.damage > 0),
         ...check(evidence.stuns ?? [], 'stunning', row => row.damage === 0 && row.effect),
         ...check(evidence.harmless ?? [], 'harmless', row => row.damage === 0),
+        ...check(idle, 'doing nothing', row => row.damage === 0 && !row.effect),
+        ...(idle.some(id => String(id) === 'hookshot') && pulled ? [`${actor}: a hookshot pulls`] : []),
+        ...(pulls && !source.text(actor).includes(PULL_FLAGS[pulls])
+            ? [`${actor}: a hookshot does not pull ${pulls}`]
+            : []),
+        ...check(others, 'harmless, so its weapons are not the only ones', row => row.damage === 0),
         ...missing.map(name => `${actor}: no function ${name}`),
     ];
 }

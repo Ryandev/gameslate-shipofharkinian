@@ -2,7 +2,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { actorLabelToSlug, CatalogueSchema } from '@gameslate/sdk';
 import assets from '../assets.js';
-import { evidenceFaults, FoeSource, weaponsClaimed, weaponsNamed } from '../zelda/foe-tables.js';
+import { evidenceFaults, FoeSource, strongClaimFaults, weaponsClaimed, weaponsNamed } from '../zelda/foe-tables.js';
 import { tipFaults, labelsOf } from '../zelda/foe-tips-check.js';
 import { MM_ENEMY_ACTOR_LABELS } from '../zelda/tools/data/actor-labels.js';
 import { foeNotesJson } from '../zelda/tools/foe-notes-asset.js';
@@ -44,6 +44,7 @@ describe('MM-102: a tip says only what the game does', () => {
         const claimed = weaponsClaimed(evidence, MM_WEAPONS);
         const unproved = weaponsNamed(tip, MM_WEAPONS).filter(ids => !ids.some(id => claimed.has(id)));
         expect(unproved).toEqual([]);
+        expect(strongClaimFaults(tip, evidence, MM_WEAPONS)).toEqual([]);
         for (const e of evidence)
             if (e.inCode) expect(e.code, `${label}: ${e.actor} names no code`).toBeDefined();
     });

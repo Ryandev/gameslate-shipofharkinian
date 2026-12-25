@@ -17,8 +17,7 @@ export const OOT_FOE_TIPS: Readonly<Record<string, string>> = {
     Octorok: 'One hit finishes it. Its rock flies back at it off a Deku or Hylian Shield held out in front of you, but not off the Mirror Shield.',
     Wallmaster:
         'When a shadow grows round you, move: it drops, and a grab takes you back to the way in. Any weapon hurts it; a Deku Nut, boomerang or hookshot stuns it.',
-    Dodongo:
-        'A bomb it swallows finishes it: drop one at its mouth as it draws breath. Or hit the tail; its head and back are too hard, and it breathes fire in front.',
+    Dodongo: 'A bomb it swallows finishes it: drop one at its mouth as it walks at you, not while it breathes in or out. Or hit the tail; its head and back are too hard.',
     Keese: 'One hit from any weapon finishes it. Shoot it from a distance, or strike as it swoops.',
     'Fire Keese':
         'It sets you alight if it touches you, so shoot it before it reaches you. One hit from any weapon finishes it.',
@@ -50,8 +49,7 @@ export const OOT_FOE_TIPS: Readonly<Record<string, string>> = {
         'Keep off its burning back. Your first sword’s plain swing does nothing, so use a jump attack, a bomb or arrows; a Deku Nut or hookshot stuns it.',
     Stinger: 'It waits out of sight, then glides at you. Stun it as it glides with the boomerang or a Deku Nut, then strike.',
     Moblin: 'With a spear, nothing hurts it as it charges: step aside and strike from the side or behind once it stops. With a club, its blow runs straight along the ground.',
-    'Phantom Ganon':
-        'Shoot him with arrows as he rides out of a painting. On foot, knock his ball of light back with your sword, then strike while he is stunned.',
+    'Phantom Ganon': 'Shoot him with arrows as he rides out of a painting. Off his horse, knock his ball of light back with your sword, then strike while he is stunned.',
     Armos: 'A bomb breaks it at once. A small sword bounces off unless a Deku Nut or boomerang stuns it first. Beaten, it spins about and blows up: get clear.',
     'Deku Baba': 'Stand just out of reach, let it lunge, then cut it with a sword. Stunned upright by a Deku Nut or boomerang, its cut stem leaves a Deku Stick.',
     'Mad Scrub':
@@ -81,8 +79,7 @@ export const OOT_FOE_TIPS: Readonly<Record<string, string>> = {
     Morpha: 'Pull the core out of the water with the hookshot and use your sword on it before it gets back in. Keep away from the edge when an arm rises.',
     Shellblade:
         'Hit the soft inside while the shell is open; shut, only fire gets through. Back off when it lunges, then strike.',
-    'Big Octo':
-        'Only its back is soft. Stun it with the boomerang, run round behind and use your sword; bombs and arrows do nothing.',
+    'Big Octo': 'Only its back is soft. Stun it with the boomerang, run round behind and use your sword; bombs and arrows do no harm.',
     Twinrova:
         'Turn one sister’s magic on the other with the Mirror Shield. Once they join, soak up three shots of the same kind, then strike while she is down.',
     'Like Like':
