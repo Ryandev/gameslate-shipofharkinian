@@ -11,6 +11,7 @@ import type {
     GamePhase,
     GameState,
     NpcActor,
+    PlacedActor,
     Position3D,
 } from '@gameslate/sdk';
 import type { SampleMemory } from './sample.js';
@@ -141,7 +142,7 @@ function actorFromBytes(
     layout: ActorLayout,
     label: string,
     id: string,
-): EnemyActor | null {
+): PlacedActor | null {
     const f = fieldsOf(buf, layout.platform);
     const x = f.f32(layout.worldPos + 0);
     const y = f.f32(layout.worldPos + 4);
@@ -179,7 +180,7 @@ interface ActorWalk {
 
 /** An actor kept from a list, with its address and the bytes read of it (`ActorLayout.bytes`). */
 export interface ListedActor {
-    actor: EnemyActor;
+    actor: PlacedActor;
     id: number;
     params: number;
     at: bigint;

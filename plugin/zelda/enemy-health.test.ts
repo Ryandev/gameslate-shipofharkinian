@@ -1,4 +1,4 @@
-import { Bytes, type EnemyActor } from '@gameslate/sdk';
+import { Bytes, type PlacedActor } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { enemyHealth, UNREAD, recordedHealthReader, withHealth, type HealthRule } from './enemy-health.js';
@@ -106,7 +106,7 @@ describe('a list of enemies with their health', () => {
         bytes[DRAW_AT] = draw;
         bytes[INIT_AT] = init;
         bytes[HEALTH_AT] = left;
-        const actor: EnemyActor = { id: at.toString(16), label: 'Enemy', x: 0, y: 0, z: 0, headingDeg: 0 };
+        const actor: PlacedActor = { id: at.toString(16), label: 'Enemy', x: 0, y: 0, z: 0, headingDeg: 0 };
         return { actor, id: 1, params: 0, at, bytes: new Bytes(bytes) };
     };
     const read = (

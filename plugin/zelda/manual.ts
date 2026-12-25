@@ -1,4 +1,4 @@
-import type { Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import type { Condition, ReferenceEntry, ReferenceRow, ReferenceSection } from '@gameslate/sdk';
 import { portraitIcon } from './tools/data/portraits.js';
 
 /*
@@ -56,7 +56,7 @@ export interface PersonText {
 export interface ControlsText {
     title: string;
     summary?: string;
-    rows: Array<{ label: string; detail: string }>;
+    rows: ReferenceRow[];
 }
 
 /** A person: their name, what the text says, and when they're safe to name (absent: from the start). */
@@ -131,6 +131,7 @@ export function manualSections(m: ManualInput): ReferenceSection[] {
         {
             id: 'how_to_play',
             title: 'How to Play',
+            pad: 'n64',
             entries: m.howToPlay.map(h => ({
                 id: `how_${h.id}`,
                 title: h.title,

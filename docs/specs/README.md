@@ -29,3 +29,4 @@ particular to these games is here.
 |---|---|
 | `oot.md` | `OOT-NN`: Ocarina of Time (Ship of Harkinian, and the N64 cartridge, which shares its pack) |
 | `mm.md` | `MM-NN`: Majora's Mask (2 Ship 2 Harkinian, and the N64 cartridge) |
+| `pads.md` | `PAD-NN`: which of the pad's buttons each How to Play row is for |

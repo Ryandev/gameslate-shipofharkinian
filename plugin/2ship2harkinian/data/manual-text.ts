@@ -1,3 +1,5 @@
+import type { ReferenceRow } from '@gameslate/sdk';
+
 /* The Ref page's manual sections (backstory, the story so far, people, items, how to play), in our own words, cut from the git-ignored private/mm/master.md and checked with `gameslate-plugin overlap`. Wiring (reveals) is in manual.ts. */
 export interface ManualText {
     title: string;
@@ -16,7 +18,7 @@ export interface ItemText {
 export interface ControlsText {
     title: string;
     summary?: string;
-    rows: Array<{ label: string; detail: string }>;
+    rows: ReferenceRow[];
 }
 
 export const BACKSTORY_TEXT: Array<{ id: string } & ManualText> = [
@@ -287,10 +289,12 @@ export const HOW_TO_PLAY_TEXT: Array<{ id: string } & ControlsText> = [
         title: 'Controls',
         summary: 'On the original N64 pad; 2 Ship 2 Harkinian maps these to yours.',
         rows: [
-            { label: 'Z', detail: 'Lock on to a person or foe; your fairy flies to it.' },
-            { label: 'A', detail: 'Roll while running. With Z held, push the stick and press it to jump.' },
-            { label: 'B', detail: 'Swing your sword. Hold it, then let go, for a spin attack.' },
-            { label: 'Control stick', detail: 'Spin it round while swinging for a spin attack.' },
+            { label: 'Z', detail: 'Lock on to a person or foe; your fairy flies to it.', buttons: ['Z'], short: 'Lock on' },
+            { label: 'A', detail: 'Roll while running.', buttons: ['A'], when: ['running'], short: 'Roll' },
+            { label: 'A, with Z held', detail: 'Push the stick and press it to jump.', buttons: ['A'], with: ['Z'], when: ['with a direction'], short: 'Jump' },
+            { label: 'B', detail: 'Swing your sword.', buttons: ['B'], short: 'Swing your sword' },
+            { label: 'B, held', detail: 'Hold it, then let go, for a spin attack.', buttons: ['B'], when: ['held'], short: 'Spin attack' },
+            { label: 'Control stick', detail: 'Spin it round while swinging for a spin attack.', buttons: ['stick'], short: 'Spin attack, while swinging' },
         ],
     },
     {
@@ -298,8 +302,8 @@ export const HOW_TO_PLAY_TEXT: Array<{ id: string } & ControlsText> = [
         title: 'Moves and forms',
         summary: 'The basic moves, and the Deku Scrub’s own.',
         rows: [
-            { label: 'Jump attack', detail: 'Hold Z toward a foe, then A with the sword out.' },
-            { label: 'Back-flip', detail: 'Hold Z, pull the stick down and press A.' },
+            { label: 'Jump attack', detail: 'Hold Z toward a foe, then A with the sword out.', buttons: ['A'], with: ['Z'], when: ['in battle'] },
+            { label: 'Back-flip', detail: 'Hold Z, pull the stick down and press A.', buttons: ['A'], with: ['Z'], when: ['with a direction'] },
             { label: 'Deku Scrub', detail: 'Hops across water, spins on A, flies from Deku Flowers.' },
         ],
     },

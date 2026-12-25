@@ -1,4 +1,4 @@
-import { actorsInDrawnCells, type EnemyActor, type GameState, type MapLayer } from '@gameslate/sdk';
+import { actorsInDrawnCells, type EnemyActor, type GameState, type MapLayer, type PlacedActor } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { decodeTwoShipSnapshot } from '../../../2ship2harkinian/decode.js';
 import { mmSnapshot } from '../../../2ship2harkinian/fixtures/snapshots.js';
@@ -16,7 +16,7 @@ afterAll(closeArchives);
 /* the inverted Stone Tower Temple's rooms are kept as the upright one's */
 const ROOMS_KEPT_AS = new Map([[0x18, 0x16]]);
 
-const actorIn = (room: number | undefined): EnemyActor => ({
+const actorIn = (room: number | undefined): PlacedActor => ({
     id: `live_${room}`,
     label: 'Keese',
     x: 0,

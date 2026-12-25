@@ -1,3 +1,5 @@
+import type { ReferenceRow } from '@gameslate/sdk';
+
 /* The Ref page’s manual sections (backstory, the story so far, people, how to play), in our own words, cut from the git-ignored private/oot/master.md and checked with `gameslate-plugin overlap`. Wiring (reveals) is in manual.ts. */
 export interface ManualText {
     title: string;
@@ -12,7 +14,7 @@ export interface PersonText {
 export interface ControlsText {
     title: string;
     summary?: string;
-    rows: Array<{ label: string; detail: string }>;
+    rows: ReferenceRow[];
 }
 
 export const BACKSTORY_TEXT: Array<{ id: string } & ManualText> = [
@@ -257,13 +259,13 @@ export const HOW_TO_PLAY_TEXT: Array<{ id: string } & ControlsText> = [
         title: 'The buttons',
         summary: 'These are the N64’s button names; Ship of Harkinian maps them to your pad.',
         rows: [
-            { label: 'Control stick', detail: 'Walk or run; run at a gap and Link jumps on his own.' },
-            { label: 'A', detail: 'Talk, open, grab, climb: it does what the on-screen prompt says.' },
-            { label: 'B', detail: 'Swing your sword.' },
-            { label: 'Z', detail: 'Lock onto a person or enemy; the camera follows.' },
-            { label: 'R', detail: 'Raise your shield. Keep it up to crouch behind it.' },
-            { label: 'C buttons', detail: 'Each holds an item you choose in the menu: slingshot, bombs, ocarina.' },
-            { label: 'Start', detail: 'Open the menu: items, equipment, map and songs.' },
+            { label: 'Control stick', detail: 'Walk or run; run at a gap and Link jumps on his own.', buttons: ['stick'], short: 'Walk or run' },
+            { label: 'A', detail: 'Talk, open, grab, climb: it does what the on-screen prompt says.', buttons: ['A'], short: 'Talk, open, grab, climb' },
+            { label: 'B', detail: 'Swing your sword.', buttons: ['B'], short: 'Swing your sword' },
+            { label: 'Z', detail: 'Lock onto a person or enemy; the camera follows.', buttons: ['Z'], short: 'Lock on' },
+            { label: 'R', detail: 'Raise your shield. Keep it up to crouch behind it.', buttons: ['R'], short: 'Raise your shield' },
+            { label: 'C buttons', detail: 'Each holds an item you choose in the menu: slingshot, bombs, ocarina.', buttons: ['C'], short: 'Use an item' },
+            { label: 'Start', detail: 'Open the menu: items, equipment, map and songs.', buttons: ['start'], short: 'Open the menu' },
         ],
     },
     {
@@ -271,12 +273,12 @@ export const HOW_TO_PLAY_TEXT: Array<{ id: string } & ControlsText> = [
         title: 'Moves',
         summary: 'A few moves to practise before the first dungeon.',
         rows: [
-            { label: 'Roll', detail: 'Roll forward; with a lit Deku Stick it can set a web alight.' },
+            { label: 'Roll', detail: 'A while running rolls you forward; with a lit Deku Stick it can set a web alight.', buttons: ['A'], when: ['running'] },
             { label: 'Jump', detail: 'Run toward a ledge’s edge and Link leaps by himself.' },
-            { label: 'Jump attack', detail: 'Lock on, then strike while jumping.' },
+            { label: 'Jump attack', detail: 'Hold Z to lock on, then A with your sword out to strike while jumping.', buttons: ['A'], with: ['Z'], when: ['in battle'] },
             { label: 'Backflip', detail: 'Lock on and tilt back to leap away from danger.' },
             { label: 'Side-hop', detail: 'Lock on and tilt sideways to circle a foe.' },
-            { label: 'Spin attack', detail: 'A wide sweep with your sword; a Great Fairy can power it up.' },
+            { label: 'Spin attack', detail: 'Hold B, then let go: a wide sweep with your sword, which a Great Fairy can power up.', buttons: ['B'], when: ['held'] },
             { label: 'Climb', detail: 'Vines and ladders: walk up to them and climb.' },
             { label: 'Swim', detail: 'Wade into deep water to swim, and dive for things you spot below.' },
             { label: 'Push and pull', detail: 'Face a block and walk into it. Navi explains it.' },
