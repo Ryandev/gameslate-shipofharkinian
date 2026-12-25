@@ -7,6 +7,7 @@ import {
     navGraphProblems,
     signedTriangleArea2D,
     worldToMapPoint,
+    type CollectibleEntry,
     type MapLandmark,
     type MapLayer,
     type InputFile,
@@ -22,7 +23,9 @@ import {
     OOT_PICTURED_TOKENS,
     OOT_TOKENS_NOT_THEIR_PROP,
 } from '../data/pictured-tokens.js';
+import { FAIRY_SETS } from '../../../2ship2harkinian/fairies.js';
 import { PIECES_OF_HEART } from '../../../2ship2harkinian/hearts.js';
+import { MM_TEMPLES } from '../../../2ship2harkinian/temples.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { SceneSpec } from '../data/specs.js';
@@ -274,6 +277,26 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
         expect(pins.filter(p => !p.collectedBy).map(p => p.id)).toEqual([]);
         expect(new Set(flags).size).toBe(total);
         expect(pins).toHaveLength(total);
+    });
+
+    /* what a temple holds, pinned and listed: a pin with no row, a row whose pin is gone, or two that
+     * disagree on the flag */
+    const templeMaps = MM_TEMPLES.flatMap(t => (t.inverted === undefined ? [t.at] : [t.at, t.inverted]));
+    const pinnedAndListed = (label: string, rows: readonly CollectibleEntry[]) => {
+        const byText = (a: unknown, b: unknown) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1);
+        const pinned = templeMaps.flatMap(id =>
+            pinsOf(maps(), id)
+                .filter(p => p.label.startsWith(label))
+                .map(p => [id, p.id, p.collectedBy]),
+        );
+        const listed = rows.map(e => [e.locationId, e.pinId, e.collectedBy]);
+        return { pinned: pinned.sort(byText), listed: listed.sort(byText) };
+    };
+
+    it('MM-65: every Stray Fairy on a temple’s map is on its list, by the same flag', () => {
+        const { pinned, listed } = pinnedAndListed('Stray Fairy', FAIRY_SETS.flatMap(s => s.entries ?? []));
+        expect(pinned).toHaveLength(75);
+        expect(listed).toEqual(pinned);
     });
 
     /* a chest's or beehive's too: a pin with no row, a row whose pin is gone, or two that disagree */

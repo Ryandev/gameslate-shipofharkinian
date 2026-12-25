@@ -18,6 +18,7 @@ import {
     zeldaPosition,
     type ZeldaSaveFields,
 } from '../zelda/live.js';
+import { fairiesHereCounter, MM_TEMPLES } from './temples.js';
 import { dungeonIndexForScene, MM_ITEM_IDS, MM_NOTEBOOK_MET, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
 
 /** Every scene's flag words, by scene number: `switches` has two a scene. */
@@ -201,6 +202,13 @@ function fairyCounters(fairies: TwoShipRawSnapshot['dungeonFairies']): Record<st
     };
 }
 
+/* the count of the temple Link is in, also under that temple's own name: its card has its colour */
+function fairiesHere(snap: TwoShipRawSnapshot): Record<string, number> {
+    const temple = MM_TEMPLES[dungeonIndexForScene(snap.sceneId)];
+    if (!temple) return {};
+    return { strayFairies: snap.strayFairies, [fairiesHereCounter(temple)]: snap.strayFairies };
+}
+
 /* skullTokenCount packs Swamp (high u16) and Ocean (low u16); `skulltulas` is the current house's. */
 function skulltulaCounters(snap: TwoShipRawSnapshot): Record<string, number> {
     if (snap.skullTokenCount === undefined) return {};
@@ -224,7 +232,8 @@ function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
         rupees: snap.rupees,
         smallKeys: snap.smallKeys,
         /* a temple's own; elsewhere there are none to count (MM-57) */
-        ...(dungeonIndexForScene(snap.sceneId) < 0 ? {} : { strayFairies: snap.strayFairies }),
+        ...fairiesHere(snap),
+        bossKey: snap.dungeonItemsByte & 0x01,
         /* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
         heartContainers: Math.trunc(snap.healthCapacity / HEALTH_UNITS_PER_HEART),
         heartPieces: (snap.questItems >>> 28) & 0x0f,

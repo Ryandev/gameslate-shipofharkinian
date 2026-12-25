@@ -17,10 +17,10 @@ import {
     MM_QUICK_REFERENCE_CARDS,
 } from './schedule.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
+import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
 import { PIECES_OF_HEART } from './hearts.js';
 import { itemEntries, mmManual } from './manual.js';
 import { walkthrough } from './walkthrough.js';
-import { MM_COUNTER_ROW } from '../zelda/counter-row.js';
 import {
     METER_COUNTERS,
     MM_CHESTS_SET,
@@ -117,10 +117,11 @@ export const counters: CatalogueCounter[] = [
         icon: 'bomb_bag',
         display: tier(['None', '20', '30', '40']),
     },
-    /* the temple the player is in: the game draws it in that temple's colour, which a counter's
-     * one picture can't follow, so it stays a number (the four temples' counters have theirs) */
+    /* the temple the player is in, whichever it is: a chip's count, on no card */
     { id: 'strayFairies', label: 'Stray Fairies', max: 15 },
+    ...FAIRY_COUNTERS,
     { id: 'smallKeys', label: 'Small Keys', icon: 'small_key', role: 'keys' },
+    { id: 'bossKey', label: 'Boss Key', icon: 'boss_key', display: tier(['No', 'Yes']) },
     ...METER_COUNTERS,
     { id: 'rupees', label: 'Rupees' },
     { id: 'swampSkulltulas', label: 'Swamp Spider House', icon: 'gold_skulltula', max: 30 },
@@ -351,7 +352,6 @@ export const catalogue: Catalogue = {
     variants: [{ id: 'vanilla', label: 'Vanilla' }],
     items,
     counters,
-    counterRow: MM_COUNTER_ROW,
     flagSets: [
         'owls',
         MM_CHESTS_SET,
@@ -363,6 +363,15 @@ export const catalogue: Catalogue = {
         ROOMS_ENTERED_SET,
     ],
     inventoryLayouts: [
+        /* cards, not the key and token row: a card says how many there are and opens its list, and
+         * takes the temple's own colour of fairy. One that isn't read here is left out. */
+        {
+            kind: 'counters',
+            id: 'here',
+            title: 'Keys, Fairies & Tokens',
+            counters: ['smallKeys', 'bossKey', ...FAIRY_COUNTERS.map(c => c.id), 'skulltulas'],
+            hideMissing: true,
+        },
         {
             kind: 'counters',
             id: 'capacity',
@@ -401,6 +410,7 @@ export const catalogue: Catalogue = {
             counter: 'heartPieces',
             entries: PIECES_OF_HEART,
         },
+        ...FAIRY_SETS,
         {
             id: 'owl_statues',
             title: 'Owl Statues',

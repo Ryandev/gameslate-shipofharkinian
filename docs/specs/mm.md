@@ -196,3 +196,8 @@
 - **MM-63** Twinmold's lair is drawn with its sand, which the game keeps with the boss and not with the room.
   The ground high above it, where the fight with the Giant's Mask is, is on the map but not painted over
   the sand. _(2026-12-25: it was a plain grey disc)_
+- **MM-65** The Stray Fairies card on Items says how many of the temple's 15, in that temple's colour of
+  fairy, and opens a list of them: the room each is in, what holds it and what it takes, ticked by its own flag,
+  with Show on map to its pin. Every fairy pin has a row and every row a pin, and the list follows the
+  spoiler setting as Pieces of Heart does. Upside down, Stone Tower Temple lists the same 15 on that map. _(the
+  maintainer, 2026-12-25: "why is that not a popup like pieces of heart that can navigate me back to the map")_

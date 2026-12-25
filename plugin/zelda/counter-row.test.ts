@@ -1,8 +1,5 @@
 import { counterRowViews, type Catalogue, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { decodeTwoShipSnapshot } from '../2ship2harkinian/decode.js';
-import { mmSnapshot } from '../2ship2harkinian/fixtures/snapshots.js';
-import mmPack from '../2ship2harkinian/pack.js';
 import { decodeSohSnapshot } from '../ship-of-harkinian/decode.js';
 import { sohSnapshot, waterTempleSnapshot } from '../ship-of-harkinian/fixtures/snapshots.js';
 import sohPack from '../ship-of-harkinian/pack.js';
@@ -51,37 +48,5 @@ describe('the counter row', () => {
         ['the title: no save read, no row', decodeSohSnapshot({ ...waterTempleSnapshot(), gameMode: 1 }), []],
     ])('Ocarina of Time: %s', (_, state, cells) => {
         expect(row(sohPack.catalogue, state)).toEqual(cells);
-    });
-
-    it.each<[string, GameState, unknown[]]>([
-        [
-            'Clock Town: no Skulltulas outside a Spider House, no Stray Fairies outside a temple (MM-57)',
-            decodeTwoShipSnapshot(mmSnapshot()),
-            [
-                ['Small Key', '00', true, SMALL_KEY],
-                ['Boss Key', 'No', true, BOSS_KEY],
-            ],
-        ],
-        [
-            'the Swamp Spider House: its own tokens',
-            decodeTwoShipSnapshot({ ...mmSnapshot(), sceneId: 0x27, skullTokenCount: (5 << 16) | 9 }),
-            [
-                ['Small Key', '00', true, SMALL_KEY],
-                ['Boss Key', 'No', true, BOSS_KEY],
-                ['Skulltulas', '05', false, SKULLTULA],
-            ],
-        ],
-        [
-            'a temple with its Boss Key and keys',
-            decodeTwoShipSnapshot({ ...mmSnapshot(), sceneId: 0x1b, smallKeys: 3, dungeonItemsByte: 0x01 }),
-            [
-                ['Small Key', '03', false, SMALL_KEY],
-                ['Boss Key', 'Yes', false, BOSS_KEY],
-                ['Stray Fairies', '01', false, undefined],
-            ],
-        ],
-        ['the title: no save read, no row', decodeTwoShipSnapshot({ ...mmSnapshot(), gameMode: 1 }), []],
-    ])("Majora's Mask: %s", (_, state, cells) => {
-        expect(row(mmPack.catalogue, state)).toEqual(cells);
     });
 });
