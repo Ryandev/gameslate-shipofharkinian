@@ -208,3 +208,6 @@
   _(the maintainer, 2026-12-25: "small key too?")_
 - **MM-67** The Boss Key card opens where this temple's Boss Key is and what guards it, ticked by its chest, with
   Show on map.
+- **MM-68** The Bottles card opens the six bottles: who gives each or which chest holds it, where, what it takes,
+  and Show on map. Each is ticked by its giver's own flag or its chest, which the Song of Time keeps; the list is
+  headed by the count of bottles held. _(the maintainer, 2026-12-25: "and bottles")_

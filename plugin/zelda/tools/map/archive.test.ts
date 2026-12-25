@@ -23,6 +23,7 @@ import {
     OOT_PICTURED_TOKENS,
     OOT_TOKENS_NOT_THEIR_PROP,
 } from '../data/pictured-tokens.js';
+import { BOTTLE_SET } from '../../../2ship2harkinian/bottles.js';
 import { FAIRY_SETS } from '../../../2ship2harkinian/fairies.js';
 import { PIECES_OF_HEART } from '../../../2ship2harkinian/hearts.js';
 import { KEY_SETS } from '../../../2ship2harkinian/keys.js';
@@ -309,6 +310,23 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
         /* Stone Tower's are on both its maps */
         expect(pinned).toHaveLength(count);
         expect(listed).toEqual(pinned);
+    });
+
+    it('MM-68: each bottle’s Show on map finds a pin on its map', () => {
+        const rows = BOTTLE_SET.entries ?? [];
+        expect(rows).toHaveLength(6);
+        const labels = rows.map(e => {
+            const pin = pinsOf(maps(), e.locationId ?? '').find(p => p.id === e.pinId);
+            return [e.id, pin?.label];
+        });
+        expect(labels).toEqual([
+            ['bottle_kotake', 'Kotake'],
+            ['bottle_romani', 'Romani'],
+            ['bottle_gold_dust', "Goron Elder's Son"],
+            ['bottle_beavers', 'Beaver Bro'],
+            ['bottle_dampe', 'Empty Bottle Chest'],
+            ['bottle_aroma', 'Madame Aroma'],
+        ]);
     });
 
     /* a chest's or beehive's too: a pin with no row, a row whose pin is gone, or two that disagree */

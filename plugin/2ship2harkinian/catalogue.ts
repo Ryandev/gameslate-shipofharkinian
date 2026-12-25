@@ -17,6 +17,7 @@ import {
     MM_QUICK_REFERENCE_CARDS,
 } from './schedule.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
+import { BOTTLE_SET } from './bottles.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
 import { PIECES_OF_HEART } from './hearts.js';
 import { BOSS_KEYS_LIST, KEY_SETS, SMALL_KEYS_LIST } from './keys.js';
@@ -425,6 +426,7 @@ export const catalogue: Catalogue = {
         },
         ...FAIRY_SETS,
         ...KEY_SETS,
+        BOTTLE_SET,
         {
             id: 'owl_statues',
             title: 'Owl Statues',
