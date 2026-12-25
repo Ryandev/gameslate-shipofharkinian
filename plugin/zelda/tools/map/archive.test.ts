@@ -507,6 +507,17 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             expect(pinsOf(maps(), id).filter(p => p.label === 'Exit to The Moon'), id).toHaveLength(1);
     });
 
+    it('MM-123: every Gibdo that asks for something is on the Well’s map, each by a switch of its own', () => {
+        const wanting = [...maps().keys()].flatMap(id =>
+            pinsOf(maps(), id).filter(p => p.id.startsWith('gibdo_')).map(p => [id, JSON.stringify(p.collectedBy)]),
+        );
+        const listed = readSceneData(openArchive(ARCHIVES.mm ?? ''), 'mm', 'Z2_REDEAD')?.actors ?? new Map();
+        const inFiles = [...listed.values()].flat().filter(x => (x.id & 0xfff) === 0x1da);
+        expect(inFiles.length).toBeGreaterThan(0);
+        expect(wanting.map(([id]) => id)).toEqual(inFiles.map(() => 'beneath_the_well'));
+        expect(new Set(wanting.map(([, flag]) => flag)).size).toBe(inFiles.length);
+    });
+
     it('MM-122: the rooms that only stand in are those of several with no door that draw next to nothing', () => {
         const base = openArchive(ARCHIVES.mm ?? '');
         for (const { id, scene } of MM_SCENES) {

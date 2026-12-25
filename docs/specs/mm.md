@@ -272,6 +272,8 @@
 - **MM-122** Nothing is pinned, and no floor drawn, for a room that only stands in for Stone Tower Temple the other
   way up: its chests are pinned on the map of the way up they are got in. _(the lead's sweep, 2026-12-25: four fairy
   chests hung over empty ground)_ Items' lists show each on that map from either way up.
+- **MM-123** Each Gibdo Beneath the Well that bars a door until it is given something has a pin that says what it wants,
+  held back as any find's name is, and is ticked once it has been given. _(the lead's sweep, 2026-12-25)_
 - **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_

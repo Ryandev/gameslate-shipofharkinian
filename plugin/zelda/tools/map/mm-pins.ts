@@ -1,5 +1,5 @@
 import type { MapLandmark } from '@gameslate/sdk';
-import { cellId, mmCollectedBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
+import { cellId, mmCollectedBy, mmSavedSwitchSetBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
 import type { Collision } from './collision.js';
 import { exitPins, type WayOutRooms } from './exit-pins.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
@@ -240,3 +240,40 @@ export function mmHeartPieces(
     }
     return out;
 }
+
+const MM_EN_TALK_GIBUD = 0x01da;
+/* what each asks for, by the low bits of its params (sRequestedItemTable, z_en_talk_gibud.c, 2 Ship 2
+ * Harkinian 4.0.2); it lets Link by for good once given it, by a switch of the scene */
+const GIBDO_ASKS_FOR: readonly string[] = [
+    'a Blue Potion',
+    '5 Magic Beans',
+    'Spring Water',
+    'a Fish',
+    'Bugs',
+    '10 Deku Nuts',
+    '10 Bombs',
+    'Hot Spring Water',
+    'a Big Poe',
+    'Milk',
+];
+
+/** The Gibdos that stand in a doorway Beneath the Well until given what they ask for (MM-123). */
+export const mmGibdoPins = (sceneNum: number, actors: ReadonlyMap<number, readonly ActorSpawn[]>): MapLandmark[] =>
+    [...actors].flatMap(([room, list]) =>
+        list.flatMap((a, idx): MapLandmark[] => {
+            if ((a.id & MM_ACTOR_ID_MASK) !== MM_EN_TALK_GIBUD) return [];
+            const item = GIBDO_ASKS_FOR[a.params & 0xf];
+            if (item === undefined) throw new Error(`a Gibdo asks for item ${a.params & 0xf}, not in the game's table`);
+            return [
+                {
+                    id: `gibdo_r${room}_${idx}`,
+                    label: `Gibdo: wants ${item}`,
+                    world: [a.x, a.y, a.z],
+                    kind: 'poi',
+                    spoilerFree: false,
+                    collectedBy: mmSavedSwitchSetBy(sceneNum, (a.params >> 4) & 0xff),
+                    cell: cellId([room]),
+                },
+            ];
+        }),
+    );

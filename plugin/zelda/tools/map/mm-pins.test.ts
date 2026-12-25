@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { mmSavedSwitchSetBy } from '../../live.js';
 import type { Collision } from './collision.js';
-import { isWalkedExit, mmExitLabel, mmExitPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
+import { isWalkedExit, mmExitLabel, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
 
 const entrance = (scene: number, spawn: number, layer = 0) => (scene << 9) | (spawn << 4) | layer;
 
@@ -138,5 +139,23 @@ describe('MM-121: ways out by where they lead', () => {
             { id: 'portal_r4_1', label: 'Exit to The Moon', world: [1, 2, 3], kind: 'exit', spoilerFree: true, cell: 'room-4' },
         ]);
         expect(() => mmPortalPins([], new Map([[0, [portal(0)]]]))).toThrow('exit 0');
+    });
+});
+
+describe('MM-123: the Gibdos that ask for something', () => {
+    const WELL = 0x4b;
+    const gibdo = (params: number) => ({ id: 0x1da, x: 1, y: 2, z: 3, rotX: 0, rotZ: 0, params });
+    const pinsOf = (...params: number[]) => mmGibdoPins(WELL, new Map([[5, params.map(gibdo)]]));
+
+    it('are each named by what they want, and ticked by their own switch', () => {
+        expect(pinsOf((33 << 4) | 1, (34 << 4) | 9)).toMatchObject([
+            { id: 'gibdo_r5_0', label: 'Gibdo: wants 5 Magic Beans', world: [1, 2, 3], cell: 'room-5', spoilerFree: false },
+            { id: 'gibdo_r5_1', label: 'Gibdo: wants Milk' },
+        ]);
+        expect(pinsOf(33 << 4)[0]?.collectedBy).toEqual(mmSavedSwitchSetBy(WELL, 33));
+    });
+
+    it('refuses one that asks for what the table lacks', () => {
+        expect(() => pinsOf(12)).toThrow('item 12');
     });
 });

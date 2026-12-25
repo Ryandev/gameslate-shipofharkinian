@@ -16,7 +16,7 @@ import { floorEnds, heightsOf } from './heights.js';
 import { nameFloors, roomFloors } from './floor-names.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
-import { isWalkedExit, mmExitPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
+import { isWalkedExit, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
 import { roomOf } from './floors.js';
 import type { Triangle } from './floors.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
@@ -174,6 +174,7 @@ function sceneWidePins({ game, spec, sceneNum, data }: Ctx, layers: readonly Bui
                   ),
               }),
               ...mmPortalPins(data.exits, data.actors),
+              ...mmGibdoPins(sceneNum, data.actors),
               ...mmHeartPieces(sceneNum, data.actors),
           ]
         : [
