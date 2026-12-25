@@ -1,7 +1,7 @@
 import { gameMemoryOf, type FakeProcess } from './fake-process.js';
 import { describe, expect, it } from 'vitest';
 import type { ActorLabel, ActorLayout } from './live.js';
-import { labelActor, mmKeeseLabel, ootKeeseLabel, PC_X64, readEnemies, readNpcs, zeldaPosition } from './live.js';
+import { labelActor, mmKeeseLabel, ootKeeseLabel, PC_X64, listEnemies, readNpcs, zeldaPosition } from './live.js';
 
 /* The plugin's view of the fake process (what the core hands a session). */
 const fakeReader = (...args: Parameters<typeof fakeReaderProcess>) =>
@@ -59,6 +59,8 @@ function fakeReaderProcess(actors: FakeActor[], head: bigint): FakeProcess {
         read: (address, length) => mem.get(address)?.subarray(0, length) ?? null,
     };
 }
+
+const readEnemies = (...args: Parameters<typeof listEnemies>) => listEnemies(...args)?.map(e => e.actor);
 
 const label = (id: number): string | null =>
     id === 7 ? 'Octorok' : id === 8 ? 'Shopkeeper' : null;

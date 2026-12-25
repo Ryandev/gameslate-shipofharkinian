@@ -6,7 +6,7 @@ import {
     fieldsOf,
     mmCollectScene,
     mmFlagScene,
-    readEnemies,
+    listEnemies,
     readNpcs,
     readPlayerActor,
     readPtrAt,
@@ -231,8 +231,12 @@ function readControl(reader: GameMemory, b: MmBuild, play: bigint, link: bigint)
     };
 }
 
-function readPlay(reader: GameMemory, b: MmBuild, play: bigint): LiveFields {
+/** What PlayState holds, or null when the enemies couldn't be read. */
+function readPlay(reader: GameMemory, b: MmBuild, play: bigint): LiveFields | null {
     const at = (off: number): bigint => play + BigInt(off);
+    const heads = [at(b.play.enemyActorFirst), at(b.play.bossActorFirst)];
+    const listed = listEnemies(reader, heads, b.actor, getMmEnemyLabel);
+    if (listed === null) return null;
     const { sceneRoom, ...scalars } = readPlayScalars(reader, b, at);
     const p = b.actor.platform;
     const linkAt = readPtrAt(reader, at(b.play.playerActorFirst), p);
@@ -245,12 +249,7 @@ function readPlay(reader: GameMemory, b: MmBuild, play: bigint): LiveFields {
         roomId: sceneRoom ?? linkRoom,
         pos: link ? link.pos : null,
         yawU16: link ? link.yawU16 : 0,
-        enemies: readEnemies(
-            reader,
-            [at(b.play.enemyActorFirst), at(b.play.bossActorFirst)],
-            b.actor,
-            getMmEnemyLabel,
-        ),
+        enemies: listed.map(e => e.actor),
         npcs: readNpcs(
             reader,
             [at(b.play.npcActorFirst), at(b.play.propActorFirst), at(b.play.itemActionActorFirst)],
@@ -433,6 +432,7 @@ function readSnapshot(
         inTail: field => field - b.save.fileNum,
     };
     const live = play !== null ? readPlay(reader, b, play) : NO_LIVE;
+    if (live === null) return null;
     /* gameplay whose flags can't be read is a torn read, not a scene with nothing taken */
     if (play !== null && !live.flags) return null;
     const sceneId = live.sceneId ?? s.h.s16(b.save.savedSceneId);

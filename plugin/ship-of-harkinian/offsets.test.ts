@@ -35,6 +35,10 @@ describe('OOT-29: the offsets of each Ship of Harkinian version', () => {
             ...named('play', { ...b.offsets.play, ...b.extras.play, ...b.control.play }),
             ...named('actor', b.offsets.actor),
             ...named('player', b.control.player),
+            ['enemy_initAt', b.enemyHealth.initAt] as const,
+            ['enemy_drawAt', b.enemyHealth.drawAt] as const,
+            ['enemy_naviEnemyId', b.enemyHealth.naviEnemyId] as const,
+            ['enemy_kingDodongoHealth', b.enemyHealth.kingDodongoHealth] as const,
             ['flags1_blocking', b.control.stateFlags1Blocking] as const,
             ['flags3_hookshot', b.control.stateFlags3Blocking] as const,
             ['trans_trigger_start', b.control.transTriggerStart] as const,
@@ -50,6 +54,7 @@ describe('OOT-29: the offsets of each Ship of Harkinian version', () => {
         expect(probe.get('count_eventChkInf')).toBe(EVENT_CHK_INF_WORDS);
         expect(probe.get('count_itemGetInf')).toBe(ITEM_GET_INF_WORDS);
         expect(probe.get('width_shipQuestId')).toBe(1);
+        expect(probe.get('width_kingDodongoHealth')).toBe(2);
         expect(probe.get('scene_ganons_tower')).toBe(GANONS_TOWER_SCENE);
         const { saveBytes, playBytes, actor } = readerBuild(b);
         expect(saveBytes).toBeLessThanOrEqual(probe.get('sizeof_SaveContext') ?? 0);

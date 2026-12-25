@@ -12,6 +12,7 @@
  */
 #include "z64.h"
 #include "z64player.h"
+#include "overlays/actors/ovl_Boss_Dodongo/z_boss_dodongo.h"
 
 #ifdef SOH_9_3
 #define SCENE_LAYER_NAME sceneLayer
@@ -124,3 +125,11 @@ P(quest_bossrush, QUEST_BOSSRUSH);
 P(quest_speedrun, QUEST_SPEEDRUN);
 P(quest_speedrun_master, QUEST_SPEEDRUN_MASTER);
 #endif
+
+/* SOH_ENEMY_HEALTH: the actor's init function (cleared once it has run) and draw function, a Poe Sister's own number (EnPoSisters_Init writes it here), and King Dodongo's
+ * hit points, which he keeps himself */
+P(enemy_initAt, offsetof(Actor, init));
+P(enemy_drawAt, offsetof(Actor, draw));
+P(enemy_naviEnemyId, offsetof(Actor, naviEnemyId));
+P(enemy_kingDodongoHealth, offsetof(BossDodongo, health));
+P(width_kingDodongoHealth, sizeof(((BossDodongo*)0)->health));

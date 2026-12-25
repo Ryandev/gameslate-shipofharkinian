@@ -6,11 +6,12 @@ import { SOH_BUILDS, type SohBuild } from './offsets.js';
 export const readerBuild = (b: SohBuild): OotBuild => ({
     save: b.offsets.save,
     play: b.offsets.play,
-    actor: { ...b.offsets.actor, bytes: 0x170, platform: PC_X64 },
+    actor: { ...b.offsets.actor, bytes: 0x178, platform: PC_X64 },
     saveBytes: 0x1430,
     playBytes: 0x21100,
     control: b.control,
     extras: b.extras,
+    enemyHealth: { ...b.enemyHealth, healthAt: b.offsets.actor.health },
 });
 
 export const shipOfHarkinianPlugin: GamePlugin = {

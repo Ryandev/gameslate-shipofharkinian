@@ -178,7 +178,16 @@ interface ActorWalk {
     idPrefix: string;
     maxSteps: number;
     /** True when an actor already kept makes this one a duplicate. */
-    isDuplicate: (actor: RawActor, kept: readonly EnemyActor[]) => boolean;
+    isDuplicate: (actor: RawActor, kept: readonly ListedActor[]) => boolean;
+}
+
+/** An actor kept from a list, with its address and the bytes read of it (`ActorLayout.bytes`). */
+export interface ListedActor {
+    actor: EnemyActor;
+    id: number;
+    params: number;
+    at: bigint;
+    bytes: Bytes;
 }
 
 /** The actor at `at` if it is live, labelled and sanely placed, plus the pointer to the next one. */
@@ -186,66 +195,78 @@ function readListedActor(
     reader: GameMemory,
     at: bigint,
     walk: ActorWalk,
-    kept: readonly EnemyActor[],
-): { actor: EnemyActor | null; next: bigint } | null {
+    kept: readonly ListedActor[],
+): { listed: ListedActor | null; next: bigint } | null {
     const { layout } = walk;
     const buf = reader.read(at, layout.bytes);
     if (!buf) return null;
     const f = fieldsOf(buf, layout.platform);
     const next = f.ptr(layout.next);
     const live = f.ptr(layout.update) !== 0n;
-    const label = live ? walk.label(f.u16(layout.id), f.u16(layout.params)) : null;
-    if (!label) return { actor: null, next };
+    const [id, params] = [f.u16(layout.id), f.u16(layout.params)];
+    const label = live ? walk.label(id, params) : null;
+    if (!label) return { listed: null, next };
     const actor = actorFromBytes(buf, layout, label, `${walk.idPrefix}${at.toString(16)}`);
     const raw = { label, x: f.f32(layout.worldPos + 0), z: f.f32(layout.worldPos + 8) };
-    return { actor: actor && !walk.isDuplicate(raw, kept) ? actor : null, next };
+    const keep = actor && !walk.isDuplicate(raw, kept);
+    return { listed: keep ? { actor, id, params, at, bytes: buf } : null, next };
 }
 
-/* Follows each list's `next` chain from PlayState's actor list heads, sharing one visited set. */
+/* Follows each list's `next` chain from PlayState's actor list heads, sharing one visited set.
+ * `cutShort`: an address that is there couldn't be read, so actors may be missing. */
 function walkActorLists(
     reader: GameMemory,
     heads: readonly bigint[],
     walk: ActorWalk,
-): EnemyActor[] {
-    const out: EnemyActor[] = [];
+): { actors: ListedActor[]; cutShort: boolean } {
+    const out: ListedActor[] = [];
+    let cutShort = false;
     const seen = new Set<bigint>();
     for (const head of heads) {
+        const { pointerBytes } = walk.layout.platform;
+        if (reader.read(head, pointerBytes) === null) cutShort = true;
         let cur = readPtrAt(reader, head, walk.layout.platform);
         for (let step = 0; step < walk.maxSteps; step++) {
             if (cur <= MIN_HEAP_POINTER || out.length >= MAX_ACTORS) break;
             if (seen.has(cur) || !reader.isValidRange(cur, walk.layout.bytes)) break;
             seen.add(cur);
-            const listed = readListedActor(reader, cur, walk, out);
-            if (!listed) break;
-            if (listed.actor) out.push(listed.actor);
-            cur = listed.next;
+            const read = readListedActor(reader, cur, walk, out);
+            if (!read) {
+                cutShort = true;
+                break;
+            }
+            if (read.listed) out.push(read.listed);
+            cur = read.next;
         }
     }
-    return out;
+    return { actors: out, cutShort };
 }
 
-export function readEnemies(
+/** The live enemies, each with its address and bytes (`withHealth` reads their health from them);
+ * null when a read failed, so a boss's bar doesn't blink off mid-fight. */
+export function listEnemies(
     reader: GameMemory,
     heads: readonly bigint[],
     layout: ActorLayout,
     label: (actorId: number, params: number) => string | null,
-): EnemyActor[] {
-    return walkActorLists(reader, heads, {
+): ListedActor[] | null {
+    const { actors, cutShort } = walkActorLists(reader, heads, {
         layout,
         label,
         idPrefix: 'live_',
         maxSteps: ENEMY_LIST_STEPS,
         isDuplicate: () => false,
     });
+    return cutShort ? null : actors;
 }
 
 /* exact in every JS engine (Math.hypot and ** aren't), so the sandbox decides as natively */
 const distanceXz = (dx: number, dz: number): number => Math.sqrt(dx * dx + dz * dz);
 
 /* Compares the new actor's raw x/z with kept NPCs' rounded positions, as the original reader did. */
-const isNearSameLabel = (actor: RawActor, kept: readonly NpcActor[]): boolean =>
+const isNearSameLabel = (actor: RawActor, kept: readonly ListedActor[]): boolean =>
     kept.some(
-        p =>
+        ({ actor: p }) =>
             p.label === actor.label &&
             distanceXz(actor.x - p.x, actor.z - p.z) < NPC_DUPLICATE_RADIUS,
     );
@@ -262,7 +283,7 @@ export function readNpcs(
         idPrefix: 'npc_',
         maxSteps: NPC_LIST_STEPS,
         isDuplicate: isNearSameLabel,
-    });
+    }).actors.map(n => n.actor);
 }
 
 const POSITIONED_PHASES = new Set<GamePhase>(['in_stage', 'paused', 'cutscene']);

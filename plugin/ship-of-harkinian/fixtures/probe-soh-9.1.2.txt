@@ -82,3 +82,8 @@ quest_normal 0
 quest_master 1
 quest_randomizer 2
 quest_bossrush 3
+enemy_initAt 344
+enemy_drawAt 368
+enemy_naviEnemyId 307
+enemy_kingDodongoHealth 512
+width_kingDodongoHealth 2

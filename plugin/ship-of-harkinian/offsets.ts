@@ -103,6 +103,28 @@ export const SOH_OFFSETS_9_3_3 = {
     save: { ...SOH_OFFSETS_9_1_2.save, shipQuestId: 0x21b68 },
 } as const;
 
+/*
+ * Enemies' health (enemy-health.ts). The actors' own fields are the probe's, the same in both
+ * versions. SoH's notes of each enemy's full health are C++ of its own, and the program exports a name
+ * for their id only, not for where they are kept: both read on 2026-12-25 from each official soh.elf,
+ * by its build id below, in the code of ObjectExtension::GetInstance and GetActorMaximumHealth
+ * (README, Builds).
+ */
+const SOH_ENEMY_FIELDS = {
+    initAt: 0x158,
+    drawAt: 0x170,
+    naviEnemyId: 0x133,
+    kingDodongoHealth: 0x200,
+} as const;
+export const SOH_ENEMY_HEALTH_9_1_2 = {
+    ...SOH_ENEMY_FIELDS,
+    notes: { instance: 0x27fbf60, maximumHealthId: 0x258f1a4 },
+} as const;
+export const SOH_ENEMY_HEALTH_9_3_3 = {
+    ...SOH_ENEMY_FIELDS,
+    notes: { instance: 0x318eb40, maximumHealthId: 0x2dc10a4 },
+} as const;
+
 /** One verified build: its offsets sit beside its name, under its id, so neither can be given to
  * another build. */
 export interface SohBuild {
@@ -111,6 +133,7 @@ export interface SohBuild {
     offsets: typeof SOH_OFFSETS_9_1_2 | typeof SOH_OFFSETS_9_3_3;
     control: typeof SOH_CONTROL_9_1_2;
     extras: typeof SOH_EXTRAS_9_1_2;
+    enemyHealth: typeof SOH_ENEMY_HEALTH_9_1_2 | typeof SOH_ENEMY_HEALTH_9_3_3;
 }
 
 /* By soh.elf's ELF build id (memory-offsets.md); a build that isn't here is refused. 9.3.3's was read
@@ -124,6 +147,7 @@ export const SOH_BUILDS: ReadonlyMap<string, SohBuild> = new Map<string, SohBuil
             offsets: SOH_OFFSETS_9_1_2,
             control: SOH_CONTROL_9_1_2,
             extras: SOH_EXTRAS_9_1_2,
+            enemyHealth: SOH_ENEMY_HEALTH_9_1_2,
         },
     ],
     [
@@ -135,6 +159,7 @@ export const SOH_BUILDS: ReadonlyMap<string, SohBuild> = new Map<string, SohBuil
             /* the probe gave 9.1.2's numbers for every one of these */
             control: SOH_CONTROL_9_1_2,
             extras: SOH_EXTRAS_9_1_2,
+            enemyHealth: SOH_ENEMY_HEALTH_9_3_3,
         },
     ],
 ]);

@@ -2,8 +2,12 @@ import type { Bytes } from '@gameslate/sdk';
 import type { GameMemory, PluginSession } from '@gameslate/sdk/plugin';
 import { seqlockSample } from '@gameslate/sdk/plugin';
 import type { ActorLayout, Platform } from '../zelda/live.js';
-import { fieldsOf, readEnemies, readNpcs, readPlayerActor, readPtrAt } from '../zelda/live.js';
+import type { ObjectNotesLayout } from '../zelda/enemy-health.js';
+import { withHealth } from '../zelda/enemy-health.js';
+import { fieldsOf, listEnemies, readNpcs, readPlayerActor, readPtrAt } from '../zelda/live.js';
 import { getOotEnemyLabel, getOotNpcLabel } from './actors.js';
+import type { OotEnemyFields } from './enemy-health.js';
+import { ootHealthRule } from './enemy-health.js';
 import type { SohRawSnapshot } from './decode.js';
 import { decodeSohSnapshot } from './decode.js';
 
@@ -78,6 +82,14 @@ export interface OotExtras {
     play: { actorFlagsSwitch: number; actorFlagsClear: number };
 }
 
+/** Where a build keeps the enemies' health (optional: without it none is sent). */
+export interface OotEnemyHealth extends OotEnemyFields {
+    healthAt: number;
+    initAt: number;
+    drawAt: number;
+    notes: ObjectNotesLayout;
+}
+
 export interface OotBuild {
     save: Record<SaveField, number>;
     play: Record<PlayField, number>;
@@ -88,6 +100,7 @@ export interface OotBuild {
     playBytes: number;
     control?: OotControl;
     extras?: OotExtras;
+    enemyHealth?: OotEnemyHealth;
 }
 
 /** Where a running game keeps its state. */
@@ -193,8 +206,34 @@ function readControl(reader: GameMemory, b: OotBuild, play: bigint, link: bigint
     };
 }
 
-function readPlay(reader: GameMemory, b: OotBuild, play: bigint): LiveFields {
+/** The live enemies, with their health where the build has it; null when a read failed. */
+function readEnemies(
+    reader: GameMemory,
+    b: OotBuild,
+    play: bigint,
+    linkHealthCapacity: number,
+): Snapshot['enemies'] | null {
+    const heads = [b.play.enemyActorHead, b.play.bossActorHead].map(off => play + BigInt(off));
+    const listed = listEnemies(reader, heads, b.actor, getOotEnemyLabel);
+    if (listed === null) return null;
+    const health = b.enemyHealth;
+    if (!health) return listed.map(e => e.actor);
+    return withHealth(reader, listed, {
+        ...health,
+        ruleFor: enemy => ootHealthRule(enemy, health, linkHealthCapacity),
+    });
+}
+
+/** What PlayState holds, or null when the enemies couldn't be read. */
+function readPlay(
+    reader: GameMemory,
+    b: OotBuild,
+    play: bigint,
+    linkHealthCapacity: number,
+): LiveFields | null {
     const at = (off: number): bigint => play + BigInt(off);
+    const enemies = readEnemies(reader, b, play, linkHealthCapacity);
+    if (enemies === null) return null;
     const { sceneRoom, ...scalars } = readPlayScalars(reader, b, at);
     const playerPtr = readPtrAt(reader, at(b.play.playerActorHead), b.actor.platform);
     const link = readPlayerActor(reader, playerPtr, b.actor);
@@ -206,12 +245,7 @@ function readPlay(reader: GameMemory, b: OotBuild, play: bigint): LiveFields {
         roomId: sceneRoom ?? linkRoom,
         pos: link ? link.pos : null,
         yawU16: link ? link.yawU16 : 0,
-        enemies: readEnemies(
-            reader,
-            [at(b.play.enemyActorHead), at(b.play.bossActorHead)],
-            b.actor,
-            getOotEnemyLabel,
-        ),
+        enemies,
         npcs: readNpcs(
             reader,
             [at(b.play.npcActorHead), at(b.play.propActorHead), at(b.play.itemActionActorHead)],
@@ -366,7 +400,8 @@ function readSnapshot(
     if (!save || questId === null) return null;
     const f = fieldsOf(save, b.actor.platform);
     const hasPlay = play !== null;
-    const live = hasPlay ? readPlay(reader, b, play) : NO_LIVE;
+    const live = hasPlay ? readPlay(reader, b, play, f.s16(b.save.healthCapacity)) : NO_LIVE;
+    if (live === null) return null;
     const sceneNum = live.sceneNum ?? f.s16(b.save.savedSceneNum);
     return {
         ...readSaveFields(b, save, f),

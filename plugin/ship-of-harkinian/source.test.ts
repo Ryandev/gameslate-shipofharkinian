@@ -2,7 +2,14 @@ import { Bytes, evaluate } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { ootChestCollectedBy, ootDungeonMapHeld, ootRoomClearedBy, ootRoomEnteredBy, ootSwitchSetBy } from '../zelda/live.js';
-import { SOH_EXTRAS_9_1_2 as X, SOH_OFFSETS_9_1_2 as O, SOH_OFFSETS_9_3_3 as N } from './offsets.js';
+import { fakeNotes, type FakeNote } from '../zelda/fake-notes.js';
+import {
+    SOH_BUILDS,
+    SOH_ENEMY_HEALTH_9_1_2,
+    SOH_EXTRAS_9_1_2 as X,
+    SOH_OFFSETS_9_1_2 as O,
+    SOH_OFFSETS_9_3_3 as N,
+} from './offsets.js';
 import { shipOfHarkinianPlugin } from './source.js';
 
 /*
@@ -21,15 +28,20 @@ const TOWER = 10;
 const SOH_9_1_2 = '0cd3fd52dd8834afa2fee593e555cb3ea893fab2';
 const SOH_9_3_3 = '1bef0c52c153f99b32de4776051d3c9a59beb19b';
 
-function process64(buildId: string | null = SOH_9_1_2) {
+function process64(buildId: string | null = SOH_9_1_2, fullHealth: readonly FakeNote[] = []) {
+    const layout = SOH_BUILDS.get(buildId ?? '')?.enemyHealth ?? SOH_ENEMY_HEALTH_9_1_2;
+    const notes = fakeNotes(layout.notes, fullHealth);
     const mem = new Uint8Array(BYTES);
     const v = new DataView(mem.buffer);
     const inside = (a: bigint, n: number) => a >= BASE && a + BigInt(n) <= BASE + BigInt(BYTES);
     const memory: GameMemory = {
         buildId,
         commandLine: [],
-        moduleBase: 0n,
-        read: (a, n) => (inside(a, n) ? new Bytes(mem.slice(Number(a - BASE), Number(a - BASE) + n)) : null),
+        moduleBase: notes.moduleBase,
+        read: (a, n) => {
+            const got = inside(a, n) ? mem.slice(Number(a - BASE), Number(a - BASE) + n) : notes.read(a, n);
+            return got ? new Bytes(got) : null;
+        },
         isValidRange: inside,
         resolveSymbol: name =>
             name === 'gSaveContext' ? BASE + BigInt(SAVE) : name === 'gPlayState' ? BASE + BigInt(PLAY_PTR) : null,
@@ -139,5 +151,177 @@ describe('Ship of Harkinian: each version by its own offsets (OOT-29)', () => {
         const watched: GameMemory = { ...memory, read: (a, n) => (touched.push(a), memory.read(a, n)) };
         expect(shipOfHarkinianPlugin.createSession(watched)).toBeNull();
         expect(touched).toEqual([]);
+    });
+});
+
+describe.each([
+    ['9.1.2', SOH_9_1_2],
+    ['9.3.3', SOH_9_3_3],
+])('OOT-37, OOT-38: enemies’ health in %s', (_, buildId) => {
+    const ACTORS = 0x68000;
+    const ACTOR_BYTES = 0x800;
+    const NAVI_ID = 0x133;
+    const INIT = 0x158;
+    const DRAW = 0x170;
+    const KING_DODONGO_COUNT = 0x200;
+    interface Enemy {
+        id: number;
+        params?: number;
+        left: number;
+        /** what SoH noted as it was set up */
+        noted?: number;
+        navi?: number;
+        ownCount?: number;
+        undrawn?: true;
+        /** the game hasn't run its init yet */
+        waiting?: true;
+    }
+
+    function processWith(enemies: Enemy[], head: 'enemyActorHead' | 'bossActorHead' = 'enemyActorHead') {
+        const at = (i: number) => ACTORS + i * ACTOR_BYTES;
+        const noted = enemies.flatMap(({ noted: value }, i) =>
+            value === undefined ? [] : [{ object: BASE + BigInt(at(i)), value }],
+        );
+        const p = process64(buildId, noted);
+        p.v.setBigUint64(PLAY + O.play[head], BASE + BigInt(at(0)), true);
+        for (const [i, e] of enemies.entries()) {
+            const a = at(i);
+            p.v.setUint16(a + O.actor.id, e.id, true);
+            p.v.setInt16(a + O.actor.params, e.params ?? 0, true);
+            p.v.setFloat32(a + O.actor.worldPos, 10 * i, true);
+            p.v.setBigUint64(a + O.actor.update, 0xdeadn, true);
+            if (i + 1 < enemies.length) p.v.setBigUint64(a + O.actor.next, BASE + BigInt(at(i + 1)), true);
+            p.mem[a + O.actor.health] = e.left;
+            p.v.setBigUint64(a + INIT, e.waiting ? 0xdeadn : 0n, true);
+            p.v.setBigUint64(a + DRAW, e.undrawn ? 0n : 0xdeadn, true);
+            p.mem[a + NAVI_ID] = e.navi ?? 0;
+            p.v.setInt16(a + KING_DODONGO_COUNT, e.ownCount ?? 0, true);
+        }
+        return p;
+    }
+    const enemiesOf = (memory: GameMemory) => shipOfHarkinianPlugin.createSession(memory)?.poll()?.enemies;
+    const healthOf = (enemies: Enemy[], head?: 'bossActorHead') =>
+        enemiesOf(processWith(enemies, head).memory)?.map(({ label, health, boss }) => ({ label, health, boss }));
+
+    it('hurt, at full, and dead', () => {
+        expect(
+            healthOf([
+                { id: 0x02, left: 4, noted: 10 },
+                { id: 0x1b, left: 6, noted: 6 },
+                { id: 0x0d, left: 0, noted: 8 },
+            ]),
+        ).toEqual([
+            { label: 'Stalfos', health: { left: 4, full: 10 } },
+            { label: 'Tektite', health: { left: 6, full: 6 } },
+            { label: 'Poe' },
+        ]);
+    });
+
+    it('gives no full amount for one SoH noted nothing of', () => {
+        expect(healthOf([{ id: 0x02, left: 4 }])).toEqual([{ label: 'Stalfos', health: { left: 4 } }]);
+    });
+
+    it('says nothing of an enemy whose count means nothing', () => {
+        const none = [0x2d, 0x2f, 0x35, 0x80, 0xb6, 0xba, 0xa2, 0xc7, 0xe0, 0x11d];
+        const read = healthOf(none.map(id => ({ id, left: 3, noted: 5 })));
+        expect(read).toHaveLength(none.length);
+        expect(read?.filter(e => e.health ?? e.boss)).toEqual([]);
+    });
+
+    it('takes the numbers their own code sets where SoH’s note is missing or not theirs', () => {
+        expect(
+            healthOf([
+                { id: 0x8e, left: 3, noted: 4 }, // a whole Floormaster
+                { id: 0x8e, params: 0x10, left: 1, noted: 4 }, // a small one
+                { id: 0x113, params: 1, left: 12, noted: 30 },
+                { id: 0x8e, params: 0x10, left: 1, noted: 4, undrawn: true }, // one joined up again
+                { id: 0x113, params: 0, left: 12 }, // Nabooru
+                { id: 0x113, params: 0, left: 8 }, // beaten: her fight ends at 10
+                { id: 0xc6, params: 2, left: 3 },
+                { id: 0x33, left: 30 }, // Link has 20 hearts
+                { id: 0x2b, params: 7, left: 1, noted: 2 },
+                { id: 0x2b, params: 10, left: 1, noted: 2 }, // a piece of its egg
+            ])?.map(e => e.health),
+        ).toEqual([
+            { left: 3, full: 4 },
+            { left: 1, full: 2 },
+            { left: 12, full: 30 },
+            undefined,
+            { left: 12, full: 50 },
+            undefined,
+            { left: 3, full: 4 },
+            { left: 30, full: 40 },
+            { left: 1, full: 2 },
+            undefined,
+        ]);
+    });
+
+    it('shows no health for Meg, so nothing tells her from her copies', () => {
+        const sisters = [0x50, 0x51, 0x52, 0x53].map(navi => ({ id: 0x91, navi, left: 5, noted: 10 }));
+        expect(healthOf(sisters)?.map(e => e.health?.left)).toEqual([undefined, 5, 5, 5]);
+    });
+
+    it.each<[string, Enemy, number]>([
+        ['Queen Gohma', { id: 0x28, left: 10 }, 10],
+        ['Phantom Ganon', { id: 0x52, params: 1, left: 30 }, 30],
+        ['Volvagia', { id: 0x96, left: 24 }, 24],
+        ['Morpha', { id: 0xc4, left: 20 }, 20],
+        ['Twinrova', { id: 0xdc, params: 2, left: 24 }, 24],
+        ['Ganondorf', { id: 0xe8, params: -1, left: 40 }, 40],
+        ['Bongo Bongo', { id: 0xe9, params: -1, left: 36 }, 36],
+        ['Ganon', { id: 0x17a, left: 30 }, 30],
+    ])('OOT-38: %s is a boss once hurt, until beaten', (label, enemy, full) => {
+        const at = (left: number) => healthOf([{ ...enemy, left }], 'bossActorHead');
+        expect(at(full)).toEqual([{ label, health: { left: full, full } }]);
+        expect(at(full - 1)).toEqual([{ label, health: { left: full - 1, full }, boss: true }]);
+        expect(at(0)).toEqual([{ label }]);
+    });
+
+    it('OOT-38: a boss the game has not set up yet, at the default 8, is not hurt', () => {
+        expect(healthOf([{ id: 0x28, left: 8, waiting: true }], 'bossActorHead')).toEqual([{ label: 'Queen Gohma' }]);
+    });
+
+    it('OOT-38: King Dodongo’s is the count he keeps himself', () => {
+        const at = (ownCount: number) => healthOf([{ id: 0x27, left: 99, ownCount }], 'bossActorHead');
+        expect(at(12)).toEqual([{ label: 'King Dodongo', health: { left: 12, full: 12 } }]);
+        expect(at(5)).toEqual([{ label: 'King Dodongo', health: { left: 5, full: 12 }, boss: true }]);
+        expect(at(0)).toEqual([{ label: 'King Dodongo' }]);
+    });
+
+    it('OOT-38: a boss’s copies, hands, tentacles and shots have none', () => {
+        const parts: Enemy[] = [
+            { id: 0x52, params: 10, left: 5 },
+            { id: 0xc4, params: 100, left: 5 },
+            { id: 0xdc, params: 0, left: 5 },
+            { id: 0xdc, params: 1, left: 5 },
+            { id: 0xdc, params: 0x64, left: 5 },
+            { id: 0xe8, params: 0x64, left: 5 },
+            { id: 0xe9, params: 0, left: 5 },
+            { id: 0xe9, params: 1, left: 5 },
+        ];
+        const read = healthOf(parts, 'bossActorHead');
+        expect(read).toHaveLength(parts.length);
+        expect(read?.filter(e => e.health ?? e.boss)).toEqual([]);
+    });
+
+    it('drops the sample when any address the health is read from can’t be', () => {
+        const { memory } = processWith([
+            { id: 0x02, left: 4, noted: 10 },
+            { id: 0x27, left: 0, ownCount: 5 },
+        ]);
+        const own = BASE + BigInt(ACTORS + ACTOR_BYTES + KING_DODONGO_COUNT);
+        const read: bigint[] = [];
+        const watch: GameMemory = { ...memory, read: (a, n) => (read.push(a), memory.read(a, n)) };
+        expect(enemiesOf(watch)?.map(e => e.health?.left)).toEqual([4, 5]);
+        /* SoH's notes are outside the game's own memory here; below them is only the absent Link */
+        const inNotes = (a: bigint) => a > 0x10000n && (a < BASE || a >= BASE + BigInt(BYTES));
+        const heads = [O.play.enemyActorHead, O.play.bossActorHead].map(off => BASE + BigInt(PLAY + off));
+        const actors = [0, 1].map(i => BASE + BigInt(ACTORS + i * ACTOR_BYTES));
+        const health = new Set(read.filter(a => [own, ...heads, ...actors].includes(a) || inNotes(a)));
+        /* two list heads, two actors, the map's head, the note's id, a bucket, the way in, a node, and
+         * King Dodongo's own */
+        expect(health.size).toBe(10);
+        for (const blocked of health)
+            expect(enemiesOf({ ...memory, read: (a, n) => (a === blocked ? null : memory.read(a, n)) })).toBeUndefined();
     });
 });
