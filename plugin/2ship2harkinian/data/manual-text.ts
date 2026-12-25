@@ -355,7 +355,7 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     },
     powder_keg: {
         summary: 'Breaks the boulders no bomb will. You carry one at a time, as a Goron.',
-        where: 'The giant Goron in the cave at Goron Village, once you pass his test in spring. From then on the Bomb Shop has it too',
+        where: 'The giant Goron in the cave at Goron Village, once you pass his test. Ice blocks the cave in winter: a Fire Arrow melts it. From then on the Bomb Shop has it too',
         needs: ['goron_mask'],
         locationId: 'goron_village',
         pinId: 'act_r1_1',
@@ -367,7 +367,7 @@ export const ITEM_TEXT: Record<string, ItemText> = {
         pinId: 'act_r0_0',
     },
     great_fairys_sword: {
-        summary: 'The hardest hitter you own. It takes both hands, so no shield with it.',
+        summary: 'For big hits when you can go without a shield. You use it from a C button, not as your sword.',
         where: 'The Great Fairy of Ikana Canyon, for all 15 Stray Fairies of Stone Tower Temple',
         locationId: 'ikana_canyon',
         pinId: 'ex_9',
@@ -468,7 +468,7 @@ export const ITEM_TEXT: Record<string, ItemText> = {
         pinId: 'act_r0_0',
     },
     chateau_romani: {
-        summary: 'Fills hearts and magic, and your magic never runs down until you turn back time.',
+        summary: 'Free magic for the rest of the three days, and full hearts with it.',
         where: 'The Milk Bar, East Clock Town, for 200 rupees',
         needs: ['romanis_mask'],
     },

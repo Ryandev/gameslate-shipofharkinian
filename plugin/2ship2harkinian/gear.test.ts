@@ -113,6 +113,15 @@ describe('MM-83: what is drawn', () => {
         ]);
     });
 
+    /* form 0 is the Fierce Deity, 4 Link as himself; no slot of the save's holds the sword */
+    it.each([
+        [0, true],
+        [4, false],
+    ])('the Fierce Deity’s sword is there while his mask is worn: form %i', (playerForm, there) => {
+        const slots = drawn('equipment', holding([], { playerForm })).map(([id]) => id);
+        expect(slots.includes('fierce_deity_sword')).toBe(there);
+    });
+
     it('the half-learnt lullaby goes once the whole song is known', () => {
         const [half, whole] = ['song_lullaby_intro', 'song_goron_lullaby'].map(song => {
             const bit = MM_QUEST_BITS.find(([, id]) => id === song)?.[0];

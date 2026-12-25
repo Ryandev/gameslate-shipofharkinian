@@ -62,7 +62,7 @@ const SPIDER_HOUSE: Giver = {
     told: {
         locationId: 'oceanside_spider_house',
         pinId: 'act_r0_2',
-        where: 'Take all 30 Gold Skulltulas in the house, then talk to the man at its entrance, all on the First Day. Later than that he gives rupees.',
+        where: 'Take all 30 Gold Skulltulas in the house, past the floor that a bomb, a Bombchu or the Blast Mask opens, then talk to the man at its entrance, all on the First Day. Later than that he gives rupees.',
         needItems: ['hookshot', 'fire_arrows'],
     },
 };
