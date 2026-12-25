@@ -1,7 +1,9 @@
 /*
  * Which of Majora's Mask's enemies have their health shown. Read actor by actor in 2Ship's source
- * at 4.0.2. 2Ship notes the full health of every actor as it is set up, the bosses' too, so a rule
- * is mostly which of an actor's forms are really beaten down.
+ * at 4.0.2. 2Ship notes the full health of every actor straight after its Init, the bosses' too, so
+ * a rule is mostly which of an actor's forms are really beaten down. One whose health is set later
+ * (the Skulltula) needs its own number: 2Ship noted the default 8 (`enemy-health.test.ts` lists
+ * where each one's is set).
  *
  * Left out, since the game counts no hits for them: Shabom, the Death Armos, the Mini Baba, the
  * Beamos, the Flying Pot, the Blade Trap, the Snapper the Gekko rides, Nejiron, Boe, the Real
@@ -28,7 +30,6 @@ const RECORDED_ENEMIES: ReadonlySet<number> = new Set([
     0x0012, // Tektite
     0x0014, // Peahat
     0x0019, // Dinolfos
-    0x0024, // Skulltula
     0x0032, // Armos
     0x0033, // Deku Baba
     0x003b, // Mad Scrub
@@ -101,6 +102,9 @@ const FORMS: ReadonlyMap<number, (params: number) => HealthRule | null> = new Ma
     [0x0208, params => (params <= 1 ? RECORDED : null)],
 ]);
 
+/* set once its object has loaded (func_808A6A78, z_en_st.c), after 2Ship's note */
+const SKULLTULA: HealthRule = { full: 2 };
+
 /* TATL_HINT_ID_POE_SISTER_MEG: her copies are the same actor, so a bar would tell the real one */
 const HINT_MEG = 0x50;
 /* what the Gekko's health is set to as it calls its Snapper, and its params (GekkoType) from then on
@@ -124,6 +128,8 @@ export function mmHealthRule(
         case 0x0007: // Gekko
             if (params === GEKKO_ALONE) return RECORDED;
             return GEKKO_ON_SNAPPER.has(params) ? GEKKO_WITH_SNAPPER : null;
+        case 0x0024:
+            return SKULLTULA;
         case 0x004a: // Floormaster
             return (params & FLOORMASTER_FORM) === 0 ? RECORDED : SMALL_FLOORMASTER;
         case 0x01e8: // Poe Sister

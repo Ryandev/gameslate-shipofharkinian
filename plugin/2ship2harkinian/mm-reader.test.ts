@@ -492,6 +492,16 @@ describe('MM-35, MM-36: enemies’ health', () => {
         ]);
     });
 
+    it('gives a Skulltula its own full health, set only after 2Ship has noted the default 8', () => {
+        expect(
+            healthOf([
+                { id: 0x24, left: 2, noted: 8 }, // never touched: no bar
+                { id: 0x24, left: 1, noted: 8 },
+                { id: 0x24, left: 8, noted: 8, undrawn: true }, // still waiting for its object
+            ])?.map(e => e.health),
+        ).toEqual([{ left: 2, full: 2 }, { left: 1, full: 2 }, undefined]);
+    });
+
     it('says nothing of an enemy whose hits the game doesn’t count', () => {
         const none = [
             0x1d, 0x2d, 0x47, 0x66, 0x8d, 0x9f, 0xfa, 0x103, 0x144, 0x155, 0x164, 0x16f, 0x17a, 0x1a8, 0x1d1, 0x21e,

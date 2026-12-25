@@ -2,8 +2,8 @@
  * Which of Ocarina of Time's enemies have their health shown, and what their full health is.
  * Read actor by actor in SoH's source at the supported tags (9.1.2 and 9.3.3 agree on all of it).
  *
- * SoH notes the full health of whatever the game files as an enemy when it is set up, so most need
- * nothing here but being listed. A boss, and a few enemies the game files elsewhere at first, have
+ * SoH notes the full health of whatever the game files as an enemy straight after its Init, so most
+ * need nothing here but being listed (`enemy-health.test.ts` lists where each one's is set). A boss, and a few enemies the game files elsewhere at first, have
  * no note: theirs is the number their own code sets.
  *
  * Left out, since no true number exists: Shabom, the Baby Dodongo, the withered Deku Baba, the

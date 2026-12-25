@@ -1,8 +1,9 @@
 /*
  * Live enemies' health in the two Zelda ports. The actor struct holds only what is left
  * (colChkInfo.health); the full amount is the port's own note of it. Both ports keep one per actor
- * (ActorMaximumHealth, for their own health bars), written as the actor's code finishes setting it
- * up, so it is right for an enemy already hurt when the app connects.
+ * (ActorMaximumHealth, for their own health bars), written straight after the actor's Init, so
+ * it is right for an enemy already hurt when the app connects, and wrong (the default 8) for one
+ * whose code sets its health later: that one's rule gives the number itself.
  *
  * The notes sit in ObjectExtension's std::unordered_map<pair<object, note id>, any>. Its layout
  * was read from the supported programs' own code (the packs' READMEs, Builds), the same in all.

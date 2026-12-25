@@ -136,7 +136,8 @@
   _(the maintainer's session, 2026-12-25, from OOT-35's pictures: a Well with one room entered showed the
   markers of all of them)_
 - **OOT-37** A live enemy on Ship of Harkinian's Map that has been hurt has a bar of what it has left, of
-  the full health the game itself noted when the enemy appeared, right too for one hurt before the app
+  the full health the game itself noted when the enemy appeared, or the number the enemy's own code sets
+  where that note is missing or not its: no bar on one never touched, right too for one hurt before the app
   connected. One whose hits the game counts nowhere, or whose bar would give away a trick (Meg among her
   copies), has none; a dead one has none; and a failed read drops the sample. _(the maintainer,
   2026-12-24: "no enemy health bars", the core's #458)_
