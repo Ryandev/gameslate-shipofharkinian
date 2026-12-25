@@ -96,31 +96,50 @@ describe('Quick Reference (Ocarina melodies + cycle cheat sheets)', () => {
     });
 });
 
-type Clock = readonly [day: 1 | 2 | 3, hour: number, minute: number];
+type Clock = readonly [day: 1 | 2 | 3 | 4, hour: number, minute: number];
 /** Minutes since the Dawn of the First Day; hours past midnight belong to the day before them. */
 const at = ([day, h, m]: Clock): number => (day - 1) * 1440 + (h < 6 ? h + 18 : h - 6) * 60 + m;
 
 /*
- * When each is over, by the guide's own hours: [opens, closes], written apart from the pack's table.
- * Hours past midnight are the night of the same day.
+ * When each can be done, [opens, closes], from the decomp and not from the pack's table. "Notebook"
+ * is the game's own page of hours (sBombersNotebookEntries, z_play_hireso.c). Where a person or a
+ * door keeps other hours than that page draws, the actor's schedule wins and is named. The days of
+ * those with no schedule (Kamaro, Guru-Guru, Toto, the Gormans) are also their half-day bits in the
+ * rooms' actor lists. Hours past midnight are the night of the same day.
  */
 const OPEN: Record<string, Array<readonly [Clock, Clock]>> = {
+    /* Notebook 8:00-20:00, but the residence's door opens at 10:00 (z_en_door.c) */
     kafeis_mask_aroma: [[[1, 10, 0], [1, 20, 0]], [[2, 10, 0], [2, 20, 0]]],
+    /* z_en_an.c: at the desk from 13:50, and off to the Goron at 16:10 (Notebook 13:45-16:00) */
     anju_inn_key: [[[1, 13, 50], [1, 16, 10]]],
-    anju_kafei_talk: [[[1, 14, 15], [1, 20, 0]]],
+    /* z_en_an.c: she asks only from 14:18, the Postman gone; the end is the Notebook's */
+    anju_kafei_talk: [[[1, 14, 18], [1, 20, 0]]],
+    /* Notebook */
     romani_practice: [[[1, 6, 0], [1, 18, 0]]],
+    /* Notebook; z_en_an.c has her walk down from 23:15 */
     anju_midnight_letter: [[[1, 23, 30], [2, 6, 0]]],
-    sakon_robbery: [[[1, 0, 0], [1, 0, 30]]],
+    /* z_en_baba.c and z_en_suttari.c: the walk from 0:00; Notebook: the bag won back 0:30-1:00 */
+    sakon_robbery: [[[1, 0, 0], [1, 1, 0]]],
+    /* Notebook */
     romani_aliens: [[[1, 2, 30], [1, 5, 15]]],
-    kamaro_dance: [[[1, 0, 0], [2, 6, 0]], [[2, 0, 0], [3, 6, 0]]],
+    /* Notebook, all three nights; z_en_yb.c looks at the hour alone */
+    kamaro_dance: [[[1, 0, 0], [2, 6, 0]], [[2, 0, 0], [3, 6, 0]], [[3, 0, 0], [4, 6, 0]]],
+    /* Notebook */
     guru_guru_laundry: [[[1, 18, 0], [2, 6, 0]], [[2, 18, 0], [3, 6, 0]]],
+    /* Notebook; the Shack's door is shut from 20:00 (z_en_door.c) */
     cucco_shack_grog: [[[1, 6, 0], [1, 20, 0]], [[2, 6, 0], [2, 20, 0]], [[3, 6, 0], [3, 20, 0]]],
+    /* Notebook */
     gorman_horse_race: [[[1, 6, 0], [1, 18, 0]], [[2, 6, 0], [2, 18, 0]], [[3, 6, 0], [3, 18, 0]]],
+    /* z_en_kgy.c: no sword is taken on Day 3 (Link holds one here; what is ready then is below) */
     mountain_smithy_gilded: [[[1, 6, 0], [3, 6, 0]]],
+    /* z_en_door.c: the back room is open 15:10-22:00 once the letter is on its way (Notebook 16:30) */
     kafei_pendant_day2: [[[2, 15, 10], [2, 22, 0]]],
+    /* z_obj_um.c: the cart leaves without Link at 19:00 (Notebook 18:00-21:00, the ride with it) */
     cremia_milk_escort: [[[2, 18, 0], [2, 19, 0]]],
+    /* Notebook */
     milk_bar_gorman_troupe: [[[1, 22, 0], [1, 5, 0]], [[2, 22, 0], [2, 5, 0]]],
-    day3_curiosity_and_sakon: [[[3, 13, 0], [3, 5, 59]]],
+    /* z_en_door.c: the back room from 13:00; z_en_test3.c: Kafei at the inn until 6:00 */
+    day3_curiosity_and_sakon: [[[3, 13, 0], [4, 6, 0]]],
 };
 const HALF_HOURS = Array.from({ length: 3 * 48 }, (_, i) => i * 30);
 
@@ -160,6 +179,30 @@ describe("MM-51: the Bombers' Notebook's times, every half-hour of the three day
             return Math.floor(at(next[0]) / 1440) === Math.floor(t / 1440) ? 'soon' : 'later';
         });
         expect(HALF_HOURS.map(t => timeAt(id, t))).toEqual(expected);
+    });
+
+    it.each(Object.entries(OPEN))('%s, to the minute', (id, open) => {
+        for (const [from, to] of open) {
+            const [opens, closes] = [at(from), at(to)];
+            expect([opens, closes - 1].map(t => timeAt(id, t))).toEqual(['now', 'now']);
+            const outside = [opens - 1, closes].filter(t => t >= 0 && t < 3 * 1440);
+            expect(outside.map(t => timeAt(id, t))).not.toContain('now');
+        }
+    });
+
+    /* these two span more than one stretch, and say so in words */
+    const IN_WORDS = ['mountain_smithy_gilded', 'day3_curiosity_and_sakon'];
+    it('writes the hours it goes by, here and on the mask', () => {
+        for (const entry of MM_BOMBER_SCHEDULE.filter(e => !IN_WORDS.includes(e.id))) {
+            const [from, to] = OPEN[entry.id]?.[0] ?? [];
+            if (!from || !to) throw new Error(`no hours for ${entry.id}`);
+            const clock = ([, h, m]: Clock) => formatTerminaClock(h * 60 + m);
+            const hours = `${clock(from)} – ${clock(to)}`;
+            expect(entry.timeLabel).toBe(hours);
+            const mask = MM_MASK_GUIDE[entry.completedByItems[0] ?? ''];
+            if (mask?.timing.includes(' – ')) expect(mask.timing, entry.id).toContain(hours);
+        }
+        expect(MM_MASK_GUIDE['kamaros_mask']?.timing).toMatch(/^Night 1–3 /);
     });
 
     it('says over, never later, for a first-day event on the third', () =>
@@ -258,6 +301,9 @@ describe("MM-54, MM-55: what the Notebook tells, and when it says now", () => {
         ['a sword for each day', SMITHY, at([1, 12, 0]), ['kokiri_sword'], [], 'now'],
         ['the first sword a day late', SMITHY, at([2, 14, 0]), ['kokiri_sword'], [], 'missed'],
         ['the sword still at the smithy', SMITHY, at([2, 7, 0]), [], [], 'later'],
+        ['the finished sword waiting on Day 3', SMITHY, at([3, 7, 0]), [], [], 'now'],
+        ['the finished sword waiting on Night 3', SMITHY, at([3, 23, 0]), [], [], 'now'],
+        ['the Razor Sword brought on Day 3', SMITHY, at([3, 7, 0]), ['razor_sword', 'gold_dust'], [], 'missed'],
         ['no Gold Dust', SMITHY, at([2, 14, 0]), ['razor_sword'], [], 'later'],
         ['Gold Dust', SMITHY, at([2, 14, 0]), ['razor_sword', 'gold_dust'], [], 'now'],
         ['a letter sent in time', HIDEOUT, at([2, 16, 0]), [], [POSTED, [91, 0x04]], 'now'],
@@ -288,6 +334,8 @@ describe("MM-54, MM-55: what the Notebook tells, and when it says now", () => {
         ['anju_kafei_talk', [50, 0x08]],
         ['anju_midnight_letter', [50, 0x20]],
         ['kafei_pendant_day2', [50, 0x80]],
+        /* RECEIVED_ROOM_KEY: the key's slot holds another thing once the Letter to Mama is given */
+        ['anju_inn_key', [75, 0x10]],
     ] as const)('MM-51: %s done this cycle is done, not missed, though nothing of it is kept', (id, bit) => {
         const late = at([3, 12, 0]);
         expect(status(moment(late, []), id)).toBe('missed');

@@ -229,7 +229,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         name: 'Blast Mask',
         category: 'regular',
         region: 'North Clock Town',
-        timing: 'Night 1 (12:00 AM – 12:30 AM)',
+        timing: 'Night 1 (12:00 AM – 1:00 AM)',
         hint: 'Slash Sakon with your sword (not arrows, or the Bomb Bag explodes!) when he ambushes the Old Lady at midnight.',
     },
     stone_mask: {
@@ -335,7 +335,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         name: "Kamaro's Mask",
         category: 'regular',
         region: 'Termina Field (North)',
-        timing: 'Night 1 or Night 2 (12:00 AM – 6:00 AM)',
+        timing: 'Night 1–3 (12:00 AM – 6:00 AM)',
         hint: 'Leap onto the tall mushroom-shaped rock outside North Clock Town after midnight and play the Song of Healing for dancing ghost Kamaro.',
     },
     gibdo_mask: {

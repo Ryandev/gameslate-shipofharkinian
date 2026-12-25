@@ -167,11 +167,13 @@
 - **MM-51** Every event of the Bombers' Notebook says at each half-hour of the three days what is true of it:
   now while it is on, soon if it comes before the next dawn, later on a day after, and missed once its last
   time is past, the event it follows from was missed or its own last chance is gone (a letter posted too late, a thief
-  stopped, a sword not brought on the first day), never later. One done this cycle is done, though the Song of Time keeps nothing of it. _(the launch review of 2026-12-25)_
+  stopped, a sword not brought on the first day), never later. Its hours are the game's own notebook's, or the person's
+  or the door's where those differ. A sword left with the smith is there to collect on Day 3, not missed.
+  One done this cycle is done, though the Song of Time keeps nothing of it, or the item it gave has gone on. _(the launch review of 2026-12-25)_
 - **MM-52** A Great Fairy's fountain is done for good once what she gives is held, though the Song of Time
   empties the count of her fairies. _(the launch review of 2026-12-25)_
-- **MM-53** The last quest ticks once Link has been taken up to the moon, which the game keeps; the save holds
-  nothing of the last fight, so the Moon and Majora's Lair each say what to do there instead. _(the launch review of 2026-12-25)_
+- **MM-53** The last quest ticks while Link is on the moon, and for good once in its Deku, Goron or Zora trial, which
+  the game keeps; it waits on no flag the game never sets. The save holds nothing of the last fight, so the Moon and Majora's Lair each say what to do there instead. _(the launch review of 2026-12-25)_
 - **MM-54** The Bombers' Notebook gives an event once the save's own notebook has the person in it (the
   smithy's once Link has been to the mountains), and says how many more there are; what is already won stays.
   A mask, a song or a prize Link hasn't got is not named in any of its lines. _(the launch review of 2026-12-25)_

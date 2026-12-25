@@ -19,7 +19,7 @@ import { ITEM_TEXT } from './data/manual-text.js';
 import { countedRewardsInProse, entriesOf } from '../zelda/entry-prose.js';
 import pack from './pack.js';
 import { twoShipPlugin } from './source.js';
-import { mmChestSet } from '../zelda/live.js';
+import { mmChestSet, mmWeekEvent } from '../zelda/live.js';
 import { MM_SCENES } from '../zelda/tools/data/mm-scenes.js';
 
 function snapshot(overrides: Partial<TwoShipRawSnapshot> = {}): TwoShipRawSnapshot {
@@ -501,10 +501,26 @@ describe('what the Song of Time does not undo', () => {
         expect(status(id, carried)).toBe('active');
     });
 
-    it('MM-53: the last quest is done once Link has been to the moon, and stays so', () => {
+    /* scenes by the decomp's numbers; the trials' bits are set by their entrance scenes' own scripts */
+    it('MM-53: the last quest is done while Link is on the moon, and for good once in a trial', () => {
         const remains = { questItems: 0b1111 };
-        expect(status('moon', decodeTwoShipSnapshot(snapshot(remains)))).toBe('active');
-        expect(status('moon', decodeTwoShipSnapshot(snapshot({ ...remains, weekEventReg: week([3, 0x08]) })))).toBe('done');
+        const moon = (over: Partial<TwoShipRawSnapshot>) =>
+            status('moon', decodeTwoShipSnapshot(snapshot({ ...remains, ...over })));
+        expect(moon({})).toBe('active');
+        expect([0x67, 0x2a, 0x3f, 0x47, 0x66, 0x0b].map(sceneId => moon({ sceneId }))).toEqual(Array(6).fill('done'));
+        expect([0x10, 0x20, 0x40].map(m => moon({ weekEventReg: week([3, m]) }))).toEqual(Array(3).fill('done'));
+    });
+
+    /* z64save.h calls these three unused, and the scenes' files agree: no way in starts the script
+     * that would set them, so a condition on one never comes true */
+    it.each([
+        ['ENTERED_IKANA_CASTLE', 2, 0x01],
+        ['ENTERED_PIRATES_FORTRESS_EXTERIOR', 3, 0x01],
+        ['ENTERED_THE_MOON', 3, 0x08],
+    ])('MM-53: nothing waits on %s, which the game never sets', (_, index, mask) => {
+        const asked = JSON.stringify([catalogue, MM_BOMBER_SCHEDULE]);
+        expect(asked).toContain(JSON.stringify(mmWeekEvent(3, 0x02)));
+        expect(asked).not.toContain(JSON.stringify(mmWeekEvent(index, mask)));
     });
 
     it('MM-53: the Moon and the last fight each say what to do there', () => {
@@ -537,6 +553,12 @@ describe('MM-58: facts of this game, not of the 3DS remake', () => {
     });
     it('Shiro waits on the road to Ikana, and nowhere else', () =>
         expect(MM_MASK_GUIDE['stone_mask']?.region).toBe('Road to Ikana'));
+    it("the Giant's Mask is won from the temple's Eyegore, not in Twinmold's room", () => {
+        const { region, timing } = MM_MASK_GUIDE['giants_mask'] ?? {};
+        expect([region, timing]).toEqual(['Inverted Stone Tower Temple', 'Dungeon Eyegore Miniboss']);
+    });
+    it('there are six bottles, not seven', () =>
+        expect(catalogue.counters?.find(c => c.id === 'bottlesOwned')?.max).toBe(6));
     it('MM-59: the songs sit four to a row, so that no name is cut short', () => {
         const songs = catalogue.reference.filter(s => s.slots && s.entries.some(e => e.sequence));
         expect(songs.map(s => s.slots?.columns)).toEqual([4, 4]);

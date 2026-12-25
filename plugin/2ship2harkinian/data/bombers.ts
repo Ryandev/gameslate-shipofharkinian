@@ -87,6 +87,7 @@ const MOUNTAIN_VILLAGE_SEEN = mmWeekEvent(0, 0x20); // ENTERED_MOUNTAIN_VILLAGE_
 const PROMISED_ROMANI = mmWeekEvent(21, 0x20); // PROMISED_TO_HELP_WITH_ALIENS
 const BARN_DEFENDED = mmWeekEvent(22, 0x01); // DEFENDED_AGAINST_ALIENS
 const PROMISED_MEETING = mmWeekEvent(50, 0x08); // PROMISED_MIDNIGHT_MEETING
+const ROOM_KEY_RECEIVED = mmWeekEvent(75, 0x10); // RECEIVED_ROOM_KEY
 const HAD_MEETING = mmWeekEvent(50, 0x20); // HAD_MIDNIGHT_MEETING
 const PENDANT_RECEIVED = mmWeekEvent(50, 0x80); // RECEIVED_PENDANT_OF_MEMORIES
 /* DEPOSITED_LETTER_TO_KAFEI_*, a bit for each of the five postboxes */
@@ -102,6 +103,10 @@ const LAST_POST = on(2, '11:25', '6:00').from;
 /* the song that lifts the curse: before it Link is a Deku Scrub */
 const HUMAN: Condition = { has: 'song_healing' };
 const SWORD: Condition = { any: ['kokiri_sword', 'razor_sword', 'gilded_sword'].map(has => ({ has })) };
+/* The smith takes the sword off Link and has it ready by Day 3 at the latest (func_80B40DB4, z_en_kgy.c). */
+const FINISHED_SWORD_WAITS: Condition = {
+    all: [{ not: SWORD }, { any: [{ difficulty: 'day_3' }, { difficulty: 'night_3' }] }],
+};
 
 export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
@@ -125,6 +130,8 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         windows: [on(1, '13:50', '16:10')],
         knownWhen: MET.anju,
         doable: HUMAN,
+        /* the key's slot holds another thing once the Letter to Mama is given */
+        doneWhen: ROOM_KEY_RECEIVED,
         locationId: 'stock_pot_inn',
         locationLabel: 'Stock Pot Inn',
         npcLabel: 'Anju',
@@ -137,8 +144,8 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'anju_kafei_talk',
         title: "Anju's Request",
-        timeLabel: '2:15 PM – 8:00 PM',
-        windows: [on(1, '14:15', '20:00')],
+        timeLabel: '2:18 PM – 8:00 PM',
+        windows: [on(1, '14:18', '20:00')],
         knownWhen: MET.anju,
         doable: { has: 'kafeis_mask' },
         doneWhen: PROMISED_MEETING,
@@ -147,7 +154,7 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         npcLabel: 'Anju',
         rewardLabel: 'Midnight Meeting',
         needsText: "Kafei's Mask, worn",
-        summary: 'Speak to Anju so she asks to meet in the Inn kitchen at 11:30 PM.',
+        summary: 'Speak to Anju once the Postman has left, so she asks to meet in the Inn kitchen at 11:30 PM.',
         completedByItems: ['letter_to_kafei', 'pendant_of_memories', 'couples_mask'],
     },
     {
@@ -187,8 +194,8 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'sakon_robbery',
         title: "Stop Sakon's Bomb Bag Robbery",
-        timeLabel: '12:00 AM – 12:30 AM',
-        windows: [on(1, '0:00', '0:30')],
+        timeLabel: '12:00 AM – 1:00 AM',
+        windows: [on(1, '0:00', '1:00')],
         knownWhen: MET.bomb_shop_lady,
         doable: { all: [HUMAN, SWORD] },
         locationId: 'north_clock_town',
@@ -197,7 +204,7 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         rewardLabel: 'Blast Mask',
         needsText: 'A sword (not arrows)',
         summary:
-            "Slash Sakon to save the Old Lady's luggage. Note: stopping him skips Kafei's quest for this cycle.",
+            "Be in North Clock Town before 12:20 AM, then slash Sakon as he runs off with the Old Lady's luggage. Note: stopping him skips Kafei's quest for this cycle.",
         completedByItems: ['blast_mask'],
     },
     {
@@ -221,7 +228,7 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         id: 'kamaro_dance',
         title: "Kamaro's Midnight Dance",
         timeLabel: '12:00 AM – 6:00 AM',
-        windows: [on(1, '0:00', '6:00'), on(2, '0:00', '6:00')],
+        windows: [on(1, '0:00', '6:00'), on(2, '0:00', '6:00'), on(3, '0:00', '6:00')],
         knownWhen: MET.kamaro,
         doable: { has: 'song_healing' },
         locationId: 'termina_field',
@@ -281,8 +288,8 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'mountain_smithy_gilded',
         title: 'Mountain Smithy',
-        timeLabel: 'Drop off before Night 2 ends',
-        windows: [{ from: 0, to: 2 * MINUTES_PER_DAY }],
+        timeLabel: 'Drop off before Night 2 ends · collect by the end of Day 3',
+        windows: [{ from: 0, to: 3 * MINUTES_PER_DAY }],
         knownWhen: MOUNTAIN_VILLAGE_SEEN,
         doable: {
             all: [
@@ -291,19 +298,23 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
                     any: [
                         { all: [{ has: 'razor_sword' }, { has: 'gold_dust' }] },
                         { all: [{ has: 'kokiri_sword' }, { counter: 'rupees', gte: 100 }] },
+                        FINISHED_SWORD_WAITS,
                     ],
                 },
             ],
         },
         /* a day for each sword, and no work taken on Day 3; with no sword on him, the smith has it */
-        lostFrom: [{ minute: MINUTES_PER_DAY, unless: { not: { has: 'kokiri_sword' } } }],
+        lostFrom: [
+            { minute: MINUTES_PER_DAY, unless: { not: { has: 'kokiri_sword' } } },
+            { minute: 2 * MINUTES_PER_DAY, unless: { not: SWORD } },
+        ],
         locationId: 'mountain_smithy',
         locationLabel: 'Mountain Smithy',
         npcLabel: 'Zubora',
         rewardLabel: 'Gilded Sword',
         needsText: '100 Rupees for the Razor Sword, then Gold Dust from the Goron Races',
         summary:
-            'Thaw the hearth, forge the Razor Sword on Day 1, then the Gilded Sword from it on Day 2.',
+            'Thaw the hearth, forge the Razor Sword on Day 1, then the Gilded Sword from it on Day 2. The smith keeps your sword overnight: collect it before the Song of Time.',
         completedByItems: ['gilded_sword'],
     },
     {

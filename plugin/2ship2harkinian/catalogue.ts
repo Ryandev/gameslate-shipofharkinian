@@ -146,9 +146,17 @@ export const counters: CatalogueCounter[] = [
 /* The Giants are first seen once a boss falls and its Giant is freed: any Boss Remains held. */
 const GIANTS_MET: Condition = { any: MM_BOSS_REMAINS.map(r => ({ has: r.id })) };
 
-/* z64save.h's WEEKEVENTREG_ENTERED_THE_MOON, set on the first way in and kept for good: the save
- * holds nothing of the last fight itself (MM-53). */
-const ENTERED_THE_MOON = mmWeekEvent(3, 0x08);
+/* The Giants' reward is the way up, so on the moon now, or once in a trial there, whose bits the
+ * song keeps (z64save.h's ENTERED_MOON_DEKU_, GORON_ and ZORA_TRIAL). Its ENTERED_THE_MOON is unused:
+ * nothing sets it. The save holds nothing of the last fight (MM-53). */
+const BEEN_TO_THE_MOON: Condition = {
+    any: [
+        ...['the_moon', 'moon_deku_trial', 'moon_goron_trial', 'moon_zora_trial', 'moon_link_trial', 'majoras_lair'].map(
+            at => ({ at }),
+        ),
+        ...[0x10, 0x20, 0x40].map(trial => mmWeekEvent(3, trial)),
+    ],
+};
 
 /* Main-story chapters share a group and section; each is a plain mission otherwise. */
 const chapter = (m: Omit<CatalogueMission, 'group' | 'section'>): CatalogueMission => ({
@@ -247,7 +255,7 @@ const missions: CatalogueMission[] = [
         group: 'main',
         section: 'Main Story',
         detail: 'Clock Tower Rooftop · Midnight Day 3',
-        done: ENTERED_THE_MOON,
+        done: BEEN_TO_THE_MOON,
         revealWhen: GIANTS_MET,
         availableWhen: { all: MM_BOSS_REMAINS.map(r => ({ has: r.id })) },
         ask: 'All four Giants are free. What do I do on the Clock Tower at the end of the third day?',
