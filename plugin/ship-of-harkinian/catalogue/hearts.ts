@@ -1,6 +1,7 @@
 import type { CollectibleEntry, CollectibleSet } from '@gameslate/sdk';
 import { ootCollectedBy } from '../../zelda/live.js';
 import { HEART_CONTAINER_FLAG, HEARTS_AT_THE_START, HEARTS_FROM_PIECES, lairScene } from '../dungeons.js';
+import { bossKeyNeeds } from './keys.js';
 import { anywhere, asMade } from './shuffled.js';
 
 /*
@@ -8,27 +9,54 @@ import { anywhere, asMade } from './shuffled.js';
  * its own, the last of the boss's room, in both quests (Ship of Harkinian 9.3.3's Item_B_Heart, facts only).
  */
 
-/* a dungeon by its scene number, and what it takes to get to its boss and beat it */
-const boss = (scene: number, id: string, name: string, ...needItems: string[]): CollectibleEntry => ({
-    id: `heart_container_${id}`,
-    name,
-    locationId: id,
-    where: 'Beat the boss, then pick up the Heart Container it leaves behind.',
-    ...(needItems.length > 0 ? { needItems } : {}),
-    collectedBy: ootCollectedBy(lairScene(scene), HEART_CONTAINER_FLAG),
-    /* "Exit to the boss", in all eight */
-    pinId: 'ex_2',
-});
+interface Boss {
+    scene: number;
+    id: string;
+    name: string;
+    /** what the way to the boss and the fight take, beside what its Boss Key does (keys.ts) */
+    takes?: string[];
+    /** and any one of these */
+    needs?: string[][];
+}
+
+/* everything it takes from the dungeon's door on, as keys.ts reckons it: the Boss Key is on the way */
+const boss = ({ scene, id, name, takes = [], needs }: Boss): CollectibleEntry => {
+    const needItems = [...new Set([...bossKeyNeeds(scene), ...takes])];
+    return {
+        id: `heart_container_${id}`,
+        name,
+        locationId: id,
+        where: 'Beat the boss, then pick up the Heart Container it leaves behind.',
+        ...(needItems.length > 0 ? { needItems } : {}),
+        ...(needs ? { needs } : {}),
+        collectedBy: ootCollectedBy(lairScene(scene), HEART_CONTAINER_FLAG),
+        /* "Exit to the boss", in all eight */
+        pinId: 'ex_2',
+    };
+};
 
 const BOSSES: CollectibleEntry[] = [
-    boss(0, 'deku_tree', 'The Deku Tree’s boss', 'slingshot'),
-    boss(1, 'dodongos_cavern', 'Dodongo’s Cavern’s boss', 'bombs'),
-    boss(2, 'jabu_jabu', 'Jabu-Jabu’s Belly’s boss', 'boomerang'),
-    boss(3, 'forest_temple', 'The Forest Temple’s boss', 'fairy_bow'),
-    boss(4, 'fire_temple', 'The Fire Temple’s boss', 'megaton_hammer'),
-    boss(5, 'water_temple', 'The Water Temple’s boss', 'hookshot'),
-    boss(6, 'spirit_temple', 'The Spirit Temple’s boss', 'mirror_shield'),
-    boss(7, 'shadow_temple', 'The Shadow Temple’s boss', 'lens_of_truth', 'hover_boots'),
+    boss({ scene: 0, id: 'deku_tree', name: 'The Deku Tree’s boss', takes: ['slingshot'] }),
+    boss({ scene: 1, id: 'dodongos_cavern', name: 'Dodongo’s Cavern’s boss', takes: ['bombs'] }),
+    boss({ scene: 2, id: 'jabu_jabu', name: 'Jabu-Jabu’s Belly’s boss', takes: ['boomerang'] }),
+    boss({ scene: 3, id: 'forest_temple', name: 'The Forest Temple’s boss' }),
+    boss({
+        scene: 4,
+        id: 'fire_temple',
+        name: 'The Fire Temple’s boss',
+        takes: ['goron_tunic'],
+        /* to the great door: over the gap, or by the pillar knocked down from above */
+        needs: [['Hover Boots'], ['Bombs', 'Goron’s Bracelet']],
+    }),
+    boss({ scene: 5, id: 'water_temple', name: 'The Water Temple’s boss', takes: ['song_lullaby'] }),
+    boss({ scene: 6, id: 'spirit_temple', name: 'The Spirit Temple’s boss', takes: ['bombs', 'mirror_shield'] }),
+    boss({
+        scene: 7,
+        id: 'shadow_temple',
+        name: 'The Shadow Temple’s boss',
+        /* past the ship: the statue that falls for a bridge */
+        needs: [['Fairy Bow'], ['Longshot', 'Scarecrow’s Song']],
+    }),
 ];
 
 const HEARTS = 'heartContainers';

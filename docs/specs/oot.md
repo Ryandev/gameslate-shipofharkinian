@@ -254,7 +254,13 @@
   session, 2026-12-25)_
 - **OOT-88** With none held, the Small Keys, Boss Key, Dungeon Map and Compass cards, and the counts of keys
   found, say so ("No", "0") at the middle spoiler level: none is a "?". The names Boss Key, Dungeon Map and Compass
-  are kept back nowhere else at that level either. _(the maintainer's session, 2026-12-25)_
+  are kept back nowhere else at that level either, the title screen and file select included. _(the maintainer's session,
+  2026-12-25)_
+- **OOT-89** What a row of the Hearts, Small Keys, Boss Keys, Dungeon Maps and Compasses lists says it takes is
+  everything the way there takes from the dungeon's door on, what is found further in too, and a boss's takes all that
+  its Boss Key does. What nearly any weapon does isn't named. Where one of several things does, the row says
+  which. _(the lead's review, 2026-12-25: the Hearts and Boss Keys lists disagreed on the Water, Spirit and Shadow
+  Temples)_
 - **OOT-120** Each boss has one pin, in its lair, where the game stands it: the eight temples', Ganondorf and Ganon. It
   is ticked "Beaten" by the game's own record of the win (the lair's clear flag; the last two keep none, so are
   never ticked). Its name waits, below the spoiler level "Everything", until Link has been in the lair: he is there,

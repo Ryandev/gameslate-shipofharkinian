@@ -254,6 +254,12 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
         expect(small.filter(p => p.label === 'Small Key').map(p => p.kind)).toEqual(Array(7).fill('objective'));
     });
 
+    it('OOT-80: the training ground’s loose key is on the floor of the maze it lies in, not the one above', () => {
+        const [on, ...rest] = layersOf(maps(), 'gerudo_training_ground').filter(l => l.landmarks.some(p => p.id === 'key_c1'));
+        expect(rest).toEqual([]);
+        expect(on?.rooms).toContain(6);
+    });
+
     it('OOT-85: the Lost Woods’ target is on the floor that draws the room it hangs in', () => {
         const [on, ...rest] = layersOf(maps(), 'lost_woods').filter(l => l.landmarks.some(p => p.id === 'woods_target'));
         expect(rest).toEqual([]);

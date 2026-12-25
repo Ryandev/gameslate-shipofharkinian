@@ -18,8 +18,9 @@ export interface ChestItem {
  * "?". Every dungeon has these three and their names tell nothing, so they are never kept back.
  */
 const NAMED_FROM_THE_START = new Set(['boss_key', 'dungeon_map', 'compass']);
-/* met in any save: an empty `all` is refused by the schema */
-const ALWAYS: Condition = { counter: 'heartContainers', gte: 0 };
+/* Met whether or not a save is read: on the title screen and file select no counter is, and one that isn't
+ * read is unknown, not nought. No place has this id. (The schema refuses an empty `all`.) */
+const ALWAYS: Condition = { not: { at: 'nowhere' } };
 
 /** Catalogue entries for equipment the chest rules reference, so the contract check sees them. */
 export function equipmentItems(labels: Record<string, string>): CatalogueItem[] {
@@ -36,8 +37,8 @@ export function equipmentItems(labels: Record<string, string>): CatalogueItem[] 
  * Holding the item says its chest was opened only where that chest is sure to hold it: `asBuilt`,
  * the condition that the save is the game as made. A randomizer's save puts anything in any chest,
  * so there a pin goes by its chest's own flag alone (the pin's `collectedBy`, from the maps).
- * Only for an item one chest in the game holds: every temple has a Boss Key Chest, and a rule can't
- * tell whose map is on screen.
+ * Only for an item one chest in the game holds: every temple has a Boss Key Chest, and the one held
+ * is the temple's Link is in, whichever temple's map is on screen.
  */
 export function chestItemRules(chests: readonly ChestItem[], asBuilt: Condition): PinRule[] {
     return chests.map(c => ({
