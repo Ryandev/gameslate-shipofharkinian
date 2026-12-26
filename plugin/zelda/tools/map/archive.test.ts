@@ -618,6 +618,10 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             deku_princess: 'Deku Princess',
             hot_spring_water: "Darmani's Ghost",
             chateau_romani: 'Mr. Barten',
+            ocarina_of_time: 'Ocarina of Time',
+            fierce_deity_sword: 'Moon Child',
+            letter_to_kafei: 'Exit to Stock Pot Inn',
+            magical_mushroom: 'Magical Mushroom',
         });
     });
 
@@ -648,6 +652,9 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             captains_hat: "Captain's Hat Chest",
             giants_mask: "Giant's Mask Chest",
             fierce_deity_mask: 'Moon Child',
+            zora_mask: 'Zora Mask: where Mikau is laid to rest',
+            postmans_hat: 'Exit to Milk Bar',
+            romanis_mask: 'Cremia',
             remains_odolwa: 'Exit to the boss',
             remains_goht: 'Exit to the boss',
             remains_gyorg: 'Exit to the boss',
@@ -705,6 +712,27 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             .filter(p => /^Piece of Heart(?! Chest)/.test(p.label));
         expect(hearts.filter(p => !p.collectedBy).map(p => p.id)).toEqual([]);
         expect(new Set(hearts.map(p => JSON.stringify(p.collectedBy))).size).toBe(hearts.length);
+    });
+
+    it('MM-161: the seven Zora Eggs are marked, four in the fortress and three in the snakes’ holes', () => {
+        const eggs = [...maps().keys()].flatMap(id =>
+            pinsOf(maps(), id).filter(p => p.label === 'Zora Egg').map(p => [id, JSON.stringify(p.collectedBy)]),
+        );
+        const at = (place: string) => eggs.filter(([id]) => id === place).length;
+        expect([eggs.length, at('pirates_fortress_interior'), at('pinnacle_rock')]).toEqual([7, 4, 3]);
+        expect(new Set(eggs.map(([, flag]) => flag)).size).toBe(7);
+    });
+
+    it('MM-162: each hole to the shared grotto is named for its chest, and no two for one', () => {
+        const chests = [...maps().keys()].flatMap(id => pinsOf(maps(), id).filter(p => p.id.startsWith('grotto_chest_')));
+        expect(chests.length).toBeGreaterThan(10);
+        expect(new Set(chests.map(p => p.id)).size).toBe(chests.length);
+        expect(chests.filter(p => !/ Chest.*, down a hole$/.test(p.label) || p.collectedBy === undefined)).toEqual([]);
+        /* what is left leads to the grottos of their own: the cows', the Gossip Stones', the peahat's */
+        /* the village's one map is the winter's, which has no ground where spring's hole is */
+        expect(pinsOf(maps(), 'mountain_village').filter(p => p.label.includes('hole'))).toEqual([]);
+        const termina = pinsOf(maps(), 'termina_field').map(p => p.id);
+        expect(termina.filter(id => id.startsWith('grotto_chest_'))).toHaveLength(2);
     });
 
     it('MM-121: no way out names the place it is in, but one that says it is another part of it', () => {

@@ -47,9 +47,12 @@ const placed = (id: string, flag: number, at: Where): CollectibleEntry =>
 const inChest = (id: string, flag: number, lasting: number, at: Where): CollectibleEntry =>
     row(id, at, mmLastingChestCollectedBy(at.scene, flag, lasting), `chest_${flag}`);
 
-/** One somebody gives, by the week event they set. */
+/** One somebody gives, or a game is won for, by the flag that keeps it; its pin stands by them (MM-160). */
+const givenBy = (id: string, collectedBy: Condition, at: Where): CollectibleEntry =>
+    row(id, at, collectedBy, `heart_${id}`);
+
 const given = (id: string, index: number, mask: number, at: Where): CollectibleEntry =>
-    row(id, at, mmWeekEvent(index, mask));
+    givenBy(id, mmWeekEvent(index, mask), at);
 
 const SOUTH_CLOCK_TOWN = 0x6f;
 const NORTH_CLOCK_TOWN = 0x6e;
@@ -120,16 +123,12 @@ const CLOCK_TOWN: CollectibleEntry[] = [
         where: 'A perfect round, every red Octorok and no blue one, once you already have its quiver.',
         needItems: ['heros_bow'],
     }),
-    row(
-        'treasure_chest_shop',
-        {
-            scene: 0x17,
-            name: 'Treasure Chest Shop',
-            where: 'Play as a Goron and reach the chest in the maze before the time runs out.',
-            needItems: ['goron_mask'],
-        },
-        mmSavedSwitchSetBy(0x17, 1),
-    ),
+    givenBy('treasure_chest_shop', mmSavedSwitchSetBy(0x17, 1), {
+        scene: 0x17,
+        name: 'Treasure Chest Shop',
+        where: 'Play as a Goron and reach the chest in the maze before the time runs out.',
+        needItems: ['goron_mask'],
+    }),
     given('mayor', 60, 0x10, {
         scene: 0x12,
         name: "The Mayor's meeting",
@@ -183,11 +182,16 @@ const TERMINA_FIELD: CollectibleEntry[] = [
         name: "Business Scrub's grotto",
         where: 'Watch the Scrub fly down through the Astral Observatory telescope, then find its hole outside. Turn down the first price and it drops to 100 rupees.',
     }),
-    given('gossip_stones', 90, 0x10, {
-        scene: GROTTOS,
-        name: 'Four Gossip Stones',
-        where: "Four grottos in Termina Field each hold a coloured stone. Play a transformed hero's temple song to every one, until all four match.",
-    }),
+    /* no pin: it comes from whichever of the four is sung to last */
+    row(
+        'gossip_stones',
+        {
+            scene: GROTTOS,
+            name: 'Four Gossip Stones',
+            where: "Four grottos in Termina Field each hold a coloured stone. Play a transformed hero's temple song to every one, until all four match.",
+        },
+        mmWeekEvent(90, 0x10),
+    ),
 ];
 
 const SWAMP: CollectibleEntry[] = [
@@ -208,16 +212,12 @@ const SWAMP: CollectibleEntry[] = [
         where: 'Trade the Business Scrub outside the Land Title Deed, then fly up from its Deku Flower.',
         needItems: ['deku_mask'],
     }),
-    row(
-        'pictograph_contest',
-        {
-            scene: TOURIST_INFORMATION,
-            name: 'Pictograph contest',
-            where: 'With the Pictograph Box, hand in a picture of the Deku King, or of Tingle, for first prize.',
-        },
-        /* which of the two he sets goes by the conversation and the picture (z_en_shn.c) */
-        { any: [mmWeekEvent(87, 0x04), mmWeekEvent(87, 0x08)] },
-    ),
+    /* which of the two he sets goes by the conversation and the picture (z_en_shn.c) */
+    givenBy('pictograph_contest', { any: [mmWeekEvent(87, 0x04), mmWeekEvent(87, 0x08)] }, {
+        scene: TOURIST_INFORMATION,
+        name: 'Pictograph contest',
+        where: 'With the Pictograph Box, hand in a picture of the Deku King, or of Tingle, for first prize.',
+    }),
     given('boat_archery', 26, 0x40, {
         scene: TOURIST_INFORMATION,
         name: 'Boat archery',

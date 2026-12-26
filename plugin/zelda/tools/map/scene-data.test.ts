@@ -6,13 +6,13 @@ import { O2rArchive } from '../o2r.js';
 import { collisionFile, roomFile, sceneFile, squareFloor } from './fixture-scene.js';
 import { readSceneData } from './scene-data.js';
 
-const DIR = 'scenes/shared/test_scene/';
-
 /* a made-up one-room scene whose room has an alternate header for each of setups 1 to 4 */
-function oneRoomScene(game: ZeldaGame): O2rArchive {
+function oneRoomScene(game: ZeldaGame, key = 'test_scene', more: Record<string, Uint8Array> = {}): O2rArchive {
+    const DIR = `scenes/shared/${key}/`;
     const at = (x: number) => [{ id: 0x0095, pos: [x, 0, 0] as [number, number, number], params: 0 }];
     const files: Record<string, Uint8Array> = {
-        [`${DIR}test_scene`]: sceneFile({ collision: `${DIR}col`, rooms: [`${DIR}room_0`] }),
+        ...more,
+        [`${DIR}${key}`]: sceneFile({ collision: `${DIR}col`, rooms: [`${DIR}room_0`] }),
         [`${DIR}col`]: collisionFile({ ...squareFloor(0, 0, 1000, 0, 0), surfaces: [0] }),
         [`${DIR}room_0`]: roomFile(game, at(0), [`${DIR}set1`, '', `${DIR}set3`, `${DIR}set4`]),
         [`${DIR}set1`]: roomFile(game, at(1)),
@@ -34,5 +34,25 @@ describe('readSceneData', () => {
     it("keeps an MM room to its main setup", () => {
         const data = readSceneData(oneRoomScene('mm'), 'mm', 'test_scene');
         expect(data?.otherSetupActors.get(0)).toEqual([]);
+        expect(data?.wonActors).toBeUndefined();
+    });
+
+    it('MM-160: reads the coast as it is once its temple is won beside its main setup, and no other game’s', () => {
+        const coast = readSceneData(oneRoomScene('mm', 'Z2_30GYOSON'), 'mm', 'Z2_30GYOSON');
+        expect(coast?.actors.get(0)?.map(a => a.x)).toEqual([0]);
+        expect(coast?.wonActors?.get(0)?.map(a => a.x)).toEqual([1]);
+        expect(readSceneData(oneRoomScene('oot', 'Z2_30GYOSON'), 'oot', 'Z2_30GYOSON')?.wonActors).toBeUndefined();
+    });
+
+    it('MM-162: takes from spring only the rooms the winter’s map draws', () => {
+        const DIR = 'scenes/shared/Z2_10YUKIYAMANOMURA2/';
+        const at = (x: number) => [{ id: 0x0055, pos: [x, 0, 0] as [number, number, number], params: 0 }];
+        const spring = {
+            [`${DIR}Z2_10YUKIYAMANOMURA2`]: sceneFile({ collision: `${DIR}col`, rooms: [`${DIR}room_0`, `${DIR}room_1`] }),
+            [`${DIR}room_0`]: roomFile('mm', at(7)),
+            [`${DIR}room_1`]: roomFile('mm', at(8)),
+        };
+        const village = readSceneData(oneRoomScene('mm', 'Z2_10YUKIYAMANOMURA', spring), 'mm', 'Z2_10YUKIYAMANOMURA');
+        expect([...(village?.wonActors ?? [])].map(([room, list]) => [room, list.map(a => a.x)])).toEqual([[0, [7]]]);
     });
 });

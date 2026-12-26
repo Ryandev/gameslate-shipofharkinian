@@ -12,6 +12,8 @@ import { CHEST_PLACES, HEART_PLACES, TOKEN_PLACES } from './data/check-names.js'
 import { pyIntBase0, pyIntDecimal, pyRe } from '../../shared/py-text.js';
 import { gsCollectedBy, ootChestCollectedBy, type BitCondition } from '../../zelda/live.js';
 import { OOT_CHEST_GI_LABELS } from '../../zelda/tools/data/actor-labels.js';
+import { grottoChestPin, OOT_GROTTO_CHEST_PLACES } from '../../zelda/tools/map/grotto-holes.js';
+import { findGivenHeartPin } from '../../zelda/tools/map/oot-given-pins.js';
 
 export const SOH_REPO = 'HarbourMasters/Shipwright';
 export const SOH_TAG = '9.1.2';
@@ -82,6 +84,8 @@ export interface CollectibleEntry {
     collectedBy?: BitCondition;
     needs?: string[][];
     when?: Condition;
+    /** its mark on that place's map */
+    pinId?: string;
 }
 
 const isVanilla = (l: Location): boolean =>
@@ -144,19 +148,25 @@ function buildLocations(
     locMap: LocMap,
 ): Map<string, LocationNotes> {
     const byScene = new Map<string, LocationNotes>();
+    const atHoles: Array<{ place: string; pinId: string; note: CheckNote }> = [];
     for (const l of parsed.locs) {
         const sc = isVanilla(l) ? parsed.scenes.get(l.scene) : undefined;
         const pin = sc && notedPin(places, l, sc.num);
         if (!sc || !pin) continue;
         const notes = byScene.get(sc.key) ?? new Map<string, CheckNote>();
         byScene.set(sc.key, notes);
-        if (!notes.has(pin.id)) notes.set(pin.id, withNeeds<CheckNote>({ name: pin.name }, parsed, l, sc.num));
+        const note = withNeeds<CheckNote>({ name: pin.name }, parsed, l, sc.num);
+        const hole = l.kind === 'chest' ? holePlaceOf(sc.num, l.flag) : undefined;
+        if (hole !== undefined) atHoles.push({ place: hole, pinId: grottoChestPin(l.flag), note });
+        else if (!notes.has(pin.id)) notes.set(pin.id, note);
     }
     const locations = new Map<string, LocationNotes>();
     for (const [lid, sc] of locMap) {
         const bucket = byScene.get(sc);
         if (bucket) locations.set(lid, bucket);
     }
+    for (const { place, pinId, note } of atHoles)
+        locations.set(place, new Map([...(locations.get(place) ?? []), [pinId, note]]));
     return locations;
 }
 
@@ -327,13 +337,52 @@ function entryIdParts(raw: RawEntry, n: number): [number, number] {
     }
 }
 
+const GROTTOS = 0x3e;
+
+/* the place whose hole leads to a grotto's chest, where the grotto is shared by several (OOT-161) */
+const holePlaceOf = (scene: number, flag: number): string | undefined =>
+    scene === GROTTOS ? OOT_GROTTO_CHEST_PLACES.get(flag) : undefined;
+
+/* a heart the game ties to no flag the pack reads is won where another pin already stands */
+const UNTRACKED_HEART_PINS: ReadonlyMap<number, string> = new Map([
+    [53, 'act_r0_1'], // the lady who lost her dog
+    [73, 'fishing'],
+    [93, 'archery'],
+]);
+
+type PinLink = Pick<CollectibleEntry, 'locationId' | 'pinId'>;
+
+/* where a row's mark is, for "Show on map" (OOT-160): a place with no map has none */
+function pinLink(raw: RawEntry): PinLink {
+    if (raw.locationId === undefined) return {};
+    const here = (pinId: string | undefined): PinLink => ({
+        locationId: raw.locationId,
+        ...(pinId === undefined ? {} : { pinId }),
+    });
+    switch (raw.track) {
+        case 'gs':
+            return here(`gs_${raw.area}_${raw.mask}`);
+        case 'chest': {
+            const hole = holePlaceOf(raw.scene, raw.flag);
+            return hole === undefined ? here(`chest_${raw.flag}`) : { locationId: hole, pinId: grottoChestPin(raw.flag) };
+        }
+        case 'collect':
+            return findGivenHeartPin(`collect_${raw.scene}_${raw.flag}`) ?? here(`heart_c${raw.flag}`);
+        case 'itemGetInf':
+        case 'event':
+            return findGivenHeartPin(`${raw.track}_${raw.flag}`) ?? here(undefined);
+        case 'untracked':
+            return here(UNTRACKED_HEART_PINS.get(raw.scene));
+    }
+}
+
 function toEntry(raw: RawEntry, kind: string, n: number): CollectibleEntry {
     const [a, b] = entryIdParts(raw, n);
     const cond = collectedBy(raw);
     return {
         id: `${kind}-${raw.scene}-${a}-${b}`,
         name: raw.name,
-        ...(raw.locationId ? { locationId: raw.locationId } : {}),
+        ...pinLink(raw),
         locationName: raw.sceneName,
         ...(cond ? { collectedBy: cond } : {}),
         ...(raw.needs === undefined ? {} : { needs: raw.needs }),

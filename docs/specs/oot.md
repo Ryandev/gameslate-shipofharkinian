@@ -431,3 +431,12 @@
   time and read limits: past four minutes of a pack's pictures its other ones are the game's own. All that a pack can make
   slow counts: opening it, and unpacking, decoding and scaling its pictures. A pack whose list of files is over 16 MB isn't read. _(#14, the lead,
   2026-12-26: a pack of 1024 px pictures ran a map past ten minutes, and it was lost)_
+- **OOT-160** Every Gold Skulltula, Piece of Heart and chest on Items' lists opens the Map on a mark of its own, ticked as its
+  row is. A Skulltula that something hides is marked there: soft soil, a tree to roll into, a crate. A heart somebody gives, or
+  a game is won for, is marked beside whoever gives it, as MM-160. The three hearts the pack reads no flag for open on the pond,
+  the archery and the dog's owner, with nothing to tick. Only Mido's chests have none, for his house has no map; that list only
+  gets shorter. _(the lead, 2026-12-26)_
+- **OOT-161** The holes in the ground are on the Map. Several lead to one same grotto, whose chest is another's for each: that
+  chest is marked at its hole, named and ticked as a chest, with what opens the hole. Any other open hole is a way out, seen
+  from the start. Any other hidden one is a secret at every spoiler level that keeps secrets, for the game never keeps that it
+  was found. _(the lead, 2026-12-26)_

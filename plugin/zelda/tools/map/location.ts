@@ -8,18 +8,23 @@ import type { Affine } from './affine.js';
 import { bossPins } from './boss-pins.js';
 import { calibrationLandmarks, pickCalibrationTriple } from './calibration.js';
 import { foggedDrawing, layerDrawing, shadedDrawing } from './floorplan.js';
+import { onClearSpot } from './clear-spot.js';
 import { cellRooms, layerFog, pinOnLayer } from './fog.js';
 import type { LayerFog } from './fog.js';
 import { sceneGeometry } from './geometry.js';
 import type { SceneGeom } from './geometry.js';
 import type { WayOutPlace } from './exit-pins.js';
-import { floorEnds, heightsOf } from './heights.js';
+import { floorEnds, heightAt, heightsOf } from './heights.js';
 import { nameFloors, roomFloors } from './floor-names.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
+import { mmItemPins } from './mm-item-pins.js';
 import { isWalkedExit, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
+import { mmGivenHearts } from './mm-given-hearts.js';
 import { roomOf } from './floors.js';
 import type { Triangle } from './floors.js';
+import { holePins } from './grotto-holes.js';
+import { ootGivenHearts, ootHiddenTokens } from './oot-given-pins.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { navInCells, sceneCrossings, sceneNavs } from './nav.js';
 import { ootGoalPins, ootKeyPins, ootPrizePins } from './oot-spawn-pins.js';
@@ -184,10 +189,21 @@ function sceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): MapLandmark[] {
           ];
 }
 
-/* keys no chest in a room's list holds, who gives a prize and where a step ends: each stands or hangs in the room that lists it */
-function roomBoundPins({ game, sceneNum, data }: Ctx): MapLandmark[] {
-    const setups = [data.actors, data.otherSetupActors];
-    return game === 'mm' ? [] : [...ootKeyPins(sceneNum, setups), ...ootPrizePins(setups), ...ootGoalPins(setups)];
+/* every setup of the place Link plays in, the one a temple's win brings with them */
+const setupsOf = ({ game, data }: Ctx) =>
+    game === 'mm'
+        ? [data.actors, ...(data.wonActors ? [data.wonActors] : [])]
+        : [data.actors, data.otherSetupActors];
+
+/* holes in the ground, keys no chest in a room's list holds, who gives a prize and where a step ends: each is in the
+ * room that lists it */
+function roomBoundPins(ctx: Ctx): MapLandmark[] {
+    const { game, sceneNum, data } = ctx;
+    const setups = setupsOf(ctx);
+    const holes = holePins({ game, exits: data.exits, setups });
+    return game === 'mm'
+        ? holes
+        : [...holes, ...ootKeyPins(sceneNum, setups), ...ootPrizePins(setups), ...ootGoalPins(setups)];
 }
 
 /* the layers a scene-wide pin may go on: its room's where every room has a map of its own; else those
@@ -210,10 +226,38 @@ function layersFor({ data }: Ctx, layers: readonly BuiltLayer[], { cell, world }
 const layerOf = (ctx: Ctx, layers: readonly BuiltLayer[], at: WayOutPlace): BuiltLayer | undefined =>
     layerForPin(layersFor(ctx, layers, at), at.world);
 
+/* what somebody gives, whose own pin is already where they stand, and what lies where something else may be marked */
+function besidePins(ctx: Ctx): MapLandmark[] {
+    const { game, spec, sceneNum, data } = ctx;
+    const setups = setupsOf(ctx);
+    return game === 'mm'
+        ? [...mmItemPins(sceneNum, data.actors), ...mmGivenHearts(spec.id, setups)]
+        : [...ootHiddenTokens(setups), ...ootGivenHearts(spec.id, setups)];
+}
+
+/* a step up or down is still the same floor */
+const SAME_FLOOR = 40;
+
+/* whether a layer has ground at a height, the bed of its water too */
+function floorOn({ scene }: Ctx, { plan }: BuiltLayer): (world: MapLandmark['world']) => boolean {
+    const ground = plan.rooms.flatMap(r => [...(scene.floors.byRoom.get(r) ?? []), ...(scene.floors.submerged.get(r) ?? [])]);
+    return ([x, y, z]) =>
+        ground.some(t => {
+            const height = heightAt(t, x, z);
+            return height !== undefined && Math.abs(height - y) <= SAME_FLOOR;
+        });
+}
+
 function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
     for (const pin of [...sceneWidePins(ctx, layers), ...roomBoundPins(ctx)]) {
         const on = layerOf(ctx, layers, pin);
         on?.layer.landmarks.push(pinOnLayer(pin, on.fog));
+    }
+    for (const pin of besidePins(ctx)) {
+        const on = layerOf(ctx, layers, pin);
+        if (!on) continue;
+        const beside = onClearSpot(pin, { affine: on.affine, marks: on.layer.landmarks, margin: PIN_MARGIN, hasFloor: floorOn(ctx, on) });
+        on.layer.landmarks.push(pinOnLayer(beside, on.fog));
     }
 }
 

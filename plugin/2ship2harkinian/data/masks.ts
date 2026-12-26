@@ -222,6 +222,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         region: 'Great Bay Coast',
         timing: 'Any Day',
         use: 'Turns you into a Zora: swim fast, walk along the sea bed, throw both arm fins, and raise an electric shield.',
+        at: { locationId: 'great_bay_coast', pinId: 'mikaus_grave' },
         hint: 'Push weak-floating Mikau ashore near the Marine Research Lab and heal his sorrow with the Song of Healing.',
     },
     fierce_deity_mask: {
@@ -241,6 +242,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         region: 'Post Office → East Clock Town',
         timing: 'Night 3 (6:00 PM – 6:00 AM)',
         use: 'Wear it and look into a postbox to take out what is inside.',
+        /* the Milk Bar's door, which he waits outside */
+        at: { locationId: 'east_clock_town', pinId: 'ex_13' },
         hint: 'Give the Special Delivery to Mama to the Postman on Final Night, then follow him outside the Milk Bar after he delivers it.',
     },
     all_night_mask: {
@@ -342,6 +345,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         region: 'Romani Ranch → Milk Road',
         timing: 'Night 1 (2:30 AM) + Night 2 (6:00 PM)',
         use: 'Shows you are a member: it gets you into the Milk Bar after ten at night.',
+        /* where she stands once the milk is through */
+        at: { locationId: 'romani_ranch', pinId: 'act_r0_2' },
         hint: "Defend Romani's barn from ghosts on Night 1, then ride shotgun on Cremia's wagon at 6:00 PM on Night 2 and fend off the Gorman bandits.",
     },
     circus_leaders_mask: {

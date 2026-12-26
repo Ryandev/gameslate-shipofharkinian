@@ -52,16 +52,19 @@ function keyFlag({ id, params }: ActorSpawn): number | undefined {
 
 const EN_GE1 = 0x0138;
 const GE1_ARCHERY = 0x45;
+const FISHING = 0x00fe;
 const EN_DNT_NOMAL = 0x01a3;
 const WOODS_TARGET_WON = 0x1d;
 
 /** Who gives a bigger quiver or seed bag, where no other pin says so: the woman of the horseback
- * archery, there once the Gerudo let Link in, and the Lost Woods' hanging target. */
+ * archery, there once the Gerudo let Link in, the fishing pond, and the Lost Woods' hanging target. */
 export const ootPrizePins = (setups: Setups): MapLandmark[] =>
     onePinEach(setups, a => {
         const at: Pick<MapLandmark, 'world' | 'kind'> = { world: [a.x, a.y, a.z], kind: 'poi' };
         if (a.id === EN_GE1 && (a.params & 0xff) === GE1_ARCHERY)
             return { ...at, id: 'archery', label: 'Horseback Archery' };
+        /* the pond itself: it is spawned before its man and its fish */
+        if (a.id === FISHING) return { ...at, id: 'fishing', label: 'Fishing' };
         if (a.id === EN_DNT_NOMAL)
             return { ...at, id: 'woods_target', label: 'Hanging Target', collectedBy: ootItemGetInf(WOODS_TARGET_WON) };
         return undefined;

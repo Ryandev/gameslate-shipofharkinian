@@ -17,6 +17,8 @@ export interface SceneData {
     actors: Map<number, ActorSpawn[]>;
     /** room number → its actors in the other setups the player walks in (`PLAYED_SETUPS`) */
     otherSetupActors: Map<number, ActorSpawn[]>;
+    /** room number → its actors once the place's temple is won, where that brings somebody (`ONCE_WON`) */
+    wonActors?: Map<number, ActorSpawn[]>;
     /** the scene's doors between rooms (its transition actors) */
     transitionActors: TransitionActor[];
     /** where the player may enter the scene */
@@ -125,6 +127,33 @@ export function readActorLists(base: O2rArchive, game: ZeldaGame, sceneKey: stri
     });
 }
 
+/*
+ * What a place becomes once its temple is won, where somebody is in it only then: the same ground, in a scene of
+ * its own (the winter village's spring) or in the setup Play_Init takes from then on (the coast's), by its number.
+ */
+const ONCE_WON: Readonly<Record<string, { scene: string } | { setup: number }>> = {
+    Z2_10YUKIYAMANOMURA: { scene: 'Z2_10YUKIYAMANOMURA2' },
+    Z2_30GYOSON: { setup: 1 },
+};
+
+function wonActorsOf(base: O2rArchive, game: ZeldaGame, sceneKey: string, roomsDrawn: number): Map<number, ActorSpawn[]> | undefined {
+    const won = game === 'mm' ? ONCE_WON[sceneKey] : undefined;
+    if (!won) return undefined;
+    const key = 'scene' in won ? won.scene : sceneKey;
+    const dir = sceneFolder(base, key);
+    if (!dir) return undefined;
+    const { rooms } = readSceneCommands(mustRead(base, `${dir}${key}`), game);
+    const actorsIn = (room: string): ActorSpawn[] => {
+        const main = readSceneCommands(mustRead(base, room), game);
+        if ('scene' in won) return main.actors;
+        const setup = main.alternateHeaders[won.setup - 1];
+        /* a room without that setup is played in its main one */
+        return setup ? readSceneCommands(mustRead(base, setup), game).actors : main.actors;
+    };
+    /* spring opens a room the winter's map has no ground for: a mark there would float beside the map */
+    return new Map(rooms.slice(0, roomsDrawn).map((room, n) => [n, actorsIn(room)]));
+}
+
 /** Undefined when the archive has no such scene. */
 export function readSceneData(
     base: O2rArchive,
@@ -154,10 +183,12 @@ export function readSceneData(
         roomBoxes.set(n, box);
         roomVertices.set(n, verticesByPlace(vertices));
     });
+    const wonActors = wonActorsOf(base, game, sceneKey, scene.rooms.length);
     return {
         collision: readCollision(mustRead(base, scene.collision)),
         actors,
         otherSetupActors,
+        ...(wonActors ? { wonActors } : {}),
         transitionActors: scene.transitionActors,
         starts: scene.starts,
         spawns: scene.spawns,

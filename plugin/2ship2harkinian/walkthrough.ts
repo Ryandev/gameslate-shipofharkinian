@@ -153,6 +153,7 @@ export const walkthrough: Walkthrough = {
                     text: 'Blow a bubble at the Skull Kid as he floats over the roof: hold B until it is big, then let go. He drops your ocarina: walk over and take it.',
                     done: OCARINA,
                     locationId: 'clock_tower_rooftop',
+                    pinId: 'ocarina',
                 },
                 {
                     id: 'first_song_of_time',

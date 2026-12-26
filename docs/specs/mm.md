@@ -386,3 +386,17 @@
   until the player turns it on, and that with no list saved (4.0.2 has none) packs go by name, in any letter case, the last
   winning. _(with OOT-148, 2026-12-26)_
 - **MM-152** A damaged or lying picture in a texture pack is the game's own, as OOT-149. _(with OOT-149, 2026-12-26)_
+- **MM-160** A Piece of Heart somebody gives, or a game is won for, has a mark beside whoever gives it, named for it
+  ("Piece of Heart: The bank"), which ticks as its row on Items' list does and opens from it. It follows the marks of the
+  hearts that lie about, their spoiler rules and switch included. Never one mark on another: two stories at one
+  grandmother are two marks. What could be had at several places (a postbox, Keaton's grass) has one, in the place its row
+  names. Whoever is there only once a temple is won is marked where they are then: the frogs' choir, and the
+  fisherman on his island. The Gossip Stones' has none, for it comes from whichever of
+  four grottos is sung to last; the list of those without only gets shorter. _(the lead, 2026-12-26)_
+- **MM-161** What no chest or person of the map stands for is marked where the game puts it: the ocarina the Skull Kid drops
+  on the tower, the spot Mikau is laid to rest, where the Zora Mask is given, each Zora Egg still to take, and the three
+  Magical Mushrooms. An item's Show on map opens there, or on the way in to where it is given (the inn's door for the
+  letter, the Milk Bar's for the Postman's Hat). Only the sword Link starts with and the seven eggs have none.
+  _(the lead, 2026-12-26)_
+- **MM-162** The holes in the ground are on the Map, as OOT-161. One that is among the place's own exits is named by where it
+  leads. One in ground only spring has, which the map doesn't draw, has no mark. _(with OOT-161, 2026-12-26)_

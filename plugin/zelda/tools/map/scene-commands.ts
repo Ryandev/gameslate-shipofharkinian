@@ -15,6 +15,9 @@ const RESOURCE_HEADER_BYTES = 64;
 /** MM's actor entries carry rotation flags above the id. */
 export const MM_ACTOR_ID_MASK = 0x1fff;
 
+/** The turn in one of MM's raw rotation words: the seven bits below it say other things. */
+export const mmTurnOf = (word: number): number => (word >> 7) & 0x1ff;
+
 /** One actor spawn: its id (MM's with flag bits), position, raw x and z rotation words and params. */
 export interface ActorSpawn {
     id: number;

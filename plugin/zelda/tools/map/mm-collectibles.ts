@@ -6,6 +6,7 @@ import {
     MM_SAVED_COLLECT_FLAGS,
     MM_SAVED_SWITCH_FLAGS,
 } from '../../live.js';
+import { mmTurnOf } from './scene-commands.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 /*
@@ -38,8 +39,6 @@ const DROP_STRAY_FAIRY = 0x11;
 const DROP_HEART_PIECE = 0x0c;
 /* Actor_SpawnEntry's "z rotation is a plain number" id bit; its value sits above the low 7 bits */
 const PLAIN_ROT_Z = 0x2000;
-const ROT_SHIFT = 7;
-const ROT_MASK = 0x1ff;
 const TSUBO_ROT_SKULLTULA = 2;
 
 type Tracked = Required<Pick<MapLandmark, 'id' | 'collectedBy'>>;
@@ -86,7 +85,7 @@ function placedFairy(params: number): MmCollectible | undefined {
 }
 
 function inPot({ id, rotZ, params }: ActorSpawn): MmCollectible | undefined {
-    const rot = (rotZ >> ROT_SHIFT) & ROT_MASK;
+    const rot = mmTurnOf(rotZ);
     if ((id & PLAIN_ROT_Z) !== 0 && rot === TSUBO_ROT_SKULLTULA) return token(' (in a pot)', params);
     return heldFairy(' (in a pot)', params & 0x3f, (params >> 9) & 0x7f);
 }
