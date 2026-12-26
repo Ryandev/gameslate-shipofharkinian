@@ -145,9 +145,9 @@ describe.each(['oot', 'mm'] as const)('every place of %s drawn whole, from its a
         if (!ARCHIVES.oot) throw new Error('no archive');
         const input = archiveInput(ARCHIVES.oot);
         const resources = ZeldaResources.open([input], 'oot', input);
-        const { spec, map, whole } = locationMap(resources, 'oot', 'deku_tree_boss');
+        const { spec, map, whole, data } = locationMap(resources, 'oot', 'deku_tree_boss');
         if (!map || !whole) throw new Error('the lair has a floor');
-        const picture = buildLayer(resources, layerTask(spec.scene, map, 0), wholeBatches(resources, spec.scene, whole)).find(
+        const picture = buildLayer(resources, layerTask(spec.scene, map, 0), wholeBatches(resources, spec.scene, whole), data.collision).find(
             o => o.kind === 'image' && o.purpose === 'map',
         );
         if (picture?.kind !== 'image') throw new Error('the lair has a picture');

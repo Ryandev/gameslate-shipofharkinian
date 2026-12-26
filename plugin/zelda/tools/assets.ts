@@ -34,7 +34,7 @@ import { withWaterPainted } from './water-top.js';
 import { paintedScene, standsIn } from './backdrop.js';
 import { DrawnGround, floorsApart, withoutLids, type Apart } from './scene-ground.js';
 import { SceneGrid } from './scene-grid.js';
-import { withoutPits } from './pits.js';
+import { depthsOf } from './pits.js';
 import { sceneryOf } from './scenery.js';
 import { withoutEaves } from './eaves.js';
 import { roomBeforeLair, withoutRoomBefore } from './lair.js';
@@ -220,7 +220,7 @@ function buildRenders(resources: ZeldaResources, game: ZeldaGame, locId: string)
     const drawn = map.layers.flatMap((_, i) => {
         const task = layerTask(spec.scene, map, i);
         const batches = whole ? wholeBatches(resources, spec.scene, whole) : layerBatches(resources, task, data.collision);
-        return buildLayer(resources, task, batches);
+        return buildLayer(resources, task, batches, data.collision);
     });
     if (!drawn.length) return [];
     return [...drawn, { kind: 'location', id: locId, location: map.location }];
@@ -236,7 +236,7 @@ export function wholeBatches(resources: ZeldaResources, sceneKey: string, { data
 /* A layer's triangle batches in drawing order: a whole scene's collision underlay first, then
  * each entry list's triangles, translucent batches last. */
 export function layerBatches(resources: ZeldaResources, task: LayerTask, collision: Collision): Batch[] {
-    const drawn = withoutPits(drawnBatches(resources, task, collision), task, collision);
+    const drawn = drawnBatches(resources, task, collision);
     const rooms = roomFiles(resources.base, task.sceneKey, task.rooms);
     const sub = rooms.length && task.wholeScene ? collisionSubfloor(resources.base, task.sceneKey) : [];
     return sub.length ? [{ translucent: false, tris: sub }, ...drawn] : drawn;
@@ -262,10 +262,12 @@ export function buildLayer(
     resources: ZeldaResources,
     task: LayerTask,
     batches: readonly Batch[],
+    collision: Collision,
 ): AssetOutput[] {
     if (!batches.length) return [];
+    const { picture, tilt } = depthsOf(batches, task, collision);
     const outputs: AssetOutput[] = [];
-    const mesh = buildMesh(resources, batches, heightBandOf(task));
+    const mesh = buildMesh(resources, tilt, heightBandOf(task));
     if (mesh) {
         outputs.push(
             {
@@ -278,7 +280,7 @@ export function buildLayer(
             { kind: 'mesh', id: task.id, data: mesh.mesh, atlas: task.id },
         );
     }
-    const render = renderLayer(resources, task, batches);
+    const render = renderLayer(resources, task, picture);
     if (render) {
         outputs.push({
             kind: 'image',

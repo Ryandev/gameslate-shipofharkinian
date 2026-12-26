@@ -3,7 +3,7 @@ import { isProduct, meanTexel, mixedTexture } from './mixed-texture.js';
 import type { RgbaImage } from './otex.js';
 import { BILINEAR, resample, roundHalfEven } from './resample.js';
 import type { Texture, ZeldaResources } from './resources.js';
-import type { Batch, SceneTriangle } from './scene.js';
+import { TILT_ABOVE, TILT_BELOW, type Batch, type SceneTriangle } from './scene.js';
 
 /*
  * A map layer as WebGL geometry (`meshes/<id>.bin`, GS3D) and its texture atlas: the Python's
@@ -180,7 +180,7 @@ function gather(atlas: Atlas, batches: readonly Batch[], band: [number, number] 
         bounds: { min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] },
     };
     /* a looser band than the map's, so the floor's walls rise when tilted */
-    const slice: [number, number] | null = band ? [band[0] - 90, band[1] + 220] : null;
+    const slice: [number, number] | null = band ? [band[0] - TILT_BELOW, band[1] + TILT_ABOVE] : null;
     for (const batch of batches) {
         for (const t of batch.tris) addTriangle(g, t, batch.translucent, slice);
     }

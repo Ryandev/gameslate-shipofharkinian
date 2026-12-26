@@ -23,6 +23,9 @@ export interface LayerTask {
 }
 
 export const BAND_SLACK = 45;
+/** Tilt draws this much farther below the band, and above it, so that a floor's walls stand. */
+export const TILT_BELOW = 90;
+export const TILT_ABOVE = 220;
 
 /**
  * The heights a layer draws; null for all. Its rooms already say which floor they are on, so only what

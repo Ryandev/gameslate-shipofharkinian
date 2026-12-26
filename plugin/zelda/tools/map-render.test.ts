@@ -58,7 +58,7 @@ describe('map layers', () => {
     it('draws a layer exactly as the Python renderer does', () => {
         const zip = file('oot.o2r', 'layer-test.zip');
         const res = ZeldaResources.open([zip], 'oot', zip);
-        const outputs = buildLayer(res, fixtureTask(), layerBatches(res, fixtureTask(), emptyCollision));
+        const outputs = buildLayer(res, fixtureTask(), layerBatches(res, fixtureTask(), emptyCollision), emptyCollision);
         const map = outputs.find(o => o.kind === 'image' && o.purpose === 'map');
         const atlas = outputs.find(o => o.kind === 'image' && o.purpose === 'atlas');
         const mesh = outputs.find(o => o.kind === 'mesh');

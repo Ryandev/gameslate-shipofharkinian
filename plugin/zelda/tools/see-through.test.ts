@@ -55,7 +55,7 @@ function built(shapes: readonly FixtureShape[], floors = FLOOR, more: Record<str
     if (!map || !whole) throw new Error('the room has a floor');
     const task = layerTask(spec.scene, map, 0);
     const batches = wholeBatches(res, spec.scene, whole);
-    const picture = buildLayer(res, task, batches).find(o => o.kind === 'image' && o.purpose === 'map');
+    const picture = buildLayer(res, task, batches, data.collision).find(o => o.kind === 'image' && o.purpose === 'map');
     if (picture?.kind !== 'image') throw new Error('the room has a picture');
     const [a, , tx, , d, ty] = task.affine;
     const scale = picture.width / task.viewBox[0];

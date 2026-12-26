@@ -347,5 +347,7 @@
   pin. Ways to one place that stand apart, as two doors of a shop do, keep a pin each. _(a player's-eye review,
   2026-12-26: "Exit to Zora's River" twice, almost on one spot, in Hyrule Field)_
 - **OOT-132** On a place of several floors, the detailed map draws all that a floor's rooms have a floor to: a pipe or a
-  shaft down from a room is painted to its bottom, as Outline draws it. A pit Link is lost in stays a hole. _(with MM-132,
-  2026-12-26: the hall behind the statue in the Spirit Temple was empty)_
+  shaft down from a room is painted to its bottom, as Outline draws it. A pit Link is lost in stays a hole there. Tilt
+  shows its walls too, as far down as a floor's other walls go, and all the walls of a shaft that has a floor; a floor
+  down there with no wall of its own isn't in it, as it would hang by itself. _(with MM-132, 2026-12-26: the hall behind
+  the statue in the Spirit Temple was empty; then the walls of a pit in Dodongo's Cavern were gone in Tilt)_
