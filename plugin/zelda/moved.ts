@@ -8,9 +8,13 @@ import type { CollectibleEntry, Condition, ReferenceEntry } from '@gameslate/sdk
 export const MOVED: Condition = { flag: 'things_moved' };
 export const NOT_MOVED: Condition = { not: MOVED };
 
-/* With no save read the flag is unknown, and a row whose `when` is unknown is drawn: beside the one it stands in
- * for, on the title screen. So a stand-in asks for a place too, and there the decoders give this one. */
-const STANDS_IN: Condition = { all: [MOVED, { not: { at: 'file_select' } }] };
+/*
+ * A row whose `when` reads unknown is drawn, so a row that stands in for another needs a `when` that is false, not
+ * unknown, where the flag isn't there. A flag can't give that, but a value the state does carry can: every state of
+ * the plain game says its variant, and the title screen its place. Never gate a stand-in on a flag alone.
+ */
+export const OFF_THE_TITLE: Condition = { not: { at: 'file_select' } };
+export const standsIn = (when: Condition): Condition => ({ all: [when, { not: { variant: 'vanilla' } }, OFF_THE_TITLE] });
 
 const both = (a: Condition, b: Condition | undefined): Condition => (b === undefined ? a : { all: [a, b] });
 
@@ -31,7 +35,7 @@ export const anywhere = (id: string, name: string, collectedBy: Condition): Coll
     locationName: 'Anywhere',
     where: 'This kind of file doesn’t keep things where the game put them.',
     collectedBy,
-    when: STANDS_IN,
+    when: standsIn(MOVED),
 });
 
 const HOW_MANY = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'];
@@ -39,15 +43,13 @@ const HOW_MANY = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 export const howMany = (id: string, counter: string, most: number): CollectibleEntry[] =>
     HOW_MANY.slice(0, most).map((name, i) => anywhere(`${id}_${i + 1}`, name, { counter, gte: i + 1 }));
 
-/* what an entry says of getting the thing, apart from what the thing is and does; its notes add to it */
+/* what an entry says of getting the thing, apart from what the thing is and does */
 const OF_GETTING_IT = ['where', 'area', 'pinId', 'locationId', 'needs', 'needsText', 'reward'] as const;
-const TELLS = ['summary', 'uses', 'sequence', 'rows'] as const;
 
-/** An entry of the reference: as made, and beside it what is left of it where things are moved, if anything is.
- * `summary` is said there in place of one that tells how the thing is got. */
-export function asMadeOrMoved(e: ReferenceEntry, summary = e.summary): ReferenceEntry[] {
-    if (!OF_GETTING_IT.some(k => e[k] !== undefined)) return [e];
-    const { where: _w, area: _a, pinId: _p, locationId: _l, needs: _n, needsText: _t, reward: _r, notes: _o, ...what } = e;
-    const moved = { ...what, id: `${e.id}_moved`, ...(summary === undefined ? {} : { summary }), when: both(STANDS_IN, e.when) };
-    return [...asMade([e]), ...(TELLS.some(k => moved[k] !== undefined) ? [moved] : [])];
-}
+/**
+ * The reference's entries, those that say how a thing is got left out where things are moved. Nothing stands in for
+ * them there: Ref is drawn with no state at all too, where every entry is, whatever its `when`, so a second one of
+ * the same thing would be drawn beside the first.
+ */
+export const placesAsMade = (entries: readonly ReferenceEntry[]): ReferenceEntry[] =>
+    entries.flatMap(e => (OF_GETTING_IT.some(k => e[k] !== undefined) ? asMade([e]) : [e]));

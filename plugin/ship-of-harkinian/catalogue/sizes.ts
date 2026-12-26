@@ -2,7 +2,7 @@ import type { CollectibleEntry, CollectibleSet, Condition } from '@gameslate/sdk
 import { ootEventChkInf, ootItemGetInf } from '../../zelda/live.js';
 import { anySize, eitherOrder, sizeRow, type Giver, type Size, type Told } from '../../zelda/sizes.js';
 import { MASTER_QUEST, PLAIN_QUEST } from './master-quest.js';
-import { asMade } from '../../zelda/moved.js';
+import { asMade, standsIn } from '../../zelda/moved.js';
 
 /*
  * The sizes of the Wallet, the Quiver, the Bomb Bag and the Seed Bag, in our own words. Who gives them
@@ -116,7 +116,7 @@ function sizes({ counter, first, bigger, givers }: Upgrade): CollectibleEntry[] 
     const moved = sizeRow(counter, first.size, first.masterQuest);
     return [
         ...asMade([sizeRow(counter, first.size, first.plain)], PLAIN_QUEST),
-        ...asMade([{ ...moved, id: `${moved.id}_master_quest` }], MASTER_QUEST),
+        ...asMade([{ ...moved, id: `${moved.id}_master_quest` }], standsIn(MASTER_QUEST)),
         ...asMade(eitherOrder(counter, bigger, givers, GIVERS_READ)),
         ...anySize(counter, [first.size, ...bigger]),
     ];

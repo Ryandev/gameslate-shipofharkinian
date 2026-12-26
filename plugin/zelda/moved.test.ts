@@ -5,9 +5,14 @@ import {
     getActiveChips,
     getMissionProgress,
     getMissionStatus,
+    belongsNow,
+    layoutSlotViews,
+    referenceNow,
     isPinCollected,
     slotItemIds,
+    type Catalogue,
     type CollectibleEntry,
+    type Condition,
     type GameState,
     type PinRule,
     type ReferenceEntry,
@@ -150,17 +155,19 @@ describe('OOT-92, MM-92: no list or guide entry gives a Where or a Show on map',
         expect(new Set(built.map(l => l.id))).toEqual(new Set(file.game === 'oot' ? ['gold_skulltulas'] : []));
     });
 
-    it.each(MOVED_FILES)('$game, $kind: what a thing does is still told on Quest', file => {
+    it.each(MOVED_FILES)('$game, $kind: Quest keeps what says nothing of getting a thing', file => {
         const [state] = statesOf(file);
         if (!state) throw new Error('no state');
-        const songs = referenceDrawn(catalogueOf(file.game), state).flatMap(s => s.entries.filter(e => e.sequence));
-        expect(songs.length).toBeGreaterThan(9);
-        expect(songs.filter(e => !e.uses && !e.notes).map(e => e.id)).toEqual([]);
+        const cat = catalogueOf(file.game);
+        const kept = referenceDrawn(cat, state).flatMap(s => s.entries.map(e => e.id));
+        const placeless = cat.reference.flatMap(s => s.entries).filter(e => !tellsWhere(e)).map(e => e.id);
+        expect(placeless.length).toBeGreaterThan(9);
+        expect(kept).toEqual(expect.arrayContaining(placeless));
     });
 });
 
 describe('OOT-92, MM-92: a plain file, and one not read yet, say all they did', () => {
-    const standsIn = (id: string) => /_(moved|anywhere)$/.test(id);
+    const standsIn = (id: string) => /_anywhere$/.test(id);
     it.each(PLAIN_FILES)('$game', file => {
         const cat = catalogueOf(file.game);
         const title = inPlay(file, 0x51, { gameMode: 1, hasValidSave: false });
@@ -278,5 +285,64 @@ describe('OOT-93: the Gold Skulltulas card', () => {
     });
     it('is left out where the spiders’ flags aren’t read, never the tokens', () => {
         expect(card(RANDOMIZER, { gsTokens: 40, gsFlags: undefined })).toBeUndefined();
+    });
+});
+
+/*
+ * What each page draws, as "section | row", from a state or from none. Ref alone is drawn with no state read
+ * (the core's `referenceNow`); Items, Missions and a list's sheet draw no row until there is one.
+ */
+function drawnRows(cat: Catalogue, state: GameState | null): string[] {
+    const ctx = state ? createEvaluationContext(cat, state) : {};
+    const now = <T extends { when?: Condition | undefined }>(rows: readonly T[]) => rows.filter(r => belongsNow(r.when, state, ctx));
+    const ref = referenceNow(cat.reference, state, ctx).flatMap(s => s.entries.map(e => `Ref ${s.id} | ${e.title}`));
+    if (!state) return ref;
+    return [
+        ...ref,
+        ...now(cat.itemGuide ?? []).map(e => `item sheet | ${e.title}`),
+        ...cat.missions.map(m => `Missions ${m.section ?? m.group} | ${m.title}`),
+        ...cat.inventoryLayouts.flatMap(l => {
+            if (l.kind === 'slotGrid') return layoutSlotViews(l, state, ctx).map(v => `Items ${l.id} | ${v.id}`);
+            if (l.kind === 'counters') return l.counters.filter(id => state.counters?.[id] !== undefined).map(id => `Items ${l.id} | ${id}`);
+            return [];
+        }),
+        /* two rows of one name in two places are two things: a list heads each place */
+        ...cat.collectibles.flatMap(s => now(s.entries ?? []).map(e => `list ${s.id} | ${e.locationId ?? ''} ${e.where ?? ''} | ${e.name}`)),
+    ];
+}
+/* the lists whose every row's name is its own: a size, a heart, a bottle, whoever gives it */
+const twice = (rows: readonly string[]) => rows.filter((r, i) => rows.indexOf(r) !== i);
+const sizesTwice = (cat: Catalogue, state: GameState) =>
+    cat.collectibles
+        .filter(s => (s.entries ?? []).some(e => e.id.endsWith('_anywhere')))
+        .flatMap(s => twice(rowsDrawn(cat, s.entries ?? [], state).map(e => `${s.id} | ${e.name}`)));
+
+describe('OOT-128, MM-130: nothing is drawn twice, whether or not the save says its things are moved', () => {
+    const without = (state: GameState): GameState => {
+        const { things_moved: _, ...flags } = state.flags;
+        return { ...state, flags };
+    };
+    describe.each(PLAIN_FILES)('$game', file => {
+        const cat = catalogueOf(file.game);
+        const title = inPlay(file, 0x51, { gameMode: 1, hasValidSave: false });
+        const moved = MOVED_FILES.filter(f => f.game === file.game).flatMap(statesOf);
+        const played = statesOf(file);
+
+        it('with no state read, the flag not read, false or true, and on the title screen', () => {
+            expect(played.map(s => s.flags['things_moved'])).toEqual(played.map(() => false));
+            expect(moved.map(s => s.flags['things_moved'])).toEqual(moved.map(() => true));
+            for (const state of [null, title, without(title), ...played, ...played.map(without), ...played.map(s => ({ ...s, flags: {} })), ...moved]) {
+                expect(twice(drawnRows(cat, state))).toEqual([]);
+                if (state) expect(sizesTwice(cat, state)).toEqual([]);
+            }
+        });
+
+        it('a flag not read draws the plain game’s rows, and so does no state in Ref', () => {
+            for (const state of played) {
+                expect(drawnRows(cat, without(state))).toEqual(drawnRows(cat, state));
+                expect(drawnRows(cat, null)).toEqual(drawnRows(cat, state).filter(r => r.startsWith('Ref ')));
+            }
+            expect(drawnRows(cat, null).length).toBeGreaterThan(30);
+        });
     });
 });

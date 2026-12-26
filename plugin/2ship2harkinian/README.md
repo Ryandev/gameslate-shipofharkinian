@@ -139,7 +139,7 @@ panels:
 - **Can be wrong:** in a randomizer, the objectives the chat is given for an area still name what a dungeon holds in the plain game.
 - **Can be wrong:** where the enemies are shuffled, an enemy's pin is the plain game's. The live ones are read from the game.
 - **Can be wrong:** in a randomizer, a chest already taken shows as not taken again after the Song of Time, as the game clears its flag.
-- **Not supported:** randomizer files (the maintainer, 2026-12-12). One is told as a randomizer (MM-90), and the walkthrough is hidden (MM-56). A pin ticks by its own flag alone (MM-50, MM-91), the lists, the item sheets and Quest give no place (MM-92), and the Bombers' Notebook is left out (MM-93). An item's sheet is its name and tick alone until the core takes two guide entries an item (core #642) (`isMoved`, `decode.ts`; `zelda/moved.ts`). Not watched in play.
+- **Not supported:** randomizer files (the maintainer, 2026-12-12). One is told as a randomizer (MM-90), and the walkthrough is hidden (MM-56). A pin ticks by its own flag alone (MM-50, MM-91), the lists, the item sheets and Quest give no place, so Quest leaves out the songs and whatever else it would place (MM-92), and the Bombers' Notebook is left out (MM-93). An item's sheet is its name and tick alone until the core takes two guide entries an item (core #642) (`isMoved`, `decode.ts`; `zelda/moved.ts`). Not watched in play.
 - **Not supported:** builds other than 2S2H 4.0.2 on Linux x64 and the N64 US ROM (`NZSE.0`): Japanese/PAL N64 revisions and Windows 2S2H builds are not yet probed.
 
 ## Verification
