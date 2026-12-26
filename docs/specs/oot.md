@@ -270,6 +270,9 @@
 - **OOT-123** On Hybrid and Outline a sloping edge is drawn only where it is near Link's height, not the whole side of a
   hill or a root he is level with one end of. _(a player's look, 2026-12-25: white zigzags by the Deku Tree's meadow,
   seen from the village, were the tree's roots and the slope behind it)_
+- **OOT-124** Tilt gives every surface its own texture: where a map's don't all fit at full size, as with an HD
+  texture pack, they are made smaller together. _(the lead's question, 2026-12-26: with every texture at a pack's
+  size, 17 maps drew some surfaces plain)_
 - **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
