@@ -447,7 +447,7 @@ export const walkthrough: Walkthrough = {
                     /* the song's own Ref gate: the title names it */
                     revealWhen: { has: 'song_nocturne' },
                     title: 'Learn the Nocturne of Shadow',
-                    text: 'Walk into Kakariko from Hyrule Field: it is burning, and Sheik teaches it there. It warps you to the ledge outside the temple.',
+                    text: 'Walk into Kakariko Village from Hyrule Field: it is burning, and Sheik teaches it there. It warps you to the ledge outside the temple.',
                     done: { has: 'song_nocturne' },
                     locationId: 'hyrule_field',
                     pinId: 'ex_2',

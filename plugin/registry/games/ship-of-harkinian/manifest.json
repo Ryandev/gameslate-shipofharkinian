@@ -406,7 +406,48 @@
     },
     "kakariko_village": {
       "name": "Kakariko Village",
-      "act": "Death Mountain"
+      "act": "Death Mountain",
+      "reachedWhen": {
+        "any": [
+          {
+            "has": "medallion_shadow"
+          },
+          {
+            "all": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              },
+              {
+                "flag": "dodongo_opened"
+              },
+              {
+                "flag": "dodongo_clear"
+              },
+              {
+                "flag": "jabu_clear"
+              },
+              {
+                "has": "master_sword"
+              },
+              {
+                "has": "medallion_forest"
+              },
+              {
+                "has": "medallion_fire"
+              },
+              {
+                "has": "medallion_water"
+              }
+            ]
+          }
+        ]
+      }
     },
     "death_mountain_trail": {
       "name": "Death Mountain Trail",
