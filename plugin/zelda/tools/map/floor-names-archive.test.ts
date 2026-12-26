@@ -40,10 +40,10 @@ const TIMEOUT_MS = 120_000;
 describe.skipIf(!ARCHIVES.mm)("MM-69: Majora's Mask's floors by the mm.o2r in ZELDA_MM_O2R", () => {
     it('names every place of several floors', { timeout: TIMEOUT_MS }, () => {
         expect(floorsByPlace('mm')).toEqual({
-            woodfall_temple: '2F, 1F, 1F lower',
+            woodfall_temple: '2F, 1F, Lower 1F',
             snowhead_temple: '4F, 3F, B1-2F',
             great_bay_temple: '1F, B2-1F',
-            stone_tower_temple: '1F, 1F lower, B1',
+            stone_tower_temple: '1F, Lower 1F, B1',
             stone_tower_temple_inverted: '1F/2F, 1F',
             /* the game's map numbers no floors of these */
             ancient_castle_of_ikana: '2F+, B1/1F',
@@ -59,13 +59,13 @@ describe.skipIf(!ARCHIVES.oot)("OOT-58: Ocarina of Time's floors by the oot.o2r 
         expect(floorsByPlace('oot')).toEqual({
             deku_tree: '1F-3F, B2/B1',
             dodongos_cavern: '2F, 1F',
-            jabu_jabu: 'B1/1F, B1/1F lower',
+            jabu_jabu: 'B1/1F, Lower B1/1F',
             forest_temple: '2F, B1-2F, B2',
             fire_temple: '4F, 2F/3F/5F, 1F/2F/5F',
             water_temple: '2F/3F, 1F, B1/1F',
             spirit_temple: '4F, 2F/3F, 1F',
             shadow_temple: 'B2/B1, B2, B4/B3',
-            ice_cavern: '1F, 1F lower',
+            ice_cavern: '1F, Lower 1F',
             /* the game's map numbers no floors of these */
             gerudo_training_ground: '2F+, B1/1F',
             inside_ganons_castle: '2F+, B1/1F',

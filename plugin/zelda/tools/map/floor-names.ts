@@ -140,7 +140,7 @@ export function nameFloors(layers: readonly LayerPlan[], floors: ReadonlyMap<num
     const taken = new Set<string>();
     return layers.map((layer, i) => {
         const name = nameOf(on[i] ?? new Set());
-        const free = taken.has(name) ? `${name} lower` : name;
+        const free = taken.has(name) ? `Lower ${name}` : name;
         if (taken.has(free)) throw new Error(`three floors are all ${name}`);
         taken.add(free);
         return { ...layer, name: free };

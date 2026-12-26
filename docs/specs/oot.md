@@ -204,7 +204,7 @@
   _(2026-12-25: Kakariko Village's grey patch)_
 - **OOT-58** Each floor of a dungeon's map is named by the floors the game's pause map says its rooms are on:
   one ("1F"), two or more that don't follow on ("B1/1F", "2F/3F/5F"), or three or more that do ("B1-2F").
-  A tall room counts as the floor it is drawn at. Where two of ours have one name, the lower is "1F lower".
+  A tall room counts as the floor it is drawn at. Where two of ours have one name, the lower is "Lower 1F" (the word first: "1F lower" read as "1Flower" in a small tag; the maintainer, 2026-12-26).
   How the rooms are split into floors doesn't change. A place the pause map numbers no floors of
   (Ganon's Castle and Tower, the Gerudo Training Ground, the Lost Woods, Dampé's grave) keeps `B1/1F`, `2F`,
   `3F+` or `2F+`, by height. _(the maintainer, 2026-12-25: the game's map has every room of our 2F and B1/1F

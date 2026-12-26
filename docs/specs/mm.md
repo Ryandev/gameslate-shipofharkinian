@@ -220,7 +220,7 @@
   and Show on map. Each is ticked by its giver's own flag or its chest, which the Song of Time keeps; the list is
   headed by the count of bottles held. _(the maintainer, 2026-12-25: "and bottles")_
 - **MM-69** Each floor of a temple's map is named by the floors the game's own map says its rooms are on, as
-  OOT-58: Woodfall Temple's are "2F", "1F" and "1F lower". A place whose floors the game doesn't number (the
+  OOT-58: Woodfall Temple's are "2F", "1F" and "Lower 1F". A place whose floors the game doesn't number (the
   Ancient Castle of Ikana, Pirates' Fortress, the Deku Shrine, the moon) keeps `B1/1F` and `2F+`, by height.
   _(the maintainer, 2026-12-25)_
 - **MM-70** Every door, staircase, hall, hole, ladder, vine and lift between two of our floors is a link in the
