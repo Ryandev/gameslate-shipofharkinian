@@ -18,7 +18,9 @@ import { counters, inventoryLayouts, items, TRADE_SEQUENCE } from './catalogue/i
 import { missions, missionSections } from './catalogue/missions.js';
 import { ITEM_SHEETS, PAGES, reference } from './catalogue/reference.js';
 import { withManual } from '../zelda/manual-pages.js';
+import { STEP_PICTURES } from './catalogue/step-pictures.js';
 import { walkthrough } from './catalogue/walkthrough.js';
+import { withStepPictures } from '../zelda/step-pictures.js';
 import { CARRIED_LAYOUT } from './catalogue/carried.js';
 import { CHEST_ITEMS, EQUIPMENT } from './catalogue/chests.js';
 import { HEARTS_SET } from './catalogue/hearts.js';
@@ -230,7 +232,7 @@ export const catalogue: Catalogue = withManual({
     collectibles,
     reference,
     itemGuide: ITEM_SHEETS,
-    walkthrough,
+    walkthrough: withStepPictures(walkthrough, STEP_PICTURES),
     chips,
     pinCategories: [{ id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' }],
     pinRules: [...MASTER_QUEST_PIN_RULES, ...chestItemRules(CHEST_ITEMS, AS_BUILT), ...ZELDA_ICON_RULES],

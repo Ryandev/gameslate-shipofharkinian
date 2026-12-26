@@ -43,6 +43,8 @@ import {
 import { itemEntries, mmManual } from './manual.js';
 import { BOMB_BAG_SIZES, QUIVER_SIZES, SIZE_SETS, WALLET_SIZES } from './sizes.js';
 import { SKULLTULA_SET } from './skulltulas.js';
+import { withStepPictures } from '../zelda/step-pictures.js';
+import { STEP_PICTURES } from './step-pictures.js';
 import { ENTERED_GREAT_BAY_COAST, ENTERED_SWAMP, getChapterReveal, walkthrough } from './walkthrough.js';
 import { mmWayOn } from './way-on.js';
 import {
@@ -728,5 +730,5 @@ export const catalogue: Catalogue = withManual({
     chips,
     pinCategories: [{ id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' }],
     pinRules,
-    walkthrough,
+    walkthrough: withStepPictures(walkthrough, STEP_PICTURES),
 }, { logo: 'game_logo', sections: PAGES });

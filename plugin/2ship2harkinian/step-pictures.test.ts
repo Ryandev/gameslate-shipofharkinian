@@ -9,6 +9,13 @@ import { walkthrough } from './walkthrough.js';
 const steps = walkthrough.chapters.flatMap(c => c.steps);
 
 describe('core #731: who or what each step shows', () => {
+    it("MM-153: gives the catalogue each step's pictures, and nothing to a step without", () => {
+        const given = catalogue.walkthrough?.chapters.flatMap(c => c.steps) ?? [];
+        expect(given.length).toBe(steps.length);
+        for (const s of given) expect(s.shows, s.id).toEqual(STEP_PICTURES[s.id]);
+        expect(given.filter(s => s.shows).length).toBe(Object.keys(STEP_PICTURES).length);
+    });
+
     it('has every step once: with its pictures, or with why it has none', () => {
         const ids = steps.map(s => s.id).sort();
         expect([...Object.keys(STEP_PICTURES), ...Object.keys(STEPS_WITHOUT_PICTURE)].sort()).toEqual(ids);

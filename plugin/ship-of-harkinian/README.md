@@ -10,7 +10,7 @@
 
 Map 22 of 31, Items 7 of 8, Missions 4 of 6, Manual 11 of 14, Chat 2 of 3
 
-Not in this game: Rivals and other players (Its races are single events, and there are no other players); Level and experience (There are no levels or experience); Optional bosses (Every boss is part of the story); Timeline (The game has no timetable of events)
+Not in this game: Rivals and other players (Its races are single events, and there are no other players); Level and experience (There are no levels or experience); Optional bosses (Every boss is part of the story); Timeline or best results (The game has no timetable of events)
 
 <!-- gameslate:game-support:end -->
 

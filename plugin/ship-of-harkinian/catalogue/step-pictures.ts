@@ -2,8 +2,8 @@ import type { StepPicture } from '../../zelda/step-pictures.js';
 
 /*
  * Who or what each walkthrough step is about, for Missions' picture cards (core #731): what the player
- * knows it by on getting there, and never more than the step's own title and text tell. Not in the
- * catalogue yet: the sdk's step gets its `shows` with the version that draws it.
+ * knows it by on getting there, and never more than the step's own title and text tell. The pack
+ * gives each step its entry as `shows` (`withStepPictures`).
  */
 export const STEP_PICTURES: Readonly<Record<string, readonly StepPicture[]>> = {
     kokiri_sword: [{ item: 'kokiri_sword' }],
