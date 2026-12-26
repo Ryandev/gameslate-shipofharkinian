@@ -42,7 +42,8 @@ jobs:
           test "$(node -p "require('./package.json').version")" = "$v"
       # what ships is what tools/wasm/ makes with the locked compiler: this catches a stale or altered
       # module, not a compiler that was tampered with
-      - run: yarn build --release release && yarn validate && node tools/build-wasm.mjs --check dist/shipofharkinian
+      # (`yarn node`: a fresh checkout has no node_modules, so a bare `node` finds no package)
+      - run: yarn build --release release && yarn validate && yarn node tools/build-wasm.mjs --check dist/shipofharkinian
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release

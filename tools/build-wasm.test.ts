@@ -44,4 +44,15 @@ describe('the WebAssembly module', () => {
         fs.writeFileSync(file, 'export function f(): i32 { return nothing; }');
         await expect(compileModule(file)).rejects.toThrow(/didn't compile/);
     });
+
+    /* GitHub's checkout has no node_modules: `yarn node` finds the compiler there, a bare `node` doesn't.
+     * It passed on every machine of ours and stopped the release of v0.8.34. */
+    it('is checked by the release through yarn, never by a bare node', () => {
+        const dir = path.join(import.meta.dirname, '../.github/workflows');
+        const calls = fs
+            .readdirSync(dir)
+            .flatMap(f => fs.readFileSync(path.join(dir, f), 'utf8').match(/(?:yarn )?\bnode tools\/\S+/g) ?? []);
+        expect(calls).toContain('yarn node tools/build-wasm.mjs');
+        expect(calls.filter(c => !c.startsWith('yarn '))).toEqual([]);
+    });
 });
