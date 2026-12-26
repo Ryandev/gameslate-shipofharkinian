@@ -26,6 +26,8 @@ import { BOTTLE_SET } from './bottles.js';
 import { asMade, NOT_MOVED, placesAsMade } from '../zelda/moved.js';
 import { STORY_SECTION_ID } from '../zelda/manual.js';
 import { anyFound, anyNamed, foundOnes, withManual, type ManualPage } from '../zelda/manual-pages.js';
+import { onScreenPage } from '../zelda/on-screen-page.js';
+import { MM_ON_SCREEN } from './data/on-screen.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
 import { HEARTS_FROM_PIECES, HEARTS_SET } from './heart-containers.js';
 import { PIECES_OF_HEART } from './hearts.js';
@@ -599,6 +601,7 @@ const PAGES: ManualPage[] = [
     { id: 'story', title: 'Story', kind: 'story', ref: 'backstory', soFar: STORY_SECTION_ID },
     { id: 'characters', title: 'Characters', kind: 'people', ref: 'people' },
     { id: 'controls', title: 'Controls', kind: 'controls', ref: 'how_to_play' },
+    onScreenPage(MM_ON_SCREEN),
     { id: 'three_days', title: 'The three days', kind: 'items', ref: 'cycle_persistence' },
     { id: 'songs', title: 'Songs', kind: 'moves', ref: 'songs', revealWhen: anyNamed(SONG_ENTRIES) },
     { id: 'masks', title: 'Masks', kind: 'items', ref: FOUND_MASKS.id, revealWhen: anyFound(FOUND_MASKS.entries) },

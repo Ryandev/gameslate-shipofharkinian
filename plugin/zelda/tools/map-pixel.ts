@@ -65,13 +65,16 @@ interface Prepared {
     b: Tri;
 }
 
-/** Everything one triangle's pixels share. */
-export interface TrianglePixels {
+/** Everything one triangle's pixels share, wherever it lies on the canvas. */
+export interface SurfacePixels {
     c: Canvas;
-    e: Edges;
     t: SceneTriangle;
     look: Look;
     pre: Prepared;
+}
+
+export interface TrianglePixels extends SurfacePixels {
+    e: Edges;
 }
 
 export function prepare(t: SceneTriangle): Prepared {
@@ -131,12 +134,23 @@ function sample(tex: Texture, s: number, t: number, [cms, cmt]: readonly [number
 
 /** One pixel: shade it, write it (opaque) or blend it (translucent); true when written. */
 export function shadePixel(px: TrianglePixels, x: number, y: number): boolean {
+    return cover(px.c, px.e, x, y) && write(px, y * px.c.w + x);
+}
+
+/** One pixel of a triangle placed elsewhere (scene-view.ts): its corners' weights there, and its height or
+ * nearness, more of which hides less; true when written. */
+export function shadeAt(px: SurfacePixels, at: number, weights: readonly [number, number, number], over: number): boolean {
+    if (over < (px.c.z[at] ?? 0) - DEPTH_SLACK) return false;
+    W.set(weights);
+    elev = over;
+    return write(px, at);
+}
+
+function write(px: SurfacePixels, at: number): boolean {
     const { c, look } = px;
-    if (!cover(c, px.e, x, y)) return false;
     const vtxA = f(blend(px.pre.a) / f(255));
     shadeInto(look, px.pre);
     colourInto(px, vtxA, look.flatAlpha ?? vtxA);
-    const at = y * c.w + x;
     if (look.mix) {
         mixed(look.mix, vtxA);
         return laidOver(c, at);
@@ -166,7 +180,7 @@ function shadeInto(look: Look, pre: Prepared): void {
 }
 
 /* the pixel's colour and alpha before writing, into RGBA */
-function colourInto(px: TrianglePixels, vtxA: number, eff: number): void {
+function colourInto(px: SurfacePixels, vtxA: number, eff: number): void {
     const { t, look } = px;
     if (look.tex) {
         texturedInto(px, look.tex, vtxA, eff);
@@ -199,7 +213,7 @@ function putTexel({ inputs }: Combiner, input: number, pixels: Uint8Array, at: n
     for (let i = 0; i < 4; i++) inputs[input + i] = (pixels[at + i] ?? 0) / 255;
 }
 
-function texturedInto(px: TrianglePixels, tex: Texture, vtxA: number, eff: number): void {
+function texturedInto(px: SurfacePixels, tex: Texture, vtxA: number, eff: number): void {
     const { t, look, pre } = px;
     const base = {
         s: f(f(blend(pre.s) * f(t.scaleS)) / f(32)),

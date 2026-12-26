@@ -78,6 +78,16 @@ describe('actorModel', () => {
         expect(actorModel(base, ['object_big', null], 'oot')?.calls.map(c => c.dl)).toEqual([DL]);
     });
 
+    it("OOT-143: ends a limb's list where the length before it says, not in the next path's length", () => {
+        const [near, far, body] = [`${DIR}/gNearDL`, `${DIR}/${'g'.repeat(48 - DIR.length - 3)}DL`, `${DIR}/gTwoLimb`];
+        /* 48 as a byte is the digit 0 */
+        expect(far).toHaveLength(48);
+        const lengths = [near.length, far.length].map(n => new Uint8Array(Uint32Array.of(n).buffer));
+        const two = Buffer.concat([lengths[0] ?? '', Buffer.from(near), lengths[1] ?? '', Buffer.from(far), new Uint8Array(6), Uint8Array.of(255, 255)].map(b => Buffer.from(b)));
+        const base = archive({ [`${DIR}/gSkel`]: skeleton(body), [body]: resource('BLSO', two), [near]: resource('TLDO', new Uint8Array()) });
+        expect(actorModel(base, ['object_big', null], 'oot')?.calls.map(c => c.dl)).toEqual([near]);
+    });
+
     const LIMB = `${DIR}/gBodyLimb`;
     const posedBy = (anim: Uint8Array | undefined) => {
         const files: Record<string, Uint8Array> = {

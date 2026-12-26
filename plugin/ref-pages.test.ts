@@ -30,8 +30,8 @@ const everything = (game: 'oot' | 'mm') => holdingEverything(plain(game), SOMEWH
 const pageTitles = (game: 'oot' | 'mm', s: GameState | null, level: 'left' | 'all' = 'left') =>
     offeredPages(catalogueOf(game), s, level).map(p => p.title);
 
-const OOT_PAGES = ['Story', 'Characters', 'Controls', 'Songs', 'Items', 'Quest status', 'Enemies', 'In dungeons', 'Secrets', 'Child and adult'];
-const MM_PAGES = ['Story', 'Characters', 'Controls', 'The three days', 'Songs', 'Masks', 'Items', 'Enemies', 'In temples', 'Bank and smithy'];
+const OOT_PAGES = ['Story', 'Characters', 'Controls', 'On screen', 'Songs', 'Items', 'Quest status', 'Enemies', 'In dungeons', 'Secrets', 'Child and adult'];
+const MM_PAGES = ['Story', 'Characters', 'Controls', 'On screen', 'The three days', 'Songs', 'Masks', 'Items', 'Enemies', 'In temples', 'Bank and smithy'];
 
 describe.each([['oot', OOT_PAGES], ['mm', MM_PAGES]] as const)('OOT-140, MM-140: the pages of Ref, %s', (game, all) => {
     const cat = catalogueOf(game);

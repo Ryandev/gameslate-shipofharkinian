@@ -381,13 +381,18 @@
   temple, for its name names the boss. The card is the same on every save, so a dungeon is named on it only where
   Link has been to it however he came to meet the enemy; the countries are named, and the rest are "later places".
   _(with OOT-137; the lead, 2026-12-26: no temple's name before Link has reached it)_
-- **OOT-140** Ref is the game's manual, page by page: Story, Characters, Controls, Songs, Items,
+- **OOT-140** Ref is the game's manual, page by page: Story, Characters, Controls, On screen, Songs, Items,
   Quest status, Enemies, In dungeons, Secrets, and Child and adult, which isn't named until the Master Sword is
   pulled. Songs is there from the first song and Quest status from its first thing, not a page of "?" before it, and Enemies from the first enemy or boss met. The tab is called Manual, and every page but
-  Story opens with a line saying what it holds. All that Ref said before is on one of them. _(the core's docs/specs/ref-manual.md, 2026-12-26)_
+  Story and On screen opens with a line saying what it holds. All that Ref said before is on one of them. _(the core's docs/specs/ref-manual.md, 2026-12-26)_
 - **OOT-141** Ref's Items page has only what Link has found, or has had and traded up from: what is still to find is
   neither shown nor counted there. It says what the item's slot says, so where the game's things are moved it says
   nothing. _(the lead, 2026-12-26, for the maintainer)_
 - **OOT-142** Controls says every button of the N64 pad that does something, and the moves on it: the back-flip, the
   side-hop, the dive, pushing a block, letting go of a ladder, the notes of the ocarina. Each is what the game's own code
   does. _(the lead, 2026-12-26)_
+- **OOT-143** Ref's On screen page says what each thing the game draws over play is, numbered on a picture of Kokiri
+  Forest as a new file has it: three hearts, no Rupees, no sword, empty C buttons. The picture is drawn on the player's PC
+  from their own `oot.o2r`, and the page says so; before a build has made it the numbers stand on an empty frame. Each
+  number is beside its thing and over none of its words or digits, on a phone too, and nothing there names what is still
+  to find. _(the lead, 2026-12-26, after the maintainer's notes on Castlevania's)_

@@ -86,6 +86,8 @@ export function drawnText(cat: Catalogue, state: GameState, level: SpoilerLevel)
     /* a page held back takes its name and its section with it; an entry is there while its `when` allows */
     const pages = offeredPages(cat, state, level);
     const onPages = sectionsOn(pages);
+    for (const page of pages)
+        if (page.kind === 'onScreen') add(`page ${page.id}`, [page.title, ...page.callouts.flatMap(c => [c.label, c.text])]);
     for (const sec of referenceNow(cat.reference, state, ctx).filter(r => onPages.has(r.id))) {
         add('page', pages.filter(p => p.kind !== 'onScreen' && p.ref === sec.id).map(p => p.title));
         add(`reference section ${sec.id}`, [sec.title, sec.badge, sec.intro]);

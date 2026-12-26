@@ -221,8 +221,8 @@ function drawTriangle(
     }
 }
 
-/* flat shade from the face normal, as the Python lights a token */
-function shadeOf(p: Array<[number, number, number]>): number {
+/** Flat shade from the face normal, as the Python lights a token. */
+export function shadeOf(p: Array<[number, number, number]>): number {
     const zero: [number, number, number] = [0, 0, 0];
     const [a, b, c] = [p[0] ?? zero, p[1] ?? zero, p[2] ?? zero];
     const [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -234,8 +234,8 @@ function shadeOf(p: Array<[number, number, number]>): number {
     return Math.max(0.72, Math.min(1.12, 0.78 + 0.26 * Math.abs(nz / nl) + 0.1 * (ny / nl)));
 }
 
-/* one pixel's colour: the texture's texel (or the primitive colour) times the shade */
-function texel(
+/** One pixel's colour: the texture's texel (or the primitive colour) times the shade. */
+export function texel(
     t: Triangle,
     tex: ReturnType<ZeldaResources['texture']>,
     w: [number, number, number],

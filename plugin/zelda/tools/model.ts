@@ -169,13 +169,22 @@ function readLimb(raw: Uint8Array): Limb {
     const body = raw.subarray(HEADER);
     const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
     const at = body.length - 8;
-    const dl = asciiPaths(body, /objects\/[A-Za-z0-9_]+\/[A-Za-z0-9_]+DL[A-Za-z0-9_]*/g)[0] ?? null;
     return {
         joint: [view.getInt16(at, true), view.getInt16(at + 2, true), view.getInt16(at + 4, true)],
         child: body[at + 6] ?? 255,
         sibling: body[at + 7] ?? 255,
-        dl,
+        dl: limbList(body, view),
     };
+}
+
+/* the first display list a limb names, as long as the length before it says: another path's length may
+ * follow it, and 48 to 57 of them reads as a digit of the name (Link's, whose limbs have a list for afar too) */
+function limbList(body: Uint8Array, view: DataView): string | null {
+    const text = new Bytes(body).toString('latin1');
+    const found = /objects\/[A-Za-z0-9_]+\/[A-Za-z0-9_]+DL[A-Za-z0-9_]*/.exec(text);
+    if (!found) return null;
+    const length = found.index < 4 ? 0 : view.getUint32(found.index - 4, true);
+    return length > 0 && length < found[0].length ? found[0].slice(0, length) : found[0];
 }
 
 interface Pose {

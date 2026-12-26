@@ -46,7 +46,7 @@ describe.each(['oot', 'mm'] as const)('what a build of %s makes first (OOT-32, M
     const { assets: parts } = shipped.listAssets(inputs, 'folder');
 
     it('lists every plain map, then the pictures, then every detailed map, then any notes', () => {
-        expect(kinds(parts)).toEqual(['map', 'icons', 'actor', 'portrait', 'render', ...last]);
+        expect(kinds(parts)).toEqual(['map', 'icons', 'actor', 'portrait', 'on_screen', 'render', ...last]);
         expect(parts.filter(a => a.id.startsWith('map.')).map(a => a.id.slice(4)).sort()).toEqual([...places].sort());
     });
 
@@ -61,7 +61,7 @@ describe.each(['oot', 'mm'] as const)('what a build of %s makes first (OOT-32, M
         for (const place of places) {
             const [plain, detailed, ...rest] = currentLocationFirst(parts, place);
             expect([plain?.id, detailed?.id]).toEqual([`map.${place}`, `render.${place}`]);
-            expect(kinds(rest)).toEqual(['map', 'icons', 'actor', 'portrait', 'render', ...last]);
+            expect(kinds(rest)).toEqual(['map', 'icons', 'actor', 'portrait', 'on_screen', 'render', ...last]);
         }
     });
 });

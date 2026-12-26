@@ -14,6 +14,9 @@ import { iconFrom, iconPaths, tintIcon, type ZeldaGame } from './icons.js';
 import type { RgbaImage } from './otex.js';
 import { modelTriangles } from './display-list.js';
 import { actorModel, pickedModel } from './model.js';
+import { ON_SCREEN_PICTURE } from '../on-screen-page.js';
+import { ON_SCREEN_PICTURES } from './data/on-screen.js';
+import { onScreenPicture } from './on-screen.js';
 import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon } from './data/portraits.js';
 import { renderToken } from './token.js';
 import { renderLayer } from './map-render.js';
@@ -51,6 +54,7 @@ import { withoutLight } from './way-out-light.js';
 const ICONS = 'icons';
 const ACTOR = 'actor.';
 const PORTRAIT = 'portrait.';
+const ON_SCREEN = 'on_screen';
 const MAP = 'map.';
 const RENDER = 'render.';
 
@@ -76,11 +80,12 @@ function buildIcons(resources: ZeldaResources, game: ZeldaGame): AssetOutput[] {
     return outputs;
 }
 
-const iconOutput = (id: string, icon: RgbaImage): AssetOutput => ({
+type Encoding = Extract<AssetOutput, { kind: 'image' }>['encoding'];
+const iconOutput = (id: string, icon: RgbaImage, encoding: Encoding = { format: 'webp', lossless: true }): AssetOutput => ({
     kind: 'image',
     id,
     purpose: 'icon',
-    encoding: { format: 'webp', lossless: true },
+    encoding,
     ...icon,
 });
 
@@ -103,6 +108,20 @@ function buildActor(resources: ZeldaResources, game: ZeldaGame, slug: string): A
             ...token,
         },
     ];
+}
+
+/* the picture on Ref's On screen page (OOT-143, MM-143), where the archive has the place it is of */
+function onScreenAsset(resources: ZeldaResources, game: ZeldaGame) {
+    const place = scenesOf(game).find(s => s.id === ON_SCREEN_PICTURES[game].place);
+    return place && hasScene(resources.base, place.scene) ? [{ id: ON_SCREEN, label: 'On screen picture' }] : [];
+}
+
+function buildOnScreen(resources: ZeldaResources, game: ZeldaGame): AssetOutput[] {
+    const { place } = ON_SCREEN_PICTURES[game];
+    const { whole } = locationMap(resources, game, place);
+    if (!whole) throw new Error(`${place} draws nothing`);
+    /* a whole view, not an icon's few colours: kept as the maps' renders are, a quarter of the size */
+    return [iconOutput(ON_SCREEN_PICTURE, onScreenPicture(resources, game, whole.drawn), { format: 'webp', quality: 90 })];
 }
 
 const portraitTable = (game: ZeldaGame) => (game === 'oot' ? OOT_PORTRAITS : MM_PORTRAITS);
@@ -134,7 +153,7 @@ function portraitIds(resources: ZeldaResources, game: ZeldaGame): string[] {
         .sort();
 }
 
-const scenesOf = (game: ZeldaGame): readonly SceneSpec[] =>
+export const scenesOf = (game: ZeldaGame): readonly SceneSpec[] =>
     game === 'oot' ? OOT_SCENES : MM_SCENES;
 
 function specOf(game: ZeldaGame, locId: string): SceneSpec {
@@ -339,6 +358,8 @@ export function zeldaExtractor(game: ZeldaGame): ZeldaExtractor {
                         id: `${PORTRAIT}${id}`,
                         label: `Portrait: ${id}`,
                     })),
+                    /* near a minute by itself, so after the quick ones */
+                    ...onScreenAsset(resources, game),
                     ...mapAssets(resources, RENDER, 'Map render'),
                 ],
                 notes: [],
@@ -349,6 +370,7 @@ export function zeldaExtractor(game: ZeldaGame): ZeldaExtractor {
             if (!file) throw new Error(`no ${archiveName(game)} in these files`);
             const resources = resourcesFor(inputs, file);
             if (id === ICONS) return buildIcons(resources, game);
+            if (id === ON_SCREEN) return buildOnScreen(resources, game);
             if (id.startsWith(ACTOR)) return buildActor(resources, game, id.slice(ACTOR.length));
             if (id.startsWith(PORTRAIT)) {
                 return buildPortrait(resources, game, id.slice(PORTRAIT.length));

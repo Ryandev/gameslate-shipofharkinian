@@ -36,7 +36,7 @@ const HIDDEN_SLACK = 4;
 const between = (a: number, b: number, k: number): number => a + (b - a) * k;
 
 /** The camera's three axes. */
-function axesOf({ yaw, pitch }: Camera) {
+export function axesOf({ yaw, pitch }: Camera) {
     const [sy, cy, sp, cp] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
     return {
         right: { x: -cy, y: 0, z: sy },

@@ -69,7 +69,7 @@ export function renderLayer(
 }
 
 /* a triangle's world-space normal: length, and the raw components */
-function normalOf(t: SceneTriangle) {
+export function normalOf(t: SceneTriangle) {
     const [p, q, r] = t.v;
     const [ux, uy, uz] = [q.x - p.x, q.y - p.y, q.z - p.z];
     const [vx, vy, vz] = [r.x - p.x, r.y - p.y, r.z - p.z];
@@ -135,8 +135,9 @@ function drawTriangle(layer: Layer, translucent: boolean, t: SceneTriangle): boo
     return drew && !translucent;
 }
 
-function lookOf(
-    res: ZeldaResources,
+/** How a triangle is coloured, but for what changes per pixel. */
+export function lookOf(
+    res: Pick<ZeldaResources, 'texture'>,
     t: SceneTriangle,
     translucent: boolean,
     n: ReturnType<typeof normalOf>,

@@ -95,7 +95,7 @@ function verticesFile(points: readonly Place[]): Uint8Array {
 
 const TEXTURE_SIDE = 4;
 /** An RGBA32 texture of one colour, but for its first texel. */
-function textureFile([r, g, b]: readonly [number, number, number], corner = [r, g, b]): Uint8Array {
+export function textureFile([r, g, b]: readonly [number, number, number], corner = [r, g, b]): Uint8Array {
     const texels = TEXTURE_SIDE * TEXTURE_SIDE;
     const { raw, view } = resource('XETO', 16 + texels * 4);
     [1, TEXTURE_SIDE, TEXTURE_SIDE, texels * 4].forEach((v, i) => view.setUint32(64 + i * 4, v, true));

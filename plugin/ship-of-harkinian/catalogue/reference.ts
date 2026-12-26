@@ -5,10 +5,12 @@ import { GUIDE_REFERENCE, ITEM_GUIDE, usesOf } from './guide-reference.js';
 import { asPlainQuest } from './master-quest.js';
 import { QUEST_STATUS } from './quest-status.js';
 import { MANUAL } from './manual.js';
+import { OOT_ON_SCREEN } from './on-screen.js';
 import { STORY_SECTION_ID } from '../../zelda/manual.js';
 import { TIME_SKIPPED } from './reveals.js';
 import { anyFound, anyNamed, foundOnes, type ManualPage } from '../../zelda/manual-pages.js';
 import { placesAsMade } from '../../zelda/moved.js';
+import { onScreenPage } from '../../zelda/on-screen-page.js';
 
 /** What each inventory slot opens. */
 export const ITEM_SHEETS: ReferenceEntry[] = asPlainQuest([...ITEM_GUIDE, ...CARRIED_GUIDE]);
@@ -212,6 +214,7 @@ export const PAGES: ManualPage[] = [
     { id: 'story', title: 'Story', kind: 'story', ref: 'backstory', soFar: STORY_SECTION_ID },
     { id: 'characters', title: 'Characters', kind: 'people', ref: 'people' },
     { id: 'controls', title: 'Controls', kind: 'controls', ref: 'how_to_play' },
+    onScreenPage(OOT_ON_SCREEN),
     { id: 'songs', title: 'Songs', kind: 'moves', ref: 'songs', revealWhen: anyNamed(SONGS.map(songEntry)) },
     { id: 'items', title: 'Items', kind: 'items', ref: FOUND.id, revealWhen: anyFound(FOUND.entries) },
     { id: 'quest_status', title: 'Quest status', kind: 'items', ref: 'quest_status', revealWhen: QUEST_STATUS_BEGUN },
