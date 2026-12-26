@@ -162,6 +162,34 @@ describe("a pick's colours and framing", () => {
         expect(upright.first).toBeLessThan(hanging.first);
         expect(upright.last).toBeLessThan(hanging.last);
     });
+
+    it('OOT-24, MM-22: draws a figure whole where told to, both ends of it in the picture', () => {
+        const ends = [0, 1000].flatMap(y => tris({}).map(t => shifted(t, y)));
+        const rowsDrawn = (seen?: 'whole' | 'from_below') => {
+            const px = renderToken(resources({})([200, 200, 200, 255]), ends, { seen })?.pixels ?? [];
+            const rows = [...px].flatMap((v, i) => (i % 4 === 3 && v > 0 ? [Math.floor(i / 4 / 128)] : []));
+            return { top: rows.some(r => r < 40), bottom: rows.some(r => r > 88), middle: rows.some(r => r > 55 && r < 72) };
+        };
+        expect(rowsDrawn('whole')).toEqual({ top: true, bottom: true, middle: false });
+        expect(rowsDrawn('from_below')).toEqual({ top: true, bottom: true, middle: false });
+        /* its head alone otherwise, filling the picture */
+        expect(rowsDrawn().middle).toBe(true);
+    });
+
+    it('OOT-24: sees one from below, so what faces the ground is nearest', () => {
+        /* a plate level with the ground: seen from below its far edge is the lower one on the picture, not the higher */
+        const [t] = tris({});
+        if (!t) throw new Error('no triangle');
+        const plate: Triangle = { ...t, v: [{ ...t.v[0], x: -100, y: 0, z: 100 }, { ...t.v[1], x: 100, y: 0, z: 100 }, { ...t.v[2], x: 0, y: 0, z: -100 }] };
+        const widthAt = (seen: 'whole' | 'from_below') => {
+            const px = renderToken(resources({})([200, 200, 200, 255]), [plate], { seen })?.pixels ?? [];
+            const rows = [...px].flatMap((v, i) => (i % 4 === 3 && v > 0 ? [Math.floor(i / 4 / 128)] : []));
+            const [first, last] = [Math.min(...rows), Math.max(...rows)];
+            const upper = rows.filter(r => r < (first + last) / 2).length;
+            return upper * 2 > rows.length ? 'wide above' : 'wide below';
+        };
+        expect([widthAt('whole'), widthAt('from_below')]).toEqual(['wide below', 'wide above']);
+    });
 });
 
 /* The colours an actor's code sets, and its lists' own, through the combiner that uses them (#5) */

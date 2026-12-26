@@ -273,6 +273,8 @@ export interface ActorModel {
     tlut: string | null;
     /** a tall figure is framed from its lower end, not its head (`ModelPick.hangs`) */
     hangs?: boolean;
+    /** how it is seen where its head alone, from above, doesn't show what it is (`ModelPick.seen`) */
+    seen?: 'whole' | 'from_below';
 }
 
 /* a file the archive lists (its magic was read from it) */
@@ -349,8 +351,11 @@ export interface ModelPick {
     /** the limbs' display lists the actor's Draw changes, by name: the paths drawn instead (another
      * sort's head; the limb's own and the hair PostLimbDraw adds), none for one it hides (a sword) */
     limbs?: Readonly<Record<string, readonly string[]>>;
-    /** it hangs with its head lowest (Bongo Bongo), so a tall figure is framed from below */
+    /** it hangs with its head lowest (the Real Bombchu), so a tall figure is framed from below */
     hangs?: true;
+    /** a tall figure drawn whole, where its upper half reads as cut off (a Freezard); `from_below` whole and from
+     * under it, for one whose face looks down (Bongo Bongo) */
+    seen?: 'whole' | 'from_below';
     /** the display lists the actor draws, for an object with no skeleton: every list in it is
      * drawn otherwise, broken pieces and other actors' too (object_trap's landmine) */
     lists?: readonly string[];
@@ -428,6 +433,7 @@ function objectModel(base: O2rArchive, actor: ModelSource): ActorModel | null {
             ]),
         ),
         ...(actor.pick.hangs ? { hangs: true } : {}),
+        ...(actor.pick.seen ? { seen: actor.pick.seen } : {}),
     };
     if (objectDir === 'object_box' && game === 'mm') {
         model.calls = mmChest(base, variant);

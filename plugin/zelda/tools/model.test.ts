@@ -378,6 +378,7 @@ describe('pickedModel', () => {
 
     it('OOT-24: says when a figure hangs, for its framing (#4)', () => {
         expect([picked({ hangs: true })?.hangs, picked({})?.hangs]).toEqual([true, undefined]);
+        expect([picked({ seen: 'whole' })?.seen, picked({})?.seen]).toEqual(['whole', undefined]);
     });
 
     it('OOT-24, MM-22: tints only the lists a pick names (#4)', () => {

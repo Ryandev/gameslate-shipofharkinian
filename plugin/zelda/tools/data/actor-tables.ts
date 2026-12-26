@@ -60,7 +60,7 @@ const FIELD_LANTERN = ['objects/object_po_field/gPoeFieldLanternDL', 'objects/ob
 
 export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     anju: asPictured('anju'),
-    armos: ['object_am', null],
+    armos: ['object_am', null, { seen: 'whole' }],
     /* her live name; pirate_leader is her pin's */
     aviel: AVEIL,
     /* EnBat_Draw: the body over one of the wings' nine frames */
@@ -79,7 +79,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
             colours: { segments: { 0x08: { env: [50, 80, 0] }, 0x09: { env: [50, 80, 0] } } },
         },
     ],
-    beamos: ['object_vm', null],
+    beamos: ['object_vm', null, { seen: 'whole' }],
     /* EnBigokuta_Draw */
     big_octo: ['object_bigokuta', null, { colours: { base: { env: [255, 255, 255] } } }],
     /* EnBigpo_DrawMainBigpo's face, and EnBigpo_DrawLantern's glow (its middle) and purple top */
@@ -87,6 +87,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         'object_bigpo',
         null,
         {
+            seen: 'whole',
             limbs: {
                 gBigPoeLanternMainDL: ['objects/object_bigpo/gBigPoeLanternMainDL', 'objects/object_bigpo/gBigPoeLanternPurpleTopDL'],
             },
@@ -206,6 +207,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         'object_fz',
         null,
         {
+            seen: 'whole',
             lists: ['object_fz_DL_001130'],
             tints: { object_fz_DL_001130: { dark: [200, 200, 200], bright: [155, 255, 255] } },
         },
@@ -747,12 +749,12 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
 
 export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     anubis: ['object_anubice', null],
-    armos: ['object_am', null],
+    armos: ['object_am', null, { seen: 'whole' }],
     baby_dodongo: ['object_dodojr', null],
     bari: ['object_vali', null],
     /* Boss_Va: the body, of the object's many parts */
     barinade: ['object_bv', null, { skel: 'gBarinadeBodySkel', anim: 'gBarinadeBodyAnim' }],
-    beamos: ['object_vm', null],
+    beamos: ['object_vm', null, { seen: 'whole' }],
     bean_seller: ['object_ms', null],
     /* EnBigokuta_Draw */
     big_octo: ['object_bigokuta', null, { colours: { base: { env: [255, 255, 255] } } }],
@@ -762,6 +764,7 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         'object_po_field',
         null,
         {
+            seen: 'whole',
             limbs: {
                 gPoeFieldSkelLimbsLimb_0069A0DL_004F60: ['objects/object_po_field/gBigPoeFaceDL'],
                 gPoeFieldSkelLimbsLimb_0069F4DL_005328: ['objects/object_po_field/gBigPoeCloakDL'],
@@ -781,11 +784,11 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     biri: ['object_bl', null, { anim: 'gBiriDefaultAnim', eyes: 'gBiriTentacles0Tex' }],
     /* not the landmine and unused spike beside it */
     blade_trap: ['object_trap', null, { lists: ['gSlidingBladeTrapDL'] }],
-    /* Boss_Sst: the head, hung from above with the eye lowest; the hands are its other skeletons */
+    /* Boss_Sst: the head, hung from above with the eye looking down; the hands are its other skeletons */
     bongo_bongo: [
         'object_sst',
         null,
-        { skel: 'gBongoHeadSkel', anim: 'gBongoHeadEyeOpenIdleAnim', hangs: true },
+        { skel: 'gBongoHeadSkel', anim: 'gBongoHeadEyeOpenIdleAnim', seen: 'from_below' },
     ],
     bonooru: ['object_ka', null],
     boss_chest: ['object_box', 'ornate'],
@@ -875,6 +878,7 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         'object_fz',
         null,
         {
+            seen: 'whole',
             lists: ['gFreezardIntactDL'],
             tints: { gFreezardIntactDL: { dark: [200, 200, 200], bright: [155, 255, 255] } },
         },
@@ -927,6 +931,7 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         'object_geldb',
         null,
         {
+            seen: 'whole',
             eyes: 'gGerudoRedEyeOpenTex',
             colours: {
                 base: { env: [140, 0, 0] },

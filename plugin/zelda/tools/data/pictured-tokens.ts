@@ -84,11 +84,14 @@ export const OOT_TOKENS_NOT_THEIR_PROP: Readonly<Record<string, string>> = {
  * catches a pick that changes later, not one that was wrong. Look again before copying a new row.
  */
 export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: string, pick: ModelPick]>> = {
+    armos: ['object_am', { seen: 'whole' }],
     barinade: ['object_bv', { skel: 'gBarinadeBodySkel', anim: 'gBarinadeBodyAnim' }],
+    beamos: ['object_vm', { seen: 'whole' }],
     big_octo: ['object_bigokuta', { colours: { base: { env: [255, 255, 255] } } }],
     big_poe: [
         'object_po_field',
         {
+            seen: 'whole',
             limbs: {
                 gPoeFieldSkelLimbsLimb_0069A0DL_004F60: ['objects/object_po_field/gBigPoeFaceDL'],
                 gPoeFieldSkelLimbsLimb_0069F4DL_005328: ['objects/object_po_field/gBigPoeCloakDL'],
@@ -107,7 +110,7 @@ export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir:
     biggoron: ['object_oF1d_map', { anim: 'gGoronAnim_0021D0', eyes: 'gGoronCsEyeOpenTex' }],
     biri: ['object_bl', { anim: 'gBiriDefaultAnim', eyes: 'gBiriTentacles0Tex' }],
     blade_trap: ['object_trap', { lists: ['gSlidingBladeTrapDL'] }],
-    bongo_bongo: ['object_sst', { skel: 'gBongoHeadSkel', anim: 'gBongoHeadEyeOpenIdleAnim', hangs: true }],
+    bongo_bongo: ['object_sst', { skel: 'gBongoHeadSkel', anim: 'gBongoHeadEyeOpenIdleAnim', seen: 'from_below' }],
     carpenter: [
         'object_daiku',
         {
@@ -161,6 +164,7 @@ export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir:
     freezard: [
         'object_fz',
         {
+            seen: 'whole',
             lists: ['gFreezardIntactDL'],
             tints: { gFreezardIntactDL: { dark: [200, 200, 200], bright: [155, 255, 255] } },
         },
@@ -216,6 +220,7 @@ export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir:
     gerudo_thief: [
         'object_geldb',
         {
+            seen: 'whole',
             eyes: 'gGerudoRedEyeOpenTex',
             colours: {
                 base: { env: [140, 0, 0] },
@@ -465,6 +470,7 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
             mouth: 'object_ah_Tex_008D70',
         },
     ],
+    armos: ['object_am', { seen: 'whole' }],
     aviel: [
         'object_geldb',
         {
@@ -483,12 +489,14 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
             colours: { segments: { 0x08: { env: [50, 80, 0] }, 0x09: { env: [50, 80, 0] } } },
         },
     ],
+    beamos: ['object_vm', { seen: 'whole' }],
     bean_seller: ['object_ms', { skel: 'gBeanSalesmanSkel', anim: 'gBeanSalesmanEatingAnim' }],
     beaver_bro: ['object_az', { skel: 'gBeaverOlderBrotherSkel', anim: 'gBeaverIdleAnim' }],
     big_octo: ['object_bigokuta', { colours: { base: { env: [255, 255, 255] } } }],
     big_poe: [
         'object_bigpo',
         {
+            seen: 'whole',
             limbs: {
                 gBigPoeLanternMainDL: [
                     'objects/object_bigpo/gBigPoeLanternMainDL',
@@ -625,6 +633,7 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
     freezard: [
         'object_fz',
         {
+            seen: 'whole',
             lists: ['object_fz_DL_001130'],
             tints: { object_fz_DL_001130: { dark: [200, 200, 200], bright: [155, 255, 255] } },
         },

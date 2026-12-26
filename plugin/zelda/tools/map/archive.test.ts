@@ -1073,12 +1073,12 @@ describe.each(TOKEN_SWEEPS)('$game actor tokens from the archive ($id)', sweep =
     }, 300_000);
 });
 
-/* Bongo Bongo's head is the lowest part of him: framed as any tall figure, his token was his neck */
+/* the tentacle's tip is the lowest part of it: framed as any tall figure, its token was its root */
 it.skipIf(!ARCHIVES.oot)('OOT-24: frames each hanging actor from its lower end, as the cog builds it (#4)', () => {
     const input = archiveInput(ARCHIVES.oot ?? '');
     const res = ZeldaResources.open([input], 'oot', input);
     const hanging = Object.entries(OOT_ACTOR_OBJECTS).filter(([, [, , pick]]) => pick?.hangs);
-    expect(hanging.map(([slug]) => slug)).toEqual(['bongo_bongo', 'parasitic_tentacle']);
+    expect(hanging.map(([slug]) => slug)).toEqual(['parasitic_tentacle']);
     for (const [slug, actor] of hanging) {
         const model = actorModel(res.base, actor, 'oot');
         const tris = model ? modelTriangles(res, model) : [];

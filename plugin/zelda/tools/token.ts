@@ -14,10 +14,17 @@ const PAD = 8;
 const f = Math.fround;
 
 const YAW = (-24 * Math.PI) / 180;
-const PITCH = (18 * Math.PI) / 180;
-const [CY, SY, CP, SP] = [Math.cos(YAW), Math.sin(YAW), Math.cos(PITCH), Math.sin(PITCH)];
+const [CY, SY] = [Math.cos(YAW), Math.sin(YAW)];
+/** how far above the model the view is, as its cosine and sine */
+type Pitch = readonly [cos: number, sin: number];
+const pitchOf = (degrees: number): Pitch => {
+    const p = (degrees * Math.PI) / 180;
+    return [Math.cos(p), Math.sin(p)];
+};
+const FROM_ABOVE = pitchOf(18);
+const FROM_BELOW = pitchOf(-30);
 
-function project(v: Vertex): [number, number, number] {
+function project(v: Vertex, [CP, SP]: Pitch): [number, number, number] {
     const xr = v.x * CY + v.z * SY;
     const zr = -v.x * SY + v.z * CY;
     return [xr, v.y * CP - zr * SP, v.y * SP + zr * CP];
@@ -37,8 +44,8 @@ function wrap(uv: number, mode: number, size: number): number {
 }
 
 /** The framing: where model space lands in the 128 px square. */
-function framing(tris: readonly Triangle[], hangs: boolean) {
-    const pts = tris.flatMap(t => t.v.map(project));
+function framing(tris: readonly Triangle[], pitch: Pitch, keep: 'head' | 'foot' | 'whole') {
+    const pts = tris.flatMap(t => t.v.map(v => project(v, pitch)));
     let [minX, maxX, minY, maxY] = [Infinity, -Infinity, Infinity, -Infinity];
     for (const [x, y] of pts) {
         minX = Math.min(minX, x);
@@ -49,9 +56,9 @@ function framing(tris: readonly Triangle[], hangs: boolean) {
     const spanX = Math.max(1, maxX - minX);
     let spanY = Math.max(1, maxY - minY);
     /* a tall standing figure is framed from the shoulders up, so its face reads on the map; one
-     * that hangs with its head lowest, from below */
-    if (spanY > spanX * 1.45) {
-        if (hangs) maxY = minY + spanX * 1.25;
+     * that hangs with its head lowest, from its lower end */
+    if (keep !== 'whole' && spanY > spanX * 1.45) {
+        if (keep === 'foot') maxY = minY + spanX * 1.25;
         else minY = maxY - spanX * 1.25;
         spanY = Math.max(1, maxY - minY);
     }
@@ -59,6 +66,7 @@ function framing(tris: readonly Triangle[], hangs: boolean) {
         scale: (S - 2 * PAD) / Math.max(spanX, spanY),
         midX: 0.5 * (minX + maxX),
         midY: 0.5 * (minY + maxY),
+        pitch,
     };
 }
 
@@ -71,14 +79,15 @@ interface Raster {
 export function renderToken(
     res: ZeldaResources,
     tris: readonly Triangle[],
-    { hangs = false }: { hangs?: boolean } = {},
+    { hangs = false, seen }: { hangs?: boolean; seen?: 'whole' | 'from_below' } = {},
 ): RgbaImage | null {
     if (!tris.length) return null;
-    const frame = framing(tris, hangs);
+    const keep = seen ? 'whole' : hangs ? 'foot' : 'head';
+    const frame = framing(tris, seen === 'from_below' ? FROM_BELOW : FROM_ABOVE, keep);
     const drawn = drawAll(res, tris, frame);
     /* a puff's triangle is mostly clear, so its corners say little of its size: drawn again to fit */
-    const seen = tris.some(t => t.tint?.puff) ? seenFrame(drawn, frame) : null;
-    const { rgba } = seen ? drawAll(res, tris, seen) : drawn;
+    const fitted = tris.some(t => t.tint?.puff) ? seenFrame(drawn, frame) : null;
+    const { rgba } = fitted ? drawAll(res, tris, fitted) : drawn;
     for (let i = 3; i < rgba.length; i += 4) {
         if ((rgba[i] ?? 0) > 0) return { width: S, height: S, pixels: rgba };
     }
@@ -113,6 +122,7 @@ function seenFrame({ rgba }: Raster, frame: Frame): Frame | null {
         scale: (frame.scale * (S - 2 * PAD)) / span,
         midX: frame.midX + ((minX + maxX + 1) / 2 - S / 2) / frame.scale,
         midY: frame.midY - ((minY + maxY + 1) / 2 - S / 2) / frame.scale,
+        pitch: frame.pitch,
     };
 }
 
@@ -189,9 +199,9 @@ function drawTriangle(
     t: Triangle,
 ): void {
     const p: [Projected, Projected, Projected] = [
-        project(t.v[0]),
-        project(t.v[1]),
-        project(t.v[2]),
+        project(t.v[0], frame.pitch),
+        project(t.v[1], frame.pitch),
+        project(t.v[2], frame.pitch),
     ];
     const screen = onScreen(p, frame);
     if (!screen) return;
