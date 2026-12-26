@@ -332,7 +332,7 @@
 - **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
-- **MM-130** A boss's card shows its picture over the tip, as OOT-130: Odolwa's, Goht's, Gyorg's, Twinmold's and Majora's,
+- **MM-133** A boss's card shows its picture over the tip, as OOT-130: Odolwa's, Goht's, Gyorg's, Twinmold's and Majora's,
   the mask at every stage of that fight. _(the lead's look at the Map's pictures, 2026-12-26: Goht's and Odolwa's cards had none)_
 - **MM-101** A tip can be read mid-fight on a phone: at most three short sentences and 170 characters. As a card shows
   it whatever the spoiler setting, it names no place and no turn of the story. _(the lead's brief, 2026-12-25)_

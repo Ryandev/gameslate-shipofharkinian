@@ -55,7 +55,7 @@ const GAMES: Array<[criterion: string, BossGame]> = [
         },
     ],
     [
-        'MM-130',
+        'MM-133',
         {
             game: 'mm',
             id: '2ship2harkinian',
