@@ -17,7 +17,7 @@ export const STEP_PICTURES: Readonly<Record<string, readonly StepPicture[]>> = {
     malon_egg: [{ actor: 'malon' }],
     into_grounds: [{ actor: 'talon' }],
     zeldas_letter: [{ actor: 'princess_zelda' }],
-    lullaby: [{ item: 'song_lullaby' }],
+    lullaby: [{ icon: 'person_impa' }],
     mountain_gate: [{ actor: 'castle_guard' }],
     saria_song: [{ actor: 'saria' }],
     gorons_bracelet: [{ actor: 'darunia' }],

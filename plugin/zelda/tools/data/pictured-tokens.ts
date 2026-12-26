@@ -537,6 +537,7 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
             eyes: 'object_cs_Tex_00C520',
             mouth: 'object_cs_Tex_00E220',
             limbs: { object_cs_DL_009F80: [], object_cs_DL_009578: [], object_cs_DL_009478: [] },
+            colours: { segments: { 0x0a: { prim: [198, 140, 0] } } },
         },
     ],
     carpenter: [
@@ -718,6 +719,7 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
             eyes: 'object_cs_Tex_00C520',
             mouth: 'object_cs_Tex_00E620',
             limbs: { object_cs_DL_009478: [] },
+            colours: { segments: { 0x0a: { prim: [132, 0, 0] } } },
         },
     ],
     juggler: [
@@ -965,6 +967,7 @@ export const MM_PICTURED_FACES: Readonly<Record<string, ModelPick>> = {
         eyes: 'object_cs_Tex_00C520',
         mouth: 'object_cs_Tex_00E620',
         limbs: { object_cs_DL_009F80: [], object_cs_DL_009578: [] },
+        colours: { segments: { 0x0a: { prim: [132, 0, 0] } } },
     },
     cremia: { mouth: 'gCremiaMouthNormalTex' },
     curiosity_shop_man: {

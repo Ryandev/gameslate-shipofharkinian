@@ -114,7 +114,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     ],
     bomb_shop_lady: asPictured('bomb_shop_lady'),
     bomber: asPictured('bombers'),
-    /* En_Bombers2: white-shirted, no number on his back, three limbs hidden */
+    /* En_Bombers2: white-shirted, no number on his back, three limbs hidden, a yellow cap */
     bomber_guard: [
         'object_cs',
         null,
@@ -122,6 +122,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
             eyes: 'object_cs_Tex_00C520',
             mouth: 'object_cs_Tex_00E220',
             limbs: { object_cs_DL_009F80: [], object_cs_DL_009578: [], object_cs_DL_009478: [] },
+            colours: { segments: { 0x0a: { prim: [198, 140, 0] } } },
         },
     ],
     boss_chest: ['object_box', 'ornate'],
@@ -300,11 +301,16 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         },
     ],
     japas: ['object_zob', null],
-    /* En_Bomjima as North Clock Town spawns him (params 0xff00): number one, one limb hidden */
+    /* En_Bomjima as North Clock Town spawns him (params 0xff00): number one, one limb hidden, a red cap */
     jim: [
         'object_cs',
         null,
-        { eyes: 'object_cs_Tex_00C520', mouth: 'object_cs_Tex_00E620', limbs: { object_cs_DL_009478: [] } },
+        {
+            eyes: 'object_cs_Tex_00C520',
+            mouth: 'object_cs_Tex_00E620',
+            limbs: { object_cs_DL_009478: [] },
+            colours: { segments: { 0x0a: { prim: [132, 0, 0] } } },
+        },
     ],
     /* perched, as Link meets him: the flying skeleton is all wings */
     kaepora_gaebora: ['object_owl', null, { skel: 'gOwlPerchingSkel', anim: 'gOwlPerchAnim' }],

@@ -6,6 +6,9 @@ import type { StepPicture } from '../zelda/step-pictures.js';
  * catalogue yet: the sdk's step gets its `shows` with the version that draws it.
  */
 export const STEP_PICTURES: Readonly<Record<string, readonly StepPicture[]>> = {
+    reach_town: [{ icon: 'person_skull_kid' }],
+    /* the Woodfall fairy's, as on its pin: the archive has no icon of the town's */
+    town_fairy: [{ icon: 'stray_fairy_woodfall' }],
     town_fountain: [{ actor: 'great_fairy' }],
     bombers_code: [{ actor: 'jim' }],
     telescope: [{ actor: 'prof_shikashi' }],
@@ -62,8 +65,6 @@ export const STEP_PICTURES: Readonly<Record<string, readonly StepPicture[]>> = {
 
 /** The steps with nobody and nothing to show, and why: the map with a ring stands for them. */
 export const STEPS_WITHOUT_PICTURE: Readonly<Record<string, string>> = {
-    reach_town: 'the Skull Kid has only his Characters picture, which is no actor’s and no item’s',
-    town_fairy: 'the town’s fairy has no picture of its own',
     first_midnight: 'a door',
     first_roof: 'a door',
     enter_swamp: 'a way out',

@@ -114,11 +114,8 @@ export interface Tint {
     puff?: true;
 }
 
-/** The colours an actor's code sets as it draws: the environment's, and the primitive's with it. */
-export interface Colour {
-    env: Rgb;
-    prim?: Rgb;
-}
+/** The colours an actor's code sets as it draws: the environment's, the primitive's, or both. */
+export type Colour = { env: Rgb; prim?: Rgb } | { env?: undefined; prim: Rgb };
 
 /** A list moved as an actor's code moves it: scaled, turned (binary angles, Z·Y·X), then moved. */
 export interface Placed {

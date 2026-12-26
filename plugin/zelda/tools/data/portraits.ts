@@ -121,13 +121,15 @@ export const MM_PORTRAITS: Readonly<Record<string, Portrait>> = {
         pick: { skel: 'gPamelasFatherHumanSkel', anim: 'gPamelasFatherArmsFoldedAnim' },
     },
     four_giants: plain('object_giant'),
-    /* z_en_bombers.c: segment 9 the number on the shirt's back; two limbs always hidden */
+    /* z_en_bombers.c: segment 9 the number on the shirt's back; two limbs always hidden;
+     * segment 10 the cap's colour, red for number one */
     bombers: {
         objectDir: 'object_cs',
         pick: {
             eyes: 'object_cs_Tex_00C520',
             mouth: 'object_cs_Tex_00E620',
             limbs: { object_cs_DL_009F80: [], object_cs_DL_009578: [] },
+            colours: { segments: { 0x0a: { prim: [132, 0, 0] } } },
         },
     },
     anju: plain('object_an1'),

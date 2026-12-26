@@ -53,13 +53,15 @@ interface DrawState {
     uls: number;
     ult: number;
     prim: [number, number, number, number];
+    /** the actor's code set the primitive colour, not the list (`combineOf`'s 'prim') */
+    primGiven: boolean;
     /** the environment colour, null until a list or the actor's code sets it */
     env: Rgb | null;
     combine: Combine;
 }
 
-/** How the current colour combiner uses the environment colour (`combineOf`). */
-type Combine = 'plain' | 'times' | 'times-prim' | 'blend' | 'other';
+/** How the current colour combiner uses the environment and primitive colours (`combineOf`). */
+type Combine = 'plain' | 'prim' | 'times' | 'times-prim' | 'blend' | 'other';
 
 /** What a walk reads from and writes to. */
 interface Walk {
@@ -115,14 +117,17 @@ function freshState(model: ActorModel, matrix: Mat4, env: Rgb | null): DrawState
         uls: 0,
         ult: 0,
         prim: [240, 240, 240, 255],
+        primGiven: false,
         env,
         combine: 'plain',
     };
 }
 
 function setColour(st: DrawState, { env, prim }: Colour): void {
-    st.env = env;
-    if (prim) st.prim = [...prim, 255];
+    if (env) st.env = env;
+    if (!prim) return;
+    st.prim = [...prim, 255];
+    st.primGiven = true;
 }
 
 function walkList(w: Walk, dl: string, depth: number, visited: Set<string>): void {
@@ -216,6 +221,10 @@ const [A_B_ZERO, C_ZERO, D_ZERO] = [8, 16, 7];
  * drawn from it to the primitive colour by the texel (armour, hair). A cycle may only hand its `d`
  * on (Dark Link's eyes, a Gohma Larva's). Any other use, such as a second texture's, is drawn as the
  * texture alone.
+ *
+ * A texture times the primitive colour alone ('prim') is a Bomber's cap: red for number one, by a list
+ * his code puts on a segment. It's drawn so only where the code gives the colour; one a list sets itself
+ * (a guard's spear, a ReDead's skin) is still left out, which draws those parts too white.
  */
 function combineOf(w0: number, w1: number): Combine {
     const cycles = [
@@ -230,21 +239,23 @@ function combineOf(w0: number, w1: number): Combine {
         first.d === ENVIRONMENT
     )
         return 'blend';
-    if (!cycles.some(inputs => Object.values(inputs).includes(ENVIRONMENT))) return 'plain';
+    const usesEnv = cycles.some(inputs => Object.values(inputs).includes(ENVIRONMENT));
     const products = cycles.map(({ a, b, c, d }) => {
         if (b < A_B_ZERO) return null;
         if (a >= A_B_ZERO && c >= C_ZERO) return [d];
         return d === D_ZERO ? [a, c] : null;
     });
-    if (products.includes(null)) return 'other';
+    if (products.includes(null)) return usesEnv ? 'other' : 'plain';
     const factors = products.flatMap(p => p ?? []);
-    if (!factors.includes(TEXEL) || !factors.includes(ENVIRONMENT) || !factors.includes(COMBINED))
-        return 'other';
+    const chained = factors.includes(TEXEL) && factors.includes(COMBINED);
+    if (!usesEnv) return chained && factors.includes(PRIMITIVE) ? 'prim' : 'plain';
+    if (!chained || !factors.includes(ENVIRONMENT)) return 'other';
     return factors.includes(PRIMITIVE) ? 'times-prim' : 'times';
 }
 
 /* the colours a triangle's texture runs between, black texel to white; null when it's drawn plain */
-function rampOf({ env, combine, prim: [r, g, b] }: DrawState): Triangle['ramp'] {
+function rampOf({ env, combine, prim: [r, g, b], primGiven }: DrawState): Triangle['ramp'] {
+    if (combine === 'prim') return primGiven ? { dark: [0, 0, 0], bright: [r, g, b] } : null;
     if (!env || combine === 'plain' || combine === 'other') return null;
     if (combine === 'blend') return { dark: env, bright: [r, g, b] };
     const black: Rgb = [0, 0, 0];
@@ -254,7 +265,7 @@ function rampOf({ env, combine, prim: [r, g, b] }: DrawState): Triangle['ramp'] 
 
 /* why a triangle whose list uses the environment colour is drawn without it */
 function missedColour({ env, combine }: DrawState): Triangle['missed'] {
-    if (combine === 'plain') return null;
+    if (combine === 'plain' || combine === 'prim') return null;
     if (combine === 'other') return 'combiner';
     return env ? null : 'colour';
 }
@@ -291,6 +302,7 @@ const COMMANDS: Partial<Record<number, (w: Walk, cmd: Command) => void>> = {
     },
     0xfa: ({ st }, { w1 }) => {
         st.prim = [(w1 >>> 24) & 0xff, (w1 >>> 16) & 0xff, (w1 >>> 8) & 0xff, w1 & 0xff];
+        st.primGiven = false;
     },
     0xfb: ({ st }, { w1 }) => {
         st.env = [(w1 >>> 24) & 0xff, (w1 >>> 16) & 0xff, (w1 >>> 8) & 0xff];

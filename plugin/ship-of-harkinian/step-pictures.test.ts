@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { OOT_ACTOR_OBJECTS } from '../zelda/tools/data/actor-tables.js';
 import { OOT_ICON_SYMBOLS, OOT_TINTED_ICONS } from '../zelda/tools/data/icon-tables.js';
+import { OOT_PORTRAITS, portraitIcon } from '../zelda/tools/data/portraits.js';
 import { walkthrough } from './catalogue/walkthrough.js';
 import { catalogue } from './pack.js';
 import { STEP_PICTURES, STEPS_WITHOUT_PICTURE } from './catalogue/step-pictures.js';
@@ -13,14 +14,17 @@ describe('core #731: who or what each step shows', () => {
         expect([...Object.keys(STEP_PICTURES), ...Object.keys(STEPS_WITHOUT_PICTURE)].sort()).toEqual(ids);
     });
 
-    it('shows one or two, each an actor the maps draw or an item with an icon', () => {
+    it('shows one or two, each an actor the maps draw, an item with an icon, or an icon the pack builds', () => {
         const icons = new Map(catalogue.items.map(i => [i.id, i.icon]));
         const drawn = Object.keys(OOT_ACTOR_OBJECTS);
+        const built = [...Object.keys(OOT_ICON_SYMBOLS), ...Object.keys(OOT_TINTED_ICONS)];
+        const people = Object.keys(OOT_PORTRAITS).map(portraitIcon);
         for (const [id, shown] of Object.entries(STEP_PICTURES)) {
             expect([1, 2], id).toContain(shown.length);
             for (const s of shown) {
                 if ('actor' in s) expect(drawn, id).toContain(s.actor);
-                else expect([...Object.keys(OOT_ICON_SYMBOLS), ...Object.keys(OOT_TINTED_ICONS)], `${id}: ${s.item}`).toContain(icons.get(s.item));
+                else if ('item' in s) expect(built, `${id}: ${s.item}`).toContain(icons.get(s.item));
+                else expect([...built, ...people], id).toContain(s.icon);
             }
         }
     });
