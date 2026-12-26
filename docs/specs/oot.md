@@ -261,6 +261,7 @@
   its Boss Key does. What nearly any weapon does isn't named. Where one of several things does, the row says
   which. _(the lead's review, 2026-12-25: the Hearts and Boss Keys lists disagreed on the Water, Spirit and Shadow
   Temples)_
+<<<<<<< HEAD
 - **OOT-90** A randomizer file is known for one: Missions says its items are shuffled, and the chat is told so. A
   Boss Rush, whose items are handed out and not shuffled, is never called a randomizer, nor is Master Quest.
   Neither is supported for it (the maintainer, 2026-12-12). _(the coordinator, 2026-12-25, randomizer audit)_
@@ -292,6 +293,20 @@
   row on Items does, and so does the Chests list, in all 66. The tunic is named
   where the way there crosses a room too hot or too deep to stay in without it.
   _(the lead's review, 2026-12-25: 13 cards said "nothing special" where the row named up to five items)_
+=======
+- **OOT-120** Each boss has one pin, in its lair, where the game stands it: the eight temples', Ganondorf and Ganon. It
+  is ticked "Beaten" by the game's own record of the win (the lair's clear flag; the last two keep none, so are
+  never ticked). Its name waits, below the spoiler level "Everything", until Link has been in the lair: he is there,
+  the fight is on record as begun (but in a Boss Rush, which starts with all of them marked so), or it is won. _(the lead's sweep, 2026-12-25: no boss had a pin)_
+- **OOT-121** A chest that the game fills differently for the child and the adult is named by the Piece of Heart it holds in
+  either: the one on the roofs of Gerudo's Fortress read "Odd Mushroom Chest". _(the lead's sweep, 2026-12-25)_
+- **OOT-123** On Hybrid and Outline a sloping edge is drawn only where it is near Link's height, not the whole side of a
+  hill or a root he is level with one end of. _(a player's look, 2026-12-25: white zigzags by the Deku Tree's meadow,
+  seen from the village, were the tree's roots and the slope behind it)_
+- **OOT-124** Tilt gives every surface its own texture: where a map's don't all fit at full size, as with an HD
+  texture pack, they are made smaller together. _(the lead's question, 2026-12-26: with every texture at a pack's
+  size, 17 maps drew some surfaces plain)_
+>>>>>>> bb1ca11
 - **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_

@@ -11,6 +11,8 @@ import type { Batch, SceneTriangle } from './scene.js';
  */
 
 const ATLAS = 1024;
+/* a texture's longest side in the atlas: smaller when a map's don't all fit, as a texture pack's may not */
+const TEXTURE_SIDES = [128, 64, 32] as const;
 const VERTEX_BYTES = 36;
 const HEADER_BYTES = 32;
 const NO_TEXTURE: Rect = [1, 1, 2, 2, 1, 1];
@@ -25,7 +27,13 @@ class Atlas {
     private shelfH = 4;
     private readonly rects = new Map<string, Rect>();
 
-    constructor(private readonly res: ZeldaResources) {
+    /** Whether a texture found no room: its surfaces are plain. */
+    full = false;
+
+    constructor(
+        private readonly res: ZeldaResources,
+        private readonly side: number,
+    ) {
         /* the top-left 4×4 is solid white, for untextured faces */
         for (let y = 0; y < 4; y++) this.pixels.fill(255, y * ATLAS * 4, (y * ATLAS + 4) * 4);
     }
@@ -49,7 +57,7 @@ class Atlas {
     }
 
     private place(tex: string, tlut: string | null): Rect {
-        const info = this.res.texture(tex, tlut, 128);
+        const info = this.res.texture(tex, tlut, this.side);
         if (!info) return NO_TEXTURE;
         let img = info.image;
         /* a filling atlas takes big textures at 64 px */
@@ -62,7 +70,10 @@ class Atlas {
             this.shelfH = 0;
         }
         const uv = [Math.max(1, info.width), Math.max(1, info.height)] as const;
-        if (this.shelfY + img.height + 2 > ATLAS) return [1, 1, 2, 2, uv[0], uv[1]];
+        if (this.shelfY + img.height + 2 > ATLAS) {
+            this.full = true;
+            return [1, 1, 2, 2, uv[0], uv[1]];
+        }
         const u0 = this.shelfX + 1;
         const v0 = this.shelfY + 1;
         this.blit(img, u0, v0);
@@ -127,8 +138,15 @@ export function buildMesh(
     batches: readonly Batch[],
     band: [number, number] | null,
 ): { mesh: Uint8Array; atlas: RgbaImage } | null {
+    let g = gather(new Atlas(res, TEXTURE_SIDES[0]), batches, band);
+    for (const side of TEXTURE_SIDES.slice(1)) if (g.atlas.full) g = gather(new Atlas(res, side), batches, band);
+    if (!g.opaque.length && !g.xlu.length) return null;
+    return { mesh: pack(g.opaque, g.xlu, g.bounds), atlas: cropAtlas(g.atlas) };
+}
+
+function gather(atlas: Atlas, batches: readonly Batch[], band: [number, number] | null): Gathered {
     const g: Gathered = {
-        atlas: new Atlas(res),
+        atlas,
         opaque: [],
         xlu: [],
         bounds: { min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] },
@@ -138,8 +156,7 @@ export function buildMesh(
     for (const batch of batches) {
         for (const t of batch.tris) addTriangle(g, t, batch.translucent, slice);
     }
-    if (!g.opaque.length && !g.xlu.length) return null;
-    return { mesh: pack(g.opaque, g.xlu, g.bounds), atlas: cropAtlas(g.atlas) };
+    return g;
 }
 
 function addTriangle(
