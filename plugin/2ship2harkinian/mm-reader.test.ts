@@ -15,7 +15,13 @@ import {
 import { failReadsInTurn } from '../zelda/failed-reads.js';
 import { fakeNotes, type FakeNote } from '../zelda/fake-notes.js';
 import { readWeekEventReg } from './mm-reader.js';
-import { TWOSHIP_CONTROL_4_0_2, TWOSHIP_ENEMY_HEALTH_4_0_2, TWOSHIP_OFFSETS_4_0_2 } from './offsets.js';
+import {
+    TWOSHIP_CONTROL_4_0_2,
+    TWOSHIP_ENEMY_HEALTH_4_0_2,
+    TWOSHIP_ENEMY_HEALTH_5_0_1,
+    TWOSHIP_OFFSETS_4_0_2,
+    TWOSHIP_OFFSETS_5_0_1,
+} from './offsets.js';
 import { MM_N64_CONTROL, MM_N64_OFFSETS, MM_N64_SYMBOLS } from './offsets-n64.js';
 import { twoShipPlugin } from './source.js';
 import { mmN64Plugin } from './source-n64.js';
@@ -27,6 +33,7 @@ import { mmN64Plugin } from './source-n64.js';
  */
 
 const RAM_BYTES = 8 * 1024 * 1024;
+const TWOSHIP_4_0_2 = '6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86';
 
 /** flag words to write: a scene's saved entry, and the live scene's own */
 interface SceneFlagWords {
@@ -58,7 +65,9 @@ function memoryOf(build: {
     play: number;
     link: number;
     playPtrAt: number;
-    offsets: typeof TWOSHIP_OFFSETS_4_0_2 | typeof MM_N64_OFFSETS;
+    offsets: typeof TWOSHIP_OFFSETS_4_0_2 | typeof TWOSHIP_OFFSETS_5_0_1 | typeof MM_N64_OFFSETS;
+    /** the program it is, and where that keeps full health; 4.0.2 for Linux when left out */
+    program?: { buildId: string; notes: Parameters<typeof fakeNotes>[0] };
     stateMain?: { at: number; value: number };
     symbols?: Record<string, bigint>;
     /** every stray-fairy byte (the four temples and Clock Town), as an s8 */
@@ -157,9 +166,10 @@ function memoryOf(build: {
         if (e.noted !== undefined) noted.push({ object: BigInt(actor), value: e.noted });
         enemyLink = actor + a.next;
     }
-    const notes = fakeNotes(TWOSHIP_ENEMY_HEALTH_4_0_2.notes, noted);
+    const notes = fakeNotes(build.program?.notes ?? TWOSHIP_ENEMY_HEALTH_4_0_2.notes, noted);
     return {
-        buildId: null,
+        /* only the PC port has symbols, and it is known by its build id */
+        buildId: build.program?.buildId ?? (build.symbols ? TWOSHIP_4_0_2 : null),
         commandLine: [],
         moduleBase: notes.moduleBase,
         read: (address, n) => {
@@ -778,6 +788,60 @@ describe('MM-37: a failed read', () => {
         };
         expect(twoShipPlugin.createSession(without)).toBeNull();
         expect(twoShipPlugin.createSession(without)).toBeNull();
-        expect(log).toEqual(['not read: build unknown has no symbol gPlayState']);
+        expect(log).toEqual([`not read: build ${TWOSHIP_4_0_2} has no symbol gPlayState`]);
+    });
+});
+
+describe('MM-147: 2 Ship 2 Harkinian 5.0.1', () => {
+    const LINUX = '647eaa9b4de93af76a18450edb66256679dd949a';
+    const SAVE = PC_BASE + 0x1000;
+    const PLAY_PTR = PC_BASE + 0x100;
+    const enemies = { head: 'enemyActorFirst', list: [{ id: 0x19, left: 1, noted: 4 }] } as const;
+
+    /** Its Linux program, with a save laid out as 5.0.1 lays it out. */
+    const onLinux = () =>
+        memoryOf({
+            bigEndian: false,
+            pointerBytes: 8,
+            base: PC_BASE,
+            save: SAVE,
+            play: PC_BASE + 0x40_0000,
+            link: PC_BASE + 0x60_0000,
+            playPtrAt: PLAY_PTR,
+            offsets: TWOSHIP_OFFSETS_5_0_1,
+            symbols: { gSaveContext: BigInt(SAVE), gPlayState: BigInt(PLAY_PTR) },
+            program: { buildId: LINUX, notes: TWOSHIP_ENEMY_HEALTH_5_0_1.notes },
+            enemies,
+        });
+
+    it('reads the save, the place and the chests opened there', () => {
+        const state = twoShipPlugin.createSession(onLinux())?.poll();
+        if (!state) throw new Error('no state');
+        expect(state).toMatchObject({
+            phase: 'in_stage',
+            locationId: 'south_clock_town',
+            difficulty: 'night_2',
+            counters: { rupees: 123 },
+            position: { x: 100, z: -200, roomId: 1 },
+        });
+        /* after the saved file: 4,064 bytes further on than in 4.0.2 */
+        expect(state.flagSets?.[mmChestSet(0x6f)]).toEqual([0b100, 0, 0, 0]);
+    });
+
+    it('gives an enemy the full health its program noted', () => {
+        const enemies = twoShipPlugin.createSession(onLinux())?.poll()?.enemies;
+        expect(enemies).toMatchObject([{ label: 'Dinolfos', health: { left: 1, full: 4 } }]);
+    });
+
+    it.each([
+        ['a version not in the table', 'f'.repeat(40)],
+        ['a Linux build a digit away', `${TWOSHIP_4_0_2.slice(0, -1)}7`],
+        ['a program with no id', null],
+    ])('never reads %s', (_, buildId) => {
+        const memory = pc();
+        let reads = 0;
+        const read: GameMemory['read'] = (a, n) => (reads++, memory.read(a, n));
+        expect(twoShipPlugin.createSession({ ...memory, buildId, read })).toBeNull();
+        expect(reads).toBe(0);
     });
 });

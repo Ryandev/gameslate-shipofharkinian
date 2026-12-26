@@ -131,4 +131,11 @@ describe('plugin manifest', () => {
             expect(read.find(([build]) => build === b.id)?.[1]).toContain(`-${b.version}-`);
         }
     });
+
+    /* 5.0.0 came between the two, and isn't read */
+    it('MM-145: a player on 2 Ship 2 Harkinian 5.0.0 is told 4.0.2 and 5.0.1', () => {
+        const builds = manifest.games.find(g => g.id === '2ship2harkinian')?.builds ?? [];
+        const versions = builds.flatMap(b => (b.kind === 'program' ? [b.version] : []));
+        expect([...new Set(versions)]).toEqual(['4.0.2', '5.0.1']);
+    });
 });

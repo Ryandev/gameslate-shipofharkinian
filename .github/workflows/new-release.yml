@@ -1,7 +1,7 @@
-name: New Ship of Harkinian release
+name: New Ship of Harkinian or 2 Ship 2 Harkinian release
 
-# Every morning: has Ship of Harkinian published a version newer than those the pack reads? If so,
-# one issue here says so (OOT-31). By hand: the Actions tab, "Run workflow". GitHub switches a
+# Every morning: has either port published a version newer than those its pack reads? If so, one
+# issue here says so (OOT-31, MM-148). By hand: the Actions tab, "Run workflow". GitHub switches a
 # schedule off after 60 days without a commit to the repo, and mails its owner: Actions, this
 # workflow, "Enable workflow" turns it back on.
 on:
@@ -20,7 +20,8 @@ jobs:
   supported:
     runs-on: ubuntu-latest
     outputs:
-      newest: ${{ steps.newest.outputs.version }}
+      soh: ${{ steps.newest.outputs.soh }}
+      twoship: ${{ steps.newest.outputs.twoship }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,13 +29,32 @@ jobs:
       - id: newest
         run: |
           set -euo pipefail
-          version=$(sed -nE "s/^ +version: '([0-9]+\.[0-9]+\.[0-9]+)',$/\1/p" plugin/ship-of-harkinian/offsets.ts | sort -V | tail -n1)
-          [ -n "$version" ] || { echo "no supported version found in offsets.ts"; exit 1; }
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          newest() {
+            version=$(sed -nE "s/^ +version: '([0-9]+\.[0-9]+\.[0-9]+)',$/\1/p" "plugin/$2/offsets.ts" | sort -V | tail -n1)
+            [ -n "$version" ] || { echo "no supported version found in $2/offsets.ts"; exit 1; }
+            echo "$1=$version" >> "$GITHUB_OUTPUT"
+          }
+          newest soh ship-of-harkinian
+          newest twoship 2ship2harkinian
 
   report:
     needs: supported
     runs-on: ubuntu-latest
+    strategy:
+      # one port's failure doesn't hide the other's new version
+      fail-fast: false
+      matrix:
+        include:
+          - port: Ship of Harkinian
+            repo: HarbourMasters/Shipwright
+            pack: ship-of-harkinian
+            probe: probe-soh
+            newest: ${{ needs.supported.outputs.soh }}
+          - port: 2 Ship 2 Harkinian
+            repo: 2ship2harkinian/2ship2harkinian
+            pack: 2ship2harkinian
+            probe: probe-2ship
+            newest: ${{ needs.supported.outputs.twoship }}
     permissions:
       issues: write
     steps:
@@ -42,20 +62,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          NEWEST: ${{ needs.supported.outputs.newest }}
+          PORT: ${{ matrix.port }}
+          REPO: ${{ matrix.repo }}
+          PACK: ${{ matrix.pack }}
+          PROBE: ${{ matrix.probe }}
+          NEWEST: ${{ matrix.newest }}
         run: |
           set -euo pipefail
           [ -n "$NEWEST" ] || { echo "::error::the supported version didn't arrive"; exit 1; }
-          tags=$(gh api 'repos/HarbourMasters/Shipwright/releases?per_page=30' --jq '.[] | select(.draft or .prerelease | not) | .tag_name')
+          tags=$(gh api "repos/$REPO/releases?per_page=30" --jq '.[] | select(.draft or .prerelease | not) | .tag_name')
           # another project's text: only a plain version goes any further
           tag=$(grep -xE '[0-9]+\.[0-9]+\.[0-9]+' <<<"$tags" | sort -V | tail -n1) || { echo "::error::no release is named like a version"; exit 1; }
           if [ "$(printf '%s\n' "$NEWEST" "$tag" | sort -V | tail -n1)" = "$NEWEST" ]; then
             echo "the newest is $tag and the pack reads $NEWEST: nothing to do"; exit 0
           fi
-          title="Ship of Harkinian $tag is out, and the pack doesn't read it yet"
+          title="$PORT $tag is out, and the pack doesn't read it yet"
           # closed ones too: a version somebody decided to skip isn't reported again
           titles=$(gh issue list --state all --limit 1000 --json title --jq '.[].title')
           if grep -qxF -- "$title" <<<"$titles"; then echo "already reported: $title"; exit 0; fi
-          gh issue create --title "$title" --body "The newest version the pack reads is $NEWEST. Release: https://github.com/HarbourMasters/Shipwright/releases/tag/$tag
+          gh issue create --title "$title" --body "The newest version the pack reads is $NEWEST. Release: https://github.com/$REPO/releases/tag/$tag
 
-          To add it: compile \`tools/probes/probe-soh.c\` against the tag's headers, compare every number with \`plugin/ship-of-harkinian/fixtures/probe-soh-$NEWEST.txt\`, and add the build to \`plugin/ship-of-harkinian/offsets.ts\`. Opened by \`.github/workflows/new-release.yml\`."
+          To add it: compile \`tools/probes/$PROBE.c\` against the tag's headers, compare every number with \`plugin/$PACK/fixtures/$PROBE-$NEWEST.txt\`, and add the build to \`plugin/$PACK/offsets.ts\`. Opened by \`.github/workflows/new-release.yml\`."

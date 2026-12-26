@@ -372,4 +372,8 @@
   has a beam to turn on it. What is met first in the mountains, at sea or in Ikana waits for that chapter. _(with OOT-144,
   2026-12-26)_
 - **MM-145** A player on a version of 2 Ship 2 Harkinian that GameSlate can't read is told which it can: the
-  manifest names the version of every build of the port (4.0.2). _(the first-run trial, 2026-12-26)_
+  manifest names the version of every build of the port (4.0.2 and 5.0.1). _(the first-run trial, 2026-12-26)_
+- **MM-147** 2 Ship 2 Harkinian 5.0.1 for Linux is read as 4.0.2 is, by the offsets checked against its own headers, and
+  4.0.2 as before; any other build is never read. _(it is what players have: #13, 2026-12-26)_
+- **MM-148** The scheduled check of OOT-31 asks about 2 Ship 2 Harkinian too, and about any port the plugin comes to read:
+  5.0.0 and 5.0.1 came out with nobody told. _(#13, 2026-12-26)_
