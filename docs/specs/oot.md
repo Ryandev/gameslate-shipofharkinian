@@ -121,6 +121,10 @@
 - **OOT-33** The maps build from `~/Games/ShipOfHarkinan`, as the plugin first spelt it, or
   `~/Games/ShipOfHarkinian`: the cog offers each that holds the port's files, and the command line takes
   the first. _(gameslate-shipofharkinian#7, 2026-12-24)_
+- **OOT-131** The maps build from a new install's own folder too, `~/.local/share/soh`, where Ship of Harkinian's AppImage
+  keeps its files from 9.3 on: nothing is copied by hand. Of the files there the plugin asks for the archives, the texture packs in `mods` and
+  `shipofharkinian.json` by its name, never a save, a log or another settings file. It is offered after the
+  `~/Games` folders, and the player is asked first. _(the maintainer, 2026-12-24, core #341: yes, to that folder alone)_
 - **OOT-35** Every place's plain map (the outline, not the drawn one) shades its floor by its height next to
   Link: lighter above him, darker below, smooth across slopes (the core's MAP-65 and MAP-109 to 114). On a
   dungeon's map each floor and line belongs to the room that draws it, or to each room that draws all of it,

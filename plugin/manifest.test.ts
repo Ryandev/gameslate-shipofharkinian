@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { declaresFile } from '@gameslate/sdk';
 import { z } from 'zod';
 import assets from './assets.js';
 import { archiveName } from './zelda/tools/assets.js';
@@ -25,6 +26,7 @@ const manifest = z
                             label: z.string(),
                             folders: z.array(z.string()),
                             extensions: z.array(z.string()).optional(),
+                            files: z.array(z.string()).optional(),
                         }),
                     )
                     .default([]),
@@ -62,33 +64,54 @@ describe('plugin manifest', () => {
         expect(without).toEqual([]);
     });
 
-    /* The core hands asset code only the files of a location's declared types, and takes files
-     * over 4 GiB (Majora's Mask's 22.6 GiB HD pack) only from a location that declares them: a
-     * type read here but left out is silently never handed over, one declared but never read is a
-     * file handed over for nothing. */
+    /* The core hands asset code only the files a location declares, and takes files over 4 GiB
+     * (Majora's Mask's 22.6 GiB HD pack) only from a location that says which it wants: a file read
+     * here but left out is silently never handed over, one declared but never read is handed over
+     * for nothing. The settings file goes by its name: the folder holds saves and a mod's own
+     * settings of the same type (the core's SETTINGS-144). */
     it.each<[string, ZeldaGame]>([
         ['ship-of-harkinian', 'oot'],
         ['2ship2harkinian', 'mm'],
-    ])('%s declares exactly the file types its extractor reads', (id, game) => {
+    ])('OOT-131, MM-131: %s declares exactly the files its extractor reads', (id, game) => {
         const inputs = manifest.games.find(g => g.id === id)?.inputs ?? [];
         const port = inputs.find(l => l.label.includes(archiveName(game)));
         const rom = inputs.find(l => l.label.includes('ROM'));
-        const ext = (name: string) => name.slice(name.lastIndexOf('.')).toLowerCase();
-        const portReads = [
-            archiveName(game),
+        const files = port?.files ?? [];
+        expect(files).toEqual([
+            ...MOD_ARCHIVE_TYPES.map(t => `*.${t}`),
             PORT_SETTINGS_FILE[game],
-            ...MOD_ARCHIVE_TYPES.map(t => `mods/pack.${t}`),
-        ].map(ext);
-        expect([...(port?.extensions ?? [])].sort()).toEqual([...new Set(portReads)].sort());
+            ...MOD_ARCHIVE_TYPES.map(t => `mods/*.${t}`),
+        ]);
+        expect(port?.extensions).toBeUndefined();
+        const taken = (folder: string, name: string) => declaresFile(files, folder, name);
+        const read = [
+            ['', archiveName(game)],
+            ['', PORT_SETTINGS_FILE[game]],
+            ...MOD_ARCHIVE_TYPES.map(t => ['mods', `HD Pack v1.${t}`]),
+        ] as const;
+        expect(read.filter(([folder, name]) => !taken(folder ?? '', name ?? ''))).toEqual([]);
+        /* what else the port keeps there: saves, a randomizer's spoilers, its window's layout, logs */
+        const kept = [
+            ['Save', 'file1.sav'],
+            ['Save', 'global.sav'],
+            ['Randomizer', 'seed.json'],
+            ['', 'other.json'],
+            ['', 'imgui.ini'],
+            ['', 'oot_save.sav'],
+            ['logs', 'Ship of Harkinian.log'],
+            ['mods', 'mod.json'],
+        ] as const;
+        expect(kept.filter(([folder, name]) => taken(folder, name))).toEqual([]);
         expect([...(rom?.extensions ?? [])].sort()).toEqual(ROM_FILE_TYPES.map(t => `.${t}`).sort());
     });
 
     /* the misspelt one first: the command line builds from the first that holds a declared file, so a
-     * player who has both keeps the one their maps came from (the cog offers each) */
+     * player who has both keeps the one their maps came from (the cog offers each). Only Ship of Harkinian's own folder is
+     * a game folder: the maintainer's yes (core #341) is for it alone, and 2 Ship 5.0.1 keeps no such folder */
     it.each<[string, ZeldaGame, string[]]>([
-        ['ship-of-harkinian', 'oot', ['~/Games/ShipOfHarkinan', '~/Games/ShipOfHarkinian']],
+        ['ship-of-harkinian', 'oot', ['~/Games/ShipOfHarkinan', '~/Games/ShipOfHarkinian', '~/.local/share/soh']],
         ['2ship2harkinian', 'mm', ['~/Games/2Ship2Harkinan', '~/Games/2Ship2Harkinian']],
-    ])("OOT-33, MM-32: %s builds from the port's folder in either spelling", (id, game, folders) => {
+    ])("OOT-33, OOT-131, MM-32: %s builds from the port's folder in either spelling, then a new install's own", (id, game, folders) => {
         const inputs = manifest.games.find(g => g.id === id)?.inputs ?? [];
         expect(inputs.find(l => l.label.includes(archiveName(game)))?.folders).toEqual(folders);
     });
