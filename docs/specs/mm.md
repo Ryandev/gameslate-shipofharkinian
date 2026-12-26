@@ -364,3 +364,5 @@
 - **MM-142** Controls has a pad for Link and one for each form he can take, with what the buttons do in it. A form's pad
   isn't there until its mask is held; the Deku Scrub's is there too while Link is one, before he has the mask. _(the lead,
   2026-12-26)_
+- **MM-145** A player on a version of 2 Ship 2 Harkinian that GameSlate can't read is told which it can: the
+  manifest names the version of every build of the port (4.0.2). _(the first-run trial, 2026-12-26)_
