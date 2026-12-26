@@ -1,5 +1,6 @@
 import type { MapLandmark } from '@gameslate/sdk';
-import { cellId, ootChestCollectedBy, ootCollectedBy, ootItemGetInf } from '../../live.js';
+import { SAGES_AWAKE } from '../../../ship-of-harkinian/catalogue/reveals.js';
+import { cellId, ootChestCollectedBy, ootCollectedBy, ootEventChkInf, ootItemGetInf } from '../../live.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 /*
@@ -64,6 +65,39 @@ export const ootPrizePins = (setups: Setups): MapLandmark[] =>
         if (a.id === EN_DNT_NOMAL)
             return { ...at, id: 'woods_target', label: 'Hanging Target', collectedBy: ootItemGetInf(WOODS_TARGET_WON) };
         return undefined;
+    });
+
+const ITEM_ETCETERA = 0x010f;
+const ETCETERA_LETTER = 0x01;
+const LETTER_FOUND = 0x31;
+const DEMO_KEKKAI = 0x01a7;
+/* what each barrier's params stand for, and the event it sets when it goes; 0 is the tower's own */
+const TRIALS: ReadonlyMap<number, readonly [name: string, event: number]> = new Map([
+    [1, ['Water', 0xbc]],
+    [2, ['Light', 0xbf]],
+    [3, ['Fire', 0xbe]],
+    [4, ['Shadow', 0xbd]],
+    [5, ['Spirit', 0xad]],
+    [6, ['Forest', 0xbb]],
+]);
+
+/** Where a step of the walkthrough ends with no person, chest or way out to point at (OOT-134): the
+ * letter on the bed of Lake Hylia, and the orb at the end of each trial in Ganon's Castle. */
+export const ootGoalPins = (setups: Setups): MapLandmark[] =>
+    onePinEach(setups, a => {
+        const at: Pick<MapLandmark, 'world' | 'kind'> = { world: [a.x, a.y, a.z], kind: 'poi' };
+        if (a.id === ITEM_ETCETERA && (a.params & 0xff) === ETCETERA_LETTER)
+            return { ...at, id: 'letter', label: 'Letter in a Bottle', collectedBy: ootEventChkInf(LETTER_FOUND) };
+        const trial = a.id === DEMO_KEKKAI ? TRIALS.get(a.params) : undefined;
+        if (!trial) return undefined;
+        const [name, event] = trial;
+        return {
+            ...at,
+            id: `trial_${name.toLowerCase()}`,
+            label: `${name} Trial Orb`,
+            collectedBy: ootEventChkInf(event),
+            revealWhen: SAGES_AWAKE,
+        };
     });
 
 const BG_MORI_HINERI = 0x0068;

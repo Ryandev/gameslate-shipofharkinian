@@ -1,7 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+    createEvaluationContext,
+    findNextStep,
     isPinCollected,
+    isPinHidden,
     isValidAssetOutput,
     LocationMetaSchema,
     NavGraphSchema,
@@ -10,6 +13,7 @@ import {
     signedTriangleArea2D,
     worldToMapPoint,
     type CollectibleEntry,
+    type GameState,
     type MapLandmark,
     type MapLayer,
     type InputFile,
@@ -44,6 +48,8 @@ import type { ZeldaGame } from '../icons.js';
 import { actorModel, magicOf, pickedModel, type ModelPick } from '../model.js';
 import { modelTriangles } from '../display-list.js';
 import { unmarkedLines } from '../../../testing/plan-walls.js';
+import { saveBefore as mmSaveBefore, STAGES, stateOf } from '../../../2ship2harkinian/fixtures/story.js';
+import { saveBefore as ootSaveBefore } from '../../../ship-of-harkinian/fixtures/story.js';
 import { ZeldaResources } from '../resources.js';
 import { renderToken } from '../token.js';
 import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon, type Portrait } from '../data/portraits.js';
@@ -193,6 +199,53 @@ describe('OOT-91, MM-91: every pin of every map, with everything held and nothin
         }, 300_000); /* builds every map; not a time budget */
 });
 
+/* each step of a walkthrough that names a pin, and the place it is in */
+const goalsOf = (game: ZeldaGame) =>
+    (catalogueOf(game).walkthrough?.chapters ?? []).flatMap(c =>
+        c.steps.flatMap(s => {
+            const at = s.locationId ?? c.locationId;
+            return s.pinId && at ? [{ step: s.id, at, pinId: s.pinId }] : [];
+        }),
+    );
+/* the pin a step names, when the Map of its place would draw it for the player who has that step next */
+function goalProblem(game: ZeldaGame, goal: { at: string; pinId: string }, save: GameState): string | undefined {
+    const { pinRules = [], pinCategories = [] } = catalogueOf(game);
+    const [pin, ...more] = pinsOf(buildAll(game), goal.at).filter(p => p.id === goal.pinId);
+    if (!pin) return 'not on the map';
+    if (more.length > 0) return 'on it twice';
+    const state = { ...save, locationId: goal.at };
+    if (isPinHidden(pin, pinRules, state)) return 'hidden';
+    if (isPinCollected(pin, pinRules, state)) return 'done before the step is';
+    if (pin.kind === 'enemy') return 'an enemy, which the Map leaves out';
+    if (pinCategories.some(c => c.id === pin.category && !c.shownByDefault)) return 'in a category that is off';
+    return undefined;
+}
+/* the spawn behind an `act_…` pin, and what the room's other setups hold */
+function spawnOf(game: ZeldaGame, { at, pinId }: { at: string; pinId: string }) {
+    const [, room, index] = /^act_r(\d+)_(\d+)$/.exec(pinId) ?? [];
+    if (room === undefined || index === undefined) return undefined;
+    const spec = (game === 'oot' ? OOT_SCENES : MM_SCENES).find(s => s.id === at);
+    const data = spec && readSceneData(openArchive(ARCHIVES[game] ?? ''), game, spec.scene);
+    const spawn = data?.actors.get(Number(room))?.[Number(index)];
+    if (!data || !spawn) throw new Error(`no spawn behind ${at} ${pinId}`);
+    return { spawn, others: data.otherSetupActors.get(Number(room)) ?? [] };
+}
+
+describe.each([
+    ['OOT-133', 'oot', (id: string) => ootSaveBefore(id)],
+    ['MM-134', 'mm', (id: string) => stateOf(mmSaveBefore(id))],
+] as const)('%s: a step’s pin is on the Map when the step is next', (_id, game, saveBefore) => {
+    it.skipIf(!ARCHIVES[game])(game, () => {
+        const goals = goalsOf(game);
+        expect(goals.length).toBeGreaterThan(55);
+        const wrong = goals.flatMap(g => {
+            const problem = goalProblem(game, g, saveBefore(g.step));
+            return problem ? [`${g.step}: ${g.at} ${g.pinId} is ${problem}`] : [];
+        });
+        expect(wrong).toEqual([]);
+    }, 300_000); /* builds every map; not a time budget */
+});
+
 describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA_OOT_O2R", () => {
     const maps = () => buildAll('oot');
 
@@ -292,6 +345,35 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
         expect(on?.rooms).toContain(1);
     });
 
+    it('OOT-133: a grown Link’s step names no one who is there for the child alone', () => {
+        const grown = goalsOf('oot').filter(g => ootSaveBefore(g.step).inventory?.includes('master_sword'));
+        expect(grown.length).toBeGreaterThan(25);
+        const people = grown.flatMap(g => {
+            const found = spawnOf('oot', g);
+            return found ? [{ ...g, ...found }] : [];
+        });
+        expect(people.length).toBeGreaterThan(2);
+        const gone = people.filter(
+            ({ spawn: s, others }) =>
+                others.length > 0 && !others.some(o => o.id === s.id && o.x === s.x && o.y === s.y && o.z === s.z),
+        );
+        expect(gone.map(g => g.step)).toEqual([]);
+    });
+
+    it('OOT-134: the letter is in the lake, and each trial’s orb in Ganon’s Castle, once', () => {
+        const goalPins = [...maps().keys()].flatMap(id =>
+            pinsOf(maps(), id)
+                .filter(p => p.id === 'letter' || p.id.startsWith('trial_'))
+                .map(p => `${id} ${p.id}`),
+        );
+        expect(goalPins.sort()).toEqual(
+            [
+                ...['fire', 'forest', 'light', 'shadow', 'spirit', 'water'].map(t => `inside_ganons_castle trial_${t}`),
+                'lake_hylia letter',
+            ].sort(),
+        );
+    });
+
     it('OOT-81 to OOT-87: a list’s row or a slot names a pin its map has', () => {
         const { collectibles = [], itemGuide = [], reference } = sohPack.catalogue;
         const rows = [...collectibles.flatMap(s => s.entries ?? []), ...itemGuide, ...reference.flatMap(s => s.entries)]
@@ -344,6 +426,39 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             checkNavs(locId, map);
         }
     }, 300_000); /* builds every map; not a time budget */
+
+    it('MM-134: at every stage of the story, the next step’s pin is on the Map', () => {
+        const { walkthrough } = mmPack.catalogue;
+        if (!walkthrough) throw new Error('no walkthrough');
+        const goals = new Map(goalsOf('mm').map(g => [g.step, g]));
+        const wrong = STAGES.flatMap(([stage, save]) => {
+            const state = stateOf(save);
+            const next = findNextStep(walkthrough, state, createEvaluationContext(mmPack.catalogue, state))?.step;
+            const goal = goals.get(next?.id ?? '');
+            const problem = goal && goalProblem('mm', goal, state);
+            return problem ? [`${stage}: ${goal.at} ${goal.pinId} is ${problem}`] : [];
+        });
+        expect(wrong).toEqual([]);
+    });
+
+    it('MM-134: whoever a step names is there on every day, but for those its text gives hours to', () => {
+        /* a spawn's own days: a bit for each day and night from the eve of the first, highest first */
+        const FIRST_DAWN = 1 << 7;
+        const hours = [0, 1, 2, 3, 4, 5].map(i => FIRST_DAWN >> i);
+        const sometimes = goalsOf('mm').flatMap(g => {
+            const s = spawnOf('mm', g)?.spawn;
+            if (!s) return [];
+            const days = ((s.rotX & 7) << 7) | (s.rotZ & 0x7f);
+            const there = hours.map(bit => ((days & bit) === 0 ? '-' : '+')).join('');
+            return there === '++++++' ? [] : [`${g.step} ${there}`];
+        });
+        expect(sometimes).toEqual(['town_fairy +-+-+-', 'eponas_song +---+-', 'garos_mask +-+-+-']);
+    });
+
+    it('MM-121: the pit in the twisted hallway drops Link back in it', () => {
+        const pit = pinsOf(maps(), 'before_clock_town').find(p => p.id === 'ex_3');
+        expect(pit?.label).toBe('Turns you back');
+    });
 
     it('pins Stray Fairies, Owl Statues and the NPCs of the Woods of Mystery', () => {
         expect(pinsOf(maps(), 'woodfall_temple').some(p => p.label.startsWith('Stray Fairy'))).toBe(true);

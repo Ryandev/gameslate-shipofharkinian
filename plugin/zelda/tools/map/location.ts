@@ -22,7 +22,7 @@ import { roomOf } from './floors.js';
 import type { Triangle } from './floors.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { navInCells, sceneCrossings, sceneNavs } from './nav.js';
-import { ootKeyPins, ootPrizePins } from './oot-spawn-pins.js';
+import { ootGoalPins, ootKeyPins, ootPrizePins } from './oot-spawn-pins.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
 import { ownExitLabel, ownExitWays } from './own-exits.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
@@ -184,10 +184,10 @@ function sceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): MapLandmark[] {
           ];
 }
 
-/* keys no chest in a room's list holds, and who gives a prize: each stands or hangs in the room that lists it */
+/* keys no chest in a room's list holds, who gives a prize and where a step ends: each stands or hangs in the room that lists it */
 function roomBoundPins({ game, sceneNum, data }: Ctx): MapLandmark[] {
     const setups = [data.actors, data.otherSetupActors];
-    return game === 'mm' ? [] : [...ootKeyPins(sceneNum, setups), ...ootPrizePins(setups)];
+    return game === 'mm' ? [] : [...ootKeyPins(sceneNum, setups), ...ootPrizePins(setups), ...ootGoalPins(setups)];
 }
 
 /* the layers a scene-wide pin may go on: its room's where every room has a map of its own; else those

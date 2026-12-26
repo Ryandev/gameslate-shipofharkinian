@@ -354,3 +354,11 @@
   shows its walls too, as far down as a floor's other walls go, and all the walls of a shaft that has a floor; a floor
   down there with no wall of its own isn't in it, as it would hang by itself. _(with MM-132, 2026-12-26: the hall behind
   the statue in the Spirit Temple was empty; then the walls of a pit in Dodongo's Cavern were gone in Tilt)_
+- **OOT-133** Every step of the walkthrough names a pin on the Map: who or what the player goes to, at the age they are by
+  then, or the way in to it when it lies past a door or moves about inside; a temple's last step names the way to its
+  boss. The pin is on its place's map, drawn, and not yet done when the step is next. A step that is no one place (a
+  song's scene that comes by itself, a run through a tower) names none, and the test lists it with its reason. _(the
+  coordinator, 2026-12-26: the Map is to ring where Next is, and 15 of 64 steps had a pin)_
+- **OOT-134** What a step ends at with no pin of its own gets one: the letter on the bed of Lake Hylia, whose name says
+  nothing of who wrote it, and the orb at the end of each trial in Ganon's Castle, named only once the player is grown.
+  Each ticks by the event the game sets, once the maps are built with this version. _(with OOT-133)_

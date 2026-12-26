@@ -1,7 +1,7 @@
 import { evaluate, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import pack from '../../../ship-of-harkinian/pack.js';
-import { ootKeyPins, ootPrizePins } from './oot-spawn-pins.js';
+import { ootGoalPins, ootKeyPins, ootPrizePins } from './oot-spawn-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 const SCENE = 8;
@@ -83,4 +83,41 @@ describe('OOT-85: who gives a bigger quiver or seed bag, where no other pin says
         expect(evaluate(pin.collectedBy, state({ itemGetInf: [0, 0, 0, 1 << 5] }))).toBe('met');
         expect(evaluate(pin.collectedBy, state({ itemGetInf: [0, 0, 0, 0xff & ~(1 << 5)] }))).toBe('unmet');
     });
+});
+
+describe('OOT-134: what a step of the walkthrough ends at, where no other pin says so', () => {
+    const [ETCETERA, BARRIER] = [0x10f, 0x1a7];
+    const goals = (...spawns: ActorSpawn[]) => ootGoalPins([new Map([[0, spawns]])]);
+    const eventSet = (flag: number): GameState => {
+        const eventChkInf = new Array<number>(28).fill(0);
+        eventChkInf[flag >> 3] = 1 << (flag & 7);
+        return state({ eventChkInf });
+    };
+
+    it('the letter on the lake bed, and nothing else lying about', () => {
+        const [pin, ...rest] = goals(spawn(ETCETERA, 0x0001, 7), spawn(ETCETERA, 0x0007), spawn(ITEM, 0x0001));
+        expect(rest).toEqual([]);
+        expect(pin).toMatchObject({ id: 'letter', label: 'Letter in a Bottle', world: [7, 1, 2] });
+        if (!pin?.collectedBy) throw new Error('untracked');
+        expect(evaluate(pin.collectedBy, eventSet(0x31))).toBe('met');
+        expect(evaluate(pin.collectedBy, eventSet(0x32))).toBe('unmet');
+    });
+
+    it.each([
+        [6, 'trial_forest', 'Forest Trial Orb', 0xbb],
+        [1, 'trial_water', 'Water Trial Orb', 0xbc],
+        [4, 'trial_shadow', 'Shadow Trial Orb', 0xbd],
+        [3, 'trial_fire', 'Fire Trial Orb', 0xbe],
+        [2, 'trial_light', 'Light Trial Orb', 0xbf],
+        [5, 'trial_spirit', 'Spirit Trial Orb', 0xad],
+    ])('the orb of trial %i is %s, done when its barrier goes', (params, id, label, flag) => {
+        const [pin, ...rest] = goals(spawn(BARRIER, params, 7));
+        expect(rest).toEqual([]);
+        expect(pin).toMatchObject({ id, label, world: [7, 1, 2] });
+        if (!pin?.collectedBy) throw new Error('untracked');
+        expect(evaluate(pin.collectedBy, eventSet(flag))).toBe('met');
+        expect(evaluate(pin.collectedBy, eventSet(flag ^ 1))).toBe('unmet');
+    });
+
+    it('leaves out the barrier round the tower, which no trial ends at', () => expect(goals(spawn(BARRIER, 0))).toEqual([]));
 });

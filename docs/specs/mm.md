@@ -342,3 +342,9 @@
   dodges shots, or turns hard and soft as it moves, has a note of when its claims hold. _(the lead's brief, 2026-12-25)_
 - **MM-130** As OOT-128: nothing is drawn twice, and a save not read, or one that doesn't say, draws the plain game's rows.
   _(with OOT-128, 2026-12-26)_
+- **MM-134** Every step of the walkthrough names a pin on the Map, as OOT-133. The way to a new region is the gate or path
+  the player leaves by, on the map they stand on, not a pin on the far side. Whoever a step names is there on all three
+  days, or the step's text gives their hours; someone who moves from place to place with the day is named by none.
+  _(with OOT-133, 2026-12-26: "Leave by the south gate" named a pin in the Southern Swamp)_
+- **MM-135** The wounded Zora of Great Bay Coast is on the Map only where he drifts that day, and the town's Stray Fairy
+  only where it is by the hour: over the Laundry Pool by day, in East Clock Town by night. _(with MM-134, 2026-12-26)_

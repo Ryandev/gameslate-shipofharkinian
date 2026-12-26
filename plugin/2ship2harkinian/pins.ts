@@ -101,6 +101,26 @@ function woodsOfMysteryRules(): PinRule[] {
     ];
 }
 
+/* What stands somewhere else each day, by the spawn's own days (the wounded Zora) or its hours (the
+ * town's Stray Fairy: the pool by day, East Clock Town by night). Only today's place is on the map. */
+const DAYS = [1, 2, 3] as const;
+const ANY_NIGHT = DAYS.map(d => ({ difficulty: `night_${d}` }));
+const ANY_DAY = DAYS.map(d => ({ difficulty: `day_${d}` }));
+const MIKAU_BY_DAY = [
+    [1, 'act_r0_3'],
+    [2, 'act_r0_5'],
+    [3, 'act_r0_4'],
+] as const;
+const movingRules: PinRule[] = [
+    ...MIKAU_BY_DAY.map(([day, id]) => ({
+        id: `mikau_day${day}`,
+        match: { at: 'great_bay_coast', ids: [id] },
+        hiddenWhen: { any: DAYS.filter(d => d !== day).flatMap(DAY_PHASES) },
+    })),
+    { id: 'fairy_by_day', match: { at: 'laundry_pool', labelContains: 'Stray Fairy' }, hiddenWhen: { any: ANY_NIGHT } },
+    { id: 'fairy_by_night', match: { at: 'east_clock_town', labelContains: 'Stray Fairy' }, hiddenWhen: { any: ANY_DAY } },
+];
+
 const whereMade = (c: Condition): Condition => ({ all: [NOT_MOVED, c] });
 
 export const pinRules: PinRule[] = [
@@ -130,6 +150,7 @@ export const pinRules: PinRule[] = [
     })),
     ...chestItemRules(CHEST_ITEMS, { variant: 'vanilla' }),
     ...woodsOfMysteryRules(),
+    ...movingRules,
     ...ZELDA_ICON_RULES,
 ];
 

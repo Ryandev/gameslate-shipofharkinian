@@ -22,6 +22,7 @@ const ONE_FLOOR_ENTRANCE_SCENE: Readonly<Record<string, number>> = {
     Z2_30GYOSON: 0x34,
     Z2_31MISAKI: 0x35,
     Z2_IKANA: 0x10,
+    Z2_OPENINGDAN: 0x17,
 };
 const ENTRANCE_SCENE_SHIFT = 9;
 const SPAWN_SHIFT = 4;

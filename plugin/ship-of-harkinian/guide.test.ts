@@ -1,4 +1,4 @@
-import type { Condition, GameState, ReferenceEntry } from '@gameslate/sdk';
+import type { GameState, ReferenceEntry } from '@gameslate/sdk';
 import {
     GameManifestSchema,
     createEvaluationContext,
@@ -11,9 +11,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GUIDE_REFERENCE, ITEM_GUIDE } from './catalogue/guide-reference.js';
 import { walkthrough } from './catalogue/walkthrough.js';
+import { saveBefore } from './fixtures/story.js';
 import { catalogue } from './pack.js';
 import { keptBackWaysOut, placesNamedBy } from '../zelda/named-ways.js';
-import { saveMeeting } from '../zelda/story-saves.js';
 
 /* an adult in the Water Temple: the child era, Forest and Fire behind them, the shield burnt, items upgraded */
 const adult: GameState = {
@@ -218,17 +218,9 @@ describe('the guide’s places', () => {
 describe('OOT-104: the Map names a way out to a place the open step names', () => {
     const REGISTRY = path.resolve(__dirname, '../registry/games/ship-of-harkinian/manifest.json');
     const steps = walkthrough.chapters.flatMap(c => c.steps);
-    const flagsIn = (c: Condition): string[] =>
-        'flag' in c ? [c.flag] : 'any' in c ? c.any.flatMap(flagsIn) : 'all' in c ? c.all.flatMap(flagsIn) : [];
-    const flags = steps.flatMap(s => (s.done ? flagsIn(s.done) : []));
-    const before = (id: string): GameState =>
-        saveMeeting(
-            steps.slice(0, steps.findIndex(s => s.id === id)).flatMap(s => (s.done ? [s.done] : [])),
-            flags,
-        );
 
     it.each(steps.filter(s => s.done).map(s => s.id))('%s', id => {
-        const state = before(id);
+        const state = saveBefore(id);
         const next = findNextStep(walkthrough, state, createEvaluationContext(catalogue, state))?.step;
         expect(next?.id).toBe(id);
         expect(keptBackWaysOut({ catalogue, state, manifestPath: REGISTRY, step: next ?? { title: '', text: '' } })).toEqual([]);
@@ -237,8 +229,36 @@ describe('OOT-104: the Map names a way out to a place the open step names', () =
     it('has places to name, and names none before its step', () => {
         const named = steps.filter(s => placesNamedBy(REGISTRY, s).length > 0);
         expect(named.length).toBeGreaterThan(8);
-        const state = before('kokiri_sword');
+        const state = saveBefore('kokiri_sword');
         const kept = named.flatMap(step => keptBackWaysOut({ catalogue, state, manifestPath: REGISTRY, step }));
         expect(kept).toContain('left: Lake Hylia');
+    });
+});
+
+/* the steps with nothing to point at, and why */
+const NO_PIN: Record<string, string> = {
+    web_drop: 'a web in the floor, which has no pin',
+    lullaby: 'Impa comes to Link, by herself',
+    skull_eyes: 'two gaps in a bridge, which have no pin',
+    goron_tunic: 'the last Goron in the city rolls round it',
+    escape: 'a run down the whole tower behind Zelda',
+};
+
+describe('OOT-133: a step names what the player goes to', () => {
+    const steps = walkthrough.chapters.flatMap(chapter => chapter.steps.map(s => ({ chapter, step: s })));
+
+    it('every step names a pin, but for those that are not one place', () =>
+        expect(steps.filter(s => !s.step.pinId).map(s => s.step.id)).toEqual(Object.keys(NO_PIN)));
+
+    it.each([
+        /* the song's scene plays on walking in from the field (z_demo.c) */
+        ['nocturne', 'hyrule_field', 'ex_2'],
+        /* and the Requiem's on coming back out of the temple */
+        ['requiem', 'desert_colossus', 'ex_2'],
+        ['malon_egg', 'hyrule_castle', 'act_r0_14'],
+        ['shadow_trial', 'inside_ganons_castle', 'trial_shadow'],
+    ])('%s is at %s', (id, place, pin) => {
+        const hit = steps.find(s => s.step.id === id);
+        expect([hit?.step.locationId ?? hit?.chapter.locationId, hit?.step.pinId]).toEqual([place, pin]);
     });
 });

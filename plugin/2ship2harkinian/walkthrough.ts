@@ -84,6 +84,7 @@ export const walkthrough: Walkthrough = {
                     text: 'As a Deku Scrub, press A on a Deku Flower to burrow in and let go to shoot out, then glide from flower to flower. Follow the cave on through the big doors, and leave the tower by its front door.',
                     done: any(TOWN_REACHED, TOWN_FAIRY_CAUGHT, { flag: 'magic_power' }, OCARINA),
                     locationId: 'before_clock_town',
+                    pinId: 'ex_2',
                 },
                 {
                     id: 'town_fairy',
@@ -99,6 +100,7 @@ export const walkthrough: Walkthrough = {
                     text: 'Carry it to the cave above the slope in North Clock Town and walk up to the fountain. You get magic, and with it a bubble to blow: hold B, then let go.',
                     done: any({ flag: 'magic_power' }, OCARINA),
                     locationId: 'north_clock_town',
+                    pinId: 'ex_4',
                 },
                 {
                     id: 'bombers_code',
@@ -129,12 +131,14 @@ export const walkthrough: Walkthrough = {
                     title: 'Trade the tear for the flower',
                     text: 'Go back through the tunnel to South Clock Town and step up to the Deku Flower below the Clock Tower. Its owner flies in: show the scrub the Moon’s Tear, and the deed and the flower are yours.',
                     done: thisCycle(TOWN_DEED_TRADED, OCARINA),
+                    pinId: 'act_r0_0',
                 },
                 {
                     id: 'first_midnight',
                     title: 'Wait for midnight on the last night',
                     text: 'The door high on the Clock Tower opens at midnight of the third night. To get there sooner, dance with a scarecrow, up in the Observatory or at West Clock Town’s Trading Post: each dance skips to the next dawn or dusk.',
                     done: thisCycle(CLOCK_TOWER_OPENED, OCARINA),
+                    pinId: 'ex_9',
                 },
                 {
                     id: 'first_roof',
@@ -191,14 +195,16 @@ export const walkthrough: Walkthrough = {
                     text: 'Follow the path south from Clock Town across Termina Field to the Southern Swamp, and strike the Owl Statue there with your sword. Short of time? The Song of Time’s notes in reverse make the clock run slower until you next go back.',
                     done: ENTERED_SWAMP,
                     needs: ['kokiri_sword'],
-                    pinId: 'act_r0_39',
+                    pinId: 'ex_2',
+                    locationId: 'south_clock_town',
                 },
                 {
                     id: 'find_koume',
                     title: 'Find the missing boat guide',
                     text: 'The boat hut is empty. Visit the potion shop deeper in the swamp, then enter the Woods of Mystery beside it and follow the monkey from glade to glade: she lies hurt on the ground. Talk to her.',
                     done: thisCycle(KOUME_FOUND, KOUME_POTION, KOUME_SAVED, SONATA, ODOLWA),
-                    locationId: 'woods_of_mystery',
+                    locationId: 'southern_swamp',
+                    pinId: 'ex_8',
                 },
                 {
                     id: 'koume_potion',
@@ -212,7 +218,8 @@ export const walkthrough: Walkthrough = {
                     title: 'Heal the boat guide',
                     text: 'Follow the monkey through the Woods of Mystery again and use the bottle in front of her. She flies home to her boats, and you keep the bottle.',
                     done: thisCycle(KOUME_SAVED, SONATA, ODOLWA),
-                    locationId: 'woods_of_mystery',
+                    locationId: 'southern_swamp',
+                    pinId: 'ex_8',
                 },
                 {
                     id: 'deku_palace',
@@ -283,6 +290,7 @@ export const walkthrough: Walkthrough = {
                     text: 'In the main hall, shoot an arrow through the lit torch at the one on the turning platform: the water clears. From that platform, light the torch by the north door the same way. Beyond it, glide over the pillars to the big door. Inside, stun the boss with arrows, or drop Deku Nuts from the air, and strike while it is down.',
                     done: ODOLWA,
                     needs: ['boss_key', 'heros_bow', 'deku_mask'],
+                    pinId: 'ex_2',
                 },
             ],
         },
@@ -298,7 +306,8 @@ export const walkthrough: Walkthrough = {
                     text: 'With bombs from West Clock Town, leave by the north gate. Shoot down the icicle that hangs over the ice blocks on the northern path, then bomb the big snowballs in the pass beyond. Strike the Owl Statue in the village.',
                     done: ENTERED_MOUNTAIN_VILLAGE,
                     needs: ['heros_bow'],
-                    pinId: 'act_r0_37',
+                    pinId: 'ex_4',
+                    locationId: 'termina_field',
                 },
                 {
                     id: 'lens_of_truth',
@@ -382,6 +391,7 @@ export const walkthrough: Walkthrough = {
                     text: 'The big door is over the gap at the top of the hall’s south stairs: a Goron at full roll clears it. The boss is frozen until a Fire Arrow hits it. Then it runs laps: keep pace, ram its legs until it drops, and strike. Rolling burns magic, and the green jars along the track refill it.',
                     done: GOHT,
                     needs: ['boss_key', 'fire_arrows', 'goron_mask'],
+                    pinId: 'ex_2',
                 },
             ],
         },
@@ -398,6 +408,7 @@ export const walkthrough: Walkthrough = {
                     done: any({ flag: 'powder_keg_held' }, has('song_epona')),
                     locationId: 'goron_village',
                     needs: ['goron_mask'],
+                    pinId: 'act_r1_1',
                 },
                 {
                     id: 'eponas_song',
@@ -414,7 +425,8 @@ export const walkthrough: Walkthrough = {
                     text: 'Outside the town walls, play Epona’s Song and mount. Ride west from Clock Town and jump the fences down to the sea.',
                     done: ENTERED_GREAT_BAY_COAST,
                     needs: ['song_epona'],
-                    pinId: 'act_r0_58',
+                    pinId: 'ex_3',
+                    locationId: 'termina_field',
                 },
                 {
                     id: 'zora_mask',
@@ -445,16 +457,18 @@ export const walkthrough: Walkthrough = {
                     title: 'Bottle the three eggs in the rocks',
                     text: 'Photograph a pirate and show the picture to the fisherman on the coast: he gives you his seahorse. Let it out at Pinnacle Rock and follow it, or swim from signpost to signpost. In the pit, three of the sea snakes guard an egg each: kill them with the Zora’s electric shield.',
                     done: thisCycle(PINNACLE_EGGS_BOTTLED, EGGS_HATCHED, has('song_bossa_nova'), GYORG),
-                    locationId: 'pinnacle_rock',
+                    locationId: 'great_bay_coast',
                     needs: ['zora_mask'],
+                    pinId: 'ex_4',
                 },
                 {
                     id: 'eggs_to_lab',
                     title: 'Bring all seven eggs to the lab',
                     text: 'Four are in the Pirates’ Fortress and three in the snakes’ holes at Pinnacle Rock. Empty each bottle into the tank at the Marine Research Lab, the house on stilts in the bay, in the same three days: turning back time sends them home. With all seven in, they hatch and line up as notes.',
                     done: thisCycle(EGGS_HATCHED, has('song_bossa_nova'), GYORG),
-                    locationId: 'marine_research_lab',
+                    locationId: 'great_bay_coast',
                     needs: ['zora_mask', 'hookshot'],
+                    pinId: 'ex_8',
                 },
                 {
                     id: 'bossa_nova',
@@ -463,6 +477,7 @@ export const walkthrough: Walkthrough = {
                     done: has('song_bossa_nova'),
                     locationId: 'marine_research_lab',
                     needs: ['zora_mask'],
+                    pinId: 'act_r0_11',
                 },
                 {
                     id: 'wake_turtle',
@@ -503,6 +518,7 @@ export const walkthrough: Walkthrough = {
                     text: 'In the waterwheel room, turn the last red valve, then shut the yellow one at the surface: the whirlpool now runs the other way. Three green valves are left: through the north door, past the seesaws, and up the pipe at the end of the all-green tunnel. The last sends up a jet to the big door. Inside, shoot the fish from the platform, then dive as a Zora and ram it with the electric shield while it is stunned.',
                     done: GYORG,
                     needs: ['boss_key', 'ice_arrows', 'fire_arrows', 'zora_mask', 'hookshot'],
+                    pinId: 'ex_2',
                 },
             ],
         },
@@ -528,6 +544,7 @@ export const walkthrough: Walkthrough = {
                     done: has('song_storms'),
                     locationId: 'beneath_the_graveyard',
                     needs: ['captains_hat', 'fire_arrows'],
+                    pinId: 'act_r2_0',
                 },
                 {
                     id: 'garos_mask',
@@ -536,6 +553,7 @@ export const walkthrough: Walkthrough = {
                     done: has('garos_mask'),
                     locationId: 'gorman_track',
                     needs: ['song_epona'],
+                    pinId: 'act_r0_1',
                 },
                 {
                     id: 'climb_canyon',
@@ -551,6 +569,7 @@ export const walkthrough: Walkthrough = {
                     text: 'A ghost in the cave at the river’s source has stopped the water. Go in as far as the pool, and answer his deadly tune with the Song of Storms before it drains your hearts.',
                     done: thisCycle(IKANA_SPRING_RESTORED, has('gibdo_mask')),
                     needs: ['song_storms'],
+                    pinId: 'act_r1_2',
                 },
                 {
                     id: 'gibdo_mask',
@@ -559,6 +578,7 @@ export const walkthrough: Walkthrough = {
                     done: has('gibdo_mask'),
                     locationId: 'music_box_house',
                     needs: ['song_healing'],
+                    pinId: 'act_r0_2',
                 },
                 {
                     id: 'mirror_shield',
@@ -576,6 +596,7 @@ export const walkthrough: Walkthrough = {
                     done: has('song_elegy'),
                     locationId: 'ancient_castle_of_ikana',
                     needs: ['mirror_shield', 'fire_arrows', 'gibdo_mask', 'goron_mask', 'deku_mask'],
+                    pinId: 'ex_7',
                 },
                 {
                     id: 'climb_stone_tower',
@@ -609,6 +630,7 @@ export const walkthrough: Walkthrough = {
                     done: thisCycle(TOWER_TURNED, TWINMOLD),
                     locationId: 'stone_tower',
                     needs: ['light_arrows', 'song_elegy'],
+                    pinId: 'ex_2',
                 },
                 {
                     id: 'stone_tower_boss_key',
@@ -635,6 +657,7 @@ export const walkthrough: Walkthrough = {
                     done: TWINMOLD,
                     locationId: 'stone_tower_temple_inverted',
                     needs: ['boss_key', 'giants_mask', 'hookshot'],
+                    pinId: 'ex_2',
                 },
             ],
         },
@@ -662,6 +685,8 @@ export const walkthrough: Walkthrough = {
                     text: 'Glide or climb to the roof as before. Facing the Skull Kid, play the Oath to Order. The four Giants catch the moon, and you are drawn up into it.',
                     done: thisCycle(GIANTS_CALLED),
                     needs: ['song_oath', ...ALL_REMAINS],
+                    locationId: 'south_clock_town',
+                    pinId: 'ex_9',
                 },
                 {
                     id: 'moon_field',
@@ -669,6 +694,7 @@ export const walkthrough: Walkthrough = {
                     text: 'On the moon, walk to the great tree. The child in Majora’s Mask sits alone at its foot: say you will play. The other four ask for your masks and send you through trials first; you can skip them.',
                     done: at('majoras_lair'),
                     locationId: 'the_moon',
+                    pinId: 'act_r0_0',
                 },
                 {
                     /* the game saves nothing after it: no `done` */
@@ -677,6 +703,7 @@ export const walkthrough: Walkthrough = {
                     text: 'There are three fights in a row. Shoot the flying mask in the back, then finish it with your sword. Arrows and quick cuts stop the dancer that follows. Keep your shield up against the last one’s whips, stun it with a Light Arrow, and strike.',
                     locationId: 'majoras_lair',
                     needs: ['heros_bow', 'light_arrows'],
+                    pinId: 'boss',
                 },
             ],
         },
