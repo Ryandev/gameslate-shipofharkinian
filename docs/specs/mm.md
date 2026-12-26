@@ -50,8 +50,8 @@
   sentence of arrows. _(the core's design rules 1, 7 and 10, from the 2026-12-16 design audit)_
 - **MM-16** With no quiver or bomb bag yet, its card says "None", never a dash a player could
   read as not reported. _(the core's design rule 4, from the 2026-12-16 design audit)_
-- **MM-17** A Great Fairy or Spider House quest is titled by its place ("Woodfall", "Swamp
-  Spider House"), with where its fairies are, what it takes and what it gives on its own Where,
+- **MM-17** A Great Fairy or Spider House quest is titled by its place ("Woodfall’s fountain", "Clear the
+  Swamp Spider House"), with where its fairies are, what it takes and what it gives on its own Where,
   Needs and Reward lines, never the reward as its title or the place and needs in one detail
   line. _(the core's design rule 10 and MISSIONS-23, from the 2026-12-16 design audit's M5)_
 - **MM-18** Majora's Mask's always-drawn text names places, not bosses or the Giants: a temple's
@@ -185,7 +185,7 @@
   smithy's once Link has been to the mountains), and says how many more there are; what is already won stays.
   A mask, a song or a prize Link hasn't got is not named in any of its lines. _(the launch review of 2026-12-25)_
 - **MM-55** An event is on now or soon only when Link holds what it takes and has done the step before it. _(the launch review of 2026-12-25)_
-- **MM-56** On a randomizer file Missions says the walkthrough isn't for it and leaves it out, as OOT-54. _(the launch review of 2026-12-25)_
+- **MM-56** On a randomizer file Missions leaves the walkthrough out and says why, as OOT-54. _(the launch review of 2026-12-25)_
 - **MM-57** The Stray Fairies count shows in the four temples only. _(the launch review of 2026-12-25)_
 - **MM-58** Songs, masks and items are told as this game has them, not as the 3DS remake does: the Song of
   Double Time skips to the next dawn or dusk. _(the launch review of 2026-12-25)_
@@ -261,6 +261,24 @@
   2026-12-25)_
 - **MM-64** On Hybrid, a place's lines are those of the floors near Link's height, with furniture's, as OOT-47.
   _(2026-12-25)_
+- **MM-90** A randomizer file is known for one, as OOT-90: Missions says its items are shuffled, and the chat is told
+  so. _(the coordinator, 2026-12-25, randomizer audit)_
+- **MM-91** In a randomizer a pin on the Map ticks by its own flag alone, whatever is held and however full a count
+  is. The Stray Fairies and Gold Skulltulas cards say how many there are and open no list. A pin with
+  no flag of its own (the owl statues, Clock Town's fairy) waits for the player to mark it. A Spider House's quest
+  ticks by its count alone, not by its prize. _(the coordinator,
+  2026-12-25, randomizer audit: 15 fairies from anywhere ticked all 15 of the temple's, over a list that said 0/15)_
+- **MM-92** As OOT-92, in Majora's Mask: in a randomizer the Pieces of Heart, key, map and compass cards open nothing,
+  the Hearts, Bottles and sizes lists say how much is held and not from whom, and an item's sheet is its name and
+  its tick alone. _(the coordinator, 2026-12-25, randomizer audit)_
+- **MM-93** In a randomizer the Bombers' Notebook is left out, and the chat's "Events on …" chip with it: each entry names
+  what somebody gives, and is ticked by holding it. _(the coordinator, 2026-12-25, randomizer audit)_
+- **MM-94** As OOT-97: the hearts made from Pieces of Heart so far have a row in the Hearts list, and those still to come
+  another, so the ticked rows add up to the hearts there are. _(the coordinator, 2026-12-26)_
+- **MM-95** Below "Everything", a side quest is named once Link could first hear of it: a temple's Great Fairy with that
+  temple's chapter of the walkthrough, a Spider House once he has been to its region, the town's fairy from the start.
+  A chapter waits for its place or the one before it, and the last for all four Boss Remains. _(the coordinator,
+  2026-12-26)_
 - **MM-120** Each temple's boss, and Majora, has one pin, in its lair, where the game stands it. It is ticked "Beaten"
   by the temple's cleared week event, which the Song of Time takes back as it brings the boss back; Majora leaves no
   record, so is never ticked. Its name waits, below the spoiler level "Everything", until Link is in the lair, has

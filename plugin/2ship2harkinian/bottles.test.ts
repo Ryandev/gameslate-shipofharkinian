@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogue } from './catalogue.js';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from './decode.js';
 import { mmSnapshot } from './fixtures/snapshots.js';
+import { rowsDrawn } from '../testing/file-kinds.js';
 
 /* MM-68: the six bottles, opened from their count on Items. */
 
@@ -39,8 +40,9 @@ const bottles = () => {
     if (!set) throw new Error('the Bottles card opens nothing');
     return set;
 };
+const listed = (state: GameState) => rowsDrawn(catalogue, bottles().entries ?? [], state);
 const ticked = (state: GameState) =>
-    (bottles().entries ?? []).filter(e => collectibleRowStatus(e, state) === 'collected').map(e => e.id);
+    listed(state).filter(e => collectibleRowStatus(e, state) === 'collected').map(e => e.id);
 
 describe('MM-68: the six bottles', () => {
     /* transcribed apart from bottles.ts, from 2 Ship 2 Harkinian 4.0.2's named week events */
@@ -64,7 +66,7 @@ describe('MM-68: the six bottles', () => {
     it('the list is the count’s: as many rows as the card’s whole, headed by the bottles held', () => {
         const counter = catalogue.counters.find(c => c.id === 'bottlesOwned');
         if (!counter) throw new Error('no Bottles card');
-        expect(bottles().entries).toHaveLength(6);
+        expect(listed(save({}))).toHaveLength(6);
         expect(counter.max).toBe(6);
         expect(bottles().counter).toBe('bottlesOwned');
         expect(getCounterView(counter, save({}))?.text).toBe('0/6');
@@ -72,7 +74,7 @@ describe('MM-68: the six bottles', () => {
 
     it('each says where, what it takes, and has a pin to show', () => {
         const items = new Set(catalogue.items.map(i => i.id));
-        for (const e of bottles().entries ?? []) {
+        for (const e of listed(save({}))) {
             expect([e.id, e.pinId !== undefined, (e.where ?? '') !== '']).toEqual([e.id, true, true]);
             expect((e.needItems ?? []).filter(i => !items.has(i))).toEqual([]);
             if (!e.collectedBy) throw new Error(`${e.id} has no condition`);

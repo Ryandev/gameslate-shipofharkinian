@@ -138,7 +138,7 @@ describe('Ship of Harkinian: each version by its own offsets (OOT-29)', () => {
      * tells which was read */
     it.each([
         ['9.1.2', SOH_9_1_2, 'master_quest'],
-        ['9.3.3', SOH_9_3_3, 'unsupported'],
+        ['9.3.3', SOH_9_3_3, 'randomizer'],
     ])('OOT-29: reads %s where that version keeps its fields', (_, buildId, variant) => {
         const { mem, v, sceneWord, memory } = process64(buildId);
         mem[SAVE + O.save.shipQuestId] = 1;

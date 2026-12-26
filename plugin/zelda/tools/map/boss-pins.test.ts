@@ -42,7 +42,7 @@ const state = (over: Partial<GameState>): GameState => ({
     inventory: [],
     counters: {},
     objectives: {},
-    flags: { randomizer: false },
+    flags: { things_moved: false },
     flagSets: { clears: Array<number>(500).fill(0), eventChkInf: Array<number>(28).fill(0), weekEvents: Array<number>(100).fill(0) },
     ...over,
 });
@@ -78,7 +78,7 @@ describe('OOT-120: a boss has a pin in its lair, named once met', () => {
             const fought = withBit('eventChkInf', begun >> 3, 1 << (begun & 7));
             expect(isMet(pin.revealWhen, fought)).toBe(true);
             /* a Boss Rush starts with every fight marked begun */
-            expect(isMet(pin.revealWhen, { ...fought, flags: { randomizer: true } })).toBe(false);
+            expect(isMet(pin.revealWhen, { ...fought, flags: { things_moved: true } })).toBe(false);
         }
         const won = withBit('clears', sceneNum * 4, 1 << ROOM);
         const isRecorded = !['ganondorf_boss', 'ganon_boss'].includes(locationId);

@@ -16,6 +16,7 @@ import {
     variantShuffling,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { referenceDrawn } from '../testing/file-kinds.js';
 import { NAMED_FROM_THE_START } from '../testing/named-from-the-start.js';
 import pack from './pack.js';
 import { classifyActor, roomPins } from '../zelda/tools/map/room-pins.js';
@@ -212,8 +213,8 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
         const words = Array<number>(101).fill(0);
         const streamed = { sceneChest: words, sceneCollect: words, dungeonItems: words.slice(0, 19) };
         /* a dungeon's own are read in one, by whether its lists are true there (OOT-82); the rest anywhere */
-        const [FIELD, WATER_TEMPLE, MASTER_QUEST] = [0x51, 5, 1];
-        const states = [{ sceneNum: FIELD }, { sceneNum: WATER_TEMPLE }, { sceneNum: WATER_TEMPLE, questId: MASTER_QUEST }].map(
+        const [FIELD, WATER_TEMPLE, MASTER_QUEST, RANDOMIZER] = [0x51, 5, 1, 2];
+        const states = [{ sceneNum: FIELD }, { sceneNum: WATER_TEMPLE }, { sceneNum: WATER_TEMPLE, questId: MASTER_QUEST }, { sceneNum: FIELD, questId: RANDOMIZER }].map(
             place => decodeSohSnapshot(snapshot({ magicLevel: 1, magicCapacity: 0x30, ...streamed, ...place })),
         );
         const read = new Set(states.flatMap(s => Object.keys(s.counters ?? {})));
@@ -221,12 +222,12 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
     });
 
     /* Regression guard: an undeclared variant withholds every curated hint. */
-    /* No randomizer support (2026-12-12): a randomizer save's quest is unknown, never plain. Nor is
-     * Master Quest's (OOT-54): its dungeons are laid out anew, and the walkthrough isn't theirs. */
-    it('OOT-54: only the plain game is the one the walkthrough knows', () => {
+    /* No randomizer support (2026-12-12): a randomizer save is shuffled, never plain. Master Quest (OOT-54) and
+     * Boss Rush are neither: the walkthrough isn't theirs, but nothing in them is shuffled. */
+    it('OOT-54, OOT-90: only the plain game is the one the walkthrough knows, only a randomizer is shuffled', () => {
         const shuffling = (questId: number) =>
             variantShuffling(decodeSohSnapshot(snapshot({ questId })), pack.catalogue);
-        expect([0, 1, 2].map(shuffling)).toEqual(['plain', 'unknown', 'unknown']);
+        expect([0, 1, 2, 3, 9].map(shuffling)).toEqual(['plain', 'unknown', 'shuffled', 'unknown', 'unknown']);
     });
 
     it.each([
@@ -385,7 +386,7 @@ describe('ship-of-harkinian pack ↔ decoder', () => {
     });
 
     it('ships all 12 ocarina songs as reference entries, each revealed by learning that song', () => {
-        const songs = pack.catalogue.reference
+        const songs = referenceDrawn(pack.catalogue, decodeSohSnapshot(snapshot()))
             .flatMap(sec => sec.entries)
             .filter(e => e.id.startsWith('song_'));
         expect(songs).toHaveLength(12);

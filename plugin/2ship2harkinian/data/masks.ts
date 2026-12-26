@@ -97,12 +97,14 @@ export const MM_OWL_STATUES: MmOwlStatueMeta[] = [
 /* Her magic is the save's own, not a count of fairies: the Song of Time empties the count (MM-52). */
 export interface MmGreatFairyMeta {
     id: string;
-    /** the fountain's place: the mission's title, under the Great Fairy Fountains heading */
+    /** the fountain's place, which the mission's title names, under the Great Fairy Fountains heading */
     place: string;
     /** where its Stray Fairies are */
     temple: string;
     /** where the fountain itself is, which no temple holds: the maps' "Exit to Great Fairy's Fountain" */
     where: string;
+    /** the walkthrough's chapter for that temple: named with it */
+    chapter?: string;
     statKey?: 'fairiesWoodfall' | 'fairiesSnowhead' | 'fairiesGreatBay' | 'fairiesStoneTower';
     target: number;
     iconId: string;
@@ -127,6 +129,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         place: 'Woodfall',
         temple: 'Woodfall Temple',
         where: 'Woodfall, outside the temple',
+        chapter: 'swamp_temple',
         statKey: 'fairiesWoodfall',
         target: 15,
         iconId: 'stray_fairy_woodfall',
@@ -138,6 +141,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         place: 'Snowhead',
         temple: 'Snowhead Temple',
         where: 'Snowhead, outside the temple',
+        chapter: 'mountain_temple',
         statKey: 'fairiesSnowhead',
         target: 15,
         iconId: 'stray_fairy_snowhead',
@@ -149,6 +153,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         place: 'Great Bay',
         temple: 'Great Bay Temple',
         where: 'Zora Cape',
+        chapter: 'sea_temple',
         statKey: 'fairiesGreatBay',
         target: 15,
         iconId: 'stray_fairy_great_bay',
@@ -160,6 +165,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         place: 'Stone Tower',
         temple: 'Stone Tower Temple',
         where: 'Ikana Canyon',
+        chapter: 'tower_temple',
         statKey: 'fairiesStoneTower',
         target: 15,
         iconId: 'stray_fairy_stone_tower',

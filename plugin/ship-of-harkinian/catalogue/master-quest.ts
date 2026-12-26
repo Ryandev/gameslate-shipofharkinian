@@ -1,4 +1,5 @@
-import type { Condition, PinRule } from '@gameslate/sdk';
+import type { Condition, PinRule, ReferenceEntry } from '@gameslate/sdk';
+import { asMade, NOT_MOVED } from '../../zelda/moved.js';
 
 /*
  * Master Quest: the same land, but twelve dungeons with their chests, Gold Skulltulas, enemies and
@@ -17,8 +18,7 @@ export const AS_BUILT: Condition = {
  * As a list's row asks it: a difficulty that isn't there is an unknown, and a row whose `when` is unknown is
  * drawn, so the rows go by the flags, which are always read.
  */
-export const NOT_SHUFFLED: Condition = { not: { flag: 'randomizer' } };
-export const PLAIN_QUEST: Condition = { all: [NOT_SHUFFLED, { not: MASTER_QUEST }] };
+export const PLAIN_QUEST: Condition = { all: [NOT_MOVED, { not: MASTER_QUEST }] };
 
 /** The places SoH's location list gives chests of their own in Master Quest. */
 export const MASTER_QUEST_DUNGEONS = [
@@ -35,6 +35,11 @@ export const MASTER_QUEST_DUNGEONS = [
     'gerudo_training_ground',
     'inside_ganons_castle',
 ] as const;
+
+/** The item guide: on a Master Quest file what lies in one of its own dungeons is in another chest there, so the
+ * sheet leaves out where rather than send the player to the plain game's (OOT-94). */
+export const asPlainQuest = (guide: readonly ReferenceEntry[]): ReferenceEntry[] =>
+    guide.flatMap(e => asMade([e], MASTER_QUEST_DUNGEONS.some(id => id === e.locationId) ? PLAIN_QUEST : NOT_MOVED));
 
 /* what the room files place: the ways out stay, as the building's shape is the same */
 const PLACED_KINDS = ['objective', 'poi', 'enemy', 'npc'] as const;

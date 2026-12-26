@@ -1,5 +1,13 @@
 import type { Walkthrough } from '@gameslate/sdk';
-import { AT_THE_COLLAPSE, bossMet, TIME_SKIPPED } from './reveals.js';
+import { AT_THE_COLLAPSE, beenInside, bossMet, SAGES_AWAKE, TIME_SKIPPED } from './reveals.js';
+
+/* the dungeons each of an adult's chapters goes through, by scene */
+const FIRE_TEMPLE = 4;
+const WATER_TEMPLE = 5;
+const SPIRIT_TEMPLE = 6;
+const SHADOW_TEMPLE = 7;
+const BOTTOM_OF_THE_WELL = 8;
+const ICE_CAVERN = 9;
 
 /*
  * The story in chapters: enough to get unstuck, not a full route. Our own words, cut from the
@@ -302,7 +310,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'fire_temple',
-            revealWhen: TIME_SKIPPED,
+            revealWhen: beenInside(FIRE_TEMPLE),
             title: 'The Fire Temple',
             locationId: 'fire_temple',
             steps: [
@@ -341,7 +349,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'water_temple',
-            revealWhen: TIME_SKIPPED,
+            revealWhen: beenInside(ICE_CAVERN, WATER_TEMPLE),
             title: 'The Ice Cavern and the Water Temple',
             locationId: 'water_temple',
             steps: [
@@ -385,7 +393,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'shadow_temple',
-            revealWhen: TIME_SKIPPED,
+            revealWhen: beenInside(BOTTOM_OF_THE_WELL, SHADOW_TEMPLE),
             title: 'Kakariko’s well and the Shadow Temple',
             locationId: 'shadow_temple',
             steps: [
@@ -434,7 +442,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'spirit_temple',
-            revealWhen: TIME_SKIPPED,
+            revealWhen: beenInside(SPIRIT_TEMPLE),
             title: 'Gerudo Fortress and the Spirit Temple',
             locationId: 'spirit_temple',
             steps: [
@@ -480,7 +488,7 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'ganons_castle',
-            revealWhen: TIME_SKIPPED,
+            revealWhen: SAGES_AWAKE,
             title: 'Ganon’s Castle',
             locationId: 'inside_ganons_castle',
             steps: [

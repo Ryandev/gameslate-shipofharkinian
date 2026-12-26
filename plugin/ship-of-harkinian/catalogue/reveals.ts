@@ -1,4 +1,5 @@
 import type { Condition } from '@gameslate/sdk';
+import { ROOMS_ENTERED_SET } from '../../zelda/live.js';
 
 /*
  * When the story's turns are safe to name (the core's spoiler levels, design rule 11): each a
@@ -8,6 +9,23 @@ import type { Condition } from '@gameslate/sdk';
 /* Drawing the Master Sword is the seven-year skip: Sheik, the Sages, Ganon's Castle and adult
  * Link all come after it. The sword's equipment bit stays set once drawn, child again or not. */
 export const TIME_SKIPPED: Condition = { has: 'master_sword' };
+
+/* The save keeps the rooms entered in each dungeon: a temple Link has been in, whichever room he came in by. */
+const ROOM_BYTES_PER_SCENE = 4;
+const anyRoomEntered = (scene: number): Condition => ({
+    any: Array.from({ length: ROOM_BYTES_PER_SCENE }, (_, byte) => ({
+        bit: { set: ROOMS_ENTERED_SET, index: scene * ROOM_BYTES_PER_SCENE + byte, mask: 0xff },
+    })),
+});
+
+/** An adult's chapter is named once Link has been in one of its dungeons (OOT-96); the core names it too once a
+ * step in it is done, or it is the next. */
+export const beenInside = (...scenes: number[]): Condition => ({ any: scenes.map(anyRoomEntered) });
+
+/* The last chapter waits for all it needs. */
+export const SAGES_AWAKE: Condition = {
+    all: ['light', 'forest', 'fire', 'water', 'shadow', 'spirit'].map(m => ({ has: `medallion_${m}` })),
+};
 
 /* The escape and the last fight: nothing in the save marks Ganondorf beaten, so these are named
  * only while Link is in the collapsing castle or the arena beyond it (live scene reads). */

@@ -6,9 +6,14 @@ import { createEvaluationContext, findCounterChecklist, layoutSlotViews, slotIte
 import { describe, expect, it } from 'vitest';
 import { catalogue } from '../pack.js';
 import { inventoryLayouts } from './items.js';
-import { reference } from './reference.js';
+import { decodeSohSnapshot } from '../decode.js';
+import { sohSnapshot } from '../fixtures/snapshots.js';
+import { referenceDrawn } from '../../testing/file-kinds.js';
 import { SKULLTULA_REWARDS } from './missions.js';
 import { countedRewardsInProse, entriesOf } from '../../zelda/entry-prose.js';
+
+/* as the plain game's file draws it; what a randomizer draws is moved.test.ts's */
+const reference = referenceDrawn(catalogue, decodeSohSnapshot(sohSnapshot()));
 
 function grid(id: string): Extract<CatalogueLayout, { kind: 'slotGrid' }> {
     const layout = inventoryLayouts.find(l => l.id === id);

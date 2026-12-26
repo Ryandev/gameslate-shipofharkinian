@@ -14,7 +14,7 @@ import { TimelineViewSchema, variantShuffling, type GameState } from '@gameslate
 import { describe, expect, it } from 'vitest';
 import { NAMED_FROM_THE_START } from '../testing/named-from-the-start.js';
 import { catalogue, shortMaskName } from './catalogue.js';
-import { MM_MASK_GUIDE, MM_PAUSE_MASK_GRID_24 } from './data/masks.js';
+import { MM_BOSS_REMAINS, MM_MASK_GUIDE, MM_PAUSE_MASK_GRID_24 } from './data/masks.js';
 import { MM_OCARINA_SONGS } from './data/songs.js';
 import { MM_BOMBER_SCHEDULE } from './data/bombers.js';
 import { ITEM_TEXT } from './data/manual-text.js';
@@ -111,11 +111,13 @@ const EVERYTHING_MET: GameState = (() => {
 
 describe('2ship2harkinian pack ↔ decoder', () => {
     /* Regression guard: an undeclared variant withholds every curated hint. */
-    /* No randomizer support (2026-12-12): a randomizer save's variant is unknown, never plain. */
-    it('declares every variant the decoder emits; another save type is unknown', () => {
+    /* No randomizer support (2026-12-12): a randomizer save is shuffled, never plain. */
+    it('MM-90: a randomizer is told as shuffled; a save type the pack does not know is unknown', () => {
         const shuffling = (saveType: number) =>
             variantShuffling(decodeTwoShipSnapshot(snapshot({ saveType })), pack.catalogue);
-        expect([0, 1].map(shuffling)).toEqual(['plain', 'unknown']);
+        expect([0, 1, 2].map(shuffling)).toEqual(['plain', 'shuffled', 'unknown']);
+        const moved = (saveType: number) => decodeTwoShipSnapshot(snapshot({ saveType })).flags['things_moved'];
+        expect([0, 1, 2].map(moved)).toEqual([false, true, true]);
     });
 
     it('every catalogue item is an id the decoder can emit', () => {
@@ -126,12 +128,15 @@ describe('2ship2harkinian pack ↔ decoder', () => {
     it('every catalogue counter is emitted by the decoder, somewhere', () => {
         const words = (n: number) => new Array<number>(n).fill(0);
         const sceneFlags = { chests: words(120), collect: words(120), switches: words(240), clears: words(120) };
-        /* Clock Town, each temple, and the two Spider Houses: some counts are one place's alone */
+        /* Clock Town, each temple, and the two Spider Houses: some counts are one place's alone, and some a
+         * randomizer's (MM-91) */
+        const [PLAIN, RANDOMIZER] = [0, 1];
         const emitted = new Set(
             [0x6f, 0x1b, 0x21, 0x49, 0x16, 0x27, 0x28].flatMap(sceneId =>
-                Object.keys(
-                    decodeTwoShipSnapshot(snapshot({ sceneId, sceneFlags, skullTokenCount: 0 })).counters ?? {},
-                ),
+                [PLAIN, RANDOMIZER].flatMap(saveType => {
+                    const at = snapshot({ sceneId, sceneFlags, skullTokenCount: 0, saveType });
+                    return Object.keys(decodeTwoShipSnapshot(at).counters ?? {});
+                }),
             ),
         );
         expect(pack.catalogue.counters.map(c => c.id).filter(id => !emitted.has(id))).toEqual([]);
@@ -417,11 +422,11 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
 
     /* the design audit's M5: the reward was the title, the place and needs one detail line */
     it.each<[string, string, string | undefined, string, string]>([
-        ['fairy_clock_town', 'Clock Town', 'North Clock Town', '1 Stray Fairy', "Magic Meter & Great Fairy's Mask"],
-        ['fairy_woodfall', 'Woodfall', 'Woodfall, outside the temple', 'The 15 Stray Fairies of Woodfall Temple', 'Great Spin Attack'],
-        ['fairy_stone_tower', 'Stone Tower', 'Ikana Canyon', 'The 15 Stray Fairies of Stone Tower Temple', "Great Fairy's Sword"],
-        ['spider_swamp', 'Swamp Spider House', undefined, '30 Gold Skulltulas', 'Mask of Truth'],
-        ['spider_ocean', 'Oceanside Spider House', undefined, '30 Gold Skulltulas, claimed on Day 1', "Giant's Wallet"],
+        ['fairy_clock_town', 'Clock Town’s fountain', 'North Clock Town', '1 Stray Fairy', "Magic Meter & Great Fairy's Mask"],
+        ['fairy_woodfall', 'Woodfall’s fountain', 'Woodfall, outside the temple', 'The 15 Stray Fairies of Woodfall Temple', 'Great Spin Attack'],
+        ['fairy_stone_tower', 'Stone Tower’s fountain', 'Ikana Canyon', 'The 15 Stray Fairies of Stone Tower Temple', "Great Fairy's Sword"],
+        ['spider_swamp', 'Clear the Swamp Spider House', undefined, '30 Gold Skulltulas', 'Mask of Truth'],
+        ['spider_ocean', 'Clear the Oceanside Spider House', undefined, '30 Gold Skulltulas, claimed on Day 1', "Giant's Wallet"],
     ])('MM-17: %s is titled %s, with its Where, Needs and Reward lines and no detail', (id, title, where, needs, reward) => {
         const m = mission(id);
         expect(m.title).toBe(title);
@@ -471,8 +476,9 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
 
     it("MM-09: a mask's slot opens its Where and Needs lines, not one line of prose", () => {
         const guide = catalogue.itemGuide ?? [];
-        /* the masks, then the manual's items (2026-12-21) */
-        expect(guide.map(e => e.item)).toEqual([...MM_PAUSE_MASK_GRID_24, ...Object.keys(ITEM_TEXT)]);
+        /* the masks, the remains, then the manual's items (2026-12-21) */
+        const remains = MM_BOSS_REMAINS.map(r => r.id);
+        expect(guide.map(e => e.item)).toEqual([...MM_PAUSE_MASK_GRID_24, ...remains, ...Object.keys(ITEM_TEXT)]);
         expect(catalogue.items.filter(i => i.source && guide.some(e => e.item === i.id))).toEqual([]);
         const geros = guide.find(e => e.id === 'don_geros_mask');
         expect(geros?.where).toBe('Mountain Village · Any Day');
@@ -562,7 +568,7 @@ describe('MM-56: a randomizer file', () => {
         const shuffling = (saveType: number) =>
             variantShuffling(decodeTwoShipSnapshot(snapshot({ saveType })), catalogue);
         expect(catalogue.walkthrough?.chapters.length).toBeGreaterThan(0);
-        expect([0, 1].map(shuffling)).toEqual(['plain', 'unknown']);
+        expect([0, 1].map(shuffling)).toEqual(['plain', 'shuffled']);
     });
 });
 

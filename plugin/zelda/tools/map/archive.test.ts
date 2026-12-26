@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+    isPinCollected,
     isValidAssetOutput,
     LocationMetaSchema,
     NavGraphSchema,
@@ -32,6 +33,7 @@ import { PIECES_OF_HEART } from '../../../2ship2harkinian/hearts.js';
 import { KEY_SETS } from '../../../2ship2harkinian/keys.js';
 import { SIZE_SETS } from '../../../2ship2harkinian/sizes.js';
 import sohPack from '../../../ship-of-harkinian/pack.js';
+import { catalogueOf, holdingEverything, inPlay, MOVED_FILES, PLAIN_FILES, type FileKind } from '../../../testing/file-kinds.js';
 import { SKULLTULA_SET } from '../../../2ship2harkinian/skulltulas.js';
 import { MM_TEMPLES } from '../../../2ship2harkinian/temples.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
@@ -166,6 +168,29 @@ function referenceMisses(game: ZeldaGame, maps: Map<string, LocationMap>, prefix
     }
     return misses.sort();
 }
+
+/* every pin ticked on every map, with all there is to hold in hand and no spot of the game's taken */
+function tickedByHolding(file: FileKind): string[] {
+    const { pinRules } = catalogueOf(file.game);
+    const holding = holdingEverything(file, 0);
+    /* a week event is a spot's own flag, so those are as in a new file */
+    const { weekEvents = [] } = inPlay(file, 0).flagSets ?? {};
+    const state = { ...holding, flagSets: { ...holding.flagSets, weekEvents } };
+    const maps = buildAll(file.game);
+    return [...maps.keys()].flatMap(locationId =>
+        pinsOf(maps, locationId)
+            .filter(p => isPinCollected(p, pinRules, { ...state, locationId }))
+            .map(p => `${locationId}:${p.id}`),
+    );
+}
+describe('OOT-91, MM-91: every pin of every map, with everything held and nothing taken', () => {
+    for (const file of [...MOVED_FILES, ...PLAIN_FILES])
+        it.skipIf(!ARCHIVES[file.game])(`${file.game}, ${file.kind}`, () => {
+            const ticked = tickedByHolding(file);
+            if (MOVED_FILES.includes(file)) expect(ticked).toEqual([]);
+            else expect(ticked.length).toBeGreaterThan(5);
+        }, 300_000); /* builds every map; not a time budget */
+});
 
 describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA_OOT_O2R", () => {
     const maps = () => buildAll('oot');
@@ -401,7 +426,7 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
     });
 
     it('MM-68: each bottle’s Show on map finds a pin on its map', () => {
-        const rows = BOTTLE_SET.entries ?? [];
+        const rows = (BOTTLE_SET.entries ?? []).filter(e => e.pinId !== undefined);
         expect(rows).toHaveLength(6);
         const labels = rows.map(e => {
             const pin = pinsOf(maps(), e.locationId ?? '').find(p => p.id === e.pinId);

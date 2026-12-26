@@ -1,6 +1,7 @@
 import type { CollectibleSet } from '@gameslate/sdk';
 import { mmWeekEvent } from '../zelda/live.js';
-import { eitherOrder, sizeRow, type Giver } from '../zelda/sizes.js';
+import { asMade } from '../zelda/moved.js';
+import { anySize, eitherOrder, sizeRow, type Giver, type Size } from '../zelda/sizes.js';
 
 /*
  * The sizes of the Wallet, the Quiver and the Bomb Bag, in our own words. Who gives them
@@ -49,24 +50,40 @@ const WALLET = 'walletTier';
 const QUIVER = 'quiverTier';
 const BOMB_BAG = 'bombBagTier';
 
+const WALLETS: [Size, Size, Size] = [
+    { tier: 0, holds: '99 rupees' },
+    { tier: 1, holds: "200 rupees: the Adult's Wallet" },
+    { tier: 2, holds: "500 rupees: the Giant's Wallet" },
+];
+const QUIVERS: [Size, Size, Size] = [
+    { tier: 1, holds: '30 arrows' },
+    { tier: 2, holds: '40 arrows' },
+    { tier: 3, holds: '50 arrows' },
+];
+const BOMB_BAGS: [Size, Size, Size] = [
+    { tier: 1, holds: '20 bombs' },
+    { tier: 2, holds: '30 bombs' },
+    { tier: 3, holds: '40 bombs' },
+];
+
 export const WALLET_SIZES: CollectibleSet = {
     id: 'wallet_sizes',
     title: 'Wallet sizes',
     noun: 'Wallet',
     icon: 'adults_wallet',
     entries: [
-        sizeRow(WALLET, { tier: 0, holds: '99 rupees' }, {
-            locationName: 'From the start',
-            where: 'The wallet you begin with.',
-        }),
-        ...eitherOrder(
-            WALLET,
-            [
-                { tier: 1, holds: "200 rupees: the Adult's Wallet" },
-                { tier: 2, holds: "500 rupees: the Giant's Wallet" },
-            ],
-            [BANK, SPIDER_HOUSE],
-        ),
+        ...asMade([
+            sizeRow(WALLET, WALLETS[0], {
+                locationName: 'From the start',
+                where: 'The wallet you begin with.',
+            }),
+            ...eitherOrder(
+                WALLET,
+                [WALLETS[1], WALLETS[2]],
+                [BANK, SPIDER_HOUSE],
+            ),
+        ]),
+        ...anySize(WALLET, WALLETS),
     ],
 };
 
@@ -76,20 +93,20 @@ export const QUIVER_SIZES: CollectibleSet = {
     noun: 'Quiver',
     icon: 'heros_bow',
     entries: [
-        sizeRow(QUIVER, { tier: 1, holds: '30 arrows' }, {
-            locationId: 'woodfall_temple',
-            pinId: 'chest_27',
-            where: "Comes with the Hero's Bow. Its chest appears once the Dinolfos in the room is beaten.",
-            needItems: ['deku_mask'],
-        }),
-        ...eitherOrder(
-            QUIVER,
-            [
-                { tier: 2, holds: '40 arrows' },
-                { tier: 3, holds: '50 arrows' },
-            ],
-            [TOWN_GALLERY, SWAMP_GALLERY],
-        ),
+        ...asMade([
+            sizeRow(QUIVER, QUIVERS[0], {
+                locationId: 'woodfall_temple',
+                pinId: 'chest_27',
+                where: "Comes with the Hero's Bow. Its chest appears once the Dinolfos in the room is beaten.",
+                needItems: ['deku_mask'],
+            }),
+            ...eitherOrder(
+                QUIVER,
+                [QUIVERS[1], QUIVERS[2]],
+                [TOWN_GALLERY, SWAMP_GALLERY],
+            ),
+        ]),
+        ...anySize(QUIVER, QUIVERS),
     ],
 };
 
@@ -99,22 +116,25 @@ export const BOMB_BAG_SIZES: CollectibleSet = {
     noun: 'Bomb Bag',
     icon: 'bomb_bag',
     entries: [
-        sizeRow(BOMB_BAG, { tier: 1, holds: '20 bombs' }, {
-            locationId: 'bomb_shop',
-            pinId: 'act_r0_0',
-            where: 'The shop in West Clock Town sells it for 50 rupees.',
-        }),
-        sizeRow(BOMB_BAG, { tier: 2, holds: '30 bombs' }, {
-            locationId: 'bomb_shop',
-            pinId: 'act_r0_0',
-            where: 'In North Clock Town, just after midnight on the first night, stop the thief who robs an old lady: the shop then has the bag for 90 rupees. If he gets away with it, the Curiosity Shop sells it on the last night for 100.',
-        }),
-        sizeRow(BOMB_BAG, { tier: 3, holds: '40 bombs' }, {
-            locationId: 'goron_village',
-            pinId: 'act_r0_3',
-            where: "The Business Scrub sells it to a Goron who has the 30 bag already. It costs 200 rupees, so the Adult's Wallet comes first.",
-            needItems: ['goron_mask'],
-        }),
+        ...asMade([
+            sizeRow(BOMB_BAG, BOMB_BAGS[0], {
+                locationId: 'bomb_shop',
+                pinId: 'act_r0_0',
+                where: 'The shop in West Clock Town sells it for 50 rupees.',
+            }),
+            sizeRow(BOMB_BAG, BOMB_BAGS[1], {
+                locationId: 'bomb_shop',
+                pinId: 'act_r0_0',
+                where: 'In North Clock Town, just after midnight on the first night, stop the thief who robs an old lady: the shop then has the bag for 90 rupees. If he gets away with it, the Curiosity Shop sells it on the last night for 100.',
+            }),
+            sizeRow(BOMB_BAG, BOMB_BAGS[2], {
+                locationId: 'goron_village',
+                pinId: 'act_r0_3',
+                where: "The Business Scrub sells it to a Goron who has the 30 bag already. It costs 200 rupees, so the Adult's Wallet comes first.",
+                needItems: ['goron_mask'],
+            }),
+        ]),
+        ...anySize(BOMB_BAG, BOMB_BAGS),
     ],
 };
 

@@ -58,7 +58,7 @@
   design audit's O3)_
 - **OOT-20** Ocarina of Time's always-drawn text names places, not bosses or the second half, at
   the core's spoiler levels 1 and 2: everything after the seven-year skip (Sheik, the Sages,
-  Ganon's Castle, Link grown) waits for the Master Sword; a dungeon's boss, and the stone or
+  Ganon's Castle, Link grown) waits for the Master Sword at least (OOT-96); a dungeon's boss, and the stone or
   medallion that names it, wait for the dungeon's item; the escape and the last fight wait for
   the collapsing castle. _(the core's design rule 11 and SPOILERS-06, 17; sdk 0.6.0)_
 - **OOT-21** A hacked save's counters and meters show as the game holds them: Rupees, Gold Skulltula tokens, small
@@ -261,15 +261,37 @@
   its Boss Key does. What nearly any weapon does isn't named. Where one of several things does, the row says
   which. _(the lead's review, 2026-12-25: the Hearts and Boss Keys lists disagreed on the Water, Spirit and Shadow
   Temples)_
-- **OOT-120** Each boss has one pin, in its lair, where the game stands it: the eight temples', Ganondorf and Ganon. It
-  is ticked "Beaten" by the game's own record of the win (the lair's clear flag; the last two keep none, so are
-  never ticked). Its name waits, below the spoiler level "Everything", until Link has been in the lair: he is there,
-  the fight is on record as begun (but in a Boss Rush, which starts with all of them marked so), or it is won. _(the lead's sweep, 2026-12-25: no boss had a pin)_
-- **OOT-121** A chest that the game fills differently for the child and the adult is named by the Piece of Heart it holds in
-  either: the one on the roofs of Gerudo's Fortress read "Odd Mushroom Chest". _(the lead's sweep, 2026-12-25)_
-- **OOT-123** On Hybrid and Outline a sloping edge is drawn only where it is near Link's height, not the whole side of a
-  hill or a root he is level with one end of. _(a player's look, 2026-12-25: white zigzags by the Deku Tree's meadow,
-  seen from the village, were the tree's roots and the slope behind it)_
+- **OOT-90** A randomizer file is known for one: Missions says its items are shuffled, and the chat is told so. A
+  Boss Rush, whose items are handed out and not shuffled, is never called a randomizer, nor is Master Quest.
+  Neither is supported for it (the maintainer, 2026-12-12). _(the coordinator, 2026-12-25, randomizer audit)_
+- **OOT-91** In a randomizer or a Boss Rush a pin on the Map ticks by its own flag alone, whatever is held and
+  however full a count is. A side quest there ticks by the game's own record of the place, where it keeps one, and never
+  by a mask or a prize that came from somewhere else. _(the coordinator, 2026-12-25, randomizer audit)_
+- **OOT-92** In a randomizer or a Boss Rush no list, item sheet or Quest entry gives a Where, a Show on map, or what
+  getting the thing takes: the game's own places aren't this file's. Quest still says what a thing does. An item's
+  sheet is its name and its tick alone. The Pieces of Heart card opens nothing. People keep their place. In the
+  plain game all of it is as it was. _(the coordinator, 2026-12-25, randomizer audit)_
+- **OOT-93** In a randomizer the Gold Skulltulas card counts the spiders beaten, by their own flags, as its list
+  does, and not the tokens held. The House of Skulltula's rewards go by the tokens held, in every file. _(the coordinator, 2026-12-25: "count the spiders' own flags in a randomizer")_
+- **OOT-94** On a Master Quest file, the sheet of an item that lies in one of the twelve dungeons Master Quest lays
+  out anew doesn't send the player to the plain game's chest: it is the item's name and tick alone. Every other
+  item's sheet is as in the plain game. _(the coordinator, 2026-12-25, randomizer audit)_
+- **OOT-95** Below "Everything", a side quest is named once Link could first hear of it: the House of Skulltula's
+  rewards with the first token, the mask selling once the Kakariko guard can be shown Zelda's Letter, Epona once he
+  has met Malon or is grown. Until then none is counted as reached, and an adult's part of one isn't told to a
+  child as such. _(the coordinator, 2026-12-26, from a player's-eye review: a new game named all four mask buyers and
+  "Beat Ingo in two races")_
+- **OOT-96** Below "Everything", an adult's chapter after the first is named once a step in it is done, it is next, or
+  Link has been in one of its dungeons; Ganon's Castle once all six medallions are held. _(the coordinator,
+  2026-12-26: "the last one never before the ones it needs")_
+- **OOT-97** The Hearts list's rows each say how many hearts they are, and the ticked ones add up to the count at its
+  head: the hearts made from Pieces of Heart so far have a row, and those still to come another, at every spoiler level.
+  The card of the four pieces says they count toward a heart. _(the coordinator, 2026-12-26: "9/20 collected" over
+  five ticked rows read as a wrong sum)_
+- **OOT-98** The card of a small key's, Boss Key's, Dungeon Map's or Compass's chest on the Map says it needs what its
+  row on Items does, and so does the Chests list, in all 66. The tunic is named
+  where the way there crosses a room too hot or too deep to stay in without it.
+  _(the lead's review, 2026-12-25: 13 cards said "nothing special" where the row named up to five items)_
 - **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
@@ -279,7 +301,12 @@
   its colliders or a named piece of the game's code. One said to do nothing has no damage and no effect there, a hookshot
   said to pull has the flag for it, and an "only" leaves no other weapon that hurts. An enemy that
   dodges shots, or turns hard and soft as it moves, has a note of when its claims hold. _(the lead's brief, 2026-12-25)_
-- **OOT-98** The card of a small key's, Boss Key's, Dungeon Map's or Compass's chest on the Map says it needs what its
-  row on Items does, and so does the Chests list, in all 66. The tunic is named
-  where the way there crosses a room too hot or too deep to stay in without it.
-  _(the lead's review, 2026-12-25: 13 cards said "nothing special" where the row named up to five items)_
+- **OOT-120** Each boss has one pin, in its lair, where the game stands it: the eight temples', Ganondorf and Ganon. It
+  is ticked "Beaten" by the game's own record of the win (the lair's clear flag; the last two keep none, so are
+  never ticked). Its name waits, below the spoiler level "Everything", until Link has been in the lair: he is there,
+  the fight is on record as begun (but in a Boss Rush, which starts with all of them marked so), or it is won. _(the lead's sweep, 2026-12-25: no boss had a pin)_
+- **OOT-121** A chest that the game fills differently for the child and the adult is named by the Piece of Heart it holds in
+  either: the one on the roofs of Gerudo's Fortress read "Odd Mushroom Chest". _(the lead's sweep, 2026-12-25)_
+- **OOT-123** On Hybrid and Outline a sloping edge is drawn only where it is near Link's height, not the whole side of a
+  hill or a root he is level with one end of. _(a player's look, 2026-12-25: white zigzags by the Deku Tree's meadow,
+  seen from the village, were the tree's roots and the slope behind it)_

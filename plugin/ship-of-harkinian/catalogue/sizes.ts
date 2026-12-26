@@ -1,8 +1,8 @@
 import type { CollectibleEntry, CollectibleSet, Condition } from '@gameslate/sdk';
 import { ootEventChkInf, ootItemGetInf } from '../../zelda/live.js';
-import { eitherOrder, sizeRow, type Giver, type Size, type Told } from '../../zelda/sizes.js';
+import { anySize, eitherOrder, sizeRow, type Giver, type Size, type Told } from '../../zelda/sizes.js';
 import { MASTER_QUEST, PLAIN_QUEST } from './master-quest.js';
-import { anywhere, asMade } from './shuffled.js';
+import { asMade } from '../../zelda/moved.js';
 
 /*
  * The sizes of the Wallet, the Quiver, the Bomb Bag and the Seed Bag, in our own words. Who gives them
@@ -122,9 +122,6 @@ function sizes({ counter, first, bigger, givers }: Upgrade): CollectibleEntry[] 
     ];
 }
 
-const anySize = (counter: string, all: readonly Size[]): CollectibleEntry[] =>
-    all.map(({ tier, holds }) => anywhere(`${counter}_${tier}`, holds, { counter, gte: tier }));
-
 const threeSizes = (of: string, [a, b, c]: [number, number, number]): [Size, [Size, Size]] => [
     { tier: 1, holds: `${a} ${of}` },
     [
@@ -148,9 +145,11 @@ export const WALLET_SIZES: CollectibleSet = {
     noun: 'Wallet',
     icon: 'adults_wallet',
     entries: [
-        sizeRow(WALLET, START, { locationName: 'From the start', where: 'The wallet you begin with.' }),
-        ...asMade(eitherOrder(WALLET, WALLETS, [TEN_TOKENS, THIRTY_TOKENS])),
-        ...anySize(WALLET, WALLETS),
+        ...asMade([
+            sizeRow(WALLET, START, { locationName: 'From the start', where: 'The wallet you begin with.' }),
+            ...eitherOrder(WALLET, WALLETS, [TEN_TOKENS, THIRTY_TOKENS]),
+        ]),
+        ...anySize(WALLET, [START, ...WALLETS]),
     ],
 };
 

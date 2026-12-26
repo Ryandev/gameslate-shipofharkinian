@@ -76,7 +76,7 @@ describe('OOT-29: the offsets of each Ship of Harkinian version', () => {
             decodeSohSnapshot({ ...waterTempleSnapshot(), questId: probe.get(quest) ?? NaN }).variant;
         expect(['quest_normal', 'quest_speedrun'].map(variant)).toEqual(['vanilla', 'vanilla']);
         expect(['quest_master', 'quest_speedrun_master'].map(variant)).toEqual(['master_quest', 'master_quest']);
-        expect(['quest_randomizer', 'quest_bossrush'].map(variant)).toEqual(['unsupported', 'unsupported']);
+        expect(['quest_randomizer', 'quest_bossrush'].map(variant)).toEqual(['randomizer', 'boss_rush']);
     });
 
     it('names its version in what the plugin gives the core', () => {

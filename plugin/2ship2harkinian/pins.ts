@@ -1,7 +1,8 @@
-import type { CatalogueChip, PinRule } from '@gameslate/sdk';
+import type { CatalogueChip, Condition, PinRule } from '@gameslate/sdk';
 import type { ChestItem } from '../zelda/chests.js';
 import { chestItemRules, equipmentItems } from '../zelda/chests.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';
+import { NOT_MOVED } from '../zelda/moved.js';
 import { MM_OWL_STATUES } from './data/masks.js';
 
 /* Majora's Mask map pin rules: what each registry pin's status depends on. */
@@ -16,7 +17,9 @@ const CLOCK_TOWN = [
 ];
 
 /* Each temple's 15 Stray Fairies are counted separately by the save. Each pin has its own flag;
- * the full count still ticks them all, for a map built before they were told apart. */
+ * the full count still ticks them all, for a map built before they were told apart. A randomizer's count, and
+ * any other rule here that goes by what is held, says nothing of these spots: there a pin ticks by its own
+ * flag alone (MM-91), and one with none waits for the player's own tick. */
 /* [location, counter, fairy icon colour] */
 const TEMPLE_FAIRY_COUNTER: Array<[string, string, string]> = [
     ['woodfall_temple', 'fairiesWoodfall', 'stray_fairy_woodfall'],
@@ -98,30 +101,32 @@ function woodsOfMysteryRules(): PinRule[] {
     ];
 }
 
+const whereMade = (c: Condition): Condition => ({ all: [NOT_MOVED, c] });
+
 export const pinRules: PinRule[] = [
     ...MM_OWL_STATUES.map(o => ({
         id: `owl_${o.locationId}`,
         match: { at: o.locationId, label: 'Owl Statue' },
-        collectedBy: { bit: { set: 'owls', index: o.bit >> 3, mask: 1 << (o.bit & 7) } },
+        collectedBy: whereMade({ bit: { set: 'owls', index: o.bit >> 3, mask: 1 << (o.bit & 7) } }),
     })),
     ...CLOCK_TOWN.map(at => ({
         id: `fairy_${at}`,
         match: { at, labelContains: 'Stray Fairy' },
-        collectedBy: { flag: 'clock_town_fairy' },
+        collectedBy: whereMade({ flag: 'clock_town_fairy' }),
         /* no Clock Town fairy icon is extracted; the Woodfall one is the closest match */
         icon: 'stray_fairy_woodfall',
     })),
     ...TEMPLE_FAIRY_COUNTER.map(([at, counter, icon]) => ({
         id: `fairies_${at}`,
         match: { at, labelContains: 'Stray Fairy' },
-        collectedBy: { counter, gte: 15 },
+        collectedBy: whereMade({ counter, gte: 15 }),
         icon,
     })),
     ...SPIDER_HOUSES.map(([at, counter]) => ({
         id: `skulltulas_${at}`,
         /* the gold ones: a plain Skulltula hangs there too */
         match: { at, labelContains: 'Gold Skulltula' },
-        collectedBy: { counter, gte: 30 },
+        collectedBy: whereMade({ counter, gte: 30 }),
     })),
     ...chestItemRules(CHEST_ITEMS, { variant: 'vanilla' }),
     ...woodsOfMysteryRules(),
@@ -133,11 +138,12 @@ export const chips: CatalogueChip[] = [
         id: 'stray_fairies',
         label: 'Stray Fairies ({counter:strayFairies}/15)',
         prompt: 'Which Stray Fairies in {location} are near me or reachable with my current items?',
-        when: { all: [{ counter: 'strayFairies', lte: 14 }, { any: TEMPLES.map(at => ({ at })) }] },
+        when: { all: [NOT_MOVED, { counter: 'strayFairies', lte: 14 }, { any: TEMPLES.map(at => ({ at })) }] },
     },
     {
         id: 'schedule',
         label: 'Events on {difficulty}',
+        when: NOT_MOVED,
         prompt: "What Bombers' Notebook events, side quests or mask rewards happen on {difficulty} around {location} that I can do right now?",
     },
     {

@@ -11,7 +11,7 @@ import type {
 import { readCounter } from '@gameslate/sdk';
 import { chestItemRules } from '../zelda/chests.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';
-import { DUNGEON_ITEMS_SET, ootItemGetInf } from '../zelda/live.js';
+import { DUNGEON_ITEMS_SET, ROOMS_ENTERED_SET, ootItemGetInf } from '../zelda/live.js';
 import { counters, inventoryLayouts, items, TRADE_SEQUENCE } from './catalogue/items.js';
 import { missions } from './catalogue/missions.js';
 import { reference } from './catalogue/reference.js';
@@ -21,9 +21,9 @@ import { CARRIED_GUIDE, CARRIED_LAYOUT } from './catalogue/carried.js';
 import { CHEST_ITEMS, EQUIPMENT } from './catalogue/chests.js';
 import { HEARTS_SET } from './catalogue/hearts.js';
 import { KEY_SETS } from './catalogue/keys.js';
-import { anywhere, asMade } from './catalogue/shuffled.js';
+import { asMade, howMany } from '../zelda/moved.js';
 import { SIZE_SETS } from './catalogue/sizes.js';
-import { AS_BUILT, MASTER_QUEST_PIN_RULES } from './catalogue/master-quest.js';
+import { AS_BUILT, asPlainQuest, MASTER_QUEST_PIN_RULES } from './catalogue/master-quest.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 
 /*
@@ -166,9 +166,7 @@ const collectibles: CollectibleSet[] = [
         counter: 'bottlesOwned',
         entries: [
             ...asMade(BOTTLES),
-            ...['One', 'Two', 'Three', 'Four'].map((name, i) =>
-                anywhere(`bottle_${i + 1}`, name, { counter: 'bottlesOwned', gte: i + 1 }),
-            ),
+            ...howMany('bottle', 'bottlesOwned', BOTTLES.length),
         ],
     },
     HEARTS_SET,
@@ -204,16 +202,20 @@ export const catalogue: Catalogue = {
     /* how to beat each enemy, on its card (foes.ts) */
     actorNotes: { file: 'notes/foes.json' },
     /* Master Quest isn't declared: its dungeons are laid out anew, so the walkthrough, written for
-     * the plain game, is kept back with the app's own line, as a randomizer's is (OOT-54) */
-    variants: [{ id: 'vanilla', label: 'Vanilla' }],
+     * the plain game, is kept back with the app's own line (OOT-54). Nor is Boss Rush, whose items aren't
+     * shuffled but handed out (OOT-90) */
+    variants: [
+        { id: 'vanilla', label: 'Vanilla' },
+        { id: 'randomizer', label: 'Randomizer', shuffled: true },
+    ],
     items: [...items, ...EQUIPMENT],
     counters,
-    flagSets: ['gs', 'itemGetInf', 'eventChkInf', 'chests', 'collect', DUNGEON_ITEMS_SET],
+    flagSets: ['gs', 'itemGetInf', 'eventChkInf', 'chests', 'collect', DUNGEON_ITEMS_SET, ROOMS_ENTERED_SET],
     inventoryLayouts: [...inventoryLayouts, CARRIED_LAYOUT],
     missions,
     collectibles,
     reference,
-    itemGuide: [...ITEM_GUIDE, ...CARRIED_GUIDE],
+    itemGuide: asPlainQuest([...ITEM_GUIDE, ...CARRIED_GUIDE]),
     walkthrough,
     chips,
     pinCategories: [{ id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' }],
@@ -227,14 +229,14 @@ function describeState(state: GameState): string[] {
     const adult = readCounter(state, 'isAdult');
     if (adult !== undefined) facts.push(`Link is ${adult ? 'an adult' : 'a child'}`);
     const hearts = readCounter(state, 'heartContainers');
-    const pieces = readCounter(state, 'heartPieces');
+    const pieces = readCounter(state, 'heartPieces') ?? readCounter(state, 'heartPiecesHeld');
     if (hearts !== undefined) {
         facts.push(`${hearts} heart containers${pieces ? ` plus ${pieces}/4 pieces` : ''}`);
     }
     const wallet = readCounter(state, 'walletTier');
     if (wallet !== undefined) facts.push(`wallet holds ${WALLET_CAPACITY[wallet] ?? 99} rupees`);
     const gs = readCounter(state, 'skulltulas');
-    if (gs !== undefined) facts.push(`${gs} Gold Skulltula tokens`);
+    if (gs !== undefined) facts.push(state.flags?.['things_moved'] ? `${gs} Gold Skulltulas beaten` : `${gs} Gold Skulltula tokens`);
     return facts;
 }
 

@@ -301,15 +301,19 @@ export const counters: CatalogueCounter[] = [
     { id: 'heartsFromPieces', label: 'Hearts from pieces', icon: 'heart_piece', max: HEARTS_FROM_PIECES },
     {
         id: 'heartPieces',
-        label: 'Pieces of Heart',
+        label: 'Pieces toward a heart',
         icon: 'heart_piece',
         max: 4,
         /* the card counts the four toward the next heart, its list all 36: named here, not by the
          * list's own counter, whose "2/4 collected" would head it */
         opens: { checklist: 'pieces_of_heart' },
     },
+    /* where the pieces are somewhere else: the same card, opening nothing */
+    { id: 'heartPiecesHeld', label: 'Pieces toward a heart', icon: 'heart_piece', max: 4, amount: true },
     { id: 'bottlesOwned', label: 'Bottles', icon: 'bottle', max: 4 },
     { id: 'skulltulas', label: 'Gold Skulltulas', icon: 'gold_skulltula', max: 100 },
+    /* on no card: what the House of Skulltula pays by, the spiders beaten or not */
+    { id: 'skulltulaTokens', label: 'Gold Skulltula tokens', icon: 'gold_skulltula', max: 100 },
     /* what a door takes, on no card of its own: a chip and the map's doors read it */
     { id: 'smallKeys', label: 'Small Keys', icon: 'small_key', role: 'keys' },
     ...DUNGEON_CARDS,
@@ -423,6 +427,7 @@ export const inventoryLayouts: CatalogueLayout[] = [
         title: 'Hearts, Bottles & Capacity',
         counters: [
             'heartPieces',
+            'heartPiecesHeld',
             'heartContainers',
             'bottlesOwned',
             'walletTier',
@@ -430,6 +435,7 @@ export const inventoryLayouts: CatalogueLayout[] = [
             'bombBagTier',
             'bulletBagTier',
         ],
+        hideMissing: true,
     },
     { kind: 'slotGrid', id: 'items', title: 'Items', columns: 6, slots: SUBSCREEN_ITEMS },
     { kind: 'slotGrid', id: 'equipment', title: 'Equipment', columns: 6, slots: SUBSCREEN_EQUIPMENT },

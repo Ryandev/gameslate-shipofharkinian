@@ -5,6 +5,7 @@ import type {
     CatalogueLayout,
     CatalogueMission,
     CatalogueSlot,
+    CollectibleEntry,
     Condition,
     ReferenceEntry,
     ReferenceSection,
@@ -21,8 +22,9 @@ import {
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { BOTTLE_SET } from './bottles.js';
+import { asMade, asMadeOrMoved, NOT_MOVED } from '../zelda/moved.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
-import { HEARTS_SET } from './heart-containers.js';
+import { HEARTS_FROM_PIECES, HEARTS_SET } from './heart-containers.js';
 import { PIECES_OF_HEART } from './hearts.js';
 import {
     BOSS_KEYS_LIST,
@@ -36,7 +38,7 @@ import {
 import { itemEntries, mmManual } from './manual.js';
 import { BOMB_BAG_SIZES, QUIVER_SIZES, SIZE_SETS, WALLET_SIZES } from './sizes.js';
 import { SKULLTULA_SET } from './skulltulas.js';
-import { walkthrough } from './walkthrough.js';
+import { ENTERED_GREAT_BAY_COAST, ENTERED_SWAMP, getChapterReveal, walkthrough } from './walkthrough.js';
 import {
     METER_COUNTERS,
     MM_CHESTS_SET,
@@ -85,7 +87,13 @@ const remains: CatalogueItem[] = MM_BOSS_REMAINS.map(r => ({
     label: r.name,
     icon: r.id,
     category: 'quest',
-    source: `${r.temple} Temple`,
+}));
+/* the temple whose boss leaves each */
+const remainsGuide: ReferenceEntry[] = MM_BOSS_REMAINS.map(r => ({
+    id: r.id,
+    title: r.name,
+    item: r.id,
+    where: `${r.temple} Temple`,
 }));
 
 /* Songs plus the two time variants, which unlock with the Song of Time. */
@@ -210,17 +218,30 @@ const GEAR_LAYOUTS: CatalogueLayout[] = [
 
 const tier = (values: string[]) => Object.fromEntries(values.map((v, i) => [String(i), v]));
 
+/* The decoder gives each card's value under one of two names: `here` where the plain game's list is true, `held`
+ * in a randomizer, on a card that opens nothing. */
+const TEMPLE_CARDS = [
+    { here: 'smallKeysHere', held: 'smallKeysHeld', label: 'Small Keys', icon: 'small_key', list: SMALL_KEYS_LIST },
+    { here: 'bossKey', held: 'bossKeyHeld', label: 'Boss Key', icon: 'boss_key', list: BOSS_KEYS_LIST, display: tier(['No', 'Yes']) },
+    { here: 'dungeonMap', held: 'dungeonMapHeld', label: 'Dungeon Map', icon: 'dungeon_map', list: DUNGEON_MAPS_LIST, display: tier(['No', 'Yes']) },
+    { here: 'compass', held: 'compassHeld', label: 'Compass', icon: 'compass', list: COMPASSES_LIST, display: tier(['No', 'Yes']) },
+];
+
 export const counters: CatalogueCounter[] = [
     { id: 'heartContainers', label: 'Hearts', icon: 'heart_container', max: 20 },
+    /* on no card: what the Hearts list says of the pieces */
+    { id: 'heartsFromPieces', label: 'Hearts from pieces', icon: 'heart_piece', max: HEARTS_FROM_PIECES },
     {
         id: 'heartPieces',
-        label: 'Pieces of Heart',
+        label: 'Pieces toward a heart',
         icon: 'heart_piece',
         max: 4,
         /* the card counts the four toward the next heart, its list all 52: named here, not by the
          * list's own counter, whose "2/4 collected" would head it */
         opens: { checklist: 'pieces_of_heart' },
     },
+    /* where the pieces are somewhere else: the same card, opening nothing */
+    { id: 'heartPiecesHeld', label: 'Pieces toward a heart', icon: 'heart_piece', max: 4, amount: true },
     { id: 'bottlesOwned', label: 'Bottles', icon: 'bottle', max: 6 },
     {
         id: 'walletTier',
@@ -248,34 +269,12 @@ export const counters: CatalogueCounter[] = [
     /* the temple the player is in, whichever it is: a chip's count, on no card */
     { id: 'strayFairies', label: 'Stray Fairies', max: 15 },
     ...FAIRY_COUNTERS,
-    {
-        id: 'smallKeys',
-        label: 'Small Keys',
-        icon: 'small_key',
-        role: 'keys',
-        opens: { checklist: SMALL_KEYS_LIST },
-    },
-    {
-        id: 'bossKey',
-        label: 'Boss Key',
-        icon: 'boss_key',
-        display: tier(['No', 'Yes']),
-        opens: { checklist: BOSS_KEYS_LIST },
-    },
-    {
-        id: 'dungeonMap',
-        label: 'Dungeon Map',
-        icon: 'dungeon_map',
-        display: tier(['No', 'Yes']),
-        opens: { checklist: DUNGEON_MAPS_LIST },
-    },
-    {
-        id: 'compass',
-        label: 'Compass',
-        icon: 'compass',
-        display: tier(['No', 'Yes']),
-        opens: { checklist: COMPASSES_LIST },
-    },
+    /* what a door takes, on no card of its own: a chip and the map's doors read it */
+    { id: 'smallKeys', label: 'Small Keys', icon: 'small_key', role: 'keys' },
+    ...TEMPLE_CARDS.flatMap(({ here, held, list, ...shown }) => [
+        { id: here, ...shown, opens: { checklist: list } },
+        { id: held, ...shown },
+    ]),
     /* outside the temples, where no key is held: the same lists by what is found (MM-80) */
     {
         id: 'smallKeysFound',
@@ -297,6 +296,8 @@ export const counters: CatalogueCounter[] = [
     { id: 'oceanSkulltulas', label: 'Oceanside Spider House', icon: 'gold_skulltula', max: 30 },
     /* the Spider House the player is in: the counter row's Skulltulas */
     { id: 'skulltulas', label: 'Gold Skulltulas here', icon: 'gold_skulltula', max: 30 },
+    /* in a randomizer it counts tokens from anywhere, not this house's spiders: it opens no list */
+    { id: 'skulltulasHeld', label: 'Gold Skulltula tokens', icon: 'gold_skulltula', max: 30, amount: true },
     /* each temple's count in its own stray fairy, the colour the game gives that temple's */
     ...MM_GREAT_FAIRY_FOUNTAINS.flatMap(f =>
         f.statKey
@@ -432,7 +433,8 @@ const missions: CatalogueMission[] = [
     },
     ...MM_GREAT_FAIRY_FOUNTAINS.map((f): CatalogueMission => ({
         id: `fairy_${f.id}`,
-        title: f.place,
+        title: `${f.place}’s fountain`,
+        ...(f.chapter ? { revealWhen: getChapterReveal(f.chapter) } : {}),
         group: 'side',
         section: 'Great Fairy Fountains',
         where: f.where,
@@ -457,18 +459,20 @@ const missions: CatalogueMission[] = [
     })),
     {
         id: 'spider_swamp',
-        title: 'Swamp Spider House',
+        title: 'Clear the Swamp Spider House',
+        revealWhen: ENTERED_SWAMP,
         group: 'side',
         section: 'Spider Houses',
         needsText: '30 Gold Skulltulas',
         reward: 'Mask of Truth',
-        done: { any: [{ counter: 'swampSkulltulas', gte: 30 }, { has: 'mask_of_truth' }] },
+        done: { any: [{ counter: 'swampSkulltulas', gte: 30 }, { all: [NOT_MOVED, { has: 'mask_of_truth' }] }] },
         progress: { counter: 'swampSkulltulas', target: 30 },
         ask: 'Where are the Gold Skulltulas I still need in the Swamp Spider House?',
     },
     {
         id: 'spider_ocean',
-        title: 'Oceanside Spider House',
+        title: 'Clear the Oceanside Spider House',
+        revealWhen: ENTERED_GREAT_BAY_COAST,
         group: 'side',
         section: 'Spider Houses',
         needsText: '30 Gold Skulltulas, claimed on Day 1',
@@ -476,7 +480,7 @@ const missions: CatalogueMission[] = [
         done: {
             any: [
                 { counter: 'oceanSkulltulas', gte: 30 },
-                { counter: 'walletTier', gte: 2 },
+                { all: [NOT_MOVED, { counter: 'walletTier', gte: 2 }] },
             ],
         },
         progress: { counter: 'oceanSkulltulas', target: 30 },
@@ -565,7 +569,10 @@ const reference: ReferenceSection[] = [
 ];
 
 export const catalogue: Catalogue = {
-    variants: [{ id: 'vanilla', label: 'Vanilla' }],
+    variants: [
+        { id: 'vanilla', label: 'Vanilla' },
+        { id: 'randomizer', label: 'Randomizer', shuffled: true },
+    ],
     /* how to beat each enemy, on its card (foes.ts) */
     actorNotes: { file: 'notes/foes.json' },
     items,
@@ -588,14 +595,12 @@ export const catalogue: Catalogue = {
             id: 'here',
             title: 'Keys, Fairies & Tokens',
             counters: [
-                'smallKeys',
-                'bossKey',
-                'dungeonMap',
-                'compass',
+                ...TEMPLE_CARDS.flatMap(c => [c.here, c.held]),
                 'smallKeysFound',
                 'bossKeysFound',
                 ...FAIRY_COUNTERS.map(c => c.id),
                 'skulltulas',
+                'skulltulasHeld',
             ],
             hideMissing: true,
         },
@@ -605,12 +610,14 @@ export const catalogue: Catalogue = {
             title: 'Hearts, Bottles & Capacity',
             counters: [
                 'heartPieces',
+                'heartPiecesHeld',
                 'heartContainers',
                 'bottlesOwned',
                 'walletTier',
                 'quiverTier',
                 'bombBagTier',
             ],
+            hideMissing: true,
         },
         ...GEAR_LAYOUTS,
         {
@@ -648,18 +655,21 @@ export const catalogue: Catalogue = {
             title: 'Owl Statues',
             noun: 'Owl Statue',
             icon: 'owl_statue',
-            entries: MM_OWL_STATUES.map(o => ({
+            entries: asMade(MM_OWL_STATUES.map((o): CollectibleEntry => ({
                 id: `owl_${o.locationId}`,
                 /* the set says Owl Statue: a row is named by its place alone */
                 name: o.name,
                 locationId: o.locationId,
                 collectedBy: { bit: { set: 'owls', index: o.bit >> 3, mask: 1 << (o.bit & 7) } },
-            })),
+            }))),
         },
     ],
     /* the manual's sections after the game's own pages (backstory, story, people, how to play) */
-    reference: [...reference, ...mmManual({ main: missions.filter(m => m.group === 'main'), giantsMet: GIANTS_MET })],
-    itemGuide: [...maskGuide, ...itemEntries(items)],
+    reference: [
+        ...reference.map(s => ({ ...s, entries: s.entries.flatMap(e => asMadeOrMoved(e)) })),
+        ...mmManual({ main: missions.filter(m => m.group === 'main'), giantsMet: GIANTS_MET }),
+    ],
+    itemGuide: asMade([...maskGuide, ...remainsGuide, ...itemEntries(items)]),
     chips,
     pinCategories: [{ id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' }],
     pinRules,

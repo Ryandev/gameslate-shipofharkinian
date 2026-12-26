@@ -1,5 +1,6 @@
 import type { CollectibleEntry, CollectibleSet } from '@gameslate/sdk';
 import { mmLastingChestCollectedBy, mmWeekEvent } from '../zelda/live.js';
+import { asMade, howMany } from '../zelda/moved.js';
 
 /*
  * The game's six bottles, in our own words. The save tells them apart: whoever gives one sets a week
@@ -71,5 +72,5 @@ export const BOTTLE_SET: CollectibleSet = {
     noun: 'Bottle',
     icon: 'bottle',
     counter: 'bottlesOwned',
-    entries: BOTTLES,
+    entries: [...asMade(BOTTLES), ...howMany('bottle', 'bottlesOwned', BOTTLES.length)],
 };

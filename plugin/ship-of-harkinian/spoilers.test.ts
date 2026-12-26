@@ -57,6 +57,8 @@ interface SaveOver {
     equipment?: Array<keyof typeof EQUIPMENT>;
     quest?: string[];
     adult?: boolean;
+    events?: number[];
+    tokens?: number;
     at?: string;
 }
 function save(o: SaveOver = {}): GameState {
@@ -65,6 +67,9 @@ function save(o: SaveOver = {}): GameState {
     return decodeSohSnapshot({
         ...base,
         linkAge: o.adult ? 0 : 1,
+        gsTokens: o.tokens ?? 0,
+        roomsEntered: new Array<number>(101).fill(0),
+        eventChkInf: (o.events ?? []).reduce((words, e) => words.map((w, i) => (i === e >> 4 ? w | (1 << (e & 15)) : w)), new Array<number>(14).fill(0)),
         sceneNum: sceneOf(o.at ?? 'kokiri_forest'),
         invItems: [...items, ...base.invItems.slice(items.length)],
         invEquipment: (o.equipment ?? []).reduce((acc, e) => acc | EQUIPMENT[e], 0),
@@ -77,6 +82,13 @@ const fresh = save();
 /* everything a child does: three stones and the Ocarina of Time, the sword not yet drawn */
 const beforeSkip = save({ items: ['ocarina_time', 'slingshot', 'bombs', 'boomerang'], quest: [...STONES, 'song_time'] });
 const afterSkip = save({ equipment: ['master_sword'], quest: [...STONES, 'song_time'], adult: true });
+
+/* grown, and been in one room of one dungeon */
+const beenIn = (scene: number, room: number): GameState => {
+    const roomsEntered = new Array<number>(101).fill(0);
+    roomsEntered[scene] = 1 << room;
+    return decodeSohSnapshot({ ...sohSnapshot(), linkAge: 0, sceneNum: sceneOf('kokiri_forest'), invEquipment: EQUIPMENT.master_sword, roomsEntered });
+};
 
 const ctxOf = (s: GameState) => createEvaluationContext(cat, s);
 const safeOf = (gate: Condition | undefined, s: GameState): ConditionResult | undefined =>
@@ -110,17 +122,35 @@ const refViews = (sectionId: string, id: string, s: GameState) => {
 };
 
 describe('OOT-20: the seven-year skip waits for the Master Sword', () => {
-    it.each(['forest_temple', 'fire_temple', 'water_temple', 'shadow_temple', 'spirit_temple', 'ganons_castle'])(
-        'the %s chapter: held back on a child save with all three stones, drawn once the sword is drawn',
-        id => {
-            expect(chapterViews(id, beforeSkip)).toEqual(HELD_BACK);
-            expect(chapterViews(id, afterSkip)).toEqual(DRAWN);
-        },
-    );
+    it('the first temple’s chapter: held back on a child save with all three stones, drawn once the sword is drawn', () => {
+        expect(chapterViews('forest_temple', beforeSkip)).toEqual(HELD_BACK);
+        expect(chapterViews('forest_temple', afterSkip)).toEqual(DRAWN);
+    });
 
-    it("Ganon's Castle's quest and the Ref pages on ages: held back before, drawn after", () => {
-        expect(missionViews('ganons_castle', beforeSkip)).toEqual(HELD_BACK);
-        expect(missionViews('ganons_castle', afterSkip)).toEqual(DRAWN);
+    /* the game's own scene numbers, transcribed apart from the walkthrough */
+    it.each([
+        ['fire_temple', [4]],
+        ['water_temple', [5, 9]],
+        ['shadow_temple', [7, 8]],
+        ['spirit_temple', [6]],
+    ])('OOT-96: the %s chapter waits past the sword for the first room of its own dungeon', (id, scenes) => {
+        expect(chapterViews(id, afterSkip)).toEqual(HELD_BACK);
+        for (const scene of [4, 5, 6, 7, 8, 9])
+            for (const room of [0, 26])
+                expect(chapterViews(id, beenIn(scene, room)), `scene ${scene}`).toEqual(scenes.includes(scene) ? DRAWN : HELD_BACK);
+    });
+
+    const MEDALLIONS = ['light', 'forest', 'fire', 'water', 'shadow', 'spirit'].map(m => `medallion_${m}`);
+    const sages = (n: number) => save({ equipment: ['master_sword'], quest: MEDALLIONS.slice(0, n), adult: true });
+    it("OOT-96: Ganon's Castle, chapter and quest, waits for all six medallions", () => {
+        for (const views of [chapterViews, missionViews]) {
+            expect(views('ganons_castle', beforeSkip)).toEqual(HELD_BACK);
+            expect(views('ganons_castle', sages(5))).toEqual(HELD_BACK);
+            expect(views('ganons_castle', sages(6))).toEqual(DRAWN);
+        }
+    });
+
+    it('the Ref pages on ages: held back before, drawn after', () => {
         for (const [section, id] of [['age_items', 'age_rules'], ['time_travel', 'switching'], ['secrets', 'scarecrow']] as const) {
             expect(refViews(section, id, beforeSkip)).toEqual(HELD_BACK);
             expect(refViews(section, id, afterSkip)).toEqual(DRAWN);
@@ -137,10 +167,10 @@ describe('OOT-20: the seven-year skip waits for the Master Sword', () => {
         },
     );
 
-    it('names Sheik and the castle once the sword is drawn, at level 2', () => {
-        const lines = drawnText(cat, afterSkip, 'left');
-        expect(linesNaming(lines, /\bSheik\b/)).not.toEqual([]);
-        expect(linesNaming(lines, /Ganon[’']s Castle/)).not.toEqual([]);
+    it('names Sheik once a song of theirs is learned and the castle once the Sages are awake, at level 2', () => {
+        const taught = save({ equipment: ['master_sword'], quest: ['song_minuet'], adult: true });
+        expect(linesNaming(drawnText(cat, taught, 'left'), /\bSheik\b/)).not.toEqual([]);
+        expect(linesNaming(drawnText(cat, sages(6), 'left'), /Ganon[’']s Castle/)).not.toEqual([]);
     });
 
     it('draws it all at level 3, on a fresh save', () =>
@@ -205,6 +235,47 @@ describe('OOT-20: the last fight is named only in the collapsing castle', () => 
     it.each(['escape', 'ganon'])('the %s step', id => {
         expect(stepViews('ganons_castle', id, tower)).toEqual(HELD_BACK);
         expect(stepViews('ganons_castle', id, collapse)).toEqual(DRAWN);
+    });
+});
+
+describe('OOT-95: a side quest is named once Link could first hear of it', () => {
+    /* the flags as the game numbers them, transcribed apart from decode.ts */
+    const [MET_MALON, ZELDAS_LETTER] = [0x10, 0x40];
+    const midway = save({ events: [MET_MALON, ZELDAS_LETTER], items: ['ocarina_fairy'], quest: ['kokiri_emerald'], tokens: 3 });
+    const fireTemple = save({ events: [MET_MALON, ZELDAS_LETTER], equipment: ['master_sword'], quest: [...STONES, 'song_storms'], tokens: 29, adult: true, at: 'fire_temple' });
+    const NAMED_LATER = ['skulltula_house_10', 'skulltula_house_100', 'mask_shop', 'epona', 'biggoron_trade'];
+    const named = (s: GameState) => NAMED_LATER.filter(id => missionViews(id, s)[1] === 'shown');
+
+    it('none of them in a new game, the child’s by the time of the castle, the trade once grown', () => {
+        expect(named(fresh)).toEqual([]);
+        expect(named(midway)).toEqual(['skulltula_house_10', 'skulltula_house_100', 'mask_shop', 'epona']);
+        expect(named(fireTemple)).toEqual(NAMED_LATER);
+    });
+
+    it('each by its own moment, and none is taken for reached before it', () => {
+        expect(named(save({ tokens: 1 }))).toEqual(['skulltula_house_10', 'skulltula_house_100']);
+        expect(named(save({ events: [ZELDAS_LETTER] }))).toEqual(['mask_shop']);
+        expect(named(save({ events: [MET_MALON] }))).toEqual(['epona']);
+        const reach = (id: string) => {
+            const m = cat.missions.find(x => x.id === id);
+            if (!m) throw new Error(`no mission ${id}`);
+            return getMissionReach(m, fresh, ctxOf(fresh));
+        };
+        expect(NAMED_LATER.map(reach)).toEqual(NAMED_LATER.map(() => 'ahead'));
+    });
+
+    it('says no buyer, no race and no Ingo in a new game', () => {
+        for (const level of ['found', 'left'] as const)
+            expect(linesNaming(drawnText(cat, fresh, level), /Ingo|Skull Kid|Graveyard boy|Running man|two races/)).toEqual([]);
+        expect(linesNaming(drawnText(cat, midway, 'left'), /Ingo/)).toEqual([]);
+    });
+
+    /* one step of the Shadow Temple's chapter done, the Song of Storms: it is named, its neighbours not */
+    it('OOT-96: the Fire Temple save names a chapter ahead only where something in it is done', () => {
+        const adult = ['forest_temple', 'fire_temple', 'water_temple', 'shadow_temple', 'spirit_temple', 'ganons_castle'];
+        const chapters = (s: GameState) => adult.filter(id => chapterViews(id, s)[1] === 'shown');
+        expect(chapters(fireTemple)).toEqual(['forest_temple', 'shadow_temple']);
+        expect(chapters(midway)).toEqual([]);
     });
 });
 

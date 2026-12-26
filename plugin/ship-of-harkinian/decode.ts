@@ -88,14 +88,20 @@ const GAMEMODE_FILE_SELECT = 2;
 const GAMEMODE_END_CREDITS = 3;
 /* Scene setups 4+ are cutscene layers. */
 const FIRST_CUTSCENE_SETUP = 4;
-/* SoH's quest id; 2 (a randomizer save) isn't supported (README, Limitations) */
+/* SoH's quest id; 2 (a randomizer save) and 3 (a Boss Rush) aren't supported (README, Limitations) */
 const QUEST_VANILLA = 0;
 const QUEST_MASTER = 1;
+const QUEST_RANDOMIZER = 2;
+const QUEST_BOSS_RUSH = 3;
 /* since SoH 9.3: a timed run of the plain game or of Master Quest, on the same maps and flags
  * (IS_VANILLA and IS_MASTER_QUEST count them in) */
 const QUEST_SPEEDRUN = 4;
 const QUEST_SPEEDRUN_MASTER = 5;
-/* an undeclared variant id, which the core's variantShuffling reads as unknown */
+/* a variant for each quest with no difficulty of its own; the catalogue declares only the randomizer's */
+const OTHER_VARIANTS: ReadonlyMap<number, string> = new Map([
+    [QUEST_RANDOMIZER, 'randomizer'],
+    [QUEST_BOSS_RUSH, 'boss_rush'],
+]);
 const UNSUPPORTED_VARIANT = 'unsupported';
 const LINK_AGE_CHILD = 1;
 const EMPTY_ITEM_SLOT = 0xff;
@@ -143,16 +149,19 @@ function phaseFor(snap: SohRawSnapshot): GamePhase {
     return 'in_stage';
 }
 
-/* Another quest (a randomizer save) reads as UNSUPPORTED_VARIANT, which the catalogue doesn't
- * declare: the core takes it as unknown and withholds the curated hints and item-decided
- * objectives, where no variant at all would read as the plain game. */
+/* A randomizer is declared as shuffled, so the core says its items are. A Boss Rush, or a quest this doesn't
+ * know, reads as a variant the catalogue doesn't declare: unknown to the core. Either way it withholds the
+ * curated hints and item-decided objectives, where no variant at all would read as the plain game. */
 function questFields(questId: number): Pick<GameState, 'difficulty' | 'variant'> {
     if (questId === QUEST_MASTER || questId === QUEST_SPEEDRUN_MASTER)
         return { difficulty: 'master_quest', variant: 'master_quest' };
     if (questId === QUEST_VANILLA || questId === QUEST_SPEEDRUN)
         return { difficulty: 'normal', variant: 'vanilla' };
-    return { variant: UNSUPPORTED_VARIANT };
+    return { variant: OTHER_VARIANTS.get(questId) ?? UNSUPPORTED_VARIANT };
 }
+
+/* a randomizer, or any other kind of file that doesn't keep things where the game put them (Boss Rush) */
+const isMoved = (snap: SohRawSnapshot): boolean => questFields(snap.questId).difficulty === undefined;
 
 function addEquipment(items: Set<string>, snap: SohRawSnapshot): void {
     if (snap.invEquipment & 0x0001) items.add('kokiri_sword');
@@ -241,8 +250,8 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
         ...trialFlags(snap.eventChkInf),
         master_quest: questFields(snap.questId).difficulty === 'master_quest',
         givers_read: snap.itemGetInf !== undefined,
-        /* and any other kind of file that doesn't keep things where the game put them (Boss Rush) */
-        randomizer: questFields(snap.questId).difficulty === undefined,
+        things_moved: isMoved(snap),
+        hearts_counted: heartsFromPieces(snap).heartsFromPieces !== undefined,
         /* the Great Fairies on the mountain and in its crater: the meter, then its second half
          * (z_bg_dy_yoseizo.c); 0 for a moment while either fills it, as on loading a save */
         magic_acquired: snap.magicLevel >= 1,
@@ -308,11 +317,21 @@ const heartsOf = (snap: SohRawSnapshot): number => Math.trunc(snap.healthCapacit
  * A randomizer gives hearts for anything */
 function heartsFromPieces(snap: SohRawSnapshot): Record<string, number> {
     const { sceneCollect } = snap;
-    if (!sceneCollect || questFields(snap.questId).difficulty === undefined) return {};
+    if (!sceneCollect || isMoved(snap)) return {};
     const fromBosses = Array.from({ length: BOSS_DUNGEONS }, (_, dungeon) => sceneCollect[lairScene(dungeon)] ?? 0).filter(
         word => ((word >>> HEART_CONTAINER_FLAG) & 1) === 1,
     ).length;
     return { heartsFromPieces: heartsOf(snap) - HEARTS_AT_THE_START - fromBosses };
+}
+
+const bitsSet = (words: readonly number[]): number =>
+    words.reduce((sum, word) => sum + word.toString(2).replaceAll('0', '').length, 0);
+
+/* the tokens held, which are the spiders beaten. Where a token comes from anywhere it is the spiders' own flags,
+ * which the list on the card goes by too (OOT-93) */
+function skulltulas(snap: SohRawSnapshot): Record<string, number> {
+    if (!isMoved(snap)) return { skulltulas: snap.gsTokens };
+    return snap.gsFlags ? { skulltulas: bitsSet(snap.gsFlags) } : {};
 }
 
 /*
@@ -326,10 +345,12 @@ function countersFor(snap: SohRawSnapshot): Record<string, number> {
         /* as the game holds them, a hacked save's too (fail-loud.md, "The game's own value") */
         rupees: snap.rupees,
         ...dungeonCounters(snap),
-        skulltulas: snap.gsTokens,
+        ...skulltulas(snap),
+        /* what the House of Skulltula pays by, in every file */
+        skulltulaTokens: snap.gsTokens,
         heartContainers: heartsOf(snap),
         ...heartsFromPieces(snap),
-        heartPieces: (snap.questItems >>> 28) & 0xf,
+        [isMoved(snap) ? 'heartPiecesHeld' : 'heartPieces']: (snap.questItems >>> 28) & 0xf,
         bottlesOwned: countBottles(snap.invItems),
         quiverTier: snap.invUpgrades & 0x7,
         bombBagTier: (snap.invUpgrades >> 3) & 0x7,

@@ -18,8 +18,9 @@ import {
     zeldaPosition,
     type ZeldaSaveFields,
 } from '../zelda/live.js';
+import { countHeartsFromPieces } from './heart-containers.js';
 import { keysFound } from './keys.js';
-import { fairiesHereCounter, MM_TEMPLES } from './temples.js';
+import { fairiesHeldCounter, fairiesHereCounter, MM_TEMPLES } from './temples.js';
 import { dungeonIndexForScene, MM_ITEM_IDS, MM_NOTEBOOK_MET, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
 
 /** Every scene's flag words, by scene number: `switches` has two a scene. */
@@ -94,6 +95,7 @@ const GAMEMODE_FILE_SELECT = 2;
 const GAMEMODE_END_CREDITS = 3;
 /* SaveType: only the plain game's saves are supported; a randomizer save (1) isn't */
 const SAVETYPE_NORMAL = 0;
+const SAVETYPE_RANDOMIZER = 1;
 const UNSUPPORTED_VARIANT = 'unsupported';
 const EMPTY_ITEM_SLOT = 0xff;
 /* PlayerForm values */
@@ -173,6 +175,8 @@ function flagsFor(snap: TwoShipRawSnapshot, items: Set<string>): Record<string, 
     return {
         first_cycle: snap.isFirstCycle !== 0 && !items.has('ocarina_of_time'),
         is_night: snap.isNight !== 0,
+        things_moved: isMoved(snap),
+        hearts_counted: heartsFromPieces(snap).heartsFromPieces !== undefined,
         form_human: snap.playerForm === FORM_HUMAN,
         form_deku: snap.playerForm === FORM_DEKU,
         form_goron: snap.playerForm === FORM_GORON,
@@ -207,23 +211,31 @@ function fairyCounters(fairies: TwoShipRawSnapshot['dungeonFairies']): Record<st
     };
 }
 
-/* the count of the temple Link is in, also under that temple's own name: its card has its colour */
+/* a randomizer, or a save type this doesn't know: nothing is where the game put it (zelda/moved.ts) */
+const isMoved = (snap: TwoShipRawSnapshot): boolean => snap.saveType !== SAVETYPE_NORMAL;
+
+/* the count of the temple Link is in, also under that temple's own name: its card has its colour. Where the
+ * fairies come from anywhere it has another, on a card that opens no list (MM-91) */
 function fairiesHere(snap: TwoShipRawSnapshot): Record<string, number> {
     const temple = MM_TEMPLES[dungeonIndexForScene(snap.sceneId)];
     if (!temple) return {};
-    return { strayFairies: snap.strayFairies, [fairiesHereCounter(temple)]: snap.strayFairies };
+    const card = isMoved(snap) ? fairiesHeldCounter : fairiesHereCounter;
+    return { strayFairies: snap.strayFairies, [card(temple)]: snap.strayFairies };
 }
 
-/* a temple's keys, map and compass are read in it alone; outside, the keys found over them all, by the chests' flags */
+/* a temple's keys, map and compass are read in it alone; outside, the keys found over them all, by the chests'
+ * flags. Where they come from anywhere the cards open nothing, and nothing is found outside (MM-92) */
 function keyCounters(snap: TwoShipRawSnapshot): Record<string, number> {
+    const card = (id: string) => (isMoved(snap) ? `${id}Held` : id);
     if (dungeonIndexForScene(snap.sceneId) >= 0)
         return {
             smallKeys: snap.smallKeys,
-            bossKey: snap.dungeonItemsByte & 0x01,
-            compass: (snap.dungeonItemsByte >>> 1) & 0x01,
-            dungeonMap: (snap.dungeonItemsByte >>> 2) & 0x01,
+            [isMoved(snap) ? 'smallKeysHeld' : 'smallKeysHere']: snap.smallKeys,
+            [card('bossKey')]: snap.dungeonItemsByte & 0x01,
+            [card('compass')]: (snap.dungeonItemsByte >>> 1) & 0x01,
+            [card('dungeonMap')]: (snap.dungeonItemsByte >>> 2) & 0x01,
         };
-    return snap.sceneFlags === undefined ? {} : keysFound(snap.sceneFlags.chests);
+    return snap.sceneFlags === undefined || isMoved(snap) ? {} : keysFound(snap.sceneFlags.chests);
 }
 
 /* skullTokenCount packs Swamp (high u16) and Ocean (low u16); `skulltulas` is the current house's. */
@@ -231,14 +243,24 @@ function skulltulaCounters(snap: TwoShipRawSnapshot): Record<string, number> {
     if (snap.skullTokenCount === undefined) return {};
     const swampSkulltulas = (snap.skullTokenCount >>> 16) & 0xffff;
     const oceanSkulltulas = snap.skullTokenCount & 0xffff;
+    const card = isMoved(snap) ? 'skulltulasHeld' : 'skulltulas';
     const here: Record<string, number> =
         snap.sceneId === SCENE_SWAMP_SPIDER_HOUSE
-            ? { skulltulas: swampSkulltulas }
+            ? { [card]: swampSkulltulas }
             : snap.sceneId === SCENE_OCEAN_SPIDER_HOUSE
-              ? { skulltulas: oceanSkulltulas }
+              ? { [card]: oceanSkulltulas }
               : {};
     return { swampSkulltulas, oceanSkulltulas, ...here };
 }
+
+/* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
+const heartsOf = (snap: TwoShipRawSnapshot): number => Math.trunc(snap.healthCapacity / HEALTH_UNITS_PER_HEART);
+
+/* a randomizer gives hearts for anything */
+const heartsFromPieces = (snap: TwoShipRawSnapshot): Record<string, number> =>
+    snap.sceneFlags === undefined || isMoved(snap)
+        ? {}
+        : { heartsFromPieces: countHeartsFromPieces(heartsOf(snap), snap.sceneFlags.collect) };
 
 /* v2 counters (numbers the catalogue's counters and conditions read) */
 function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
@@ -250,9 +272,9 @@ function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
         ...keyCounters(snap),
         /* a temple's own; elsewhere there are none to count (MM-57) */
         ...fairiesHere(snap),
-        /* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
-        heartContainers: Math.trunc(snap.healthCapacity / HEALTH_UNITS_PER_HEART),
-        heartPieces: (snap.questItems >>> 28) & 0x0f,
+        heartContainers: heartsOf(snap),
+        ...heartsFromPieces(snap),
+        [isMoved(snap) ? 'heartPiecesHeld' : 'heartPieces']: (snap.questItems >>> 28) & 0x0f,
         bottlesOwned: snap.invItems.slice(BOTTLE_SLOTS[0], BOTTLE_SLOTS[1]).filter(v => v !== EMPTY_ITEM_SLOT)
             .length,
         quiverTier: upg & 0x07,
@@ -317,13 +339,19 @@ function cycleDay(day: number): 1 | 2 | 3 | undefined {
     return undefined;
 }
 
+/* A randomizer is declared as shuffled, so the core says its items are; another save type reads as a variant the
+ * catalogue doesn't declare, unknown to the core. Either way curated hints are withheld, where no variant
+ * would read as plain. */
+function variantFor(saveType: number): string {
+    if (saveType === SAVETYPE_NORMAL) return 'vanilla';
+    return saveType === SAVETYPE_RANDOMIZER ? 'randomizer' : UNSUPPORTED_VARIANT;
+}
+
 function cycleFields(snap: TwoShipRawSnapshot): Pick<GameState, 'difficulty' | 'variant'> {
     const day = cycleDay(snap.day);
     return {
         ...(day !== undefined ? { difficulty: snap.isNight ? `night_${day}` : `day_${day}` } : {}),
-        /* another save type (a randomizer save) reads as a variant the catalogue doesn't declare:
-         * unknown to the core, which withholds curated hints, where none would read as plain */
-        variant: snap.saveType === SAVETYPE_NORMAL ? 'vanilla' : UNSUPPORTED_VARIANT,
+        variant: variantFor(snap.saveType),
     };
 }
 

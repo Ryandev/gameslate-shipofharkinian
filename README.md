@@ -16,9 +16,11 @@ Built against `@gameslate/sdk` ^0.4.9. The agent skills in `.claude/skills/` are
 `.claude/rules/` the rules they cite.
 
 **Decided (the maintainer, 2026-12-12): no randomizer support.** The packs cover the plain games
-(and OoT's Master Quest). A randomizer save reads as a variant the catalogues don't declare
-(`unsupported`), so the core withholds the curated hints and reads item-decided objectives as
-unknown; chest pins still go by the items held, as in the plain game, and can be wrong there. The core records the call in `docs/plugin-architecture.md`.
+(and OoT's Master Quest), and read nothing of a randomizer's own data. A randomizer save is told as
+one (`randomizer`, a shuffled variant), so the core withholds the walkthrough and says the items are
+shuffled, and no list, item or Quest entry gives the plain game's place for a thing
+(`plugin/zelda/moved.ts`). What is still the plain game's there is in each pack's Limitations: the names on the
+Map, and the side quests. The core records the call in `docs/plugin-architecture.md`.
 
 ## Support Matrix
 

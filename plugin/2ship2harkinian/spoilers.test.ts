@@ -5,6 +5,7 @@ import {
     referenceFound,
     spoilerProblems,
     spoilerView,
+    walkthroughReach,
     type Condition,
     type ConditionResult,
     type GameState,
@@ -103,6 +104,43 @@ describe("MM-18: what a reset keeps waits for the Song of Time", () => {
 
     it('heads the card with the cycle, not the song', () =>
         expect(cat.reference.find(s => s.id === 'cycle_persistence')?.title).not.toMatch(/Song of Time/));
+});
+
+describe('MM-95: a side quest is named once Link could first hear of it', () => {
+    /* the week events as the game numbers them, transcribed apart from walkthrough.ts */
+    const been = (...events: Array<[number, number]>): GameState => {
+        const weekEventReg = new Array<number>(100).fill(0);
+        for (const [index, mask] of events) weekEventReg[index] = (weekEventReg[index] ?? 0) | mask;
+        return decodeTwoShipSnapshot({ ...mmSnapshot(), isFirstCycle: 0, weekEventReg });
+    };
+    const side = cat.missions.filter(m => m.group === 'side').map(m => m.id);
+    const named = (s: GameState) => side.filter(id => missionViews(id, s)[1] === 'shown');
+    const TOWN = 'fairy_clock_town';
+
+    it('only the town’s own in a new game, then each with its place', () => {
+        expect(named(been())).toEqual([TOWN]);
+        expect(named(been([1, 0x01]))).toEqual([TOWN, 'spider_swamp']);
+        expect(named(been([1, 0x08]))).toEqual([TOWN, 'spider_ocean']);
+        expect(named(been([2, 0x40]))).toEqual([TOWN, 'fairy_woodfall']);
+        expect(named(been([2, 0x80]))).toEqual([TOWN, 'fairy_snowhead']);
+        expect(named(been([3, 0x02]))).toEqual([TOWN, 'fairy_stone_tower']);
+        expect(named(save(['song_bossa_nova']))).toEqual([TOWN, 'fairy_great_bay']);
+    });
+
+    it('a chapter ahead is named once its place is reached or the one before is done, the last once all four are', () => {
+        const chapters = (s: GameState) => {
+            if (!cat.walkthrough) throw new Error('no walkthrough');
+            const reach = walkthroughReach(cat.walkthrough, s, ctxOf(s));
+            return cat.walkthrough.chapters
+                .filter(c => spoilerView('left', { found: reach.chapter(c.id), safe: safeOf(c.revealWhen, s), kind: 'title' }) === 'shown')
+                .map(c => c.id);
+        };
+        const first = decodeTwoShipSnapshot({ ...mmSnapshot(), isFirstCycle: 1, questItems: 0, invItems: new Array<number>(48).fill(0xff) });
+        expect(chapters(first)).toEqual(['first_three_days']);
+        expect(chapters(been([1, 0x01]))).not.toContain('the_last_night');
+        expect(chapters(save(['remains_odolwa', 'remains_goht', 'remains_gyorg']))).not.toContain('the_last_night');
+        expect(chapters(allRemains)).toContain('the_last_night');
+    });
 });
 
 describe('MM-18: the contract', () => {
