@@ -14,7 +14,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Claim the Fairy Slingshot',
                 completedByItems: ['slingshot'],
             },
-            { id: 'emerald', label: "Break the Deku Tree's curse & claim the Kokiri's Emerald" },
+            { id: 'emerald', label: "Break the Deku Tree's curse" },
         ],
     },
     {
@@ -24,7 +24,7 @@ const SCENES: readonly SceneSpec[] = [
         scene: 'ddan_scene',
         objectives: [
             { id: 'bombs_claimed', label: 'Claim the Bomb Bag', completedByItems: ['bombs'] },
-            { id: 'ruby', label: "Clear Dodongo's Cavern & claim the Goron's Ruby" },
+            { id: 'ruby', label: "Clear Dodongo's Cavern" },
         ],
     },
     {
@@ -38,7 +38,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Claim the Boomerang',
                 completedByItems: ['boomerang'],
             },
-            { id: 'sapphire', label: "Rescue Princess Ruto & claim Zora's Sapphire" },
+            { id: 'sapphire', label: 'Rescue Princess Ruto' },
         ],
     },
     {
@@ -52,7 +52,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Claim the Fairy Bow',
                 completedByItems: ['fairy_bow'],
             },
-            { id: 'forest_medallion', label: 'Defeat the Poe Sisters & win the Forest Medallion' },
+            { id: 'forest_medallion', label: "Relight the four torches & beat the temple's boss" },
         ],
     },
     {
@@ -66,7 +66,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Claim the Megaton Hammer',
                 completedByItems: ['megaton_hammer'],
             },
-            { id: 'fire_medallion', label: 'Free the Gorons & win the Fire Medallion' },
+            { id: 'fire_medallion', label: "Free the Gorons & beat the temple's boss" },
         ],
     },
     {
@@ -80,7 +80,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Defeat Dark Link & claim the Longshot',
                 completedByItems: ['longshot'],
             },
-            { id: 'water_medallion', label: 'Reach the heart of the temple & win the Water Medallion' },
+            { id: 'water_medallion', label: "Work the water & beat the temple's boss" },
         ],
     },
     {
@@ -99,7 +99,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Claim the Mirror Shield',
                 completedByItems: ['mirror_shield'],
             },
-            { id: 'spirit_medallion', label: 'Reach the heart of the temple & win the Spirit Medallion' },
+            { id: 'spirit_medallion', label: "Beat the temple's boss" },
         ],
     },
     {
@@ -113,7 +113,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Claim the Hover Boots',
                 completedByItems: ['hover_boots'],
             },
-            { id: 'shadow_medallion', label: 'Cross the abyss & win the Shadow Medallion' },
+            { id: 'shadow_medallion', label: "Cross the abyss & beat the temple's boss" },
         ],
     },
     {
@@ -171,7 +171,7 @@ const SCENES: readonly SceneSpec[] = [
         name: 'Kokiri Forest',
         act: 'Kokiri Region',
         scene: 'spot04_scene',
-        objectives: [{ id: 'emerald', label: "Obtain the Kokiri's Emerald" }],
+        objectives: [{ id: 'emerald', label: "Answer the Deku Tree's call" }],
     },
     { id: 'hyrule_field', name: 'Hyrule Field', act: 'Central Hyrule', scene: 'spot00_scene' },
     { id: 'lost_woods', name: 'Lost Woods', act: 'Kokiri Region', scene: 'spot10_scene' },
@@ -192,21 +192,21 @@ const SCENES: readonly SceneSpec[] = [
         name: 'Death Mountain Trail',
         act: 'Death Mountain',
         scene: 'spot16_scene',
-        objectives: [{ id: 'ruby', label: "Obtain the Goron's Ruby" }],
+        objectives: [{ id: 'ruby', label: "Clear Dodongo's Cavern" }],
     },
     {
         id: 'goron_city',
         name: 'Goron City',
         act: 'Death Mountain',
         scene: 'spot18_scene',
-        objectives: [{ id: 'ruby', label: "Obtain the Goron's Ruby" }],
+        objectives: [{ id: 'ruby', label: "Clear Dodongo's Cavern" }],
     },
     {
         id: 'zoras_domain',
         name: "Zora's Domain",
         act: 'Zora Region',
         scene: 'spot07_scene',
-        objectives: [{ id: 'sapphire', label: "Obtain Zora's Sapphire" }],
+        objectives: [{ id: 'sapphire', label: 'Find the missing princess' }],
     },
     { id: 'lake_hylia', name: 'Lake Hylia', act: 'Lake Region', scene: 'spot06_scene' },
     {
@@ -271,7 +271,7 @@ const SCENES: readonly SceneSpec[] = [
         name: 'Death Mountain Crater',
         act: 'Death Mountain',
         scene: 'spot17_scene',
-        objectives: [{ id: 'fire_medallion', label: 'Win the Fire Medallion' }],
+        objectives: [{ id: 'fire_medallion', label: 'Clear the Fire Temple' }],
     },
     { id: 'zoras_river', name: "Zora's River", act: 'Zora Region', scene: 'spot03_scene' },
     { id: 'zoras_fountain', name: "Zora's Fountain", act: 'Zora Region', scene: 'spot08_scene' },
@@ -287,7 +287,7 @@ const SCENES: readonly SceneSpec[] = [
         name: 'Desert Colossus',
         act: 'Gerudo Region',
         scene: 'spot11_scene',
-        objectives: [{ id: 'spirit_medallion', label: 'Win the Spirit Medallion' }],
+        objectives: [{ id: 'spirit_medallion', label: 'Clear the Spirit Temple' }],
     },
     {
         id: 'deku_tree_boss',
@@ -474,9 +474,9 @@ const SCENES: readonly SceneSpec[] = [
 ];
 
 /*
- * An objective is a question the chat offers, and the app holds one back only while its label names a thing the pack
- * holds back. So one done by a stone or a medallion names it, and waits as that reward's quest in Missions does
- * (OOT-147); it names no boss, whose lair has an objective of its own.
+ * An objective is a question the chat offers. One done by a stone or a medallion says the task in plain words
+ * (OOT-147): not the reward, a name the app holds back until it is won, so the question would never be offered; nor a
+ * Sage, nor a boss, whom only the lair names.
  */
 export const OOT_SCENES: readonly SceneSpec[] = withObjectiveItems(
     SCENES,

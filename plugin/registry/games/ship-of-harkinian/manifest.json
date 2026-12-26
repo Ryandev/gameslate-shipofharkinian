@@ -35,7 +35,7 @@
         },
         {
           "id": "emerald",
-          "label": "Break the Deku Tree's curse & claim the Kokiri's Emerald",
+          "label": "Break the Deku Tree's curse",
           "completedByItems": [
             "kokiri_emerald"
           ]
@@ -91,7 +91,7 @@
         },
         {
           "id": "ruby",
-          "label": "Clear Dodongo's Cavern & claim the Goron's Ruby",
+          "label": "Clear Dodongo's Cavern",
           "completedByItems": [
             "goron_ruby"
           ]
@@ -111,7 +111,7 @@
         },
         {
           "id": "sapphire",
-          "label": "Rescue Princess Ruto & claim Zora's Sapphire",
+          "label": "Rescue Princess Ruto",
           "completedByItems": [
             "zora_sapphire"
           ]
@@ -131,7 +131,7 @@
         },
         {
           "id": "forest_medallion",
-          "label": "Defeat the Poe Sisters & win the Forest Medallion",
+          "label": "Relight the four torches & beat the temple's boss",
           "completedByItems": [
             "medallion_forest"
           ]
@@ -151,7 +151,7 @@
         },
         {
           "id": "fire_medallion",
-          "label": "Free the Gorons & win the Fire Medallion",
+          "label": "Free the Gorons & beat the temple's boss",
           "completedByItems": [
             "medallion_fire"
           ]
@@ -171,7 +171,7 @@
         },
         {
           "id": "water_medallion",
-          "label": "Reach the heart of the temple & win the Water Medallion",
+          "label": "Work the water & beat the temple's boss",
           "completedByItems": [
             "medallion_water"
           ]
@@ -198,7 +198,7 @@
         },
         {
           "id": "spirit_medallion",
-          "label": "Reach the heart of the temple & win the Spirit Medallion",
+          "label": "Beat the temple's boss",
           "completedByItems": [
             "medallion_spirit"
           ]
@@ -218,7 +218,7 @@
         },
         {
           "id": "shadow_medallion",
-          "label": "Cross the abyss & win the Shadow Medallion",
+          "label": "Cross the abyss & beat the temple's boss",
           "completedByItems": [
             "medallion_shadow"
           ]
@@ -318,7 +318,7 @@
       "objectives": [
         {
           "id": "emerald",
-          "label": "Obtain the Kokiri's Emerald",
+          "label": "Answer the Deku Tree's call",
           "completedByItems": [
             "kokiri_emerald"
           ]
@@ -455,7 +455,7 @@
       "objectives": [
         {
           "id": "ruby",
-          "label": "Obtain the Goron's Ruby",
+          "label": "Clear Dodongo's Cavern",
           "completedByItems": [
             "goron_ruby"
           ]
@@ -491,7 +491,7 @@
       "objectives": [
         {
           "id": "ruby",
-          "label": "Obtain the Goron's Ruby",
+          "label": "Clear Dodongo's Cavern",
           "completedByItems": [
             "goron_ruby"
           ]
@@ -530,7 +530,7 @@
       "objectives": [
         {
           "id": "sapphire",
-          "label": "Obtain Zora's Sapphire",
+          "label": "Find the missing princess",
           "completedByItems": [
             "zora_sapphire"
           ]
@@ -660,7 +660,7 @@
       "objectives": [
         {
           "id": "fire_medallion",
-          "label": "Win the Fire Medallion",
+          "label": "Clear the Fire Temple",
           "completedByItems": [
             "medallion_fire"
           ]
@@ -725,7 +725,7 @@
       "objectives": [
         {
           "id": "spirit_medallion",
-          "label": "Win the Spirit Medallion",
+          "label": "Clear the Spirit Temple",
           "completedByItems": [
             "medallion_spirit"
           ]
