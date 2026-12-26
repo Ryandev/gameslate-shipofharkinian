@@ -362,3 +362,5 @@
 - **OOT-134** What a step ends at with no pin of its own gets one: the letter on the bed of Lake Hylia, whose name says
   nothing of who wrote it, and the orb at the end of each trial in Ganon's Castle, named only once the player is grown.
   Each ticks by the event the game sets, once the maps are built with this version. _(with OOT-133)_
+- **OOT-135** Whoever a step names is called the same on the Map's pin as the live person is, so the mark on where Next is
+  goes to the one who stands there and never to both. _(the coordinator, 2026-12-26: the core matches the two by name)_

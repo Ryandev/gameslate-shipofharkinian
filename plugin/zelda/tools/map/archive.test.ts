@@ -48,6 +48,8 @@ import type { ZeldaGame } from '../icons.js';
 import { actorModel, magicOf, pickedModel, type ModelPick } from '../model.js';
 import { modelTriangles } from '../display-list.js';
 import { unmarkedLines } from '../../../testing/plan-walls.js';
+import { getMmEnemyLabel, getMmNpcLabel } from '../../../2ship2harkinian/actors.js';
+import { getOotEnemyLabel, getOotNpcLabel } from '../../../ship-of-harkinian/actors.js';
 import { saveBefore as mmSaveBefore, STAGES, stateOf } from '../../../2ship2harkinian/fixtures/story.js';
 import { saveBefore as ootSaveBefore } from '../../../ship-of-harkinian/fixtures/story.js';
 import { ZeldaResources } from '../resources.js';
@@ -59,6 +61,7 @@ import { buildLocationMap } from './location.js';
 import type { LocationMap } from './location.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { ootKeyPins } from './oot-spawn-pins.js';
+import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import { readSceneData, standInRooms, type SceneData } from './scene-data.js';
 import { getSceneNumber } from './scene-numbers.js';
 
@@ -243,6 +246,25 @@ describe.each([
             return problem ? [`${g.step}: ${g.at} ${g.pinId} is ${problem}`] : [];
         });
         expect(wrong).toEqual([]);
+    }, 300_000); /* builds every map; not a time budget */
+});
+
+/* the core rings the live actor named as the pin is, where live people stand in for the pins (its MAP-388) */
+describe.each([
+    ['OOT-135', 'oot', getOotNpcLabel, getOotEnemyLabel, 9],
+    ['MM-136', 'mm', getMmNpcLabel, getMmEnemyLabel, 15],
+] as const)('%s: whoever a step names is called the same live as on the Map', (_id, game, npcLabel, enemyLabel, atLeast) => {
+    it.skipIf(!ARCHIVES[game])(game, () => {
+        const called = goalsOf(game).flatMap(g => {
+            const pin = pinsOf(buildAll(game), g.at).find(p => p.id === g.pinId);
+            const spawn = spawnOf(game, g)?.spawn;
+            if (!spawn || (pin?.kind !== 'npc' && pin?.kind !== 'enemy')) return [];
+            const id = game === 'mm' ? spawn.id & MM_ACTOR_ID_MASK : spawn.id;
+            const live = (pin.kind === 'npc' ? npcLabel : enemyLabel)(id, spawn.params);
+            return [{ step: g.step, pin: pin.label, live }];
+        });
+        expect(called.length).toBeGreaterThanOrEqual(atLeast);
+        expect(called.filter(c => c.pin !== c.live)).toEqual([]);
     }, 300_000); /* builds every map; not a time budget */
 });
 

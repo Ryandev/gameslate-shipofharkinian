@@ -348,3 +348,4 @@
   _(with OOT-133, 2026-12-26: "Leave by the south gate" named a pin in the Southern Swamp)_
 - **MM-135** The wounded Zora of Great Bay Coast is on the Map only where he drifts that day, and the town's Stray Fairy
   only where it is by the hour: over the Laundry Pool by day, in East Clock Town by night. _(with MM-134, 2026-12-26)_
+- **MM-136** Whoever a step names is called the same live as on the Map's pin, as OOT-135. _(with OOT-135, 2026-12-26)_
