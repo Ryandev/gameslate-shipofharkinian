@@ -1,7 +1,8 @@
 /**
- * Compiler-verified 64-bit struct offsets for 2 Ship 2 Harkinian 4.0.2 (Keiichi Charlie, commit `acfd617`),
- * verified via `offsetof()` + `sizeof(SaveContext) === 47592` against `2s2h.elf` Build ID
- * `6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86`.
+ * Struct offsets for 2 Ship 2 Harkinian 4.0.2 (Keiichi Charlie, commit `acfd617`): `offsetof` from
+ * tools/probes/probe-2ship.c against its own headers, whose sizeof(SaveContext), 47592, is that of
+ * 2s2h.elf's own gSaveContext. The probe's whole output is in fixtures/probe-2ship-4.0.2.txt,
+ * which offsets.test.ts holds every table here to.
  */
 export const TWOSHIP_OFFSETS_4_0_2 = {
     save: {
@@ -75,9 +76,25 @@ export const TWOSHIP_OFFSETS_4_0_2 = {
     },
 } as const;
 
+/*
+ * 5.0.1 (Battler Bravo, commit `8a24047`): the same probe against its own headers
+ * (fixtures/probe-2ship-5.0.1.txt). Of the 91 numbers five differ, all by one cause:
+ * its randomizer's part of the save is 4,064 bytes longer (sizeof(SaveContext) 51656), so what the
+ * game keeps after the saved file sits that much further on.
+ */
+export const TWOSHIP_OFFSETS_5_0_1 = {
+    ...TWOSHIP_OFFSETS_4_0_2,
+    save: {
+        ...TWOSHIP_OFFSETS_4_0_2.save,
+        fileNum: 0xbd70,
+        gameMode: 0xbd78,
+        magicCapacity: 0xbffe,
+        cycleSceneFlags: 0xc038,
+    },
+} as const;
+
 /* What Player_InBlockingCsMode (z_player_lib.c) reads, from tools/probes/probe-2ship.c compiled for x64
- * against 2Ship's headers at tag 4.0.2 (acfd617). The probe reproduces the table above
- * (sizeof(SaveContext) 47592, csState 0x2580, npc list 0x2198) before giving these. */
+ * against 2Ship's headers at tag 4.0.2 (acfd617). */
 export const TWOSHIP_CONTROL_4_0_2 = {
     player: { stateFlags1: 0xc68, stateFlags3: 0xc70, csAction: 0x4c8 },
     play: { transitionTrigger: 0x1a5c1, transitionMode: 0x1ab32, isOverrideInputOn: 0x2518 },
@@ -106,7 +123,40 @@ export const TWOSHIP_ENEMY_HEALTH_4_0_2 = {
     notes: { instance: 0x27c4f20, maximumHealthId: 0x26f8518 },
 } as const;
 
-/* ELF build ids the offsets above were verified against (memory-offsets.md). */
-export const TWOSHIP_SUPPORTED_BUILDS: ReadonlyMap<string, { region: string }> = new Map([
-    ['6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86', { region: '2s2h-4.0.2-linux-x64' }],
+/* 5.0.1's, read the same way on 2026-12-26 from its official 2s2h.elf. The code that makes, fills and
+ * searches the notes is 4.0.2's, instruction for instruction, so they are laid out alike. */
+export const TWOSHIP_ENEMY_HEALTH_5_0_1 = {
+    ...TWOSHIP_ENEMY_HEALTH_4_0_2,
+    notes: { instance: 0x1c9d420, maximumHealthId: 0x1bcce48 },
+} as const;
+
+/** One pinned build, under its id. */
+export interface TwoShipBuild {
+    version: string;
+    region: string;
+    offsets: typeof TWOSHIP_OFFSETS_4_0_2 | typeof TWOSHIP_OFFSETS_5_0_1;
+    enemyHealth: typeof TWOSHIP_ENEMY_HEALTH_4_0_2 | typeof TWOSHIP_ENEMY_HEALTH_5_0_1;
+}
+
+/* By 2s2h.elf's ELF build id (memory-offsets.md); a build that isn't here is refused. 5.0.1's was read
+ * from the official 2Ship-Battler-Bravo-Linux.zip (sha256 6cdd4fe0…; GitHub publishes none for it). */
+export const TWOSHIP_SUPPORTED_BUILDS: ReadonlyMap<string, TwoShipBuild> = new Map<string, TwoShipBuild>([
+    [
+        '6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86',
+        {
+            version: '4.0.2',
+            region: '2s2h-4.0.2-linux-x64',
+            offsets: TWOSHIP_OFFSETS_4_0_2,
+            enemyHealth: TWOSHIP_ENEMY_HEALTH_4_0_2,
+        },
+    ],
+    [
+        '647eaa9b4de93af76a18450edb66256679dd949a',
+        {
+            version: '5.0.1',
+            region: '2s2h-5.0.1-linux-x64',
+            offsets: TWOSHIP_OFFSETS_5_0_1,
+            enemyHealth: TWOSHIP_ENEMY_HEALTH_5_0_1,
+        },
+    ],
 ]);

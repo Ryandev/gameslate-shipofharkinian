@@ -18,27 +18,28 @@ import { findPortGlobals } from '../zelda/sample.js';
 import { createMmSession, type MmBuild } from './mm-reader.js';
 import {
     TWOSHIP_CONTROL_4_0_2,
-    TWOSHIP_ENEMY_HEALTH_4_0_2,
-    TWOSHIP_OFFSETS_4_0_2 as O,
     TWOSHIP_PERM_SCENE_ROOMS_4_0_2,
     TWOSHIP_PLAY_BYTES_4_0_2,
     TWOSHIP_SUPPORTED_BUILDS,
+    type TwoShipBuild,
 } from './offsets.js';
 
 /* 2 Ship 2 Harkinian on Linux x64: its own symbols say where the save and PlayState are. */
 
-const TWOSHIP_4_0_2: MmBuild = {
-    save: O.save,
-    play: O.play,
-    actor: { ...O.actor, bytes: 0x180, platform: PC_X64 },
-    /* the save proper, then the tail from fileNum, skipping the large gap between them */
+/** What the reader takes of one build. The numbers here are every build's so far; offsets.test.ts holds
+ * each of them, and each build's own table, to that build's probe. */
+export const readerBuild = ({ offsets, enemyHealth }: TwoShipBuild): MmBuild => ({
+    save: offsets.save,
+    play: offsets.play,
+    actor: { ...offsets.actor, bytes: 0x180, platform: PC_X64 },
+    /* the save proper, then from fileNum to its end, skipping the large gap between them */
     saveHeadBytes: 0x1040,
-    saveTailBytes: 0x1260,
+    saveTailBytes: 0xc58,
     playBytes: TWOSHIP_PLAY_BYTES_4_0_2,
     control: TWOSHIP_CONTROL_4_0_2,
     permSceneRooms: TWOSHIP_PERM_SCENE_ROOMS_4_0_2,
-    enemyHealth: { ...TWOSHIP_ENEMY_HEALTH_4_0_2, healthAt: O.actor.health },
-};
+    enemyHealth: { ...enemyHealth, healthAt: offsets.actor.health },
+});
 
 export const twoShipPlugin: GamePlugin = {
     gameId: '2ship2harkinian',
@@ -65,20 +66,24 @@ export const twoShipPlugin: GamePlugin = {
     },
 
     createSession(memory) {
+        /* the running program's own id says which build it is: one that isn't in the table is never read */
+        const known = memory.buildId === null ? undefined : TWOSHIP_SUPPORTED_BUILDS.get(memory.buildId);
+        if (!known) return null;
         const globals = findPortGlobals(memory);
         if (!globals) return null;
         const { saveAt, playPtrAt } = globals;
-        return createMmSession(memory, TWOSHIP_4_0_2, {
+        const build = readerBuild(known);
+        return createMmSession(memory, build, {
             saveAt,
             /* the port clears its pointer as gameplay ends (Play_Destroy, z_play.c): null is by
              * design (the logo, the file select), anything else a PlayState that must be there */
             playState(reader) {
                 const play = readPtrAt(reader, playPtrAt, PC_X64);
-                return play > MIN_HEAP_POINTER && reader.holds(play, TWOSHIP_4_0_2.playBytes)
+                return play > MIN_HEAP_POINTER && reader.holds(play, build.playBytes)
                     ? play
                     : null;
             },
-            saveType: head => head.readInt32LE(O.save.saveType),
+            saveType: head => head.readInt32LE(known.offsets.save.saveType),
         });
     },
 };

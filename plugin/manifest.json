@@ -126,6 +126,12 @@
           "kind": "program"
         },
         {
+          "id": "647eaa9b4de93af76a18450edb66256679dd949a",
+          "version": "5.0.1",
+          "name": "2s2h.elf",
+          "kind": "program"
+        },
+        {
           "id": "NZSE.0",
           "name": "ZELDA MAJORA'S MASK",
           "kind": "image",
