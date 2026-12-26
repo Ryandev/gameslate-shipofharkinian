@@ -1,62 +1,18 @@
----
-gameId: 2ship2harkinian
-title: "The Legend of Zelda: Majora's Mask"
-builds:
-  - id: 6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86
-    label: 2 Ship 2 Harkinian 4.0.2 (Linux x64)
-    verification: live_played
-  - id: 647eaa9b4de93af76a18450edb66256679dd949a
-    label: 2 Ship 2 Harkinian 5.0.1 (Linux x64)
-    verification: live_route
-  - id: NZSE.0
-    label: N64 US ROM in emulator
-    verification: live_route
-map:
-  status: done
-  assetSource: local_files
-  geometry: 3d_mesh
-  layers: multi_floor
-  controls:
-    panZoom: true
-    rotate2d: true
-    tilt3d: true
-  player:
-    position: true
-    heading: true
-    roomOrFloor: true
-  actors:
-    enemies: tokens
-    npcs: tokens
-    rivalsOrPlayers: none
-  pins:
-    exits: true
-    collectiblesOrItems: true
-    objectives: true
-    pointsOfInterest: true
-    autoHideCollected: true
-    customNotes: true
-    wayfinding: true
-panels:
-  vitals: [hearts, magic, clockMinutes, strayFairies, smallKeys]
-  inventory:
-    items: full
-    equipment: true
-    counters: true
-    icons: extracted_hd
-  missions:
-    main: true
-    side: true
-    collectibles: true
-  reference: [songs, temple_finds, cycle_persistence, bank_and_smithy, found_masks, found_items, way_on, backstory, story_so_far, people, how_to_play, enemies]
-  timelines: true
-  ai:
-    stateFacts: true
-    chips: true
-    curatedHints: true
-    wayfindNudges: true
----
-
 # The Legend of Zelda: Majora's Mask
+
+<!-- gameslate:game-support:start -->
+
+| Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
+|---|---|---|---|---|---|---|---|
+| [The Legend of Zelda: Majora's Mask](README.md) | `6d7eb103…` (live), `647eaa9b…` (live route), `NZSE.0` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (12), timeline, chips, hints, wayfind UI |
+
+**4 stars: 87%**
+
+Map 22 of 31, Items 7 of 8, Missions 5 of 7, Manual 13 of 14, Chat 2 of 3
+
+Not in this game: Rivals and other players (Its races are side games, and there are no other players); Level and experience (There are no levels or experience); Optional bosses (Every boss is part of the story)
+
+<!-- gameslate:game-support:end -->
 
 ## Builds & Asset Extraction
 

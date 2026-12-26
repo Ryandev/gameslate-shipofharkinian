@@ -1,62 +1,18 @@
----
-gameId: ship-of-harkinian
-title: "The Legend of Zelda: Ocarina of Time"
-builds:
-  - id: 0cd3fd52dd8834afa2fee593e555cb3ea893fab2
-    label: Ship of Harkinian 9.1.2 (Linux x64)
-    verification: live_played
-  - id: 1bef0c52c153f99b32de4776051d3c9a59beb19b
-    label: Ship of Harkinian 9.3.3 (Linux x64)
-    verification: live_route
-  - id: CZLE.2
-    label: N64 US 1.2 ROM in emulator
-    verification: live_route
-map:
-  status: done
-  assetSource: local_files
-  geometry: 3d_mesh
-  layers: multi_floor
-  controls:
-    panZoom: true
-    rotate2d: true
-    tilt3d: true
-  player:
-    position: true
-    heading: true
-    roomOrFloor: true
-  actors:
-    enemies: tokens
-    npcs: tokens
-    rivalsOrPlayers: none
-  pins:
-    exits: true
-    collectiblesOrItems: true
-    objectives: true
-    pointsOfInterest: true
-    autoHideCollected: true
-    customNotes: true
-    wayfinding: true
-panels:
-  vitals: [hearts, magic, rupees, smallKeys, skulltulas, bottlesOwned]
-  inventory:
-    items: full
-    equipment: true
-    counters: true
-    icons: extracted_hd
-  missions:
-    main: true
-    side: true
-    collectibles: true
-  reference: [songs, quest_status, dungeon_finds, secrets, ages, found_items, way_on, backstory, story_so_far, people, how_to_play, enemies]
-  timelines: false
-  ai:
-    stateFacts: true
-    chips: true
-    curatedHints: true
-    wayfindNudges: true
----
-
 # The Legend of Zelda: Ocarina of Time
+
+<!-- gameslate:game-support:start -->
+
+| Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
+|---|---|---|---|---|---|---|---|
+| [The Legend of Zelda: Ocarina of Time](README.md) | `0cd3fd52…` (live), `1bef0c52…` (live route), `CZLE.2` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (12), chips, hints, wayfind UI |
+
+**4 stars: 86%**
+
+Map 22 of 31, Items 7 of 8, Missions 4 of 6, Manual 11 of 14, Chat 2 of 3
+
+Not in this game: Rivals and other players (Its races are single events, and there are no other players); Level and experience (There are no levels or experience); Optional bosses (Every boss is part of the story); Timeline (The game has no timetable of events)
+
+<!-- gameslate:game-support:end -->
 
 ## Builds & Asset Extraction
 

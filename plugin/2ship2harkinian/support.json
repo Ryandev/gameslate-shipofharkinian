@@ -1,0 +1,309 @@
+{
+  "gameId": "2ship2harkinian",
+  "title": "The Legend of Zelda: Majora's Mask",
+  "builds": [
+    {
+      "id": "6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86",
+      "label": "2 Ship 2 Harkinian 4.0.2 (Linux x64)",
+      "verification": "live_played"
+    },
+    {
+      "id": "647eaa9b4de93af76a18450edb66256679dd949a",
+      "label": "2 Ship 2 Harkinian 5.0.1 (Linux x64)",
+      "verification": "live_route"
+    },
+    {
+      "id": "NZSE.0",
+      "label": "N64 US ROM in emulator",
+      "verification": "live_route"
+    }
+  ],
+  "map": {
+    "status": "done",
+    "assetSource": "local_files",
+    "geometry": "3d_mesh",
+    "layers": "multi_floor",
+    "actors": {
+      "enemies": "tokens",
+      "npcs": "tokens",
+      "rivalsOrPlayers": "none"
+    }
+  },
+  "vitals": ["hearts", "magic", "clockMinutes", "strayFairies", "smallKeys"],
+  "icons": "extracted_hd",
+  "reference": [
+    "songs",
+    "temple_finds",
+    "cycle_persistence",
+    "bank_and_smithy",
+    "found_masks",
+    "found_items",
+    "way_on",
+    "backstory",
+    "story_so_far",
+    "people",
+    "how_to_play",
+    "enemies"
+  ],
+  "links": [],
+  "features": {
+    "map.follow": {
+      "state": "yes"
+    },
+    "map.notes": {
+      "state": "yes"
+    },
+    "map.render": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "map.outline": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "map.hybrid": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "map.tilt3d": {
+      "state": "partial",
+      "note": "Temples that fill in as you explore stay flat unless Spoilers is set to Everything."
+    },
+    "map.rotate": {
+      "state": "yes",
+      "seen": "Every map turns with two fingers, in every game."
+    },
+    "map.heightShading": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "map.floors": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "map.floorNames": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "map.floorsBelow": {
+      "state": "partial",
+      "note": "Not shown in the temples that fill in as you explore, where most floors are."
+    },
+    "map.wholeMap": {
+      "state": "no"
+    },
+    "map.everyArea": {
+      "state": "yes",
+      "seen": "96 places are built from the game's own files."
+    },
+    "map.playerPosition": {
+      "state": "yes",
+      "seen": "Seen in the running game and in the app."
+    },
+    "map.playerHeading": {
+      "state": "yes",
+      "seen": "Seen in the running game and in the app."
+    },
+    "map.fogOfWar": {
+      "state": "partial",
+      "note": "The five temples have it until you play the Song of Time, but the game keeps no record of other places."
+    },
+    "map.secretAreasHidden": {
+      "state": "partial",
+      "note": "A room in the temples stays hidden until you enter it, but hidden holes in the ground have no mark."
+    },
+    "map.enemies": {
+      "state": "yes",
+      "seen": "Seen in the running game and in the app."
+    },
+    "map.enemyPictures": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "map.enemyHealthBars": {
+      "state": "partial",
+      "note": "Most enemies and bosses have one, but not those the game counts no hits for, like Beamos."
+    },
+    "map.enemyTips": {
+      "state": "yes",
+      "seen": "Every one has a tip, checked against the game's own code."
+    },
+    "map.bosses": {
+      "state": "yes",
+      "seen": "Seen in the app before and during the fights, on prepared saves."
+    },
+    "map.bossTips": {
+      "state": "yes",
+      "seen": "Every one has a tip, checked against the game's own code."
+    },
+    "map.people": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "map.rivals": {
+      "state": "na"
+    },
+    "map.items": {
+      "state": "partial",
+      "note": "Chests, keys, Stray Fairies and Skulltulas are marked, but only about half of the Pieces of Heart."
+    },
+    "map.exits": {
+      "state": "yes",
+      "seen": "The ways out that were tried in the running game led where the Map says."
+    },
+    "map.stairLinks": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "map.pointsOfInterest": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "map.clearsFound": {
+      "state": "yes",
+      "seen": "Seen in the running game on a prepared save."
+    },
+    "map.nextMarked": {
+      "state": "partial",
+      "note": "58 of the story's 64 steps are marked on the Map, still to be checked in play."
+    },
+    "map.routes": {
+      "state": "partial",
+      "note": "Routes go through the doors and floors of the place you are in, but not from one place to another."
+    },
+    "items.carried": {
+      "state": "yes"
+    },
+    "items.equipment": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "items.counts": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "items.vitals": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "items.level": {
+      "state": "na"
+    },
+    "items.gamePictures": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "items.details": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "items.whereToFind": {
+      "state": "yes",
+      "seen": "All 67 item cards say where the item is found."
+    },
+    "items.showOnMap": {
+      "state": "partial",
+      "note": "Most items can be shown, but nine have no mark, the Zora Mask among them."
+    },
+    "missions.main": {
+      "state": "yes"
+    },
+    "missions.walkthrough": {
+      "state": "partial",
+      "note": "11 chapters and 64 steps cover the story from start to end, still to be checked in play."
+    },
+    "missions.side": {
+      "state": "yes"
+    },
+    "missions.optionalBosses": {
+      "state": "na"
+    },
+    "missions.requirements": {
+      "state": "yes",
+      "seen": "49 of the story's 64 steps, and the Notebook's events, say what you need first."
+    },
+    "missions.collectibles": {
+      "state": "yes"
+    },
+    "missions.showOnMap": {
+      "state": "partial",
+      "note": "Story steps and most lists can be shown, but not Notebook events or half of the Pieces of Heart."
+    },
+    "missions.timeline": {
+      "state": "yes"
+    },
+    "ref.controls": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "ref.controllerPicture": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "ref.onScreen": {
+      "state": "partial",
+      "note": "Every part of the display is explained on a picture, still to be checked beside the game."
+    },
+    "ref.howToPlay": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "ref.moves": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "ref.moveButtons": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "ref.enemies": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "ref.enemyPictures": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "ref.enemyWeaknesses": {
+      "state": "yes",
+      "seen": "Checked against the game's own code."
+    },
+    "ref.enemyFilters": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "ref.storySoFar": {
+      "state": "yes",
+      "seen": "Read on prepared saves from the first area to the Stone Tower Temple, each with the parts it had reached."
+    },
+    "ref.backstory": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "ref.people": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
+    },
+    "ref.fillsInAsYouPlay": {
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves from the first morning to the second temple."
+    },
+    "chat.knowsYourGame": {
+      "state": "yes",
+      "seen": "What the chat is told was read on prepared saves."
+    },
+    "chat.suggestions": {
+      "state": "yes"
+    },
+    "chat.hints": {
+      "state": "partial",
+      "note": "There are 24 hints, each in three steps, still to be checked in play."
+    }
+  },
+  "pictures": [],
+  "notInGameReasons": {
+    "map.rivals": "Its races are side games, and there are no other players",
+    "items.level": "There are no levels or experience",
+    "missions.optionalBosses": "Every boss is part of the story"
+  }
+}

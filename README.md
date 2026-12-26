@@ -3,8 +3,8 @@
 A [GameSlate](https://www.npmjs.com/package/@gameslate/sdk) plugin for The Legend of Zelda:
 Ocarina of Time and Majora's Mask, read live from the Harbour Masters PC ports (Ship of Harkinian,
 2 Ship 2 Harkinian) and from the N64 cartridges in an emulator, which share the ports' packs. Each
-game's folder under `plugin/<game-id>/` carries its own `README.md` with YAML frontmatter
-validated against `GameSupportSchema`; `plugin/zelda/` holds the code both games share.
+game's folder under `plugin/<game-id>/` carries its own `README.md`, with its support record in the
+`support.json` beside it; `plugin/zelda/` holds the code both games share.
 
 ```bash
 yarn install
@@ -62,7 +62,8 @@ actors each name their room too (OOT-41, MM-38). How to Play's rows name their b
 a core older than 0.36.0 refuses; and each way between a dungeon's rooms names the room it leaves (OOT-61, MM-72),
 which one older than 0.39.0 drops. Items' "Carrying now" has no total (OOT-87, MM-83), which a core older than
 0.40.0 would draw; and one older than 0.41.0 refuses a new install's folder, `~/.local/share/soh` (OOT-131), and one
-older than 0.42.0 draws no pages in Ref (OOT-140, MM-140), so the plugin declares `minSdk` 0.42.0.
+older than 0.42.0 draws no pages in Ref (OOT-140, MM-140). Each game's `support.json` came with 0.44.0, so the plugin declares
+`minSdk` 0.44.0.
 
 A build makes the place Link is in first, its plain map and then its detailed one, then every other
 place's plain map, all the pictures, the other detailed maps, and last Ocarina's check notes (OOT-32, MM-31). Each of a place's two
