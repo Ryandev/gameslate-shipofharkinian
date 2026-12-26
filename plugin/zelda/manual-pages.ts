@@ -26,6 +26,10 @@ export function withManual(cat: Catalogue, pages: { logo: string; sections: read
  */
 export const anyFound = (found: readonly ReferenceEntry[]): Condition => ({ any: found.flatMap(e => e.done ?? []) });
 
+/** When any of them has its name, for a page of nothing but names: the core draws a list with none as a column of
+ * empty cards, a Reveal on each. */
+export const anyNamed = (entries: readonly ReferenceEntry[]): Condition => ({ any: entries.flatMap(e => e.revealWhen ?? []) });
+
 const bothOf = (a: Condition | undefined, b: Condition): Condition => (a ? { all: [a, b] } : b);
 
 /** A page's card draws an entry's summary and its uses, where a slot's sheet draws the uses alone. */

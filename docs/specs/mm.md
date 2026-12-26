@@ -350,7 +350,7 @@
 - **MM-136** Whoever a step names is called the same live as on the Map's pin, as OOT-135. _(with OOT-135, 2026-12-26)_
 - **MM-140** Ref is the game's manual, page by page: Story, Characters, Controls, The three days, Songs, Masks, Items,
   Enemies (once the game has its list), In temples, and Bank and smithy. All that Ref said before is on one of them.
-  _(with OOT-140, 2026-12-26)_
+  Songs is there from the first song, as OOT-140. _(with OOT-140, 2026-12-26)_
 - **MM-141** Ref's Masks and Items pages have only what Link holds, in the words of the thing's own slot, as OOT-141.
   _(with OOT-141, 2026-12-26)_
 - **MM-142** Controls has a pad for Link and one for each form he can take, with what the buttons do in it. A form's pad

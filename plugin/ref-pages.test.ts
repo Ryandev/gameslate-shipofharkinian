@@ -46,7 +46,7 @@ describe.each([['oot', OOT_PAGES], ['mm', MM_PAGES]] as const)('OOT-140, MM-140:
     it('are all there once everything is held, and in this order', () => expect(pageTitles(game, everything(game))).toEqual(all));
 
     it('at the middle spoiler level leave out what names the later game or waits for a find, with no save too', () => {
-        const waiting = ['Masks', 'Items', 'Child and adult'];
+        const waiting = ['Songs', 'Masks', 'Items', 'Child and adult'];
         const early = all.filter(t => !waiting.includes(t));
         expect(pageTitles(game, null)).toEqual(early);
         /* the title screen reads no inventory: its pages are as with no save */
@@ -59,6 +59,13 @@ describe.each([['oot', OOT_PAGES], ['mm', MM_PAGES]] as const)('OOT-140, MM-140:
 const listed = (game: 'oot' | 'mm', section: string, s: GameState) =>
     referenceNow(catalogueOf(game).reference, s, createEvaluationContext(catalogueOf(game), s))
         .find(r => r.id === section)?.entries.map(e => e.item) ?? [];
+
+describe('OOT-140, MM-140: Songs', () => {
+    it.each([['oot', 'song_sun'], ['mm', 'song_time']] as const)('%s: is there from the first song, and no column of "?" before it', (game, song) => {
+        expect(pageTitles(game, { ...nothing(game), inventory: [] })).not.toContain('Songs');
+        expect(pageTitles(game, { ...nothing(game), inventory: [song] })).toContain('Songs');
+    });
+});
 
 describe('OOT-141, MM-141: Items and Masks have only what has been found', () => {
     it.each([['oot', 'found_items'], ['mm', 'found_masks'], ['mm', 'found_items']] as const)('%s, %s: just what is held, and all of it', (game, section) => {

@@ -347,7 +347,7 @@ describe('OOT-128, MM-130: nothing is drawn twice, whether or not the save says 
             for (const state of played) {
                 expect(drawnRows(cat, without(state))).toEqual(drawnRows(cat, state));
                 /* with no save there is no page that waits for one (OOT-140, OOT-141) */
-                expect(drawnRows(cat, null)).toEqual(drawnRows(cat, state).filter(r => /^Ref (?!found_|ages )/.test(r)));
+                expect(drawnRows(cat, null)).toEqual(drawnRows(cat, state).filter(r => /^Ref (?!found_|ages |songs )/.test(r)));
             }
             expect(drawnRows(cat, null).length).toBeGreaterThan(30);
         });

@@ -6,7 +6,7 @@ import { QUEST_STATUS } from './quest-status.js';
 import { MANUAL } from './manual.js';
 import { STORY_SECTION_ID } from '../../zelda/manual.js';
 import { TIME_SKIPPED } from './reveals.js';
-import { anyFound, foundOnes, type ManualPage } from '../../zelda/manual-pages.js';
+import { anyFound, anyNamed, foundOnes, type ManualPage } from '../../zelda/manual-pages.js';
 import { placesAsMade } from '../../zelda/moved.js';
 
 /** What each inventory slot opens. */
@@ -205,7 +205,7 @@ export const PAGES: ManualPage[] = [
     { id: 'story', title: 'Story', kind: 'story', ref: 'backstory', soFar: STORY_SECTION_ID },
     { id: 'characters', title: 'Characters', kind: 'people', ref: 'people' },
     { id: 'controls', title: 'Controls', kind: 'controls', ref: 'how_to_play' },
-    { id: 'songs', title: 'Songs', kind: 'moves', ref: 'songs' },
+    { id: 'songs', title: 'Songs', kind: 'moves', ref: 'songs', revealWhen: anyNamed(SONGS.map(songEntry)) },
     { id: 'items', title: 'Items', kind: 'items', ref: FOUND.id, revealWhen: anyFound(FOUND.entries) },
     { id: 'enemies', title: 'Enemies', kind: 'bestiary' },
     { id: 'quest_status', title: 'Quest status', kind: 'items', ref: 'quest_status' },

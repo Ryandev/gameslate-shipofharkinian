@@ -365,7 +365,7 @@
   goes to the one who stands there and never to both. _(the coordinator, 2026-12-26: the core matches the two by name)_
 - **OOT-140** Ref is the game's manual, page by page: Story, Characters, Controls, Songs, Items, Enemies (once the game
   has its list), Quest status, In dungeons, Secrets, and Child and adult, which isn't named until the Master Sword is
-  pulled. All that Ref said before is on one of them. _(the core's docs/specs/ref-manual.md, 2026-12-26)_
+  pulled. Songs is there from the first song, not a page of "?" before it. All that Ref said before is on one of them. _(the core's docs/specs/ref-manual.md, 2026-12-26)_
 - **OOT-141** Ref's Items page has only what Link has found, or has had and traded up from: what is still to find is
   neither shown nor counted there. It says what the item's slot says, so where the game's things are moved it says
   nothing. _(the lead, 2026-12-26, for the maintainer)_
