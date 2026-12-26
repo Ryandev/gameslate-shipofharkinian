@@ -22,6 +22,18 @@ export interface LayerTask {
     viewBox: [number, number];
 }
 
+export const BAND_SLACK = 45;
+
+/**
+ * The heights a layer draws; null for all. Its rooms already say which floor they are on, so only what
+ * towers over the floor goes here, and what lies below it by whether it has a floor (pits.ts). A layer that
+ * names no rooms draws every room, and keeps to its band both ways.
+ */
+export function heightBandOf({ yRange, rooms }: Pick<LayerTask, 'yRange' | 'rooms'>): [number, number] | null {
+    if (!yRange) return null;
+    return [rooms.length ? -Infinity : yRange[0] - BAND_SLACK, yRange[1] + BAND_SLACK];
+}
+
 /** The scene's folder: MM and OoT dungeons with Master Quest variants under `nonmq/`, the rest of
  * OoT under `shared/` (Master Quest itself is never drawn). */
 export function sceneDir(base: O2rArchive, sceneKey: string): string | null {

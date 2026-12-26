@@ -10,7 +10,8 @@ import type { Batch, SceneTriangle } from './scene.js';
 /** How far off a box's surface its water is drawn: a river's sheets climb from one box to the next. */
 const SURFACE_SLACK = 20;
 
-function isWaterTop({ v }: SceneTriangle, boxes: readonly WaterBox[]): boolean {
+/** Whether a surface lies along the top of a water box. */
+export function isWaterTop({ v }: SceneTriangle, boxes: readonly WaterBox[]): boolean {
     /* touching its bounds, not inside them: a pool's sheet may reach past its box */
     return boxes.some(
         b =>

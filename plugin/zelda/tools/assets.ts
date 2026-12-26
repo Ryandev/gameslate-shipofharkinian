@@ -22,6 +22,7 @@ import { ZeldaResources } from './resources.js';
 import {
     collisionSubfloor,
     entryDisplayLists,
+    heightBandOf,
     roomFiles,
     sceneDir,
     type Batch,
@@ -33,6 +34,7 @@ import { withWaterPainted } from './water-top.js';
 import { paintedScene, standsIn } from './backdrop.js';
 import { DrawnGround, floorsApart, withoutLids, type Apart } from './scene-ground.js';
 import { SceneGrid } from './scene-grid.js';
+import { withoutPits } from './pits.js';
 import { sceneryOf } from './scenery.js';
 import { withoutEaves } from './eaves.js';
 import { roomBeforeLair, withoutRoomBefore } from './lair.js';
@@ -234,7 +236,7 @@ export function wholeBatches(resources: ZeldaResources, sceneKey: string, { data
 /* A layer's triangle batches in drawing order: a whole scene's collision underlay first, then
  * each entry list's triangles, translucent batches last. */
 export function layerBatches(resources: ZeldaResources, task: LayerTask, collision: Collision): Batch[] {
-    const drawn = drawnBatches(resources, task, collision);
+    const drawn = withoutPits(drawnBatches(resources, task, collision), task, collision);
     const rooms = roomFiles(resources.base, task.sceneKey, task.rooms);
     const sub = rooms.length && task.wholeScene ? collisionSubfloor(resources.base, task.sceneKey) : [];
     return sub.length ? [{ translucent: false, tris: sub }, ...drawn] : drawn;
@@ -262,11 +264,8 @@ export function buildLayer(
     batches: readonly Batch[],
 ): AssetOutput[] {
     if (!batches.length) return [];
-    const band: [number, number] | null = task.yRange
-        ? [task.yRange[0] - 45, task.yRange[1] + 45]
-        : null;
     const outputs: AssetOutput[] = [];
-    const mesh = buildMesh(resources, batches, band);
+    const mesh = buildMesh(resources, batches, heightBandOf(task));
     if (mesh) {
         outputs.push(
             {

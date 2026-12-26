@@ -3,7 +3,7 @@ import { prepare, shadePixel, type Canvas, type Edges, type Look } from './map-p
 import type { RgbaImage } from './otex.js';
 import { roundHalfEven } from './resample.js';
 import type { Texture, ZeldaResources } from './resources.js';
-import type { Batch, LayerTask, SceneTriangle } from './scene.js';
+import { heightBandOf, type Batch, type LayerTask, type SceneTriangle } from './scene.js';
 
 /*
  * The top-down render of one map layer (`maps/<id>.webp`): render_layer_task's raster in
@@ -30,7 +30,7 @@ interface Layer {
     res: ZeldaResources;
     canvas: Canvas;
     m: Affine;
-    /** the floor's height band (yRange ± 45), or null for the whole scene */
+    /** the heights drawn, or null for all */
     band: [number, number] | null;
 }
 
@@ -59,8 +59,7 @@ export function renderLayer(
         rgb: new Uint8Array(w * h * 3),
         cov: new Uint8Array(w * h),
     };
-    const band: Layer['band'] = task.yRange ? [task.yRange[0] - 45, task.yRange[1] + 45] : null;
-    const layer: Layer = { res, canvas, m, band };
+    const layer: Layer = { res, canvas, m, band: heightBandOf(task) };
     let drawn = 0;
     for (const batch of batches) {
         for (const t of batch.tris) if (drawTriangle(layer, batch.translucent, t)) drawn++;

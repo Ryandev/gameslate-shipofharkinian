@@ -346,3 +346,6 @@
 - **OOT-127** Two ways out to the same place that meet (a path, and the river beside it) are one opening, and have one
   pin. Ways to one place that stand apart, as two doors of a shop do, keep a pin each. _(a player's-eye review,
   2026-12-26: "Exit to Zora's River" twice, almost on one spot, in Hyrule Field)_
+- **OOT-132** On a place of several floors, the detailed map draws all that a floor's rooms have a floor to: a pipe or a
+  shaft down from a room is painted to its bottom, as Outline draws it. A pit Link is lost in stays a hole. _(with MM-132,
+  2026-12-26: the hall behind the statue in the Spirit Temple was empty)_

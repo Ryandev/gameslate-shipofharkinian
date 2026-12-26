@@ -327,6 +327,8 @@
   map: nothing lies past the town or over its gates and streets. A straw roof he can stand on stays, and so do West Clock
   Town's awnings, which are what its street looks like. _(the lead's look, 2026-12-26: strips of straw round the first
   map a player sees)_
+- **MM-132** A pipe or a shaft down from a floor's room is painted to its bottom, and a pit stays a hole, as OOT-132.
+  _(the lead's look, 2026-12-26: Great Bay Temple's pipes were scraps in Render and whole in Outline)_
 - **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
