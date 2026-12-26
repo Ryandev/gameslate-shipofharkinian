@@ -10,7 +10,7 @@ import type { LocationMap } from './map/location.js';
 import { floorTriangles } from './map/floors.js';
 import { hasScene, readSceneData, type SceneData } from './map/scene-data.js';
 import { MM_TINTED_ICONS, OOT_TINTED_ICONS } from './data/icon-tables.js';
-import { iconFrom, iconPaths, tintIcon, type ZeldaGame } from './icons.js';
+import { fitIcon, ICON_PX, iconPaths, tintIcon, type ZeldaGame } from './icons.js';
 import type { RgbaImage } from './otex.js';
 import { modelTriangles } from './display-list.js';
 import { actorModel, pickedModel } from './model.js';
@@ -68,8 +68,8 @@ export function findArchive(inputs: readonly InputFile[], game: ZeldaGame): Inpu
 function buildIcons(resources: ZeldaResources, game: ZeldaGame): AssetOutput[] {
     const outputs: AssetOutput[] = [];
     for (const [item, at] of iconPaths(resources.base, game)) {
-        const found = resources.read(at);
-        const icon = found ? iconFrom(found.raw, found.fromMod) : null;
+        const found = resources.icon(at, ICON_PX);
+        const icon = found && fitIcon(found.image, found.fromMod);
         if (!icon) continue;
         outputs.push(iconOutput(item, icon));
         const tinted = game === 'oot' ? OOT_TINTED_ICONS : MM_TINTED_ICONS;
@@ -317,6 +317,8 @@ export function buildLayer(
 export interface ZeldaExtractor extends AssetExtractor {
     /** null where these files hold no archive (icons from a cartridge alone) */
     archiveIn(inputs: readonly InputFile[]): O2rArchive | null;
+    /** whether the port's settings file couldn't be read when the archive was opened */
+    usesDefaults(inputs: readonly InputFile[]): boolean;
 }
 
 export function zeldaExtractor(game: ZeldaGame): ZeldaExtractor {
@@ -340,6 +342,10 @@ export function zeldaExtractor(game: ZeldaGame): ZeldaExtractor {
             const file = findArchive(inputs, game);
             return file ? resourcesFor(inputs, file).base : null;
         },
+        usesDefaults(inputs) {
+            const file = findArchive(inputs, game);
+            return file !== undefined && resourcesFor(inputs, file).usesDefaults;
+        },
         /* OOT-32, MM-31: the order a build goes in, but for the player's own place. The pictures take
          * about half a minute and the detailed maps many: last, a first build had no item icons for
          * nine. */
@@ -362,13 +368,14 @@ export function zeldaExtractor(game: ZeldaGame): ZeldaExtractor {
                     ...onScreenAsset(resources, game),
                     ...mapAssets(resources, RENDER, 'Map render'),
                 ],
-                notes: [],
+                notes: resources.notes(),
             };
         },
         buildAsset(id: string, inputs: readonly InputFile[]): AssetOutput[] {
             const file = findArchive(inputs, game);
             if (!file) throw new Error(`no ${archiveName(game)} in these files`);
             const resources = resourcesFor(inputs, file);
+            resources.startPart();
             if (id === ICONS) return buildIcons(resources, game);
             if (id === ON_SCREEN) return buildOnScreen(resources, game);
             if (id.startsWith(ACTOR)) return buildActor(resources, game, id.slice(ACTOR.length));

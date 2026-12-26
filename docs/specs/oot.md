@@ -418,3 +418,16 @@
   not yet held, and no boss outside the boss's own lair: a child in Death Mountain Crater was offered "Awaken the Fire
   Sage". And it can be asked before the dungeon is done, which one naming the reward never could: the app holds that name
   back until it is won. _(the lead, 2026-12-26)_
+- **OOT-148** Maps and icons use texture packs as Ship of Harkinian does: the pack it loads last wins, in the order of its mod
+  menu's list, then any pack not on the list by its path. A picture under `alt/` in any pack or in the game's archive comes
+  before a plain one in any, unless "Use Alternate Assets" is off: it is on until the player changes it. A settings file that
+  can't be read, or without a setting, gives the port's own defaults, and the build says when it can't be read. One caught
+  half written by one builder alone fails that part, which the next build draws. _(the lead,
+  2026-12-26: the first pack by name won, and each pack's own `alt/` only came before its own plain ones)_
+- **OOT-149** A texture pack is a file from the internet: a picture in it that is damaged, isn't the size it claims or is bigger
+  than 4096 x 4096 is drawn as the game's own, and never stops a map. The build says how many of a pack's pictures its list
+  alone rules out, and names a pack it can't read. Its pictures are drawn the same, pixel for pixel, by the plugin's
+  WebAssembly module as they were by the interpreter, whatever kind of texture they are, and a map stays inside the core's
+  time and read limits: past four minutes of a pack's pictures its other ones are the game's own. All that a pack can make
+  slow counts: opening it, and unpacking, decoding and scaling its pictures. A pack whose list of files is over 16 MB isn't read. _(#14, the lead,
+  2026-12-26: a pack of 1024 px pictures ran a map past ten minutes, and it was lost)_

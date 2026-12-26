@@ -7,7 +7,8 @@ import { archiveName } from './zelda/tools/assets.js';
 import { ROM_FILE_TYPES } from './zelda/tools/cartridge/rom.js';
 import { SOH_BUILDS } from './ship-of-harkinian/offsets.js';
 import { TWOSHIP_SUPPORTED_BUILDS } from './2ship2harkinian/offsets.js';
-import { MOD_ARCHIVE_TYPES, PORT_SETTINGS_FILE } from './zelda/tools/resources.js';
+import { MOD_ARCHIVE_TYPES } from './zelda/tools/resources.js';
+import { PORT_SETTINGS_FILE } from './zelda/tools/pack/settings.js';
 import type { ZeldaGame } from './zelda/tools/icons.js';
 
 /*

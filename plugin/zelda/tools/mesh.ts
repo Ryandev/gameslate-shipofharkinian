@@ -3,6 +3,7 @@ import { isProduct, meanTexel, mixedTexture } from './mixed-texture.js';
 import type { RgbaImage } from './otex.js';
 import { BILINEAR, resample, roundHalfEven } from './resample.js';
 import type { Texture, ZeldaResources } from './resources.js';
+import type { TextureSide } from './pack/pack-texture.js';
 import { TILT_ABOVE, TILT_BELOW, type Batch, type SceneTriangle } from './scene.js';
 
 /*
@@ -14,7 +15,7 @@ import { TILT_ABOVE, TILT_BELOW, type Batch, type SceneTriangle } from './scene.
 
 const ATLAS = 1024;
 /* a texture's longest side in the atlas: smaller when a map's don't all fit, as a texture pack's may not */
-const TEXTURE_SIDES = [128, 64, 32] as const;
+const ATLAS_SIDES = [128, 64, 32] as const;
 const VERTEX_BYTES = 36;
 const HEADER_BYTES = 32;
 const NO_TEXTURE: Rect = [1, 1, 2, 2, 1, 1];
@@ -40,7 +41,7 @@ class Atlas {
 
     constructor(
         private readonly res: ZeldaResources,
-        private readonly side: number,
+        private readonly side: TextureSide,
     ) {
         /* the top-left 4×4 is solid white, for untextured faces */
         for (let y = 0; y < 4; y++) this.pixels.fill(255, y * ATLAS * 4, (y * ATLAS + 4) * 4);
@@ -166,8 +167,8 @@ export function buildMesh(
     batches: readonly Batch[],
     band: [number, number] | null,
 ): { mesh: Uint8Array; atlas: RgbaImage } | null {
-    let g = gather(new Atlas(res, TEXTURE_SIDES[0]), batches, band);
-    for (const side of TEXTURE_SIDES.slice(1)) if (g.atlas.full) g = gather(new Atlas(res, side), batches, band);
+    let g = gather(new Atlas(res, ATLAS_SIDES[0]), batches, band);
+    for (const side of ATLAS_SIDES.slice(1)) if (g.atlas.full) g = gather(new Atlas(res, side), batches, band);
     if (!g.opaque.length && !g.xlu.length) return null;
     return { mesh: pack(g.opaque, g.xlu, g.bounds), atlas: cropAtlas(g.atlas) };
 }

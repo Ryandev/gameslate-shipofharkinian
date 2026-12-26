@@ -25,9 +25,11 @@ taken, no code:
 ## python-pillow/Pillow
 
 Pillow, <https://github.com/python-pillow/Pillow>. The local asset extractor draws textures
-pixel for pixel as the Python renderer did with Pillow, so two routines follow Pillow's C code:
+pixel for pixel as the Python renderer did with Pillow, so these routines follow Pillow's C code:
 
 - `plugin/zelda/tools/resample.ts`: the convolution resize (`libImaging/Resample.c`).
+- `tools/wasm/pack-texture.as`: the same resize and its alpha steps (`libImaging/Convert.c`), for texture
+  packs, built into the plugin's `pack-texture.wasm`.
 - `plugin/zelda/tools/icons.ts`: the NEAREST resize's source-pixel walk (`ImagingScaleAffine`,
   `libImaging/Geometry.c`).
 

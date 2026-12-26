@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { iconFrom, resizeNearest, tintIcon } from './icons.js';
+import { fitIcon, resizeNearest, tintIcon } from './icons.js';
+import { decodeOtex } from './otex.js';
 
 /*
  * The icon drawing against the Python renderer's. pillow-nearest.json was made by Pillow 13's
@@ -44,7 +45,12 @@ describe('resizeNearest', () => {
     );
 });
 
-describe('iconFrom', () => {
+const iconFrom = (raw: Uint8Array) => {
+    const image = decodeOtex(raw);
+    return image && fitIcon(image);
+};
+
+describe('fitIcon', () => {
     it('scales a 32 px texture to 120 px, centred on a transparent 128 px square', () => {
         const icon = iconFrom(texture(32, 32));
         expect(icon).toMatchObject({ width: 128, height: 128 });

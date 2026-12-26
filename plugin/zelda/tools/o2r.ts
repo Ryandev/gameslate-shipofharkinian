@@ -1,4 +1,4 @@
-import type { InputFile } from '@gameslate/sdk';
+import { guard, type InputFile } from '@gameslate/sdk';
 /* the pure build: the package's Node entry pulls in worker_threads, which the sandbox lacks */
 import { inflateSync } from 'fflate/browser';
 
@@ -20,12 +20,17 @@ const CENTRAL_BYTES = 46;
 const LOCAL_SIG = 0x04034b50;
 const LOCAL_BYTES = 30;
 const ZIP64_EXTRA = 0x0001;
-const STORED = 0;
-const DEFLATED = 8;
+export const STORED = 0;
+export const DEFLATED = 8;
+/* an archive comes from the internet: what it says of itself is never allocated unchecked. A 24 GB
+ * pack's directory is a few MB. */
+const MAX_DIRECTORY_BYTES = 64 * 1024 * 1024;
+const MAX_ENTRIES = 256 * 1024;
 const U16_MAX = 0xffff;
 const U32_MAX = 0xffffffff;
 
-interface Entry {
+/** One entry as the archive's directory describes it: claims, until its bytes are unpacked. */
+export interface Entry {
     method: number;
     crc32: number;
     compressedSize: number;
@@ -76,8 +81,9 @@ const view = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLengt
 const u64 = (v: DataView, at: number) =>
     v.getUint32(at, true) + v.getUint32(at + 4, true) * 0x1_0000_0000;
 
-/** Where the central directory is and how many entries it has (ZIP64 when the classic fields overflow). */
-function findCentralDirectory(file: InputFile): { offset: number; count: number } {
+/** Where the central directory is and how many entries it has (ZIP64 when the classic fields overflow);
+ * it ends before `end`. */
+function findCentralDirectory(file: InputFile): { offset: number; count: number; end: number } {
     const tailLength = Math.min(file.size, EOCD_BYTES + MAX_COMMENT + ZIP64_LOCATOR_BYTES);
     const tailStart = file.size - tailLength;
     const tail = view(file.read(tailStart, tailLength));
@@ -91,7 +97,7 @@ function findCentralDirectory(file: InputFile): { offset: number; count: number 
     if (eocd < 0) throw new Error(`${file.name}: not a zip archive (no end of central directory)`);
     const count = tail.getUint16(eocd + 10, true);
     const offset = tail.getUint32(eocd + 16, true);
-    if (count !== U16_MAX && offset !== U32_MAX) return { offset, count };
+    if (count !== U16_MAX && offset !== U32_MAX) return { offset, count, end: tailStart + eocd };
     const locator = eocd - ZIP64_LOCATOR_BYTES;
     if (locator < 0 || tail.getUint32(locator, true) !== ZIP64_LOCATOR_SIG) {
         throw new Error(`${file.name}: ZIP64 archive without its locator`);
@@ -99,7 +105,7 @@ function findCentralDirectory(file: InputFile): { offset: number; count: number 
     const z = view(file.read(u64(tail, locator + 8), 56));
     if (z.getUint32(0, true) !== ZIP64_EOCD_SIG)
         throw new Error(`${file.name}: bad ZIP64 directory`);
-    return { offset: u64(z, 48), count: u64(z, 32) };
+    return { offset: u64(z, 48), count: u64(z, 32), end: tailStart + eocd };
 }
 
 /** A central-directory entry's sizes and offset, taking ZIP64 values from its extra field. */
@@ -150,9 +156,16 @@ export class O2rArchive {
         private readonly entries: Map<string, Entry>,
     ) {}
 
-    static open(file: InputFile): O2rArchive {
-        const { offset, count } = findCentralDirectory(file);
-        const dir = readChunked(file, offset, file.size - offset);
+    /** `claim`: told how long the directory is before it is read, and throws when that is too long. */
+    static open(file: InputFile, claim: (directoryBytes: number) => void = () => {}): O2rArchive {
+        const { offset, count, end } = findCentralDirectory(file);
+        const length = end - offset;
+        guard(
+            length >= 0 && length <= MAX_DIRECTORY_BYTES && count <= MAX_ENTRIES && count * CENTRAL_BYTES <= length,
+            `${file.name}: its directory of ${count} entries can't be ${length} bytes at ${offset}`,
+        );
+        claim(length);
+        const dir = readChunked(file, offset, length);
         const d = view(dir);
         const entries = new Map<string, Entry>();
         let at = 0;
@@ -194,16 +207,27 @@ export class O2rArchive {
         return this.entries.keys();
     }
 
-    /** A resource's bytes, or undefined when the archive doesn't have it. */
-    read(path: string): Uint8Array | undefined {
-        const entry = this.entries.get(path);
-        if (!entry) return undefined;
+    entry(path: string): Entry | undefined {
+        return this.entries.get(path);
+    }
+
+    /** Where an entry's packed bytes start in the file; throws when they aren't inside it. */
+    dataStart(path: string, entry: Entry): number {
         const local = view(this.file.read(entry.localHeader, LOCAL_BYTES));
         if (local.getUint32(0, true) !== LOCAL_SIG) {
             throw new Error(`${this.file.name}: ${path} has no local header`);
         }
         const start =
             entry.localHeader + LOCAL_BYTES + local.getUint16(26, true) + local.getUint16(28, true);
+        guard(start + entry.compressedSize <= this.file.size, `${this.file.name}: ${path} runs past its end`);
+        return start;
+    }
+
+    /** A resource's bytes, or undefined when the archive doesn't have it. */
+    read(path: string): Uint8Array | undefined {
+        const entry = this.entries.get(path);
+        if (!entry) return undefined;
+        const start = this.dataStart(path, entry);
         const data = readChunked(this.file, start, entry.compressedSize);
         const out = this.decompress(path, entry, data);
         if (out.length !== entry.size || crc32(out) !== entry.crc32) {

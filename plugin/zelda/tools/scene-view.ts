@@ -5,6 +5,7 @@ import type { Triangle } from './model.js';
 import type { RgbaImage } from './otex.js';
 import { axesOf, eachPixel, type Camera } from './painted-view.js';
 import type { Texture, ZeldaResources } from './resources.js';
+import type { TextureSide } from './pack/pack-texture.js';
 import type { Batch } from './scene.js';
 import { shadeOf, texel } from './token.js';
 
@@ -104,7 +105,7 @@ export class SceneView {
     }
 
     /* a texture as the resources give it, smoothed once */
-    texture(path: string | null, tlut: string | null, maxSide: number): Texture | null {
+    texture(path: string | null, tlut: string | null, maxSide: TextureSide): Texture | null {
         const tex = this.res.texture(path, tlut, maxSide);
         if (!tex) return null;
         const made = this.smooth.get(tex) ?? smoothed(tex);

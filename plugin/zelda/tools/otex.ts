@@ -22,7 +22,7 @@ const MAX_SIDE = 8192;
 const RAW_RGBA32_FLAG = 1;
 
 /* LUS TextureType values */
-const RGBA32 = 1;
+export const RGBA32 = 1;
 
 /* Value v of `bits` bits scaled to 0..255, rounded the way the Python port does. */
 const scale5 = (v: number) => Math.floor((v * 255 + 15) / 31);
@@ -131,8 +131,8 @@ export function decodeN64Texture(format: string, width: number, height: number, 
     return { width, height, pixels };
 }
 
-/** The header fields, or null when this isn't an OTEX resource with sane dimensions. */
-function readHeader(raw: Uint8Array) {
+/** The header's fields (`raw` may be cut after them), or null when this isn't an OTEX resource with sane dimensions. */
+export function readHeader(raw: Uint8Array) {
     if (raw.length < HEADER_V0_BYTES) return null;
     if (new Bytes(raw).toString('latin1', 4, 8) !== MAGIC) return null;
     const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);

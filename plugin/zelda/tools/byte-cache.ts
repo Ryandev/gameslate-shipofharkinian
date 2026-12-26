@@ -37,6 +37,11 @@ export class ByteBoundedCache<V> {
         }
     }
 
+    clear(): void {
+        this.entries.clear();
+        this.total = 0;
+    }
+
     /** the bytes its values hold now */
     get bytes(): number {
         return this.total;

@@ -35,7 +35,7 @@ export const LANCZOS: ResampleFilter = {
 const PRECISION_BITS = 32 - 8 - 2;
 const ROUNDING = 1 << (PRECISION_BITS - 1);
 
-interface Coefficients {
+export interface Coefficients {
     /** taps per output pixel (the stride of `weights`) */
     taps: number;
     /** per output pixel: first source pixel and how many it reads */
@@ -46,7 +46,7 @@ interface Coefficients {
 }
 
 /* precompute_coeffs + normalize_coeffs_8bpc */
-function coefficients(inSize: number, outSize: number, filter: ResampleFilter): Coefficients {
+export function coefficients(inSize: number, outSize: number, filter: ResampleFilter): Coefficients {
     const scale = inSize / outSize;
     const filterScale = Math.max(scale, 1);
     const support = filter.support * filterScale;
@@ -202,11 +202,16 @@ export function roundHalfEven(v: number): number {
     return Math.abs(v % 1) === 0.5 && r % 2 !== 0 ? r - 1 : r;
 }
 
+/** The size a texture is scaled to so that it fits `maxDim`; null when it fits as it is. */
+export function sizeWithin({ width, height }: { width: number; height: number }, maxDim: number) {
+    if (width <= maxDim && height <= maxDim) return null;
+    const scale = maxDim / Math.max(width, height);
+    const fit = (side: number) => Math.max(1, roundHalfEven(side * scale));
+    return { width: fit(width), height: fit(height) };
+}
+
 /** A texture bigger than `maxDim` scaled (bilinear) to fit it, as decode_otex(max_dim) does. */
 export function fitWithin(tex: RgbaImage, maxDim: number): RgbaImage {
-    if (tex.width <= maxDim && tex.height <= maxDim) return tex;
-    const scale = maxDim / Math.max(tex.width, tex.height);
-    const w = Math.max(1, roundHalfEven(tex.width * scale));
-    const h = Math.max(1, roundHalfEven(tex.height * scale));
-    return resample(tex, w, h, BILINEAR);
+    const fitted = sizeWithin(tex, maxDim);
+    return fitted ? resample(tex, fitted.width, fitted.height, BILINEAR) : tex;
 }

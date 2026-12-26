@@ -24,7 +24,7 @@ export function unlistedDerivedFiles(
         .map(f => f.path);
 }
 
-const CODE = /\.(ts|mts|mjs|js|c|h|rs|zig)$/;
+const CODE = /\.(ts|mts|mjs|js|c|h|rs|zig|as)$/;
 
 /**
  * The code files to check: the tracked ones and those check-and-commit is committing

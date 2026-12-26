@@ -1,7 +1,7 @@
 /*! Derived from python-pillow/Pillow (MIT-CMU, Copyright (c) 1997-2011 Secret Labs AB, 1995-2011 Fredrik Lundh and contributors, 2010 Jeffrey A. Clark and contributors); see THIRD_PARTY_NOTICES.md */
 import { MM_ICON_RESOURCES, OOT_ICON_SYMBOLS } from './data/icon-tables.js';
 import type { O2rArchive } from './o2r.js';
-import { decodeOtex, type RgbaImage } from './otex.js';
+import type { RgbaImage } from './otex.js';
 import { fitWithin, LANCZOS, resample, roundHalfEven } from './resample.js';
 
 /*
@@ -12,10 +12,8 @@ import { fitWithin, LANCZOS, resample, roundHalfEven } from './resample.js';
 
 export type ZeldaGame = 'oot' | 'mm';
 
-const ICON_PX = 128;
+export const ICON_PX = 128;
 const FIT_PX = 120;
-/* decode_otex(max_dim=128): a bigger (HD) texture is first scaled down to fit this */
-const MAX_SOURCE_PX = ICON_PX;
 
 /** Each item's texture path in the archive. OoT names textures by symbol: the first path ending
  * in it (outside alternate assets and scenes) is the one, as the Python renderer picks. */
@@ -66,18 +64,11 @@ export function resizeNearest(img: RgbaImage, width: number, height: number): Rg
     return { width, height, pixels };
 }
 
-/**
- * One icon from its texture, null when it isn't a texture. A texture pack's is scaled smoothly
- * (Lanczos), a vanilla one by whole pixels, as the Python renderer draws them.
- */
-export function iconFrom(raw: Uint8Array, fromMod = false): RgbaImage | null {
-    const decoded = decodeOtex(raw);
-    return decoded ? fitIcon(decoded, fromMod) : null;
-}
-
-/** A texture centred on the icon canvas: scaled to fit, nearest-neighbour unless from a mod. */
+/** A texture centred on the icon canvas. A texture pack's is scaled smoothly (Lanczos), a vanilla one
+ * by whole pixels, as the Python renderer draws them. */
 export function fitIcon(decoded: RgbaImage, fromMod = false): RgbaImage {
-    const tex = fitWithin(decoded, MAX_SOURCE_PX);
+    /* decode_otex(max_dim=128): a bigger (HD) texture is first scaled down to fit this */
+    const tex = fitWithin(decoded, ICON_PX);
     if (tex.width === ICON_PX && tex.height === ICON_PX) return tex;
     const scale = Math.min(FIT_PX / tex.width, FIT_PX / tex.height);
     const w = Math.max(1, roundHalfEven(tex.width * scale));
