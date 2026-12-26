@@ -128,7 +128,8 @@ function nameOf(floors: ReadonlySet<number>): string {
 
 /**
  * The layers (top first) named by the game's floors their rooms are on. A floor only the bottoms of
- * tall rooms are on goes to the lowest layer with one of those. The lower of two with one name says so.
+ * tall rooms are on goes to the lowest layer with one of those. Two layers on one floor share its name,
+ * as they do in the game (OOT-58).
  */
 export function nameFloors(layers: readonly LayerPlan[], floors: ReadonlyMap<number, RoomFloors>): LayerPlan[] {
     const on = layers.map(l => new Set(l.rooms.flatMap(r => floors.get(r)?.drawnAt ?? [])));
@@ -137,12 +138,5 @@ export function nameFloors(layers: readonly LayerPlan[], floors: ReadonlyMap<num
         const reaching = layers.map(l => l.rooms.some(r => floors.get(r)?.lowest === n));
         on[reaching.lastIndexOf(true)]?.add(n);
     }
-    const taken = new Set<string>();
-    return layers.map((layer, i) => {
-        const name = nameOf(on[i] ?? new Set());
-        const free = taken.has(name) ? `Lower ${name}` : name;
-        if (taken.has(free)) throw new Error(`three floors are all ${name}`);
-        taken.add(free);
-        return { ...layer, name: free };
-    });
+    return layers.map((layer, i) => ({ ...layer, name: nameOf(on[i] ?? new Set()) }));
 }

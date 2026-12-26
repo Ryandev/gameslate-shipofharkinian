@@ -18,11 +18,11 @@ describe("OOT-58, MM-69: our floors named by the game's", () => {
 
     it.each([
         ['one each', [[2], [1], [0]], [on(-1), on(0), on(1)], ['2F', '1F', 'B1']],
-        ['two on one floor: the lower says so', [[2], [1], [0]], [on(0), on(0), on(1)], ['2F', '1F', 'Lower 1F']],
+        ['two on one floor share its name', [[2], [1], [0]], [on(0), on(0), on(1)], ['2F', '1F', '1F']],
         ['two that follow on', [[2], [0, 1]], [on(-1), on(0), on(1)], ['2F', 'B1/1F']],
         ['three that follow on', [[3], [0, 1, 2]], [on(-1), on(0), on(1), on(2)], ['3F', 'B1-2F']],
         ['some that leave one out', [[1], [0, 2, 3]], [on(0), on(2), on(1), on(3)], ['3F', '1F/2F/4F']],
-        ['two with the same two', [[2, 3], [0, 1]], [on(-1), on(0), on(-1), on(0)], ['B1/1F', 'Lower B1/1F']],
+        ['two with the same two', [[2, 3], [0, 1]], [on(-1), on(0), on(-1), on(0)], ['B1/1F', 'B1/1F']],
         [
             'a floor only the bottoms of tall rooms are on: the lowest of ours with one',
             [[1, 3], [0, 2]],
@@ -41,7 +41,7 @@ describe("OOT-58, MM-69: our floors named by the game's", () => {
             ['low', [0], '1F'],
         ]);
         expect(() => nameFloors([layer('top', [9])], floors)).toThrow(/none of a floor's rooms/);
-        expect(() => names([[2], [1], [0]], [[0, on(0)], [1, on(0)], [2, on(0)]])).toThrow(/three floors are all 1F/);
+        expect(names([[2], [1], [0]], [[0, on(0)], [1, on(0)], [2, on(0)]])).toEqual(['1F', '1F', '1F']);
     });
 
     it("counts MM's floors up from the temple's lowest, a tall room on the one it is drawn at", () => {
