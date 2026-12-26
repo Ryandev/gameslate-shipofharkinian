@@ -37,9 +37,13 @@ export const OOT_CHEST_GI_LABELS: ReadonlyMap<number, ChestLabel> = new Map([
     [0x40, { label: 'Compass Chest', kind: 'poi' }],
     [0x41, { label: 'Dungeon Map Chest', kind: 'poi' }],
     [0x42, { label: 'Small Key Chest', kind: 'objective' }],
+    [0x4d, { label: 'Blue Rupee Chest (5)', kind: 'poi' }],
+    [0x4e, { label: 'Red Rupee Chest (20)', kind: 'poi' }],
     [0x55, { label: 'Purple Rupee Chest (50)', kind: 'poi' }],
     [0x56, { label: 'Gold Rupee Chest (200)', kind: 'poi' }],
     [0x59, { label: 'Ice Arrow Chest', kind: 'objective' }],
+    [0x65, { label: 'Bomb Chest', kind: 'poi' }],
+    [0x67, { label: 'Bomb Chest (20)', kind: 'poi' }],
 ]);
 
 export const MM_CHEST_GI_LABELS: ReadonlyMap<number, ChestLabel> = new Map([
@@ -49,6 +53,7 @@ export const MM_CHEST_GI_LABELS: ReadonlyMap<number, ChestLabel> = new Map([
     [0x06, { label: 'Silver Rupee Chest (100)', kind: 'poi' }],
     [0x0c, { label: 'Piece of Heart Chest', kind: 'objective' }],
     [0x11, { label: 'Stray Fairy Chest', kind: 'poi' }],
+    [0x14, { label: 'Bomb Chest', kind: 'poi' }],
     [0x1a, { label: 'Bombchu Chest', kind: 'poi' }],
     [0x22, { label: "Hero's Bow Chest", kind: 'objective' }],
     [0x25, { label: 'Fire Arrow Chest', kind: 'objective' }],
@@ -56,6 +61,8 @@ export const MM_CHEST_GI_LABELS: ReadonlyMap<number, ChestLabel> = new Map([
     [0x27, { label: 'Light Arrow Chest', kind: 'objective' }],
     [0x33, { label: 'Mirror Shield Chest', kind: 'objective' }],
     [0x35, { label: 'Magic Bean Chest', kind: 'poi' }],
+    [0x36, { label: 'Bombchu Chest (1)', kind: 'poi' }],
+    [0x3a, { label: 'Bombchu Chest (5)', kind: 'poi' }],
     [0x3c, { label: 'Small Key Chest', kind: 'objective' }],
     [0x3d, { label: 'Boss Key Chest', kind: 'objective' }],
     [0x3e, { label: 'Dungeon Map Chest', kind: 'poi' }],

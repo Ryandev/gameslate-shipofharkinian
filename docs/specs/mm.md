@@ -393,3 +393,5 @@
   Magical Mushrooms. An item's Show on map opens there, or on the way in to where it is given (the inn's door for the
   letter, the Milk Bar's for the Postman's Hat). Only the sword Link starts with and the seven eggs have none.
   _(the lead, 2026-12-26)_
+- **MM-162** The holes in the ground are on the Map, as OOT-161. One that is among the place's own exits is named by where it
+  leads. _(with OOT-161, 2026-12-26)_

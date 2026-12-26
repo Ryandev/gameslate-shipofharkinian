@@ -110,7 +110,7 @@
     },
     "map.secretAreasHidden": {
       "state": "partial",
-      "note": "A room in the dungeons stays hidden until you enter it, but hidden holes in the ground have no mark."
+      "note": "Unentered dungeon rooms stay hidden. Holes in the ground are marked, but the game doesn't keep which were found."
     },
     "map.enemies": {
       "state": "yes",
@@ -145,7 +145,7 @@
     },
     "map.items": {
       "state": "partial",
-      "note": "Most chests and Gold Skulltulas are marked, but about one in ten is not, nor are hearts people give you."
+      "note": "Chests, keys, Gold Skulltulas and Pieces of Heart are marked, but not Mido's chests: his house has no map."
     },
     "map.exits": {
       "state": "yes",

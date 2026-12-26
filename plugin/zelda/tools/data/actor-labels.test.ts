@@ -42,9 +42,13 @@ const OOT_CHEST_ITEMS: [number, string, string][] = [
     [0x40, 'GI_COMPASS', 'Compass Chest'],
     [0x41, 'GI_DUNGEON_MAP', 'Dungeon Map Chest'],
     [0x42, 'GI_SMALL_KEY', 'Small Key Chest'],
+    [0x4d, 'GI_RUPEE_BLUE', 'Blue Rupee Chest (5)'],
+    [0x4e, 'GI_RUPEE_RED', 'Red Rupee Chest (20)'],
     [0x55, 'GI_RUPEE_PURPLE', 'Purple Rupee Chest (50)'],
     [0x56, 'GI_RUPEE_GOLD', 'Gold Rupee Chest (200)'],
     [0x59, 'GI_ARROW_ICE', 'Ice Arrow Chest'],
+    [0x65, 'GI_BOMBS_1', 'Bomb Chest'],
+    [0x67, 'GI_BOMBS_20', 'Bomb Chest (20)'],
 ];
 
 const MM_CHEST_ITEMS: [number, string, string][] = [
@@ -54,6 +58,7 @@ const MM_CHEST_ITEMS: [number, string, string][] = [
     [0x06, 'GI_RUPEE_SILVER', 'Silver Rupee Chest (100)'],
     [0x0c, 'GI_HEART_PIECE', 'Piece of Heart Chest'],
     [0x11, 'GI_STRAY_FAIRY', 'Stray Fairy Chest'],
+    [0x14, 'GI_BOMBS_1', 'Bomb Chest'],
     [0x1a, 'GI_BOMBCHUS_10', 'Bombchu Chest'],
     /* MM's get-item table gives ITEM_BOW for GI_QUIVER_30 (z_player.c): this chest is the bow. */
     [0x22, 'GI_QUIVER_30', "Hero's Bow Chest"],
@@ -62,6 +67,8 @@ const MM_CHEST_ITEMS: [number, string, string][] = [
     [0x27, 'GI_ARROW_LIGHT', 'Light Arrow Chest'],
     [0x33, 'GI_SHIELD_MIRROR', 'Mirror Shield Chest'],
     [0x35, 'GI_MAGIC_BEANS', 'Magic Bean Chest'],
+    [0x36, 'GI_BOMBCHUS_1', 'Bombchu Chest (1)'],
+    [0x3a, 'GI_BOMBCHUS_5', 'Bombchu Chest (5)'],
     [0x3c, 'GI_KEY_SMALL', 'Small Key Chest'],
     [0x3d, 'GI_KEY_BOSS', 'Boss Key Chest'],
     [0x3e, 'GI_MAP', 'Dungeon Map Chest'],

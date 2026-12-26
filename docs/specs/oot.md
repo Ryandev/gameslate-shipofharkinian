@@ -418,3 +418,12 @@
   not yet held, and no boss outside the boss's own lair: a child in Death Mountain Crater was offered "Awaken the Fire
   Sage". And it can be asked before the dungeon is done, which one naming the reward never could: the app holds that name
   back until it is won. _(the lead, 2026-12-26)_
+- **OOT-160** Every Gold Skulltula, Piece of Heart and chest on Items' lists opens the Map on a mark of its own, ticked as its
+  row is. A Skulltula that something hides is marked there: soft soil, a tree to roll into, a crate. A heart somebody gives, or
+  a game is won for, is marked beside whoever gives it, as MM-160. The three hearts the pack reads no flag for open on the pond,
+  the archery and the dog's owner, with nothing to tick. Only Mido's chests have none, for his house has no map; that list only
+  gets shorter. _(the lead, 2026-12-26)_
+- **OOT-161** The holes in the ground are on the Map. Several lead to one same grotto, whose chest is another's for each: that
+  chest is marked at its hole, named and ticked as a chest, with what opens the hole. Any other open hole is a way out, seen
+  from the start. Any other hidden one is a secret at every spoiler level that keeps secrets, for the game never keeps that it
+  was found. _(the lead, 2026-12-26)_

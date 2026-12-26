@@ -110,7 +110,7 @@
     },
     "map.secretAreasHidden": {
       "state": "partial",
-      "note": "A room in the temples stays hidden until you enter it, but hidden holes in the ground have no mark."
+      "note": "Unentered temple rooms stay hidden. Holes in the ground are marked, but the game doesn't keep which were found."
     },
     "map.enemies": {
       "state": "yes",

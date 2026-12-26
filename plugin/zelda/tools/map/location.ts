@@ -23,6 +23,8 @@ import { isWalkedExit, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins } fr
 import { mmGivenHearts } from './mm-given-hearts.js';
 import { roomOf } from './floors.js';
 import type { Triangle } from './floors.js';
+import { holePins } from './grotto-holes.js';
+import { ootGivenHearts, ootHiddenTokens } from './oot-given-pins.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { navInCells, sceneCrossings, sceneNavs } from './nav.js';
 import { ootGoalPins, ootKeyPins, ootPrizePins } from './oot-spawn-pins.js';
@@ -187,10 +189,21 @@ function sceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): MapLandmark[] {
           ];
 }
 
-/* keys no chest in a room's list holds, who gives a prize and where a step ends: each stands or hangs in the room that lists it */
-function roomBoundPins({ game, sceneNum, data }: Ctx): MapLandmark[] {
-    const setups = [data.actors, data.otherSetupActors];
-    return game === 'mm' ? [] : [...ootKeyPins(sceneNum, setups), ...ootPrizePins(setups), ...ootGoalPins(setups)];
+/* every setup of the place Link plays in, spring's with them */
+const setupsOf = ({ game, data }: Ctx) =>
+    game === 'mm'
+        ? [data.actors, ...(data.springActors ? [data.springActors] : [])]
+        : [data.actors, data.otherSetupActors];
+
+/* holes in the ground, keys no chest in a room's list holds, who gives a prize and where a step ends: each is in the
+ * room that lists it */
+function roomBoundPins(ctx: Ctx): MapLandmark[] {
+    const { game, sceneNum, data } = ctx;
+    const setups = setupsOf(ctx);
+    const holes = holePins({ game, exits: data.exits, setups });
+    return game === 'mm'
+        ? holes
+        : [...holes, ...ootKeyPins(sceneNum, setups), ...ootPrizePins(setups), ...ootGoalPins(setups)];
 }
 
 /* the layers a scene-wide pin may go on: its room's where every room has a map of its own; else those
@@ -214,9 +227,12 @@ const layerOf = (ctx: Ctx, layers: readonly BuiltLayer[], at: WayOutPlace): Buil
     layerForPin(layersFor(ctx, layers, at), at.world);
 
 /* what somebody gives, whose own pin is already where they stand, and what lies where something else may be marked */
-function besidePins({ game, spec, sceneNum, data }: Ctx): MapLandmark[] {
-    const setups = [data.actors, ...(data.springActors ? [data.springActors] : [])];
-    return game === 'mm' ? [...mmItemPins(sceneNum, data.actors), ...mmGivenHearts(spec.id, setups)] : [];
+function besidePins(ctx: Ctx): MapLandmark[] {
+    const { game, spec, sceneNum, data } = ctx;
+    const setups = setupsOf(ctx);
+    return game === 'mm'
+        ? [...mmItemPins(sceneNum, data.actors), ...mmGivenHearts(spec.id, setups)]
+        : [...ootHiddenTokens(setups), ...ootGivenHearts(spec.id, setups)];
 }
 
 function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
