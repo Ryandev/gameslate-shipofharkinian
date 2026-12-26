@@ -19,6 +19,8 @@ const NOT_MACHINE_SETTINGS = new Set([
     'CI',
     /* tools/check-and-commit.mjs sets it for the pre-commit hook it starts */
     'GAMESLATE_CHECKED_TREE',
+    /* git sets it for the hooks it runs */
+    'GIT_INDEX_FILE',
 ]);
 const READS = [
     /\bprocess\.env\.([A-Z][A-Z0-9_]*)/g,

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     checkAndCommit,
     parseArgs,
@@ -346,8 +346,14 @@ describe('the tree sent is the tree committed', () => {
         for (const dir of dirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
     });
     /* a pre-commit hook sets GIT_DIR and friends to the outer repo: drop them all */
-    const outsideGit = (env: NodeJS.ProcessEnv) =>
-        Object.fromEntries(Object.entries(env).filter(([k]) => !k.startsWith('GIT_')));
+    const outsideGit = (env: NodeJS.ProcessEnv, keep: string[] = []) =>
+        Object.fromEntries(
+            Object.entries(env).filter(([k]) => !k.startsWith('GIT_') || keep.includes(k)),
+        );
+    /* the tools under test pass our own environment on (hook's GIT_* too): only the throwaway
+       index they set themselves (readCommitTree) is theirs to keep */
+    const ownIndex = (env: NodeJS.ProcessEnv = {}) =>
+        env.GIT_INDEX_FILE !== process.env.GIT_INDEX_FILE ? ['GIT_INDEX_FILE'] : [];
     const tmp = (name: string) => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), `gs-remote-${name}-`));
         dirs.push(dir);
@@ -374,7 +380,14 @@ describe('the tree sent is the tree committed', () => {
             };
         };
         const spawn = (cmd: string, args: readonly string[], options: SpawnSyncOptions) =>
-            spawnSync(cmd, args, { ...options, cwd: dir, env: { ...env, ...(options.env ?? {}) } });
+            spawnSync(cmd, args, {
+                ...options,
+                cwd: dir,
+                env: {
+                    ...env,
+                    ...outsideGit(options.env ?? {}, ownIndex(options.env ?? {})),
+                },
+            });
         git(['init', '-q', '-b', 'main']);
         git(['init', '-q', '--bare'], pc);
         const write = (file: string, text: string) => fs.writeFileSync(path.join(dir, file), text);
@@ -392,7 +405,7 @@ describe('the tree sent is the tree committed', () => {
         return { dir, pc, git, spawn };
     }
 
-    it('REMOTE-01: sends HEAD plus the named paths: not an untracked file, nor a staged one left unnamed', () => {
+    function sendsHeadPlusNamedPaths() {
         const { pc, git, spawn } = setup();
         const sent: string[] = [];
         const deps: RemoteDeps = {
@@ -450,5 +463,22 @@ describe('the tree sent is the tree committed', () => {
         /* the staged-but-unnamed file went as HEAD had it, not as staged */
         expect(git(['show', `${runRef(RUN)}:staged-unnamed.txt`], pc).stdout).toBe('old\n');
         expect(git(['show', `${runRef(RUN)}:named.txt`], pc).stdout).toBe('new\n');
+        return result;
+    }
+
+    it('REMOTE-01: sends HEAD plus the named paths: not an untracked file, nor a staged one left unnamed', () => {
+        expect(sendsHeadPlusNamedPaths()).toEqual({ committed: true });
+    });
+
+    it("REMOTE-01: the same when the hook's GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE name another repo (a merge commit in a linked worktree)", () => {
+        const bogus = path.join(os.tmpdir(), 'gs-remote-no-such-repo');
+        vi.stubEnv('GIT_DIR', path.join(bogus, '.git'));
+        vi.stubEnv('GIT_INDEX_FILE', path.join(bogus, 'index'));
+        vi.stubEnv('GIT_WORK_TREE', bogus);
+        try {
+            expect(sendsHeadPlusNamedPaths()).toEqual({ committed: true });
+        } finally {
+            vi.unstubAllEnvs();
+        }
     });
 });
