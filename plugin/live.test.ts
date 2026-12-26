@@ -23,6 +23,8 @@ import {
 import { zipSync } from 'fflate';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { alwaysDrawn } from './testing/always-drawn.js';
+import { packInputs } from './testing/pack-inputs.js';
+import { packZip } from './testing/pack-zip.js';
 import { NAMED_IN_OOT } from './testing/named-from-the-start.js';
 import assets from './assets.js';
 import twoShipPack from './2ship2harkinian/pack.js';
@@ -215,11 +217,14 @@ async function buildMmRun(dir: string, names: string[], pick: 'files' | 'folder'
         name: 'shipofharkinian',
         code: plugin.assets?.code ?? '',
         inputs,
+        wasm: plugin.assets?.wasm ?? [],
         log: () => {},
         now: stillClock,
     });
     const native = nativeOf('2ship2harkinian');
-    const files = names.map(n => fileInput(path.join(dir, n), pick === 'folder' ? n : path.basename(n)));
+    const { inputs: files } = await packInputs(
+        Object.fromEntries(names.map(n => [pick === 'folder' ? n : path.basename(n), new Uint8Array(fs.readFileSync(path.join(dir, n)))])),
+    );
     try {
         const list = boxed.list('2ship2harkinian', pick);
         expect(list).toEqual(native.listAssets(files, pick));
@@ -231,6 +236,7 @@ async function buildMmRun(dir: string, names: string[], pick: 'files' | 'folder'
         }
         return {
             icons: iconGreys(boxed.build('2ship2harkinian', 'icons')),
+            notes: list.notes,
             ids: list.assets.map(a => a.id),
         };
     } finally {
@@ -256,18 +262,25 @@ describe("Majora's Mask assets in the sandbox", () => {
         fs.writeFileSync(path.join(dir, 'mm.o2r'), zipSync({ [BOW]: otex32(), [BOMBS]: otex32() }));
         fs.writeFileSync(
             path.join(dir, 'mods/hd.o2r'),
-            zipSync({ [`alt/${BOW}`]: otex32(256, HD_GREY) }),
+            packZip([
+                { path: `alt/${BOW}`, data: otex32(256, HD_GREY) },
+                /* damaged: the game's own is drawn (MM-152) */
+                { path: `alt/${BOMBS}`, data: otex32(256, HD_GREY), claims: { crc: 1 } },
+            ]),
         );
         fs.writeFileSync(path.join(dir, 'mods/legacy.otr'), 'MPQ\x1a not a zip');
-        const { icons } = await buildMmRun(
+        const settings = { CVars: { gEnhancements: { Mods: { AlternateAssets: 1 } } } };
+        fs.writeFileSync(path.join(dir, '2ship2harkinian.json'), JSON.stringify(settings));
+        const { icons, notes } = await buildMmRun(
             dir,
-            ['mm.o2r', 'mods/hd.o2r', 'mods/legacy.otr'],
+            ['mm.o2r', 'mods/hd.o2r', 'mods/legacy.otr', '2ship2harkinian.json'],
             'folder',
         );
         expect(icons).toEqual([
             ['bombs', VANILLA_GREY],
             ['heros_bow', HD_GREY],
         ]);
+        expect(notes).toEqual(["legacy.otr can't be read as a texture pack, so none of its pictures are used."]);
     }, 60_000);
 
     /* the maps use BigInt (half-even rounding) and typed-array views the interpreter must have */

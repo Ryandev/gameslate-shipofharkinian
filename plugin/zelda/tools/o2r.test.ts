@@ -113,6 +113,38 @@ describe('O2rArchive', () => {
         expect(() => O2rArchive.open(notZip)).toThrow(/not a zip archive/);
     });
 
+    it.each([
+        ['a directory longer than any archive has', 0, 1],
+        ['a directory of more entries than any archive has', 5_000_000_000 - 22 - 60_000_000, 300_000],
+    ])('refuses %s before reading it', (_, offset, count) => {
+        const size = 5_000_000_000;
+        /* the archive's last bytes; ZIP64's directory record is read from them too */
+        const tail = new DataView(new ArrayBuffer(56 + 20 + 22));
+        const big = (at: number, v: number) => tail.setBigUint64(at, BigInt(v), true);
+        tail.setUint32(0, 0x06064b50, true);
+        big(32, count);
+        big(48, offset);
+        tail.setUint32(56, 0x07064b50, true);
+        big(56 + 8, size - 98);
+        tail.setUint32(76, 0x06054b50, true);
+        tail.setUint16(76 + 10, 0xffff, true);
+        tail.setUint32(76 + 16, 0xffffffff, true);
+        let read = 0;
+        const file: InputFile = {
+            name: 'huge.o2r',
+            size,
+            read: (o, l) => {
+                read += l;
+                const out = new Uint8Array(Math.min(l, 100_000));
+                const from = o - (size - 98);
+                for (let i = 0; i < out.length; i++) if (from + i >= 0 && from + i < 98) out[i] = tail.getUint8(from + i);
+                return out;
+            },
+        };
+        expect(() => O2rArchive.open(file)).toThrow(/its directory of \d+ entries can't be/);
+        expect(read).toBeLessThan(100_000);
+    });
+
     /* > 65535 entries needs the ZIP64 end of directory; that archive is too big to commit. */
     it.skipIf(!process.env.O2R_MANY_ZIP)('reads an archive with more than 65535 entries', () => {
         const archive = O2rArchive.open(inputFrom(process.env.O2R_MANY_ZIP ?? ''));

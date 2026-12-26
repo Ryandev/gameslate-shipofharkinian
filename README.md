@@ -36,7 +36,7 @@ Map, and the side quests. The core records the call in `docs/plugin-architecture
 ## Maps & Local Extraction
 
 Everything drawn from the game's files is built on the player's PC from their own `oot.o2r` /
-`mm.o2r` (and texture packs in `mods/`), via the cog's build button or `gameslate extract-assets
+`mm.o2r` (and texture packs straight in `mods/`), via the cog's build button or `gameslate extract-assets
 <game-id>`, inside GameSlate's QuickJS asset sandbox: item icons, actor tokens, and each
 location's map. A map (`map.<location>`) is traced from the scene's collision: the walkable floors
 outlined room by room (each filed under the room that draws it), split into floors by height, with the

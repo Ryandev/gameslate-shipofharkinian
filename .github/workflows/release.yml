@@ -40,7 +40,8 @@ jobs:
           v="${GITHUB_REF_NAME#v}"
           test "$(node -p "require('./plugin/manifest.json').version")" = "$v"
           test "$(node -p "require('./package.json').version")" = "$v"
-      - run: yarn build --release release && yarn validate
+      # what ships is what tools/wasm/ makes, compiled again here
+      - run: yarn build --release release && yarn validate && node tools/build-wasm.mjs --check dist/shipofharkinian
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release

@@ -15,3 +15,5 @@ release/
 verify/*.png
 # guides and saves read for fact-checking, and drafts built from them: local only (data-licensing.md)
 private/
+# the module yarn build:wasm makes from tools/wasm/
+plugin/wasm/

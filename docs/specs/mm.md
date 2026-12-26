@@ -382,3 +382,7 @@
 - **MM-150** The chat's questions name no boss outside the boss's own lair, as Missions doesn't (MM-18): at Great Bay Coast a
   new save was offered "Calm Great Bay & defeat Gyorg". A temple's question says the task, not the remains, which the app
   holds back until they are won, so it is there to ask while the temple is still to do. _(the lead, 2026-12-26)_
+- **MM-151** Maps and icons use texture packs as 2 Ship 2 Harkinian does, as OOT-148, but that its "Use Alternate Assets" is off
+  until the player turns it on, and that with no list saved (4.0.2 has none) packs go by name, in any letter case, the last
+  winning. _(with OOT-148, 2026-12-26)_
+- **MM-152** A damaged or lying picture in a texture pack is the game's own, as OOT-149. _(with OOT-149, 2026-12-26)_
