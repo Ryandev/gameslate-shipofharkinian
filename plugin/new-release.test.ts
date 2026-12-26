@@ -48,9 +48,9 @@ beforeEach(() => {
 });
 afterEach(() => fs.rmSync(dir, { recursive: true }));
 
-const run = (script: string | undefined, env: Record<string, string> = {}) =>
+const run = (script: string | undefined, env: Record<string, string> = {}, cwd = ROOT) =>
     execFileSync('bash', ['-c', script ?? 'exit 9'], {
-        cwd: ROOT,
+        cwd,
         env: { PATH: `${dir}:${process.env['PATH'] ?? ''}`, FAKE: dir, GITHUB_OUTPUT: path.join(dir, 'out'), ...env },
         stdio: ['ignore', 'pipe', 'pipe'],
         encoding: 'utf8',
@@ -76,15 +76,29 @@ describe('the check for a new version of either port (OOT-31, MM-148)', () => {
         );
     });
 
+    /* the two ports' reports are jobs of their own: a value left empty fails that port's alone */
+    it('MM-148: one port with an unreadable table leaves the other checked', () => {
+        const table = path.join(dir, 'plugin/ship-of-harkinian/offsets.ts');
+        const other = path.join(dir, 'plugin/2ship2harkinian/offsets.ts');
+        for (const file of [table, other]) fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(table, 'nothing it knows\n');
+        fs.writeFileSync(other, "            version: '5.0.1',\n");
+        expect(run(scripts[0], {}, dir)).toContain('::error::no supported version found in ship-of-harkinian/offsets.ts');
+        expect(fs.readFileSync(path.join(dir, 'out'), 'utf8')).toBe('soh=\ntwoship=5.0.1\n');
+        fs.rmSync(table);
+        fs.rmSync(path.join(dir, 'out'));
+        expect(run(scripts[0], {}, dir)).toContain('::error::no supported version found in ship-of-harkinian/offsets.ts');
+        expect(fs.readFileSync(path.join(dir, 'out'), 'utf8')).toBe('soh=\ntwoship=5.0.1\n');
+        expect(() => report('9.3.3', '')).toThrow(/the supported version didn't arrive/);
+    });
+
     /* until 2026-12-26 it asked about Ship of Harkinian alone, and 2 Ship 2 Harkinian 5.0.0 and 5.0.1
      * came out with nobody told */
     it('MM-148: asks about every port the plugin reads a program of', () => {
         expect(ports).toEqual(PORTS);
         const read = manifest.games.filter(g => g.builds.some(b => b.kind === 'program')).map(g => g.id);
-        /* the pack's folder, by its game */
-        const folder = (id: string) => (id === '2ship2harkinian' ? id : 'ship-of-harkinian');
         expect(read.length).toBeGreaterThan(1);
-        expect(ports.map(p => p.env.PACK).sort()).toEqual([...new Set(read.map(folder))].sort());
+        expect(ports.map(p => p.env.PACK).sort()).toEqual(read.sort());
         for (const { env } of ports) {
             expect(fs.existsSync(path.join(ROOT, `plugin/${env.PACK}/offsets.ts`))).toBe(true);
             expect(fs.existsSync(path.join(ROOT, `tools/probes/${env.PROBE}.c`))).toBe(true);

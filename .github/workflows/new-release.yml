@@ -30,8 +30,9 @@ jobs:
         run: |
           set -euo pipefail
           newest() {
-            version=$(sed -nE "s/^ +version: '([0-9]+\.[0-9]+\.[0-9]+)',$/\1/p" "plugin/$2/offsets.ts" | sort -V | tail -n1)
-            [ -n "$version" ] || { echo "no supported version found in $2/offsets.ts"; exit 1; }
+            version=$(sed -nE "s/^ +version: '([0-9]+\.[0-9]+\.[0-9]+)',$/\1/p" "plugin/$2/offsets.ts" | sort -V | tail -n1) || version=''
+            # left empty, it fails that port's report alone
+            [ -n "$version" ] || echo "::error::no supported version found in $2/offsets.ts"
             echo "$1=$version" >> "$GITHUB_OUTPUT"
           }
           newest soh ship-of-harkinian
