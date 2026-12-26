@@ -28,6 +28,7 @@ import { twoShipPlugin } from './2ship2harkinian/source.js';
 import { shipOfHarkinianPlugin } from './ship-of-harkinian/source.js';
 import { zeldaExtractor } from './zelda/tools/assets.js';
 import { FOE_NOTES, withFoeNotes } from './zelda/tools/foe-notes-asset.js';
+import { bossNames } from './zelda/tools/map/boss-pins.js';
 import { MM_FOE_TIPS } from './2ship2harkinian/foes.js';
 import { OOT_FOE_TIPS } from './ship-of-harkinian/foes.js';
 import { SOH_SHA } from './ship-of-harkinian/tools/build.js';
@@ -213,7 +214,7 @@ async function buildMmRun(dir: string, names: string[], pick: 'files' | 'folder'
         log: () => {},
         now: stillClock,
     });
-    const native = withFoeNotes(zeldaExtractor('mm'), MM_FOE_TIPS);
+    const native = withFoeNotes(zeldaExtractor('mm'), { tips: MM_FOE_TIPS, pictured: bossNames('mm') });
     const files = names.map(n => fileInput(path.join(dir, n), pick === 'folder' ? n : path.basename(n)));
     try {
         const list = boxed.list('2ship2harkinian', pick);
@@ -307,7 +308,7 @@ describe('Ocarina of Time check notes in the sandbox', () => {
             log: () => {},
             now: stillClock,
         });
-        const native = withFoeNotes(withCheckNotes(zeldaExtractor('oot')), OOT_FOE_TIPS);
+        const native = withFoeNotes(withCheckNotes(zeldaExtractor('oot')), { tips: OOT_FOE_TIPS, pictured: bossNames('oot') });
         const files = [fileInput(tarball, SOH_SOURCE_INPUT)];
         try {
             const list = boxed.list('ship-of-harkinian', 'folder');
