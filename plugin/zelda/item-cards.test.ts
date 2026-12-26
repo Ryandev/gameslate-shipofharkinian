@@ -15,15 +15,8 @@ const cardOf = (cat: Catalogue, item: string) =>
 /* Got in no one place the maps mark. A card in neither list and with no pin is a fault, and so is one here with a pin. */
 const NO_LINK: Record<string, Record<string, string>> = {
     mm: {
-        ocarina_of_time: 'taken in the woods, won back on the tower',
         kokiri_sword: 'held from the start',
-        fierce_deity_sword: 'comes with the mask',
-        letter_to_kafei: 'the inn’s map has several Anjus, and none says it is the kitchen’s',
-        zora_egg: 'two places',
-        magical_mushroom: 'anywhere in the woods',
-        postmans_hat: 'two places',
-        romanis_mask: 'two places',
-        zora_mask: 'the coast’s map has three of him',
+        zora_egg: 'seven, in two places: each has a mark',
     },
     oot: {
         deku_stick: 'many drop it',

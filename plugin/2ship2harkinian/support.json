@@ -165,7 +165,7 @@
     },
     "map.nextMarked": {
       "state": "partial",
-      "note": "58 of the story's 64 steps are marked on the Map, still to be checked in play."
+      "note": "59 of the story's 64 steps are marked on the Map, still to be checked in play."
     },
     "map.routes": {
       "state": "partial",
@@ -203,7 +203,7 @@
     },
     "items.showOnMap": {
       "state": "partial",
-      "note": "Most items can be shown, but nine have no mark, the Zora Mask among them."
+      "note": "Every item but the Zora Eggs can be shown, still to be checked in play. Each egg has a mark of its own."
     },
     "missions.main": {
       "state": "yes"

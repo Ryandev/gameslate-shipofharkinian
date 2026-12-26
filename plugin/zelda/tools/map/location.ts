@@ -18,6 +18,7 @@ import { floorEnds, heightsOf } from './heights.js';
 import { nameFloors, roomFloors } from './floor-names.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
+import { mmItemPins } from './mm-item-pins.js';
 import { isWalkedExit, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
 import { mmGivenHearts } from './mm-given-hearts.js';
 import { roomOf } from './floors.js';
@@ -212,10 +213,10 @@ function layersFor({ data }: Ctx, layers: readonly BuiltLayer[], { cell, world }
 const layerOf = (ctx: Ctx, layers: readonly BuiltLayer[], at: WayOutPlace): BuiltLayer | undefined =>
     layerForPin(layersFor(ctx, layers, at), at.world);
 
-/* what somebody gives, whose own pin is already where they stand */
-function givenPins({ game, spec, data }: Ctx): MapLandmark[] {
+/* what somebody gives, whose own pin is already where they stand, and what lies where something else may be marked */
+function besidePins({ game, spec, sceneNum, data }: Ctx): MapLandmark[] {
     const setups = [data.actors, ...(data.springActors ? [data.springActors] : [])];
-    return game === 'mm' ? mmGivenHearts(spec.id, setups) : [];
+    return game === 'mm' ? [...mmItemPins(sceneNum, data.actors), ...mmGivenHearts(spec.id, setups)] : [];
 }
 
 function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
@@ -223,7 +224,7 @@ function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
         const on = layerOf(ctx, layers, pin);
         on?.layer.landmarks.push(pinOnLayer(pin, on.fog));
     }
-    for (const pin of givenPins(ctx)) {
+    for (const pin of besidePins(ctx)) {
         const on = layerOf(ctx, layers, pin);
         if (!on) continue;
         const beside = onClearSpot(pin, { affine: on.affine, marks: on.layer.landmarks, margin: PIN_MARGIN });

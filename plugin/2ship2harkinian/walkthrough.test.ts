@@ -143,7 +143,6 @@ describe('MM-40: someone who moves with the day is looked for in each place', ()
 
 /* the steps with nothing to point at, and why */
 const NO_PIN: Record<string, string> = {
-    take_ocarina: 'the roof has no pins, and the Skull Kid floats over it',
     first_song_of_time: 'a song, played anywhere',
     koume_potion: 'its giver is in the shop on the first day, in the woods on the others',
     frozen_elder: 'the elder is somewhere else each day, on two maps',

@@ -297,6 +297,8 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     ocarina_of_time: {
         summary: 'Your ocarina: every song you learn is played on it.',
         where: 'The imp takes it at the start; you win it back in Clock Town',
+        locationId: 'clock_tower_rooftop',
+        pinId: 'ocarina',
     },
     razor_sword: {
         summary: 'Hits twice as hard as your first sword, for 100 blows or until you turn back time.',
@@ -314,6 +316,8 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     fierce_deity_sword: {
         summary: 'The Fierce Deity’s own blade. Lock on and swing, and it throws beams that cost magic.',
         where: 'It comes and goes with the mask: you hold it only as the Fierce Deity',
+        locationId: 'the_moon',
+        pinId: 'act_r0_0',
     },
     bombers_notebook: {
         summary: 'Keeps the people you meet, their hours, and what you have promised them.',
@@ -416,6 +420,8 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     letter_to_kafei: {
         summary: 'Post it the same night: the postman empties the boxes early on the Second Day.',
         where: 'Anju, in the inn’s kitchen on the first night',
+        locationId: 'east_clock_town',
+        pinId: 'ex_10',
     },
     pendant_of_memories: {
         summary: 'Kafei’s promise. Take it to Anju.',
@@ -463,6 +469,8 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     magical_mushroom: {
         summary: 'Kotake makes blue potion of it at her shop.',
         where: 'The Woods of Mystery. Wear the Mask of Scents to see where one grows',
+        locationId: 'woods_of_mystery',
+        pinId: 'mushroom_r7',
         needs: ['mask_of_scents'],
     },
     seahorse: {

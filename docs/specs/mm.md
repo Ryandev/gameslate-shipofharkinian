@@ -388,3 +388,8 @@
   grandmother are two marks. What could be had at several places (a postbox, Keaton's grass) has one, in the place its row
   names. The frogs' choir is marked where it gathers in spring. The Gossip Stones' has none, for it comes from whichever of
   four grottos is sung to last; the list of those without only gets shorter. _(the lead, 2026-12-26)_
+- **MM-161** What no chest or person of the map stands for is marked where the game puts it: the ocarina the Skull Kid drops
+  on the tower, the spot Mikau is laid to rest, where the Zora Mask is given, each Zora Egg still to take, and the three
+  Magical Mushrooms. An item's Show on map opens there, or on the way in to where it is given (the inn's door for the
+  letter, the Milk Bar's for the Postman's Hat). Only the sword Link starts with and the seven eggs have none.
+  _(the lead, 2026-12-26)_
