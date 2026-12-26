@@ -1,6 +1,7 @@
 /* Hand-written Majora's Mask reference data (names, places, timings), shared by the catalogue and the schedule. */
 
 import type { Condition, ReferenceEntry } from '@gameslate/sdk';
+import { THREE_DAYS_TEXT } from './manual-text.js';
 
 export type MmNote = 'A' | 'up' | 'down' | 'left' | 'right';
 
@@ -98,7 +99,7 @@ export const MM_OCARINA_SONGS: MmOcarinaSongMeta[] = [
         id: 'song_oath',
         name: 'Oath to Order',
         notes: ['right', 'down', 'A', 'down', 'right', 'up'],
-        effect: 'Calls the Four Giants atop the Clock Tower on the Final Night.',
+        effect: 'On the Final Night, up on the Clock Tower, it calls the Four Giants.',
         category: 'story',
     },
 ];
@@ -125,6 +126,7 @@ export const MM_QUICK_REFERENCE_CARDS: MmQuickRefCard[] = [
         /* always drawn: the Song of Time is gated until learned, so the heading names the cycle */
         title: 'The Three-Day Cycle',
         badge: 'Kept vs Reset',
+        entries: [THREE_DAYS_TEXT],
         rowsTitle: 'What the Song of Time keeps',
         /* what a reset keeps is learned with the song that resets: the song's own Ref gate */
         revealWhen: { has: 'song_time' },
@@ -136,38 +138,6 @@ export const MM_QUICK_REFERENCE_CARDS: MmQuickRefCard[] = [
             {
                 label: 'Resets to Day 1',
                 detail: 'Pocket Rupees (deposit at West Clock Town Bank first!), Arrows/Bombs/Sticks/Nuts/Beans/Kegs, Bottle contents, Stray Fairies, Dungeon Keys, Razor Sword & Title Deeds/Letters.',
-            },
-        ],
-    },
-    {
-        id: 'transformation_forms',
-        title: 'Transformation Forms',
-        badge: 'Abilities',
-        /* each form drawn with its mask, as Items draws it */
-        entries: [
-            {
-                id: 'form_deku',
-                title: 'Deku Link',
-                item: 'deku_mask',
-                summary: 'Deku Flower launch, water-skipping (up to 5 hops), Magic Bubble shot & Deku Pipes.',
-            },
-            {
-                id: 'form_goron',
-                title: 'Goron Link',
-                item: 'goron_mask',
-                summary: 'Curl + hold A for spiked high-speed roll (uses Magic), Goron Pound switches, Lava walk & Powder Kegs.',
-            },
-            {
-                id: 'form_zora',
-                title: 'Zora Link',
-                item: 'zora_mask',
-                summary: 'Fast dolphin swim + R-button electric barrier, sink & walk underwater, Double Fin Boomerangs.',
-            },
-            {
-                id: 'form_fierce_deity',
-                title: 'Fierce Deity',
-                item: 'fierce_deity_mask',
-                summary: 'Boss rooms only — Z-target + B fires ranged Sword Beams using Magic.',
             },
         ],
     },

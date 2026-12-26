@@ -1,7 +1,7 @@
 import sohPack from '../pack.js';
 import { OOT_ICON_SYMBOLS, OOT_TINTED_ICONS } from '../../zelda/tools/data/icon-tables.js';
 import { GUIDE_REFERENCE, ITEM_GUIDE } from './guide-reference.js';
-import type { CatalogueLayout, GameState } from '@gameslate/sdk';
+import type { CatalogueLayout, GameState, ReferenceEntry } from '@gameslate/sdk';
 import { createEvaluationContext, findCounterChecklist, layoutSlotViews, slotItemIds } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from '../pack.js';
@@ -137,7 +137,7 @@ describe("the item guide, shown on the inventory's slots", () => {
         expect(ids.at(-1)).toBe('golden_scale');
     });
 
-    /* text on an item with no slot would never be seen, now that Ref has no item sections */
+    /* a thing to find opens from its slot: Ref shows it only once it's found */
     it.each(ITEM_GUIDE.map(e => e.item))('%s has a slot to tap', id => {
         expect(slotted).toContain(id);
     });
@@ -147,28 +147,32 @@ describe("the item guide, shown on the inventory's slots", () => {
     });
 });
 
-describe("Quest, drawn as the game's quest screen", () => {
-    const slotSections = reference.filter(s => s.slots);
-    const questIds = slotSections.flatMap(s => s.entries.map(e => e.item));
+describe("the game's quest screen, on two pages of Ref", () => {
+    const questSections = catalogue.reference.filter(s => ['songs', 'quest_status'].includes(s.id));
+    const questIds = questSections.flatMap(s => s.entries.map(e => e.item));
     const inventoryIds = new Set(
         inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' ? l.slots.flatMap(slotItemIds) : [])),
     );
 
-    it('holds the medallions, stones, songs and quest items, in that order, each once', () => {
-        expect(slotSections.map(s => s.id)).toEqual(['medallions', 'stones', 'songs', 'warp_songs', 'quest_items']);
+    it('holds the songs, the stones, the medallions and the two quest items, each once', () => {
+        expect(questIds.slice(12)).toEqual([
+            'kokiri_emerald', 'goron_ruby', 'zora_sapphire',
+            'medallion_light', 'medallion_forest', 'medallion_fire', 'medallion_water', 'medallion_shadow', 'medallion_spirit',
+            'stone_of_agony', 'gerudo_card',
+        ]);
         expect(questIds).toHaveLength(6 + 3 + 12 + 2);
         expect(new Set(questIds).size).toBe(questIds.length);
     });
 
     /* a thing is said in one place: Inventory has the item screens, Quest the quest screen */
-    it.each(questIds)('%s is on Quest only', id => {
+    it.each(questIds)('%s is not on Items too', id => {
         expect(inventoryIds).not.toContain(id);
         expect(ITEM_GUIDE.map(e => e.item)).not.toContain(id);
     });
 
-    it.each(slotSections.flatMap(s => s.entries))('$id says where it is and what it is for', e => {
+    it.each(questSections.flatMap(s => s.entries))('$id says where it is and what it is for', e => {
         expect(e.where).toBeTruthy();
-        expect(e.uses?.length).toBeGreaterThan(0);
+        expect(e.summary ?? e.uses?.join(' ')).toBeTruthy();
     });
 });
 
@@ -207,11 +211,16 @@ describe('song icons', () => {
 });
 
 describe('what the maintainer decided for the pages (2026-12-09)', () => {
-    it('OOT-07: Ref has no Items or Equipment section; an item opens from its slot', () => {
-        expect(reference.map(s => s.id)).not.toContain('items');
-        expect(reference.map(s => s.id)).not.toContain('equipment');
+    it('OOT-07: an item is described once: Ref says of it what its slot opens', () => {
+        const found = catalogue.reference.find(s => s.id === 'found_items')?.entries ?? [];
+        const words = (e: ReferenceEntry) => [e.title, e.item, e.summary, e.where, e.notes, e.needs, e.needsText, e.pinId, e.locationId];
+        expect(found.map(words)).toEqual((catalogue.itemGuide ?? []).map(words));
+        expect(found.map(e => e.title)).toContain('Hookshot');
+        /* a page's card draws a summary and its uses, which are the same words */
+        const twiceSaid = catalogue.reference.flatMap(s => s.entries).filter(e => e.summary && e.uses);
+        expect(twiceSaid.map(e => e.id)).toEqual([]);
+        /* nothing is held on this save */
         expect(reference.flatMap(s => s.entries.map(e => e.title))).not.toContain('Hookshot');
-        expect(ITEM_GUIDE.map(e => e.title)).toContain('Hookshot');
     });
 
     it("OOT-08: the inventory's grids are the game's own pages, with no Tools split", () => {
@@ -219,9 +228,12 @@ describe('what the maintainer decided for the pages (2026-12-09)', () => {
         expect(grids).toEqual(['Items', 'Equipment']);
     });
 
-    it('OOT-09: both song sections say they are ocarina songs', () => {
-        const titles = reference.filter(s => ['songs', 'warp_songs'].includes(s.id)).map(s => s.title);
-        expect(titles).toEqual(['Ocarina Other Songs', 'Ocarina Warp Songs']);
+    it('OOT-09: the songs are said to be the ocarina’s, and the last six to warp', () => {
+        const songs = reference.find(s => s.id === 'songs');
+        expect(songs?.intro).toMatch(/ocarina/);
+        expect(songs?.intro).toMatch(/last six warp/);
+        const warps = songs?.entries.slice(6).map(e => e.title) ?? [];
+        expect(warps).toEqual(['Minuet of Forest', 'Bolero of Fire', 'Serenade of Water', 'Requiem of Spirit', 'Nocturne of Shadow', 'Prelude of Light']);
     });
 });
 

@@ -13,6 +13,7 @@ import {
     type SpoilerView,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { alwaysDrawn } from '../testing/always-drawn.js';
 import { NAMED_IN_OOT } from '../testing/named-from-the-start.js';
 import { drawnText, linesNaming } from '../zelda/drawn-text.js';
 import { decodeSohSnapshot } from './decode.js';
@@ -151,7 +152,7 @@ describe('OOT-20: the seven-year skip waits for the Master Sword', () => {
     });
 
     it('the Ref pages on ages: held back before, drawn after', () => {
-        for (const [section, id] of [['age_items', 'age_rules'], ['time_travel', 'switching'], ['secrets', 'scarecrow']] as const) {
+        for (const [section, id] of [['ages', 'age_rules'], ['ages', 'switching'], ['secrets', 'scarecrow']] as const) {
             expect(refViews(section, id, beforeSkip)).toEqual(HELD_BACK);
             expect(refViews(section, id, afterSkip)).toEqual(DRAWN);
         }
@@ -215,12 +216,12 @@ describe("OOT-20: a dungeon's boss waits for the dungeon's item", () => {
 
 describe("OOT-20: a stone's or medallion's row names its boss, so waits for the meeting", () => {
     it.each<[string, string, string, GameState, GameState]>([
-        ['stones', 'kokiri_emerald', 'stone_kokiri_emerald', fresh, save({ items: ['slingshot'] })],
-        ['stones', 'goron_ruby', 'stone_goron_ruby', fresh, save({ items: ['bombs'] })],
-        ['stones', 'zora_sapphire', 'stone_zora_sapphire', fresh, save({ items: ['boomerang'] })],
-        ['medallions', 'medallion_light', 'medallion_light', beforeSkip, afterSkip],
-        ['medallions', 'medallion_forest', 'medallion_forest', afterSkip, save({ items: ['fairy_bow'], equipment: ['master_sword'] })],
-        ['medallions', 'medallion_spirit', 'medallion_spirit', afterSkip, save({ equipment: ['master_sword', 'mirror_shield'] })],
+        ['quest_status', 'kokiri_emerald', 'stone_kokiri_emerald', fresh, save({ items: ['slingshot'] })],
+        ['quest_status', 'goron_ruby', 'stone_goron_ruby', fresh, save({ items: ['bombs'] })],
+        ['quest_status', 'zora_sapphire', 'stone_zora_sapphire', fresh, save({ items: ['boomerang'] })],
+        ['quest_status', 'medallion_light', 'medallion_light', beforeSkip, afterSkip],
+        ['quest_status', 'medallion_forest', 'medallion_forest', afterSkip, save({ items: ['fairy_bow'], equipment: ['master_sword'] })],
+        ['quest_status', 'medallion_spirit', 'medallion_spirit', afterSkip, save({ equipment: ['master_sword', 'mirror_shield'] })],
     ])('%s/%s and its quest: held back before, drawn after', (section, refId, missionId, before, after) => {
         expect(refViews(section, refId, before)).toEqual(HELD_BACK);
         expect(missionViews(missionId, before)).toEqual(HELD_BACK);
@@ -337,5 +338,5 @@ describe("OOT-25: a quest's detail line names nothing the pack holds back elsewh
 
 describe('OOT-20: the contract', () => {
     it('lists no always-drawn text giving a gated name away', () =>
-        expect(spoilerProblems(cat, { allowedNames: NAMED_IN_OOT })).toEqual([]));
+        expect(spoilerProblems(alwaysDrawn(cat), { allowedNames: NAMED_IN_OOT })).toEqual([]));
 });

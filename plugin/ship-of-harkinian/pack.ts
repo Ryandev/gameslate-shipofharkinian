@@ -14,16 +14,16 @@ import { ZELDA_ICON_RULES } from '../zelda/icons.js';
 import { DUNGEON_ITEMS_SET, ROOMS_ENTERED_SET, ootItemGetInf } from '../zelda/live.js';
 import { counters, inventoryLayouts, items, TRADE_SEQUENCE } from './catalogue/items.js';
 import { missions, missionSections } from './catalogue/missions.js';
-import { reference } from './catalogue/reference.js';
+import { ITEM_SHEETS, PAGES, reference } from './catalogue/reference.js';
+import { withManual } from '../zelda/manual-pages.js';
 import { walkthrough } from './catalogue/walkthrough.js';
-import { ITEM_GUIDE } from './catalogue/guide-reference.js';
-import { CARRIED_GUIDE, CARRIED_LAYOUT } from './catalogue/carried.js';
+import { CARRIED_LAYOUT } from './catalogue/carried.js';
 import { CHEST_ITEMS, EQUIPMENT } from './catalogue/chests.js';
 import { HEARTS_SET } from './catalogue/hearts.js';
 import { KEY_SETS } from './catalogue/keys.js';
 import { asMade, howMany } from '../zelda/moved.js';
 import { SIZE_SETS } from './catalogue/sizes.js';
-import { AS_BUILT, asPlainQuest, MASTER_QUEST_PIN_RULES } from './catalogue/master-quest.js';
+import { AS_BUILT, MASTER_QUEST_PIN_RULES } from './catalogue/master-quest.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 
 /*
@@ -198,7 +198,7 @@ const chips: CatalogueChip[] = [
     })),
 ];
 
-export const catalogue: Catalogue = {
+export const catalogue: Catalogue = withManual({
     pinNotes: { file: LOCAL_NOTES },
     /* how to beat each enemy, on its card (foes.ts) */
     actorNotes: { file: 'notes/foes.json' },
@@ -217,12 +217,12 @@ export const catalogue: Catalogue = {
     missionSections,
     collectibles,
     reference,
-    itemGuide: asPlainQuest([...ITEM_GUIDE, ...CARRIED_GUIDE]),
+    itemGuide: ITEM_SHEETS,
     walkthrough,
     chips,
     pinCategories: [{ id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' }],
     pinRules: [...MASTER_QUEST_PIN_RULES, ...chestItemRules(CHEST_ITEMS, AS_BUILT), ...ZELDA_ICON_RULES],
-};
+}, { logo: 'game_logo', sections: PAGES });
 
 const WALLET_CAPACITY = [99, 200, 500];
 

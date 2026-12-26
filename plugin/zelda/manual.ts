@@ -57,6 +57,8 @@ export interface ControlsText {
     title: string;
     summary?: string;
     rows: ReferenceRow[];
+    /** a pad of its own, beside the others (a form Link takes): the item it's drawn with, and when it is there */
+    ownPad?: { item?: string; revealWhen?: Condition };
 }
 
 /** A person: their name, what the text says, and when they're safe to name (absent: from the start). */
@@ -75,6 +77,9 @@ export function withPortraits(people: readonly Person[], pictured: Readonly<Reco
     if (stray.length) throw new Error(`pictures for no one in the manual: ${stray.join(', ')}`);
     return people.map(p => (Object.hasOwn(pictured, p.id) ? { ...p, icon: portraitIcon(p.id) } : p));
 }
+
+/** The pad both games were made for. */
+const PAD = 'n64';
 
 const withReveal = (c: Condition | undefined) => (c ? { revealWhen: c } : {});
 
@@ -131,12 +136,15 @@ export function manualSections(m: ManualInput): ReferenceSection[] {
         {
             id: 'how_to_play',
             title: 'How to Play',
-            pad: 'n64',
+            pad: PAD,
+            /* else it would count the pads, and say there are more to come */
+            badge: '',
             entries: m.howToPlay.map(h => ({
                 id: `how_${h.id}`,
                 title: h.title,
                 ...(h.summary ? { summary: h.summary } : {}),
                 rows: h.rows,
+                ...(h.ownPad ? { pad: PAD, ...h.ownPad } : {}),
             })),
         },
     ];

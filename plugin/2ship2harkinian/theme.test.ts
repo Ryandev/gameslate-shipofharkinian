@@ -50,9 +50,16 @@ describe("Majora's Mask's song icons", () => {
             expect(Object.keys(MM_ICON_RESOURCES)).toContain(t.from);
     });
 
-    it("draws the song sections as slots, each on a song's item", () => {
-        const sections = (catalogue.reference ?? []).filter(s => s.slots);
-        expect(sections.map(s => s.id)).toEqual(['songs_utility', 'songs_story']);
+    /* a tile wraps a name between words and cuts a word that is wider than it: about eleven letters on a phone */
+    it('MM-59: no song has a word too long for its tile', () => {
+        const words = songs.flatMap(s => s.label.split(' '));
+        expect(words).toContain('Awakening');
+        expect(words.filter(w => w.length > 10)).toEqual([]);
+    });
+
+    it("draws every song on the Songs page on a song's item, its notes with it", () => {
+        const sections = (catalogue.reference ?? []).filter(s => s.id === 'songs');
+        expect(sections.map(s => s.entries.filter(e => e.sequence).length)).toEqual([12]);
         const ids = new Set(songs.map(s => s.id));
         for (const s of sections) {
             expect(ReferenceSectionSchema.safeParse(s).success).toBe(true);

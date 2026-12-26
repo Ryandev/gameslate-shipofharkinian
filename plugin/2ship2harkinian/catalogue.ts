@@ -23,6 +23,8 @@ import { PIN_CATEGORIES } from './pin-categories.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { BOTTLE_SET } from './bottles.js';
 import { asMade, NOT_MOVED, placesAsMade } from '../zelda/moved.js';
+import { STORY_SECTION_ID } from '../zelda/manual.js';
+import { anyFound, foundOnes, withManual, type ManualPage } from '../zelda/manual-pages.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
 import { HEARTS_FROM_PIECES, HEARTS_SET } from './heart-containers.js';
 import { PIECES_OF_HEART } from './hearts.js';
@@ -438,7 +440,7 @@ const missions: CatalogueMission[] = [
         done: BEEN_TO_THE_MOON,
         revealWhen: GIANTS_MET,
         availableWhen: { all: MM_BOSS_REMAINS.map(r => ({ has: r.id })) },
-        ask: 'All four Giants are free. What do I do on the Clock Tower at the end of the third day?',
+        ask: 'All four Giants are free. The third day is ending: what do I do on the Clock Tower?',
     },
     ...MM_GREAT_FAIRY_FOUNTAINS.map((f): CatalogueMission => ({
         id: `fairy_${f.id}`,
@@ -503,8 +505,7 @@ const songEntry = (s: (typeof MM_OCARINA_SONGS)[number]) => ({
     /* a time variant has no item of its own: its slot is the Song of Time's */
     item: s.unlockedBy ?? s.id,
     sequence: s.notes.map(n => n.toLowerCase()),
-    notes: [s.effect],
-    ...(s.unlockedBy ? { badge: 'Time variant' } : {}),
+    notes: [s.effect, ...(s.unlockedBy ? ['The Song of Time, played another way.'] : [])],
     revealWhen: { has: s.unlockedBy ?? s.id },
 });
 
@@ -541,19 +542,30 @@ const TEMPLE_FINDS: ReferenceSection = {
     ],
 };
 
+/** What the inventory's slots open. */
+const maskSheets = asMade(maskGuide);
+const remainsSheets = asMade(remainsGuide);
+const itemSheets = asMade(itemEntries(items));
+
+/** A page of what Link holds, in its slots' own words (MM-141); a count would say how many are still to find. */
+const foundPage = (id: string, title: string, sheets: readonly ReferenceEntry[]): ReferenceSection => ({
+    id,
+    title,
+    badge: '',
+    entries: foundOnes(sheets),
+});
+const FOUND_MASKS = foundPage('found_masks', 'Masks you hold', maskSheets);
+const FOUND_ITEMS = foundPage('found_items', 'Items you hold', [...itemSheets, ...remainsSheets]);
+
 const reference: ReferenceSection[] = [
     {
-        id: 'songs_utility',
-        title: 'Time & Utility Melodies',
-        defaultOpen: true,
-        slots: { columns: 4 },
-        entries: MM_OCARINA_SONGS.filter(s => s.category === 'utility').map(songEntry),
-    },
-    {
-        id: 'songs_story',
-        title: 'Temple Awakening & Story',
-        slots: { columns: 4 },
-        entries: MM_OCARINA_SONGS.filter(s => s.category === 'story').map(songEntry),
+        id: 'songs',
+        title: 'Ocarina Songs',
+        intro: 'The songs of time and travel first, then those that wake the temples.',
+        entries: [
+            ...MM_OCARINA_SONGS.filter(s => s.category === 'utility'),
+            ...MM_OCARINA_SONGS.filter(s => s.category === 'story'),
+        ].map(songEntry),
     },
     TEMPLE_FINDS,
     ...MM_QUICK_REFERENCE_CARDS.map(card => ({
@@ -577,7 +589,21 @@ const reference: ReferenceSection[] = [
     })),
 ];
 
-export const catalogue: Catalogue = {
+/** Ref page by page (MM-140). */
+const PAGES: ManualPage[] = [
+    { id: 'story', title: 'Story', kind: 'story', ref: 'backstory', soFar: STORY_SECTION_ID },
+    { id: 'characters', title: 'Characters', kind: 'people', ref: 'people' },
+    { id: 'controls', title: 'Controls', kind: 'controls', ref: 'how_to_play' },
+    { id: 'three_days', title: 'The three days', kind: 'items', ref: 'cycle_persistence' },
+    { id: 'songs', title: 'Songs', kind: 'moves', ref: 'songs' },
+    { id: 'masks', title: 'Masks', kind: 'items', ref: FOUND_MASKS.id, revealWhen: anyFound(FOUND_MASKS.entries) },
+    { id: 'items', title: 'Items', kind: 'items', ref: FOUND_ITEMS.id, revealWhen: anyFound(FOUND_ITEMS.entries) },
+    { id: 'enemies', title: 'Enemies', kind: 'bestiary' },
+    { id: 'temples', title: 'In temples', kind: 'items', ref: 'temple_finds' },
+    { id: 'bank_and_smithy', title: 'Bank and smithy', kind: 'items', ref: 'bank_and_smithy' },
+];
+
+export const catalogue: Catalogue = withManual({
     variants: [
         { id: 'vanilla', label: 'Vanilla' },
         { id: 'randomizer', label: 'Randomizer', shuffled: true },
@@ -680,11 +706,13 @@ export const catalogue: Catalogue = {
     /* the manual's sections after the game's own pages (backstory, story, people, how to play) */
     reference: [
         ...reference.map(s => ({ ...s, entries: placesAsMade(s.entries) })),
+        FOUND_MASKS,
+        FOUND_ITEMS,
         ...mmManual({ main: missions.filter(m => m.group === 'main'), giantsMet: GIANTS_MET }),
     ],
-    itemGuide: asMade([...maskGuide, ...remainsGuide, ...itemEntries(items)]),
+    itemGuide: [...maskSheets, ...remainsSheets, ...itemSheets],
     chips,
     pinCategories: [{ id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' }],
     pinRules,
     walkthrough,
-};
+}, { logo: 'game_logo', sections: PAGES });

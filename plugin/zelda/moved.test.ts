@@ -31,6 +31,7 @@ import {
     type FileKind,
 } from '../testing/file-kinds.js';
 import { MASTER_QUEST_DUNGEONS } from '../ship-of-harkinian/catalogue/master-quest.js';
+import { offeredPages, sectionsOn } from './drawn-text.js';
 import { MOVED, NOT_MOVED } from './moved.js';
 
 /* A file whose things aren't where the game put them, in both games (moved.ts). */
@@ -166,18 +167,22 @@ describe('OOT-92, MM-92: no list or guide entry gives a Where or a Show on map',
     });
 });
 
+const isFound = (id: string) => id.startsWith('found_');
+
 describe('OOT-92, MM-92: a plain file, and one not read yet, say all they did', () => {
     const standsIn = (id: string) => /_anywhere$/.test(id);
     it.each(PLAIN_FILES)('$game', file => {
         const cat = catalogueOf(file.game);
         const title = inPlay(file, 0x51, { gameMode: 1, hasValidSave: false });
         expect(title.locationId).toBe('file_select');
-        const all = cat.reference.flatMap(s => s.entries);
+        /* what is found only is there by what is held, not by the kind of file (OOT-141) */
+        const always = (es: readonly ReferenceEntry[]) => es.filter(e => !isFound(e.id));
+        const all = always(cat.reference.flatMap(s => s.entries));
         const listed = cat.collectibles.flatMap(s => s.entries ?? []);
         expect([...all, ...listed].filter(e => standsIn(e.id)).length).toBeGreaterThan(10);
         for (const state of [title, ...statesOf(file)]) {
             expect(guideDrawn(cat, state)).toEqual(cat.itemGuide);
-            const drawn = referenceDrawn(cat, state).flatMap(s => s.entries);
+            const drawn = always(referenceDrawn(cat, state).flatMap(s => s.entries));
             expect(drawn.map(e => e.id)).toEqual(all.map(e => e.id).filter(id => !standsIn(id)));
             const rows = cat.collectibles.flatMap(s => rowsDrawn(cat, s.entries ?? [], state));
             expect(rows.map(r => r.id).filter(standsIn)).toEqual([]);
@@ -295,7 +300,8 @@ describe('OOT-93: the Gold Skulltulas card', () => {
 function drawnRows(cat: Catalogue, state: GameState | null): string[] {
     const ctx = state ? createEvaluationContext(cat, state) : {};
     const now = <T extends { when?: Condition | undefined }>(rows: readonly T[]) => rows.filter(r => belongsNow(r.when, state, ctx));
-    const ref = referenceNow(cat.reference, state, ctx).flatMap(s => s.entries.map(e => `Ref ${s.id} | ${e.title}`));
+    const onPages = sectionsOn(offeredPages(cat, state, 'left'));
+    const ref = referenceNow(cat.reference, state, ctx).filter(s => onPages.has(s.id)).flatMap(s => s.entries.map(e => `Ref ${s.id} | ${e.title}`));
     if (!state) return ref;
     return [
         ...ref,
@@ -340,7 +346,8 @@ describe('OOT-128, MM-130: nothing is drawn twice, whether or not the save says 
         it('a flag not read draws the plain game’s rows, and so does no state in Ref', () => {
             for (const state of played) {
                 expect(drawnRows(cat, without(state))).toEqual(drawnRows(cat, state));
-                expect(drawnRows(cat, null)).toEqual(drawnRows(cat, state).filter(r => r.startsWith('Ref ')));
+                /* with no save there is no page that waits for one (OOT-140, OOT-141) */
+                expect(drawnRows(cat, null)).toEqual(drawnRows(cat, state).filter(r => /^Ref (?!found_|ages )/.test(r)));
             }
             expect(drawnRows(cat, null).length).toBeGreaterThan(30);
         });

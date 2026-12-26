@@ -12,6 +12,7 @@ import {
 } from '@gameslate/sdk';
 import { TimelineViewSchema, variantShuffling, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { alwaysDrawn } from '../testing/always-drawn.js';
 import { NAMED_FROM_THE_START } from '../testing/named-from-the-start.js';
 import { catalogue, shortMaskName } from './catalogue.js';
 import { MM_BOSS_REMAINS, MM_MASK_GUIDE, MM_PAUSE_MASK_GRID_24 } from './data/masks.js';
@@ -439,7 +440,7 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
     });
 
     it('MM-18: gives no gated name away in always-drawn text', () =>
-        expect(spoilerProblems(catalogue, { allowedNames: NAMED_FROM_THE_START })).toEqual([]));
+        expect(spoilerProblems(alwaysDrawn(catalogue), { allowedNames: NAMED_FROM_THE_START })).toEqual([]));
 
     const entries = [...entriesOf(catalogue.reference ?? []), ...(catalogue.itemGuide ?? [])];
 
@@ -458,14 +459,14 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
     });
 
     it('MM-15: the forms are drawn with their masks, as Items draws them', () => {
-        const forms = (catalogue.reference ?? []).find(s => s.id === 'transformation_forms');
-        expect(forms?.entries.map(e => e.item)).toEqual([
+        const forms = (catalogue.reference ?? []).find(s => s.id === 'how_to_play')?.entries.filter(e => e.item);
+        expect(forms?.map(e => e.item)).toEqual([
             'deku_mask',
             'goron_mask',
             'zora_mask',
             'fierce_deity_mask',
         ]);
-        expect(forms?.entries.filter(e => e.rows)).toEqual([]);
+        expect(forms?.every(e => e.summary)).toBe(true);
     });
 
     it('MM-15: the Gilded Sword gives its Where and Needs apart, not one arrow sentence', () => {
@@ -588,8 +589,4 @@ describe('MM-58: facts of this game, not of the 3DS remake', () => {
     });
     it('there are six bottles, not seven', () =>
         expect(catalogue.counters?.find(c => c.id === 'bottlesOwned')?.max).toBe(6));
-    it('MM-59: the songs sit four to a row, so that no name is cut short', () => {
-        const songs = catalogue.reference.filter(s => s.slots && s.entries.some(e => e.sequence));
-        expect(songs.map(s => s.slots?.columns)).toEqual([4, 4]);
-    });
 });

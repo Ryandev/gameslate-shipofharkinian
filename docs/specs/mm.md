@@ -45,7 +45,7 @@
 - **MM-14** An Owl Statues row is named by its place ("Woodfall"): the checklist's title already
   says what it is, so the row's name doesn't hold the place inside a longer label. _(the core's
   design rule 10, from the 2026-12-16 design audit)_
-- **MM-15** Quest's Transformation Forms draws each form with its mask's picture, as Items does,
+- **MM-15** Ref's Controls draws each form with its mask's picture, as Items does,
   and the Gilded Sword gives where it's forged and what it takes on labelled lines, not one
   sentence of arrows. _(the core's design rules 1, 7 and 10, from the 2026-12-16 design audit)_
 - **MM-16** With no quiver or bomb bag yet, its card says "None", never a dash a player could
@@ -63,8 +63,7 @@
   0%. A meter whose capacity reads 0 or less is left out, never shown full. A dungeon's small
   keys below 0 are the game's own "no keys yet" and show as 0. _(the maintainer, 2026-12-17: "If someone has hacked the game, we should be as authentic to
   the game memory data as we can, if they have stats above 999 show it")_
-- **MM-20** Ref ends with the game's manual, in a manual's order: Backstory, The Story So Far,
-  Characters, How to Play. Backstory and How to Play show from the start. The story has one entry
+- **MM-20** Ref reads like the game's manual (its pages: MM-140). Backstory and How to Play show from the start. The story has one entry
   per Main Quest, in its order, each told once the quest before it is done: a "?" at spoiler
   level 2 and left out at level 1 until then. The Bombers' Notebook's twenty people are named
   once the game writes them in the notebook; the story's people once their quest is reached; the
@@ -191,7 +190,7 @@
 - **MM-57** The Stray Fairies count shows in the four temples only. _(the launch review of 2026-12-25)_
 - **MM-58** Songs, masks and items are told as this game has them, not as the 3DS remake does: the Song of
   Double Time skips to the next dawn or dusk. _(the launch review of 2026-12-25)_
-- **MM-59** The song slots are four to a row, wide enough for "Inverted Song of Time" whole on a
+- **MM-59** Every song has its whole name on Ref's Songs page, "Inverted Song of Time" too, on a
   phone. _(the launch review of 2026-12-25)_
 - **MM-60** A floor nobody can be on is on neither map, as OOT-45. _(2026-12-25: the floor of a shaft only a
   cutscene shows lay over the intro's Lost Woods, a plain grey octagon)_
@@ -349,3 +348,11 @@
 - **MM-135** The wounded Zora of Great Bay Coast is on the Map only where he drifts that day, and the town's Stray Fairy
   only where it is by the hour: over the Laundry Pool by day, in East Clock Town by night. _(with MM-134, 2026-12-26)_
 - **MM-136** Whoever a step names is called the same live as on the Map's pin, as OOT-135. _(with OOT-135, 2026-12-26)_
+- **MM-140** Ref is the game's manual, page by page: Story, Characters, Controls, The three days, Songs, Masks, Items,
+  Enemies (once the game has its list), In temples, and Bank and smithy. All that Ref said before is on one of them.
+  _(with OOT-140, 2026-12-26)_
+- **MM-141** Ref's Masks and Items pages have only what Link holds, in the words of the thing's own slot, as OOT-141.
+  _(with OOT-141, 2026-12-26)_
+- **MM-142** Controls has a pad for Link and one for each form he can take, with what the buttons do in it. A form's pad
+  isn't there until its mask is held; the Deku Scrub's is there too while Link is one, before he has the mask. _(the lead,
+  2026-12-26)_

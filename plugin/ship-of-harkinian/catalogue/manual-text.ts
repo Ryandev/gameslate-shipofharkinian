@@ -1,4 +1,5 @@
-import type { ReferenceRow } from '@gameslate/sdk';
+import type { ControlsText } from '../../zelda/manual.js';
+import { usually } from '../../zelda/modern-pad.js';
 
 /* The Ref page’s manual sections (backstory, the story so far, people, how to play), in our own words, cut from the git-ignored private/oot/master.md and checked with `gameslate-plugin overlap`. Wiring (reveals) is in manual.ts. */
 export interface ManualText {
@@ -10,11 +11,6 @@ export interface PersonText {
     summary: string;
     where: string;
     notes?: string[];
-}
-export interface ControlsText {
-    title: string;
-    summary?: string;
-    rows: ReferenceRow[];
 }
 
 export const BACKSTORY_TEXT: Array<{ id: string } & ManualText> = [
@@ -74,7 +70,7 @@ export const STORY_TEXT: Record<string, ManualText> = {
         title: 'A secret and a stone',
         summary: 'A princess shares a secret and sends the boy after a second stone.',
         notes: [
-            'Zelda knew you from a dream. She let you in on the Sacred Realm, home of the Triforce. Its entrance is the Door of Time, inside the Temple of Time, and it stays shut until you hold three Spiritual Stones and the Ocarina of Time. She also pointed out Ganondorf, the man from her dream.',
+            'Zelda knew you from a dream. She let you in on the Sacred Realm, home of the Triforce. Its entrance is the Door of Time, inside the Temple of Time, and it stays shut until you bring the Ocarina of Time and three Spiritual Stones. She also pointed out Ganondorf, the man from her dream.',
             'Impa taught you Zelda’s Lullaby. The Gorons hold the next stone, up Death Mountain past Kakariko Village, where a guard wants proof of royal permission.',
         ],
     },
@@ -257,15 +253,22 @@ export const HOW_TO_PLAY_TEXT: Array<{ id: string } & ControlsText> = [
     {
         id: 'controls',
         title: 'The buttons',
-        summary: 'These are the N64’s button names; Ship of Harkinian maps them to your pad.',
+        summary: 'These are the N64’s button names; Ship of Harkinian maps them to your pad. Each says where it usually is there.',
         rows: [
-            { label: 'Control stick', detail: 'Walk or run; run at a gap and Link jumps on his own.', buttons: ['stick'], short: 'Walk or run' },
-            { label: 'A', detail: 'Talk, open, grab, climb: it does what the on-screen prompt says.', buttons: ['A'], short: 'Talk, open, grab, climb' },
-            { label: 'B', detail: 'Swing your sword.', buttons: ['B'], short: 'Swing your sword' },
-            { label: 'Z', detail: 'Lock onto a person or enemy; the camera follows.', buttons: ['Z'], short: 'Lock on' },
-            { label: 'R', detail: 'Raise your shield. Keep it up to crouch behind it.', buttons: ['R'], short: 'Raise your shield' },
-            { label: 'C buttons', detail: 'Each holds an item you choose in the menu: slingshot, bombs, ocarina.', buttons: ['C'], short: 'Use an item' },
-            { label: 'Start', detail: 'Open the menu: items, equipment, map and songs.', buttons: ['start'], short: 'Open the menu' },
+            { label: 'Control stick', detail: `Walk or run; run at a gap and Link jumps on his own. ${usually('stick')}`, buttons: ['stick'], short: 'Walk or run' },
+            { label: 'A', detail: `Talk, open, grab, climb: it does what the on-screen prompt says. ${usually('A')}`, buttons: ['A'], short: 'Talk, open, grab, climb' },
+            { label: 'B', detail: `Swing your sword. ${usually('B')}`, buttons: ['B'], short: 'Swing your sword' },
+            { label: 'Z', detail: `Lock onto a person or enemy; the camera follows. ${usually('Z')}`, buttons: ['Z'], short: 'Lock on' },
+            { label: 'R', detail: `Raise your shield. Keep it up to crouch behind it. ${usually('R')}`, buttons: ['R'], short: 'Raise your shield' },
+            {
+                label: 'C-Left, C-Down and C-Right',
+                detail: `Each holds an item you choose in the menu: slingshot, bombs, ocarina. ${usually('items')}`,
+                buttons: ['cleft', 'cdown', 'cright'],
+                short: 'Use an item',
+            },
+            { label: 'C-Up', detail: `Hear Navi out when she calls; at other times, look around through Link’s eyes. ${usually('cup')}`, buttons: ['cup'], short: 'Navi, or look around' },
+            { label: 'Start', detail: `Open the menu: items, equipment, map and songs. ${usually('start')}`, buttons: ['start'], short: 'Open the menu' },
+            { label: 'L', detail: `Show or hide the small map in the corner. ${usually('L')}`, buttons: ['L'], short: 'Small map on or off' },
         ],
     },
     {
@@ -276,12 +279,20 @@ export const HOW_TO_PLAY_TEXT: Array<{ id: string } & ControlsText> = [
             { label: 'Roll', detail: 'A while running rolls you forward; with a lit Deku Stick it can set a web alight.', buttons: ['A'], when: ['running'] },
             { label: 'Jump', detail: 'Run toward a ledge’s edge and Link leaps by himself.' },
             { label: 'Jump attack', detail: 'Hold Z to lock on, then A with your sword out to strike while jumping.', buttons: ['A'], with: ['Z'], when: ['in battle'] },
-            { label: 'Backflip', detail: 'Lock on and tilt back to leap away from danger.' },
-            { label: 'Side-hop', detail: 'Lock on and tilt sideways to circle a foe.' },
+            { label: 'Backflip', detail: 'Hold Z to lock on, tilt back and press A to leap away from danger.', buttons: ['A'], with: ['Z'], when: ['with a direction'] },
+            { label: 'Side-hop', detail: 'Hold Z to lock on, tilt sideways and press A to circle a foe.', buttons: ['A'], with: ['Z'], when: ['with a direction'] },
             { label: 'Spin attack', detail: 'Hold B, then let go: a wide sweep with your sword, which a Great Fairy can power up.', buttons: ['B'], when: ['held'] },
-            { label: 'Climb', detail: 'Vines and ladders: walk up to them and climb.' },
-            { label: 'Swim', detail: 'Wade into deep water to swim, and dive for things you spot below.' },
-            { label: 'Push and pull', detail: 'Face a block and walk into it. Navi explains it.' },
+            { label: 'Stab from cover', detail: 'Hold R and press B: a quick jab with the shield still up. It takes a shield that fits you.', buttons: ['B'], with: ['R'] },
+            { label: 'Put your sword away', detail: 'A while you stand still.', buttons: ['A'], when: ['standing still'] },
+            { label: 'Climb', detail: 'Vines and ladders: walk up to them and climb. A lets you drop off.', buttons: ['A'], when: ['at the right spot'], short: 'Drop off a ladder' },
+            { label: 'Swim', detail: 'Wade into deep water to swim, and press A to dive for things you spot below. Keep it down to go deeper.', buttons: ['A'], when: ['in water'], short: 'Dive' },
+            {
+                label: 'Push and pull',
+                detail: 'Face a block and keep A down, then push or pull it with the stick. Navi explains it.',
+                buttons: ['A'],
+                when: ['at the right spot'],
+                short: 'Grip a block',
+            },
         ],
     },
     {
@@ -289,7 +300,9 @@ export const HOW_TO_PLAY_TEXT: Array<{ id: string } & ControlsText> = [
         title: 'The ocarina',
         summary: 'Once you hold one, songs are learned from people and played on it.',
         rows: [
-            { label: 'Play it', detail: 'Put the ocarina on a C button, then play notes with the buttons.' },
+            { label: 'Play it', detail: 'Put the ocarina in one of your three item places, take it out, then play notes with A and the C buttons.', buttons: ['A', 'C'], also: ['the ocarina out'], short: 'Play a note' },
+            { label: 'Raise a note', detail: 'Hold R while you play one. No song you’re taught needs it.', buttons: ['R'], when: ['held'], also: ['the ocarina out'] },
+            { label: 'Lower a note', detail: 'Hold Z while you play one. No song you’re taught needs it.', buttons: ['Z'], when: ['held'], also: ['the ocarina out'] },
             { label: 'Learn songs', detail: 'People you meet teach songs: take your ocarina out to learn them.' },
             { label: 'Marked spots', detail: 'A crest or symbol on the floor wants a song played on it.' },
         ],

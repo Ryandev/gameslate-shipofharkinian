@@ -16,13 +16,12 @@
   for that build, and nothing from the cartridge is committed. Maps still need the archive. The ROM
   folders are a `partial` source, so a build from them keeps the maps.
   _(the maintainer, 2026-12-09: "the game-skin for the n64 emulator version of OOT as well")_
-- **OOT-07** Items and equipment are described in one place, their inventory slot: Ref has no
-  Items or Equipment section. _(the maintainer, 2026-12-09: "there's a lot of cross over between
+- **OOT-07** Items and equipment are described from one text: their inventory slot opens it, and Ref's
+  Items page shows the same for what has been found (OOT-141). _(the maintainer, 2026-12-09: "there's a lot of cross over between
   ref & inventory", and "go with your overlap proposal")_
 - **OOT-08** The inventory's grids are the game's own pages, Items and Equipment, with no Tools
   split. _(the maintainer, 2026-12-09: "the game doesn't have this split")_
-- **OOT-09** The song sections are "Ocarina Other Songs" and "Ocarina Warp Songs": both are
-  ocarina songs. _(the maintainer, 2026-12-09)_
+- **OOT-09** Ref's Songs page says they are the ocarina's, and that the last six warp. _(the maintainer, 2026-12-09)_
 - **OOT-10** A route on an Ocarina of Time map goes room to room through the doors, on each floor
   the map draws, built from the player's own `oot.o2r`; a locked door names what opens it, as the
   game decides it. _(the maintainer, 2026-12-12, issue #13: "then OoT")_
@@ -66,8 +65,7 @@
   0%. A meter whose capacity reads 0 or less is left out, never shown full. A dungeon's small
   keys below 0 are the game's own "no keys yet" and show as 0. _(the maintainer, 2026-12-17: "If someone has hacked the game, we should be as authentic to
   the game memory data as we can, if they have stats above 999 show it")_
-- **OOT-22** Ref ends with the game's manual, in a manual's order: Backstory, The Story So Far,
-  Characters, How to Play. Backstory and How to Play show from the start. The story has one entry
+- **OOT-22** Ref reads like the game's manual (its pages: OOT-140). Backstory and How to Play show from the start. The story has one entry
   per walkthrough chapter, in its order, each told once its chapter is reached (the chapter
   before it put behind the player, as the walkthrough counts it): a "?" at spoiler level 2 and
   left out at level 1 until then. Each entry tells how the chapter before ended and how this one
@@ -365,3 +363,12 @@
   Each ticks by the event the game sets, once the maps are built with this version. _(with OOT-133)_
 - **OOT-135** Whoever a step names is called the same on the Map's pin as the live person is, so the mark on where Next is
   goes to the one who stands there and never to both. _(the coordinator, 2026-12-26: the core matches the two by name)_
+- **OOT-140** Ref is the game's manual, page by page: Story, Characters, Controls, Songs, Items, Enemies (once the game
+  has its list), Quest status, In dungeons, Secrets, and Child and adult, which isn't named until the Master Sword is
+  pulled. All that Ref said before is on one of them. _(the core's docs/specs/ref-manual.md, 2026-12-26)_
+- **OOT-141** Ref's Items page has only what Link has found, or has had and traded up from: what is still to find is
+  neither shown nor counted there. It says what the item's slot says, so where the game's things are moved it says
+  nothing. _(the lead, 2026-12-26, for the maintainer)_
+- **OOT-142** Controls says every button of the N64 pad that does something, and the moves on it: the back-flip, the
+  side-hop, the dive, pushing a block, letting go of a ladder, the notes of the ocarina. Each is what the game's own code
+  does. _(the lead, 2026-12-26)_

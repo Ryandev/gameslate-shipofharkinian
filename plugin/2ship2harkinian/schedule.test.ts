@@ -87,7 +87,7 @@ describe('Quick Reference (Ocarina melodies + cycle cheat sheets)', () => {
     /* OoT songs live in the OoT pack catalogue; see ../ship-of-harkinian/pack.test.ts */
     it("validates all 12 Majora's Mask songs and Termina cheat cards", () => {
         expect(MM_OCARINA_SONGS).toHaveLength(12);
-        expect(MM_QUICK_REFERENCE_CARDS.length).toBeGreaterThanOrEqual(3);
+        expect(MM_QUICK_REFERENCE_CARDS.map(c => c.id)).toEqual(['cycle_persistence', 'bank_and_smithy']);
         const validNotes = new Set(['A', 'up', 'down', 'left', 'right']);
         for (const song of MM_OCARINA_SONGS) {
             expect(song.notes.length).toBeGreaterThanOrEqual(5);

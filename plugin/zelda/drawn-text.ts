@@ -1,12 +1,14 @@
-import type { Catalogue, Condition, ConditionResult, GameState, ReferenceEntry, SpoilerLevel } from '@gameslate/sdk';
+import type { Catalogue, Condition, ConditionResult, GameState, ManualSection, ReferenceEntry, SpoilerLevel } from '@gameslate/sdk';
 import {
     createEvaluationContext,
     evaluate,
     getActiveChips,
     getMissionReach,
     isMissionSectionWithheld,
+    manualSectionRevealed,
     namesMatcher,
     referenceFound,
+    referenceNow,
     spoilerView,
     unseenNames,
     walkthroughReach,
@@ -25,6 +27,7 @@ function entryText(e: ReferenceEntry): string[] {
     const reward = typeof e.reward === 'string' ? [e.reward] : (e.reward ?? []).map(t => t.text);
     return [
         e.title,
+        e.badge,
         e.summary,
         e.where,
         e.needsText,
@@ -34,6 +37,17 @@ function entryText(e: ReferenceEntry): string[] {
         ...(e.rows ?? []).flatMap(r => [r.label, r.detail]),
     ].filter((s): s is string => s !== undefined);
 }
+
+/** Ref's pages as the core offers them: one with a reveal not met, or not read, isn't there below "Everything". */
+export function offeredPages(cat: Catalogue, state: GameState | null, level: SpoilerLevel): ManualSection[] {
+    const ctx = state ? createEvaluationContext(cat, state) : {};
+    return (cat.manual?.sections ?? []).filter(p =>
+        manualSectionRevealed(p, { result: p.revealWhen && state ? evaluate(p.revealWhen, state, ctx) : 'unknown', showsAll: level === 'all' }));
+}
+
+/** The Reference sections those pages draw. */
+export const sectionsOn = (pages: readonly ManualSection[]): Set<string> =>
+    new Set(pages.flatMap(p => (p.kind === 'onScreen' ? [] : p.kind === 'story' && p.soFar ? [p.ref, p.soFar] : [p.ref])));
 
 export function drawnText(cat: Catalogue, state: GameState, level: SpoilerLevel): string[] {
     const ctx = createEvaluationContext(cat, state);
@@ -69,7 +83,11 @@ export function drawnText(cat: Catalogue, state: GameState, level: SpoilerLevel)
         }
     }
 
-    for (const sec of cat.reference) {
+    /* a page held back takes its name and its section with it; an entry is there while its `when` allows */
+    const pages = offeredPages(cat, state, level);
+    const onPages = sectionsOn(pages);
+    for (const sec of referenceNow(cat.reference, state, ctx).filter(r => onPages.has(r.id))) {
+        add('page', pages.filter(p => p.kind !== 'onScreen' && p.ref === sec.id).map(p => p.title));
         add(`reference section ${sec.id}`, [sec.title, sec.badge, sec.intro]);
         for (const e of sec.entries)
             if (shown(referenceFound(e, state, ctx), e.revealWhen, e.title)) add(`reference ${e.id}`, entryText(e));

@@ -1,4 +1,6 @@
-import type { ReferenceRow } from '@gameslate/sdk';
+import type { ReferenceEntry } from '@gameslate/sdk';
+import type { ControlsText } from '../../zelda/manual.js';
+import { usually } from '../../zelda/modern-pad.js';
 
 /* The Ref page's manual sections (backstory, the story so far, people, items, how to play), in our own words, cut from the git-ignored private/mm/master.md and checked with `gameslate-plugin overlap`. Wiring (reveals) is in manual.ts. */
 export interface ManualText {
@@ -20,11 +22,6 @@ export interface ItemText {
     /** the pin of who gives it, or of its chest, and the map that has it */
     locationId?: string;
     pinId?: string;
-}
-export interface ControlsText {
-    title: string;
-    summary?: string;
-    rows: ReferenceRow[];
 }
 
 export const BACKSTORY_TEXT: Array<{ id: string } & ManualText> = [
@@ -484,40 +481,116 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     },
 };
 
+/** A form's own pad opens with its mask (MM-142). */
+const withMask = (mask: string): ControlsText['ownPad'] => ({ item: mask, revealWhen: { has: mask } });
+
+/* the first entry's rows are on every pad; each other entry is a pad of its own (`ownPad`) */
 export const HOW_TO_PLAY_TEXT: Array<{ id: string } & ControlsText> = [
     {
         id: 'controls',
-        title: 'Controls',
-        summary: 'On the original N64 pad; 2 Ship 2 Harkinian maps these to yours.',
+        title: 'The buttons',
+        summary: 'On the original N64 pad; 2 Ship 2 Harkinian maps these to yours. Each says where it usually is there.',
         rows: [
-            { label: 'Z', detail: 'Lock on to a person or foe; your fairy flies to it.', buttons: ['Z'], short: 'Lock on' },
-            { label: 'A', detail: 'Roll while running.', buttons: ['A'], when: ['running'], short: 'Roll' },
-            { label: 'A, with Z held', detail: 'Push the stick and press it to jump.', buttons: ['A'], with: ['Z'], when: ['with a direction'], short: 'Jump' },
-            { label: 'B', detail: 'Swing your sword.', buttons: ['B'], short: 'Swing your sword' },
-            { label: 'B, held', detail: 'Hold it, then let go, for a spin attack.', buttons: ['B'], when: ['held'], short: 'Spin attack' },
-            { label: 'Control stick', detail: 'Spin it round while swinging for a spin attack.', buttons: ['stick'], short: 'Spin attack, while swinging' },
+            { label: 'Control stick', detail: `Walk or run. ${usually('stick')}`, buttons: ['stick'], short: 'Walk or run' },
+            { label: 'A', detail: `Talk, open, pick up, climb: the word on the screen says which. ${usually('A')}`, buttons: ['A'], short: 'Do what the screen says' },
+            { label: 'Z', detail: `Lock on to a person or foe; your fairy flies to it. ${usually('Z')}`, buttons: ['Z'], short: 'Lock on' },
+            {
+                label: 'C-Left, C-Down and C-Right',
+                detail: `Each holds an item or a mask you choose in the menu. Some forms can’t use them all. ${usually('items')}`,
+                buttons: ['cleft', 'cdown', 'cright'],
+                short: 'Use an item or a mask',
+            },
+            { label: 'C-Up', detail: `Hear your fairy out when she calls; at other times, look around through Link’s eyes. ${usually('cup')}`, buttons: ['cup'], short: 'Your fairy, or look around' },
+            { label: 'Start', detail: `Open the menu: items, map, quest status and masks. ${usually('start')}`, buttons: ['start'], short: 'Open the menu' },
+            { label: 'L', detail: `Show or hide the small map in the corner. ${usually('L')}`, buttons: ['L'], short: 'Small map on or off' },
         ],
     },
     {
-        id: 'moves',
-        title: 'Moves and forms',
-        summary: 'The basic moves, and the Deku Scrub’s own.',
+        id: 'link',
+        title: 'Link',
+        ownPad: {},
         rows: [
-            { label: 'Jump attack', detail: 'Hold Z toward a foe, then A with the sword out.', buttons: ['A'], with: ['Z'], when: ['in battle'] },
+            { label: 'Sword', detail: `B swings it. ${usually('B')}`, buttons: ['B'], short: 'Swing your sword' },
+            { label: 'Shield', detail: `R raises it. ${usually('R')}`, buttons: ['R'], short: 'Raise your shield' },
+            { label: 'Roll', detail: 'A while running.', buttons: ['A'], when: ['running'] },
+            { label: 'Side-hop', detail: 'Hold Z, push the stick sideways and press A to jump aside.', buttons: ['A'], with: ['Z'], when: ['with a direction'] },
             { label: 'Back-flip', detail: 'Hold Z, pull the stick down and press A.', buttons: ['A'], with: ['Z'], when: ['with a direction'] },
-            { label: 'Deku Scrub', detail: 'Hops across water, spins on A, flies from Deku Flowers.' },
+            { label: 'Jump attack', detail: 'Hold Z toward a foe, then A with the sword out.', buttons: ['A'], with: ['Z'], when: ['in battle'] },
+            { label: 'Spin attack', detail: 'Hold B, then let go.', buttons: ['B'], when: ['held'] },
+            { label: 'Quick spin', detail: 'Turn the stick right round while swinging for a spin attack.', buttons: ['stick'], when: ['in battle'], short: 'Spin attack, while swinging' },
+            { label: 'Put your sword away', detail: 'A while you stand still.', buttons: ['A'], when: ['standing still'] },
         ],
     },
     {
-        id: 'three_days',
-        title: 'The three days',
-        summary: 'Everything runs on a clock, and the moon is on its way.',
+        id: 'deku',
+        title: 'Deku Link',
+        summary: 'Skips over water, flies from Deku Flowers, blows bubbles with magic, and plays the Deku Pipes.',
+        /* the first three days are spent as one, before the mask */
+        ownPad: { item: 'deku_mask', revealWhen: { any: [{ has: 'deku_mask' }, { flag: 'form_deku' }] } },
         rows: [
-            { label: 'The clock', detail: 'The bar at the screen’s foot shows the day and the hour.' },
-            { label: 'The moon', detail: 'It lands when the third day ends.' },
-            { label: 'Schedules', detail: 'People keep fixed daily routines; the notebook tracks them.' },
-            { label: 'Owl statues', detail: 'Hit one with a sword to switch it on, then save or warp.' },
-            { label: 'Time songs', detail: 'One slows time; another skips to the next dawn or dusk.' },
+            { label: 'Magic bubble', detail: `Hold B to blow one up, then let go to send it off. It costs magic. ${usually('B')}`, buttons: ['B'], when: ['held'] },
+            { label: 'Guard', detail: `R, against a blow. ${usually('R')}`, buttons: ['R'] },
+            { label: 'Spin', detail: 'A while running spins you into what is ahead.', buttons: ['A'], when: ['running'] },
+            { label: 'Deku Flower', detail: 'Stand on one and hold A to burrow in, then let go: up you shoot, and fly.', buttons: ['A'], when: ['held', 'at the right spot'], short: 'Burrow in, then fly' },
+            { label: 'Stop flying', detail: 'A drops you out of the air.', buttons: ['A'], when: ['flying'] },
+            { label: 'Drop a Deku Nut', detail: 'B lets one fall on what is below, if you have any.', buttons: ['B'], when: ['flying'] },
+            { label: 'Skip over water', detail: 'Run at it and you hop by yourself, five times at most before you sink.' },
+        ],
+    },
+    {
+        id: 'goron',
+        title: 'Goron Link',
+        summary: 'Rolls at speed, pounds switches flat, walks on lava and carries Powder Kegs.',
+        ownPad: withMask('goron_mask'),
+        rows: [
+            { label: 'Punch', detail: `B. The third in a row is a slam. ${usually('B')}`, buttons: ['B'] },
+            { label: 'Guard', detail: `R curls you up against a blow. ${usually('R')}`, buttons: ['R'] },
+            { label: 'Roll', detail: 'Hold A to curl up and go; let go to stop.', buttons: ['A'], when: ['held'] },
+            { label: 'Spikes', detail: 'Keep rolling: at full speed they come out by themselves, and use magic until you slow down.' },
+            { label: 'Goron Pound', detail: 'With A held to stay curled up, and no spikes out, B jumps and pounds the ground.', buttons: ['B'], with: ['A'], short: 'Pound the ground' },
+        ],
+    },
+    {
+        id: 'zora',
+        title: 'Zora Link',
+        summary: 'Swims like a dolphin, sinks to walk the sea bed, throws both arm fins and raises an electric barrier.',
+        ownPad: withMask('zora_mask'),
+        rows: [
+            { label: 'Fight', detail: `B. The third in a row is a kick. ${usually('B')}`, buttons: ['B'], short: 'Punch and kick' },
+            { label: 'Guard', detail: `R, behind your fins. ${usually('R')}`, buttons: ['R'] },
+            { label: 'Throw your fins', detail: 'Hold B, then let go. They come back like boomerangs.', buttons: ['B'], when: ['held'] },
+            { label: 'Jump kick', detail: 'Hold Z toward a foe, then A.', buttons: ['A'], with: ['Z'], when: ['in battle'] },
+            { label: 'Swim fast', detail: 'Hold A in the water.', buttons: ['A'], when: ['held', 'in water'] },
+            { label: 'Sink', detail: 'B while you swim takes you down to walk on the bottom.', buttons: ['B'], when: ['in water'] },
+            { label: 'Swim up', detail: 'A while you walk on the bottom.', buttons: ['A'], when: ['in water'] },
+            { label: 'Electric barrier', detail: 'Hold R in the water. It uses magic.', buttons: ['R'], when: ['held', 'in water'] },
+            { label: 'Barrier on land', detail: 'Hold B as well as R. It uses magic.', buttons: ['B'], with: ['R'], when: ['held'] },
+        ],
+    },
+    {
+        id: 'fierce_deity',
+        title: 'Fierce Deity Link',
+        summary: 'Only in a boss’s room.',
+        ownPad: withMask('fierce_deity_mask'),
+        rows: [
+            { label: 'Great sword', detail: `B swings it. ${usually('B')}`, buttons: ['B'], short: 'Swing the great sword' },
+            { label: 'Sword beams', detail: 'Hold Z to lock on, then B: each swing throws one, while you have magic.', buttons: ['B'], with: ['Z'], when: ['in battle'] },
+            { label: 'Roll', detail: 'A while running.', buttons: ['A'], when: ['running'] },
+            { label: 'Jump attack', detail: 'Hold Z toward a foe, then A.', buttons: ['A'], with: ['Z'], when: ['in battle'] },
         ],
     },
 ];
+
+/** The rule the whole game runs on. */
+export const THREE_DAYS_TEXT: ReferenceEntry = {
+    id: 'how_three_days',
+    title: 'The three days',
+    summary: 'Everything runs on a clock, and the moon is on its way.',
+    rows: [
+        { label: 'The clock', detail: 'The bar at the screen’s foot shows the day and the hour.' },
+        { label: 'The moon', detail: 'It lands when the third day ends.' },
+        { label: 'Schedules', detail: 'People keep fixed daily routines; the notebook tracks them.' },
+        { label: 'Owl statues', detail: 'Hit one with a sword to switch it on, then save or warp.' },
+        { label: 'Time songs', detail: 'One slows time; another skips to the next dawn or dusk.' },
+    ],
+};

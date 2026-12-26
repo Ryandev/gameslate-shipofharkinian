@@ -13,6 +13,7 @@ import {
     type SpoilerView,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
+import { alwaysDrawn } from '../testing/always-drawn.js';
 import { NAMED_FROM_THE_START } from '../testing/named-from-the-start.js';
 import { drawnText, linesNaming } from '../zelda/drawn-text.js';
 import { decodeTwoShipSnapshot } from './decode.js';
@@ -163,5 +164,5 @@ describe('MM-95: a side quest is named once Link could first hear of it', () => 
 
 describe('MM-18: the contract', () => {
     it('lists no always-drawn text giving a gated name away', () =>
-        expect(spoilerProblems(cat, { allowedNames: NAMED_FROM_THE_START })).toEqual([]));
+        expect(spoilerProblems(alwaysDrawn(cat), { allowedNames: NAMED_FROM_THE_START })).toEqual([]));
 });

@@ -15,11 +15,16 @@ const PAD = 'n64';
 const BUTTON_WORDS: ReadonlyArray<readonly [RegExp, ...string[]]> = [
     [/\bControl stick\b|\bthe stick\b/, 'stick'],
     [/\bC buttons\b/, 'C'],
+    [/\bC-Left\b/, 'cleft'],
+    [/\bC-Down\b/, 'cdown'],
+    [/\bC-Right\b/, 'cright'],
+    [/\bC-Up\b/, 'cup'],
     [/\bStart\b/, 'start'],
     [/\bA\b/, 'A'],
     [/\bB\b/, 'B'],
     [/\bZ\b/, 'Z'],
     [/\bR\b/, 'R'],
+    [/\bL\b/, 'L'],
 ];
 
 /** The words that say a button is held. */
@@ -40,30 +45,33 @@ interface PadNotes {
 const GAMES: Readonly<Record<string, PadNotes>> = {
     'ship-of-harkinian': {
         sets: ['shared'],
-        heldWith: { 'how_moves/Jump attack': ['Z'] },
-        /* a jump at a ledge, climbing and pushing are about no button; no source in the repo's record
-         * says which does the back-flip, side-hop or dive (README); the ocarina is a C button's item */
-        withoutButtons: [
-            'how_moves/Jump',
-            'how_moves/Backflip',
-            'how_moves/Side-hop',
-            'how_moves/Climb',
-            'how_moves/Swim',
-            'how_moves/Push and pull',
-            'how_ocarina',
-        ],
+        heldWith: {
+            'how_moves/Jump attack': ['Z'],
+            'how_moves/Backflip': ['Z'],
+            'how_moves/Side-hop': ['Z'],
+            'how_moves/Stab from cover': ['R'],
+        },
+        /* the push itself, once the block is gripped */
+        unjoined: { 'how_moves/Push and pull': ['stick'] },
+        /* a jump at a ledge is about no button, nor is where songs come from */
+        withoutButtons: ['how_moves/Jump', 'how_ocarina/Learn songs', 'how_ocarina/Marked spots'],
     },
     '2ship2harkinian': {
-        sets: ['shared'],
+        sets: ['how_link', 'how_deku', 'how_goron', 'how_zora', 'how_fierce_deity'],
         heldWith: {
-            'how_controls/A, with Z held': ['Z'],
-            'how_moves/Jump attack': ['Z'],
-            'how_moves/Back-flip': ['Z'],
+            'how_link/Side-hop': ['Z'],
+            'how_link/Back-flip': ['Z'],
+            'how_link/Jump attack': ['Z'],
+            'how_goron/Goron Pound': ['A'],
+            'how_zora/Jump kick': ['Z'],
+            'how_zora/Barrier on land': ['R'],
+            'how_fierce_deity/Sword beams': ['Z'],
+            'how_fierce_deity/Jump attack': ['Z'],
         },
         /* pushed one way, which their `when` says */
-        unjoined: { 'how_controls/A, with Z held': ['stick'], 'how_moves/Back-flip': ['stick'] },
-        /* no `when` word says a form, and without one A would read as the Deku Scrub's */
-        withoutButtons: ['how_moves/Deku Scrub', 'how_three_days'],
+        unjoined: { 'how_link/Side-hop': ['stick'], 'how_link/Back-flip': ['stick'] },
+        /* what comes by itself */
+        withoutButtons: ['how_deku/Skip over water', 'how_goron/Spikes'],
     },
 };
 
@@ -127,6 +135,26 @@ describe('how to play on the pad', () => {
             }
             const loose = rows.filter(({ words, row }) => HOLDING.test(words) && !row.with && !row.when?.includes('held'));
             expect(loose.map(r => r.at)).toEqual(game.notHeld ?? []);
+        });
+
+        /* as the port sets a pad up; the words are written out here, not taken from the pack */
+        it('PAD-03: says of every button it uses where that is on a modern pad', () => {
+            const USUALLY: Record<string, string> = {
+                stick: 'the left stick',
+                A: 'the bottom face button',
+                B: 'the right face button',
+                Z: 'the left trigger',
+                R: 'the right trigger',
+                L: 'the left bumper',
+                start: 'Start, or the button called Menu or Options',
+                cup: 'the right stick, pushed up',
+                cleft: 'the right stick, pushed that way',
+                cdown: 'the right stick, pushed that way',
+                cright: 'the right stick, pushed that way',
+            };
+            for (const { set, byButton } of everyPad(pack))
+                for (const [button, uses] of byButton)
+                    expect(uses.map(u => u.detail).join(' '), `${set.id}, ${button}`).toContain(`Usually ${USUALLY[button]}.`);
         });
 
         it('PAD-02: gives no button two uses in the same words', () => {

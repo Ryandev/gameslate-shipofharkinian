@@ -215,7 +215,7 @@ export const GUIDE_REFERENCE: ReferenceSection[] = [
     {
         id: 'secrets',
         title: 'Secrets',
-        intro: 'Optional, but worth the detour. Tap one to see where it is.',
+        intro: 'Optional, but worth the detour.',
         entries: secrets,
     },
 ];

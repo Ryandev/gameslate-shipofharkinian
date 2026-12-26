@@ -1,10 +1,16 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
-import { DUNGEON_FINDS } from './carried.js';
-import { GUIDE_REFERENCE, usesOf } from './guide-reference.js';
-import { QUEST_ITEMS, QUEST_STATUS } from './quest-status.js';
+import { CARRIED_GUIDE, DUNGEON_FINDS } from './carried.js';
+import { GUIDE_REFERENCE, ITEM_GUIDE, usesOf } from './guide-reference.js';
+import { asPlainQuest } from './master-quest.js';
+import { QUEST_STATUS } from './quest-status.js';
 import { MANUAL } from './manual.js';
+import { STORY_SECTION_ID } from '../../zelda/manual.js';
 import { TIME_SKIPPED } from './reveals.js';
+import { anyFound, foundOnes, type ManualPage } from '../../zelda/manual-pages.js';
 import { placesAsMade } from '../../zelda/moved.js';
+
+/** What each inventory slot opens. */
+export const ITEM_SHEETS: ReferenceEntry[] = asPlainQuest([...ITEM_GUIDE, ...CARRIED_GUIDE]);
 
 /* Ocarina buttons as glyph names the generic sequence renderer understands. */
 const SONGS: Array<{
@@ -119,28 +125,29 @@ const songEntry = (s: (typeof SONGS)[number]): ReferenceEntry => ({
     revealWhen: { has: s.id },
 });
 
-/* the quest screen first, as the game lays it out; then what it has no page for */
+/** What the inventory's slots open, in the same words, each once it's found (OOT-141). */
+const FOUND: ReferenceSection = {
+    id: 'found_items',
+    title: 'Items you’ve found',
+    intro: 'What each thing you have is for.',
+    /* a count would say how many are still to find */
+    badge: '',
+    entries: foundOnes(ITEM_SHEETS),
+};
+
+/* a page of Ref each (manual-pages.ts says which) */
 const pages: ReferenceSection[] = [
-    ...QUEST_STATUS,
     {
         id: 'songs',
-        title: 'Ocarina Other Songs',
-        defaultOpen: true,
-        slots: { columns: 6 },
-        entries: SONGS.filter(s => !s.warp).map(songEntry),
+        title: 'Ocarina Songs',
+        intro: 'Songs for the ocarina. The last six warp: each takes you to a place of its own.',
+        entries: [...SONGS.filter(s => !s.warp), ...SONGS.filter(s => s.warp)].map(songEntry),
     },
-    {
-        id: 'warp_songs',
-        title: 'Ocarina Warp Songs',
-        slots: { columns: 6 },
-        entries: SONGS.filter(s => s.warp).map(songEntry),
-    },
-    QUEST_ITEMS,
+    QUEST_STATUS,
     DUNGEON_FINDS,
     ...GUIDE_REFERENCE,
     {
-        id: 'age_items',
-        /* always drawn: Link growing up is the seven-year skip, so the heading doesn't say it */
+        id: 'ages',
         title: 'Who Can Use What',
         entries: [
             {
@@ -162,12 +169,6 @@ const pages: ReferenceSection[] = [
                     },
                 ],
             },
-        ],
-    },
-    {
-        id: 'time_travel',
-        title: 'Temple of Time',
-        entries: [
             {
                 id: 'switching',
                 title: 'Travelling through time',
@@ -195,5 +196,20 @@ const pages: ReferenceSection[] = [
  * the people, so what they say of where one lives stays. */
 export const reference: ReferenceSection[] = [
     ...pages.map(s => ({ ...s, entries: placesAsMade(s.entries) })),
+    FOUND,
     ...MANUAL,
+];
+
+/** Ref page by page (OOT-140). Growing up is the second half's twist, so its page has no name before it. */
+export const PAGES: ManualPage[] = [
+    { id: 'story', title: 'Story', kind: 'story', ref: 'backstory', soFar: STORY_SECTION_ID },
+    { id: 'characters', title: 'Characters', kind: 'people', ref: 'people' },
+    { id: 'controls', title: 'Controls', kind: 'controls', ref: 'how_to_play' },
+    { id: 'songs', title: 'Songs', kind: 'moves', ref: 'songs' },
+    { id: 'items', title: 'Items', kind: 'items', ref: FOUND.id, revealWhen: anyFound(FOUND.entries) },
+    { id: 'enemies', title: 'Enemies', kind: 'bestiary' },
+    { id: 'quest_status', title: 'Quest status', kind: 'items', ref: 'quest_status' },
+    { id: 'dungeons', title: 'In dungeons', kind: 'items', ref: 'dungeon_finds' },
+    { id: 'secrets', title: 'Secrets', kind: 'items', ref: 'secrets' },
+    { id: 'ages', title: 'Child and adult', kind: 'items', ref: 'ages', revealWhen: TIME_SKIPPED },
 ];
