@@ -80,6 +80,8 @@ export const CARRIED_LAYOUT: CatalogueLayout = {
     id: 'carried',
     title: 'Carrying now',
     columns: 6,
+    /* only what is in hand is drawn, so a total would always read full */
+    count: false,
     slots: CARRIED.map(whileHeld),
 };
 

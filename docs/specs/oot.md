@@ -250,8 +250,9 @@
   _(the maintainer's session, 2026-12-25)_
 - **OOT-87** Everything Link can hold is a slot or a card on Items or an entry in Ref, never a plain row that opens
   nothing. What he carries for a while (the trade items, the masks, letters, eggs, fish, Blue Fire) is in "Carrying
-  now" only while held. Each slot opens what the thing is for and where it came from. _(the maintainer's
-  session, 2026-12-25)_
+  now" only while held, with no total beside its name: a total of what is in hand always reads full. Each slot
+  opens what the thing is for and where it came from. _(the maintainer's session, 2026-12-25; no total: the
+  coordinator, 2026-12-26)_
 - **OOT-88** With none held, the Small Keys, Boss Key, Dungeon Map and Compass cards, and the counts of keys
   found, say so ("No", "0") at the middle spoiler level: none is a "?". The names Boss Key, Dungeon Map and Compass
   are kept back nowhere else at that level either, the title screen and file select included. _(the maintainer's session,

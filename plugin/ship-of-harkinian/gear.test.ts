@@ -68,6 +68,10 @@ describe('OOT-87: what is drawn', () => {
         expect(drawn('carried', save({ invItems: bag(...held.map(codeOf)) }))).toEqual(held);
     });
 
+    it('what is in hand for a while has no total beside its name, and what is kept has one (core ITEMS-81)', () => {
+        expect(GRIDS.map(id => gridOf(id).count !== false)).toEqual([true, true, false]);
+    });
+
     const LONG_SWORD = 0x0004;
     it.each([
         ['neither', {}, 'biggoron_sword'],

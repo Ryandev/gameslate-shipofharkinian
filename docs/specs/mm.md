@@ -244,8 +244,9 @@
 - **MM-83** What Link carries is on Items as slots, each opening what it does, where it came from, what that took,
   and Show on map where there's a pin: Items in the order of the game's own screen, Equipment with one slot for
   the sword and one for the shield, whichever is held, and Carrying now for what is traded on, delivered or
-  poured out, drawn only while held. A slot not yet found follows the spoiler setting, as the masks do.
-  _(the coordinator, 2026-12-25, inventory review: the plain Gear rows open nothing)_
+  poured out, drawn only while held and with no total beside its name. A slot not yet found follows the spoiler
+  setting, as the masks do. _(the coordinator, 2026-12-25, inventory review: the plain Gear rows open nothing; no
+  total, 2026-12-26)_
 - **MM-84** Nothing stands on Items twice. In a temple the Boss Key, the Dungeon Map and the Compass are cards, each
   opening its own chest with Show on map, and are not rows of Gear as well; Ref says what each is for. The Map and
   Compass tick by being held, which the Song of Time leaves, the Boss Key by its chest, which it shuts. A bottle is

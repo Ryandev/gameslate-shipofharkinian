@@ -212,6 +212,8 @@ const GEAR_LAYOUTS: CatalogueLayout[] = [
         id: 'carried',
         title: 'Carrying now',
         columns: 6,
+        /* only what is in hand is drawn, so a total would always read full */
+        count: false,
         slots: [
             ...Object.keys(CARRIED).map(whileHeld),
             /* half a song, until the other half is learnt */

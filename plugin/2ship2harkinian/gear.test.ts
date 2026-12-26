@@ -48,6 +48,10 @@ describe('MM-83: every thing carried has a slot', () => {
         expect([...new Set(canHold)].filter(id => !shown.has(id))).toEqual([]);
     });
 
+    it('what is in hand for a while has no total beside its name, and what is kept has one (core ITEMS-81)', () => {
+        expect(GEAR.map(id => gridOf(id).count !== false)).toEqual([true, true, false]);
+    });
+
     it.each(GEAR)('each slot of %s opens what it does and where it came from', id => {
         const told = gridOf(id)
             .slots.flatMap(slotItemIds)
