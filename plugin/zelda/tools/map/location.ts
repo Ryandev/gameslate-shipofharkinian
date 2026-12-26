@@ -8,6 +8,7 @@ import type { Affine } from './affine.js';
 import { bossPins } from './boss-pins.js';
 import { calibrationLandmarks, pickCalibrationTriple } from './calibration.js';
 import { foggedDrawing, layerDrawing, shadedDrawing } from './floorplan.js';
+import { onClearSpot } from './clear-spot.js';
 import { cellRooms, layerFog, pinOnLayer } from './fog.js';
 import type { LayerFog } from './fog.js';
 import { sceneGeometry } from './geometry.js';
@@ -18,6 +19,7 @@ import { nameFloors, roomFloors } from './floor-names.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
 import { isWalkedExit, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
+import { mmGivenHearts } from './mm-given-hearts.js';
 import { roomOf } from './floors.js';
 import type { Triangle } from './floors.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
@@ -210,10 +212,22 @@ function layersFor({ data }: Ctx, layers: readonly BuiltLayer[], { cell, world }
 const layerOf = (ctx: Ctx, layers: readonly BuiltLayer[], at: WayOutPlace): BuiltLayer | undefined =>
     layerForPin(layersFor(ctx, layers, at), at.world);
 
+/* what somebody gives, whose own pin is already where they stand */
+function givenPins({ game, spec, data }: Ctx): MapLandmark[] {
+    const setups = [data.actors, ...(data.springActors ? [data.springActors] : [])];
+    return game === 'mm' ? mmGivenHearts(spec.id, setups) : [];
+}
+
 function placeSceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): void {
     for (const pin of [...sceneWidePins(ctx, layers), ...roomBoundPins(ctx)]) {
         const on = layerOf(ctx, layers, pin);
         on?.layer.landmarks.push(pinOnLayer(pin, on.fog));
+    }
+    for (const pin of givenPins(ctx)) {
+        const on = layerOf(ctx, layers, pin);
+        if (!on) continue;
+        const beside = onClearSpot(pin, { affine: on.affine, marks: on.layer.landmarks, margin: PIN_MARGIN });
+        on.layer.landmarks.push(pinOnLayer(beside, on.fog));
     }
 }
 

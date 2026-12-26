@@ -382,3 +382,9 @@
 - **MM-150** The chat's questions name no boss outside the boss's own lair, as Missions doesn't (MM-18): at Great Bay Coast a
   new save was offered "Calm Great Bay & defeat Gyorg". A temple's question says the task, not the remains, which the app
   holds back until they are won, so it is there to ask while the temple is still to do. _(the lead, 2026-12-26)_
+- **MM-160** A Piece of Heart somebody gives, or a game is won for, has a mark beside whoever gives it, named for it
+  ("Piece of Heart: The bank"), which ticks as its row on Items' list does and opens from it. It follows the marks of the
+  hearts that lie about, their spoiler rules and switch included. Never one mark on another: two stories at one
+  grandmother are two marks. What could be had at several places (a postbox, Keaton's grass) has one, in the place its row
+  names. The frogs' choir is marked where it gathers in spring. The Gossip Stones' has none, for it comes from whichever of
+  four grottos is sung to last; the list of those without only gets shorter. _(the lead, 2026-12-26)_

@@ -17,6 +17,8 @@ export interface SceneData {
     actors: Map<number, ActorSpawn[]>;
     /** room number → its actors in the other setups the player walks in (`PLAYED_SETUPS`) */
     otherSetupActors: Map<number, ActorSpawn[]>;
+    /** room number → its actors in the scene the place becomes in spring; undefined where it never does */
+    springActors?: Map<number, ActorSpawn[]>;
     /** the scene's doors between rooms (its transition actors) */
     transitionActors: TransitionActor[];
     /** where the player may enter the scene */
@@ -125,6 +127,17 @@ export function readActorLists(base: O2rArchive, game: ZeldaGame, sceneKey: stri
     });
 }
 
+/* a place whose map is the winter's, and somebody in it only in spring: the same ground, in a scene of its own */
+const IN_SPRING: Readonly<Record<string, string>> = { Z2_10YUKIYAMANOMURA: 'Z2_10YUKIYAMANOMURA2' };
+
+function springActorsOf(base: O2rArchive, game: ZeldaGame, sceneKey: string): Map<number, ActorSpawn[]> | undefined {
+    const spring = IN_SPRING[sceneKey];
+    const dir = spring && sceneFolder(base, spring);
+    if (!dir) return undefined;
+    const { rooms } = readSceneCommands(mustRead(base, `${dir}${spring}`), game);
+    return new Map(rooms.map((room, n) => [n, readSceneCommands(mustRead(base, room), game).actors]));
+}
+
 /** Undefined when the archive has no such scene. */
 export function readSceneData(
     base: O2rArchive,
@@ -154,10 +167,12 @@ export function readSceneData(
         roomBoxes.set(n, box);
         roomVertices.set(n, verticesByPlace(vertices));
     });
+    const springActors = springActorsOf(base, game, sceneKey);
     return {
         collision: readCollision(mustRead(base, scene.collision)),
         actors,
         otherSetupActors,
+        ...(springActors ? { springActors } : {}),
         transitionActors: scene.transitionActors,
         starts: scene.starts,
         spawns: scene.spawns,
