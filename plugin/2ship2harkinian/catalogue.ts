@@ -44,6 +44,7 @@ import { itemEntries, mmManual } from './manual.js';
 import { BOMB_BAG_SIZES, QUIVER_SIZES, SIZE_SETS, WALLET_SIZES } from './sizes.js';
 import { SKULLTULA_SET } from './skulltulas.js';
 import { ENTERED_GREAT_BAY_COAST, ENTERED_SWAMP, getChapterReveal, walkthrough } from './walkthrough.js';
+import { mmWayOn } from './way-on.js';
 import {
     METER_COUNTERS,
     MM_CHESTS_SET,
@@ -595,6 +596,8 @@ const reference: ReferenceSection[] = [
     })),
 ];
 
+const WAY_ON = mmWayOn(items);
+
 /** Ref page by page (MM-140). */
 const SONG_ENTRIES = reference.find(s => s.id === 'songs')?.entries ?? [];
 const PAGES: ManualPage[] = [
@@ -607,6 +610,7 @@ const PAGES: ManualPage[] = [
     { id: 'masks', title: 'Masks', kind: 'items', ref: FOUND_MASKS.id, revealWhen: anyFound(FOUND_MASKS.entries) },
     { id: 'items', title: 'Items', kind: 'items', ref: FOUND_ITEMS.id, revealWhen: anyFound(FOUND_ITEMS.entries) },
     { id: 'enemies', title: 'Enemies', kind: 'bestiary', revealWhen: MM_ANY_FOE_MET },
+    { id: 'way_on', title: 'The way on', kind: 'obstacles', ref: WAY_ON.id },
     { id: 'temples', title: 'In temples', kind: 'items', ref: 'temple_finds' },
     { id: 'bank_and_smithy', title: 'Bank and smithy', kind: 'items', ref: 'bank_and_smithy' },
 ];
@@ -716,6 +720,8 @@ export const catalogue: Catalogue = withManual({
         ...reference.map(s => ({ ...s, entries: placesAsMade(s.entries) })),
         FOUND_MASKS,
         FOUND_ITEMS,
+        /* what opens the way is the same wherever the game's things are, so it stays as it is */
+        WAY_ON,
         ...mmManual({ main: missions.filter(m => m.group === 'main'), giantsMet: GIANTS_MET }),
     ],
     itemGuide: [...maskSheets, ...remainsSheets, ...itemSheets],

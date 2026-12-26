@@ -8,6 +8,7 @@ import { MANUAL } from './manual.js';
 import { OOT_ON_SCREEN } from './on-screen.js';
 import { STORY_SECTION_ID } from '../../zelda/manual.js';
 import { TIME_SKIPPED } from './reveals.js';
+import { WAY_ON } from './way-on.js';
 import { anyFound, anyNamed, foundOnes, type ManualPage } from '../../zelda/manual-pages.js';
 import { placesAsMade } from '../../zelda/moved.js';
 import { onScreenPage } from '../../zelda/on-screen-page.js';
@@ -201,6 +202,8 @@ const pages: ReferenceSection[] = [
 export const reference: ReferenceSection[] = [
     ...pages.map(s => ({ ...s, entries: placesAsMade(s.entries) })),
     FOUND,
+    /* what opens the way is the same wherever the game's things are, so it stays as it is */
+    WAY_ON,
     ...MANUAL,
 ];
 
@@ -219,6 +222,7 @@ export const PAGES: ManualPage[] = [
     { id: 'items', title: 'Items', kind: 'items', ref: FOUND.id, revealWhen: anyFound(FOUND.entries) },
     { id: 'quest_status', title: 'Quest status', kind: 'items', ref: 'quest_status', revealWhen: QUEST_STATUS_BEGUN },
     { id: 'enemies', title: 'Enemies', kind: 'bestiary', revealWhen: OOT_ANY_FOE_MET },
+    { id: 'way_on', title: 'The way on', kind: 'obstacles', ref: WAY_ON.id },
     { id: 'dungeons', title: 'In dungeons', kind: 'items', ref: 'dungeon_finds' },
     { id: 'secrets', title: 'Secrets', kind: 'items', ref: 'secrets' },
     { id: 'ages', title: 'Child and adult', kind: 'items', ref: 'ages', revealWhen: TIME_SKIPPED },

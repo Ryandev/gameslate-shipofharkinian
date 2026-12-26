@@ -357,7 +357,7 @@
 - **MM-139** Its card says where it is met, as OOT-139: a boss's lair as its temple, and a dungeon by name only where Link
   has been to it by then, the Moon and the pirates' fortress among them. _(with OOT-139, 2026-12-26)_
 - **MM-140** Ref is the game's manual, page by page: Story, Characters, Controls, On screen, The three days, Songs, Masks, Items,
-  Enemies, In temples, and Bank and smithy. All that Ref said before is on one of them.
+  Enemies, The way on, In temples, and Bank and smithy. All that Ref said before is on one of them.
   Songs is there from the first song and Enemies from the first part of Termina reached; the tab's name and each page's first line are as OOT-140. _(with OOT-140, 2026-12-26)_
 - **MM-141** Ref's Masks and Items pages have only what Link holds, in the words of the thing's own slot, as OOT-141.
   _(with OOT-141, 2026-12-26)_
@@ -366,3 +366,7 @@
   2026-12-26)_
 - **MM-143** Ref's On screen page, as OOT-143, on a picture of South Clock Town on the first day from the player's own
   `mm.o2r`: the sword on B, and the three-day clock with what each of its parts tells. _(with OOT-143, 2026-12-26)_
+- **MM-144** Ref has a page "The way on", after Enemies, as OOT-144. Here the forms count as things owned, for Link can put
+  any mask of his on. Locked doors never say "Open to you", and a block with a sun on it only for Light Arrows, for not every one
+  has a beam to turn on it. What is met first in the mountains, at sea or in Ikana waits for that chapter. _(with OOT-144,
+  2026-12-26)_
