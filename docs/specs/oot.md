@@ -269,8 +269,8 @@
   however full a count is. A side quest there ticks by the game's own record of the place, where it keeps one, and never
   by a mask or a prize that came from somewhere else. _(the coordinator, 2026-12-25, randomizer audit)_
 - **OOT-92** In a randomizer or a Boss Rush no list, item sheet or Quest entry gives a Where, a Show on map, or what
-  getting the thing takes: the game's own places aren't this file's. Quest still says what a thing does. An item's
-  sheet is its name and its tick alone. The Pieces of Heart card opens nothing. People keep their place. In the
+  getting the thing takes: the game's own places aren't this file's. Quest leaves out an entry that says how a thing
+  is got (OOT-128). An item's sheet is its name and its tick alone. The Pieces of Heart card opens nothing. People keep their place. In the
   plain game all of it is as it was. _(the coordinator, 2026-12-25, randomizer audit)_
 - **OOT-93** In a randomizer the Gold Skulltulas card counts the spiders beaten, by their own flags, as its list
   does, and not the tokens held. The House of Skulltula's rewards go by the tokens held, in every file. _(the coordinator, 2026-12-25: "count the spiders' own flags in a randomizer")_
@@ -339,3 +339,6 @@
 - **OOT-127** Two ways out to the same place that meet (a path, and the river beside it) are one opening, and have one
   pin. Ways to one place that stand apart, as two doors of a shop do, keep a pin each. _(a player's-eye review,
   2026-12-26: "Exit to Zora's River" twice, almost on one spot, in Hyrule Field)_
+- **OOT-128** Nothing is drawn twice in Ref, Items, Missions or a list, whether the save says its things are where the game
+  put them, says they aren't, says nothing of it, or isn't read at all; where it says nothing, or isn't read, what is
+  drawn is the plain game's. _(the coordinator, 2026-12-26: the demo drew 12 medallions of 6)_

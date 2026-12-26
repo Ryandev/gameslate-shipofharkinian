@@ -334,3 +334,5 @@
   its colliders or a named piece of the game's code. One said to do nothing has no damage and no effect there, a hookshot
   said to pull has the flag for it, and an "only" leaves no other weapon that hurts. An enemy that
   dodges shots, or turns hard and soft as it moves, has a note of when its claims hold. _(the lead's brief, 2026-12-25)_
+- **MM-130** As OOT-128: nothing is drawn twice, and a save not read, or one that doesn't say, draws the plain game's rows.
+  _(with OOT-128, 2026-12-26)_

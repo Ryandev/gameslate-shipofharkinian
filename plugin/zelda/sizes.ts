@@ -1,5 +1,5 @@
 import type { CollectibleEntry, Condition } from '@gameslate/sdk';
-import { anywhere } from './moved.js';
+import { anywhere, OFF_THE_TITLE } from './moved.js';
 
 /*
  * The sizes of what an upgrade makes bigger (a wallet, a quiver, a bag), as the rows of a list. The save
@@ -35,7 +35,7 @@ export const anySize = (counter: string, all: readonly Size[]): CollectibleEntry
  * Two sizes and the two who give them in either order: the first giver's row is the smaller size's,
  * unless the second has given theirs and the first hasn't. Then they change places, so the size still to
  * get names the one still to visit. `read` is met where the givers' flags can be told: without them the
- * usual order is drawn, and not both.
+ * usual order is drawn, and not both; nor on the title screen, where no flag is read.
  */
 export function eitherOrder(
     counter: string,
@@ -43,7 +43,7 @@ export function eitherOrder(
     [first, second]: [Giver, Giver],
     read?: Condition,
 ): CollectibleEntry[] {
-    const swapped: Condition = { all: [...(read ? [read] : []), second.given, { not: first.given }] };
+    const swapped: Condition = { all: [OFF_THE_TITLE, ...(read ? [read] : []), second.given, { not: first.given }] };
     const usual: Condition = { not: swapped };
     const other = (size: Size, told: Told): CollectibleEntry => {
         const row = sizeRow(counter, size, told);

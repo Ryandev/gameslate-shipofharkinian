@@ -149,7 +149,7 @@ panels:
 - **Can be wrong:** in a randomizer that shuffles entrances, "Exit to …" and a route name where a door leads in the plain game.
 - **Can be wrong:** in a randomizer that plays some dungeons as Master Quest's, the Map draws the plain game's chests, spiders and enemies in them.
 - **Can be wrong:** where the enemies are shuffled, an enemy's pin is the plain game's. The live ones are read from the game.
-- **Not supported:** randomizer files (the maintainer, 2026-12-12). One is told as a randomizer (OOT-90), and the walkthrough is hidden. A pin ticks by its own flag alone (OOT-53, OOT-91), the lists, the item sheets and Quest give no place (OOT-86, OOT-92), and Gold Skulltulas counts the spiders beaten (OOT-93). A Boss Rush steps back the same way, and isn't called shuffled (`isMoved`, `decode.ts`; `zelda/moved.ts`). Not watched in play.
+- **Not supported:** randomizer files (the maintainer, 2026-12-12). One is told as a randomizer (OOT-90), and the walkthrough is hidden. A pin ticks by its own flag alone (OOT-53, OOT-91), the lists, the item sheets and Quest give no place, so Quest leaves out the songs and whatever else it would place (OOT-86, OOT-92), and Gold Skulltulas counts the spiders beaten (OOT-93). A Boss Rush steps back the same way, and isn't called shuffled (`isMoved`, `decode.ts`; `zelda/moved.ts`). Not watched in play.
 - **Not supported:** builds other than Ship of Harkinian 9.1.2 and 9.3.3 on Linux x64 and the N64 US 1.2 ROM (`CZLE.2`): US 1.0/1.1 ROMs and Windows SoH builds are not yet probed.
 
 ## Verification

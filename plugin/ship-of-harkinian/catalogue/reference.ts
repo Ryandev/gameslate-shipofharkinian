@@ -4,7 +4,7 @@ import { GUIDE_REFERENCE, usesOf } from './guide-reference.js';
 import { QUEST_ITEMS, QUEST_STATUS } from './quest-status.js';
 import { MANUAL } from './manual.js';
 import { TIME_SKIPPED } from './reveals.js';
-import { asMadeOrMoved } from '../../zelda/moved.js';
+import { placesAsMade } from '../../zelda/moved.js';
 
 /* Ocarina buttons as glyph names the generic sequence renderer understands. */
 const SONGS: Array<{
@@ -191,12 +191,9 @@ const pages: ReferenceSection[] = [
     },
 ];
 
-/* these say how a thing is got in their summary too, and not in a file that moves it */
-const SAID_WHERE_MOVED: Readonly<Record<string, string>> = { biggoron: 'The strongest two-handed blade.' };
-
 /* The manual's sections after the game's own pages: backstory, story, people, how to play. Nothing in a file moves
  * the people, so what they say of where one lives stays. */
 export const reference: ReferenceSection[] = [
-    ...pages.map(s => ({ ...s, entries: s.entries.flatMap(e => asMadeOrMoved(e, SAID_WHERE_MOVED[e.id])) })),
+    ...pages.map(s => ({ ...s, entries: placesAsMade(s.entries) })),
     ...MANUAL,
 ];

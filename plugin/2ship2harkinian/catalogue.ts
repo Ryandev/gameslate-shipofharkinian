@@ -22,7 +22,7 @@ import {
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { BOTTLE_SET } from './bottles.js';
-import { asMade, asMadeOrMoved, NOT_MOVED } from '../zelda/moved.js';
+import { asMade, NOT_MOVED, placesAsMade } from '../zelda/moved.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
 import { HEARTS_FROM_PIECES, HEARTS_SET } from './heart-containers.js';
 import { PIECES_OF_HEART } from './hearts.js';
@@ -679,7 +679,7 @@ export const catalogue: Catalogue = {
     ],
     /* the manual's sections after the game's own pages (backstory, story, people, how to play) */
     reference: [
-        ...reference.map(s => ({ ...s, entries: s.entries.flatMap(e => asMadeOrMoved(e)) })),
+        ...reference.map(s => ({ ...s, entries: placesAsMade(s.entries) })),
         ...mmManual({ main: missions.filter(m => m.group === 'main'), giantsMet: GIANTS_MET }),
     ],
     itemGuide: asMade([...maskGuide, ...remainsGuide, ...itemEntries(items)]),
