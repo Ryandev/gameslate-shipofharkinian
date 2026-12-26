@@ -1,5 +1,6 @@
-import type { MapLandmark } from '@gameslate/sdk';
+import type { Condition, MapLandmark } from '@gameslate/sdk';
 import { cellId, mmSavedSwitchSetBy } from '../../live.js';
+import { NOT_MOVED } from '../../moved.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import type { ActorSpawn } from './scene-commands.js';
 
@@ -16,15 +17,18 @@ const MUSHROOM = 0x7f; // any other is only a smell
 const EN_ZORAEGG = 0x1f5;
 const EGG_TO_TAKE = 0; // the others are those in the laboratory's tank
 
+/* a randomizer hands these out anywhere, so there what Link holds says nothing of this spot (MM-91) */
+const heldAsMade = (item: string): Condition => ({ all: [NOT_MOVED, { has: item }] });
+
 type Named = Pick<MapLandmark, 'id' | 'label' | 'collectedBy'>;
 
 function thingOf(scene: number, room: number, { id, params }: ActorSpawn): Named | undefined {
     switch (id & MM_ACTOR_ID_MASK) {
         case DM_CHAR02:
-            return { id: 'ocarina', label: 'Ocarina of Time', collectedBy: { has: 'ocarina_of_time' } };
+            return { id: 'ocarina', label: 'Ocarina of Time', collectedBy: heldAsMade('ocarina_of_time') };
         case EN_SEKIHI:
             return (params & 0xf) === MIKAUS_GRAVE
-                ? { id: 'mikaus_grave', label: 'Zora Mask: where Mikau is laid to rest', collectedBy: { has: 'zora_mask' } }
+                ? { id: 'mikaus_grave', label: 'Zora Mask: where Mikau is laid to rest', collectedBy: heldAsMade('zora_mask') }
                 : undefined;
         case OBJ_KINOKO:
             /* it grows back, so nothing ticks it */

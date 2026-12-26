@@ -22,6 +22,9 @@ describe('MM-161: the things only the map shows', () => {
         if (!pin?.collectedBy) throw new Error('nothing ticks it');
         expect(evaluate(pin.collectedBy, { ...state, inventory: [item] })).toBe('met');
         expect(evaluate(pin.collectedBy, { ...state, inventory: [] })).toBe('unmet');
+        /* MM-91: a randomizer may have given it anywhere */
+        const shuffled = decodeTwoShipSnapshot({ ...mmSnapshot(), saveType: 1 });
+        expect(evaluate(pin.collectedBy, { ...shuffled, inventory: [item] })).toBe('unmet');
     });
 
     it('marks an egg to take, ticked by its own flag, and none of those in the laboratory’s tank', () => {
