@@ -191,7 +191,7 @@ export const walkthrough: Walkthrough = {
             steps: [
                 {
                     id: 'enter_swamp',
-                    title: 'Leave by the south gate',
+                    title: 'Go south to the swamp',
                     text: 'Follow the path south from Clock Town across Termina Field to the Southern Swamp, and strike the Owl Statue there with your sword. Short of time? The Song of Time’s notes in reverse make the clock run slower until you next go back.',
                     done: ENTERED_SWAMP,
                     needs: ['kokiri_sword'],
