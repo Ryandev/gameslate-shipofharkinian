@@ -42,10 +42,10 @@ const weapons: ReferenceEntry[] = [
     item('bombs', 'Bombs', 'Breaks cracked walls, boulders and blocked doorways; lights distant torches too.', 'The Bomb Bag is a chest in Dodongo’s Cavern.', { ...chest(4, 'dodongos_cavern'), notes: ['Bigger bags: the rolling Goron in Goron City (child) and Bombchu Bowling.'] }),
     item('bombchu', 'Bombchu', 'A bomb that runs along floors and up walls before it blows: for targets you can’t walk to.', 'Bombchu Bowling and the shop in the market’s back alley.'),
     item('fairy_bow', 'Fairy Bow', 'Adult only. Arrows for eye switches, distant enemies and, once found, magic arrows.', 'A chest in the Forest Temple.', { ...chest(12, 'forest_temple'), notes: ['Bigger quivers: the Kakariko shooting gallery and horseback archery at Gerudo’s Fortress.'] }),
-    item('fire_arrows', 'Fire Arrows', 'Arrows that set things alight: far torches, webs, red ice.', 'Lake Hylia, once the lake is full again: stand above the Water Temple entrance and shoot the rising sun.', at('lake_hylia', 'ex_3')),
+    item('fire_arrows', 'Fire Arrows', 'Arrows that set things alight: far torches and webs. Red ice needs Blue Fire.', 'Lake Hylia, once the lake is full again: stand above the Water Temple entrance and shoot the rising sun.', at('lake_hylia', 'ex_3')),
     item('ice_arrows', 'Ice Arrows', 'Arrows that freeze enemies in place.', 'At the end of the Gerudo Training Ground’s maze.', chest(12, 'gerudo_training_ground')),
     item('light_arrows', 'Light Arrows', 'The one weapon that hurts Ganondorf.', 'Zelda gives them to you in the Temple of Time once all six Sages are awake.', at('temple_of_time_exterior', 'ex_2')),
-    item('megaton_hammer', 'Megaton Hammer', 'Adult only. Flattens rusty switches, cracked floors and stone pillars.', 'A chest in the Fire Temple.', chest(5, 'fire_temple')),
+    item('megaton_hammer', 'Megaton Hammer', 'Adult only. Flattens rusty switches and stone pillars, and breaks boulders.', 'A chest in the Fire Temple.', chest(5, 'fire_temple')),
 ];
 
 const tools: ReferenceEntry[] = [

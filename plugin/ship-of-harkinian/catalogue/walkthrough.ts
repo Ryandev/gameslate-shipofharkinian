@@ -228,8 +228,9 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'rutos_letter',
                     title: 'Find the letter in a bottle',
-                    text: 'It lies underwater at Lake Hylia, south of the field: lock on to the glint near the shore and dive. The Silver Scale from the Domain’s diving game opens a swim-through shortcut.',
+                    text: 'It lies underwater at Lake Hylia, south of the field: it is too deep for a plain dive, so win the Silver Scale at the diving game above the Domain’s waterfall first. The scale also opens a short cut between the two, under the water.',
                     done: { any: [{ has: 'rutos_letter' }, { flag: 'king_zora_moved' }] },
+                    needs: ['silver_scale'],
                     locationId: 'lake_hylia',
                     pinId: 'letter',
                 },
