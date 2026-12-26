@@ -308,6 +308,10 @@
   OOT-125, 2026-12-26)_
 - **MM-128** Two ways out to the same place that meet have one pin, as OOT-127. Ways that lead back into the place
   itself (MM-121) each keep theirs, as they come out apart. _(with OOT-127, 2026-12-26)_
+- **MM-129** The straw roof edges of South, North and East Clock Town, which Link can't stand on, aren't on the detailed
+  map: nothing lies past the town or over its gates and streets. A straw roof he can stand on stays, and so do West Clock
+  Town's awnings, which are what its street looks like. _(the lead's look, 2026-12-26: strips of straw round the first
+  map a player sees)_
 - **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_

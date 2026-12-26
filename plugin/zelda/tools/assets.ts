@@ -33,6 +33,7 @@ import { paintedScene, standsIn } from './backdrop.js';
 import { DrawnGround, floorsApart, withoutLids, type Apart } from './scene-ground.js';
 import { SceneGrid } from './scene-grid.js';
 import { sceneryOf } from './scenery.js';
+import { withoutEaves } from './eaves.js';
 import { roomBeforeLair, withoutRoomBefore } from './lair.js';
 import { withoutLight } from './way-out-light.js';
 
@@ -149,7 +150,7 @@ interface WholeScene extends Apart {
 function wholeSceneOf(resources: ZeldaResources, sceneKey: string, data: SceneData, map: LocationMap): WholeScene | undefined {
     if (map.layers.length !== 1) return undefined;
     const task = layerTask(sceneKey, map, 0);
-    const all = drawnBatches(resources, task, data.collision);
+    const all = withoutEaves(drawnBatches(resources, task, data.collision), data);
     const before = roomBeforeLair(map, data);
     const drawn = before === undefined
         ? all
