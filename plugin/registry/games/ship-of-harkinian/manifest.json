@@ -35,7 +35,7 @@
         },
         {
           "id": "emerald",
-          "label": "Defeat Queen Gohma & break the Deku Tree's curse",
+          "label": "Break the Deku Tree's curse & claim the Kokiri's Emerald",
           "completedByItems": [
             "kokiri_emerald"
           ]
@@ -91,7 +91,7 @@
         },
         {
           "id": "ruby",
-          "label": "Defeat King Dodongo & claim the Goron's Ruby",
+          "label": "Clear Dodongo's Cavern & claim the Goron's Ruby",
           "completedByItems": [
             "goron_ruby"
           ]
@@ -131,7 +131,7 @@
         },
         {
           "id": "forest_medallion",
-          "label": "Defeat the Poe Sisters & awaken the Forest Sage",
+          "label": "Defeat the Poe Sisters & win the Forest Medallion",
           "completedByItems": [
             "medallion_forest"
           ]
@@ -151,7 +151,7 @@
         },
         {
           "id": "fire_medallion",
-          "label": "Free the Gorons & awaken the Fire Sage",
+          "label": "Free the Gorons & win the Fire Medallion",
           "completedByItems": [
             "medallion_fire"
           ]
@@ -171,7 +171,7 @@
         },
         {
           "id": "water_medallion",
-          "label": "Defeat Morpha & awaken the Water Sage",
+          "label": "Reach the heart of the temple & win the Water Medallion",
           "completedByItems": [
             "medallion_water"
           ]
@@ -198,7 +198,7 @@
         },
         {
           "id": "spirit_medallion",
-          "label": "Conquer Twinrova & awaken the Spirit Sage",
+          "label": "Reach the heart of the temple & win the Spirit Medallion",
           "completedByItems": [
             "medallion_spirit"
           ]
@@ -218,7 +218,7 @@
         },
         {
           "id": "shadow_medallion",
-          "label": "Cross the abyss & awaken the Shadow Sage",
+          "label": "Cross the abyss & win the Shadow Medallion",
           "completedByItems": [
             "medallion_shadow"
           ]
@@ -660,7 +660,7 @@
       "objectives": [
         {
           "id": "fire_medallion",
-          "label": "Awaken the Fire Sage",
+          "label": "Win the Fire Medallion",
           "completedByItems": [
             "medallion_fire"
           ]
@@ -725,7 +725,7 @@
       "objectives": [
         {
           "id": "spirit_medallion",
-          "label": "Awaken the Spirit Sage",
+          "label": "Win the Spirit Medallion",
           "completedByItems": [
             "medallion_spirit"
           ]

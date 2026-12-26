@@ -411,3 +411,6 @@
   page is the same in a randomizer, which moves no obstacle. _(the lead, 2026-12-26)_
 - **OOT-145** A player on a version of Ship of Harkinian that GameSlate can't read is told which it can: the
   manifest names the version of every build of the port (9.1.2 and 9.3.3). _(the first-run trial, 2026-12-26)_
+- **OOT-147** The chat offers no question about a dungeon's stone or medallion, and none that names a Sage, before Missions
+  names that reward: the crater's and the desert's waited for nothing, so a child in Death Mountain Crater was offered
+  "Awaken the Fire Sage". It names no boss outside the boss's own lair. _(the lead, 2026-12-26)_

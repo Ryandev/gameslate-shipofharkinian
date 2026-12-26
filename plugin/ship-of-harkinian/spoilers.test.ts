@@ -2,20 +2,25 @@ import {
     createEvaluationContext,
     evaluate,
     getMissionReach,
+    namesMatcher,
     referenceFound,
     spoilerProblems,
     spoilerView,
+    unseenNames,
     walkthroughReach,
     type Condition,
     type ConditionResult,
     type GameState,
     type SpoilerFacts,
+    type SpoilerLevel,
     type SpoilerView,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { alwaysDrawn } from '../testing/always-drawn.js';
 import { NAMED_IN_OOT } from '../testing/named-from-the-start.js';
 import { drawnText, linesNaming } from '../zelda/drawn-text.js';
+import { OOT_OBJECTIVE_ITEMS } from '../zelda/tools/data/objective-items.js';
+import { OOT_SCENES } from '../zelda/tools/data/oot-scenes.js';
 import { decodeSohSnapshot } from './decode.js';
 import { sohSnapshot } from './fixtures/snapshots.js';
 import { OOT_ITEM_IDS, OOT_QUEST_BITS, OOT_SCENE_IDS } from './ids.js';
@@ -339,4 +344,51 @@ describe("OOT-25: a quest's detail line names nothing the pack holds back elsewh
 describe('OOT-20: the contract', () => {
     it('lists no always-drawn text giving a gated name away', () =>
         expect(spoilerProblems(alwaysDrawn(cat), { allowedNames: NAMED_IN_OOT })).toEqual([]));
+});
+
+describe('OOT-147: the chat offers a dungeon’s reward no sooner than Missions names it', () => {
+    /* what the app asks of the words it would draw, a question's or a quest's title */
+    const namesHeldBack = (s: GameState, level: SpoilerLevel) =>
+        namesMatcher(unseenNames({ catalogue: cat, state: s, ctx: ctxOf(s), level, isRevealed: () => false, unvisitedAreas: [] }));
+    const asked = OOT_SCENES.flatMap(scene =>
+        (scene.objectives ?? []).flatMap(o => {
+            const reward = OOT_OBJECTIVE_ITEMS[o.id];
+            return reward && !scene.id.endsWith('_boss') ? [{ place: scene.id, label: o.label, reward }] : [];
+        }),
+    );
+    const questOf = (reward: string) => {
+        const m = cat.missions.find(x => 'has' in x.done && x.done.has === reward);
+        if (!m) throw new Error(`no quest for ${reward}`);
+        return m;
+    };
+
+    it('covers every stone and dungeon medallion', () => {
+        expect(new Set(asked.map(a => a.reward))).toEqual(new Set(Object.values(OOT_OBJECTIVE_ITEMS)));
+    });
+
+    it.each(asked)('$place: “$label”', ({ label, reward }) => {
+        const quest = questOf(reward);
+        const gate = quest.revealWhen;
+        if (!gate || !('has' in gate)) throw new Error(`${quest.id} waits for no item`);
+        const holding = (...ids: string[]): GameState => ({ ...afterSkip, inventory: ['master_sword', ...ids] });
+        const unmet = { ...fresh, inventory: [] };
+        for (const s of [unmet, holding(), holding(gate.has), holding(gate.has, reward)]) {
+            /* as Missions draws the quest's row, its title looked through for names too */
+            const facts: SpoilerFacts = {
+                found: reachOf(getMissionReach(quest, s, ctxOf(s))),
+                safe: safeOf(gate, s),
+                kind: 'title',
+                namesUnseen: namesHeldBack(s, 'left')(quest.title),
+            };
+            expect(namesHeldBack(s, 'left')(label)).toBe(spoilerView('left', facts) !== 'shown');
+        }
+        expect([unmet, holding(gate.has, reward)].map(s => namesHeldBack(s, 'left')(label))).toEqual([true, false]);
+        expect(namesHeldBack(unmet, 'all')(label)).toBe(false);
+    });
+
+    it('and names no Sage, nor a boss but in its lair', () => {
+        const bosses = OOT_SCENES.filter(s => s.id.endsWith('_boss')).map(s => s.name.replace(/'s Lair.*$/, ''));
+        expect(bosses).toContain('Volvagia');
+        expect(asked.filter(a => /\bSage\b/.test(a.label) || namesMatcher(bosses)(a.label))).toEqual([]);
+    });
 });
