@@ -518,7 +518,7 @@ const SCENES: readonly SceneSpec[] = [
         objectives: [
             {
                 id: 'elegy_learned',
-                label: 'Defeat King Igos du Ikana & learn Elegy of Emptiness',
+                label: 'Beat the king & learn Elegy of Emptiness',
                 completedByItems: ['song_elegy'],
             },
             { id: 'twinmold', label: 'Climb Stone Tower & clear its temple' },

@@ -173,17 +173,17 @@ describe('MM-18: the contract', () => {
 });
 
 describe('MM-150: the chat’s questions name no boss before his lair', () => {
-    const LAIR = /_lair$/;
+    const LAIR = /['’]s Lair$/;
     /* every boss with a lair, by the lair's own name; the game's title names its last */
-    const bosses = MM_SCENES.filter(s => LAIR.test(s.id) && s.id !== 'majoras_lair').map(s => s.name.replace(/['’]s Lair$/, ''));
-    const asked = MM_SCENES.filter(s => !LAIR.test(s.id)).flatMap(s =>
+    const lairs = MM_SCENES.filter(s => LAIR.test(s.name));
+    const bosses = [...lairs.filter(s => s.id !== 'majoras_lair').map(s => s.name.replace(LAIR, '')), 'Igos du Ikana'];
+    const asked = MM_SCENES.filter(s => !lairs.includes(s)).flatMap(s =>
         (s.objectives ?? []).map(o => ({ place: s.id, id: o.id, label: o.label })),
     );
     const temple = asked.filter(a => MM_OBJECTIVE_ITEMS[a.id]?.startsWith('remains_'));
 
     it('in any place of the game', () => {
         expect(bosses).toEqual(expect.arrayContaining(['Odolwa', 'Goht', 'Gyorg', 'Twinmold']));
-        expect(bosses.every(b => !/lair/i.test(b))).toBe(true);
         const names = namesMatcher(bosses);
         expect(bosses.every(b => names(`Defeat ${b}`))).toBe(true);
         expect(asked.filter(a => names(a.label))).toEqual([]);
