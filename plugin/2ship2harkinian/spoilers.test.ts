@@ -2,9 +2,11 @@ import {
     createEvaluationContext,
     evaluate,
     getMissionReach,
+    namesMatcher,
     referenceFound,
     spoilerProblems,
     spoilerView,
+    unseenNames,
     walkthroughReach,
     type Condition,
     type ConditionResult,
@@ -16,8 +18,11 @@ import { describe, expect, it } from 'vitest';
 import { alwaysDrawn } from '../testing/always-drawn.js';
 import { NAMED_FROM_THE_START } from '../testing/named-from-the-start.js';
 import { drawnText, linesNaming } from '../zelda/drawn-text.js';
+import { MM_SCENES } from '../zelda/tools/data/mm-scenes.js';
+import { MM_OBJECTIVE_ITEMS } from '../zelda/tools/data/objective-items.js';
 import { decodeTwoShipSnapshot } from './decode.js';
 import { mmSnapshot } from './fixtures/snapshots.js';
+import { STAGES, stateOf } from './fixtures/story.js';
 import { MM_QUEST_BITS } from './ids.js';
 import pack from './pack.js';
 import { getChapterReveal } from './walkthrough.js';
@@ -165,4 +170,35 @@ describe('MM-95: a side quest is named once Link could first hear of it', () => 
 describe('MM-18: the contract', () => {
     it('lists no always-drawn text giving a gated name away', () =>
         expect(spoilerProblems(alwaysDrawn(cat), { allowedNames: NAMED_FROM_THE_START })).toEqual([]));
+});
+
+describe('MM-150: the chat’s questions name no boss before his lair', () => {
+    const LAIR = /_lair$/;
+    /* every boss with a lair, by the lair's own name; the game's title names its last */
+    const bosses = MM_SCENES.filter(s => LAIR.test(s.id) && s.id !== 'majoras_lair').map(s => s.name.replace(/['’]s Lair$/, ''));
+    const asked = MM_SCENES.filter(s => !LAIR.test(s.id)).flatMap(s =>
+        (s.objectives ?? []).map(o => ({ place: s.id, id: o.id, label: o.label })),
+    );
+    const temple = asked.filter(a => MM_OBJECTIVE_ITEMS[a.id]?.startsWith('remains_'));
+
+    it('in any place of the game', () => {
+        expect(bosses).toEqual(expect.arrayContaining(['Odolwa', 'Goht', 'Gyorg', 'Twinmold']));
+        expect(bosses.every(b => !/lair/i.test(b))).toBe(true);
+        const names = namesMatcher(bosses);
+        expect(bosses.every(b => names(`Defeat ${b}`))).toBe(true);
+        expect(asked.filter(a => names(a.label))).toEqual([]);
+        expect(linesNaming(asked.map(a => a.label), /\bGiants\b/)).toEqual([]);
+    });
+
+    it('covers all four temples', () =>
+        expect(new Set(temple.map(a => a.id))).toEqual(new Set(['odolwa', 'goht', 'gyorg', 'twinmold'])));
+
+    /* the story's own saves, every place seen: some save before the remains are won offers it */
+    it.each(temple)('$place: “$label” is there to ask before the temple is done', ({ id, label }) => {
+        const before = STAGES.map(([, s]) => stateOf(s)).filter(s => !s.inventory?.includes(MM_OBJECTIVE_ITEMS[id] ?? ''));
+        const held = before.map(s =>
+            namesMatcher(unseenNames({ catalogue: cat, state: s, ctx: ctxOf(s), level: 'left', isRevealed: () => false, unvisitedAreas: [] }))(label),
+        );
+        expect(held).toContain(false);
+    });
 });

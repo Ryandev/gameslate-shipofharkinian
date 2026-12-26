@@ -424,7 +424,7 @@
       "objectives": [
         {
           "id": "odolwa",
-          "label": "Purify Woodfall & claim Odolwa's Remains",
+          "label": "Purify the poisoned swamp",
           "completedByItems": [
             "remains_odolwa"
           ]
@@ -481,7 +481,7 @@
       "objectives": [
         {
           "id": "odolwa",
-          "label": "Purify Woodfall & claim Odolwa's Remains",
+          "label": "Purify the poisoned swamp",
           "completedByItems": [
             "remains_odolwa"
           ]
@@ -552,7 +552,7 @@
         },
         {
           "id": "odolwa",
-          "label": "Purify Woodfall & claim Odolwa's Remains",
+          "label": "Purify the poisoned swamp",
           "completedByItems": [
             "remains_odolwa"
           ]
@@ -761,7 +761,7 @@
         },
         {
           "id": "odolwa",
-          "label": "Raise Woodfall Temple & claim Odolwa's Remains",
+          "label": "Raise Woodfall Temple & clear it",
           "completedByItems": [
             "remains_odolwa"
           ]
@@ -781,7 +781,7 @@
         },
         {
           "id": "odolwa",
-          "label": "Defeat Odolwa & rescue the Deku Princess",
+          "label": "Beat the temple's boss & rescue the Deku Princess",
           "completedByItems": [
             "remains_odolwa"
           ]
@@ -1146,7 +1146,7 @@
         },
         {
           "id": "goht",
-          "label": "Reach Snowhead & defeat Goht",
+          "label": "Reach Snowhead & clear its temple",
           "completedByItems": [
             "remains_goht"
           ]
@@ -1203,7 +1203,7 @@
         },
         {
           "id": "goht",
-          "label": "Ascend the central pillar & defeat Goht",
+          "label": "Climb the central pillar & beat the temple's boss",
           "completedByItems": [
             "remains_goht"
           ]
@@ -1443,7 +1443,7 @@
         },
         {
           "id": "gyorg",
-          "label": "Calm Great Bay & defeat Gyorg",
+          "label": "Calm the waters of Great Bay",
           "completedByItems": [
             "remains_gyorg"
           ]
@@ -1644,7 +1644,7 @@
         },
         {
           "id": "gyorg",
-          "label": "Calm Great Bay & defeat Gyorg",
+          "label": "Calm the waters of Great Bay",
           "completedByItems": [
             "remains_gyorg"
           ]
@@ -2173,7 +2173,7 @@
         },
         {
           "id": "gyorg",
-          "label": "Reverse the water current & defeat Gyorg",
+          "label": "Turn the water & beat the temple's boss",
           "completedByItems": [
             "remains_gyorg"
           ]
@@ -2298,7 +2298,7 @@
       "objectives": [
         {
           "id": "elegy_learned",
-          "label": "Defeat King Igos du Ikana & learn Elegy of Emptiness",
+          "label": "Beat the king & learn Elegy of Emptiness",
           "completedByItems": [
             "song_elegy"
           ]
@@ -2318,7 +2318,7 @@
         },
         {
           "id": "twinmold",
-          "label": "Climb Stone Tower & defeat Twinmold",
+          "label": "Climb Stone Tower & clear its temple",
           "completedByItems": [
             "remains_twinmold"
           ]
@@ -2371,7 +2371,7 @@
         },
         {
           "id": "twinmold",
-          "label": "Invert Stone Tower & defeat Twinmold",
+          "label": "Turn the tower upside down & beat the temple's boss",
           "completedByItems": [
             "remains_twinmold"
           ]
@@ -2391,7 +2391,7 @@
         },
         {
           "id": "twinmold",
-          "label": "Defeat Twinmold",
+          "label": "Beat the temple's boss",
           "completedByItems": [
             "remains_twinmold"
           ]

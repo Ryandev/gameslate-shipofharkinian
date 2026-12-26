@@ -31,14 +31,14 @@ const SCENES: readonly SceneSpec[] = [
         name: 'Road to Southern Swamp',
         act: 'Swamp Region',
         scene: 'Z2_24KEMONOMITI',
-        objectives: [{ id: 'odolwa', label: "Purify Woodfall & claim Odolwa's Remains" }],
+        objectives: [{ id: 'odolwa', label: 'Purify the poisoned swamp' }],
     },
     {
         id: 'southern_swamp',
         name: 'Southern Swamp',
         act: 'Swamp Region',
         scene: 'Z2_20SICHITAI',
-        objectives: [{ id: 'odolwa', label: "Purify Woodfall & claim Odolwa's Remains" }],
+        objectives: [{ id: 'odolwa', label: 'Purify the poisoned swamp' }],
     },
     {
         id: 'woods_of_mystery',
@@ -51,7 +51,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Rescue Koume in the Woods of Mystery',
                 completedByFlags: ['saved_koume'],
             },
-            { id: 'odolwa', label: "Purify Woodfall & claim Odolwa's Remains" },
+            { id: 'odolwa', label: 'Purify the poisoned swamp' },
         ],
     },
     {
@@ -119,7 +119,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Learn Sonata of Awakening',
                 completedByItems: ['song_sonata'],
             },
-            { id: 'odolwa', label: "Raise Woodfall Temple & claim Odolwa's Remains" },
+            { id: 'odolwa', label: 'Raise Woodfall Temple & clear it' },
         ],
     },
     {
@@ -133,7 +133,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: "Claim the Hero's Bow",
                 completedByItems: ['heros_bow'],
             },
-            { id: 'odolwa', label: 'Defeat Odolwa & rescue the Deku Princess' },
+            { id: 'odolwa', label: "Beat the temple's boss & rescue the Deku Princess" },
         ],
     },
     {
@@ -229,7 +229,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: "Calm the Goron Elder's son with Goron Lullaby",
                 completedByItems: ['song_goron_lullaby'],
             },
-            { id: 'goht', label: 'Reach Snowhead & defeat Goht' },
+            { id: 'goht', label: 'Reach Snowhead & clear its temple' },
         ],
     },
     { id: 'goron_shop', name: 'Goron Shop', act: 'Goron Shrine', scene: 'Z2_GORONSHOP' },
@@ -265,7 +265,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Claim the Fire Arrows',
                 completedByItems: ['fire_arrows'],
             },
-            { id: 'goht', label: 'Ascend the central pillar & defeat Goht' },
+            { id: 'goht', label: "Climb the central pillar & beat the temple's boss" },
         ],
     },
     {
@@ -297,7 +297,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Recover all 7 Zora Eggs & learn New Wave Bossa Nova',
                 completedByItems: ['song_bossa_nova'],
             },
-            { id: 'gyorg', label: 'Calm Great Bay & defeat Gyorg' },
+            { id: 'gyorg', label: 'Calm the waters of Great Bay' },
         ],
     },
     {
@@ -337,7 +337,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Defeat the Deep Pythons & rescue 3 Zora Eggs',
                 completedByItems: ['song_bossa_nova'],
             },
-            { id: 'gyorg', label: 'Calm Great Bay & defeat Gyorg' },
+            { id: 'gyorg', label: 'Calm the waters of Great Bay' },
         ],
     },
     {
@@ -413,7 +413,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Claim the Ice Arrows',
                 completedByItems: ['ice_arrows'],
             },
-            { id: 'gyorg', label: 'Reverse the water current & defeat Gyorg' },
+            { id: 'gyorg', label: "Turn the water & beat the temple's boss" },
         ],
     },
     {
@@ -505,7 +505,7 @@ const SCENES: readonly SceneSpec[] = [
         objectives: [
             {
                 id: 'elegy_learned',
-                label: 'Defeat King Igos du Ikana & learn Elegy of Emptiness',
+                label: 'Beat the king & learn Elegy of Emptiness',
                 completedByItems: ['song_elegy'],
             },
         ],
@@ -521,7 +521,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Defeat King Igos du Ikana & learn Elegy of Emptiness',
                 completedByItems: ['song_elegy'],
             },
-            { id: 'twinmold', label: 'Climb Stone Tower & defeat Twinmold' },
+            { id: 'twinmold', label: 'Climb Stone Tower & clear its temple' },
         ],
     },
     {
@@ -556,7 +556,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: 'Claim the Light Arrows',
                 completedByItems: ['light_arrows'],
             },
-            { id: 'twinmold', label: 'Invert Stone Tower & defeat Twinmold' },
+            { id: 'twinmold', label: "Turn the tower upside down & beat the temple's boss" },
         ],
     },
     {
@@ -570,7 +570,7 @@ const SCENES: readonly SceneSpec[] = [
                 label: "Claim the Giant's Mask",
                 completedByItems: ['giants_mask'],
             },
-            { id: 'twinmold', label: 'Defeat Twinmold' },
+            { id: 'twinmold', label: "Beat the temple's boss" },
         ],
     },
     {
@@ -699,6 +699,11 @@ const SCENES: readonly SceneSpec[] = [
     },
 ];
 
+/*
+ * An objective is a question the chat offers. One for a temple says the task in plain words (MM-150): not the boss,
+ * whom only his own lair names, nor his remains, a name the app holds back until they are won, so the question would
+ * never be offered.
+ */
 export const MM_SCENES: readonly SceneSpec[] = withObjectiveItems(
     SCENES,
     MM_OBJECTIVE_ITEMS,
