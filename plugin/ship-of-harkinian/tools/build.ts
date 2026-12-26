@@ -5,6 +5,7 @@
  */
 import { guardNotNull, type Condition, type PinNote } from '@gameslate/sdk';
 import type { Location, SceneInfo } from './parse.js';
+import { KEY_CHEST_NEEDS } from '../catalogue/key-needs.js';
 import { MASTER_QUEST } from '../catalogue/master-quest.js';
 import { exprToNeeds, placeName } from './needs.js';
 import { CHEST_PLACES, HEART_PLACES, TOKEN_PLACES } from './data/check-names.js';
@@ -90,8 +91,10 @@ const isVanilla = (l: Location): boolean =>
 const notInMasterQuest = (l: Location): { when?: Condition } =>
     l.quest === 'RCQUEST_VANILLA' ? { when: { not: MASTER_QUEST } } : {};
 
-function withNeeds<T extends object>(entry: T, logic: Map<string, string[]>, rc: string): T {
-    const needs = exprToNeeds(logic.get(rc) ?? []);
+/* what a key's, map's or compass's chest takes is its row's on Items; every other check's, SoH's rules' */
+function withNeeds<T extends object>(entry: T, { logic }: SohParsed, l: Location, scene: number): T {
+    const own = l.kind === 'chest' ? KEY_CHEST_NEEDS.get(`${scene}_${l.flag}`) : undefined;
+    const needs = own ?? exprToNeeds(logic.get(l.rc) ?? []);
     return needs === null ? entry : { ...entry, needs };
 }
 
@@ -147,7 +150,7 @@ function buildLocations(
         if (!sc || !pin) continue;
         const notes = byScene.get(sc.key) ?? new Map<string, CheckNote>();
         byScene.set(sc.key, notes);
-        if (!notes.has(pin.id)) notes.set(pin.id, withNeeds<CheckNote>({ name: pin.name }, parsed.logic, l.rc));
+        if (!notes.has(pin.id)) notes.set(pin.id, withNeeds<CheckNote>({ name: pin.name }, parsed, l, sc.num));
     }
     const locations = new Map<string, LocationNotes>();
     for (const [lid, sc] of locMap) {
@@ -174,7 +177,7 @@ function rawBase(
     if (!sc) return undefined;
     const locationId = sceneToLoc.get(sc.key);
     const e = { scene: sc.num, sceneName: placeName(l.scene) };
-    return withNeeds(locationId === undefined ? e : { ...e, locationId }, parsed.logic, l.rc);
+    return withNeeds(locationId === undefined ? e : { ...e, locationId }, parsed, l, sc.num);
 }
 
 const AREA_LITERAL = /^(?:0x[0-9A-Fa-f]+|\p{Nd}+)$/u;
