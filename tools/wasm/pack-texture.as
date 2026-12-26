@@ -2,7 +2,8 @@
 /*
  * A texture pack's picture, taken from the pack to the sizes the maps draw it at without passing
  * through the interpreter (AssemblyScript, built by tools/build-wasm.mjs): read, unpack (RFC 1951),
- * checksum (CRC-32), then Pillow's resize as plugin/zelda/tools/resample.ts does it, bit for bit.
+ * checksum (CRC-32), each kind of OTEX texel to RGBA as plugin/zelda/tools/otex.ts reads it, then
+ * Pillow's resize as plugin/zelda/tools/resample.ts does it, bit for bit.
  *
  * A pack comes from the internet. The module keeps its own buffers at fixed places and is handed
  * sizes, never where to write: each size is checked against its buffer before anything is read,
@@ -44,6 +45,7 @@ export function acrossPtr(): usize { return ACROSS; }
 export function downPtr(): usize { return DOWN; }
 export function outPtr(): usize { return OUT; }
 export function rawPtr(): usize { return RAW; }
+export function palettePtr(): usize { return COLOURS; }
 export function tableBytes(): i32 { return TABLE_BYTES; }
 export function maxRawBytes(): i32 { return MAX_RAW; }
 
@@ -240,17 +242,23 @@ function longSymbol(code: usize): i32 {
   return -1;
 }
 
+/* whether LITERALS and DISTANCES hold them: making them costs more than a block without symbols */
+let fixedReady: bool = false;
+
 function fixedCodes(): bool {
+  if (fixedReady) return true;
   memory.fill(LENGTHS, 8, 144);
   memory.fill(LENGTHS + 144, 9, 112);
   memory.fill(LENGTHS + 256, 7, 24);
   memory.fill(LENGTHS + 280, 8, 8);
   if (!makeCode(LITERALS, LENGTHS, 288)) return false;
   memory.fill(LENGTHS, 5, 30);
-  return makeCode(DISTANCES, LENGTHS, 30);
+  fixedReady = makeCode(DISTANCES, LENGTHS, 30);
+  return fixedReady;
 }
 
 function ownCodes(): bool {
+  fixedReady = false;
   fill();
   const literals = take(5) + 257;
   const distances = take(5) + 1;
@@ -281,6 +289,10 @@ function ownCodes(): bool {
   return makeCode(LITERALS, LENGTHS, literals) && makeCode(DISTANCES, LENGTHS + literals, distances);
 }
 
+/* A block's codes take far longer to make than to send, so a stream of blocks that hold next to
+ * nothing could take minutes. Packers put 128 symbols or more in each. */
+const BLOCK_BYTES = 64;
+
 /* The bytes unpacked into `dst`, at most `capacity`; -1 for a stream that is damaged, ends early
  * or holds more. */
 function inflate(src: usize, length: i32, dst: usize, capacity: i32): i32 {
@@ -291,7 +303,9 @@ function inflate(src: usize, length: i32, dst: usize, capacity: i32): i32 {
   const end = dst + capacity;
   let to = dst;
   let last = 0;
+  let blocks = 64 + capacity / BLOCK_BYTES;
   while (!last) {
+    if (--blocks < 0) return -1;
     fill();
     last = take(1);
     const type = take(2);
@@ -350,6 +364,83 @@ function copyBack(to: usize, back: usize, count: i32): void {
   const stop = to + count;
   if (back >= 8) for (; to + 8 <= stop; to += 8) store<u64>(to, load<u64>(to - back));
   for (; to < stop; to++) store<u8>(to, load<u8>(to - back));
+}
+
+// ---- texels to RGBA (otex.ts READERS) ----
+
+/* LUS TextureType values */
+const RGBA32 = 1;
+const RGBA16 = 2;
+const CI4 = 3;
+const CI8 = 4;
+const I4 = 5;
+const I8 = 6;
+const IA4 = 7;
+const IA8 = 8;
+const IA16 = 9;
+
+/* the colour of each 4 or 8 bit texel; the caller leaves a palette here */
+const COLOURS = memory.data(256 * 4);
+
+@inline
+function grey(v: u32, a: u32): u32 {
+  return v | (v << 8) | (v << 16) | (a << 24);
+}
+
+@inline
+function scale5(v: u32): u32 {
+  return ((v & 31) * 255 + 15) / 31;
+}
+
+/* COLOURS for a kind of texel; a palette with too few entries is grey, but that CI8 stays on its
+ * last one */
+function makeColours(type: i32, entries: i32): void {
+  if (type == CI4 && entries >= 16) return;
+  if (type == CI8 && entries > 0) {
+    for (let i = entries; i < 256; i++) store<u32>(COLOURS + (i << 2), load<u32>(COLOURS + ((entries - 1) << 2)));
+    return;
+  }
+  for (let i: u32 = 0; i < 256; i++) {
+    let colour = grey(i, 255);
+    if (type == CI4 || type == I4) colour = grey((i & 15) * 17, 255);
+    else if (type == IA4) colour = grey((((i >> 1) & 7) * 255 + 3) / 7, (i & 1) * 255);
+    else if (type == IA8) colour = grey((i >> 4) * 17, (i & 15) * 17);
+    store<u32>(COLOURS + (i << 2), colour);
+  }
+}
+
+/** The `bytes` of texels `start` bytes into what unpack() left, as RGBA in the same place, with the
+ * palette's `entries` colours at palettePtr(); `brightness`: a texture of brightness alone has it for
+ * its alpha. 0 when it doesn't fit, or is no kind there is. */
+export function decode(start: i32, bytes: i32, type: i32, width: i32, height: i32, entries: i32, brightness: i32): i32 {
+  if (width < 1 || height < 1 || width > MAX_SIDE || height > MAX_SIDE || type < RGBA32 || type > IA16) return 0;
+  if (start < 0 || bytes < 0 || <i64>start + bytes > rawBytes || entries < 0 || entries > 256) return 0;
+  const texels = width * height;
+  const end = <i64>start + <i64>texels * 4;
+  const bits = type == RGBA32 ? 32 : type == RGBA16 || type == IA16 ? 16 : type == CI4 || type == I4 || type == IA4 ? 4 : 8;
+  if ((<i64>texels * bits + 7) >> 3 > bytes || end > MAX_RAW || !room(RAW + <usize>end)) return 0;
+  rawBytes = <i32>end;
+  premultiplied = false;
+  if (type == RGBA32) return 1;
+  /* from the last texel back: each is written past the bytes still to be read */
+  const from = RAW + start;
+  if (bits == 16) {
+    for (let i = texels - 1; i >= 0; i--) {
+      const high = <u32>load<u8>(from + (i << 1));
+      const low = <u32>load<u8>(from + (i << 1), 1);
+      const v = (high << 8) | low;
+      store<u32>(from + (i << 2), type == IA16 ? grey(high, low) : scale5(v >> 11) | (scale5(v >> 6) << 8) | (scale5(v >> 1) << 16) | (((v & 1) * 255) << 24));
+    }
+    return 1;
+  }
+  makeColours(type, entries);
+  if (brightness && (type == I4 || type == I8))
+    for (let i = 0; i < 256; i++) store<u8>(COLOURS + (i << 2), load<u8>(COLOURS + (i << 2)), 3);
+  for (let i = texels - 1; i >= 0; i--) {
+    const at = bits == 8 ? <u32>load<u8>(from + i) : (<u32>load<u8>(from + (i >> 1)) >> (i & 1 ? 0 : 4)) & 15;
+    store<u32>(from + (i << 2), load<u32>(COLOURS + (at << 2)));
+  }
+  return 1;
 }
 
 // ---- Pillow's resize (Resample.c, Convert.c) ----

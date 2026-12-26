@@ -5,12 +5,15 @@ import { wasmModule } from '@gameslate/sdk/plugin';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { packInputs } from '../../../testing/pack-inputs.js';
 import { otex, packZip, plainOtex, type Member } from '../../../testing/pack-zip.js';
+import { emptyFixedBlocks, emptyOwnBlocks } from '../../../testing/slow-streams.js';
 import { O2rArchive } from '../o2r.js';
-import type { RgbaImage } from '../otex.js';
+import { decodeOtex, isIntensity, type RgbaImage } from '../otex.js';
 import { fitWithin } from '../resample.js';
 import { ZeldaResources } from '../resources.js';
 import {
     counted,
+    MAX_PACK_DIRECTORY_BYTES,
+    MAX_PACKS_DIRECTORY_BYTES,
     MAX_PICTURE_BYTES,
     PACK_BUDGET_MS,
     PackPictures,
@@ -94,6 +97,11 @@ describe("a pack's picture", () => {
         ['in blocks that are not packed', deflateRawSync(otex(64, 64, noise), { level: 0 }), noise],
         ['with the fixed codes', deflateRawSync(otex(64, 64, busy(64, 64)), { strategy: constants.Z_FIXED }), busy(64, 64)],
         ['with codes alone', deflateRawSync(otex(64, 64, busy(64, 64)), { strategy: constants.Z_HUFFMAN_ONLY }), busy(64, 64)],
+        [
+            'after blocks with other codes',
+            Buffer.concat([emptyFixedBlocks(10), emptyOwnBlocks(92), deflateRawSync(otex(64, 64, busy(64, 64)), { strategy: constants.Z_FIXED })]),
+            busy(64, 64),
+        ],
         ['packed the most', deflateRawSync(otex(64, 64, busy(64, 64)), { level: 9 }), busy(64, 64)],
     ])('%s', async (_, packed, pixels) => {
         const { resources } = await onePack([{ path: 'tex', data: otex(64, 64, pixels), packed }]);
@@ -101,7 +109,47 @@ describe("a pack's picture", () => {
         expect(Buffer.compare(drawn, pixels)).toBe(0);
     });
 
-    it('of another kind is decoded as before, with a palette from the pack', async () => {
+    const KINDS: [name: string, type: number, bits: number][] = [
+        ['RGBA16', 2, 16],
+        ['CI4', 3, 4],
+        ['CI8', 4, 8],
+        ['I4', 5, 4],
+        ['I8', 6, 8],
+        ['IA4', 7, 4],
+        ['IA8', 8, 8],
+        ['IA16', 9, 16],
+    ];
+    it.each(KINDS)('of kind %s is decoded and scaled as the interpreter does', async (_, type, bits) => {
+        for (const [width, height] of [
+            [300, 77],
+            [37, 5],
+            [256, 256],
+        ] as const) {
+            const raw = otex(width, height, busy(width, height).subarray(0, (width * height * bits + 7) >> 3), { type });
+            for (const entries of [0, 5, 16, 256]) {
+                const colours = entries ? otex(entries, 1, busy(entries, 1)) : null;
+                const { resources } = await onePack([{ path: 'tex', data: raw }, ...(colours ? [{ path: 'pal', data: colours }] : [])]);
+                const image = decodeOtex(raw, colours && decodeOtex(colours)?.pixels);
+                if (!image) throw new Error('no such picture');
+                for (const seeThrough of [false, true]) {
+                    const whole = { ...image, pixels: image.pixels.slice() };
+                    if (seeThrough && isIntensity(raw)) whole.pixels.forEach((v, i) => i % 4 === 0 && (whole.pixels[i + 3] = v));
+                    for (const side of TEXTURE_SIDES) {
+                        const drawn = resources.texture('tex', colours && 'pal', side, seeThrough)?.image.pixels ?? new Uint8Array();
+                        expect(Buffer.compare(drawn, fitWithin(whole, side).pixels)).toBe(0);
+                    }
+                }
+            }
+        }
+    });
+
+    it('of more texels than the interpreter could take, and of another kind, is drawn', async () => {
+        const { grey } = await onePack([{ path: 'tex', data: otex(4096, 4096, new Uint8Array(8 * 1024 * 1024).fill(0xcc), { type: 5 }) }]);
+        expect(grey('tex')).toBe(0xcc);
+        expect(wasmModule('pack-texture.wasm').memoryBytes()).toBeLessThanOrEqual(150 * 1024 * 1024);
+    });
+
+    it('of another kind has the palette the pack gives it', async () => {
         const palette = otex(2, 1, Uint8Array.from([1, 2, 3, 255, 40, 50, 60, 255]));
         const { resources } = await onePack([
             { path: 'ci', data: otex(2, 1, Uint8Array.from([1, 0]), { type: 4 }) },
@@ -144,6 +192,9 @@ describe('a damaged or lying picture is the plain game one, and the rest of the 
         ['a flipped bit', { packed: flipped }],
         ['a wrong checksum on stored bytes', { packed: 'stored', claims: { crc: 1 } }],
         ['a zip bomb: 64 MB from what claims 1 MB', { packed: zeros(64_000_000), claims: { size: 1_000_000, packed: 62_000 } }],
+        ['64 MiB of blocks that hold nothing', { packed: emptyFixedBlocks(64 << 20), claims: { size: 64 << 20 } }],
+        ['64 MiB of blocks that hold nothing but codes', { packed: emptyOwnBlocks(64 << 20), claims: { size: 64 << 20 } }],
+        ['a whole picture after more empty blocks than any packer makes', { packed: Buffer.concat([emptyOwnBlocks(92_000), whole]) }],
         ['bytes that are no stream', { packed: new Uint8Array(500).fill(0xff) }],
         ['a place past the end of the file', { claims: { at: 0x7fffffff } }],
         ['a place that is no entry', { claims: { at: 7 } }],
@@ -157,7 +208,9 @@ describe('a damaged or lying picture is the plain game one, and the rest of the 
         ['a cut header', { data: picture.subarray(0, 40) }],
         ['something that is no picture', { data: new Uint8Array(5000).fill(65) }],
         ['a picture of a kind there is not', { data: otex(4, 4, new Uint8Array(64), { type: 77 }) }],
-        ['more texels of another kind than the interpreter can take', { data: otex(2048, 1024, new Uint8Array(1024 * 1024), { type: 5 }) }],
+        ['more texels of another kind than 4096 x 4096', { data: otex(8192, 4096, new Uint8Array(16 * 1024 * 1024), { type: 5 }) }],
+        ['a kind that only looks right in 32 bits', { data: otex(4, 4, new Uint8Array(64), { type: 0xffffff01 }) }],
+        ['too few bytes for its kind', { data: otex(9, 9, new Uint8Array(40), { type: 5 }) }],
     ];
 
     it.each([...told.map(t => [...t, true] as const), ...untold.map(t => [...t, false] as const)])('%s', async (_, lie, isTold) => {
@@ -232,16 +285,79 @@ describe('what a pack may cost', () => {
         const now = () => (at += PACK_BUDGET_MS);
         const resources = ZeldaResources.open(inputs, 'oot', named('oot.o2r'), now);
         const greys = () => ['tex', 'good'].map(p => resources.texture(p, null, 32)?.image.pixels[0]);
+        /* the first part's time went on opening the pack */
+        resources.startPart();
         resources.startPart();
         /* one picture takes a whole budget here: that is not past it, two are */
         expect(greys()).toEqual([PACK_GREY, PACK_GREY]);
         resources.startPart();
         const spent = ZeldaResources.open(inputs, 'oot', named('oot.o2r'), () => (at += PACK_BUDGET_MS + 1));
+        /* the first part's went on opening */
+        spent.startPart();
+        spent.startPart();
         const drawn = ['tex', 'good'].map(p => spent.texture(p, null, 32)?.image.pixels[0]);
         expect(drawn).toEqual([PACK_GREY, BASE_GREY]);
         spent.startPart();
         expect(spent.texture('good', null, 32)?.image.pixels[0]).toBe(PACK_GREY);
     });
+
+    /* Every step a hostile file can lengthen moves the clock: the first budget was tried with raw RGBA
+     * alone, and decoding was found uncounted (the review of 83eceea). */
+    it.each(['unpack', 'decode', 'resize', 'the palette', 'opening the pack'])('the time %s takes is counted', async step => {
+        const { inputs, named } = await onePack([
+            { path: 'tex', data: otex(64, 64, new Uint8Array(4096).fill(0xcc), { type: 6 }) },
+            { path: 'pal', data: otex(1, 1, new Uint8Array(4)) },
+            GOOD,
+        ]);
+        let at = 0;
+        const slow = () => void (at += PACK_BUDGET_MS + 1);
+        const host: unknown = Reflect.get(globalThis, '__gsWasm');
+        if (typeof host !== 'object' || host === null) throw new Error('no module');
+        const call: unknown = Reflect.get(host, 'call');
+        if (typeof call !== 'function') throw new Error('no call');
+        let unpacked = 0;
+        Reflect.set(host, 'call', (file: string, fn: string, ...args: number[]): unknown => {
+            if (fn === 'unpack') unpacked++;
+            if (fn === step || (step === 'the palette' && fn === 'unpack' && unpacked === 1)) slow();
+            const answer: unknown = Reflect.apply(call, host, [file, fn, ...args]);
+            return answer;
+        });
+        let opening = true;
+        const files = inputs.map(f => ({
+            ...f,
+            read: (offset: number, length: number) => {
+                if (opening && step === 'opening the pack' && f.name === 'mods/hd.o2r') slow();
+                return f.read(offset, length);
+            },
+        }));
+        const resources = ZeldaResources.open(files, 'oot', named('oot.o2r'), () => at);
+        opening = false;
+        resources.startPart();
+        const grey = (path: string, palette: string | null = null) => resources.texture(path, palette, 32)?.image.pixels[0];
+        grey('tex', step === 'the palette' ? 'pal' : null);
+        expect(grey('good')).toBe(BASE_GREY);
+        resources.startPart();
+        if (step === 'opening the pack') expect(grey('good')).toBe(PACK_GREY);
+    });
+
+    it('opens no pack with a longer directory than any has, and only so many of the longest', async () => {
+        /* entries of one long name each: a directory's length without a slow one's count */
+        const pack = (bytes: number) => {
+            const path = 'n'.repeat(60_000);
+            const count = Math.floor(bytes / (46 + path.length));
+            const many = Array.from({ length: count - 1 }, () => ({ path, data: new Uint8Array(1), packed: 'stored' as const }));
+            return packZip([...many, GOOD]);
+        };
+        const names = async (packs: Record<string, Uint8Array>) => {
+            const { inputs, named } = await packInputs({ 'oot.o2r': packZip([{ path: 'good', data: plainOtex(8, BASE_GREY) }]), ...packs });
+            return ZeldaResources.open(inputs, 'oot', named('oot.o2r')).notes().map(n => n.split(' ')[0]);
+        };
+        expect(MAX_PACKS_DIRECTORY_BYTES).toBe(3 * MAX_PACK_DIRECTORY_BYTES);
+        const long = pack(MAX_PACK_DIRECTORY_BYTES);
+        expect(await names({ 'mods/a.o2r': pack(MAX_PACK_DIRECTORY_BYTES + 200_000), 'mods/b.o2r': long })).toEqual(['a.o2r']);
+        /* the ones the game loads last win, so they are opened first */
+        expect(await names({ 'mods/a.o2r': long, 'mods/b.o2r': long, 'mods/c.o2r': long, 'mods/d.o2r': long })).toEqual(['a.o2r']);
+    }, 120_000);
 
     it('stops reading a pack before the core would switch the build off', async () => {
         const size = 1024;
@@ -257,5 +373,11 @@ describe('what a pack may cost', () => {
         expect(made).toBeGreaterThan(15);
         expect(made).toBeLessThan(20);
         expect(overBudget()).toBeNull();
+        /* a later part would be plain for good: it fails instead, and the core opens the files anew */
+        pictures.startPart();
+        expect(pictures.sides(pack, 'tex')).toBeNull();
+        pictures.startPart();
+        expect(() => pictures.sides(pack, 'tex')).toThrow(/read more than 3 times over/);
+        expect(overBudget()).not.toBeNull();
     }, 120_000);
 });

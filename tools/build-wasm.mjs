@@ -6,7 +6,8 @@
  *
  *   yarn build:wasm                          build it (`yarn build` and `yarn check` do)
  *   node tools/build-wasm.mjs --check <dir>  fail unless the built plugin in <dir> ships exactly
- *                                            what the source makes
+ *                                            what the source makes with the locked compiler
+ *                                            (a stale or altered module, not a bad compiler)
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';

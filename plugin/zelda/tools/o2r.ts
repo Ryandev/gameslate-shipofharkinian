@@ -156,13 +156,15 @@ export class O2rArchive {
         private readonly entries: Map<string, Entry>,
     ) {}
 
-    static open(file: InputFile): O2rArchive {
+    /** `claim`: told how long the directory is before it is read, and throws when that is too long. */
+    static open(file: InputFile, claim: (directoryBytes: number) => void = () => {}): O2rArchive {
         const { offset, count, end } = findCentralDirectory(file);
         const length = end - offset;
         guard(
             length >= 0 && length <= MAX_DIRECTORY_BYTES && count <= MAX_ENTRIES && count * CENTRAL_BYTES <= length,
             `${file.name}: its directory of ${count} entries can't be ${length} bytes at ${offset}`,
         );
+        claim(length);
         const dir = readChunked(file, offset, length);
         const d = view(dir);
         const entries = new Map<string, Entry>();

@@ -111,6 +111,13 @@ describe('what the player is told', () => {
         ]);
     });
 
+    it('reads a settings file that starts with a byte order mark', async () => {
+        const text = `\uFEFF${JSON.stringify({ CVars: { gSettings: { AltAssets: 0 } } })}`;
+        const { resources, grey } = await open('oot', { 'a.o2r': { tex: 20, 'alt/tex': 30 } }, new TextEncoder().encode(text));
+        expect(grey()).toBe(20);
+        expect(resources.notes()).toEqual([]);
+    });
+
     it('names a pack that is no zip, and builds without it', async () => {
         const { inputs, named } = await packInputs({
             'oot.o2r': archive({ tex: BASE }),

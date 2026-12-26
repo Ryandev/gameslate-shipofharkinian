@@ -51,7 +51,9 @@ export function packSettings(inputs: readonly InputFile[], game: ZeldaGame): Pac
     if (!file) return { useAlt: byDefault, listed: null, unreadable: false };
     let cvars: unknown;
     try {
-        cvars = at(JSON.parse(decodeUtf8(file.read(0, file.size))), ['CVars']);
+        /* the ports take a byte order mark, as an editor may leave; JSON.parse doesn't */
+        const text = decodeUtf8(file.read(0, file.size)).replace(/^\uFEFF/, '');
+        cvars = at(JSON.parse(text), ['CVars']);
     } catch {
         /* Recovered: half written while the game saved it, or damaged. The port's own defaults
          * stand in, and the build's notes say so. */

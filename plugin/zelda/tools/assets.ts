@@ -317,6 +317,8 @@ export function buildLayer(
 export interface ZeldaExtractor extends AssetExtractor {
     /** null where these files hold no archive (icons from a cartridge alone) */
     archiveIn(inputs: readonly InputFile[]): O2rArchive | null;
+    /** whether the port's settings file couldn't be read when the archive was opened */
+    usesDefaults(inputs: readonly InputFile[]): boolean;
 }
 
 export function zeldaExtractor(game: ZeldaGame): ZeldaExtractor {
@@ -339,6 +341,10 @@ export function zeldaExtractor(game: ZeldaGame): ZeldaExtractor {
         archiveIn(inputs) {
             const file = findArchive(inputs, game);
             return file ? resourcesFor(inputs, file).base : null;
+        },
+        usesDefaults(inputs) {
+            const file = findArchive(inputs, game);
+            return file !== undefined && resourcesFor(inputs, file).usesDefaults;
         },
         /* OOT-32, MM-31: the order a build goes in, but for the player's own place. The pictures take
          * about half a minute and the detailed maps many: last, a first build had no item icons for

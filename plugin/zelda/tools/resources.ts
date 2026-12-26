@@ -5,8 +5,8 @@ import { decodeOtex, isIntensity, readOtexSize, type RgbaImage } from './otex.js
 import { fitWithin } from './resample.js';
 import type { ZeldaGame } from './icons.js';
 import { ByteBoundedCache } from './byte-cache.js';
-import { counted, entryProblem, PackPictures, TEXTURE_SIDES, type Pack, type Sides, type TextureSide } from './pack/pack-texture.js';
-import { loadOrder, packSettings, PORT_SETTINGS_FILE } from './pack/settings.js';
+import { counted, directoryAllowance, entryProblem, PackPictures, TEXTURE_SIDES, type Pack, type Sides, type TextureSide } from './pack/pack-texture.js';
+import { loadOrder, packSettings, PORT_SETTINGS_FILE, type PackSettings } from './pack/settings.js';
 
 /* per cache: both together leave most of the sandbox's ~1 GB heap to the render itself */
 const TEXTURE_CACHE_BYTES = 192 * 1024 * 1024;
@@ -39,7 +39,7 @@ export class ZeldaResources {
         readonly base: O2rArchive,
         /* the one the port loads last, which wins, first */
         private readonly packs: readonly Pack[],
-        private readonly useAlt: boolean,
+        private readonly settings: PackSettings,
         private readonly openingNotes: readonly string[],
         private readonly pictures: PackPictures | null,
     ) {}
@@ -48,7 +48,7 @@ export class ZeldaResources {
         inputs: readonly InputFile[],
         game: ZeldaGame,
         baseFile: InputFile,
-        now?: () => number,
+        now: () => number = () => Date.now(),
     ): ZeldaResources {
         const settings = packSettings(inputs, game);
         const notes = settings.unreadable
@@ -56,19 +56,27 @@ export class ZeldaResources {
             : [];
         const files = new Map(inputs.filter(f => MOD_ARCHIVE.test(f.name)).map(f => [f.name, f]));
         const packs: Pack[] = [];
-        for (const name of loadOrder([...files.keys()], settings.listed, game)) {
+        const claim = directoryAllowance();
+        const began = now();
+        for (const name of loadOrder([...files.keys()], settings.listed, game).reverse()) {
             const file = files.get(name);
             if (!file) continue;
             const read = counted(file);
             try {
-                packs.unshift({ file: read, archive: O2rArchive.open(read.input) });
+                packs.push({ file: read, archive: O2rArchive.open(read.input, claim) });
             } catch {
-                /* Recovered: an old .otr (an MPQ archive), or a damaged file. The build goes on
-                 * without it and says so. */
+                /* Recovered: an old .otr (an MPQ archive), a damaged file, or one whose directory is
+                 * too long. The build goes on without it and says so. */
                 notes.push(`${shortName(name)} can't be read as a texture pack, so none of its pictures are used.`);
             }
         }
-        return new ZeldaResources(O2rArchive.open(baseFile), packs, settings.useAlt, notes, packs.length ? new PackPictures(now) : null);
+        const pictures = packs.length ? new PackPictures(now, now() - began) : null;
+        return new ZeldaResources(O2rArchive.open(baseFile), packs, settings, notes, pictures);
+    }
+
+    /** Whether the port's settings file couldn't be read, so its defaults are used. */
+    get usesDefaults(): boolean {
+        return this.settings.unreadable;
     }
 
     /** What the player is told of their packs: those that can't be read, and how many pictures of
@@ -99,7 +107,7 @@ export class ZeldaResources {
     /* where the game takes a resource from; null when nothing has it */
     private find(path: string): Place | null {
         const alt = path.startsWith(ALT) ? path : `${ALT}${path}`;
-        for (const at of this.useAlt ? [alt, path] : [path]) {
+        for (const at of this.settings.useAlt ? [alt, path] : [path]) {
             const pack = this.packs.find(p => p.archive.has(at));
             if (pack) return { pack, at };
             if (this.base.has(at)) return { pack: null, at };
@@ -110,7 +118,7 @@ export class ZeldaResources {
     /* the base archive's own, for a pack's that can't be used */
     private readBase(path: string): Uint8Array | null {
         const alt = path.startsWith(ALT) ? path : `${ALT}${path}`;
-        return (this.useAlt ? this.base.read(alt) : undefined) ?? this.base.read(path) ?? null;
+        return (this.settings.useAlt ? this.base.read(alt) : undefined) ?? this.base.read(path) ?? null;
     }
 
     private crcIndex: Map<string, string> | null = null;
@@ -151,7 +159,8 @@ export class ZeldaResources {
         const key = `${path}|${tlutPath ?? ''}|${maxDim}|${seeThrough}`;
         const known = this.textures.get(key);
         if (known !== undefined) return known;
-        const d = this.decode(path, tlutPath);
+        let d = this.decode(path, tlutPath);
+        if (seeThrough && d?.sides && d.intensity) d = this.decode(path, tlutPath, true);
         const tex = d && { image: fitted(d, maxDim, seeThrough), width: d.width, height: d.height };
         this.textures.set(key, tex);
         return tex;
@@ -161,20 +170,21 @@ export class ZeldaResources {
      * supplied it; null when nothing has it. */
     icon(path: string, maxDim: TextureSide): { image: RgbaImage; fromMod: boolean } | null {
         const place = this.find(path);
-        const packed = place?.pack ? this.fromPack({ pack: place.pack, at: place.at }, null) : null;
+        const packed = place?.pack ? this.fromPack({ pack: place.pack, at: place.at }, null, false) : null;
         if (packed) return { image: fitted(packed, maxDim), fromMod: true };
         const raw = this.readBase(path);
         const image = raw && decodeOtex(raw);
         return image ? { image: fitWithin(image, maxDim), fromMod: false } : null;
     }
 
-    /* the texture and the size its UVs were authored for (a pack's keeps the vanilla size) */
-    private decode(path: string, tlutPath: string | null): Decoded | null {
-        const key = `${path}|${tlutPath ?? ''}`;
+    /* the texture and the size its UVs were authored for (a pack's keeps the vanilla size); a pack's
+     * of brightness alone comes with it as its alpha when `brightness` */
+    private decode(path: string, tlutPath: string | null, brightness = false): Decoded | null {
+        const key = `${path}|${tlutPath ?? ''}|${brightness}`;
         const known = this.decoded.get(key);
         if (known !== undefined) return known;
         const place = this.find(path);
-        const packed = place?.pack ? this.fromPack({ pack: place.pack, at: place.at }, tlutPath) : null;
+        const packed = place?.pack ? this.fromPack({ pack: place.pack, at: place.at }, tlutPath, brightness) : null;
         const d = packed ? { ...packed, ...this.authoredSize(path) } : this.fromBase(path, tlutPath);
         this.decoded.set(key, d);
         return d;
@@ -191,11 +201,8 @@ export class ZeldaResources {
     }
 
     /* null when the pack's can't be used: damaged, too big or no picture at all */
-    private fromPack({ pack, at }: { pack: Pack; at: string }, tlutPath: string | null): Decoded | null {
-        const sides = this.pictures?.sides(pack, at) ?? null;
-        if (sides !== 'another kind') return sides;
-        const raw = this.pictures?.raw(pack, at);
-        return raw ? decodedFrom(raw, this.palette(tlutPath)) : null;
+    private fromPack({ pack, at }: { pack: Pack; at: string }, tlutPath: string | null, brightness: boolean): Decoded | null {
+        return this.pictures?.sides(pack, at, this.palette(tlutPath), brightness) ?? null;
     }
 
     private readonly sheets = new Map<string, boolean>();
@@ -220,8 +227,7 @@ export class ZeldaResources {
     private palette(path: string | null): Uint8Array | null {
         if (!path) return null;
         const place = this.find(path);
-        const packed = place?.pack ? this.pictures?.raw(place.pack, place.at) : null;
-        const colours = packed ? decodeOtex(packed)?.pixels : null;
+        const colours = place?.pack ? this.pictures?.palette(place.pack, place.at) : null;
         if (colours) return colours;
         const raw = this.readBase(path);
         return (raw && decodeOtex(raw)?.pixels) ?? null;

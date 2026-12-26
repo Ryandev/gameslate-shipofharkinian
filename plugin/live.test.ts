@@ -283,6 +283,32 @@ describe("Majora's Mask assets in the sandbox", () => {
         expect(notes).toEqual(["legacy.otr can't be read as a texture pack, so none of its pictures are used."]);
     }, 60_000);
 
+    /* The game saves its settings while builders open them: one that caught it half written drew by
+     * the port's defaults for the rest of the build, and those were kept as good (OOT-148, MM-151). */
+    it.each([
+        ['half written in a builder', '{"CVars": {}}', '{"CVa'],
+        ['whole only in a builder', '{"CVa', '{"CVars": {}}'],
+    ])('fails a part when the settings file was %s, and the core replaces the builder', async (_, listed, built) => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'soh-settings-'));
+        const paths = ['mm.o2r', '2ship2harkinian.json'].map(n => path.join(dir, n));
+        fs.writeFileSync(paths[0] ?? '', zipSync({ [BOW]: otex32() }));
+        const sandbox = async (settings: string) => {
+            fs.writeFileSync(paths[1] ?? '', settings);
+            const inputs = new InputSet(paths, dir);
+            const { code = '', wasm = [] } = plugin.assets ?? {};
+            return new AssetSandbox(await loadQuickJs(), { name: 'shipofharkinian', code, wasm, inputs, log: () => {}, now: stillClock });
+        };
+        const icons = (box: AssetSandbox) => box.list('2ship2harkinian', 'folder').assets.find(a => a.id.endsWith('icons'))?.id ?? '';
+        const id = icons(await sandbox(listed));
+        const caught = await sandbox(built);
+        expect(() => caught.build('2ship2harkinian', id)).toThrow();
+        /* what has the core open the files again (renewingSandbox, its job.ts) */
+        expect(caught.switchedOff).toBeTruthy();
+        /* a file damaged for good is damaged in every builder, and still builds */
+        const same = await sandbox(listed);
+        expect(iconGreys(same.build('2ship2harkinian', id))).toEqual([['heros_bow', VANILLA_GREY]]);
+    }, 60_000);
+
     /* the maps use BigInt (half-even rounding) and typed-array views the interpreter must have */
     it('builds a location map in the sandbox as it does natively', async () => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'soh-map-'));

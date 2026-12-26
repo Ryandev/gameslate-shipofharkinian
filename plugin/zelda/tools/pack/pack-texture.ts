@@ -1,7 +1,7 @@
-import type { InputFile } from '@gameslate/sdk';
+import { guard, type InputFile } from '@gameslate/sdk';
 import { wasmModule, type WasmModule } from '@gameslate/sdk/plugin';
-import { DEFLATED, STORED, type Entry, type O2rArchive } from '../o2r.js';
-import { readHeader, RGBA32, type RgbaImage } from '../otex.js';
+import { DEFLATED, READ_CHUNK_BYTES, STORED, type Entry, type O2rArchive } from '../o2r.js';
+import { decodeOtex, isIntensity, readHeader, type RgbaImage } from '../otex.js';
 import { BILINEAR, coefficients, sizeWithin, type Coefficients } from '../resample.js';
 
 /*
@@ -22,11 +22,10 @@ export type TextureSide = (typeof TEXTURE_SIDES)[number];
 export const MAX_PICTURE_BYTES = 64 * 1024 * 1024 + 256;
 /* deflate never does better than 1032 to 1 */
 const MAX_RATIO = 1032;
-/* A picture that isn't raw RGBA is decoded by the interpreter, a texel at a time: 1 M of them, two
- * bytes each at the most, takes it about a second. */
-export const MAX_COPIED_BYTES = 2 * 1024 * 1024 + 256;
-export const MAX_COPIED_TEXELS = 1024 * 1024;
 const HEADER_BYTES = 92;
+/* a palette is read by the interpreter: 256 colours at most count, and none holds this many */
+const MAX_PALETTE_BYTES = 64 * 64 * 4 + HEADER_BYTES;
+const PALETTE_ENTRIES = 256;
 
 /** How long one part of a build spends on packs' pictures before it draws the rest as the game has
  * them: the core gives a part 10 minutes and then drops it whole. */
@@ -67,6 +66,29 @@ export function counted(file: InputFile) {
     };
 }
 
+/* Reading a directory takes the interpreter about a second for every 3 MB. The game's own archive
+ * may have 64 MB of it; a 24 GB pack has a few. */
+export const MAX_PACK_DIRECTORY_BYTES = 16 * 1024 * 1024;
+export const MAX_PACKS_DIRECTORY_BYTES = 3 * MAX_PACK_DIRECTORY_BYTES;
+
+/** What all of a game's packs may have for directories. */
+export function directoryAllowance(): (bytes: number) => void {
+    let left = MAX_PACKS_DIRECTORY_BYTES;
+    return bytes => {
+        guard(bytes <= Math.min(left, MAX_PACK_DIRECTORY_BYTES), `a directory of ${bytes} bytes is too long`);
+        left -= bytes;
+    };
+}
+
+/** Fails the part being built, and has the core open the files again for the next: it replaces a
+ * builder only for going over its read limit, which this does. */
+export function startAfresh(file: InputFile, why: string): never {
+    const length = Math.min(file.size, READ_CHUNK_BYTES);
+    const reads = Math.ceil((READ_PASSES * file.size + READ_SPARE_BYTES) / Math.max(1, length));
+    for (let n = 0; n <= reads; n++) file.read(0, length);
+    throw new Error(why);
+}
+
 export interface Pack {
     file: ReturnType<typeof counted>;
     archive: O2rArchive;
@@ -76,6 +98,8 @@ export interface Pack {
 export interface Sides {
     width: number;
     height: number;
+    /** one of brightness alone, which a see-through surface has for its alpha */
+    intensity: boolean;
     sides: Record<TextureSide, RgbaImage>;
 }
 
@@ -86,9 +110,14 @@ export class PackPictures {
     /* pictures found damaged: not tried again for every size and map */
     private readonly refused = new Set<string>();
     private spentMs = 0;
+    private parts = 0;
 
-    /** Throws when the core gives no WebAssembly: that is no fault of a pack's. */
-    constructor(private readonly now: () => number = () => Date.now()) {
+    /** `openingMs`: what opening the packs took, which counts for the first part. Throws when the core
+     * gives no WebAssembly: that is no fault of a pack's. */
+    constructor(
+        private readonly now: () => number,
+        private readonly openingMs = 0,
+    ) {
         this.module = wasmModule(MODULE);
         this.module.memoryBytes();
     }
@@ -96,28 +125,30 @@ export class PackPictures {
     /** A new part of the build has its own time; whether the last one ran out of it. */
     startPart(): boolean {
         const ranOut = this.spentMs > PACK_BUDGET_MS;
-        this.spentMs = 0;
+        this.spentMs = this.parts === 0 ? this.openingMs : 0;
+        this.parts++;
         return ranOut;
     }
 
-    /** A pack's entry as it is; null when it is damaged, or too big for the interpreter. */
-    raw(pack: Pack, path: string): Uint8Array | null {
-        return this.attempt(pack, path, size => {
-            if (size > MAX_COPIED_BYTES) return null;
-            const raw = this.module.read(this.rawAt(), size);
-            const h = readHeader(raw);
-            return h && h.width * h.height <= MAX_COPIED_TEXELS ? raw : null;
-        });
+    /** A pack's palette's colours (RGBA8); null when it is damaged, or too big to be one. */
+    palette(pack: Pack, path: string): Uint8Array | null {
+        if ((pack.archive.entry(path)?.size ?? 0) > MAX_PALETTE_BYTES) return null;
+        return this.attempt(pack, path, size => decodeOtex(this.module.read(this.rawAt(), size))?.pixels ?? null);
     }
 
-    /** A pack's raw RGBA picture at each size; null when it is another kind, or damaged. */
-    sides(pack: Pack, path: string): Sides | 'another kind' | null {
+    /** A pack's picture at each size, by its palette's colours (RGBA8); null when it is damaged or no
+     * picture. `brightness`: one of brightness alone has it for its alpha. */
+    sides(pack: Pack, path: string, colours: Uint8Array | null = null, brightness = false): Sides | null {
         return this.attempt(pack, path, size => {
-            const h = readHeader(this.module.read(this.rawAt(), Math.min(size, HEADER_BYTES)));
-            if (h?.type !== RGBA32) return h ? 'another kind' : null;
-            const { start, dataSize, width, height } = h;
-            if (start + dataSize > size || dataSize < width * height * 4) return null;
-            return this.scaled({ start, width, height });
+            const head = this.module.read(this.rawAt(), Math.min(size, HEADER_BYTES));
+            const h = readHeader(head);
+            if (!h) return null;
+            const { start, dataSize, type, width, height } = h;
+            if (start + dataSize > size) return null;
+            const palette = colours?.subarray(0, PALETTE_ENTRIES * 4) ?? new Uint8Array();
+            this.module.write(this.module.call('palettePtr') ?? 0, palette);
+            if (!this.module.call('decode', start, dataSize, type, width, height, palette.length / 4, brightness ? 1 : 0)) return null;
+            return this.scaled({ start, width, height }, isIntensity(head));
         });
     }
 
@@ -128,7 +159,12 @@ export class PackPictures {
         const name = `${pack.archive.name}|${path}`;
         const entry = pack.archive.entry(path);
         if (!entry || this.refused.has(name) || this.spentMs > PACK_BUDGET_MS) return null;
-        if (!pack.file.affords(entry.compressedSize + HEADER_BYTES)) return null;
+        if (!pack.file.affords(entry.compressedSize + HEADER_BYTES)) {
+            /* earlier parts read it: this one is built whole by a new builder, next time. One part
+             * that reads this much by itself never would be, so it goes on without. */
+            if (this.parts > 1) startAfresh(pack.file.input, `${pack.archive.name} was read too often`);
+            return null;
+        }
         const began = this.now();
         let made: T | null = null;
         try {
@@ -151,7 +187,7 @@ export class PackPictures {
         return this.module.call('unpack', handle, start, compressedSize, size, method === DEFLATED ? 1 : 0, crc32 | 0) === 0;
     }
 
-    private scaled(from: { start: number; width: number; height: number }): Sides | null {
+    private scaled(from: { start: number; width: number; height: number }, intensity: boolean): Sides | null {
         const { start, width, height } = from;
         /* read before the first resize, which works on the picture in place */
         const own =
@@ -163,7 +199,7 @@ export class PackPictures {
             return to ? this.resized(from, to) : own;
         };
         const [a, b, c, d] = [at(32), at(64), at(128), at(256)];
-        return a && b && c && d ? { width, height, sides: { 32: a, 64: b, 128: c, 256: d } } : null;
+        return a && b && c && d ? { width, height, intensity, sides: { 32: a, 64: b, 128: c, 256: d } } : null;
     }
 
     private resized(from: { start: number; width: number; height: number }, to: { width: number; height: number }): RgbaImage | null {

@@ -93,6 +93,7 @@ Not in this game: Rivals and other players (Its races are side games, and there 
 - **Not shown:** the Bombers' Notebook leaves out the people Link hasn't met at every spoiler level, "Everything" too: a pack isn't told the level. Items' masks tell where each is.
 - **Not shown:** Controls has no ocarina notes and no block to push.
 - **Not shown:** a texture pack in a folder of its own inside `mods`: put packs straight in `mods`. The game finds one at any depth; the build may read only the folders it asks for, and asking for more would ask every player again (#14).
+- **Not shown:** in a map whose pack takes over four minutes to read (a very big one on a slow PC), the pictures past that: they are the game's own, and Build leaves the map so, as a part has no way to say it isn't whole (#14). It is drawn again once the port's settings, its archive or a pack changes.
 - **Not shown:** in the build's report, a texture pack's picture whose damage only its own bytes show (a wrong checksum, a cut-off stream): the game's own is drawn for it with nothing said, as asset code can report only while it lists its parts. What the pack's list gives away is said (MM-152).
 - **Not shown:** a texture pack that is a `.zip`, which 4.0.2 loads and 5.0.1 doesn't: rename it to `.o2r`.
 - **Not shown:** the ground Link fights Twinmold on as a giant isn't painted on the detailed map: it lies high above the lair's sand, which shows (MM-63).
