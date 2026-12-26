@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { HEARTS_SET } from '../catalogue/hearts.js';
 import { KEY_SETS } from '../catalogue/keys.js';
 import { OOT_SCENE_IDS } from '../ids.js';
 import { catalogue } from '../pack.js';
@@ -8,7 +9,7 @@ import { buildCheckNotes, type CheckNotes } from './build.js';
 import { OOT_LOC_MAP, readSohSource } from './notes.js';
 import type { Location } from './parse.js';
 
-/* OOT-95: a chest's card on the Map and its row on Items say the same of what it takes. */
+/* OOT-98: a chest's card on the Map and its row on Items say the same of what it takes. */
 
 const rows = KEY_SETS.flatMap(set => set.entries ?? []).filter(e => e.pinId?.startsWith('chest_'));
 const labels = new Map(catalogue.items.map(i => [i.id, i.label]));
@@ -35,7 +36,7 @@ const differ = (notes: CheckNotes): string[] =>
         );
     });
 
-describe('OOT-95: over a location list whose own rules say other things', () => {
+describe('OOT-98: over a location list whose own rules say other things', () => {
     const sceneOf = new Map(Object.entries(OOT_SCENE_IDS).map(([num, id]) => [id, Number(num)]));
     const chest = (locationId: string, flag: number): Location => ({
         rc: `RC_${locationId}_${flag}`,
@@ -68,6 +69,14 @@ describe('OOT-95: over a location list whose own rules say other things', () => 
         expect(differ(build(rule))).toEqual([]);
     });
 
+    it('every one of several things is spelt as the item is named', () => {
+        /* the scarecrow's tune is no item of the pack's: spelt as the other chests' cards spell it */
+        const known = new Set([...labels.values(), 'Child', 'Adult', "Scarecrow's Song"]);
+        const told = [...KEY_SETS, HEARTS_SET].flatMap(set => set.entries ?? []).flatMap(e => (e.needs ?? []).flat());
+        expect(told.length).toBeGreaterThan(0);
+        expect(told.filter(n => !known.has(n))).toEqual([]);
+    });
+
     it('and a chest with no row keeps what the game’s logic says', () =>
         expect(build('logic->CanUse(RG_EPONA)').locations.get(BOW_AT)?.get(`chest_${BOW}`)?.needs).toEqual([['Epona']]));
 
@@ -85,7 +94,7 @@ describe('OOT-95: over a location list whose own rules say other things', () => 
 const root = process.env['SOH_SOURCE'];
 const RANDO = 'soh/soh/Enhancements/randomizer';
 
-describe.runIf(root !== undefined && existsSync(root))('OOT-95: on SoH 9.1.2’s own source (SOH_SOURCE)', () => {
+describe.runIf(root !== undefined && existsSync(root))('OOT-98: on SoH 9.1.2’s own source (SOH_SOURCE)', () => {
     it('all 66 chests’ cards say what their rows do', () => {
         const read = (rel: string): [string, Uint8Array] => [rel, readFileSync(path.join(root ?? '', rel))];
         const access = ['dungeons', 'overworld'].flatMap(d =>

@@ -261,10 +261,6 @@
   its Boss Key does. What nearly any weapon does isn't named. Where one of several things does, the row says
   which. _(the lead's review, 2026-12-25: the Hearts and Boss Keys lists disagreed on the Water, Spirit and Shadow
   Temples)_
-- **OOT-95** The card of a small key's, Boss Key's, Dungeon Map's or Compass's chest on the Map says it needs what its
-  row on Items does, and so does the Chests list, in all 66. The tunic is named
-  where the way there crosses a room too hot or too deep to stay in without it.
-  _(the lead's review, 2026-12-25: 13 cards said "nothing special" where the row named up to five items)_
 - **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
@@ -274,3 +270,7 @@
   its colliders or a named piece of the game's code. One said to do nothing has no damage and no effect there, a hookshot
   said to pull has the flag for it, and an "only" leaves no other weapon that hurts. An enemy that
   dodges shots, or turns hard and soft as it moves, has a note of when its claims hold. _(the lead's brief, 2026-12-25)_
+- **OOT-98** The card of a small key's, Boss Key's, Dungeon Map's or Compass's chest on the Map says it needs what its
+  row on Items does, and so does the Chests list, in all 66. The tunic is named
+  where the way there crosses a room too hot or too deep to stay in without it.
+  _(the lead's review, 2026-12-25: 13 cards said "nothing special" where the row named up to five items)_

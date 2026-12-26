@@ -86,7 +86,7 @@ const SMALL_KEYS: ReadonlyMap<number, readonly Key[]> = new Map([
             chest(10, 'In the dragon statue’s water', 'A gate shuts the way to it, on the west side with the water at its lowest. The crystal that opens it is in the dragon’s mouth.', 'iron_boots', 'zora_tunic', 'song_lullaby', 'gorons_bracelet', 'hookshot'),
             chest(8, 'Middle floor, behind the bow target', 'With the water at its middle height, shoot the eye and be over the gap before the gate drops again.', 'iron_boots', 'zora_tunic', 'song_lullaby', 'gorons_bracelet', 'fairy_bow', 'longshot'),
             chest(6, 'Under the central tower', 'Raise the water to the middle from within the tower. A block floats up and leaves a hole: sink down it and clear the room.', 'iron_boots', 'zora_tunic', 'song_lullaby', 'hookshot'),
-            withOneOf(chest(0, 'Middle floor, behind a cracked wall', 'On the east side, a level above where Ruto met you, with the water at its middle height.', 'iron_boots', 'zora_tunic', 'song_lullaby', 'bombs'), 'Fairy Bow', 'Hookshot', 'Din’s Fire'),
+            withOneOf(chest(0, 'Middle floor, behind a cracked wall', 'On the east side, a level above where Ruto met you, with the water at its middle height.', 'iron_boots', 'zora_tunic', 'song_lullaby', 'bombs'), 'Fairy Bow', 'Hookshot', "Din's Fire"),
             chest(3, 'At the end of the river', 'Past the whirlpools. An eye by the water opens the gate for a moment.', 'iron_boots', 'zora_tunic', 'song_lullaby', 'hookshot', 'song_time', 'fairy_bow'),
         ],
     ],
@@ -115,7 +115,7 @@ const SMALL_KEYS: ReadonlyMap<number, readonly Key[]> = new Map([
         [
             chest(8, 'Behind a wall that isn’t there, just west of the entrance hall', 'Walk through the wall. The Lens shows which one.'),
             chest(5, 'Behind a false wall, on the right', 'Walk through the wall, just east of the entrance hall.'),
-            withOneOf(loose(1, 'In a coffin of the western room', 'Light the torch by a coffin and its lid opens.'), 'Deku Stick', 'Din’s Fire'),
+            withOneOf(loose(1, 'In a coffin of the western room', 'Light the torch by a coffin and its lid opens.'), 'Deku Stick', "Din's Fire"),
         ],
     ],
     [
@@ -161,12 +161,12 @@ const BOSS_KEYS: ReadonlyMap<number, Key> = new Map([
 
 const DUNGEON_MAPS: ReadonlyMap<number, Key> = new Map([
     [0x00, chest(3, 'Main room, on the way up', 'Up the vines, on the ledge that rings the room.')],
-    [0x01, withOneOf(chest(8, 'Main room, behind a wall you can blow open', 'On the west side. A Bomb Flower will do.'), 'Goron’s Bracelet', 'Bombs', 'Megaton Hammer')],
+    [0x01, withOneOf(chest(8, 'Main room, behind a wall you can blow open', 'On the west side. A Bomb Flower will do.'), "Goron's Bracelet", 'Bombs', 'Megaton Hammer')],
     [0x02, chest(2, 'Past the red tentacle’s door', 'The tentacle hangs in the room, and leaves the chest once beaten.', 'boomerang')],
     [0x03, chest(1, 'Blue Bubble’s room', 'Off the north-west courtyard: the Song of Time clears the way there. Beat the Bubble that guards it.', 'song_time')],
     [0x04, chest(10, 'Behind the eye switch’s door', 'On from the boulders, off a narrow ledge. Shoot the eye to raise the bars.', 'goron_tunic', 'gorons_bracelet', 'fairy_bow')],
     [0x05, chest(2, 'East side, once the Spikes are beaten', 'Float up where Ruto led you, then beat the Spikes in the next room.', 'iron_boots', 'zora_tunic', 'song_lullaby')],
-    [0x06, byAnyOf(chest(3, 'Statue room, once its torches burn', 'Light the torches before the great statue: with Din’s Fire, or as a child with a Deku Stick.'), ['Child', 'Bombs', 'Deku Stick'], ['Adult', 'Silver Gauntlets', 'Din’s Fire'], ['Adult', 'Silver Gauntlets', 'Fairy Bow', 'Fire Arrows'])],
+    [0x06, byAnyOf(chest(3, 'Statue room, once its torches burn', 'Light the torches before the great statue: with Din’s Fire, or as a child with a Deku Stick.'), ['Child', 'Bombs', 'Deku Stick'], ['Adult', 'Silver Gauntlets', "Din's Fire"], ['Adult', 'Silver Gauntlets', 'Fairy Bow', 'Fire Arrows'])],
     [0x07, withOneOf(chest(1, 'Off the first passage, in a side room', 'Behind a wall that is not there. Beat the ReDead and the Keese.', 'lens_of_truth'), 'Hover Boots', 'Hookshot')],
     [0x08, chest(7, 'In the basement', 'Drop through a hole in the middle room, and take the way between the torches.', 'bombs')],
     [0x09, chest(0, 'In red ice, off the spinning blade’s room', 'Blue Fire melts it: fill a bottle where it burns.', 'bottle')],
@@ -174,7 +174,7 @@ const DUNGEON_MAPS: ReadonlyMap<number, Key> = new Map([
 
 const COMPASSES: ReadonlyMap<number, Key> = new Map([
     [0x00, chest(2, 'Compass room, across the platforms', 'Above the level the Slingshot is on. A switch raises the platforms, but not for long.')],
-    [0x01, byAnyOf(chest(5, 'In the room of statues', 'A wall you can blow open hides the room. The statue in front of the chest is an Armos.'), ['Child', 'Deku Stick', 'Goron’s Bracelet'], ['Adult', 'Goron’s Bracelet'], ['Adult', 'Bombs'])],
+    [0x01, byAnyOf(chest(5, 'In the room of statues', 'A wall you can blow open hides the room. The statue in front of the chest is an Armos.'), ['Child', 'Deku Stick', "Goron's Bracelet"], ['Adult', "Goron's Bracelet"], ['Adult', 'Bombs'])],
     [0x02, chest(4, 'In the room of Shaboms', 'The room opens once the red tentacle is beaten. Pop every Shabom before the time is up.', 'boomerang')],
     [0x03, chest(15, 'Beth’s prize, the blue Poe sister', 'Shoot each of her portraits before she moves on, then beat her.', 'fairy_bow', 'gorons_bracelet')],
     [0x04, chest(7, 'Side room of the fire maze', 'The door is in the north-east of the maze.', 'goron_tunic', 'gorons_bracelet')],

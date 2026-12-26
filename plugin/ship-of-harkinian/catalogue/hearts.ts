@@ -46,7 +46,7 @@ const BOSSES: CollectibleEntry[] = [
         name: 'The Fire Temple’s boss',
         takes: ['goron_tunic'],
         /* to the great door: over the gap, or by the pillar knocked down from above */
-        needs: [['Hover Boots'], ['Bombs', 'Goron’s Bracelet']],
+        needs: [['Hover Boots'], ['Bombs', "Goron's Bracelet"]],
     }),
     boss({ scene: 5, id: 'water_temple', name: 'The Water Temple’s boss', takes: ['song_lullaby'] }),
     boss({ scene: 6, id: 'spirit_temple', name: 'The Spirit Temple’s boss', takes: ['bombs', 'mirror_shield'] }),
@@ -55,7 +55,7 @@ const BOSSES: CollectibleEntry[] = [
         id: 'shadow_temple',
         name: 'The Shadow Temple’s boss',
         /* past the ship: the statue that falls for a bridge */
-        needs: [['Fairy Bow'], ['Longshot', 'Scarecrow’s Song']],
+        needs: [['Fairy Bow'], ['Longshot', "Scarecrow's Song"]],
     }),
 ];
 

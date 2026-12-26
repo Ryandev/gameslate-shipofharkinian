@@ -347,19 +347,19 @@ describe('OOT-89: a row names everything it takes', () => {
     );
 
     it.each([
-        ['small_keys', 'bottom_of_the_well key_c1', [['Deku Stick'], ['Din’s Fire']]],
+        ['small_keys', 'bottom_of_the_well key_c1', [['Deku Stick'], ["Din's Fire"]]],
         ['small_keys', 'spirit_temple chest_0', [['Child', 'Boomerang'], ['Child', 'Fairy Slingshot']]],
         ['small_keys', 'spirit_temple chest_7', [['Adult', 'Fairy Bow'], ['Adult', 'Hookshot']]],
-        ['small_keys', 'water_temple chest_0', [['Fairy Bow'], ['Hookshot'], ['Din’s Fire']]],
+        ['small_keys', 'water_temple chest_0', [['Fairy Bow'], ['Hookshot'], ["Din's Fire"]]],
         ['small_keys', 'gerudo_training_ground chest_3', [['Megaton Hammer'], ['Lens of Truth']]],
-        ['dungeon_maps', 'dodongos_cavern chest_8', [['Goron’s Bracelet'], ['Bombs'], ['Megaton Hammer']]],
+        ['dungeon_maps', 'dodongos_cavern chest_8', [["Goron's Bracelet"], ['Bombs'], ['Megaton Hammer']]],
         ['dungeon_maps', 'shadow_temple chest_1', [['Hover Boots'], ['Hookshot']]],
         [
             'dungeon_maps',
             'spirit_temple chest_3',
             [
                 ['Child', 'Bombs', 'Deku Stick'],
-                ['Adult', 'Silver Gauntlets', 'Din’s Fire'],
+                ['Adult', 'Silver Gauntlets', "Din's Fire"],
                 ['Adult', 'Silver Gauntlets', 'Fairy Bow', 'Fire Arrows'],
             ],
         ],
@@ -367,13 +367,13 @@ describe('OOT-89: a row names everything it takes', () => {
             'compasses',
             'dodongos_cavern chest_5',
             [
-                ['Child', 'Deku Stick', 'Goron’s Bracelet'],
-                ['Adult', 'Goron’s Bracelet'],
+                ['Child', 'Deku Stick', "Goron's Bracelet"],
+                ['Adult', "Goron's Bracelet"],
                 ['Adult', 'Bombs'],
             ],
         ],
-        ['hearts', 'fire_temple ex_2', [['Hover Boots'], ['Bombs', 'Goron’s Bracelet']]],
-        ['hearts', 'shadow_temple ex_2', [['Fairy Bow'], ['Longshot', 'Scarecrow’s Song']]],
+        ['hearts', 'fire_temple ex_2', [['Hover Boots'], ['Bombs', "Goron's Bracelet"]]],
+        ['hearts', 'shadow_temple ex_2', [['Fairy Bow'], ['Longshot', "Scarecrow's Song"]]],
     ])('and where one of several does, which: %s, %s', (list, at, any) => expect(rowAt(list, at).needs).toEqual(any));
 });
 
