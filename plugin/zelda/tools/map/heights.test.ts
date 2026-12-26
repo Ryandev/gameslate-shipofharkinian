@@ -12,7 +12,7 @@ import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { Vec3 } from './collision.js';
 import { verticesByPlace } from './floors.js';
 import type { Triangle } from './floors.js';
-import { FACE_MAX, feetOf, floorEnds, heightAt, heightsOf } from './heights.js';
+import { CLIMB_MAX, FACE_MAX, feetOf, floorEnds, heightAt, heightsOf } from './heights.js';
 import { buildLocationMap } from './location.js';
 import type { SceneData } from './scene-data.js';
 
@@ -115,6 +115,36 @@ describe('OOT-47, MM-64: a line reaches down to the floor its face stands on', (
         const { walls, cells } = decodeHeights(heightsOf({ scale: 1, tx: 0, ty: 0 }, groups, 200).data);
         const high = wallsIn({ walls }).filter((_, i) => cells?.names[(cells.walls[i] ?? 0) - 1] === 'room-1');
         expect(high.map(w => w[4])).toEqual([100, 100, 100, 100]);
+    });
+});
+
+describe('OOT-123, MM-125: a sloping edge is drawn only where it is near Link', () => {
+    /* a hillside climbing 200 over x 0 to 1000, level along z */
+    const hill: Triangle[] = [
+        [v(0, 0, 0), v(1000, 200, 0), v(1000, 200, 400)],
+        [v(0, 0, 0), v(1000, 200, 400), v(0, 0, 400)],
+    ];
+    const lines = (floors: readonly Triangle[]) =>
+        wallsIn(decodeHeights(heightsOf({ scale: 1, tx: 0, ty: 0 }, [{ floors }], 200).data));
+
+    it('is lines one above the other, end to end, none climbing far', () => {
+        const side = lines(hill)
+            .filter(([, y0, , y1]) => y0 === 0 && y1 === 0)
+            .map(([x0 = 0, , x1 = 0, , low = 0, high = 0]) => ({ from: Math.min(x0, x1), to: Math.max(x0, x1), low, high }))
+            .sort((p, q) => p.from - q.from);
+        expect(side.length).toBeGreaterThan(1);
+        expect(side[0]).toMatchObject({ from: 0, low: 0 });
+        expect(side.at(-1)).toMatchObject({ to: 1000, high: 200 });
+        side.forEach((s, i) => {
+            expect(s.high - s.low).toBeLessThanOrEqual(CLIMB_MAX);
+            const next = side[i + 1];
+            if (next) expect([next.from, next.low]).toEqual([s.to, s.high]);
+        });
+    });
+
+    it('leaves a level edge, however long, one line', () => {
+        const level = lines(square(0, 5000, 0, 150));
+        expect(level.filter(([x0 = 0, , x1 = 0]) => Math.abs(x1 - x0) === 5000)).toHaveLength(2);
     });
 });
 
