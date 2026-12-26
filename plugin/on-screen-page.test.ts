@@ -55,6 +55,8 @@ describe.each([
         const last = page.callouts.at(-1);
         expect(last?.label).toBe('Where this picture comes from');
         expect(last?.text).toContain('your own copy of the game');
+        /* one build never makes it, so the page may not promise one */
+        expect(last?.text).toContain('a cartridge alone');
         expect(last?.at).toBeUndefined();
     });
 

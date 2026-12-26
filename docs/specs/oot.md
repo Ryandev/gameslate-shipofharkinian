@@ -393,7 +393,8 @@
   does. _(the lead, 2026-12-26)_
 - **OOT-143** Ref's On screen page says what each thing the game draws over play is, numbered on a picture of Kokiri
   Forest as a new file has it: three hearts, no Rupees, no sword, empty C buttons. The picture is drawn on the player's PC
-  from their own `oot.o2r`, and the page says so; before a build has made it the numbers stand on an empty frame. Each
+  from their own `oot.o2r`, and the page says so; on maps built before it, or from a cartridge alone, the
+  numbers stand on an empty frame, and the page says when that is. Each
   number is beside its thing and over none of its words or digits, on a phone too, and nothing there names what is still
   to find. _(the lead, 2026-12-26, after the maintainer's notes on Castlevania's)_
 - **OOT-144** Ref has a page "The way on", after Enemies: a card for each kind of obstacle, saying what it is and what gets

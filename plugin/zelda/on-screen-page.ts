@@ -22,7 +22,7 @@ export interface OnScreenThing {
 /* the maintainer asked where Castlevania's picture comes from; the core has no line of its own for it */
 const WHERE_FROM: OnScreenThing = {
     label: 'Where this picture comes from',
-    text: 'It is drawn on your PC from your own copy of the game when its maps are built. Until then the frame is empty.',
+    text: 'It is drawn on your PC from your own copy of the game as its maps are built. The frame is empty on maps built before there was one, and on a build from a cartridge alone.',
 };
 
 const placeOf = ([x, y]: readonly [number, number]): [number, number] => [x / WIDE.width, y / WIDE.height];
