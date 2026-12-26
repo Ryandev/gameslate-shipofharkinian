@@ -150,6 +150,12 @@ function readHeader(raw: Uint8Array) {
     };
 }
 
+/** Whether it is one of brightness alone (I4, I8), which the console reads as its alpha too. */
+export function isIntensity(raw: Uint8Array): boolean {
+    const type = readHeader(raw)?.type;
+    return type === 5 || type === 6;
+}
+
 /** A texture's width and height from its header (both versions keep them at 68 and 72), as the
  * Python reads a vanilla texture's size; null when it isn't an OTEX resource. */
 export function readOtexSize(raw: Uint8Array): { width: number; height: number } | null {

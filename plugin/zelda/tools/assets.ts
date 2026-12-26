@@ -29,6 +29,7 @@ import {
 } from './scene.js';
 import { walkEntry } from './scene-walk.js';
 import type { Collision } from './map/collision.js';
+import { withWaterPainted } from './water-top.js';
 import { paintedScene, standsIn } from './backdrop.js';
 import { DrawnGround, floorsApart, withoutLids, type Apart } from './scene-ground.js';
 import { SceneGrid } from './scene-grid.js';
@@ -239,7 +240,7 @@ export function layerBatches(resources: ZeldaResources, task: LayerTask, collisi
     return sub.length ? [{ translucent: false, tris: sub }, ...drawn] : drawn;
 }
 
-/** What the game draws of a layer, its translucent batches last. */
+/** What the game draws of a layer, its translucent batches last, with the top of its water painted solid. */
 export function drawnBatches(resources: ZeldaResources, task: LayerTask, collision: Collision): Batch[] {
     const base = resources.base;
     const rooms = roomFiles(base, task.sceneKey, task.rooms);
@@ -249,15 +250,9 @@ export function drawnBatches(resources: ZeldaResources, task: LayerTask, collisi
         [...base.paths()]
             .filter(p => p.startsWith(dir) && p.includes('Tex_') && !p.includes('TLUT'))
             .sort()[0] ?? null;
-    const batches: Batch[] = [];
     const ctx = { res: resources, sceneAnyTex, words: new Map(), vertices: new Map() };
-    for (const dl of entryDisplayLists(base, task, rooms)) {
-        const batch = walkEntry(ctx, dl);
-        if (batch) batches.push(batch);
-    }
-    /* stable: opaque before translucent, each in walk order */
-    const kept = withoutLight(resources, batches, collision);
-    return [...kept.filter(b => !b.translucent), ...kept.filter(b => b.translucent)];
+    const batches = entryDisplayLists(base, task, rooms).flatMap(dl => walkEntry(ctx, dl));
+    return withWaterPainted(withoutLight(resources, batches, collision), collision.waterBoxes, t => resources.isSheet(t.tex, t.tlut));
 }
 
 /** One map layer: its top-down render (`maps/<id>.webp`) and WebGL mesh with its atlas. */

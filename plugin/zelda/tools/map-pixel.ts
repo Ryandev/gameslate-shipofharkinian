@@ -1,3 +1,4 @@
+import { run, SECOND_AT, SHADE_AT, TEXEL_AT, type Combiner } from './combiner.js';
 import type { Texture } from './resources.js';
 import type { SceneTriangle } from './scene.js';
 
@@ -42,6 +43,9 @@ export interface Look {
     sun: number;
     tex: Texture | null;
     sec: Texture | null;
+    /** a see-through surface's combiner, and its second texture when that isn't the first again */
+    mix: Combiner | null;
+    second: Texture | null;
     /** wrap modes of tile 0 and tile 1 */
     wrap0: readonly [number, number];
     wrap1: readonly [number, number];
@@ -80,6 +84,7 @@ export function prepare(t: SceneTriangle): Prepared {
 const W = new Float64Array(3);
 const SH = new Float64Array(3);
 const RGBA = new Float64Array(4);
+const MIXED = new Float64Array(4);
 let elev = 0;
 
 /* weights (into W) and elevation of a pixel inside and not below what's drawn */
@@ -132,6 +137,10 @@ export function shadePixel(px: TrianglePixels, x: number, y: number): boolean {
     shadeInto(look, px.pre);
     colourInto(px, vtxA, look.flatAlpha ?? vtxA);
     const at = y * c.w + x;
+    if (look.mix) {
+        mixed(look.mix, vtxA);
+        return laidOver(c, at);
+    }
     /* untextured with every vertex alpha zero: numpy's alpha is a python float, so is the blend */
     if (look.translucent) return blendPixel(c, at, !look.tex && look.flatAlpha !== null);
     if (!((RGBA[3] ?? 0) > f(0.12))) return false;
@@ -172,7 +181,7 @@ function colourInto(px: TrianglePixels, vtxA: number, eff: number): void {
 }
 
 /* a texel's position in its (fitted) texture from the pixel's texture coordinates */
-function texelAt(
+export function texelAt(
     tex: Texture,
     base: { s: number; t: number },
     offsets: { s: number; t: number },
@@ -184,6 +193,10 @@ function texelAt(
         f(f(base.t - f(offsets.t)) * f(tex.image.height / Math.max(1, tex.height))),
         modes,
     );
+}
+
+function putTexel({ inputs }: Combiner, input: number, pixels: Uint8Array, at: number): void {
+    for (let i = 0; i < 4; i++) inputs[input + i] = (pixels[at + i] ?? 0) / 255;
 }
 
 function texturedInto(px: TrianglePixels, tex: Texture, vtxA: number, eff: number): void {
@@ -198,6 +211,12 @@ function texturedInto(px: TrianglePixels, tex: Texture, vtxA: number, eff: numbe
     let g0 = f(p[at + 1] ?? 0);
     let b0 = f(p[at + 2] ?? 0);
     let a0 = f(f(p[at + 3] ?? 0) / f(255));
+    if (look.mix) {
+        const second = look.second;
+        const at1 = second ? texelAt(second, base, { s: t.uls1, t: t.ult1 }, look.wrap1) : at;
+        putTexel(look.mix, TEXEL_AT, p, at);
+        putTexel(look.mix, SECOND_AT, second ? second.image.pixels : p, at1);
+    }
     if (look.sec) {
         /* opaque terrain: the vertex alpha blends tile 0 over tile 1 (it never punches holes) */
         const at1 = texelAt(look.sec, base, { s: t.uls1, t: t.ult1 }, look.wrap1);
@@ -215,7 +234,36 @@ function texturedInto(px: TrianglePixels, tex: Texture, vtxA: number, eff: numbe
     RGBA[3] = look.translucent ? f(a0 * f(eff)) : a0;
 }
 
-/* a translucent pixel over what's drawn (or the paper colour), at 72% of its alpha, at most 88% */
+/* the surface's colour and alpha by its combiner, into RGBA: its texture shaded, where the colour is
+ * one only the game's code sets */
+function mixed(mix: Combiner, vtxA: number): void {
+    mix.inputs.set(SH, SHADE_AT);
+    mix.inputs[SHADE_AT + 3] = vtxA;
+    run(mix, MIXED);
+    RGBA[3] = MIXED[3] ?? 0;
+    if (!mix.ownColour) return;
+    for (let i = 0; i < 3; i++) RGBA[i] = (MIXED[i] ?? 0) * 255;
+}
+
+/* less than this shows nothing */
+const FAINTEST = 0.02;
+
+/* a surface as see-through as the game has it, over what's drawn; over nothing, the picture is that
+ * see-through there too */
+function laidOver(c: Canvas, at: number): boolean {
+    const alpha = RGBA[3] ?? 0;
+    if (alpha < FAINTEST) return false;
+    const under = (c.cov[at] ?? 0) / 255;
+    const cover = alpha + under * (1 - alpha);
+    for (let i = 0; i < 3; i++) {
+        const behind = (c.rgb[at * 3 + i] ?? 0) * under * (1 - alpha);
+        c.rgb[at * 3 + i] = clip8(((RGBA[i] ?? 0) * alpha + behind) / cover);
+    }
+    c.cov[at] = clip8(cover * 255);
+    return true;
+}
+
+/* one whose list says nothing of its alpha, over what's drawn (or the paper colour), at 72% of its alpha, at most 88% */
 function blendPixel(c: Canvas, at: number, exact: boolean): boolean {
     const a = RGBA[3] ?? 0;
     const al = exact

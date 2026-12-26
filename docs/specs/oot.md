@@ -315,6 +315,14 @@
   the fight is on record as begun (but in a Boss Rush, which starts with all of them marked so), or it is won. _(the lead's sweep, 2026-12-25: no boss had a pin)_
 - **OOT-121** A chest that the game fills differently for the child and the adult is named by the Piece of Heart it holds in
   either: the one on the roofs of Gerudo's Fortress read "Odd Mushroom Chest". _(the lead's sweep, 2026-12-25)_
+- **OOT-122** Mist, light, shade and glass are drawn as see-through on a detailed map as the game has them, over the floor
+  behind them, whatever their depth mode; a decal the game doesn't blend stays solid. A colour only the game's code sets
+  is drawn as the texture. The top of water stays painted, told by the scene's own water boxes: from above, water has to
+  read as water at a glance; a path, foam or a glare beside it, told by the shape in its texture's alpha, is
+  see-through. _(a player's look, 2026-12-25: Gohma's Lair, the first boss's room, was a white slab: its
+  mist, half see-through in the game, was drawn solid over the floor. Water: the lead's look at the sheet, 2026-12-26,
+  the maintainer's to choose. Kokiri Forest's path to the pond was a white strip: it lies at the pond's height,
+  2026-12-26)_
 - **OOT-123** On Hybrid and Outline a sloping edge is drawn only where it is near Link's height, not the whole side of a
   hill or a root he is level with one end of. _(a player's look, 2026-12-25: white zigzags by the Deku Tree's meadow,
   seen from the village, were the tree's roots and the slope behind it)_

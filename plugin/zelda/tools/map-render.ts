@@ -1,3 +1,4 @@
+import { combinerOf } from './combiner.js';
 import { prepare, shadePixel, type Canvas, type Edges, type Look } from './map-pixel.js';
 import type { RgbaImage } from './otex.js';
 import { roundHalfEven } from './resample.js';
@@ -146,13 +147,14 @@ function lookOf(
         0.6,
         Math.min(1.08, 0.7 + 0.3 * Math.max(0, up) + 0.12 * ((n.nx * 0.35 - n.nz * 0.35) / n.len)),
     );
-    const tex = res.texture(t.tex, t.tlut, 256);
+    const tex = res.texture(t.tex, t.tlut, 256, t.mix !== undefined);
     let sec: Texture | null = null;
     if (!translucent && t.secTex && tex) {
         const s = res.texture(t.secTex, t.tlut, 256);
         /* only full-coverage terrain textures are blended, never small detail decals */
         if (s && s.width >= 16 && s.height >= 16 && minAlpha(s.image) >= 200) sec = s;
     }
+    const mix = translucent && t.mix ? combinerOf(t.mix) : null;
     const pa = t.prim[3];
     return {
         translucent,
@@ -160,6 +162,8 @@ function lookOf(
         sun,
         tex,
         sec,
+        mix,
+        second: mix?.second && t.secTex ? res.texture(t.secTex, t.tlut, 256, true) : null,
         wrap0: [t.cms, t.cmt],
         wrap1: [t.cms1, t.cmt1],
         flatAlpha: t.v.every(v => v.a === 0) ? (pa > 16 ? pa / 255 : 0.75) : null,

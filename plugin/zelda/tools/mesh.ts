@@ -1,6 +1,8 @@
+import { combinerOf, run, SECOND_AT, SHADE_AT, TEXEL_AT, type Combiner } from './combiner.js';
+import { isProduct, meanTexel, mixedTexture } from './mixed-texture.js';
 import type { RgbaImage } from './otex.js';
 import { BILINEAR, resample, roundHalfEven } from './resample.js';
-import type { ZeldaResources } from './resources.js';
+import type { Texture, ZeldaResources } from './resources.js';
 import type { Batch, SceneTriangle } from './scene.js';
 
 /*
@@ -16,6 +18,12 @@ const TEXTURE_SIDES = [128, 64, 32] as const;
 const VERTEX_BYTES = 36;
 const HEADER_BYTES = 32;
 const NO_TEXTURE: Rect = [1, 1, 2, 2, 1, 1];
+
+/** A see-through surface as the shader gets it: its combiner, and its texels' means when its texture was mixed. */
+interface Mixing {
+    c: Combiner;
+    means: { first: number[]; second: number[] } | null;
+}
 
 /** Where a texture sits in the atlas: u, v, width, height, and the size its UVs are authored for. */
 type Rect = [number, number, number, number, number, number];
@@ -46,19 +54,39 @@ class Atlas {
         );
     }
 
-    rect(tex: string | null, tlut: string | null): Rect {
-        if (!tex) return NO_TEXTURE;
-        const key = `${tex}|${tlut ?? ''}`;
+    /** Its texture's place, and how to colour its vertices when its list says how it is see-through. */
+    paint(t: SceneTriangle): { rect: Rect; mixing: Mixing | null } {
+        if (!t.mix) return { rect: this.rect(`${t.tex}|${t.tlut ?? ''}`, () => this.res.texture(t.tex, t.tlut, this.side)), mixing: null };
+        const c = combinerOf(t.mix);
+        const secTex = c.second ? t.secTex : null;
+        const name = `${t.tex}|${t.tlut ?? ''}|see-through`;
+        const first = this.res.texture(t.tex, t.tlut, this.side, true);
+        if (!first || isProduct(c, secTex !== null)) return { rect: this.rect(name, () => first), mixing: { c, means: null } };
+        const second = this.res.texture(secTex, t.tlut, this.side, true);
+        const key = `${name}|${secTex ?? ''}|${JSON.stringify([t.mix, t.uls - t.uls1, t.ult - t.ult1])}`;
+        const rect = this.rect(key, () => ({ ...first, image: mixedTexture(c, t, first, second) }));
+        const mean = this.meanOf(`${t.tex}|${t.tlut ?? ''}`, first);
+        const means = { first: mean, second: second ? this.meanOf(`${secTex}|${t.tlut ?? ''}`, second) : mean };
+        return { rect, mixing: { c, means } };
+    }
+
+    private readonly means = new Map<string, number[]>();
+    private meanOf(key: string, tex: Texture): number[] {
+        const known = this.means.get(key) ?? meanTexel(tex.image);
+        this.means.set(key, known);
+        return known;
+    }
+
+    private rect(key: string, texture: () => Texture | null): Rect {
         const known = this.rects.get(key);
         if (known) return known;
-        const rect = this.place(tex, tlut);
+        const info = texture();
+        const rect = info ? this.place(info) : NO_TEXTURE;
         this.rects.set(key, rect);
         return rect;
     }
 
-    private place(tex: string, tlut: string | null): Rect {
-        const info = this.res.texture(tex, tlut, this.side);
-        if (!info) return NO_TEXTURE;
+    private place(info: Texture): Rect {
         let img = info.image;
         /* a filling atlas takes big textures at 64 px */
         if (this.shelfY + img.height + 2 > ATLAS && Math.max(img.width, img.height) > 64) {
@@ -169,14 +197,14 @@ function addTriangle(
     if (slice && (Math.max(a.y, b.y, c.y) < slice[0] || Math.min(a.y, b.y, c.y) > slice[1])) return;
     const sun = sunOf(t);
     if (sun === null) return;
-    const rect = g.atlas.rect(t.tex, t.tlut);
+    const { rect, mixing } = g.atlas.paint(t);
     for (const v of t.v) {
         const pos = [v.x, v.y, v.z];
         for (const k of [0, 1, 2] as const) {
             g.bounds.min[k] = Math.min(g.bounds.min[k], pos[k] ?? 0);
             g.bounds.max[k] = Math.max(g.bounds.max[k], pos[k] ?? 0);
         }
-        (translucent ? g.xlu : g.opaque).push(vertexFields(t, v, rect, { sun, translucent }));
+        (translucent ? g.xlu : g.opaque).push(vertexFields(t, v, rect, { sun, translucent, mixing }));
     }
 }
 
@@ -194,11 +222,39 @@ function litColour(
         : [v.r, v.g, v.b].map((c, i) => byte((base[i] ?? 0) * (0.44 + 0.62 * (c / 255)) * sun));
 }
 
+const OUT = new Float64Array(4);
+const UNSHADED = [1, 1, 1, 1];
+
+function shadeOf(v: SceneTriangle['v'][number], sun: number, lighting: boolean): number[] {
+    const shade = (c: number) => (lighting ? sun : (0.44 + 0.62 * (c / 255)) * sun);
+    return [shade(v.r), shade(v.g), shade(v.b), v.a / 255];
+}
+
+/* a see-through surface's vertex: its colour into `lit`, for the shader to multiply by its texel, and its
+ * alpha returned. Over a texture already mixed that is only what the shade takes off it. */
+function mixedVertex({ c, means }: Mixing, lit: number[], shade: readonly number[], hasTex: boolean): number {
+    const turnedOut = (by: readonly number[]): number[] => {
+        c.inputs.set(means?.first ?? UNSHADED, TEXEL_AT);
+        c.inputs.set(means?.second ?? UNSHADED, SECOND_AT);
+        c.inputs.set(by, SHADE_AT);
+        run(c, OUT);
+        return [...OUT];
+    };
+    const shaded = turnedOut(shade);
+    const whole = means && hasTex ? turnedOut(UNSHADED) : UNSHADED;
+    const [r = 0, g = 0, b = 0, alpha = 0] = shaded.map((v, i) => {
+        const of = whole[i] ?? 0;
+        return byte((of > 0 ? v / of : 1) * 255);
+    });
+    if (c.ownColour) lit.splice(0, 3, r, g, b);
+    return alpha;
+}
+
 function vertexFields(
     t: SceneTriangle,
     v: SceneTriangle['v'][number],
     rect: Rect,
-    light: { sun: number; translucent: boolean },
+    light: { sun: number; translucent: boolean; mixing: Mixing | null },
 ): number[] {
     const [u0, v0, tw, th, otw, oth] = rect;
     const hasTex = Boolean(t.tex && tw > 2);
@@ -206,7 +262,8 @@ function vertexFields(
     const tt = hasTex ? ((v.t * t.scaleT) / 32 - t.ult) / oth : 0.5;
     const lit = litColour(t, v, hasTex, light.sun);
     let alpha = 255;
-    if (light.translucent) {
+    if (light.mixing) alpha = mixedVertex(light.mixing, lit, shadeOf(v, light.sun, t.lighting), hasTex);
+    else if (light.translucent) {
         const pa = t.prim[3];
         const raw = t.v.every(w => w.a === 0) ? (pa > 16 ? pa : 185) : v.a;
         alpha = Math.max(48, Math.min(215, roundHalfEven(raw * 0.78)));

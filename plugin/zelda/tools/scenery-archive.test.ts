@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { collisionSubfloor, type Batch, type SceneTriangle } from './scene.js';
-import { layerTask, locationMap, wholeBatches } from './assets.js';
+import { buildLayer, drawnBatches, layerTask, locationMap, wholeBatches } from './assets.js';
 import { MM_SCENES } from './data/mm-scenes.js';
 import { OOT_SCENES } from './data/oot-scenes.js';
 import type { ZeldaGame } from './icons.js';
@@ -140,4 +140,44 @@ describe.each(['oot', 'mm'] as const)('every place of %s drawn whole, from its a
             expect(faulty).toEqual([]);
         },
     );
+
+    it.runIf(ARCHIVES.oot !== undefined)("OOT-122: Gohma's Lair shows its floor through the mist, not a white slab", { timeout: TIMEOUT_MS }, () => {
+        if (!ARCHIVES.oot) throw new Error('no archive');
+        const input = archiveInput(ARCHIVES.oot);
+        const resources = ZeldaResources.open([input], 'oot', input);
+        const { spec, map, whole } = locationMap(resources, 'oot', 'deku_tree_boss');
+        if (!map || !whole) throw new Error('the lair has a floor');
+        const picture = buildLayer(resources, layerTask(spec.scene, map, 0), wholeBatches(resources, spec.scene, whole)).find(
+            o => o.kind === 'image' && o.purpose === 'map',
+        );
+        if (picture?.kind !== 'image') throw new Error('the lair has a picture');
+        const { pixels } = picture;
+        let [seen, white] = [0, 0];
+        for (let i = 0; i < pixels.length; i += 4) {
+            if ((pixels[i + 3] ?? 0) < 200) continue;
+            seen++;
+            if (Math.min(pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0) > 200) white++;
+        }
+        expect(seen).toBeGreaterThan(0);
+        expect(white / seen).toBeLessThan(0.05);
+    });
+
+    it.runIf(ARCHIVES.oot !== undefined)("OOT-122: Kokiri Forest's paths are see-through up to the pond, and its pond is painted", { timeout: TIMEOUT_MS }, () => {
+        if (!ARCHIVES.oot) throw new Error('no archive');
+        const input = archiveInput(ARCHIVES.oot);
+        const resources = ZeldaResources.open([input], 'oot', input);
+        const { spec, map, data } = locationMap(resources, 'oot', 'kokiri_forest');
+        if (!map) throw new Error('the forest has a map');
+        const task = layerTask(spec.scene, map, 0);
+        const { waterBoxes } = data.collision;
+        const [plain, painted] = [[], waterBoxes].map(boxes => drawnBatches(resources, task, { ...data.collision, waterBoxes: boxes }).flatMap(b => b.tris));
+        const seeThrough = (tris: typeof plain) => (tris ?? []).filter(t => t.mix);
+        const paths = seeThrough(plain).filter(t => t.decal);
+        expect(paths.length).toBeGreaterThan(0);
+        expect(seeThrough(painted).filter(t => t.decal)).toHaveLength(paths.length);
+        /* the pond, level with its box */
+        const pond = (tris: typeof plain) => seeThrough(tris).filter(t => waterBoxes.some(b => t.v.every(p => p.y === b.ySurface)));
+        expect(pond(plain).length).toBeGreaterThan(0);
+        expect(pond(painted)).toEqual([]);
+    });
 });

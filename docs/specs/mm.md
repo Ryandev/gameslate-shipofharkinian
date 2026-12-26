@@ -313,6 +313,8 @@
   chests hung over empty ground)_ Items' lists show each on that map from either way up.
 - **MM-123** Each Gibdo Beneath the Well that bars a door until it is given something has a pin that says what it wants,
   held back as any find's name is, and is ticked once it has been given. _(the lead's sweep, 2026-12-25)_
+- **MM-124** See-through surfaces are drawn as in OOT-122. _(the same fault, found by going through both games'
+  display lists, 2026-12-25)_
 - **MM-125** A sloping edge is drawn only where it is near Link's height, as OOT-123. _(with OOT-123, 2026-12-25)_
 - **MM-126** Tilt gives every surface its own texture, as OOT-124. _(with OOT-124, 2026-12-26)_
 - **MM-127** The white light on the floor under a hole Link fell through isn't on a detailed map, as OOT-125. _(with

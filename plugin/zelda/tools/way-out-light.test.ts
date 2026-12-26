@@ -86,7 +86,7 @@ describe.skipIf(!ARCHIVES.oot || !ARCHIVES.mm)('OOT-125, MM-127: the light in th
         const tris = map.layers.flatMap((_, i) => drawnBatches(resources, layerTask(spec.scene, map, i), data.collision).flatMap(b => b.tris));
         expect(tris.length).toBeGreaterThan(0);
         const plainWhite = (t: (typeof tris)[number]) =>
-            facesUp(t.v) > 0.9 && t.tex === null && !t.lighting && t.prim.slice(0, 3).every(v => v === 255) && t.v.some(p => p.r > 200);
+            facesUp(t.v) > 0.9 && t.tex === null && !t.lighting && !t.mix && t.prim.slice(0, 3).every(v => v === 255) && t.v.some(p => p.r > 200);
         expect(tris.filter(t => (sheet ? t.tex?.endsWith(`/${sheet}`) : plainWhite(t)))).toEqual([]);
     });
 });

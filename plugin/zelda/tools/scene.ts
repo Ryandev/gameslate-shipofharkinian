@@ -1,3 +1,4 @@
+import type { Mix } from './combiner.js';
 import type { O2rArchive } from './o2r.js';
 import { Bytes } from '@gameslate/sdk';
 import type { Vec3 } from './map/collision.js';
@@ -132,6 +133,10 @@ export interface SceneTriangle {
     cmt1: number;
     uls1: number;
     ult1: number;
+    /** how a see-through surface comes by its colour and alpha, where its list says */
+    mix?: Mix;
+    /** a see-through surface laid on the one under it, by its depth mode */
+    decal?: boolean;
 }
 
 /** Triangles drawn together: translucent ones blend over what's below. */

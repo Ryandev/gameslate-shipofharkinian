@@ -1,7 +1,7 @@
 import type { InputFile } from '@gameslate/sdk';
 import { lusCrc64Halves } from './lus-crc64.js';
 import { O2rArchive } from './o2r.js';
-import { decodeOtex, readOtexSize, type RgbaImage } from './otex.js';
+import { decodeOtex, isIntensity, readOtexSize, type RgbaImage } from './otex.js';
 import { fitWithin } from './resample.js';
 import type { ZeldaGame } from './icons.js';
 import { ByteBoundedCache } from './byte-cache.js';
@@ -127,6 +127,7 @@ export class ZeldaResources {
         image: RgbaImage;
         width: number;
         height: number;
+        intensity: boolean;
     } | null>(TEXTURE_CACHE_BYTES, d => d?.image.pixels.byteLength ?? 0);
 
     /** A base resource path by its CRC64's halves (how display lists name textures, vertices
@@ -149,18 +150,20 @@ export class ZeldaResources {
     /**
      * A texture as _get_texture returns it: decoded with its palette, an HD one fitted to
      * `maxDim`, and the vanilla size its UVs were authored for (a pack's texture keeps the base
-     * archive's size for that). Null when there's no such texture.
+     * archive's size for that). Null when there's no such texture. A see-through surface's texture
+     * of brightness alone has it for its alpha.
      */
-    texture(path: string | null, tlutPath: string | null, maxDim: number): Texture | null {
+    texture(path: string | null, tlutPath: string | null, maxDim: number, seeThrough = false): Texture | null {
         if (!path) return null;
         const made = this.baked.get(path);
         if (made) return made;
-        const key = `${path}|${tlutPath ?? ''}|${maxDim}`;
+        const key = `${path}|${tlutPath ?? ''}|${maxDim}|${seeThrough}`;
         const known = this.textures.get(key);
         if (known !== undefined) return known;
         const d = this.decode(path, tlutPath);
-        const tex = d
-            ? { image: fitWithin(d.image, maxDim), width: d.width, height: d.height }
+        const image = d && seeThrough && d.intensity ? withBrightnessAsAlpha(d.image) : d?.image;
+        const tex = d && image
+            ? { image: fitWithin(image, maxDim), width: d.width, height: d.height }
             : null;
         this.textures.set(key, tex);
         return tex;
@@ -172,7 +175,7 @@ export class ZeldaResources {
         const known = this.decoded.get(key);
         if (known !== undefined) return known;
         const found = this.read(path);
-        let d: { image: RgbaImage; width: number; height: number } | null = null;
+        let d: { image: RgbaImage; width: number; height: number; intensity: boolean } | null = null;
         if (found) {
             const vanilla = found.fromMod && this.base.has(path) ? this.base.read(path) : undefined;
             const size = vanilla ? readOtexSize(vanilla) : null;
@@ -182,10 +185,29 @@ export class ZeldaResources {
                     image,
                     width: size?.width ?? image.width,
                     height: size?.height ?? image.height,
+                    intensity: isIntensity(found.raw),
                 };
         }
         this.decoded.set(key, d);
         return d;
+    }
+
+    private readonly sheets = new Map<string, boolean>();
+
+    /** Whether the game's own texture (never a pack's) covers its whole surface, as water's does: no texel is
+     * clearer than half. A path's edge or a glare has clear texels, and a texture of brightness alone is all
+     * shape. True where there's no texture. */
+    isSheet(path: string | null, tlutPath: string | null): boolean {
+        if (!path || !this.base.has(path)) return true;
+        const key = `${path}|${tlutPath ?? ''}`;
+        const known = this.sheets.get(key);
+        if (known !== undefined) return known;
+        const raw = this.base.read(path);
+        const colours = tlutPath ? this.base.read(tlutPath) : undefined;
+        const image = raw ? decodeOtex(raw, colours ? decodeOtex(colours)?.pixels : null) : null;
+        const sheet = !raw || (!isIntensity(raw) && (image?.pixels.every((v, i) => i % 4 !== 3 || v >= HALF_CLEAR) ?? true));
+        this.sheets.set(key, sheet);
+        return sheet;
     }
 
     /* _get_tlut: a palette texture's colours, RGBA8 entries */
@@ -194,6 +216,14 @@ export class ZeldaResources {
         const found = this.read(path);
         return (found && decodeOtex(found.raw)?.pixels) ?? null;
     }
+}
+
+const HALF_CLEAR = 128;
+
+function withBrightnessAsAlpha(image: RgbaImage): RgbaImage {
+    const pixels = image.pixels.slice();
+    for (let i = 0; i < pixels.length; i += 4) pixels[i + 3] = pixels[i] ?? 0;
+    return { ...image, pixels };
 }
 
 /** A decoded texture, and the size its UVs were authored for. */

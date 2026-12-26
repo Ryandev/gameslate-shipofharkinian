@@ -1,3 +1,4 @@
+import { combinerCycles, type CombinerCycles, type Rgba } from './combiner.js';
 import type { ZeldaResources } from './resources.js';
 import type { Batch, SceneTriangle, SceneVertex } from './scene.js';
 import { Bytes } from '@gameslate/sdk';
@@ -12,6 +13,14 @@ const OTR_16B_OPS = new Set([0x20, 0x31, 0x32, 0x33, 0x35, 0x36]);
 const G_LIGHTING = 0x00020000;
 const G_CULL_BACK = 0x00000400;
 const MAX_DEPTH = 18;
+/* the render mode (G_SETOTHERMODE_L's shift and length for it whole). A surface is see-through when its
+ * blender always blends (FORCE_BL), and its second cycle blends with the picture so far (G_BL_CLR_MEM):
+ * solid surfaces and cut-out edges set the first alone */
+const RENDER_MODE = 0x001c;
+const FORCE_BL = 0x4000;
+const G_BL_CLR_MEM = 1;
+const ZMODE_DEC = 0xc00;
+const blendsOver = (mode: number): boolean => (mode & FORCE_BL) !== 0 && ((mode >>> 20) & 3) === G_BL_CLR_MEM;
 
 /* OVTX vertices with their colours, raw */
 function parseSceneVertices(raw: Uint8Array | undefined): SceneVertex[] | null {
@@ -56,7 +65,12 @@ interface State {
     ult1: number;
     geomMode: number;
     prim: [number, number, number, number];
+    lod: number;
+    env: Rgba | null;
+    /** the colour combiner, null until a list sets one */
+    combiner: CombinerCycles | null;
     translucent: boolean;
+    decal: boolean;
 }
 
 /** Shared by every list of one layer: the resources, caches, and the scene's fallback texture. */
@@ -70,7 +84,8 @@ export interface LayerWalk {
 interface Walk {
     ctx: LayerWalk;
     st: State;
-    tris: SceneTriangle[];
+    solid: SceneTriangle[];
+    clear: SceneTriangle[];
 }
 
 interface Command {
@@ -104,11 +119,14 @@ function verticesOf(ctx: LayerWalk, path: string): SceneVertex[] | null {
     return ctx.vertices.get(path) ?? null;
 }
 
-/** One entry list's batch (null when it drew nothing), starting from a fresh state. */
-export function walkEntry(ctx: LayerWalk, entry: string): Batch | null {
-    const w: Walk = { ctx, st: freshState(), tris: [] };
+/** One entry list's batches, the solid one first (none when it drew nothing), from a fresh state. */
+export function walkEntry(ctx: LayerWalk, entry: string): Batch[] {
+    const w: Walk = { ctx, st: freshState(), solid: [], clear: [] };
     walkList(w, entry, 0, new Set());
-    return w.tris.length ? { translucent: w.st.translucent, tris: w.tris } : null;
+    return [
+        { translucent: false, tris: w.solid },
+        { translucent: true, tris: w.clear },
+    ].filter(b => b.tris.length > 0);
 }
 
 function freshState(): State {
@@ -132,7 +150,11 @@ function freshState(): State {
         ult1: 0,
         geomMode: G_LIGHTING | G_CULL_BACK,
         prim: [255, 255, 255, 255],
+        lod: 0,
+        env: null,
+        combiner: null,
         translucent: false,
+        decal: false,
     };
 }
 
@@ -228,14 +250,17 @@ function setTileSize({ st }: Walk, { w0, w1 }: Command): void {
     else if (tile === 1) [st.uls1, st.ult1] = [s, t];
 }
 
-function triangle({ st, tris }: Walk, w: number): void {
+const unit = ([r, g, b, a]: Rgba): Rgba => [r / 255, g / 255, b / 255, a / 255];
+const channels = (w: number): [number, number, number, number] => [(w >>> 24) & 0xff, (w >>> 16) & 0xff, (w >>> 8) & 0xff, w & 0xff];
+
+function triangle({ st, solid, clear }: Walk, w: number): void {
     const [a, b, c] = [
         st.vbuf[((w >>> 16) & 0xff) >>> 1],
         st.vbuf[((w >>> 8) & 0xff) >>> 1],
         st.vbuf[(w & 0xff) >>> 1],
     ];
     if (!a || !b || !c) return;
-    tris.push({
+    (st.translucent ? clear : solid).push({
         v: [a, b, c],
         tex: st.tex,
         tlut: st.tlut,
@@ -252,6 +277,10 @@ function triangle({ st, tris }: Walk, w: number): void {
         cmt1: st.cmt1,
         uls1: st.uls1,
         ult1: st.ult1,
+        ...(st.translucent && st.combiner
+            ? { mix: { cycles: st.combiner, prim: unit(st.prim), lod: st.lod, env: st.env } }
+            : {}),
+        ...(st.translucent && st.decal ? { decal: true } : {}),
     });
 }
 
@@ -270,11 +299,20 @@ const COMMANDS: Partial<Record<number, (w: Walk, cmd: Command) => void>> = {
         const clear = ~(w0 & 0x00ffffff) & 0x00ffffff;
         st.geomMode = ((st.geomMode & ~clear) | w1) >>> 0;
     },
-    0xfa: ({ st }, { w1 }) => {
-        st.prim = [(w1 >>> 24) & 0xff, (w1 >>> 16) & 0xff, (w1 >>> 8) & 0xff, w1 & 0xff];
+    0xfa: ({ st }, { w0, w1 }) => {
+        st.lod = (w0 & 0xff) / 255;
+        st.prim = channels(w1);
     },
-    0xe2: ({ st }, { w1 }) => {
-        if ((w1 & 0x00000c00) === 0x00000c00) st.translucent = true;
+    0xfb: ({ st }, { w1 }) => {
+        st.env = unit(channels(w1));
+    },
+    0xfc: ({ st }, { w0, w1 }) => {
+        st.combiner = combinerCycles(w0, w1);
+    },
+    0xe2: ({ st }, { w0, w1 }) => {
+        if ((w0 & 0xffff) !== RENDER_MODE) return;
+        st.translucent = blendsOver(w1);
+        st.decal = (w1 & ZMODE_DEC) === ZMODE_DEC;
     },
     0xf5: setTile,
     0xf3: loadTexture,
