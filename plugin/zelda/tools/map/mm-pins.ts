@@ -1,7 +1,7 @@
 import type { MapLandmark } from '@gameslate/sdk';
 import { cellId, mmCollectedBy, mmSavedSwitchSetBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
 import type { Collision } from './collision.js';
-import { exitPins, type WayOutPlace, type WayOutRooms } from './exit-pins.js';
+import { exitPins, leadingTo, type WayOutPin, type WayOutPlace, type WayOutRooms } from './exit-pins.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import type { ActorSpawn } from './scene-commands.js';
 
@@ -128,6 +128,131 @@ export const MM_ENTRANCE_SCENE_NAMES: readonly string[] = [
     'Laundry Pool',
 ];
 
+/**
+ * The place (our id) each of those scenes is, '' where the table has none. Which place each number means,
+ * read from 2 Ship 2 Harkinian 4.0.2's src/code/z_scene_table.c; entrances.test.ts compares every row with it.
+ */
+export const MM_ENTRANCE_PLACES: readonly string[] = [
+    'mayors_residence',
+    'majoras_lair',
+    'magic_hags_potion_shop',
+    'ranch_buildings',
+    'honey_and_darlings',
+    'beneath_the_graveyard',
+    'southern_swamp',
+    'curiosity_shop',
+    '',
+    '',
+    'grottos',
+    '',
+    '',
+    '',
+    'cutscene_scene',
+    '',
+    'ikana_canyon',
+    'pirates_fortress',
+    'milk_bar',
+    'stone_tower_temple',
+    'treasure_chest_shop',
+    'stone_tower_temple_inverted',
+    'clock_tower_rooftop',
+    'before_clock_town',
+    'woodfall_temple',
+    'path_to_mountain_village',
+    'ancient_castle_of_ikana',
+    'deku_scrub_playground',
+    'odolwas_lair',
+    'town_shooting_gallery',
+    'snowhead_temple',
+    'milk_road',
+    'pirates_fortress_interior',
+    'swamp_shooting_gallery',
+    'pinnacle_rock',
+    'fairy_fountain',
+    'swamp_spider_house',
+    'oceanside_spider_house',
+    'astral_observatory',
+    'moon_deku_trial',
+    'deku_palace',
+    'mountain_smithy',
+    'termina_field',
+    'post_office',
+    'marine_research_lab',
+    'dampes_house',
+    '',
+    'goron_shrine',
+    'zora_hall',
+    'trading_post',
+    'romani_ranch',
+    'twinmolds_lair',
+    'great_bay_coast',
+    'zora_cape',
+    'lottery_shop',
+    '',
+    'pirates_fortress_moat',
+    'fishermans_hut',
+    'goron_shop',
+    'deku_kings_chamber',
+    'moon_goron_trial',
+    'road_to_southern_swamp',
+    'doggy_racetrack',
+    'cucco_shack',
+    'ikana_graveyard',
+    'gohts_lair',
+    'southern_swamp',
+    'woodfall',
+    'moon_zora_trial',
+    'goron_village',
+    'great_bay_temple',
+    'waterfall_rapids',
+    'beneath_the_well',
+    'zora_hall_rooms',
+    'goron_village',
+    'goron_graveyard',
+    'sakons_hideout',
+    'mountain_village',
+    'ghost_hut',
+    'deku_shrine',
+    'road_to_ikana',
+    'swordsmans_school',
+    'music_box_house',
+    'igos_du_ikanas_lair',
+    'tourist_information',
+    'stone_tower',
+    'stone_tower_inverted',
+    'mountain_village',
+    'path_to_snowhead',
+    'snowhead',
+    'path_to_goron_village',
+    'path_to_goron_village',
+    'gyorgs_lair',
+    'secret_shrine',
+    'stock_pot_inn',
+    'great_bay_cutscene',
+    'clock_tower_interior',
+    'woods_of_mystery',
+    'lost_woods_intro',
+    'moon_link_trial',
+    'the_moon',
+    'bomb_shop',
+    'giants_chamber',
+    'gorman_track',
+    'goron_racetrack',
+    'east_clock_town',
+    'west_clock_town',
+    'north_clock_town',
+    'south_clock_town',
+    'laundry_pool',
+];
+
+/* ids that each hold several of the game's places: a door to one of them is no way to the others */
+export const MM_SEVERAL_PLACES: ReadonlySet<string> = new Set([
+    'grottos',
+    'ranch_buildings',
+    'zora_hall_rooms',
+    'fairy_fountain',
+]);
+
 /* single spawns that are a place of their own, as "scene:spawn" */
 const MM_SPAWN_LABELS: ReadonlyMap<string, string> = new Map([
     ['10:16', 'Exit to Lone Peak Shrine'],
@@ -155,6 +280,17 @@ export function mmExitLabel(entrance: number): string {
     return `Exit to ${name}`;
 }
 
+/**
+ * The place an exit leads to, by the game's entrance table (MM-163); undefined for one that goes back
+ * wherever Link came from, and for a door to one of several places our id holds.
+ */
+export function mmExitPlace(entrance: number): string | undefined {
+    if (entrance === ENTRANCE_RETURN) return undefined;
+    const place = MM_ENTRANCE_PLACES[entrance >>> 9];
+    if (!place) throw new Error(`entrance 0x${entrance.toString(16)} leads to no scene`);
+    return MM_SEVERAL_PLACES.has(place) ? undefined : place;
+}
+
 /** `ownLabel` names a way that leads back into the scene itself: "Exit to" where Link already is says nothing. */
 export const mmExitPins = (
     col: Collision,
@@ -168,11 +304,12 @@ export const mmExitPins = (
         ownLabel?: (entrance: number, at: WayOutPlace) => string | undefined;
         walked?: (exit: number) => boolean;
     },
-): MapLandmark[] =>
+): WayOutPin[] =>
     exitPins(col, exits, {
         nameOf: (entrance, at) => {
             const own = ownLabel(entrance, at);
-            return own === undefined ? { label: mmExitLabel(entrance) } : { label: own, within: true };
+            const leadsTo = mmExitPlace(entrance);
+            return own === undefined ? { label: mmExitLabel(entrance), leadsTo } : { label: own, within: true, leadsTo };
         },
         rooms,
         walked,
@@ -198,9 +335,9 @@ const OPEN_PORTAL = 0;
 export function mmPortalPins(
     exits: readonly number[],
     actors: ReadonlyMap<number, readonly ActorSpawn[]>,
-): MapLandmark[] {
+): WayOutPin[] {
     return [...actors].flatMap(([room, list]) =>
-        list.flatMap((a, idx): MapLandmark[] => {
+        list.flatMap((a, idx): WayOutPin[] => {
             if ((a.id & MM_ACTOR_ID_MASK) !== MM_DOOR_WARP || (a.params & 0xff) !== OPEN_PORTAL) return [];
             const entrance = exits[a.params >> 8];
             if (entrance === undefined) throw new Error(`a portal names exit ${a.params >> 8}, not in the exit list`);
@@ -208,6 +345,7 @@ export function mmPortalPins(
                 {
                     id: `portal_r${room}_${idx}`,
                     label: mmExitLabel(entrance),
+                    ...leadingTo(mmExitPlace(entrance)),
                     world: [a.x, a.y, a.z],
                     kind: 'exit',
                     spoilerFree: true,

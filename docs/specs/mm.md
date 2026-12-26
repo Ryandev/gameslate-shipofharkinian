@@ -400,6 +400,9 @@
   _(the lead, 2026-12-26)_
 - **MM-162** The holes in the ground are on the Map, as OOT-161. One that is among the place's own exits is named by where it
   leads. One in ground only spring has, which the map doesn't draw, has no mark. _(with OOT-161, 2026-12-26)_
+- **MM-163** Every way out on the Map also says which place it leads to, as OOT-162. Those that say none: one back wherever
+  Link came from, and a door to a grotto, Lone Peak Shrine, a ranch building, one of the Zoras' rooms or a Great Fairy's
+  Fountain. _(core #689, 2026-12-26)_
 - **MM-153** Each walkthrough step shows who or what it is about, as OOT-150, and nobody for a boss its step doesn't name. _(core #731, the maintainer, 2026-12-26:
   "the rest has lots of pictures, this is just a bit of a slab of text")_
 - **MM-180** Each Bombers' Notebook event still to come has Show on map, on whoever it is where they are by its hours; the

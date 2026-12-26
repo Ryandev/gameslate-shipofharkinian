@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mmSavedSwitchSetBy } from '../../live.js';
 import type { Collision } from './collision.js';
-import { isWalkedExit, mmExitLabel, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
+import { isWalkedExit, mmExitLabel, mmExitPins, mmExitPlace, mmGibdoPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
 
 const entrance = (scene: number, spawn: number, layer = 0) => (scene << 9) | (spawn << 4) | layer;
 
@@ -50,6 +50,7 @@ describe('mmExitPins', () => {
             {
                 id: 'ex_1',
                 label: 'Exit to Termina Field',
+                leadsTo: 'termina_field',
                 world: [36.7, 0, 33.3],
                 kind: 'exit',
                 spoilerFree: true,
@@ -57,6 +58,7 @@ describe('mmExitPins', () => {
             {
                 id: 'ex_2',
                 label: 'Exit to East Clock Town',
+                leadsTo: 'east_clock_town',
                 world: [20, 1, 20],
                 kind: 'exit',
                 spoilerFree: true,
@@ -141,7 +143,7 @@ describe('MM-121: ways out by where they lead', () => {
         const portal = (params: number) => ({ id: 0x4038, x: 1, y: 2, z: 3, rotX: 0, rotZ: 0, params });
         const pins = mmPortalPins([entrance(0x64, 0)], new Map([[4, [portal(0x0102), portal(0)]]]));
         expect(pins).toEqual([
-            { id: 'portal_r4_1', label: 'Exit to The Moon', world: [1, 2, 3], kind: 'exit', spoilerFree: true, cell: 'room-4' },
+            { id: 'portal_r4_1', label: 'Exit to The Moon', leadsTo: 'the_moon', world: [1, 2, 3], kind: 'exit', spoilerFree: true, cell: 'room-4' },
         ]);
         expect(() => mmPortalPins([], new Map([[0, [portal(0)]]]))).toThrow('exit 0');
     });
@@ -162,5 +164,29 @@ describe('MM-123: the Gibdos that ask for something', () => {
 
     it('refuses one that asks for what the table lacks', () => {
         expect(() => pinsOf(12)).toThrow('item 12');
+    });
+});
+
+describe('MM-163: where a way out leads', () => {
+    const entrance = (scene: number, spawn: number) => (scene << 9) | (spawn << 4);
+
+    it.each([
+        [entrance(0x6c, 3), 'south_clock_town'],
+        [entrance(0x5e, 1), 'stock_pot_inn'],
+        [entrance(0x1c, 0), 'odolwas_lair'],
+        /* back wherever Link came from */
+        [0xffff, undefined],
+        /* one of our ids for several places: grottos, the ranch's house and barn, the Zoras' rooms, fountains */
+        [entrance(0x0a, 16), undefined],
+        [entrance(0x03, 1), undefined],
+        [entrance(0x49, 0), undefined],
+        [entrance(0x23, 0), undefined],
+    ])('%i: %s', (e, place) => {
+        expect(mmExitPlace(e)).toBe(place);
+    });
+
+    it('refuses an entrance to nowhere', () => {
+        expect(() => mmExitPlace(entrance(0x08, 0))).toThrow(/no scene/);
+        expect(() => mmExitPlace(entrance(0x6e, 0))).toThrow(/no scene/);
     });
 });

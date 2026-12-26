@@ -2,45 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { OOT_SCENE_IDS } from '../../../ship-of-harkinian/ids.js';
-import { ENTRANCES, NAMED_ENTRANCES } from './oot-pins.js';
+import { MM_SCENE_IDS } from '../../../2ship2harkinian/ids.js';
+import { MM_ENTRANCE_PLACES } from './mm-pins.js';
+import { ENTRANCES, NAMED_ENTRANCE_PLACES, NAMED_ENTRANCES } from './oot-pins.js';
 
 /*
  * The committed entrance numbers against the game's own tables, in a checkout of Ship of Harkinian
- * 9.1.2 (SOH_SOURCE; it has no licence, so nothing of it is committed but the numbers).
+ * 9.1.2 (SOH_SOURCE), and of 2 Ship 2 Harkinian 4.0.2 (TWOSHIP_SOURCE; neither has a licence, so nothing of them is committed but the numbers).
  */
 const SOURCE = process.env['SOH_SOURCE'];
 
-/* the places NAMED_ENTRANCES' own words stand for */
-const NAMED_PLACES: Readonly<Record<string, readonly string[]>> = {
-    "the Twins' House": ['kokiri_houses'],
-    "the Know-It-All Brothers' House": ['kokiri_houses'],
-    "Mido's House": ['kokiri_houses'],
-    "Saria's House": ['kokiri_houses'],
-    'the grave under the Graveyard': ['windmill_dampes_grave'],
-    'the Windmill': ['windmill_dampes_grave'],
-    'the guard house': ['market_guard_house'],
-    "Talon's House": ['lon_lon_buildings'],
-    'the stable': ['lon_lon_buildings'],
-    'the ranch tower': ['lon_lon_buildings'],
-    'the castle grounds': ['hyrule_castle'],
-    'the boss': [
-        'deku_tree_boss',
-        'dodongos_cavern_boss',
-        'jabu_jabu_boss',
-        'forest_temple_boss',
-        'fire_temple_boss',
-        'water_temple_boss',
-        'spirit_temple_boss',
-        'shadow_temple_boss',
-        'ganondorf_boss',
-    ],
-    'the next part': [
-        'ganons_tower_exterior',
-        'ganons_castle_collapse',
-        'ganons_tower_collapse',
-        'ganon_boss',
-    ],
-};
+const MM_SOURCE = process.env['TWOSHIP_SOURCE'];
 
 describe.skipIf(!SOURCE)('OOT-26: the entrance table against the source in SOH_SOURCE', () => {
     const table = (name: string) =>
@@ -63,11 +35,37 @@ describe.skipIf(!SOURCE)('OOT-26: the entrance table against the source in SOH_S
 
     it('files every entrance under the place it leads to', () => {
         const places = placeOf();
-        const wrong = Object.entries(ENTRANCES).flatMap(([id, entrances]) =>
+        const wrong = [ENTRANCES, NAMED_ENTRANCE_PLACES].flatMap(t => Object.entries(t)).flatMap(([id, entrances]) =>
             entrances.filter(e => places.get(e) !== id).map(e => `${id} 0x${e.toString(16)}: ${places.get(e)}`),
         );
         expect(wrong).toEqual([]);
-        const named = [...NAMED_ENTRANCES].filter(([e, name]) => !NAMED_PLACES[name]?.includes(places.get(e) ?? ''));
-        expect(named).toEqual([]);
+        const named = Object.values(NAMED_ENTRANCE_PLACES).flat();
+        expect(named.sort((a, b) => a - b)).toEqual([...NAMED_ENTRANCES.keys()].sort((a, b) => a - b));
+    });
+});
+
+describe.skipIf(!MM_SOURCE)('MM-163: the entrance table against the source in TWOSHIP_SOURCE', () => {
+    const read = (file: string) => fs.readFileSync(path.join(MM_SOURCE ?? '', 'mm', file), 'utf8');
+
+    it('files every entrance scene under the one place all its entrances lead to', () => {
+        const source = read('src/code/z_scene_table.c');
+        const scenes = new Map(
+            [...read('include/tables/scene_table.h').matchAll(/0x([0-9A-F]+) \*\/ DEFINE_SCENE\(\w+, +(\w+)/g)].map(m => [
+                m[2],
+                MM_SCENE_IDS[Number.parseInt(m[1] ?? '', 16)],
+            ]),
+        );
+        const bodies = (type: string) =>
+            new Map([...source.matchAll(new RegExp(`${type} (\\w+)\\[\\] = \\{(.*?)\\n\\};`, 'gs'))].map(m => [m[1], m[2] ?? '']));
+        const [entrances, tables] = [bodies('EntranceTableEntry'), bodies('EntranceTableEntry\\*')];
+        const placesOf = (table: string | undefined) =>
+            [...(tables.get(table) ?? '').matchAll(/(\w+),/g)].flatMap(t =>
+                [...(entrances.get(t[1]) ?? '').matchAll(/\{ -?(SCENE_\w+),/g)].map(e => scenes.get(e[1])),
+            );
+        const rows = [...source.matchAll(/0x([0-9A-F]+) \*\/ SCENE_ENTRANCE(?:_NONE\(\)|\((\w+),)/g)];
+        expect(rows).toHaveLength(MM_ENTRANCE_PLACES.length);
+        expect(rows.map(([, , table]) => (table ? [...new Set(placesOf(table))] : ['']))).toEqual(
+            MM_ENTRANCE_PLACES.map(id => [id]),
+        );
     });
 });

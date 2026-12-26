@@ -22,6 +22,7 @@ import {
 } from '@gameslate/sdk/host';
 import { zipSync } from 'fflate';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { asSdkKeeps } from './testing/as-sdk-keeps.js';
 import { alwaysDrawn } from './testing/always-drawn.js';
 import { packInputs } from './testing/pack-inputs.js';
 import { packZip } from './testing/pack-zip.js';
@@ -231,7 +232,7 @@ async function buildMmRun(dir: string, names: string[], pick: 'files' | 'folder'
         /* every asset builds (the actor tokens find no models in these archives and draw nothing) */
         for (const { id } of list.assets) {
             expect(inlined(boxed.build('2ship2harkinian', id))).toEqual(
-                nativeInlined(native.buildAsset(id, files)),
+                asSdkKeeps(nativeInlined(native.buildAsset(id, files))),
             );
         }
         return {
