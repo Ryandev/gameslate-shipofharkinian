@@ -53,8 +53,8 @@ describe('manualSections', () => {
             ['story_c', { all: [{ flag: 'a_done' }, { has: 'b_item' }] }],
         ]);
         expect(people?.entries).toEqual([
-            { id: 'person_p', title: 'P', summary: 'who', where: 'here', revealWhen: { flag: 'met_p' } },
-            { id: 'person_q', title: 'Q', summary: 'q', where: 'there', notes: ['more'] },
+            { id: 'person_p', title: 'P', summary: 'who', rows: [{ label: 'Where', detail: 'here' }], revealWhen: { flag: 'met_p' } },
+            { id: 'person_q', title: 'Q', summary: 'q', rows: [{ label: 'Where', detail: 'there' }, { label: 'About', detail: 'more' }] },
         ]);
     });
 

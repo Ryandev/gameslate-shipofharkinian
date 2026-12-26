@@ -19,7 +19,7 @@ import {
     MM_PAUSE_MASK_GRID_24,
     MM_QUICK_REFERENCE_CARDS,
 } from './schedule.js';
-import { MM_FOES_REFERENCE } from './foe-list.js';
+import { MM_ANY_FOE_MET, MM_FOES_REFERENCE } from './foe-list.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { BOTTLE_SET } from './bottles.js';
@@ -108,7 +108,7 @@ const remainsGuide: ReferenceEntry[] = MM_BOSS_REMAINS.map(r => ({
 
 /* Songs plus the two time variants, which unlock with the Song of Time. */
 const songIds = [...new Set(MM_OCARINA_SONGS.map(s => s.unlockedBy ?? s.id))];
-/* each song's note in its own colour (MM_TINTED_ICONS), so the Quest page's slots differ */
+/* each song's note in its own colour (MM_TINTED_ICONS), so Ref's Songs page's slots differ */
 export const songNote = (id: string) => `song_note_${id.replace(/^song_/, '')}`;
 const songs: CatalogueItem[] = songIds.map(id => ({
     id,
@@ -515,6 +515,7 @@ const songEntry = (s: (typeof MM_OCARINA_SONGS)[number]) => ({
 const TEMPLE_FINDS: ReferenceSection = {
     id: 'temple_finds',
     title: 'Found in a Temple',
+    intro: 'What a temple hides, each good only in the one it came from.',
     entries: [
         {
             id: 'temple_small_key',
@@ -549,14 +550,15 @@ const remainsSheets = asMade(remainsGuide);
 const itemSheets = asMade(itemEntries(items));
 
 /** A page of what Link holds, in its slots' own words (MM-141); a count would say how many are still to find. */
-const foundPage = (id: string, title: string, sheets: readonly ReferenceEntry[]): ReferenceSection => ({
+const foundPage = (id: string, title: string, intro: string, sheets: readonly ReferenceEntry[]): ReferenceSection => ({
     id,
     title,
+    intro,
     badge: '',
     entries: foundOnes(sheets),
 });
-const FOUND_MASKS = foundPage('found_masks', 'Masks you hold', maskSheets);
-const FOUND_ITEMS = foundPage('found_items', 'Items you hold', [...itemSheets, ...remainsSheets]);
+const FOUND_MASKS = foundPage('found_masks', 'Masks you hold', 'What each mask you have is for.', maskSheets);
+const FOUND_ITEMS = foundPage('found_items', 'Items you hold', 'What each thing you have is for.', [...itemSheets, ...remainsSheets]);
 
 const reference: ReferenceSection[] = [
     {
@@ -572,6 +574,7 @@ const reference: ReferenceSection[] = [
     ...MM_QUICK_REFERENCE_CARDS.map(card => ({
         id: card.id,
         title: card.title,
+        intro: card.intro,
         badge: card.badge,
         entries: [
             ...(card.tiers ? [{ id: `${card.id}_tiers`, ...card.tiers }] : []),
@@ -600,7 +603,7 @@ const PAGES: ManualPage[] = [
     { id: 'songs', title: 'Songs', kind: 'moves', ref: 'songs', revealWhen: anyNamed(SONG_ENTRIES) },
     { id: 'masks', title: 'Masks', kind: 'items', ref: FOUND_MASKS.id, revealWhen: anyFound(FOUND_MASKS.entries) },
     { id: 'items', title: 'Items', kind: 'items', ref: FOUND_ITEMS.id, revealWhen: anyFound(FOUND_ITEMS.entries) },
-    { id: 'enemies', title: 'Enemies', kind: 'bestiary' },
+    { id: 'enemies', title: 'Enemies', kind: 'bestiary', revealWhen: MM_ANY_FOE_MET },
     { id: 'temples', title: 'In temples', kind: 'items', ref: 'temple_finds' },
     { id: 'bank_and_smithy', title: 'Bank and smithy', kind: 'items', ref: 'bank_and_smithy' },
 ];

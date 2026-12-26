@@ -70,7 +70,7 @@ describe('OOT-88, MM-86: a card on Items says you have none, never "?"', () => {
         ['mm, file select', mm, decodeTwoShipSnapshot({ ...MM_EMPTY, gameMode: 2 })],
         ['oot, the title screen', oot, decodeSohSnapshot({ ...OOT_EMPTY, gameMode: 1 })],
         ['oot, file select', oot, decodeSohSnapshot({ ...OOT_EMPTY, gameMode: 2 })],
-    ] as const)('nor a name every dungeon has, on Quest or a pin, with no save read: %s', (_where, pack, state) => {
+    ] as const)('nor a name every dungeon has, on Ref or a pin, with no save read: %s', (_where, pack, state) => {
         const { catalogue } = pack;
         expect(state.counters?.['heartContainers']).toBeUndefined();
         const ctx = createEvaluationContext(catalogue, state);

@@ -439,5 +439,5 @@ export const inventoryLayouts: CatalogueLayout[] = [
     },
     { kind: 'slotGrid', id: 'items', title: 'Items', columns: 6, slots: SUBSCREEN_ITEMS },
     { kind: 'slotGrid', id: 'equipment', title: 'Equipment', columns: 6, slots: SUBSCREEN_EQUIPMENT },
-    /* the quest screen's stones, medallions and quest items are Quest's slot sections */
+    /* the quest screen's stones, medallions and quest items are Ref's Quest status page */
 ];

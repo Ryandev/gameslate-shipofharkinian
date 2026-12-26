@@ -2,7 +2,7 @@ import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { at, item } from './guide-reference.js';
 import { SKULLTULA_REWARDS } from './missions.js';
 import { onceSaid } from '../../zelda/manual-pages.js';
-import { getQuestItemReveal } from './reveals.js';
+import { getQuestItemReveal, TIME_SKIPPED } from './reveals.js';
 
 /*
  * The quest screen's items: where each comes from and what it's for.
@@ -58,7 +58,10 @@ const questItems: ReferenceEntry[] = [
         ...at('kakariko_village', 'ex_12'),
         needsText: `${tokensFor('Stone of Agony')} Gold Skulltula tokens.`,
     }),
-    item('gerudo_card', 'Gerudo’s Membership Card', 'Lets you through the fortress gate and into the training ground.', 'The Gerudo give it to you once all four carpenters are free.'),
+    item('gerudo_card', 'Gerudo’s Membership Card', 'Lets you through the fortress gate and into the training ground.', 'The Gerudo give it to you once all four carpenters are free.', {
+        /* the fortress is an adult's: the card is another name of the second half */
+        revealWhen: { any: [TIME_SKIPPED, { has: 'gerudo_card' }] },
+    }),
 ];
 
 /** The quest screen's things but the songs, in the order they come: found or not, each is there. */

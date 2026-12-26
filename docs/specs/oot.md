@@ -2,7 +2,7 @@
 
 - **OOT-01** A dungeon's floors are named as the game names them, never "Upper Floors"
   _(the maintainer, 2026-12-09)_: by the floors its own pause map numbers, as OOT-58.
-- **OOT-02** Every song has its own coloured note on the Quest page, no two alike; the warp
+- **OOT-02** Every song has its own coloured note on Ref's Songs page, no two alike; the warp
   songs take their temple's colour. _(the maintainer, 2026-12-09)_
 - **OOT-03** The Bottles checklist agrees with the Bottles count: with every bottle held, none is
   left to find. The Poe collector's bottle, which sets no flag, is worked out from the count.
@@ -28,11 +28,11 @@
 - **OOT-11** A route on an Ocarina of Time map goes up and down floors where the game joins two
   rooms on different floors, as MM-07: a door, a sloped hall, or a hole (up it too where the
   scene marks a wall there as climbed, OOT-59), from the scene data alone. _(the maintainer, 2026-12-12, issue #13)_
-- **OOT-12** The Gold Skulltulas entry in Quest gives where they hide, what reaches them and the
+- **OOT-12** The Gold Skulltulas entry in Ref gives where they hide, what reaches them and the
   House of Skulltula's rewards apart, each reward on its own line with the token count first
   (10, 20, 30, 40, 50, 100). _(the maintainer, 2026-12-16: "I'd split per reward line and lead
   with count under gold skulltulas")_
-- **OOT-13** No entry in Quest or an item's details runs where, needs and reward into one
+- **OOT-13** No entry in Ref or an item's details runs where, needs and reward into one
   sentence or note: each is its own labelled line, and a reward given by count is listed by
   count. _(the maintainer, 2026-12-16, the core's design rule 10: "I think this split applies to
   alot")_
@@ -49,10 +49,10 @@
 - **OOT-17** An entry's Where line says only where: the Great Fairy of Power's gifts are her
   Reward line, and the bigger bags and quivers, and the bosses' Heart Containers, are notes
   after it. _(the core's design rule 10, from the 2026-12-16 design audit)_
-- **OOT-18** A Quest secret that is an item (Din's Fire, Farore's Wind, Nayru's Love, Biggoron's
+- **OOT-18** A secret in Ref that is an item (Din's Fire, Farore's Wind, Nayru's Love, Biggoron's
   Sword) draws the item's picture, as Items does. _(the core's design rules 1 and 7, from the
   2026-12-16 design audit)_
-- **OOT-19** Quest's Gold Skulltulas and Pieces of Heart entries draw the game's token and heart
+- **OOT-19** Ref's Gold Skulltulas and Pieces of Heart entries draw the game's token and heart
   piece, as their counters do. _(the core's design rule 1 and QUEST-08, from the 2026-12-16
   design audit's O3)_
 - **OOT-20** Ocarina of Time's always-drawn text names places, not bosses or the second half, at
@@ -82,7 +82,8 @@
   skeleton it poses (or the display lists it draws) where the object holds several, posed by an
   animation, in the colours its code gives it, with something drawn, under the name its pin asks
   for; a person with a Characters picture is drawn as the picture. Every name the Map gives an enemy or a person has one, and a
-  face has the textures its actor's code gives it, eyes open unless that has them shut. _(found 2026-12-23 fixing MM-22: Medigoron's token drew nothing,
+  face has the textures its actor's code gives it, eyes open unless that has them shut. A tall one is drawn from its
+  head, or whole where that looks cut off, and Bongo Bongo from below, where his eye is. _(found 2026-12-23 fixing MM-22: Medigoron's token drew nothing,
   the Flare Dancer's a piece of Volvagia, the Lizalfos's a Dinolfos;
   gameslate-shipofharkinian#3; 27 names had none, and Malon and Ruto slept, #4)_
 - **OOT-25** A quest's detail line names nothing the pack holds back elsewhere until its moment: a
@@ -163,7 +164,7 @@
   person would say it ("On the ledge above the door"), never by the randomizer list's shorthand ("OGC GS",
   "HBA 1000 Points") nor by "Chest" or "GS" alone; what one needs is in the same plain words, and a build of
   the notes stops on a check that has no name of ours. _(the launch review of 2026-12-25)_
-- **OOT-51** The Pieces of Heart checklist has all 36 that Quest counts, the business scrub's in a Hyrule Field
+- **OOT-51** The Pieces of Heart checklist has all 36 that Ref counts, the business scrub's in a Hyrule Field
   grotto and the Treasure Chest Game's among them, each tracked by the flag the game sets, the two for the
   frogs and the one for 50 tokens included. The lost dog's, the 1,000-point archery's and the child's fishing
   prize set no flag the checklist can read, so they are untracked. The card counts the four toward the next
@@ -271,8 +272,8 @@
 - **OOT-91** In a randomizer or a Boss Rush a pin on the Map ticks by its own flag alone, whatever is held and
   however full a count is. A side quest there ticks by the game's own record of the place, where it keeps one, and never
   by a mask or a prize that came from somewhere else. _(the coordinator, 2026-12-25, randomizer audit)_
-- **OOT-92** In a randomizer or a Boss Rush no list, item sheet or Quest entry gives a Where, a Show on map, or what
-  getting the thing takes: the game's own places aren't this file's. Quest leaves out an entry that says how a thing
+- **OOT-92** In a randomizer or a Boss Rush no list, item sheet or Ref entry gives a Where, a Show on map, or what
+  getting the thing takes: the game's own places aren't this file's. Ref leaves out an entry that says how a thing
   is got (OOT-128). An item's sheet is its name and its tick alone. The Pieces of Heart card opens nothing. People keep their place. In the
   plain game all of it is as it was. _(the coordinator, 2026-12-25, randomizer audit)_
 - **OOT-93** In a randomizer the Gold Skulltulas card counts the spiders beaten, by their own flags, as its list
@@ -380,9 +381,10 @@
   temple, for its name names the boss. The card is the same on every save, so a dungeon is named on it only where
   Link has been to it however he came to meet the enemy; the countries are named, and the rest are "later places".
   _(with OOT-137; the lead, 2026-12-26: no temple's name before Link has reached it)_
-- **OOT-140** Ref is the game's manual, page by page: Story, Characters, Controls, Songs, Items, Enemies,
-  Quest status, In dungeons, Secrets, and Child and adult, which isn't named until the Master Sword is
-  pulled. Songs is there from the first song, not a page of "?" before it. All that Ref said before is on one of them. _(the core's docs/specs/ref-manual.md, 2026-12-26)_
+- **OOT-140** Ref is the game's manual, page by page: Story, Characters, Controls, Songs, Items,
+  Quest status, Enemies, In dungeons, Secrets, and Child and adult, which isn't named until the Master Sword is
+  pulled. Songs is there from the first song, not a page of "?" before it, and Enemies from the first enemy or boss met. The tab is called Manual, and every page but
+  Story opens with a line saying what it holds. All that Ref said before is on one of them. _(the core's docs/specs/ref-manual.md, 2026-12-26)_
 - **OOT-141** Ref's Items page has only what Link has found, or has had and traded up from: what is still to find is
   neither shown nor counted there. It says what the item's slot says, so where the game's things are moved it says
   nothing. _(the lead, 2026-12-26, for the maintainer)_

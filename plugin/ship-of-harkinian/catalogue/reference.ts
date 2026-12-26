@@ -1,5 +1,6 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { CARRIED_GUIDE, DUNGEON_FINDS } from './carried.js';
+import { OOT_ANY_FOE_MET } from '../foe-list.js';
 import { GUIDE_REFERENCE, ITEM_GUIDE, usesOf } from './guide-reference.js';
 import { asPlainQuest } from './master-quest.js';
 import { QUEST_STATUS } from './quest-status.js';
@@ -149,6 +150,7 @@ const pages: ReferenceSection[] = [
     {
         id: 'ages',
         title: 'Who Can Use What',
+        intro: 'What Link can use as a child and as an adult, and how to go from one to the other.',
         entries: [
             {
                 id: 'age_rules',
@@ -207,8 +209,8 @@ export const PAGES: ManualPage[] = [
     { id: 'controls', title: 'Controls', kind: 'controls', ref: 'how_to_play' },
     { id: 'songs', title: 'Songs', kind: 'moves', ref: 'songs', revealWhen: anyNamed(SONGS.map(songEntry)) },
     { id: 'items', title: 'Items', kind: 'items', ref: FOUND.id, revealWhen: anyFound(FOUND.entries) },
-    { id: 'enemies', title: 'Enemies', kind: 'bestiary' },
     { id: 'quest_status', title: 'Quest status', kind: 'items', ref: 'quest_status' },
+    { id: 'enemies', title: 'Enemies', kind: 'bestiary', revealWhen: OOT_ANY_FOE_MET },
     { id: 'dungeons', title: 'In dungeons', kind: 'items', ref: 'dungeon_finds' },
     { id: 'secrets', title: 'Secrets', kind: 'items', ref: 'secrets' },
     { id: 'ages', title: 'Child and adult', kind: 'items', ref: 'ages', revealWhen: TIME_SKIPPED },

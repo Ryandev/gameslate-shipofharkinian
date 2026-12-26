@@ -1,6 +1,6 @@
 import type { Condition } from '@gameslate/sdk';
 import { OOT_BOSS_KEY_BIT, ootDungeonItemHeld } from '../zelda/live.js';
-import { foesReference, type FoeArea, type FoeBoss, type FoeList } from '../zelda/foe-list.js';
+import { anyFoeMet, foesReference, type FoeArea, type FoeBoss, type FoeList } from '../zelda/foe-list.js';
 import { NOT_MOVED } from '../zelda/moved.js';
 import { bossFaced } from './boss-pins.js';
 import { beenInside, getQuestItemReveal } from './catalogue/reveals.js';
@@ -197,3 +197,6 @@ export const OOT_FOES_REFERENCE = foesReference(
     OOT_FOE_LIST,
     'An enemy is named here once you have beaten one, and a boss once you have reached it. Where each is found is read from your own game as the maps are built.',
 );
+
+/** Enemies has something on it: a kind beaten, as the save counts them, or a boss reached. */
+export const OOT_ANY_FOE_MET = anyFoeMet(OOT_FOE_LIST, Object.values(OOT_COUNTED_AS).map(kinds => recorded({ any: kinds.map(beaten) })));

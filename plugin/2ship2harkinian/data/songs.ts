@@ -107,6 +107,7 @@ export const MM_OCARINA_SONGS: MmOcarinaSongMeta[] = [
 export interface MmQuickRefCard {
     id: string;
     title: string;
+    intro: string;
     badge: string;
     rows?: Array<{ label: string; detail: string }>;
     /** the rows' own title, under the card's */
@@ -125,6 +126,7 @@ export const MM_QUICK_REFERENCE_CARDS: MmQuickRefCard[] = [
         id: 'cycle_persistence',
         /* always drawn: the Song of Time is gated until learned, so the heading names the cycle */
         title: 'The Three-Day Cycle',
+        intro: 'Clock Town’s last three days, and what they mean for what you carry.',
         badge: 'Kept vs Reset',
         entries: [THREE_DAYS_TEXT],
         rowsTitle: 'What the Song of Time keeps',
@@ -132,18 +134,19 @@ export const MM_QUICK_REFERENCE_CARDS: MmQuickRefCard[] = [
         revealWhen: { has: 'song_time' },
         rows: [
             {
-                label: 'Kept Forever',
-                detail: "All Masks, Ocarina Songs, Boss Remains, Major Gear (Bow, Hookshot, Lens, Mirror Shield, Gilded & Great Fairy's Sword), Empty Bottles, Heart Pieces, Quiver/Bomb Bag/Wallet tiers, Owl Warps & Banked Rupees.",
+                label: 'Kept for good',
+                detail: 'Masks, songs, bosses’ remains, tools such as the bow, bottles, Pieces of Heart, bigger quivers, bomb bags and wallets, owl statues, and rupees in the bank.',
             },
             {
-                label: 'Resets to Day 1',
-                detail: 'Pocket Rupees (deposit at West Clock Town Bank first!), Arrows/Bombs/Sticks/Nuts/Beans/Kegs, Bottle contents, Stray Fairies, Dungeon Keys, Razor Sword & Title Deeds/Letters.',
+                label: 'Gone on the first day',
+                detail: 'Rupees in your pocket (bank them in West Clock Town first), arrows, bombs, sticks, nuts, beans and kegs, what your bottles hold, Stray Fairies, a temple’s keys, the Razor Sword, and title deeds and letters.',
             },
         ],
     },
     {
         id: 'bank_and_smithy',
         title: 'Clock Town Bank & Sword Smithy',
+        intro: 'What saving your rupees brings, and the best sword that stays yours.',
         badge: 'Upgrades',
         tiers: {
             title: 'Bank Milestones (Rupees deposited)',

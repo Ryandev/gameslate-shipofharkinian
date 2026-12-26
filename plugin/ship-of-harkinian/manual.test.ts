@@ -147,7 +147,7 @@ describe("OOT-22: the manual's people", () => {
 
     it('gives every person a Where line and a one-line summary', () => {
         for (const p of people) {
-            expect(p.where, p.id).toBeTruthy();
+            expect(p.rows?.find(r => r.label === 'Where')?.detail, p.id).toBeTruthy();
             expect(p.summary?.length ?? 0, p.id).toBeGreaterThan(0);
         }
     });

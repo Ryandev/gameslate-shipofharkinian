@@ -136,7 +136,7 @@ export const theme: PackTheme = {
     },
     headingFont: 'cinzel',
     frame: 'page',
-    tabTitles: { inventory: 'Items', reference: 'Quest' },
+    tabTitles: { inventory: 'Items', reference: 'Manual' },
     logo: 'game_logo',
     tabIcons: {
         map: 'dungeon_map',

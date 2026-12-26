@@ -13,7 +13,8 @@ import {
     type ReferenceEntry,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { catalogueOf, holdingEverything, inPlay, MOVED_FILES, PLAIN_FILES, type FileKind } from './testing/file-kinds.js';
+import { catalogueOf, holdingEverything, inPlay, MOVED_FILES, packOf, PLAIN_FILES, type FileKind } from './testing/file-kinds.js';
+import { SOH_BEATEN_KINDS } from './ship-of-harkinian/offsets.js';
 import { drawnText, linesNaming, offeredPages, sectionsOn } from './zelda/drawn-text.js';
 
 /* Ref page by page, in both games, on saves decoded from hand-made snapshots. */
@@ -29,7 +30,7 @@ const everything = (game: 'oot' | 'mm') => holdingEverything(plain(game), SOMEWH
 const pageTitles = (game: 'oot' | 'mm', s: GameState | null, level: 'left' | 'all' = 'left') =>
     offeredPages(catalogueOf(game), s, level).map(p => p.title);
 
-const OOT_PAGES = ['Story', 'Characters', 'Controls', 'Songs', 'Items', 'Enemies', 'Quest status', 'In dungeons', 'Secrets', 'Child and adult'];
+const OOT_PAGES = ['Story', 'Characters', 'Controls', 'Songs', 'Items', 'Quest status', 'Enemies', 'In dungeons', 'Secrets', 'Child and adult'];
 const MM_PAGES = ['Story', 'Characters', 'Controls', 'The three days', 'Songs', 'Masks', 'Items', 'Enemies', 'In temples', 'Bank and smithy'];
 
 describe.each([['oot', OOT_PAGES], ['mm', MM_PAGES]] as const)('OOT-140, MM-140: the pages of Ref, %s', (game, all) => {
@@ -48,7 +49,7 @@ describe.each([['oot', OOT_PAGES], ['mm', MM_PAGES]] as const)('OOT-140, MM-140:
     it('are all there once everything is held, and in this order', () => expect(pageTitles(game, everything(game))).toEqual(all));
 
     it('at the middle spoiler level leave out what names the later game or waits for a find, with no save too', () => {
-        const waiting = ['Songs', 'Masks', 'Items', 'Child and adult'];
+        const waiting = ['Songs', 'Masks', 'Items', 'Enemies', 'Child and adult'];
         const early = all.filter(t => !waiting.includes(t));
         expect(pageTitles(game, null)).toEqual(early);
         /* the title screen reads no inventory: its pages are as with no save */
@@ -61,6 +62,65 @@ describe.each([['oot', OOT_PAGES], ['mm', MM_PAGES]] as const)('OOT-140, MM-140:
 const listed = (game: 'oot' | 'mm', section: string, s: GameState) =>
     referenceNow(catalogueOf(game).reference, s, createEvaluationContext(catalogueOf(game), s))
         .find(r => r.id === section)?.entries.map(e => e.item) ?? [];
+
+describe.each(['oot', 'mm'] as const)('OOT-140, MM-140: a page reads as a manual\'s, %s', game => {
+    it('under a tab called Manual', () => expect(packOf(game).theme?.tabTitles?.reference).toBe('Manual'));
+
+    it('opens with a line on what it holds, but for Story, whose first words are the story', () => {
+        const cat = catalogueOf(game);
+        const intros = new Map([...cat.reference, ...(cat.actorNotes?.reference ? [cat.actorNotes.reference] : [])].map(s => [s.id, s.intro]));
+        const refs = (cat.manual?.sections ?? []).flatMap(s => (s.kind === 'story' ? [] : [...sectionsOn([s])]));
+        expect(refs.length).toBeGreaterThan(8);
+        expect(refs.filter(id => !intros.get(id))).toEqual([]);
+    });
+});
+
+describe('OOT-140, MM-140: Characters', () => {
+    it.each(['oot', 'mm'] as const)('%s: says where each is and what more there is to know on a line of its own', game => {
+        const people = catalogueOf(game).reference.find(s => s.id === 'people')?.entries ?? [];
+        expect(people.length).toBeGreaterThan(15);
+        for (const p of people) {
+            expect(p.rows?.[0]?.label, p.id).toBe('Where');
+            expect([p.where, p.notes], p.id).toEqual([undefined, undefined]);
+        }
+    });
+});
+
+describe('OOT-140: Quest status', () => {
+    it('does not name the Gerudo’s card to a child who has never drawn the Master Sword', () => {
+        const views = (inventory: string[]) => {
+            const s = { ...nothing('oot'), inventory };
+            const cat = catalogueOf('oot');
+            const card = cat.reference.find(r => r.id === 'quest_status')?.entries.find(e => e.id === 'gerudo_card');
+            if (!card?.revealWhen) throw new Error('the card has no gate');
+            return evaluate(card.revealWhen, s, createEvaluationContext(cat, s));
+        };
+        expect([views([]), views(['master_sword']), views(['gerudo_card'])]).toEqual(['unmet', 'met', 'met']);
+    });
+});
+
+describe('OOT-140, MM-140: Enemies has a page once there is one to show', () => {
+    const LAIR = { oot: 'deku_tree_boss', mm: 'odolwas_lair' } as const;
+    it.each(['oot', 'mm'] as const)('%s: from the first boss stood before, and not before anything is met', game => {
+        const s = nothing(game);
+        const unmet = { ...s, locationId: 'nowhere' };
+        expect(pageTitles(game, unmet)).not.toContain('Enemies');
+        expect(pageTitles(game, { ...s, locationId: LAIR[game] })).toContain('Enemies');
+    });
+
+    it('oot: from the first enemy beaten', () => {
+        const s = nothing('oot');
+        expect(pageTitles('oot', s)).not.toContain('Enemies');
+        const counted = { ...s, flags: { ...s.flags, foes_counted: true } };
+        const none = SOH_BEATEN_KINDS.flatMap((_, i) => (i % 8 === 0 ? [0] : []));
+        const one = none.map((_, i) => (i === SOH_BEATEN_KINDS.indexOf('DEKU_BABA') >> 3 ? 1 << (SOH_BEATEN_KINDS.indexOf('DEKU_BABA') & 7) : 0));
+        expect(pageTitles('oot', { ...counted, flagSets: { ...s.flagSets, beaten: none } })).not.toContain('Enemies');
+        expect(pageTitles('oot', { ...counted, flagSets: { ...s.flagSets, beaten: one } })).toContain('Enemies');
+    });
+
+    it('mm: from the first day in Clock Town', () =>
+        expect(pageTitles('mm', { ...nothing('mm'), locationId: 'south_clock_town' })).toContain('Enemies'));
+});
 
 describe('OOT-140, MM-140: Songs', () => {
     it.each([['oot', 'song_sun'], ['mm', 'song_time']] as const)('%s: is there from the first song, and no column of "?" before it', (game, song) => {

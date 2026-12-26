@@ -156,7 +156,7 @@ describe('OOT-92, MM-92: no list or guide entry gives a Where or a Show on map',
         expect(new Set(built.map(l => l.id))).toEqual(new Set(file.game === 'oot' ? ['gold_skulltulas'] : []));
     });
 
-    it.each(MOVED_FILES)('$game, $kind: Quest keeps what says nothing of getting a thing', file => {
+    it.each(MOVED_FILES)('$game, $kind: Ref keeps what says nothing of getting a thing', file => {
         const [state] = statesOf(file);
         if (!state) throw new Error('no state');
         const cat = catalogueOf(file.game);

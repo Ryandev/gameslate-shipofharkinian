@@ -89,6 +89,7 @@ export const CARRIED_LAYOUT: CatalogueLayout = {
 export const DUNGEON_FINDS: ReferenceSection = {
     id: 'dungeon_finds',
     title: 'Found in a Dungeon',
+    intro: 'What a dungeon hides, each good only in the one it came from.',
     entries: [
         {
             id: 'dungeon_small_key',

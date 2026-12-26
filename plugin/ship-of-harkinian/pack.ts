@@ -134,7 +134,7 @@ const theme: PackTheme = {
     logo: 'game_logo',
     headingFont: 'cinzel',
     frame: 'page',
-    tabTitles: { inventory: 'Items', reference: 'Quest' },
+    tabTitles: { inventory: 'Items', reference: 'Manual' },
     /* the tabs in the game's own icons (the app's stand in until the player's assets are built) */
     tabIcons: {
         map: 'dungeon_map',

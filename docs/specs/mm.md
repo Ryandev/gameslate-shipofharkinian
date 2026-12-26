@@ -1,6 +1,6 @@
 # Majora's Mask
 
-- **MM-01** Every song has its own coloured note on the Quest page, no two alike.
+- **MM-01** Every song has its own coloured note on Ref's Songs page, no two alike.
   _(the maintainer, 2026-12-09, "would be good on other songs too", carried to MM)_
 - **MM-02** Majora's Mask has the gold-page skin, as Ocarina of Time has. _(the maintainer,
   2026-12-09, overnight plan)_
@@ -82,7 +82,8 @@
   face has the textures its actor's code gives it, eyes open unless that has them shut; a person with a Characters picture is
   drawn as the picture. Every person, enemy and boss named on the Map has a token, except where the picture would tell who
   someone is or the core makes no slug of the name ('??? (Hand)'); the shopkeepers
-  and gallery owners one actor plays have a name and a token each, and kinds sharing a name share a token.
+  and gallery owners one actor plays have a name and a token each, and kinds sharing a name share a token. A tall one is
+  drawn from its head, or whole where that looks cut off.
   _(found 2026-12-21 building the pictures: Gorman's token drew nothing, the Salesman's the Deku
   Mask; gameslate-shipofharkinian#2; the Boe a triangle, the Nejiron a boulder, Romani asleep, #4;
   26 names with none, and the Swordsman drawn as Anju's mother, #5)_
@@ -357,7 +358,7 @@
   has been to it by then, the Moon and the pirates' fortress among them. _(with OOT-139, 2026-12-26)_
 - **MM-140** Ref is the game's manual, page by page: Story, Characters, Controls, The three days, Songs, Masks, Items,
   Enemies, In temples, and Bank and smithy. All that Ref said before is on one of them.
-  Songs is there from the first song, as OOT-140. _(with OOT-140, 2026-12-26)_
+  Songs is there from the first song and Enemies from the first part of Termina reached; the tab's name and each page's first line are as OOT-140. _(with OOT-140, 2026-12-26)_
 - **MM-141** Ref's Masks and Items pages have only what Link holds, in the words of the thing's own slot, as OOT-141.
   _(with OOT-141, 2026-12-26)_
 - **MM-142** Controls has a pad for Link and one for each form he can take, with what the buttons do in it. A form's pad

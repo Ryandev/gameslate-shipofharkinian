@@ -114,9 +114,9 @@ export function manualSections(m: ManualInput): ReferenceSection[] {
             id: `person_${p.id}`,
             title: p.title,
             summary: t.summary,
-            where: t.where,
+            /* a labelled line each, ruled off, as a manual's page of people has them */
+            rows: [{ label: 'Where', detail: t.where }, ...(t.notes ? [{ label: 'About', detail: t.notes.join(' ') }] : [])],
             ...(p.icon ? { icon: p.icon } : {}),
-            ...(t.notes ? { notes: t.notes } : {}),
             ...withReveal(p.revealWhen),
         };
     });
@@ -132,11 +132,12 @@ export function manualSections(m: ManualInput): ReferenceSection[] {
             intro: 'Each part opens once you reach it.',
             entries: story,
         },
-        { id: 'people', title: 'Characters', entries: people },
+        { id: 'people', title: 'Characters', intro: 'The people of the story, each named once you have met them.', entries: people },
         {
             id: 'how_to_play',
             title: 'How to Play',
             pad: PAD,
+            intro: 'The N64’s buttons, which your own pad stands in for. Tap one to see what it does.',
             /* else it would count the pads, and say there are more to come */
             badge: '',
             entries: m.howToPlay.map(h => ({

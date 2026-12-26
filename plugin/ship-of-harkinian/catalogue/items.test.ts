@@ -164,7 +164,7 @@ describe("the game's quest screen, on two pages of Ref", () => {
         expect(new Set(questIds).size).toBe(questIds.length);
     });
 
-    /* a thing is said in one place: Inventory has the item screens, Quest the quest screen */
+    /* a thing is said in one place: Inventory has the item screens, Ref the quest screen */
     it.each(questIds)('%s is not on Items too', id => {
         expect(inventoryIds).not.toContain(id);
         expect(ITEM_GUIDE.map(e => e.item)).not.toContain(id);

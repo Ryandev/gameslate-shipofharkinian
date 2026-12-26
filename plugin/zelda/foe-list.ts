@@ -76,6 +76,10 @@ export const reached = (a: FoeArea): Condition => ({
 /** Met on no state but one with a player's file open. */
 export const inAFile = (when: Condition): Condition => ({ all: [OFF_THE_TITLE, when] });
 
+/** The first enemy or boss met, for a list that has nothing to show before it. */
+export const anyFoeMet = (list: Pick<FoeList, 'bosses'>, others: readonly Condition[]): Condition =>
+    inAFile({ any: [...others, ...Object.values(list.bosses).map(b => b.met)] });
+
 /** The heading of Ref's Enemies and its buttons. */
 export function foesReference({ areas }: Pick<FoeList, 'areas'>, intro: string): FoesReference {
     /* the core keeps this order in the one row they make: the places, then the bosses */

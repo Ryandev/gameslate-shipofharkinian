@@ -1,6 +1,6 @@
 import type { Condition } from '@gameslate/sdk';
 import { DUNGEON_ITEMS_SET, mmWeekEvent, ROOMS_ENTERED_SET } from '../zelda/live.js';
-import { foesReference, reached, type FoeArea, type FoeBoss, type FoeList } from '../zelda/foe-list.js';
+import { anyFoeMet, foesReference, reached, type FoeArea, type FoeBoss, type FoeList } from '../zelda/foe-list.js';
 import { mmBossStatus } from './boss-pins.js';
 import { MM_ROOMS_READ_FLAG } from './foe-records.js';
 import {
@@ -220,3 +220,6 @@ export const MM_FOES_REFERENCE = foesReference(
     MM_FOE_LIST,
     'An enemy is named here once you have been to a part of Termina it lives in, and a boss once you have stood before it. Where each is found is read from your own game as the maps are built.',
 );
+
+/** Enemies has something on it: a part of Termina reached, or a boss. */
+export const MM_ANY_FOE_MET = anyFoeMet(MM_FOE_LIST, AREAS.filter(a => !a.unlisted).map(reached));
