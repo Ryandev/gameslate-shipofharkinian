@@ -75,7 +75,9 @@ export const maskGuide: ReferenceEntry[] = MM_PAUSE_MASK_GRID_24.map(id => {
         id,
         title: g.name,
         item: id,
+        summary: g.use,
         where: `${g.region} · ${g.timing}`,
+        ...g.at,
         ...(g.needs ? { needs: g.needs } : {}),
         ...(g.needsText ? { needsText: g.needsText } : {}),
         notes: [g.hint],
@@ -93,7 +95,12 @@ const remainsGuide: ReferenceEntry[] = MM_BOSS_REMAINS.map(r => ({
     id: r.id,
     title: r.name,
     item: r.id,
-    where: `${r.temple} Temple`,
+    summary:
+        'One Giant freed. With all four, the Giants answer your call above the Clock Tower. While you hold it, the pad at its temple’s entrance takes you straight back to the boss.',
+    where: `${r.temple} Temple, from its boss`,
+    locationId: r.at,
+    /* "Exit to …'s Lair", in all four */
+    pinId: 'ex_2',
 }));
 
 /* Songs plus the two time variants, which unlock with the Song of Time. */
@@ -636,6 +643,10 @@ export const catalogue: Catalogue = {
         },
     ],
     missions,
+    /* a heading is drawn over its quests even while they wait (MM-95) */
+    missionSections: [
+        { section: 'Spider Houses', revealWhen: { any: [ENTERED_SWAMP, ENTERED_GREAT_BAY_COAST] } },
+    ],
     collectibles: [
         {
             id: 'pieces_of_heart',

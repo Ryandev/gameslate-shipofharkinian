@@ -65,13 +65,15 @@ export interface MmBossRemainsMeta {
     id: string;
     name: string;
     temple: string;
+    /** the map with the way in to the boss */
+    at: string;
 }
 
 export const MM_BOSS_REMAINS: MmBossRemainsMeta[] = [
-    { id: 'remains_odolwa', name: "Odolwa's Remains", temple: 'Woodfall' },
-    { id: 'remains_goht', name: "Goht's Remains", temple: 'Snowhead' },
-    { id: 'remains_gyorg', name: "Gyorg's Remains", temple: 'Great Bay' },
-    { id: 'remains_twinmold', name: "Twinmold's Remains", temple: 'Stone Tower' },
+    { id: 'remains_odolwa', name: "Odolwa's Remains", temple: 'Woodfall', at: 'woodfall_temple' },
+    { id: 'remains_goht', name: "Goht's Remains", temple: 'Snowhead', at: 'snowhead_temple' },
+    { id: 'remains_gyorg', name: "Gyorg's Remains", temple: 'Great Bay', at: 'great_bay_temple' },
+    { id: 'remains_twinmold', name: "Twinmold's Remains", temple: 'Stone Tower', at: 'stone_tower_temple_inverted' },
 ];
 
 export interface MmOwlStatueMeta {
@@ -185,6 +187,10 @@ export interface MmMaskGuideEntry {
     /** what it takes, apart from when and where: items by catalogue id, or a form in words */
     needs?: string[];
     needsText?: string;
+    /** what it does once it is worn */
+    use: string;
+    /** the pin of who gives it, or of its chest, where it is got in one place and the maps mark it */
+    at?: { locationId: string; pinId: string };
     hint: string;
 }
 
@@ -195,6 +201,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'transformation',
         region: 'Clock Tower Interior',
         timing: 'Any Day',
+        use: 'Turns you into a Deku Scrub: skip over water, burrow into Deku Flowers and fly from them, and blow bubbles.',
+        at: { locationId: 'clock_tower_interior', pinId: 'act_r0_1' },
         hint: 'Play the Song of Healing for the Happy Mask Salesman after reclaiming your Ocarina of Time.',
     },
     goron_mask: {
@@ -203,6 +211,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'transformation',
         region: 'Goron Graveyard',
         timing: 'Any Day',
+        use: 'Turns you into a Goron: roll at speed, punch and pound the ground, walk on hot ground, and carry Powder Kegs.',
+        at: { locationId: 'goron_graveyard', pinId: 'act_r0_4' },
         hint: "Follow Darmani's ghost with the Lens of Truth from Mountain Village to his grave and play the Song of Healing.",
     },
     zora_mask: {
@@ -211,6 +221,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'transformation',
         region: 'Great Bay Coast',
         timing: 'Any Day',
+        use: 'Turns you into a Zora: swim fast, walk along the sea bed, throw both arm fins, and raise an electric shield.',
         hint: 'Push weak-floating Mikau ashore near the Marine Research Lab and heal his sorrow with the Song of Healing.',
     },
     fierce_deity_mask: {
@@ -219,6 +230,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'transformation',
         region: 'The Moon',
         timing: 'Final Confrontation',
+        use: 'Turns you into the Fierce Deity, whose sword throws beams of light. It works only in a boss’s room.',
+        at: { locationId: 'the_moon', pinId: 'act_r0_0' },
         hint: "Hand all 20 regular masks to the four Moon Children across their mini-dungeons, then speak to the child wearing Majora's Mask.",
     },
     postmans_hat: {
@@ -227,6 +240,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Post Office → East Clock Town',
         timing: 'Night 3 (6:00 PM – 6:00 AM)',
+        use: 'Wear it and look into a postbox to take out what is inside.',
         hint: 'Give the Special Delivery to Mama to the Postman on Final Night, then follow him outside the Milk Bar after he delivers it.',
     },
     all_night_mask: {
@@ -235,6 +249,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Curiosity Shop (West Clock Town)',
         timing: 'Night 3 (10:00 PM – 6:00 AM)',
+        use: 'Keeps you awake, so you can hear Anju’s grandmother’s stories to the end.',
+        at: { locationId: 'curiosity_shop', pinId: 'act_r0_0' },
         hint: "Save the Bomb Shop lady from Sakon on Night 1, then buy this mask at the Curiosity Shop on Final Night for 500 Rupees (Giant's Wallet).",
     },
     blast_mask: {
@@ -242,7 +258,9 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         name: 'Blast Mask',
         category: 'regular',
         region: 'North Clock Town',
-        timing: 'Night 1 (12:00 AM – 1:00 AM)',
+        timing: 'Night 1 (12:00 AM – 12:20 AM)',
+        use: 'Press B and it goes off like a bomb, and hurts you too unless your shield is up. It takes about 15 seconds before it can again.',
+        at: { locationId: 'north_clock_town', pinId: 'act_r0_18' },
         hint: 'Slash Sakon with your sword (not arrows, or the Bomb Bag explodes!) when he ambushes the Old Lady at midnight.',
     },
     stone_mask: {
@@ -251,6 +269,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Road to Ikana',
         timing: 'Any Day',
+        use: 'Makes you as easy to overlook as a stone: the pirates and many enemies take no notice of you.',
+        at: { locationId: 'road_to_ikana', pinId: 'act_r0_34' },
         hint: 'Use the Lens of Truth to spot invisible soldier Shiro inside the ring of stones on Road to Ikana and give him a Red or Blue Potion.',
     },
     great_fairys_mask: {
@@ -260,6 +280,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         region: 'North Clock Town Fairy Fountain',
         timing: 'Any Day',
         needsText: 'Human Form',
+        use: 'Its hair shimmers when a temple’s Stray Fairy is near, and loose ones fly to you.',
+        at: { locationId: 'north_clock_town', pinId: 'ex_4' },
         hint: 'Return the stray fairy (Laundry Pool by day, East Clock Town by night) to the Fairy Fountain while in Human Link form.',
     },
     keaton_mask: {
@@ -268,6 +290,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Curiosity Backroom (Laundry Pool)',
         timing: 'Day 3 (1:00 PM – 10:00 PM)',
+        use: 'Cut the tufts of grass that move by themselves with it on, and the Keaton comes to quiz you.',
+        at: { locationId: 'laundry_pool', pinId: 'ex_3' },
         hint: "Complete Anju & Kafei steps through Day 2, then speak to the Curiosity Shop owner in Kafei's Laundry Pool hideout on Final Day.",
     },
     bremen_mask: {
@@ -276,6 +300,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Laundry Pool',
         timing: 'Night 1 or Night 2 (6:00 PM – 6:00 AM)',
+        use: 'Hold B to march and play: young animals fall in behind you.',
+        at: { locationId: 'laundry_pool', pinId: 'act_r0_12' },
         hint: 'Listen to Guru-Guru playing his phonograph at the Laundry Pool in Human form.',
     },
     bunny_hood: {
@@ -284,6 +310,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Cucco Shack (Romani Ranch)',
         timing: 'Day 1–3 (6:00 AM – 8:00 PM)',
+        use: 'You run faster and jump further.',
+        at: { locationId: 'cucco_shack', pinId: 'act_r0_10' },
         hint: 'March all 10 baby chicks around the pen using the Bremen Mask so they grow into roosters.',
     },
     don_geros_mask: {
@@ -293,6 +321,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         region: 'Mountain Village',
         timing: 'Any Day',
         needs: ['goron_mask'],
+        use: 'Frogs talk to you, and you can call the scattered choir back to Mountain Village.',
+        at: { locationId: 'mountain_village', pinId: 'act_r0_0' },
         hint: 'Light all torches in Goron Shrine to spin the chandelier and knock loose a Rock Sirloin, then toss it up to the shivering Goron on the ledge.',
     },
     mask_of_scents: {
@@ -301,6 +331,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Deku Shrine (Deku Palace)',
         timing: 'After Woodfall Temple',
+        use: 'Shows you the smell of mushrooms, so you can find where they grow.',
+        at: { locationId: 'deku_shrine', pinId: 'act_r0_0' },
         hint: 'Return the Deku Princess to Deku Palace, then hop across the lily pads to race the Deku Butler through the Deku Shrine (Bunny Hood helps!).',
     },
     romanis_mask: {
@@ -309,6 +341,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Romani Ranch → Milk Road',
         timing: 'Night 1 (2:30 AM) + Night 2 (6:00 PM)',
+        use: 'Shows you are a member: it gets you into the Milk Bar after ten at night.',
         hint: "Defend Romani's barn from ghosts on Night 1, then ride shotgun on Cremia's wagon at 6:00 PM on Night 2 and fend off the Gorman bandits.",
     },
     circus_leaders_mask: {
@@ -317,6 +350,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Milk Bar (East Clock Town)',
         timing: 'Night 1 or Night 2 (10:00 PM – 5:00 AM)',
+        use: 'The Gorman brothers think better of you, and leave the milk cart alone.',
+        at: { locationId: 'milk_bar', pinId: 'act_r0_2' },
         hint: "Enter Milk Bar with Romani's Mask and perform Toto's sound check across Human, Deku, Goron, and Zora forms.",
     },
     kafeis_mask: {
@@ -325,6 +360,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: "Mayor's Residence (East Clock Town)",
         timing: 'Day 1 or Day 2 (10:00 AM – 8:00 PM)',
+        use: 'Shows people whom you are looking for, and they tell you what they know of Kafei.',
+        at: { locationId: 'mayors_residence', pinId: 'act_r2_0' },
         hint: 'Speak to Madame Aroma in the right-hand drawing room and agree to help locate her missing son Kafei.',
     },
     couples_mask: {
@@ -333,6 +370,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Stock Pot Inn (Upstairs Employee Room)',
         timing: 'Night 3 (4:30 AM – 6:00 AM)',
+        use: 'Wear it in the mayor’s office, and it ends the quarrel there.',
+        at: { locationId: 'stock_pot_inn', pinId: 'act_r2_11' },
         hint: "Complete the full 3-day Anju & Kafei questline through Sakon's Hideout in Ikana Canyon, then wait with Anju until Kafei arrives before dawn.",
     },
     mask_of_truth: {
@@ -341,6 +380,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Swamp Spider House',
         timing: 'Any Day',
+        use: 'Gossip Stones tell you what they know, and you hear what dogs think.',
+        at: { locationId: 'swamp_spider_house', pinId: 'act_r0_1' },
         hint: "Collect all 30 Gold Skulltula Spirits inside the Swamp Spider House to break the wealthy man's curse at the entrance.",
     },
     kamaros_mask: {
@@ -349,6 +390,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Termina Field (North)',
         timing: 'Night 1–3 (12:00 AM – 6:00 AM)',
+        use: 'Press B to dance. The Rosa Sisters want to learn the steps.',
+        at: { locationId: 'termina_field', pinId: 'act_r0_212' },
         hint: 'Leap onto the tall mushroom-shaped rock outside North Clock Town after midnight and play the Song of Healing for dancing ghost Kamaro.',
     },
     gibdo_mask: {
@@ -357,6 +400,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Music Box House (Ikana Canyon)',
         timing: 'After Song of Storms',
+        use: 'Gibdos talk to you instead of attacking, and ReDeads dance.',
+        at: { locationId: 'music_box_house', pinId: 'act_r0_2' },
         hint: "Play the Song of Storms inside Sharp's cave to restore the river and start the Music Box House, sneak inside when Pamela leaves, and play Song of Healing for her father.",
     },
     garos_mask: {
@@ -365,7 +410,9 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Gorman Track (Milk Road)',
         timing: 'Day 1–3 (6:00 AM – 6:00 PM)',
-        hint: 'Summon Epona and speak to the Gorman Bros. while mounted to win their 50-Rupee horse race.',
+        use: 'Draws out the Garo that hide around Ikana, so you can fight them for what they know.',
+        at: { locationId: 'gorman_track', pinId: 'act_r0_0' },
+        hint: 'Summon Epona, speak to the Gorman Bros. while mounted, and win their horse race. It costs 10 Rupees to enter.',
     },
     captains_hat: {
         id: 'captains_hat',
@@ -374,6 +421,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         region: 'Ikana Graveyard',
         timing: 'Any Day',
         needs: ['song_sonata'],
+        use: 'Stalchildren take you for their captain and do as you say.',
+        at: { locationId: 'ikana_graveyard', pinId: 'chest_0' },
         hint: 'Play Sonata of Awakening for sleeping giant skeleton Captain Keeta, stun him with arrows during the chase, and defeat him before he reaches the bridge.',
     },
     giants_mask: {
@@ -382,6 +431,8 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Inverted Stone Tower Temple',
         timing: 'Dungeon Eyegore Miniboss',
+        use: 'Makes you a giant while your magic lasts. It works only in the room of the boss it is found beside.',
+        at: { locationId: 'stone_tower_temple_inverted', pinId: 'chest_26' },
         hint: "Defeat the armored Eyegore guarding the bridge before Twinmold's boss door inside Inverted Stone Tower Temple.",
     },
 };

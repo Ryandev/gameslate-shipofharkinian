@@ -1,5 +1,5 @@
 import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
-import { item } from './guide-reference.js';
+import { at, item } from './guide-reference.js';
 import { SKULLTULA_REWARDS } from './missions.js';
 import { getQuestItemReveal } from './reveals.js';
 
@@ -73,6 +73,7 @@ export const QUEST_ITEMS: ReferenceSection = {
     slots: { columns: 3 },
     entries: [
         item('stone_of_agony', 'Stone of Agony', 'Rumbles when a hidden grotto is near.', 'House of Skulltula in Kakariko.', {
+            ...at('kakariko_village', 'ex_12'),
             needsText: `${tokensFor('Stone of Agony')} Gold Skulltula tokens.`,
         }),
         item('gerudo_card', 'Gerudo’s Membership Card', 'Lets you through the fortress gate and into the training ground.', 'The Gerudo give it to you once all four carpenters are free.'),

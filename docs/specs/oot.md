@@ -279,8 +279,9 @@
 - **OOT-95** Below "Everything", a side quest is named once Link could first hear of it: the House of Skulltula's
   rewards with the first token, the mask selling once the Kakariko guard can be shown Zelda's Letter, Epona once he
   has met Malon or is grown. Until then none is counted as reached, and an adult's part of one isn't told to a
-  child as such. _(the coordinator, 2026-12-26, from a player's-eye review: a new game named all four mask buyers and
-  "Beat Ingo in two races")_
+  child as such. The headings over the tokens' rewards, Biggoron's trade, the mask shop and the Great Fairies' spells wait
+  too, the last until a Great Fairy has given him magic. _(the coordinator, 2026-12-26, from a player's-eye review: a new
+  game named all four mask buyers and "Beat Ingo in two races")_
 - **OOT-96** Below "Everything", an adult's chapter after the first is named once a step in it is done, it is next, or
   Link has been in one of its dungeons; Ganon's Castle once all six medallions are held. _(the coordinator,
   2026-12-26: "the last one never before the ones it needs")_
@@ -292,6 +293,10 @@
   row on Items does, and so does the Chests list, in all 66. The tunic is named
   where the way there crosses a room too hot or too deep to stay in without it.
   _(the lead's review, 2026-12-25: 13 cards said "nothing special" where the row named up to five items)_
+- **OOT-99** The Kokiri Sword and the Deku Shield are named from the first minute, on Missions and on Items: Mido asks for
+  both by name. _(the coordinator, 2026-12-26: the step to buy the shield was hidden from a new player)_
+- **OOT-103** As MM-97: the card of every slot on Items says what the thing does, and has Show on map wherever it is got in
+  one place the maps mark. _(the coordinator, 2026-12-26)_
 - **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_

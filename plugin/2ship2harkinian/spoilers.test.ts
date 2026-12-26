@@ -19,6 +19,7 @@ import { decodeTwoShipSnapshot } from './decode.js';
 import { mmSnapshot } from './fixtures/snapshots.js';
 import { MM_QUEST_BITS } from './ids.js';
 import pack from './pack.js';
+import { getChapterReveal } from './walkthrough.js';
 
 /*
  * MM-18: what each spoiler level draws of Majora's Mask's gated things, before and after the
@@ -125,6 +126,23 @@ describe('MM-95: a side quest is named once Link could first hear of it', () => 
         expect(named(been([2, 0x80]))).toEqual([TOWN, 'fairy_snowhead']);
         expect(named(been([3, 0x02]))).toEqual([TOWN, 'fairy_stone_tower']);
         expect(named(save(['song_bossa_nova']))).toEqual([TOWN, 'fairy_great_bay']);
+    });
+
+    /* a save may hold the remains without the song or the visit: the temple is behind it all the same */
+    it.each([
+        ['remains_odolwa', 'swamp_temple', 'fairy_woodfall'],
+        ['remains_goht', 'mountain_temple', 'fairy_snowhead'],
+        ['remains_gyorg', 'sea_temple', 'fairy_great_bay'],
+        ['remains_twinmold', 'tower_temple', 'fairy_stone_tower'],
+    ])('with %s held, %s and its fountain are named', (remains, chapterId, fairy) => {
+        const s = save([remains]);
+        expect(evaluate(getChapterReveal(chapterId), s, ctxOf(s))).toBe('met');
+        expect(named(s)).toContain(fairy);
+    });
+
+    it('no heading over the Spider Houses until one could be met', () => {
+        const headings = (s: GameState) => linesNaming(drawnText(cat, s, 'left'), /^section: Spider Houses/).length > 0;
+        expect([been(), been([1, 0x01]), been([1, 0x08])].map(headings)).toEqual([false, true, true]);
     });
 
     it('a chapter ahead is named once its place is reached or the one before is done, the last once all four are', () => {

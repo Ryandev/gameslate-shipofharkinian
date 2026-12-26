@@ -22,6 +22,11 @@ const anyRoomEntered = (scene: number): Condition => ({
  * step in it is done, or it is the next. */
 export const beenInside = (...scenes: number[]): Condition => ({ any: scenes.map(anyRoomEntered) });
 
+/* The first Great Fairy gives magic, and says there are others. */
+export const GREAT_FAIRY_MET: Condition = {
+    any: [{ flag: 'magic_acquired' }, { has: 'dins_fire' }, { has: 'farores_wind' }, { has: 'nayrus_love' }],
+};
+
 /* The last chapter waits for all it needs. */
 export const SAGES_AWAKE: Condition = {
     all: ['light', 'forest', 'fire', 'water', 'shadow', 'spirit'].map(m => ({ has: `medallion_${m}` })),

@@ -4,6 +4,7 @@ import {
     evaluate,
     getActiveChips,
     getMissionReach,
+    isMissionSectionWithheld,
     namesMatcher,
     referenceFound,
     spoilerView,
@@ -48,6 +49,7 @@ export function drawnText(cat: Catalogue, state: GameState, level: SpoilerLevel)
     };
 
     for (const m of cat.missions) {
+        if (isMissionSectionWithheld(level, { section: m.section, sections: cat.missionSections }, state, ctx)) continue;
         add('section', [m.section]);
         if (m.availableWhen && level !== 'found' && evaluate(m.availableWhen, state, ctx) !== 'met') continue;
         if (!shown(reachOf(getMissionReach(m, state, ctx)), m.revealWhen, m.title)) continue;

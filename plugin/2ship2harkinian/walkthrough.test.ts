@@ -556,3 +556,11 @@ describe('MM-40, MM-45: the story, and only the story', () => {
         expect(JSON.stringify(allSteps)).not.toMatch(/"counter"|"met_|bombers_notebook/);
     });
 });
+
+describe('MM-98: a temple gives its keys in any order', () => {
+    it('no step counts the small keys, which any order would make wrong', () => {
+        const texts = (catalogue.walkthrough?.chapters ?? []).flatMap(c => c.steps.map(s => s.text));
+        expect(texts.filter(t => /small key/.test(t))).not.toEqual([]);
+        expect(texts.filter(t => /\b(first|second|third|next|last|final) (small )?key\b/i.test(t))).toEqual([]);
+    });
+});

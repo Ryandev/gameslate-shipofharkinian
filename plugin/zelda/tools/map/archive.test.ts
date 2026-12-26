@@ -32,6 +32,7 @@ import { FAIRY_SETS } from '../../../2ship2harkinian/fairies.js';
 import { PIECES_OF_HEART } from '../../../2ship2harkinian/hearts.js';
 import { KEY_SETS } from '../../../2ship2harkinian/keys.js';
 import { SIZE_SETS } from '../../../2ship2harkinian/sizes.js';
+import mmPack from '../../../2ship2harkinian/pack.js';
 import sohPack from '../../../ship-of-harkinian/pack.js';
 import { catalogueOf, holdingEverything, inPlay, MOVED_FILES, PLAIN_FILES, type FileKind } from '../../../testing/file-kinds.js';
 import { SKULLTULA_SET } from '../../../2ship2harkinian/skulltulas.js';
@@ -292,8 +293,8 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
     });
 
     it('OOT-81 to OOT-87: a list’s row or a slot names a pin its map has', () => {
-        const { collectibles = [], itemGuide = [] } = sohPack.catalogue;
-        const rows = [...collectibles.flatMap(s => s.entries ?? []), ...itemGuide]
+        const { collectibles = [], itemGuide = [], reference } = sohPack.catalogue;
+        const rows = [...collectibles.flatMap(s => s.entries ?? []), ...itemGuide, ...reference.flatMap(s => s.entries)]
             .flatMap(e => (e.pinId && e.locationId ? [[e.locationId, e.pinId] as const] : []));
         expect(rows).toEqual(
             expect.arrayContaining([
@@ -475,6 +476,46 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             spring_water: 'Bean Seller',
             gold_dust: "Goron Elder's Son",
             seahorse: 'Fisherman',
+            bombers_notebook: 'Jim',
+            swamp_title_deed: 'Business Scrub',
+            deku_princess: 'Deku Princess',
+            hot_spring_water: "Darmani's Ghost",
+            chateau_romani: 'Mr. Barten',
+        });
+    });
+
+    it('MM-97: each mask’s, remains’ and Gilded Sword’s Show on map finds who gives it, its chest or the way in', () => {
+        const { itemGuide = [], reference } = mmPack.catalogue;
+        const cards = [...itemGuide, ...reference.flatMap(s => s.entries)];
+        const pinned = cards.filter(e => e.item !== undefined && e.pinId !== undefined && !(e.item in ITEM_TEXT));
+        const labels = pinned.map(e => [e.item, pinsOf(maps(), e.locationId ?? '').find(p => p.id === e.pinId)?.label]);
+        expect(Object.fromEntries(labels)).toEqual({
+            all_night_mask: 'Curiosity Shop Man',
+            blast_mask: 'Bomb Shop Lady',
+            stone_mask: 'Shiro',
+            great_fairys_mask: "Exit to Great Fairy's Fountain",
+            deku_mask: 'Happy Mask Salesman',
+            keaton_mask: "Kafei's Hideout",
+            bremen_mask: 'Guru-Guru',
+            bunny_hood: 'Grog',
+            don_geros_mask: 'Goron (Don Gero)',
+            mask_of_scents: 'Deku Butler',
+            goron_mask: "Darmani's Ghost",
+            circus_leaders_mask: 'Toto',
+            kafeis_mask: 'Madame Aroma',
+            couples_mask: 'Anju',
+            mask_of_truth: 'Cursed Man',
+            kamaros_mask: 'Kamaro',
+            gibdo_mask: "Pamela's Father",
+            garos_mask: 'Gorman Bros.',
+            captains_hat: "Captain's Hat Chest",
+            giants_mask: "Giant's Mask Chest",
+            fierce_deity_mask: 'Moon Child',
+            remains_odolwa: "Exit to Odolwa's Lair",
+            remains_goht: "Exit to Goht's Lair",
+            remains_gyorg: "Exit to Gyorg's Lair",
+            remains_twinmold: "Exit to Twinmold's Lair",
+            gilded_sword: 'Zubora',
         });
     });
 

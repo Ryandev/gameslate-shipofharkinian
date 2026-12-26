@@ -258,7 +258,7 @@ export const walkthrough: Walkthrough = {
         {
             id: 'swamp_temple',
             title: 'The Temple in the Swamp',
-            revealWhen: any(SONATA, ENTERED_WOODFALL_TEMPLE),
+            revealWhen: any(SONATA, ENTERED_WOODFALL_TEMPLE, ODOLWA),
             locationId: 'woodfall_temple',
             steps: [
                 {
@@ -357,13 +357,13 @@ export const walkthrough: Walkthrough = {
         {
             id: 'mountain_temple',
             title: 'The Temple in the Snow',
-            revealWhen: any(has('song_goron_lullaby'), ENTERED_SNOWHEAD_TEMPLE),
+            revealWhen: any(has('song_goron_lullaby'), ENTERED_SNOWHEAD_TEMPLE, GOHT),
             locationId: 'snowhead_temple',
             steps: [
                 {
                     id: 'snowhead_fire',
                     title: 'Win the arrows that melt ice',
-                    text: 'Push the block in the entrance as a Goron. The way ahead is iced over, so take the east door and roll at full speed over the broken bridge to the big hall. Its yellow door has a small key behind stacked blocks, for the west door off the entrance. Bomb the cracked wall there, go up, and find the next key under the snowball. Past the coloured switches, roll over both gaps to the wizard’s door. Hit it only when it stands still to cast.',
+                    text: 'Push the block in the entrance as a Goron. The way ahead is iced over, so take the east door and roll at full speed over the broken bridge to the big hall. Its yellow door has a small key behind stacked blocks, for the west door off the entrance. Bomb the cracked wall there, go up, and find another key under the snowball. Past the coloured switches, roll over both gaps to the wizard’s door. Hit it only when it stands still to cast.',
                     done: has('fire_arrows'),
                     needs: ['goron_mask', 'heros_bow'],
                     pinId: 'chest_27',
@@ -371,7 +371,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'snowhead_boss_key',
                     title: 'Climb the hall to the boss key',
-                    text: 'Melt the hall’s green door, light the three torches with Fire Arrows and pound the switch behind them: the pillar rises. The last small key is in the ice in the bridge room. Now climb the hall floor by floor, punching the ice slabs out of the pillar to lower it. At the top, glide from the flower to the east door and beat the wizard once more.',
+                    text: 'Melt the hall’s green door, light the three torches with Fire Arrows and pound the switch behind them: the pillar rises. If you are a small key short, one is in the ice in the broken bridge’s room. Now climb the hall floor by floor, punching the ice slabs out of the pillar to lower it. At the top, glide from the flower to the east door and beat the wizard once more.',
                     done: bossKey(1, 'remains_goht'),
                     needs: ['fire_arrows', 'goron_mask', 'deku_mask'],
                     pinId: 'chest_30',
@@ -591,13 +591,13 @@ export const walkthrough: Walkthrough = {
         {
             id: 'tower_temple',
             title: 'The Temple Above the Canyon',
-            revealWhen: any(has('song_elegy'), ENTERED_STONE_TOWER_TEMPLE),
+            revealWhen: any(has('song_elegy'), ENTERED_STONE_TOWER_TEMPLE, TWINMOLD),
             locationId: 'stone_tower_temple',
             steps: [
                 {
                     id: 'light_arrows',
                     title: 'Win the arrows of light',
-                    text: 'From the entrance hall’s upper level, go left. Hold the four switches with statues and a crate. In the basement, wake the stone statues as a Goron and let them blow up for a key; bomb the marked floor and turn light on the sun blocks with the Mirror Shield. Swim the flooded room for the next key, light the mirrors beyond it, and as a Deku Scrub ride the updraughts across. Dodge the swordsman’s charge and strike when he has missed.',
+                    text: 'From the entrance hall’s upper level, go left. Hold the four switches with statues and a crate. In the basement, wake the stone statues as a Goron and let them blow up for a key; bomb the marked floor and turn light on the sun blocks with the Mirror Shield. Swim the flooded room for another key, light the mirrors beyond it, and as a Deku Scrub ride the updraughts across. Dodge the swordsman’s charge and strike when he has missed.',
                     done: has('light_arrows'),
                     needs: ['mirror_shield', 'song_elegy', 'goron_mask', 'zora_mask', 'deku_mask'],
                     pinId: 'chest_27',

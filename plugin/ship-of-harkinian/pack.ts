@@ -13,7 +13,7 @@ import { chestItemRules } from '../zelda/chests.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';
 import { DUNGEON_ITEMS_SET, ROOMS_ENTERED_SET, ootItemGetInf } from '../zelda/live.js';
 import { counters, inventoryLayouts, items, TRADE_SEQUENCE } from './catalogue/items.js';
-import { missions } from './catalogue/missions.js';
+import { missions, missionSections } from './catalogue/missions.js';
 import { reference } from './catalogue/reference.js';
 import { walkthrough } from './catalogue/walkthrough.js';
 import { ITEM_GUIDE } from './catalogue/guide-reference.js';
@@ -86,6 +86,7 @@ export const BOTTLES: CollectibleEntry[] = [
         id: 'bottle_ruto',
         name: 'Ruto’s letter',
         locationId: 'lake_hylia',
+        pinId: 'ex_5',
         where: 'A bottle in the shallows by the lab, holding the letter that moves King Zora.',
         needItems: ['silver_scale'],
         collectedBy: RUTO_BOTTLE,
@@ -186,7 +187,7 @@ const chips: CatalogueChip[] = [
     ...TRADE_SEQUENCE.map(t => ({
         id: `trade_${t.id}`,
         label: `Where does the ${t.label} go?`,
-        prompt: `I'm holding the ${t.label} in the Biggoron trade sequence. Where do I take it next from {location}, and is there a time limit?`,
+        prompt: `I'm holding the ${t.label} in Biggoron's trade sequence. Where do I take it next from {location}, and is there a time limit?`,
         when: { has: t.id },
     })),
     ...(['adult', 'child'] as const).map(age => ({
@@ -213,6 +214,7 @@ export const catalogue: Catalogue = {
     flagSets: ['gs', 'itemGetInf', 'eventChkInf', 'chests', 'collect', DUNGEON_ITEMS_SET, ROOMS_ENTERED_SET],
     inventoryLayouts: [...inventoryLayouts, CARRIED_LAYOUT],
     missions,
+    missionSections,
     collectibles,
     reference,
     itemGuide: asPlainQuest([...ITEM_GUIDE, ...CARRIED_GUIDE]),
