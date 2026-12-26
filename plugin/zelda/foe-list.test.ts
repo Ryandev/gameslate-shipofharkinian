@@ -136,6 +136,28 @@ describe.each(GAMES)('$ids: the list of enemies', ({ ids, cards, catalogue, toke
     });
 });
 
+const BOSS_DUNGEONS: Record<FoeCards['game'], Record<string, string>> = {
+    oot: {
+        'Queen Gohma': 'deku_tree',
+        'King Dodongo': 'dodongos_cavern',
+        Barinade: 'jabu_jabu',
+        'Phantom Ganon': 'forest_temple',
+        Volvagia: 'fire_temple',
+        Morpha: 'water_temple',
+        'Bongo Bongo': 'shadow_temple',
+        Twinrova: 'spirit_temple',
+        Ganondorf: 'ganons_castle',
+        Ganon: 'ganons_castle',
+    },
+    mm: {
+        Odolwa: 'woodfall_temple',
+        Goht: 'snowhead_temple',
+        Gyorg: 'great_bay_temple',
+        Twinmold: 'inverted_stone_tower_temple',
+        Majora: 'the_moon',
+    },
+};
+
 describe('OOT-139, MM-139: where each is', () => {
     it.each([OOT, MM])('says a boss’s lair as its temple, on every card ($game)', cards => {
         const lairs = foeScenes(cards.game).filter(s => Object.values(cards.list.bosses).some(b => b.lair === s.id));
@@ -150,6 +172,11 @@ describe('OOT-139, MM-139: where each is', () => {
             const card = actorsOf(cards, new Map())[actorLabelToSlug(name)];
             expect([name, card?.where, card?.filters?.['area']]).toEqual([name, [area?.label], [area?.id]]);
         }
+        /* the dungeon whose door leads to each (the game's own exits), not any other */
+        const under = Object.fromEntries(
+            Object.entries(cards.list.bosses).map(([name, { lair }]) => [name, cards.list.areas.find(a => a.within?.includes(lair))?.id]),
+        );
+        expect(under).toEqual(BOSS_DUNGEONS[cards.game]);
     });
 
     const whereOf = (cards: FoeCards, name: string, ...places: string[]) =>
@@ -197,6 +224,12 @@ describe('OOT-139, MM-139: where each is', () => {
                 const missing = (byId.get(before)?.dungeonAfter ?? []).filter(x => !(a.dungeonAfter ?? a.after)?.includes(x));
                 expect([a.id, before, byId.has(before), missing]).toEqual([a.id, before, true, []]);
             }
+    });
+
+    it('OOT-139: never says the Market has ReDeads in it, which only the grown Link finds', () => {
+        const redead = whereOf(OOT, 'ReDead', 'royal_familys_tomb', 'bottom_of_the_well', 'market');
+        expect(redead?.where).toEqual(['Kakariko Graveyard, and later places']);
+        expect(redead?.filters?.['area']).toContain('market');
     });
 
     it('stops on a place no area takes, and passes over a shop’s game', () => {
@@ -407,6 +440,15 @@ describe('OOT-137, MM-137: the buttons for the areas', () => {
             expect(offered(ootCatalogue, soh({ worldAreas: 1 << bit }))).toEqual(id ? [id] : []);
         },
     );
+
+    it('OOT-137: the Market’s waits until Link is grown, for it is empty of enemies before, wherever he stands', () => {
+        const market = 1 << 14;
+        const grown = { invEquipment: 0x02 };
+        expect(offered(ootCatalogue, soh({ worldAreas: market }))).toEqual([]);
+        expect(offered(ootCatalogue, { ...soh(), locationId: 'market' })).toEqual([]);
+        expect(offered(ootCatalogue, soh({ worldAreas: market, ...grown }))).toEqual(['market']);
+        expect(offered(ootCatalogue, soh(grown))).toEqual([]);
+    });
 
     it('OOT-137: a dungeon’s is there once a room of it was entered, and past the Ice Cavern once something was taken', () => {
         const one = (scene: number) => Array.from({ length: SCENES }, (_, s) => (s === scene ? 0x100 : 0));

@@ -6,7 +6,7 @@ import { MM_FOE_TIPS } from '../../2ship2harkinian/foes.js';
 import { OOT_FOE_LIST } from '../../ship-of-harkinian/foe-list.js';
 import { OOT_FOE_TIPS } from '../../ship-of-harkinian/foes.js';
 import { foeNotesJson, type FoeCards } from './foe-notes-asset.js';
-import { readFoePlaces, foeScenes } from './foe-places.js';
+import { foeRooms, foeScenes, foesIn, readFoePlaces, UNREAD_SCENES } from './foe-places.js';
 import type { ZeldaGame } from './icons.js';
 import { ARCHIVES, closeArchives, openArchive } from './map/archive-files.js';
 import { roomFile, sceneFile } from './map/fixture-scene.js';
@@ -64,6 +64,16 @@ describe('OOT-139, MM-139: where each enemy stands, from the archive’s own lis
         expect(placesIn('oot', { bdan_scene: { rooms: [[[0xc8, 0x1f02]]] } })).toEqual({});
     });
 
+    it('OOT-139, MM-139: and in a scene that takes a place’s own over later, as that place', () => {
+        expect(placesIn('oot', { market_ruins_scene: { rooms: [[[0x90, 0]]] } })).toEqual({ ReDead: ['market'] });
+        const thawed = placesIn('mm', {
+            Z2_17SETUGEN2: { rooms: [[[0x5b, 2 << 11]]] },
+            /* the same place in winter, once in the list */
+            Z2_17SETUGEN: { rooms: [[[0x5b, 2 << 11]]] },
+        });
+        expect(thawed).toEqual({ Skullfish: ['path_to_goron_village'] });
+    });
+
     it('MM-139: under the one name it has on the list, whatever flags its id carries', () => {
         const found = placesIn('mm', {
             Z2_TOUGITES: { rooms: [[[0x1de, 0]]] },
@@ -81,6 +91,21 @@ const GAMES: Array<[string, FoeCards]> = [
 ];
 describe.each(GAMES)('%s, over the player’s own archive', (id, cards) => {
     const { game, list, tips } = cards;
+    it.skipIf(!ARCHIVES[game])(`${id}: every scene of the game with an enemy of the list in it is read, or left out for a reason`, () => {
+        const base = openArchive(ARCHIVES[game] ?? '');
+        const scenes = new Set([...base.paths()].flatMap(p => /^scenes\/[^/]+\/([^/]+)\//.exec(p)?.[1] ?? []));
+        const read = new Set(foeRooms(game).map(r => r.scene));
+        const out = UNREAD_SCENES[game];
+        expect(scenes.size).toBeGreaterThan(90);
+        const missed = [...scenes]
+            .filter(scene => !read.has(scene) && !Object.hasOwn(out, scene))
+            .flatMap(scene => foesIn(base, game, scene).filter(n => Object.hasOwn(tips, n)).map(n => `${n} in ${scene}`));
+        expect(missed).toEqual([]);
+        /* and nothing is said of a scene the game hasn't, or of one that is read */
+        expect(Object.keys(out).filter(scene => !scenes.has(scene) || read.has(scene))).toEqual([]);
+        expect([...read].filter(scene => !scenes.has(scene))).toEqual([]);
+    }, 120_000); // room for a loaded machine, not a budget
+
     it.skipIf(!ARCHIVES[game])(
         `${id}: every enemy the maps pin in a place is said to be there, and each on the list is somewhere`,
         () => {

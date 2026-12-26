@@ -3,7 +3,7 @@ import { OOT_BOSS_KEY_BIT, ootDungeonItemHeld } from '../zelda/live.js';
 import { anyFoeMet, foesReference, type FoeArea, type FoeBoss, type FoeList } from '../zelda/foe-list.js';
 import { NOT_MOVED } from '../zelda/moved.js';
 import { bossFaced } from './boss-pins.js';
-import { beenInside, getQuestItemReveal } from './catalogue/reveals.js';
+import { beenInside, getQuestItemReveal, TIME_SKIPPED } from './catalogue/reveals.js';
 import { beaten, FOES_COUNTED_FLAG, worldAreaReached } from './foe-records.js';
 import type { SohBeatenKind } from './offsets.js';
 
@@ -68,6 +68,8 @@ const AREAS: readonly FoeArea[] = [
     country('zoras_fountain', 'Zora’s Fountain', 8),
     dungeon('jabu_jabu', 'Inside Jabu-Jabu’s Belly', 2, ['deku_tree'], 'jabu_jabu_boss'),
     country('lake_hylia', 'Lake Hylia', 6),
+    /* in ruins once Link is grown, and full of ReDeads: said by name on no card, for a child may have met one in a tomb */
+    { ...country('market', 'Market', 14), dungeonAfter: CHILD, notBefore: TIME_SKIPPED },
     dungeon('forest_temple', 'Forest Temple', 3, CHILD, 'forest_temple_boss'),
     dungeon('fire_temple', 'Fire Temple', 4, CHILD, 'fire_temple_boss'),
     dungeon('ice_cavern', 'Ice Cavern', 9, CHILD),

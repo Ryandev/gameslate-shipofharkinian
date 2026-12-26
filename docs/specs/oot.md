@@ -377,8 +377,10 @@
   then. On the title screen, before a file is open, and on a cartridge build, whose counts aren't read, each is a "?"
   with its Reveal: never named because nothing is known. _(with OOT-137)_
 - **OOT-139** Its card says where it is met, read from the player's own game as the maps are built: every place with one
-  in its rooms, in any setup Link walks in, and those that come out of something there. A boss's lair is said as its
-  temple, for its name names the boss. The card is the same on every save, so a dungeon is named on it only where
+  in its rooms, in any setup Link walks in, and those that come out of something there. What a place becomes later is
+  that place: the Market in ruins, whose ReDeads stand on "later places" and whose button waits for the Master Sword. A
+  scene of the game with a listed enemy that isn't read is named with why. A boss's lair is said as the
+  temple its door is in, for its name names the boss. The card is the same on every save, so a dungeon is named on it only where
   Link has been to it however he came to meet the enemy; the countries are named, and the rest are "later places".
   _(with OOT-137; the lead, 2026-12-26: no temple's name before Link has reached it)_
 - **OOT-140** Ref is the game's manual, page by page: Story, Characters, Controls, On screen, Songs, Items,

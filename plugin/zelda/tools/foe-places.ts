@@ -45,22 +45,59 @@ const LISTED_AS: ReadonlyMap<string, string> = new Map([
 
 export const foeScenes = (game: ZeldaGame): readonly SceneSpec[] => (game === 'oot' ? OOT_SCENES : MM_SCENES);
 
-/** Every enemy's places in the archive, by name; and the people's, whom nothing asks for. */
-export function readFoePlaces(base: O2rArchive, game: ZeldaGame): FoePlaces {
+interface FoeRoom {
+    /** the place, as the live reader names it */
+    id: string;
+    scene: string;
+}
+/* scenes with no map of their own, each what a place becomes: the grown Link's Market, and Majora's once a temple's
+ * curse is off (the game's own scene tables; the live reader gives both scenes the one place) */
+const BECOMES: Readonly<Record<ZeldaGame, readonly FoeRoom[]>> = {
+    oot: [{ id: 'market', scene: 'market_ruins_scene' }],
+    mm: [
+        { id: 'southern_swamp', scene: 'Z2_20SICHITAI2' },
+        { id: 'mountain_village', scene: 'Z2_10YUKIYAMANOMURA2' },
+        { id: 'goron_village', scene: 'Z2_11GORONNOSATO2' },
+        { id: 'path_to_goron_village', scene: 'Z2_17SETUGEN2' },
+    ],
+};
+
+/** Every scene Link meets enemies in. */
+export const foeRooms = (game: ZeldaGame): readonly FoeRoom[] => [...foeScenes(game), ...BECOMES[game]];
+
+/** Scenes with an enemy of the list in them that no player meets there, and why. */
+export const UNREAD_SCENES: Readonly<Record<ZeldaGame, Readonly<Record<string, string>>>> = {
+    oot: {
+        depth_test_scene: 'the makers’ test room, with no way in, and commands that can’t be read',
+        sutaru_scene: 'the makers’ test room, with no way in',
+        sasatest_scene: 'the makers’ test room, with no way in',
+    },
+    mm: {
+        Z2_KONPEKI_ENT: 'the set of Great Bay’s cutscene, which Link never walks in',
+    },
+};
+
+/** The enemies of one scene, by name, each as often as it is there; and its people, whom nothing asks for. */
+export function foesIn(base: O2rArchive, game: ZeldaGame, scene: string): string[] {
     /* some an enemy's tip is for stand among the people: the Deku King's guards */
     const [enemyLabel, npcLabel] =
         game === 'oot' ? [getOotEnemyLabel, getOotNpcLabel] : [getMmEnemyLabel, getMmNpcLabel];
     const spawners = game === 'oot' ? OOT_SPAWNERS : MM_SPAWNERS;
+    return readActorLists(base, game, scene).flatMap(actor => {
+        const actorId = game === 'mm' ? actor.id & MM_ACTOR_ID_MASK : actor.id;
+        const found =
+            enemyLabel(actorId, actor.params) ??
+            spawners.get(actorId)?.(actor.params) ??
+            npcLabel(actorId, actor.params);
+        return found ? [LISTED_AS.get(found) ?? found] : [];
+    });
+}
+
+/** Every enemy's places in the archive, by name. */
+export function readFoePlaces(base: O2rArchive, game: ZeldaGame): FoePlaces {
     const places = new Map<string, Set<string>>();
-    for (const { id, scene } of foeScenes(game))
-        for (const actor of readActorLists(base, game, scene)) {
-            const actorId = game === 'mm' ? actor.id & MM_ACTOR_ID_MASK : actor.id;
-            const found =
-                enemyLabel(actorId, actor.params) ??
-                spawners.get(actorId)?.(actor.params) ??
-                npcLabel(actorId, actor.params);
-            if (!found) continue;
-            const name = LISTED_AS.get(found) ?? found;
+    for (const { id, scene } of foeRooms(game))
+        for (const name of foesIn(base, game, scene)) {
             const at = places.get(name);
             if (at) at.add(id);
             else places.set(name, new Set([id]));

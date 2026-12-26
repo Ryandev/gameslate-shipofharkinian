@@ -29,6 +29,8 @@ export interface FoeArea {
     within?: readonly string[];
     /** the save's record of having come here; standing in one of its places counts too */
     record?: Condition;
+    /** no filter before this, though the place was there: nothing in it to meet, and what comes is a twist */
+    notBefore?: Condition;
     /** no filter of its own: a hole in the ground that could be anywhere */
     unlisted?: true;
     /**
@@ -73,6 +75,8 @@ export const reached = (a: FoeArea): Condition => ({
     any: [...placesOf(a).map(at => ({ at })), ...(a.record ? [a.record] : [])],
 });
 
+const offeredWhen = (a: FoeArea): Condition => (a.notBefore ? { all: [a.notBefore, reached(a)] } : reached(a));
+
 /** Met on no state but one with a player's file open. */
 export const inAFile = (when: Condition): Condition => ({ all: [OFF_THE_TITLE, when] });
 
@@ -90,7 +94,7 @@ export function foesReference({ areas }: Pick<FoeList, 'areas'>, intro: string):
             startsOnHere: true,
             choices: areas
                 .filter(a => !a.unlisted)
-                .map(a => ({ id: a.id, label: a.label, locationId: a.places[0], revealWhen: inAFile(reached(a)) })),
+                .map(a => ({ id: a.id, label: a.label, locationId: a.places[0], revealWhen: inAFile(offeredWhen(a)) })),
         },
         { id: KIND_FILTER, label: 'Kind', choices: [{ id: BOSS_CHOICE, label: 'Bosses' }] },
     ];

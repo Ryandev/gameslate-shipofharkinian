@@ -355,7 +355,8 @@
   lives in, which the Song of Time doesn't undo. A boss is named as its pin on the Map is. Nothing is named on the
   title screen, nor by a record the build doesn't read. _(the lead, 2026-12-26)_
 - **MM-139** Its card says where it is met, as OOT-139: a boss's lair as its temple, and a dungeon by name only where Link
-  has been to it by then, the Moon and the pirates' fortress among them. _(with OOT-139, 2026-12-26)_
+  has been to it by then, the Moon and the pirates' fortress among them. The swamp and the mountains are read as they are
+  once their temple is done too, as the places they are. _(with OOT-139, 2026-12-26)_
 - **MM-140** Ref is the game's manual, page by page: Story, Characters, Controls, On screen, The three days, Songs, Masks, Items,
   Enemies, The way on, In temples, and Bank and smithy. All that Ref said before is on one of them.
   Songs is there from the first song and Enemies from the first part of Termina reached; the tab's name and each page's first line are as OOT-140. _(with OOT-140, 2026-12-26)_

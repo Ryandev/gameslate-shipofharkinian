@@ -159,7 +159,6 @@ const AREAS: readonly FoeArea[] = [
         id: 'stone_tower_temple',
         label: 'Stone Tower Temple',
         places: ['stone_tower_temple'],
-        within: ['twinmolds_lair'],
         dungeonAfter: BY_THE_TOWER,
         record: ENTERED_STONE_TOWER_TEMPLE,
     },
@@ -167,6 +166,8 @@ const AREAS: readonly FoeArea[] = [
         id: 'inverted_stone_tower_temple',
         label: 'Inverted Stone Tower Temple',
         places: ['stone_tower_temple_inverted'],
+        /* its door leads to the lair, and the temple's the right way up has none */
+        within: ['twinmolds_lair'],
         dungeonAfter: [...BY_THE_TOWER, 'stone_tower_temple'],
         record: ENTERED_INVERTED_STONE_TOWER_TEMPLE,
     },
