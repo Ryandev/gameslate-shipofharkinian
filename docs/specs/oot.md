@@ -86,6 +86,9 @@
   head, or whole where that looks cut off, and Bongo Bongo from below, where his eye is. _(found 2026-12-23 fixing MM-22: Medigoron's token drew nothing,
   the Flare Dancer's a piece of Volvagia, the Lizalfos's a Dinolfos;
   gameslate-shipofharkinian#3; 27 names had none, and Malon and Ruto slept, #4)_
+- **OOT-146** A picture of a model that is nearly all black, as Dark Link's, has a pale edge round it, so it shows on
+  Ref's dark tiles and on a dark Map. Which do is measured on the picture (how much of it is light enough to be told from
+  the dark), never listed by name; every other picture is as it was. _(the lead, 2026-12-26)_
 - **OOT-25** A quest's detail line names nothing the pack holds back elsewhere until its moment: a
   medallion's row says where its temple stands, not the temple's name (the walkthrough chapter's to
   give), and the Sun's Song's says "the royal family's song". _(the core's SPOILERS-38, 2026-12-23)_

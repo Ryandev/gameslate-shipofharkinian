@@ -1,6 +1,7 @@
 import type { RgbaImage } from './otex.js';
 import type { Tint, Triangle, Vertex } from './model.js';
 import type { ZeldaResources } from './resources.js';
+import { withRimLight } from './rim-light.js';
 
 /*
  * A 128 px three-quarter portrait of a model's triangles: render_actor_token_task's second half.
@@ -89,7 +90,7 @@ export function renderToken(
     const fitted = tris.some(t => t.tint?.puff) ? seenFrame(drawn, frame) : null;
     const { rgba } = fitted ? drawAll(res, tris, fitted) : drawn;
     for (let i = 3; i < rgba.length; i += 4) {
-        if ((rgba[i] ?? 0) > 0) return { width: S, height: S, pixels: rgba };
+        if ((rgba[i] ?? 0) > 0) return withRimLight({ width: S, height: S, pixels: rgba });
     }
     return null;
 }

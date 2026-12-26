@@ -87,6 +87,8 @@
   _(found 2026-12-21 building the pictures: Gorman's token drew nothing, the Salesman's the Deku
   Mask; gameslate-shipofharkinian#2; the Boe a triangle, the Nejiron a boulder, Romani asleep, #4;
   26 names with none, and the Swordsman drawn as Anju's mother, #5)_
+- **MM-149** A picture nearly all black has a pale edge round it, as OOT-146: the Bad Bat's, the Boe's and Gomess's.
+  _(with OOT-146, 2026-12-26)_
 - **MM-23** A chest's pin shows as opened from any scene, not only while Link is in its own, until the
   Song of Time shuts it; a chest in a season's or state's own scene (spring's Mountain Village, the
   clean swamp, Stone Tower inverted) reads the flags the game shares between them. While the live

@@ -107,7 +107,9 @@ describe("a pick's colours and framing", () => {
     const colourOf = (texel: readonly number[], tint?: ActorModel['calls'][number]['tint']) => {
         const px = renderToken(resources({})(texel), tris(tint ? { tint } : {}))?.pixels;
         if (!px) return null;
-        const at = px.findIndex((v, i) => i % 4 === 3 && v > 0) - 3;
+        /* a pixel well inside: the outermost may be the pale edge of a black one (OOT-146) */
+        const drawn = [...px.keys()].filter(i => i % 4 === 3 && px[i]);
+        const at = (drawn[drawn.length >> 1] ?? 3) - 3;
         return [...px.slice(at, at + 3)];
     };
     /* what the flat shade makes of white, so the colours below are ratios of it */
