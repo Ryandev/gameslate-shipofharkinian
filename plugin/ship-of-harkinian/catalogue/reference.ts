@@ -1,4 +1,4 @@
-import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import type { Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
 import { CARRIED_GUIDE, DUNGEON_FINDS } from './carried.js';
 import { OOT_ANY_FOE_MET } from '../foe-list.js';
 import { GUIDE_REFERENCE, ITEM_GUIDE, usesOf } from './guide-reference.js';
@@ -202,6 +202,11 @@ export const reference: ReferenceSection[] = [
     ...MANUAL,
 ];
 
+/* one of them can be named, or is held, which names it whatever its gate says (a randomizer's stone) */
+const QUEST_STATUS_BEGUN: Condition = {
+    any: [anyNamed(QUEST_STATUS.entries), ...QUEST_STATUS.entries.flatMap(e => (e.item ? [{ has: e.item }] : []))],
+};
+
 /** Ref page by page (OOT-140). Growing up is the second half's twist, so its page has no name before it. */
 export const PAGES: ManualPage[] = [
     { id: 'story', title: 'Story', kind: 'story', ref: 'backstory', soFar: STORY_SECTION_ID },
@@ -209,7 +214,7 @@ export const PAGES: ManualPage[] = [
     { id: 'controls', title: 'Controls', kind: 'controls', ref: 'how_to_play' },
     { id: 'songs', title: 'Songs', kind: 'moves', ref: 'songs', revealWhen: anyNamed(SONGS.map(songEntry)) },
     { id: 'items', title: 'Items', kind: 'items', ref: FOUND.id, revealWhen: anyFound(FOUND.entries) },
-    { id: 'quest_status', title: 'Quest status', kind: 'items', ref: 'quest_status' },
+    { id: 'quest_status', title: 'Quest status', kind: 'items', ref: 'quest_status', revealWhen: QUEST_STATUS_BEGUN },
     { id: 'enemies', title: 'Enemies', kind: 'bestiary', revealWhen: OOT_ANY_FOE_MET },
     { id: 'dungeons', title: 'In dungeons', kind: 'items', ref: 'dungeon_finds' },
     { id: 'secrets', title: 'Secrets', kind: 'items', ref: 'secrets' },

@@ -49,7 +49,7 @@ describe.each([['oot', OOT_PAGES], ['mm', MM_PAGES]] as const)('OOT-140, MM-140:
     it('are all there once everything is held, and in this order', () => expect(pageTitles(game, everything(game))).toEqual(all));
 
     it('at the middle spoiler level leave out what names the later game or waits for a find, with no save too', () => {
-        const waiting = ['Songs', 'Masks', 'Items', 'Enemies', 'Child and adult'];
+        const waiting = ['Songs', 'Masks', 'Items', 'Quest status', 'Enemies', 'Child and adult'];
         const early = all.filter(t => !waiting.includes(t));
         expect(pageTitles(game, null)).toEqual(early);
         /* the title screen reads no inventory: its pages are as with no save */
@@ -87,6 +87,12 @@ describe('OOT-140, MM-140: Characters', () => {
 });
 
 describe('OOT-140: Quest status', () => {
+    it('is there from the first thing it can name, or one held, and no column of "?" before it', () => {
+        expect(pageTitles('oot', { ...nothing('oot'), inventory: [] })).not.toContain('Quest status');
+        expect(pageTitles('oot', { ...nothing('oot'), inventory: ['kokiri_emerald'] })).toContain('Quest status');
+        expect(pageTitles('oot', { ...nothing('oot'), inventory: ['slingshot'] })).toContain('Quest status');
+    });
+
     it('does not name the Gerudo’s card to a child who has never drawn the Master Sword', () => {
         const views = (inventory: string[]) => {
             const s = { ...nothing('oot'), inventory };

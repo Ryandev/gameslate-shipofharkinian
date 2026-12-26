@@ -383,7 +383,7 @@
   _(with OOT-137; the lead, 2026-12-26: no temple's name before Link has reached it)_
 - **OOT-140** Ref is the game's manual, page by page: Story, Characters, Controls, Songs, Items,
   Quest status, Enemies, In dungeons, Secrets, and Child and adult, which isn't named until the Master Sword is
-  pulled. Songs is there from the first song, not a page of "?" before it, and Enemies from the first enemy or boss met. The tab is called Manual, and every page but
+  pulled. Songs is there from the first song and Quest status from its first thing, not a page of "?" before it, and Enemies from the first enemy or boss met. The tab is called Manual, and every page but
   Story opens with a line saying what it holds. All that Ref said before is on one of them. _(the core's docs/specs/ref-manual.md, 2026-12-26)_
 - **OOT-141** Ref's Items page has only what Link has found, or has had and traded up from: what is still to find is
   neither shown nor counted there. It says what the item's slot says, so where the game's things are moved it says
