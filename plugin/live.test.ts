@@ -22,7 +22,7 @@ import {
 } from '@gameslate/sdk/host';
 import { zipSync } from 'fflate';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { NAMED_FROM_THE_START } from './testing/named-from-the-start.js';
+import { NAMED_IN_OOT } from './testing/named-from-the-start.js';
 import twoShipPack from './2ship2harkinian/pack.js';
 import { twoShipPlugin } from './2ship2harkinian/source.js';
 import { shipOfHarkinianPlugin } from './ship-of-harkinian/source.js';
@@ -87,7 +87,7 @@ describe('in the sandbox', () => {
         /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the core's
          * spoiler level would hold the gated thing back and the text would give it away */
         for (const pack of plugin.live.packs)
-            expect(spoilerProblems(pack.catalogue, { allowedNames: NAMED_FROM_THE_START })).toEqual([]);
+            expect(spoilerProblems(pack.catalogue, { allowedNames: NAMED_IN_OOT })).toEqual([]);
     });
 
     /*

@@ -188,7 +188,10 @@ export const MM_QUICK_REFERENCE_CARDS: MmQuickRefCard[] = [
                 id: 'smithy_gilded_sword',
                 title: 'Permanent Gilded Sword',
                 item: 'gilded_sword',
+                summary: 'The longest and strongest of the three blades. It is yours for good: it neither wears out nor goes when the days begin again.',
                 where: 'Mountain Smithy, once its hearth is thawed',
+                locationId: 'mountain_smithy',
+                pinId: 'act_r0_2',
                 needsText:
                     'The Razor Sword, forged there on Day 1 (100 Rupees), and Gold Dust from the Goron Racetrack',
                 notes: ['Have it forged before Night 2 ends.'],

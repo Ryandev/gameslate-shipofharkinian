@@ -32,7 +32,8 @@ const on = (day: 1 | 2 | 3, from: string, to: string): MmWindow => {
 export interface MmScheduleEntry {
     id: string;
     title: string;
-    timeLabel: string;
+    /** its days and hours, where its windows alone don't say them (`whenOf`) */
+    inWords?: string;
     /** when it can be done, in order */
     windows: MmWindow[];
     /** safe to name (MM-54): its person is in the notebook, or the quest has led to it */
@@ -51,6 +52,8 @@ export interface MmScheduleEntry {
     rewardLabel: string;
     /** what it takes besides being there on time: the entry's Needs line (design rule 10) */
     needsText?: string;
+    /** what it still takes once part of that is done */
+    needsLeft?: { when: Condition; text: string };
     /** how to do it, after the Where, Needs and Reward lines: never the reward or the needs again */
     summary: string;
     completedByItems: string[];
@@ -112,7 +115,6 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'kafeis_mask_aroma',
         title: "Madame Aroma's Request",
-        timeLabel: '10:00 AM – 8:00 PM',
         windows: [on(1, '10:00', '20:00'), on(2, '10:00', '20:00')],
         knownWhen: MET.madame_aroma,
         doable: HUMAN,
@@ -126,7 +128,6 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'anju_inn_key',
         title: 'Anju\'s Inn Reservation ("Kafei")',
-        timeLabel: '1:50 PM – 4:10 PM',
         windows: [on(1, '13:50', '16:10')],
         knownWhen: MET.anju,
         doable: HUMAN,
@@ -144,7 +145,6 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'anju_kafei_talk',
         title: "Anju's Request",
-        timeLabel: '2:18 PM – 8:00 PM',
         windows: [on(1, '14:18', '20:00')],
         knownWhen: MET.anju,
         doable: { has: 'kafeis_mask' },
@@ -153,14 +153,13 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Stock Pot Inn',
         npcLabel: 'Anju',
         rewardLabel: 'Midnight Meeting',
-        needsText: "Kafei's Mask, worn",
+        needsText: "To be wearing Kafei's Mask",
         summary: 'Speak to Anju once the Postman has left, so she asks to meet in the Inn kitchen at 11:30 PM.',
         completedByItems: ['letter_to_kafei', 'pendant_of_memories', 'couples_mask'],
     },
     {
         id: 'romani_practice',
         title: "Romani's Balloon Practice",
-        timeLabel: '6:00 AM – 6:00 PM',
         windows: [on(1, '6:00', '18:00')],
         knownWhen: MET.romani,
         doable: { any: [{ has: 'powder_keg' }, { at: 'romani_ranch' }] },
@@ -176,7 +175,6 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'anju_midnight_letter',
         title: "Anju's Kitchen Meeting",
-        timeLabel: '11:30 PM – 6:00 AM',
         windows: [on(1, '23:30', '6:00')],
         knownWhen: MET.anju,
         after: 'anju_kafei_talk',
@@ -194,8 +192,7 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'sakon_robbery',
         title: "Stop Sakon's Bomb Bag Robbery",
-        timeLabel: '12:00 AM – 1:00 AM',
-        windows: [on(1, '0:00', '1:00')],
+        windows: [on(1, '0:00', '0:20')],
         knownWhen: MET.bomb_shop_lady,
         doable: { all: [HUMAN, SWORD] },
         locationId: 'north_clock_town',
@@ -210,7 +207,6 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'romani_aliens',
         title: 'Defend the Barn Against "Them"',
-        timeLabel: '2:30 AM – 5:15 AM',
         windows: [on(1, '2:30', '5:15')],
         knownWhen: MET.romani,
         /* they come whether or not Romani was promised help */
@@ -227,7 +223,6 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'kamaro_dance',
         title: "Kamaro's Midnight Dance",
-        timeLabel: '12:00 AM – 6:00 AM',
         windows: [on(1, '0:00', '6:00'), on(2, '0:00', '6:00'), on(3, '0:00', '6:00')],
         knownWhen: MET.kamaro,
         doable: { has: 'song_healing' },
@@ -243,7 +238,6 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'guru_guru_laundry',
         title: "Guru-Guru's Confession",
-        timeLabel: '6:00 PM – 6:00 AM',
         windows: [on(1, '18:00', '6:00'), on(2, '18:00', '6:00')],
         knownWhen: MET.guru_guru,
         doable: HUMAN,
@@ -258,7 +252,6 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'cucco_shack_grog',
         title: "March Grog's Chicks to Adulthood",
-        timeLabel: '6:00 AM – 8:00 PM',
         windows: [on(1, '6:00', '20:00'), on(2, '6:00', '20:00'), on(3, '6:00', '20:00')],
         knownWhen: MET.grog,
         doable: { has: 'bremen_mask' },
@@ -273,22 +266,21 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'gorman_horse_race',
         title: 'Gorman Bros. Horse Race',
-        timeLabel: '6:00 AM – 6:00 PM',
         windows: [on(1, '6:00', '18:00'), on(2, '6:00', '18:00'), on(3, '6:00', '18:00')],
         knownWhen: MET.gorman_brothers,
-        doable: { all: [{ has: 'song_epona' }, { counter: 'rupees', gte: 50 }] },
+        doable: { all: [{ has: 'song_epona' }, { counter: 'rupees', gte: 10 }] },
         locationId: 'gorman_track',
         locationLabel: 'Gorman Track (Milk Road)',
         npcLabel: 'Gorman Bros.',
         rewardLabel: "Garo's Mask",
-        needsText: 'Epona, and 50 Rupees',
+        needsText: 'Epona, and 10 Rupees',
         summary: 'Speak to the Gorman Bros. from the saddle and win the race.',
         completedByItems: ['garos_mask'],
     },
     {
         id: 'mountain_smithy_gilded',
         title: 'Mountain Smithy',
-        timeLabel: 'Drop off before Night 2 ends · collect by the end of Day 3',
+        inWords: 'Drop off before Night 2 ends · collect by the end of Day 3',
         windows: [{ from: 0, to: 3 * MINUTES_PER_DAY }],
         knownWhen: MOUNTAIN_VILLAGE_SEEN,
         doable: {
@@ -313,14 +305,14 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         npcLabel: 'Zubora',
         rewardLabel: 'Gilded Sword',
         needsText: '100 Rupees for the Razor Sword, then Gold Dust from the Goron Races',
+        needsLeft: { when: { has: 'razor_sword' }, text: 'Gold Dust from the Goron Races' },
         summary:
-            'Thaw the hearth, forge the Razor Sword on Day 1, then the Gilded Sword from it on Day 2. The smith keeps your sword overnight: collect it before the Song of Time.',
+            'Thaw the hearth. The smith keeps your sword overnight each time: hand it over on Day 1, and again on Day 2 with the dust. Collect it before you go back to the First Day.',
         completedByItems: ['gilded_sword'],
     },
     {
         id: 'kafei_pendant_day2',
         title: "Kafei's Hideout",
-        timeLabel: '3:10 PM – 10:00 PM',
         windows: [on(2, '15:10', '22:00')],
         knownWhen: { any: [MET.kafei, LETTER_POSTED] },
         after: 'anju_midnight_letter',
@@ -332,13 +324,12 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         npcLabel: 'Kafei',
         rewardLabel: 'Pendant of Memories',
         needsText: 'Your letter to Kafei, delivered by the Postman around 3:10 PM',
-        summary: 'Enter the unlocked Laundry Pool door, then deliver the Pendant to Anju.',
+        summary: 'Enter the unlocked Laundry Pool door, talk to Kafei, and take what he gives you to Anju.',
         completedByItems: ['pendant_of_memories', 'couples_mask'],
     },
     {
         id: 'cremia_milk_escort',
         title: "Cremia's Milk Run Escort",
-        timeLabel: '6:00 PM – 7:00 PM',
         windows: [on(2, '18:00', '19:00')],
         knownWhen: MET.cremia,
         after: 'romani_aliens',
@@ -354,7 +345,6 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'milk_bar_gorman_troupe',
         title: 'Milk Bar Sound Check',
-        timeLabel: '10:00 PM – 5:00 AM',
         windows: [on(1, '22:00', '5:00'), on(2, '22:00', '5:00')],
         knownWhen: MET.toto,
         doable: {
@@ -372,7 +362,7 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
         id: 'day3_curiosity_and_sakon',
         title: "Final Day — Curiosity Backroom & Sakon's Hideout",
-        timeLabel: '1:00 PM Backroom · 6:00 PM Ikana · 4:30 AM Inn',
+        inWords: 'Final Day: 1:00 PM Backroom · 6:00 PM Ikana · 4:30 AM Inn',
         windows: [on(3, '13:00', '6:00')],
         knownWhen: { any: [MET.kafei, PENDANT_RECEIVED] },
         after: 'kafei_pendant_day2',
@@ -389,9 +379,9 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Laundry Pool → Ikana Canyon → Stock Pot Inn',
         npcLabel: 'Kafei',
         rewardLabel: "Couple's Mask & Postman's Hat",
-        needsText: 'The Pendant of Memories, which Kafei gives on Day 2, and Sakon not stopped on Night 1',
+        needsText: 'What Kafei gives you on Day 2, and Sakon not stopped on Night 1',
         summary:
-            "Get Keaton Mask + Express Mail at 1:00 PM (deliver to Postman or Madame Aroma), help Kafei inside Sakon's Hideout at 6:00 PM, then reunite at the Inn at 4:30 AM.",
+            "At 1:00 PM the man in the back room gives you the Keaton Mask and the Express Mail, for the Postman or Madame Aroma. Help Kafei inside Sakon's Hideout at 6:00 PM, then be with Anju at the Inn by 4:30 AM.",
         completedByItems: ['couples_mask'],
     },
 ];

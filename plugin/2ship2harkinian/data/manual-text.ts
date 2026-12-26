@@ -321,6 +321,8 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     bombers_notebook: {
         summary: 'Keeps the people you meet, their hours, and what you have promised them.',
         where: 'The Bombers in North Clock Town, for winning their hide-and-seek as yourself',
+        locationId: 'north_clock_town',
+        pinId: 'act_r0_14',
     },
     bombs: {
         summary: 'Open cracked walls and clear boulders and big snowballs.',
@@ -393,6 +395,8 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     swamp_title_deed: {
         summary: 'The Business Scrub in Goron Village trades his own flower for it.',
         where: 'The Business Scrub in the Southern Swamp, for the Land Title Deed',
+        locationId: 'southern_swamp',
+        pinId: 'act_r0_0',
     },
     mountain_title_deed: {
         summary: 'The Business Scrub in Zora Hall trades his own flower for it.',
@@ -431,6 +435,8 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     deku_princess: {
         summary: 'Let her out in front of the Deku King: she stops him punishing the monkey.',
         where: 'Behind the vines in the room where Woodfall Temple lets you out, once its boss is beaten',
+        locationId: 'woodfall_temple',
+        pinId: 'act_r11_0',
     },
     spring_water: {
         summary: 'Makes a planted Magic Bean grow.',
@@ -441,6 +447,8 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     hot_spring_water: {
         summary: 'Melts ice, a frozen Goron included. It soon goes cold and is plain spring water again.',
         where: 'The spring under the gravestone in the Goron Graveyard',
+        locationId: 'goron_graveyard',
+        pinId: 'act_r0_4',
         needs: ['goron_mask'],
     },
     zora_egg: {
@@ -470,6 +478,8 @@ export const ITEM_TEXT: Record<string, ItemText> = {
     chateau_romani: {
         summary: 'Free magic for the rest of the three days, and full hearts with it.',
         where: 'The Milk Bar, East Clock Town, for 200 rupees',
+        locationId: 'milk_bar',
+        pinId: 'act_r0_8',
         needs: ['romanis_mask'],
     },
 };

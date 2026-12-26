@@ -1,5 +1,5 @@
 import type { CatalogueLayout, CatalogueSlot, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
-import { item } from './guide-reference.js';
+import { at, item } from './guide-reference.js';
 import { TRADE_SEQUENCE } from './items.js';
 
 /*
@@ -11,7 +11,6 @@ import { TRADE_SEQUENCE } from './items.js';
 type Told = Partial<ReferenceEntry>;
 type TradeId = (typeof TRADE_SEQUENCE)[number]['id'];
 
-const at = (locationId: string, pinId: string): Told => ({ locationId, pinId });
 const CUCCO_LADY = at('kakariko_village', 'act_r0_31');
 
 /* what each is for is its next step in the trade (TRADE_SEQUENCE) */
@@ -54,7 +53,7 @@ const errands: ReferenceEntry[] = [
     item('weird_egg', 'Weird Egg', 'Keep it until morning, and it hatches.', 'Malon, on the way up to Hyrule Castle.', at('hyrule_castle', 'act_r0_14')),
     item('cucco_child', 'Cucco', 'Its crowing wakes Talon, asleep beside the castle.', 'Hatches from the Weird Egg at dawn.'),
     item('zeldas_letter', 'Zelda’s Letter', 'Show it to the guard at Kakariko’s mountain gate and he opens it.', 'Princess Zelda, in the castle’s inner courtyard.', at('castle_courtyard_zelda', 'act_r0_6')),
-    item('rutos_letter', 'Ruto’s Letter', 'Show it to King Zora: he moves aside, and the bottle stays yours.', 'In a bottle under the water by Lake Hylia’s laboratory.', { needs: ['silver_scale'] }),
+    item('rutos_letter', 'Ruto’s Letter', 'Show it to King Zora: he moves aside, and the bottle stays yours.', 'In a bottle under the water by Lake Hylia’s laboratory.', { ...at('lake_hylia', 'ex_5'), needs: ['silver_scale'] }),
 ];
 
 const poured: ReferenceEntry[] = [

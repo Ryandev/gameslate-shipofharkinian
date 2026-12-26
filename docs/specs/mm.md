@@ -277,8 +277,17 @@
   another, so the ticked rows add up to the hearts there are. _(the coordinator, 2026-12-26)_
 - **MM-95** Below "Everything", a side quest is named once Link could first hear of it: a temple's Great Fairy with that
   temple's chapter of the walkthrough, a Spider House once he has been to its region, the town's fairy from the start.
-  A chapter waits for its place or the one before it, and the last for all four Boss Remains. _(the coordinator,
-  2026-12-26)_
+  A chapter waits for its place or the one before it, and the last for all four Boss Remains. A temple whose remains
+  are held is behind him, so its chapter and its fountain are named. The heading over the Spider Houses waits as they do.
+  _(the coordinator, 2026-12-26)_
+- **MM-96** Every entry of the Bombers' Notebook gives its day with its hours ("Night 1, 12:00 AM – 12:20 AM"), taken from
+  the hours the entry goes by, and one missed says it comes round again next cycle. With a name kept back its lines still
+  read as sentences. What it needs is what is still needed: no rupees for a Razor Sword already held. _(the coordinator,
+  2026-12-26, from a player's-eye review: "1:50 PM – 4:10 PM", "Missed")_
+- **MM-97** The card of every slot on Items says what the thing does, a mask and a boss's remains included, and has Show
+  on map wherever it is got in one place the maps mark. _(the coordinator, 2026-12-26, from a player's-eye review)_
+- **MM-98** No step of the walkthrough counts a temple's small keys ("the last key"): they can be taken in any order, so
+  it says where one is. _(the coordinator, 2026-12-26: a step said "the last" of a key already ticked)_
 - **MM-120** Each temple's boss, and Majora, has one pin, in its lair, where the game stands it. It is ticked "Beaten"
   by the temple's cleared week event, which the Song of Time takes back as it brings the boss back; Majora leaves no
   record, so is never ticked. Its name waits, below the spoiler level "Everything", until Link is in the lair, has

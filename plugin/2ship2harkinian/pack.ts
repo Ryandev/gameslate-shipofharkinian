@@ -9,7 +9,7 @@ import { readCounter } from '@gameslate/sdk';
 import { catalogue } from './catalogue.js';
 import { isEntryKnown, veil } from './notebook.js';
 import type { MmCyclePhase, MmOwnedCounts } from './schedule.js';
-import { evaluateMmBomberSchedule, MM_PAUSE_MASK_GRID_24 } from './schedule.js';
+import { evaluateMmBomberSchedule, MM_PAUSE_MASK_GRID_24, needsOf, whenOf } from './schedule.js';
 
 /*
  * 2 Ship 2 Harkinian (Majora's Mask). The 3-day cycle is pack-computed: a status strip
@@ -67,19 +67,24 @@ function timelines(state: GameState): TimelineView[] {
             id: 'bombers_notebook',
             title: "Bombers' Notebook",
             ...(subtitle ? { subtitle } : {}),
-            entries: known.map(e => ({
-                id: e.id,
-                title: e.title,
-                when: e.timeLabel,
-                /* the place, the needs and the reward on their own labelled lines, never run
-                 * into the title or the detail (MM-10, MM-13) */
-                where: e.locationLabel,
-                ...(e.needsText ? { needsText: text(e.needsText) } : {}),
-                reward: text(e.rewardLabel),
-                detail: text(e.summary),
-                status: e.reward === 'obtained' ? 'done' : e.timingStatus,
-                ask: `How do I complete "${e.title}" (${e.timeLabel}, ${e.locationLabel})?`,
-            })),
+            entries: known.map(e => {
+                const status = e.reward === 'obtained' ? 'done' : e.timingStatus;
+                const needs = needsOf(e, state);
+                return {
+                    id: e.id,
+                    title: e.title,
+                    /* missed is only until the days begin again (MM-96) */
+                    when: status === 'missed' ? `${whenOf(e)} · again next cycle` : whenOf(e),
+                    /* the place, the needs and the reward on their own labelled lines, never run
+                     * into the title or the detail (MM-10, MM-13) */
+                    where: e.locationLabel,
+                    ...(needs ? { needsText: text(needs) } : {}),
+                    reward: text(e.rewardLabel),
+                    detail: text(e.summary),
+                    status,
+                    ask: `How do I complete "${e.title}" (${whenOf(e)}, ${e.locationLabel})?`,
+                };
+            }),
         },
     ];
 }

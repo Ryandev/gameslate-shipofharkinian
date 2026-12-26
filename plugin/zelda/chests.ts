@@ -22,14 +22,15 @@ const NAMED_FROM_THE_START = new Set(['boss_key', 'dungeon_map', 'compass']);
  * read is unknown, not nought. No place has this id. (The schema refuses an empty `all`.) */
 const ALWAYS: Condition = { not: { at: 'nowhere' } };
 
-/** Catalogue entries for equipment the chest rules reference, so the contract check sees them. */
-export function equipmentItems(labels: Record<string, string>): CatalogueItem[] {
+/** Catalogue entries for equipment the chest rules reference, so the contract check sees them. `named`: the
+ * others whose name a game says from its first minutes. */
+export function equipmentItems(labels: Record<string, string>, named: readonly string[] = []): CatalogueItem[] {
     return Object.entries(labels).map(([id, label]) => ({
         id,
         label,
         icon: id,
         category: 'equipment',
-        ...(NAMED_FROM_THE_START.has(id) ? { revealWhen: ALWAYS } : {}),
+        ...(NAMED_FROM_THE_START.has(id) || named.includes(id) ? { revealWhen: ALWAYS } : {}),
     }));
 }
 

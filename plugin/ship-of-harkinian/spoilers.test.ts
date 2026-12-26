@@ -13,7 +13,7 @@ import {
     type SpoilerView,
 } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { NAMED_FROM_THE_START } from '../testing/named-from-the-start.js';
+import { NAMED_IN_OOT } from '../testing/named-from-the-start.js';
 import { drawnText, linesNaming } from '../zelda/drawn-text.js';
 import { decodeSohSnapshot } from './decode.js';
 import { sohSnapshot } from './fixtures/snapshots.js';
@@ -238,6 +238,17 @@ describe('OOT-20: the last fight is named only in the collapsing castle', () => 
     });
 });
 
+describe('OOT-99: what Mido asks for is named from the start', () => {
+    it.each(['left', 'all'] as const)('both steps before him, on a new game, at level %s', level => {
+        const steps = linesNaming(drawnText(cat, fresh, level), /^step (kokiri_sword|deku_shield|show_mido): (Find|Buy|Show)/);
+        expect(steps).toEqual([
+            'step kokiri_sword: Find the Kokiri Sword',
+            'step deku_shield: Buy the Deku Shield',
+            'step show_mido: Show Mido you’re ready',
+        ]);
+    });
+});
+
 describe('OOT-95: a side quest is named once Link could first hear of it', () => {
     /* the flags as the game numbers them, transcribed apart from decode.ts */
     const [MET_MALON, ZELDAS_LETTER] = [0x10, 0x40];
@@ -262,6 +273,17 @@ describe('OOT-95: a side quest is named once Link could first hear of it', () =>
             return getMissionReach(m, fresh, ctxOf(fresh));
         };
         expect(NAMED_LATER.map(reach)).toEqual(NAMED_LATER.map(() => 'ahead'));
+    });
+
+    it('nor is the heading over them, which would name them just as well', () => {
+        const HEADINGS = ['House of Skulltula', 'Biggoron Trade Sequence', 'Happy Mask Shop', 'Great Fairy Spells'];
+        const drawn = (s: GameState) => HEADINGS.filter(h => drawnText(cat, s, 'left').includes(`section: ${h}`));
+        expect(drawn(fresh)).toEqual([]);
+        expect(drawn(save({ tokens: 1 }))).toEqual(['House of Skulltula']);
+        expect(drawn(save({ events: [ZELDAS_LETTER] }))).toEqual(['Happy Mask Shop']);
+        expect(drawn(afterSkip)).toEqual(['Biggoron Trade Sequence']);
+        expect(drawn(save({ items: ['dins_fire'] }))).toEqual(['Great Fairy Spells']);
+        expect(drawn({ ...fresh, flags: { ...fresh.flags, magic_acquired: true } })).toEqual(['Great Fairy Spells']);
     });
 
     it('says no buyer, no race and no Ingo in a new game', () => {
@@ -315,5 +337,5 @@ describe("OOT-25: a quest's detail line names nothing the pack holds back elsewh
 
 describe('OOT-20: the contract', () => {
     it('lists no always-drawn text giving a gated name away', () =>
-        expect(spoilerProblems(cat, { allowedNames: NAMED_FROM_THE_START })).toEqual([]));
+        expect(spoilerProblems(cat, { allowedNames: NAMED_IN_OOT })).toEqual([]));
 });

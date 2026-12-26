@@ -1,5 +1,5 @@
 import type { GameState } from '@gameslate/sdk';
-import { evaluate, readCounter } from '@gameslate/sdk';
+import { evaluate, guardNotNull, readCounter } from '@gameslate/sdk';
 import type {
     EvaluatedMmScheduleEntry,
     MmCyclePhase,
@@ -26,6 +26,7 @@ const PHASES: readonly MmCyclePhase[] = [
     'night_3',
 ];
 const HALF_DAY_MINUTES = 720;
+const DAWN_CLOCK_MINUTES = 360;
 const STATUS_RANK: Record<MmTimingStatus, number> = { now: 0, soon: 1, later: 2, missed: 3 };
 
 function isPhase(value: string | undefined): value is MmCyclePhase {
@@ -106,6 +107,22 @@ function isLostWithTheOneBefore(ev: MmScheduleEntry, state: GameState): boolean 
     if (!before || (before.doneWhen && evaluate(before.doneWhen, state) === 'met')) return false;
     return timingFor(before, state) === 'missed';
 }
+
+/** The days and hours it can be done, as its windows have them: "Day 1 or Day 2, 10:00 AM – 8:00 PM". */
+export function whenOf(ev: MmScheduleEntry): string {
+    if (ev.inWords !== undefined) return ev.inWords;
+    const [first] = ev.windows;
+    guardNotNull(first, () => `${ev.id} has no window`);
+    const half = first.from % MINUTES_PER_DAY < HALF_DAY_MINUTES ? 'Day' : 'Night';
+    const days = ev.windows.map(w => `${half} ${Math.floor(w.from / MINUTES_PER_DAY) + 1}`);
+    const clock = (minute: number) => formatTerminaClock(minute + DAWN_CLOCK_MINUTES);
+    const which = days.length === CYCLE_MINUTES / MINUTES_PER_DAY ? `Any ${half.toLowerCase()}` : days.join(' or ');
+    return `${which}, ${clock(first.from)} – ${clock(first.to)}`;
+}
+
+/** What it takes still: less, once part of it is done. */
+export const needsOf = (ev: MmScheduleEntry, state: GameState): string | undefined =>
+    ev.needsLeft && evaluate(ev.needsLeft.when, state) === 'met' ? ev.needsLeft.text : ev.needsText;
 
 /** The time, but nothing is on now or soon that Link hasn't what it takes for (MM-55). */
 export function timingFor(ev: MmScheduleEntry, state: GameState): MmTimingStatus {

@@ -1,8 +1,8 @@
-import type { CatalogueMission, Condition } from '@gameslate/sdk';
+import type { CatalogueMission, Condition, MissionSection } from '@gameslate/sdk';
 import { ootChestCollectedBy, ootEventChkInf } from '../../zelda/live.js';
 import { heldOrRecorded, NOT_MOVED } from '../../zelda/moved.js';
 import { BONUS_MASKS, MASK_SHOP, SPELLS, TRADE_SEQUENCE } from './items.js';
-import { getQuestItemReveal, SAGES_AWAKE, TIME_SKIPPED } from './reveals.js';
+import { getQuestItemReveal, GREAT_FAIRY_MET, SAGES_AWAKE, TIME_SKIPPED } from './reveals.js';
 
 const stone = (id: string, title: string, dungeon: string): CatalogueMission => ({
     id: `stone_${id}`,
@@ -63,6 +63,18 @@ function maskHeldAfter(index: number): Condition {
     };
 }
 
+/* When Link could first hear of each: its quests are named then, and so is the heading over them (OOT-95). */
+const FIRST_TOKEN: Condition = { counter: 'skulltulaTokens', gte: 1 };
+/* the shop is shut until then */
+const LETTER_IN_HAND: Condition = { flag: 'zeldas_letter_obtained' };
+
+export const missionSections: MissionSection[] = [
+    { section: 'House of Skulltula', revealWhen: FIRST_TOKEN },
+    { section: 'Biggoron Trade Sequence', revealWhen: TIME_SKIPPED },
+    { section: 'Happy Mask Shop', revealWhen: LETTER_IN_HAND },
+    { section: 'Great Fairy Spells', revealWhen: GREAT_FAIRY_MET },
+];
+
 export const missions: CatalogueMission[] = [
     stone('kokiri_emerald', "Kokiri's Emerald", 'Inside the Deku Tree'),
     stone('goron_ruby', "Goron's Ruby", "Dodongo's Cavern"),
@@ -111,8 +123,7 @@ export const missions: CatalogueMission[] = [
         title: `${r.tokens} tokens: ${r.reward}`,
         group: 'side',
         section: 'House of Skulltula',
-        /* the first token says there is a reward to be had */
-        revealWhen: { counter: 'skulltulaTokens', gte: 1 },
+        revealWhen: FIRST_TOKEN,
         done: { counter: 'skulltulaTokens', gte: r.tokens },
         progress: { counter: 'skulltulaTokens', target: r.tokens },
     })),
@@ -140,8 +151,8 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         section: 'Happy Mask Shop',
         detail: "In Hyrule Market, as a child, once the Kakariko guard has seen Zelda's Letter",
-        /* the shop is shut until then. Not `availableWhen`, which the core takes for having reached it */
-        revealWhen: { flag: 'zeldas_letter_obtained' },
+        /* not `availableWhen`, which the core takes for having reached it */
+        revealWhen: LETTER_IN_HAND,
         done: {
             any: [
                 { flag: 'paid_bunny_hood' },

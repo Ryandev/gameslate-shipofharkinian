@@ -25,6 +25,9 @@ export const CHEST_ITEMS: ChestItem[] = [
     { chest: 'Ice Arrow Chest', items: ['ice_arrows'] },
 ];
 
+/* Mido asks for both by name before he lets Link by: neither is a find to keep back (OOT-99) */
+const ASKED_FOR_BY_MIDO = ['kokiri_sword', 'deku_shield'];
+
 export const EQUIPMENT = equipmentItems({
     boss_key: 'Boss Key',
     dungeon_map: 'Dungeon Map',
@@ -69,4 +72,4 @@ export const EQUIPMENT = equipmentItems({
     fire_arrows: 'Fire Arrows',
     ice_arrows: 'Ice Arrows',
     light_arrows: 'Light Arrows',
-});
+}, ASKED_FOR_BY_MIDO);

@@ -12,6 +12,7 @@ import {
     MM_BOMBER_SCHEDULE,
     MM_QUICK_REFERENCE_CARDS,
     type MmTimingStatus,
+    whenOf,
 } from './schedule.js';
 
 describe("Majora's Mask 3-Day Clock & Bomber's Schedule", () => {
@@ -118,8 +119,9 @@ const OPEN: Record<string, Array<readonly [Clock, Clock]>> = {
     romani_practice: [[[1, 6, 0], [1, 18, 0]]],
     /* Notebook; z_en_an.c has her walk down from 23:15 */
     anju_midnight_letter: [[[1, 23, 30], [2, 6, 0]]],
-    /* z_en_baba.c and z_en_suttari.c: the walk from 0:00; Notebook: the bag won back 0:30-1:00 */
-    sakon_robbery: [[[1, 0, 0], [1, 1, 0]]],
+    /* z_en_baba.c and z_en_suttari.c: both are there only for one who comes in from 0:00 until before 0:20.
+     * The Notebook's 0:30-1:00 is the bag won back */
+    sakon_robbery: [[[1, 0, 0], [1, 0, 20]]],
     /* Notebook */
     romani_aliens: [[[1, 2, 30], [1, 5, 15]]],
     /* Notebook, all three nights; z_en_yb.c looks at the hour alone */
@@ -198,11 +200,27 @@ describe("MM-51: the Bombers' Notebook's times, every half-hour of the three day
             if (!from || !to) throw new Error(`no hours for ${entry.id}`);
             const clock = ([, h, m]: Clock) => formatTerminaClock(h * 60 + m);
             const hours = `${clock(from)} – ${clock(to)}`;
-            expect(entry.timeLabel).toBe(hours);
+            expect(whenOf(entry)).toMatch(/^(Day|Night) \d( or (Day|Night) \d)?, |^Any (day|night), /);
+            expect(whenOf(entry).endsWith(`, ${hours}`)).toBe(true);
+            /* one label for every window: they keep the same hours */
+            for (const [opens, closes] of OPEN[entry.id] ?? [])
+                expect(`${clock(opens)} – ${clock(closes)}`, entry.id).toBe(hours);
             const mask = MM_MASK_GUIDE[entry.completedByItems[0] ?? ''];
             if (mask?.timing.includes(' – ')) expect(mask.timing, entry.id).toContain(hours);
         }
         expect(MM_MASK_GUIDE['kamaros_mask']?.timing).toMatch(/^Night 1–3 /);
+    });
+
+    it.each([
+        ['anju_inn_key', 'Day 1, 1:50 PM – 4:10 PM'],
+        ['sakon_robbery', 'Night 1, 12:00 AM – 12:20 AM'],
+        ['kafeis_mask_aroma', 'Day 1 or Day 2, 10:00 AM – 8:00 PM'],
+        ['kamaro_dance', 'Any night, 12:00 AM – 6:00 AM'],
+        ['cucco_shack_grog', 'Any day, 6:00 AM – 8:00 PM'],
+        ['kafei_pendant_day2', 'Day 2, 3:10 PM – 10:00 PM'],
+    ])('MM-96: %s gives its day with its hours', (id, when) => {
+        const entry = MM_BOMBER_SCHEDULE.find(e => e.id === id);
+        expect(entry && whenOf(entry)).toBe(when);
     });
 
     it('says over, never later, for a first-day event on the third', () =>
@@ -250,9 +268,31 @@ describe("MM-54, MM-55: what the Notebook tells, and when it says now", () => {
         expect(lines.filter(l => l && told.test(l))).toEqual([]);
     });
 
+    it('MM-96: every line still reads with the names left out', () => {
+        const lines = notebook(moment(NOON, [])).entries.flatMap(e => [e.needsText, e.detail, JSON.stringify(e.reward)]);
+        expect(lines.filter(l => l?.includes('you haven’t'))).not.toEqual([]);
+        /* a name's stand-in is a noun: nothing after it may point back into the name */
+        expect(lines.filter(l => l && /haven’t \w+(, worn| from it|['’]s\b)/.test(l))).toEqual([]);
+        /* and none is half a name, which the veil doesn't know */
+        expect(lines.filter(l => l && /\bthe Pendant\b|\bKeaton\b/.test(l))).toEqual([]);
+    });
+
+    it('MM-96: an event missed this cycle says it comes round again', () => {
+        const at3 = notebook(moment(at([3, 12, 0]), []));
+        const missed = at3.entries.filter(e => e.status === 'missed');
+        expect(missed.map(e => e.id)).toContain('anju_inn_key');
+        for (const e of at3.entries) expect([e.id, e.when.endsWith(' · again next cycle')]).toEqual([e.id, e.status === 'missed']);
+    });
+
+    it('MM-96: the smith asks no rupees for a Razor Sword already held', () => {
+        const needs = (held: string[]) => notebook(moment(NOON, held)).entries.find(e => e.id === 'mountain_smithy_gilded')?.needsText;
+        expect(needs(['kokiri_sword'])).toMatch(/^100 Rupees .*Gold Dust/);
+        expect(needs(['razor_sword'])).toBe('Gold Dust from the Goron Races');
+    });
+
     it.each([
-        ["Kafei's Mask, worn", [], 'A mask you haven’t found, worn'],
-        ["Kafei's Mask, worn", ['kafeis_mask'], "Kafei's Mask, worn"],
+        ["To be wearing Kafei's Mask", [], 'To be wearing a mask you haven’t found'],
+        ["To be wearing Kafei's Mask", ['kafeis_mask'], "To be wearing Kafei's Mask"],
         ["Couple's Mask & Postman's Hat", [], 'Two masks you haven’t found'],
         ['The Inverted Song of Time, and the Bow', ['song_time'], 'The Inverted Song of Time, and the Bow'],
         ['The Inverted Song of Time, and the Bow', [], 'A song you haven’t learned, and the Bow'],
@@ -324,9 +364,10 @@ describe("MM-54, MM-55: what the Notebook tells, and when it says now", () => {
         expect(status({ ...state, locationId: 'sakons_hideout' }, IKANA)).toBe('now');
     });
 
-    it("MM-55: the Gormans' race takes its 50 Rupees", () => {
+    it("MM-55: the Gormans' race takes its 10 Rupees", () => {
         const state = moment(NOON, ['song_epona']);
-        expect(status({ ...state, counters: { ...state.counters, rupees: 49 } }, 'gorman_horse_race')).toBe('later');
+        expect(status({ ...state, counters: { ...state.counters, rupees: 9 } }, 'gorman_horse_race')).toBe('later');
+        expect(status({ ...state, counters: { ...state.counters, rupees: 10 } }, 'gorman_horse_race')).toBe('now');
     });
 
     it.each([

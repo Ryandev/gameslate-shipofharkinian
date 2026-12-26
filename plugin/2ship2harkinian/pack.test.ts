@@ -17,6 +17,7 @@ import { catalogue, shortMaskName } from './catalogue.js';
 import { MM_BOSS_REMAINS, MM_MASK_GUIDE, MM_PAUSE_MASK_GRID_24 } from './data/masks.js';
 import { MM_OCARINA_SONGS } from './data/songs.js';
 import { MM_BOMBER_SCHEDULE } from './data/bombers.js';
+import { whenOf } from './schedule.js';
 import { ITEM_TEXT } from './data/manual-text.js';
 import { countedRewardsInProse, entriesOf } from '../zelda/entry-prose.js';
 import pack from './pack.js';
@@ -198,7 +199,8 @@ describe('2ship2harkinian pack ↔ decoder', () => {
             expect(entries.length).toBe(MM_BOMBER_SCHEDULE.length);
             for (const event of MM_BOMBER_SCHEDULE) {
                 expect(entry(event.id).where).toBe(event.locationLabel);
-                expect(entry(event.id).when).toBe(event.timeLabel);
+                expect(entry(event.id).when).toContain(whenOf(event));
+                expect(entry(event.id).when).not.toContain(event.locationLabel);
             }
         });
 

@@ -35,6 +35,7 @@ export const walkthrough: Walkthrough = {
                     text: 'It costs 40 rupees at the shop by the water. Cut grass, check behind houses, hop the stepping stones and open the chests in Mido’s house to raise it, then equip the shield.',
                     /* the shield can burn: once Mido lets you by, it's served its purpose */
                     done: { any: [{ has: 'deku_shield' }, { flag: 'showed_mido' }] },
+                    pinId: 'ex_5',
                 },
                 {
                     id: 'show_mido',
