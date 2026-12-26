@@ -12,6 +12,8 @@ import { readCounter } from '@gameslate/sdk';
 import { chestItemRules } from '../zelda/chests.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';
 import { DUNGEON_ITEMS_SET, ROOMS_ENTERED_SET, ootItemGetInf } from '../zelda/live.js';
+import { OOT_FOES_REFERENCE } from './foe-list.js';
+import { BEATEN_SET, WORLD_AREAS_SET } from './foe-records.js';
 import { counters, inventoryLayouts, items, TRADE_SEQUENCE } from './catalogue/items.js';
 import { missions, missionSections } from './catalogue/missions.js';
 import { ITEM_SHEETS, PAGES, reference } from './catalogue/reference.js';
@@ -201,7 +203,7 @@ const chips: CatalogueChip[] = [
 export const catalogue: Catalogue = withManual({
     pinNotes: { file: LOCAL_NOTES },
     /* how to beat each enemy, on its card (foes.ts) */
-    actorNotes: { file: 'notes/foes.json' },
+    actorNotes: { file: 'notes/foes.json', reference: OOT_FOES_REFERENCE },
     /* Master Quest isn't declared: its dungeons are laid out anew, so the walkthrough, written for
      * the plain game, is kept back with the app's own line (OOT-54). Nor is Boss Rush, whose items aren't
      * shuffled but handed out (OOT-90) */
@@ -211,7 +213,17 @@ export const catalogue: Catalogue = withManual({
     ],
     items: [...items, ...EQUIPMENT],
     counters,
-    flagSets: ['gs', 'itemGetInf', 'eventChkInf', 'chests', 'collect', DUNGEON_ITEMS_SET, ROOMS_ENTERED_SET],
+    flagSets: [
+        'gs',
+        'itemGetInf',
+        'eventChkInf',
+        'chests',
+        'collect',
+        DUNGEON_ITEMS_SET,
+        ROOMS_ENTERED_SET,
+        BEATEN_SET,
+        WORLD_AREAS_SET,
+    ],
     inventoryLayouts: [...inventoryLayouts, CARRIED_LAYOUT],
     missions,
     missionSections,

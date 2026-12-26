@@ -348,8 +348,15 @@
 - **MM-135** The wounded Zora of Great Bay Coast is on the Map only where he drifts that day, and the town's Stray Fairy
   only where it is by the hour: over the Laundry Pool by day, in East Clock Town by night. _(with MM-134, 2026-12-26)_
 - **MM-136** Whoever a step names is called the same live as on the Map's pin, as OOT-135. _(with OOT-135, 2026-12-26)_
+- **MM-137** Ref lists every enemy and boss as OOT-137. An enemy the Map has two names for is there once, and one the game
+  places nowhere (Shabom) is not. _(with OOT-137, 2026-12-26)_
+- **MM-138** The game keeps no record of an enemy met, so one is named once the player has been to a part of Termina it
+  lives in, which the Song of Time doesn't undo. A boss is named as its pin on the Map is. Nothing is named on the
+  title screen, nor by a record the build doesn't read. _(the lead, 2026-12-26)_
+- **MM-139** Its card says where it is met, as OOT-139: a boss's lair as its temple, and a dungeon by name only where Link
+  has been to it by then, the Moon and the pirates' fortress among them. _(with OOT-139, 2026-12-26)_
 - **MM-140** Ref is the game's manual, page by page: Story, Characters, Controls, The three days, Songs, Masks, Items,
-  Enemies (once the game has its list), In temples, and Bank and smithy. All that Ref said before is on one of them.
+  Enemies, In temples, and Bank and smithy. All that Ref said before is on one of them.
   Songs is there from the first song, as OOT-140. _(with OOT-140, 2026-12-26)_
 - **MM-141** Ref's Masks and Items pages have only what Link holds, in the words of the thing's own slot, as OOT-141.
   _(with OOT-141, 2026-12-26)_

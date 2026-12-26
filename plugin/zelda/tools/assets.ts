@@ -18,6 +18,7 @@ import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon } from './data/portraits.js';
 import { renderToken } from './token.js';
 import { renderLayer } from './map-render.js';
 import { buildMesh } from './mesh.js';
+import type { O2rArchive } from './o2r.js';
 import { ZeldaResources } from './resources.js';
 import {
     collisionSubfloor,
@@ -293,7 +294,13 @@ export function buildLayer(
     return outputs;
 }
 
-export function zeldaExtractor(game: ZeldaGame): AssetExtractor {
+/** The extractor, and the archive it reads, for what else is built from it. */
+export interface ZeldaExtractor extends AssetExtractor {
+    /** null where these files hold no archive (icons from a cartridge alone) */
+    archiveIn(inputs: readonly InputFile[]): O2rArchive | null;
+}
+
+export function zeldaExtractor(game: ZeldaGame): ZeldaExtractor {
     /* one run's archives, opened once (their directories and path index are large) */
     let opened: { key: string; resources: ZeldaResources } | null = null;
     const resourcesFor = (inputs: readonly InputFile[], file: InputFile) => {
@@ -310,6 +317,10 @@ export function zeldaExtractor(game: ZeldaGame): AssetExtractor {
             .filter(s => hasScene(resources.base, s.scene))
             .map(s => ({ id: `${prefix}${s.id}`, label: `${label}: ${s.name}`, locations: [s.id] }));
     return {
+        archiveIn(inputs) {
+            const file = findArchive(inputs, game);
+            return file ? resourcesFor(inputs, file).base : null;
+        },
         /* OOT-32, MM-31: the order a build goes in, but for the player's own place. The pictures take
          * about half a minute and the detailed maps many: last, a first build had no item icons for
          * nine. */

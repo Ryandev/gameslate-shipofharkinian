@@ -112,6 +112,19 @@ function mustRead(base: O2rArchive, path: string): Uint8Array {
 const STAND_IN_ROOMS: Readonly<Record<string, readonly number[]>> = { Z2_INISIE_N: [5, 6, 11], Z2_INISIE_R: [7, 9] };
 export const standInRooms = (sceneKey: string): ReadonlySet<number> => new Set(STAND_IN_ROOMS[sceneKey]);
 
+/** Every actor of a scene's rooms, in each setup the player walks in, and nothing else of it; none when the
+ * archive has no such scene. */
+export function readActorLists(base: O2rArchive, game: ZeldaGame, sceneKey: string): ActorSpawn[] {
+    const dir = sceneFolder(base, sceneKey);
+    if (!dir) return [];
+    const nobodyIn = standInRooms(sceneKey);
+    return readSceneCommands(mustRead(base, `${dir}${sceneKey}`), game).rooms.flatMap((room, n) => {
+        if (nobodyIn.has(n)) return [];
+        const main = readSceneCommands(mustRead(base, room), game);
+        return [...main.actors, ...otherSetupsOf(base, game, main.alternateHeaders)];
+    });
+}
+
 /** Undefined when the archive has no such scene. */
 export function readSceneData(
     base: O2rArchive,

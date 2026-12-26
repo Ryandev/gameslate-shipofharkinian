@@ -19,6 +19,14 @@ import { MM_PORTRAITS, OOT_PORTRAITS, type Portrait } from './portraits.js';
 
 export type ActorObject = readonly [objectDir: string, variant: string | null, pick?: ModelPick];
 
+/* a ReDead or Gibdo at rest hangs its head, so its picture showed the crown of it and no face */
+const FACE_UP = 'gGibdoRedeadDamageAnim';
+/* the bubble's own list draws it by light alone, clear but for its two highlights: black as a picture */
+const SHABOM: ModelPick = {
+    lists: ['gBubbleDL'],
+    tints: { gBubbleDL: { dark: [120, 170, 200], bright: [255, 255, 255] } },
+};
+
 /** A person's token, drawn from the model their Ref picture draws. */
 function picturedIn(portraits: Readonly<Record<string, Portrait>>) {
     return (personId: string): ActorObject => {
@@ -170,7 +178,8 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     /* EnDinofos_Draw */
     dinolfos: ['object_dinofos', null, { colours: { base: { env: [20, 40, 40] } } }],
     dodongo: ['object_dodongo', null],
-    dragonfly: ['object_grasshopper', null],
+    /* the first animation throws its wings up and its body off the picture */
+    dragonfly: ['object_grasshopper', null, { anim: 'gDragonflyHoverAnim' }],
     eeno: ['object_snowman', null, { skel: 'gEenoSkel' }],
     evan: ['object_zos', null],
     eyegore: ['object_eg', null],
@@ -230,7 +239,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         },
     ],
     giant: asPictured('four_giants'),
-    gibdo: ['object_rd', null, { skel: 'gGibdoSkel' }],
+    gibdo: ['object_rd', null, { skel: 'gGibdoSkel', anim: FACE_UP }],
     gilded_chest: ['object_box', 'gilded'],
     goht: ['object_boss_hakugin', null],
     /* EnDeath_Draw */
@@ -395,8 +404,8 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
      * high that the framing kept it alone */
     real_bombchu: ['object_rat', null, { hangs: true, limbs: { gRealBombchuTailEndDL: [] } }],
     red_bubble: ['object_bb', null],
-    redead: ['object_rd', null, { skel: 'gRedeadSkel' }],
-    redead_gibdo: ['object_rd', null, { skel: 'gRedeadSkel' }],
+    redead: ['object_rd', null, { skel: 'gRedeadSkel', anim: FACE_UP }],
+    redead_gibdo: ['object_rd', null, { skel: 'gRedeadSkel', anim: FACE_UP }],
     romani: asPictured('romani'),
     rosa_sister: asPictured('rosa_sisters'),
     /* En_Suttari: his own head and colours on the townsfolk's body, standing (SUTTARI_ANIM_1) */
@@ -409,7 +418,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
             colours: { segments: { 0x08: { env: [255, 255, 255] }, 0x09: { env: [55, 55, 255] } } },
         },
     ],
-    shabom: ['object_bubble', null],
+    shabom: ['object_bubble', null, SHABOM],
     shellblade: ['object_sb', null],
     shiro: asPictured('shiro'),
     skullfish: ['object_pr', null, { skel: 'object_pr_Skel_004188', anim: 'object_pr_Anim_004340' }],
@@ -942,7 +951,7 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
             },
         },
     ],
-    gibdo: ['object_rd', null, { skel: 'gGibdoSkel' }],
+    gibdo: ['object_rd', null, { skel: 'gGibdoSkel', anim: FACE_UP }],
     /* EnGoma_OverrideLimbDraw, as it looks about (`visualState` 1) */
     gohma_larva: ['object_gol', null, { colours: { base: { env: [0, 255, 170] } } }],
     /* standing, as when spoken to (func_80A454CC, En_Go2) */
@@ -1115,13 +1124,13 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         },
     ],
     rauru: asPicturedOot('rauru'),
-    redead: ['object_rd', null, { skel: 'gRedeadSkel' }],
+    redead: ['object_rd', null, { skel: 'gRedeadSkel', anim: FACE_UP }],
     /* En_Ani */
     rooftop_man: ['object_ani', null, { skel: 'gRoofManSkel', anim: 'gRoofManIdleAnim' }],
     /* EnMm_Draw: segment 8 his mouth */
     running_man: ['object_mm', null, { segments: { 0x08: 'gRunningManMouthClosedTex' } }],
     saria: asPicturedOot('saria'),
-    shabom: ['object_bubble', null],
+    shabom: ['object_bubble', null, SHABOM],
     sheik: asPicturedOot('sheik'),
     shellblade: ['object_sb', null],
     /* EnSyatekiMan_OverrideLimbDraw: his own head on the shopkeeper's body */

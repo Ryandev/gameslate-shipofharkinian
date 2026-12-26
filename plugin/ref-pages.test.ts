@@ -27,10 +27,10 @@ const plain = (game: 'oot' | 'mm'): FileKind => {
 const nothing = (game: 'oot' | 'mm', more: object = {}) => inPlay(plain(game), SOMEWHERE[game], more);
 const everything = (game: 'oot' | 'mm') => holdingEverything(plain(game), SOMEWHERE[game]);
 const pageTitles = (game: 'oot' | 'mm', s: GameState | null, level: 'left' | 'all' = 'left') =>
-    offeredPages(catalogueOf(game), s, level).filter(p => p.kind !== 'bestiary').map(p => p.title);
+    offeredPages(catalogueOf(game), s, level).map(p => p.title);
 
-const OOT_PAGES = ['Story', 'Characters', 'Controls', 'Songs', 'Items', 'Quest status', 'In dungeons', 'Secrets', 'Child and adult'];
-const MM_PAGES = ['Story', 'Characters', 'Controls', 'The three days', 'Songs', 'Masks', 'Items', 'In temples', 'Bank and smithy'];
+const OOT_PAGES = ['Story', 'Characters', 'Controls', 'Songs', 'Items', 'Enemies', 'Quest status', 'In dungeons', 'Secrets', 'Child and adult'];
+const MM_PAGES = ['Story', 'Characters', 'Controls', 'The three days', 'Songs', 'Masks', 'Items', 'Enemies', 'In temples', 'Bank and smithy'];
 
 describe.each([['oot', OOT_PAGES], ['mm', MM_PAGES]] as const)('OOT-140, MM-140: the pages of Ref, %s', (game, all) => {
     const cat = catalogueOf(game);
@@ -39,7 +39,9 @@ describe.each([['oot', OOT_PAGES], ['mm', MM_PAGES]] as const)('OOT-140, MM-140:
         expect(cat.manual).toBeDefined();
         expect(manualProblems(cat)).toEqual([]);
         expect(manualReachProblems(cat)).toEqual([]);
-        expect(new Set(sectionsOn(cat.manual?.sections ?? []))).toEqual(new Set(cat.reference.map(s => s.id)));
+        expect(new Set(sectionsOn(cat.manual?.sections ?? []))).toEqual(
+            new Set([...cat.reference.map(s => s.id), cat.actorNotes?.reference?.id]),
+        );
         expect(cat.manual?.logo).toBe('game_logo');
     });
 

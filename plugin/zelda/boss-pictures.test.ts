@@ -9,10 +9,8 @@ import {
 } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { MM_BOSS_LAIRS, mmBossStatus } from '../2ship2harkinian/boss-pins.js';
-import { catalogue as mmCatalogue } from '../2ship2harkinian/catalogue.js';
 import assets from '../assets.js';
 import { OOT_BOSS_LAIRS, ootBossStatus } from '../ship-of-harkinian/boss-pins.js';
-import { catalogue as ootCatalogue } from '../ship-of-harkinian/pack.js';
 import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS } from './tools/data/actor-tables.js';
 import type { ZeldaGame } from './tools/icons.js';
 import { ARCHIVES, archiveInput, closeArchives } from './tools/map/archive-files.js';
@@ -26,7 +24,6 @@ interface BossGame {
     bosses: Readonly<Record<string, string>>;
     lairs: Readonly<Record<string, unknown>>;
     tokens: Readonly<Record<string, unknown>>;
-    catalogue: { actorNotes?: unknown };
     revealOf: (lair: string) => ReturnType<typeof mmBossStatus>['revealWhen'];
 }
 
@@ -50,7 +47,6 @@ const GAMES: Array<[criterion: string, BossGame]> = [
             },
             lairs: OOT_BOSS_LAIRS,
             tokens: OOT_ACTOR_OBJECTS,
-            catalogue: ootCatalogue,
             revealOf: lair => ootBossStatus(lair, { scene: 1, room: 1 }).revealWhen,
         },
     ],
@@ -68,7 +64,6 @@ const GAMES: Array<[criterion: string, BossGame]> = [
             },
             lairs: MM_BOSS_LAIRS,
             tokens: MM_ACTOR_OBJECTS,
-            catalogue: mmCatalogue,
             revealOf: lair => mmBossStatus(lair).revealWhen,
         },
     ],
@@ -136,9 +131,14 @@ describe.each(GAMES)('%s, a boss’s card', (criterion, g) => {
             expect([lair, viewAt('left', lair, NEW_GAME)]).toEqual([lair, 'masked']);
             expect([lair, viewAt('left', lair, { ...NEW_GAME, locationId: lair })]).toEqual([lair, 'shown']);
         }
-        /* and there's no list of them for a picture to show in: no name on a card, no list declared */
-        expect(Object.values(cardsOf(g.id)).filter(card => card.name !== undefined)).toEqual([]);
-        expect(g.catalogue.actorNotes).toEqual({ file: 'notes/foes.json' });
+        /* nor does Ref's list of them, which names one no sooner (OOT-138, MM-138) */
+        const cards = cardsOf(g.id);
+        for (const [lair, name] of Object.entries(g.bosses)) {
+            const seenWhen = cards[actorLabelToSlug(name)]?.seenWhen;
+            if (!seenWhen) throw new Error(`${name} has no gate on the list`);
+            const at = (locationId: string) => evaluate(seenWhen, { ...NEW_GAME, locationId });
+            expect([name, at('elsewhere'), at(lair)]).toEqual([name, 'unmet', 'met']);
+        }
     });
 
     it.skipIf(!ARCHIVES[g.game])(

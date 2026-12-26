@@ -6,10 +6,10 @@ import { evidenceFaults, FoeSource, strongClaimFaults, weaponsClaimed, weaponsNa
 import { tipFaults, labelsOf } from '../zelda/foe-tips-check.js';
 import { MM_ENEMY_ACTOR_LABELS } from '../zelda/tools/data/actor-labels.js';
 import { foeNotesJson } from '../zelda/tools/foe-notes-asset.js';
-import { bossNames } from '../zelda/tools/map/boss-pins.js';
 import { getMmEnemyLabel } from './actors.js';
 import { catalogue } from './catalogue.js';
 import { MM_FOE_EVIDENCE, MM_WEAPONS } from './foe-evidence.js';
+import { MM_FOE_LIST } from './foe-list.js';
 import { MM_FOE_TIPS } from './foes.js';
 
 const labels = labelsOf(getMmEnemyLabel, MM_ENEMY_ACTOR_LABELS);
@@ -24,8 +24,8 @@ describe('MM-100: every enemy and boss says how to beat it', () => {
         const extractor = assets.extractors.get('2ship2harkinian')?.();
         const [out] = extractor?.buildAsset('foes', []) ?? [];
         if (out?.kind !== 'notes') throw new Error('no notes built');
-        expect(CatalogueSchema.parse(catalogue).actorNotes).toEqual({ file: `notes/${out.id}.json` });
-        expect(out.json).toBe(foeNotesJson({ tips: MM_FOE_TIPS, pictured: bossNames('mm') }));
+        expect(CatalogueSchema.parse(catalogue).actorNotes?.file).toBe(`notes/${out.id}.json`);
+        expect(out.json).toBe(foeNotesJson({ game: 'mm', tips: MM_FOE_TIPS, list: MM_FOE_LIST }, new Map()));
         const { actors } = JSON.parse(out.json) as { actors: Record<string, { tip: string }> };
         for (const label of labels)
             expect(actors[actorLabelToSlug(label)]?.tip).toBe(MM_FOE_TIPS[label]);

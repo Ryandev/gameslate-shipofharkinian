@@ -19,6 +19,7 @@ import {
     MM_PAUSE_MASK_GRID_24,
     MM_QUICK_REFERENCE_CARDS,
 } from './schedule.js';
+import { MM_FOES_REFERENCE } from './foe-list.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { BOTTLE_SET } from './bottles.js';
@@ -610,7 +611,7 @@ export const catalogue: Catalogue = withManual({
         { id: 'randomizer', label: 'Randomizer', shuffled: true },
     ],
     /* how to beat each enemy, on its card (foes.ts) */
-    actorNotes: { file: 'notes/foes.json' },
+    actorNotes: { file: 'notes/foes.json', reference: MM_FOES_REFERENCE },
     items,
     counters,
     flagSets: [

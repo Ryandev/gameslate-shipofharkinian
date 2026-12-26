@@ -227,6 +227,7 @@ export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir:
             },
         },
     ],
+    gibdo: ['object_rd', { skel: 'gGibdoSkel', anim: 'gGibdoRedeadDamageAnim' }],
     gohma_larva: ['object_gol', { colours: { base: { env: [0, 255, 170] } } }],
     goron: ['object_oF1d_map', { anim: 'gGoronAnim_0021D0', eyes: 'gGoronCsEyeOpenTex' }],
     great_fairy: [
@@ -349,8 +350,13 @@ export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir:
             },
         },
     ],
+    redead: ['object_rd', { skel: 'gRedeadSkel', anim: 'gGibdoRedeadDamageAnim' }],
     rooftop_man: ['object_ani', { skel: 'gRoofManSkel', anim: 'gRoofManIdleAnim' }],
     running_man: ['object_mm', { segments: { 0x08: 'gRunningManMouthClosedTex' } }],
+    shabom: [
+        'object_bubble',
+        { lists: ['gBubbleDL'], tints: { gBubbleDL: { dark: [120, 170, 200], bright: [255, 255, 255] } } },
+    ],
     shooting_gallery_operator: [
         'object_ossan',
         {
@@ -595,6 +601,7 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
     ],
     desbreko: ['object_pr', { skel: 'object_pr_Skel_0038B8', anim: 'object_pr_Anim_0021E8' }],
     dinolfos: ['object_dinofos', { colours: { base: { env: [20, 40, 40] } } }],
+    dragonfly: ['object_grasshopper', { anim: 'gDragonflyHoverAnim' }],
     fighter_pirate: [
         'object_kz',
         {
@@ -642,6 +649,7 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
             },
         },
     ],
+    gibdo: ['object_rd', { skel: 'gGibdoSkel', anim: 'gGibdoRedeadDamageAnim' }],
     gomess: ['object_death', { colours: { base: { env: [30, 30, 0] } } }],
     goron_elder: ['object_jg', { skel: 'gGoronElderSkel', anim: 'gGoronElderIdleAnim' }],
     goron_elders_son: ['object_gk', { eyes: 'object_gk_Tex_00F720' }],
@@ -838,6 +846,8 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
             eyes: 'object_bg_Tex_00F8F0',
         },
     ],
+    redead: ['object_rd', { skel: 'gRedeadSkel', anim: 'gGibdoRedeadDamageAnim' }],
+    redead_gibdo: ['object_rd', { skel: 'gRedeadSkel', anim: 'gGibdoRedeadDamageAnim' }],
     sakon: [
         'object_boj',
         {
@@ -854,6 +864,10 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
                 object_ot_DL_001CF0: ['objects/object_ot/object_ot_DL_001CF0', 'objects/object_ot/object_ot_DL_0004A0'],
             },
         },
+    ],
+    shabom: [
+        'object_bubble',
+        { lists: ['gBubbleDL'], tints: { gBubbleDL: { dark: [120, 170, 200], bright: [255, 255, 255] } } },
     ],
     shooting_gallery_owner: [
         'object_shn',

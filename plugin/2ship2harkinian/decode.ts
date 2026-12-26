@@ -18,6 +18,7 @@ import {
     zeldaPosition,
     type ZeldaSaveFields,
 } from '../zelda/live.js';
+import { MM_ROOMS_READ_FLAG } from './foe-records.js';
 import { countHeartsFromPieces } from './heart-containers.js';
 import { keysFound } from './keys.js';
 import { fairiesHeldCounter, fairiesHereCounter, MM_TEMPLES } from './temples.js';
@@ -176,6 +177,7 @@ function flagsFor(snap: TwoShipRawSnapshot, items: Set<string>): Record<string, 
         first_cycle: snap.isFirstCycle !== 0 && !items.has('ocarina_of_time'),
         is_night: snap.isNight !== 0,
         things_moved: isMoved(snap),
+        [MM_ROOMS_READ_FLAG]: snap.roomsEntered !== undefined,
         hearts_counted: heartsFromPieces(snap).heartsFromPieces !== undefined,
         form_human: snap.playerForm === FORM_HUMAN,
         form_deku: snap.playerForm === FORM_DEKU,

@@ -33,6 +33,12 @@ export const OOT_BOSS_LAIRS: Readonly<Record<string, OotBoss>> = {
 /* a Boss Rush starts with every fight marked begun (BossRush_InitSave) */
 const begun = (flag: number): Condition => ({ all: [NOT_MOVED, ootEventChkInf(flag)] });
 
+/** Link has stood before a lair's boss: he is there, or the save has its fight begun. */
+export function bossFaced(locationId: string): Condition {
+    const begunFlag = OOT_BOSS_LAIRS[locationId]?.begunFlag;
+    return { any: [{ at: locationId }, ...(begunFlag === undefined ? [] : [begun(begunFlag)])] };
+}
+
 /** What a lair's boss pin says of the fight: its name waits until Link has stood in the lair. */
 export function ootBossStatus(
     locationId: string,

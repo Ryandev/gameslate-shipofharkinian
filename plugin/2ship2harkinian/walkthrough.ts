@@ -34,14 +34,14 @@ const TWINMOLD = has('remains_twinmold');
 const ALL_REMAINS = ['remains_odolwa', 'remains_goht', 'remains_gyorg', 'remains_twinmold'];
 
 /* Week events, by zeldaret/mm's names (z64save.h) or what sets them. Kept by the song: */
-const TOWN_REACHED = mmWeekEvent(59, 0x04); // the doors' scene in South Clock Town (ObjTokeiTobira)
+export const TOWN_REACHED = mmWeekEvent(59, 0x04); // the doors' scene in South Clock Town (ObjTokeiTobira)
 export const ENTERED_SWAMP = mmWeekEvent(1, 0x01);
-const ENTERED_WOODFALL_TEMPLE = mmWeekEvent(2, 0x40);
-const ENTERED_MOUNTAIN_VILLAGE = mmWeekEvent(0, 0x20);
-const ENTERED_SNOWHEAD_TEMPLE = mmWeekEvent(2, 0x80);
+export const ENTERED_WOODFALL_TEMPLE = mmWeekEvent(2, 0x40);
+export const ENTERED_MOUNTAIN_VILLAGE = mmWeekEvent(0, 0x20);
+export const ENTERED_SNOWHEAD_TEMPLE = mmWeekEvent(2, 0x80);
 export const ENTERED_GREAT_BAY_COAST = mmWeekEvent(1, 0x08);
-const ENTERED_IKANA_GRAVEYARD = mmWeekEvent(0, 0x04);
-const ENTERED_STONE_TOWER_TEMPLE = mmWeekEvent(3, 0x02);
+export const ENTERED_IKANA_GRAVEYARD = mmWeekEvent(0, 0x04);
+export const ENTERED_STONE_TOWER_TEMPLE = mmWeekEvent(3, 0x02);
 const HEARD_GORON_CHILD = mmWeekEvent(24, 0x80); // EnGk or the EnGo beside him; EnJg asks for it
 /* Wiped by the song: */
 const TOWN_FAIRY_CAUGHT = mmWeekEvent(8, 0x80); // EnElforg
