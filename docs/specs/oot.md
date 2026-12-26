@@ -382,7 +382,7 @@
   Link has been to it however he came to meet the enemy; the countries are named, and the rest are "later places".
   _(with OOT-137; the lead, 2026-12-26: no temple's name before Link has reached it)_
 - **OOT-140** Ref is the game's manual, page by page: Story, Characters, Controls, Songs, Items,
-  Quest status, Enemies, In dungeons, Secrets, and Child and adult, which isn't named until the Master Sword is
+  Quest status, Enemies, The way on, In dungeons, Secrets, and Child and adult, which isn't named until the Master Sword is
   pulled. Songs is there from the first song and Quest status from its first thing, not a page of "?" before it, and Enemies from the first enemy or boss met. The tab is called Manual, and every page but
   Story opens with a line saying what it holds. All that Ref said before is on one of them. _(the core's docs/specs/ref-manual.md, 2026-12-26)_
 - **OOT-141** Ref's Items page has only what Link has found, or has had and traded up from: what is still to find is
@@ -391,3 +391,9 @@
 - **OOT-142** Controls says every button of the N64 pad that does something, and the moves on it: the back-flip, the
   side-hop, the dive, pushing a block, letting go of a ladder, the notes of the ocarina. Each is what the game's own code
   does. _(the lead, 2026-12-26)_
+- **OOT-144** Ref has a page "The way on", after Enemies: a card for each kind of obstacle, saying what it is and what gets
+  Link past it. A card says "Open to you" only when what he owns opens it at the age he is now, magic and an
+  ocarina included where it takes one; owning a thing counts, not how many are left. Barred doors, locked doors and deep
+  water never say it: a room, a key or the depth decides those. At every spoiler setting below "Everything" no card
+  names a thing not found or a place, and the three met only once grown wait for the Master Sword. The
+  page is the same in a randomizer, which moves no obstacle. _(the lead, 2026-12-26)_

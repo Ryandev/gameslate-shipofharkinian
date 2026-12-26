@@ -33,6 +33,7 @@ import {
 import { MASTER_QUEST_DUNGEONS } from '../ship-of-harkinian/catalogue/master-quest.js';
 import { offeredPages, sectionsOn } from './drawn-text.js';
 import { MOVED, NOT_MOVED } from './moved.js';
+import { WAY_ON_SECTION_ID } from './way-on.js';
 
 /* A file whose things aren't where the game put them, in both games (moved.ts). */
 
@@ -116,13 +117,16 @@ const tellsWhere = (e: CollectibleEntry | ReferenceEntry): boolean =>
     );
 /* where somebody lives, which no file moves */
 const PEOPLE = 'people';
+/* what an obstacle takes is no thing's place, and no file moves it (OOT-144, MM-144): only its needs are let by */
+const asPlaced = (sectionId: string, { needs, needsText, ...e }: ReferenceEntry): ReferenceEntry =>
+    sectionId === WAY_ON_SECTION_ID ? e : { ...e, ...(needs ? { needs } : {}), ...(needsText ? { needsText } : {}) };
 
 function whereTold({ game }: FileKind, state: GameState): string[] {
     const cat = catalogueOf(game);
     return [
         ...cat.collectibles.flatMap(s => rowsDrawn(cat, s.entries ?? [], state)),
         ...guideDrawn(cat, state),
-        ...referenceDrawn(cat, state).flatMap(s => (s.id === PEOPLE ? [] : s.entries)),
+        ...referenceDrawn(cat, state).flatMap(s => (s.id === PEOPLE ? [] : s.entries.map(e => asPlaced(s.id, e)))),
     ]
         .filter(tellsWhere)
         .map(e => e.id);

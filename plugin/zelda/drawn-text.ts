@@ -23,7 +23,7 @@ import {
 
 const reachOf = (r: string): ConditionResult => (r === 'reached' ? 'met' : r === 'ahead' ? 'unmet' : 'unknown');
 
-function entryText(e: ReferenceEntry): string[] {
+function entryText(e: ReferenceEntry, holds: (c: Condition) => boolean): string[] {
     const reward = typeof e.reward === 'string' ? [e.reward] : (e.reward ?? []).map(t => t.text);
     return [
         e.title,
@@ -34,7 +34,8 @@ function entryText(e: ReferenceEntry): string[] {
         ...reward,
         ...(e.notes ?? []),
         ...(e.uses ?? []),
-        ...(e.rows ?? []).flatMap(r => [r.label, r.detail]),
+        /* a line with a reveal is out until it is met, whatever the level (the core's PADREF-34) */
+        ...(e.rows ?? []).filter(r => !r.revealWhen || holds(r.revealWhen)).flatMap(r => [r.label, r.detail]),
     ].filter((s): s is string => s !== undefined);
 }
 
@@ -54,6 +55,7 @@ export function drawnText(cat: Catalogue, state: GameState, level: SpoilerLevel)
     const names = namesMatcher(
         unseenNames({ catalogue: cat, state, ctx, level, isRevealed: () => false, unvisitedAreas: [] }),
     );
+    const holds = (c: Condition) => evaluate(c, state, ctx) === 'met';
     const safe = (c: Condition | undefined) => (c ? evaluate(c, state, ctx) : undefined);
     const shown = (found: ConditionResult | 'none', gate: Condition | undefined, title: string) =>
         spoilerView(level, { found, safe: safe(gate), kind: 'title', namesUnseen: names(title) }) === 'shown';
@@ -90,12 +92,12 @@ export function drawnText(cat: Catalogue, state: GameState, level: SpoilerLevel)
         add('page', pages.filter(p => p.kind !== 'onScreen' && p.ref === sec.id).map(p => p.title));
         add(`reference section ${sec.id}`, [sec.title, sec.badge, sec.intro]);
         for (const e of sec.entries)
-            if (shown(referenceFound(e, state, ctx), e.revealWhen, e.title)) add(`reference ${e.id}`, entryText(e));
+            if (shown(referenceFound(e, state, ctx), e.revealWhen, e.title)) add(`reference ${e.id}`, entryText(e, holds));
     }
     /* an item's details open from its slot, drawn once it's held (or at level 3) */
     for (const e of cat.itemGuide ?? [])
         if (level === 'all' || (e.item && evaluate({ has: e.item }, state, ctx) === 'met'))
-            add(`item guide ${e.id}`, entryText(e));
+            add(`item guide ${e.id}`, entryText(e, holds));
 
     for (const chip of getActiveChips(cat, state, { location: 'here' }, ctx))
         add(`chip ${chip.id}`, [chip.label, chip.prompt]);
