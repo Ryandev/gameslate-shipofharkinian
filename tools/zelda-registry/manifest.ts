@@ -1,6 +1,8 @@
+import type { Condition, Walkthrough } from '@gameslate/sdk';
 import type { ExtraLocationSpec, ItemSpec, SceneSpec } from '../../plugin/zelda/tools/data/specs.js';
 import { toHintNode } from './hints.js';
 import type { HintNode, HintSpec } from './hints.js';
+import { namedByStep } from './named-places.js';
 
 /*
  * A Zelda port's committed registry entry: our own location names, areas, objectives, items,
@@ -22,11 +24,13 @@ export interface GameSpec {
     extraLocations: readonly ExtraLocationSpec[];
     items: Readonly<Record<string, ItemSpec>>;
     hints: readonly HintSpec[];
+    walkthrough: Walkthrough;
 }
 
 export interface Location {
     name: string;
     act: string;
+    reachedWhen?: Condition;
     objectives?: SceneSpec['objectives'];
 }
 
@@ -50,10 +54,14 @@ export interface HintGraphFile {
 
 function locations(game: GameSpec): Record<string, Location> {
     const out: Record<string, Location> = {};
+    const place = (name: string, act: string): Location => {
+        const reachedWhen = namedByStep(game.walkthrough, name);
+        return { name, act, ...(reachedWhen ? { reachedWhen } : {}) };
+    };
     for (const { id, name, act, objectives } of game.scenes) {
-        out[id] = objectives?.length ? { name, act, objectives } : { name, act };
+        out[id] = { ...place(name, act), ...(objectives?.length ? { objectives } : {}) };
     }
-    for (const { id, name, act } of game.extraLocations) out[id] = { name, act };
+    for (const { id, name, act } of game.extraLocations) out[id] = place(name, act);
     return out;
 }
 

@@ -371,7 +371,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'snowhead_boss_key',
                     title: 'Climb the hall to the boss key',
-                    text: 'Melt the hall’s green door, light the three torches with Fire Arrows and pound the switch behind them: the pillar rises. If you are a small key short, one is in the ice in the broken bridge’s room. Now climb the hall floor by floor, punching the ice slabs out of the pillar to lower it. At the top, glide from the flower to the east door and beat the wizard once more.',
+                    text: 'Melt the hall’s green door, light the three torches with Fire Arrows and pound the switch behind them: the pillar rises. If you are a small key short, tap Small Keys in Items to see which are left. Now climb the hall floor by floor, punching the ice slabs out of the pillar to lower it. At the top, glide from the flower to the east door and beat the wizard once more.',
                     done: bossKey(1, 'remains_goht'),
                     needs: ['fire_arrows', 'goron_mask', 'deku_mask'],
                     pinId: 'chest_30',

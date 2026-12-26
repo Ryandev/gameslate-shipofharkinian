@@ -511,10 +511,10 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             captains_hat: "Captain's Hat Chest",
             giants_mask: "Giant's Mask Chest",
             fierce_deity_mask: 'Moon Child',
-            remains_odolwa: "Exit to Odolwa's Lair",
-            remains_goht: "Exit to Goht's Lair",
-            remains_gyorg: "Exit to Gyorg's Lair",
-            remains_twinmold: "Exit to Twinmold's Lair",
+            remains_odolwa: 'Exit to the boss',
+            remains_goht: 'Exit to the boss',
+            remains_gyorg: 'Exit to the boss',
+            remains_twinmold: 'Exit to the boss',
             gilded_sword: 'Zubora',
         });
     });
@@ -543,10 +543,10 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             e.pinId === undefined ? [] : [pinsOf(maps(), e.locationId ?? '').find(p => p.id === e.pinId)?.label],
         );
         expect(pins).toEqual([
-            "Exit to Odolwa's Lair",
-            "Exit to Goht's Lair",
-            "Exit to Gyorg's Lair",
-            "Exit to Twinmold's Lair",
+            'Exit to the boss',
+            'Exit to the boss',
+            'Exit to the boss',
+            'Exit to the boss',
         ]);
     });
 

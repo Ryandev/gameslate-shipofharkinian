@@ -1,4 +1,4 @@
-import type { GameState, ReferenceEntry } from '@gameslate/sdk';
+import type { Condition, GameState, ReferenceEntry } from '@gameslate/sdk';
 import {
     GameManifestSchema,
     createEvaluationContext,
@@ -12,6 +12,8 @@ import { describe, expect, it } from 'vitest';
 import { GUIDE_REFERENCE, ITEM_GUIDE } from './catalogue/guide-reference.js';
 import { walkthrough } from './catalogue/walkthrough.js';
 import { catalogue } from './pack.js';
+import { keptBackWaysOut, placesNamedBy } from '../zelda/named-ways.js';
+import { saveMeeting } from '../zelda/story-saves.js';
 
 /* an adult in the Water Temple: the child era, Forest and Fire behind them, the shield burnt, items upgraded */
 const adult: GameState = {
@@ -210,5 +212,33 @@ describe('the guide’s places', () => {
 
     it.each([...new Set(named)])('%s is a location in the registry', id => {
         expect(Object.keys(manifest.locations)).toContain(id);
+    });
+});
+
+describe('OOT-104: the Map names a way out to a place the open step names', () => {
+    const REGISTRY = path.resolve(__dirname, '../registry/games/ship-of-harkinian/manifest.json');
+    const steps = walkthrough.chapters.flatMap(c => c.steps);
+    const flagsIn = (c: Condition): string[] =>
+        'flag' in c ? [c.flag] : 'any' in c ? c.any.flatMap(flagsIn) : 'all' in c ? c.all.flatMap(flagsIn) : [];
+    const flags = steps.flatMap(s => (s.done ? flagsIn(s.done) : []));
+    const before = (id: string): GameState =>
+        saveMeeting(
+            steps.slice(0, steps.findIndex(s => s.id === id)).flatMap(s => (s.done ? [s.done] : [])),
+            flags,
+        );
+
+    it.each(steps.filter(s => s.done).map(s => s.id))('%s', id => {
+        const state = before(id);
+        const next = findNextStep(walkthrough, state, createEvaluationContext(catalogue, state))?.step;
+        expect(next?.id).toBe(id);
+        expect(keptBackWaysOut({ catalogue, state, manifestPath: REGISTRY, step: next ?? { title: '', text: '' } })).toEqual([]);
+    });
+
+    it('has places to name, and names none before its step', () => {
+        const named = steps.filter(s => placesNamedBy(REGISTRY, s).length > 0);
+        expect(named.length).toBeGreaterThan(8);
+        const state = before('kokiri_sword');
+        const kept = named.flatMap(step => keptBackWaysOut({ catalogue, state, manifestPath: REGISTRY, step }));
+        expect(kept).toContain('left: Lake Hylia');
     });
 });

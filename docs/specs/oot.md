@@ -307,6 +307,8 @@
   its colliders or a named piece of the game's code. One said to do nothing has no damage and no effect there, a hookshot
   said to pull has the flag for it, and an "only" leaves no other weapon that hurts. An enemy that
   dodges shots, or turns hard and soft as it moves, has a note of when its claims hold. _(the lead's brief, 2026-12-25)_
+- **OOT-104** As MM-103: once a step of the walkthrough is open, the Map names every way out to a place the step names.
+  _(with MM-103, 2026-12-26)_
 - **OOT-120** Each boss has one pin, in its lair, where the game stands it: the eight temples', Ganondorf and Ganon. It
   is ticked "Beaten" by the game's own record of the win (the lair's clear flag; the last two keep none, so are
   never ticked). Its name waits, below the spoiler level "Everything", until Link has been in the lair: he is there,

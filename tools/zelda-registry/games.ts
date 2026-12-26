@@ -1,3 +1,5 @@
+import { walkthrough as mmWalkthrough } from '../../plugin/2ship2harkinian/walkthrough.js';
+import { walkthrough as ootWalkthrough } from '../../plugin/ship-of-harkinian/catalogue/walkthrough.js';
 import { MM_EXTRA_LOCATIONS, MM_ITEMS, MM_SCENES } from '../../plugin/zelda/tools/data/mm-scenes.js';
 import { OOT_EXTRA_LOCATIONS, OOT_ITEMS, OOT_SCENES } from '../../plugin/zelda/tools/data/oot-scenes.js';
 import { MM_HEADER, OOT_HEADER } from './data/headers.js';
@@ -12,6 +14,7 @@ export const OOT: GameSpec = {
     extraLocations: OOT_EXTRA_LOCATIONS,
     items: OOT_ITEMS,
     hints: OOT_HINTS,
+    walkthrough: ootWalkthrough,
 };
 
 export const MM: GameSpec = {
@@ -21,6 +24,7 @@ export const MM: GameSpec = {
     extraLocations: MM_EXTRA_LOCATIONS,
     items: MM_ITEMS,
     hints: MM_HINTS,
+    walkthrough: mmWalkthrough,
 };
 
 export const ZELDA_GAMES: readonly GameSpec[] = [OOT, MM];

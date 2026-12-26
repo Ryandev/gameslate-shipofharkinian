@@ -60,7 +60,7 @@ const container = (b: Boss): CollectibleEntry => ({
     where: 'Beat the boss, then pick up the Heart Container it leaves behind.',
     needItems: b.needItems,
     collectedBy: mmCollectedBy(b.lairScene, HEART_CONTAINER_FLAG),
-    /* "Exit to …'s Lair", in all four */
+    /* "Exit to the boss", in all four */
     pinId: 'ex_2',
 });
 

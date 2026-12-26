@@ -13,11 +13,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { drawnText, linesNaming } from '../zelda/drawn-text.js';
+import { keptBackWaysOut, placesNamedBy } from '../zelda/named-ways.js';
 import { catalogue } from './catalogue.js';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from './decode.js';
 import { afterSongOfTime } from './fixtures/cycle.js';
 import { mmSnapshot } from './fixtures/snapshots.js';
 import { MM_ITEM_IDS, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
+import { SMALL_KEYS_LIST } from './keys.js';
+import { walkthrough as ootWalkthrough } from '../ship-of-harkinian/catalogue/walkthrough.js';
 import { walkthrough } from './walkthrough.js';
 
 /* What a hand-made save holds; the pack's own decoder reads it (MM-41, MM-42). */
@@ -562,5 +565,46 @@ describe('MM-98: a temple gives its keys in any order', () => {
         const texts = (catalogue.walkthrough?.chapters ?? []).flatMap(c => c.steps.map(s => s.text));
         expect(texts.filter(t => /small key/.test(t))).not.toEqual([]);
         expect(texts.filter(t => /\b(first|second|third|next|last|final) (small )?key\b/i.test(t))).toEqual([]);
+    });
+});
+
+/* the save with every step before this one done: `on`'s first way to do each */
+const saveBefore = (id: string): Save =>
+    merge(...ROWS.slice(0, id === 'last_fight' ? undefined : ROWS.findIndex(r => r.id === id)).map(r => r.on[0] ?? {}));
+const REGISTRY = path.join(import.meta.dirname, '../registry/games/2ship2harkinian/manifest.json');
+
+describe('MM-103: the Map names a way out to a place the open step names', () => {
+    it.each(allSteps.map(s => s.step.id))('%s', id => {
+        /* the tower opened on the first cycle's last night, so the last night to come is after the song */
+        const state = (id === 'last_midnight' ? stateAfterSong : stateOf)(saveBefore(id));
+        expect(nextOf(state)).toBe(id);
+        expect(keptBackWaysOut({ catalogue, state, manifestPath: REGISTRY, step: stepOf(id) })).toEqual([]);
+    });
+
+    it('has places to name, Termina Field for the south gate among them', () => {
+        expect(placesNamedBy(REGISTRY, stepOf('enter_swamp'))).toEqual(['Termina Field', 'Southern Swamp']);
+        expect(allSteps.filter(s => placesNamedBy(REGISTRY, s.step).length > 0).length).toBeGreaterThan(20);
+    });
+
+    it('keeps back a place no step has named yet', () => {
+        const kept = (id: string) =>
+            keptBackWaysOut({ catalogue, state: stateOf(saveBefore(id)), manifestPath: REGISTRY, step: stepOf('enter_swamp') });
+        for (const id of ['town_fairy', 'song_of_healing'])
+            expect(kept(id)).toEqual(['found: Termina Field', 'found: Southern Swamp', 'left: Termina Field', 'left: Southern Swamp']);
+    });
+});
+
+describe('MM-99: where a spare key is stays true once it is taken', () => {
+    it.each([['Majora’s Mask', walkthrough], ['Ocarina of Time', ootWalkthrough]] as const)('%s', (_game, { chapters }) => {
+        const hints = chapters
+            .flatMap(c => c.steps.flatMap(s => s.text.split(/(?<=[.!?])\s+/)))
+            .filter(line => /\b(if|short|missing|spare)\b/i.test(line) && /\b(small key|key short|stray fair|skulltula|spare)/i.test(line));
+        expect(hints.filter(line => !/ in Items\b/.test(line))).toEqual([]);
+    });
+
+    it('the hall in the snow points at the card that ticks each place', () => {
+        expect(stepOf('snowhead_boss_key').text).toContain('tap Small Keys in Items');
+        const card = catalogue.counters.find(c => c.label === 'Small Keys' && c.opens);
+        expect(card?.opens).toEqual({ checklist: SMALL_KEYS_LIST });
     });
 });

@@ -21,7 +21,8 @@ const NOTEBOOK_TITLES: Readonly<Record<string, string>> = {
     kafei: 'Kafei',
     curiosity_shop_man: 'Curiosity Shop owner',
     bomb_shop_lady: 'The Bomb Shop owner’s mother',
-    romani: 'Romani',
+    /* her name alone would keep back every "Romani Ranch" until she is met (MM-103) */
+    romani: 'Romani of the ranch',
     cremia: 'Cremia',
     mayor_dotour: 'Mayor Dotour',
     madame_aroma: 'Madame Aroma',

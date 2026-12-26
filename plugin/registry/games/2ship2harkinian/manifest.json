@@ -41,6 +41,57 @@
     "south_clock_town": {
       "name": "South Clock Town",
       "act": "Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "has": "song_healing"
+              },
+              {
+                "all": [
+                  {
+                    "has": "song_time"
+                  },
+                  {
+                    "not": {
+                      "difficulty": "night_3"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 59,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 8,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "ocarina_reclaimed",
@@ -53,19 +104,267 @@
     },
     "north_clock_town": {
       "name": "North Clock Town",
-      "act": "Clock Town"
+      "act": "Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "has": "song_healing"
+              },
+              {
+                "all": [
+                  {
+                    "has": "song_time"
+                  },
+                  {
+                    "not": {
+                      "difficulty": "night_3"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 59,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 8,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 8,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "east_clock_town": {
       "name": "East Clock Town",
-      "act": "Clock Town"
+      "act": "Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "has": "song_healing"
+              },
+              {
+                "all": [
+                  {
+                    "has": "song_time"
+                  },
+                  {
+                    "not": {
+                      "difficulty": "night_3"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 59,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 8,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "west_clock_town": {
       "name": "West Clock Town",
-      "act": "Clock Town"
+      "act": "Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "has": "song_healing"
+              },
+              {
+                "all": [
+                  {
+                    "has": "song_time"
+                  },
+                  {
+                    "not": {
+                      "difficulty": "night_3"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 59,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 8,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 8,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "laundry_pool": {
       "name": "Laundry Pool",
-      "act": "Clock Town"
+      "act": "Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "has": "song_healing"
+              },
+              {
+                "all": [
+                  {
+                    "has": "song_time"
+                  },
+                  {
+                    "not": {
+                      "difficulty": "night_3"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 59,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 8,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "astral_observatory": {
       "name": "Astral Observatory",
@@ -73,7 +372,51 @@
     },
     "termina_field": {
       "name": "Termina Field",
-      "act": "Termina Overworld"
+      "act": "Termina Overworld",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 20,
+                  "mask": 1
+                }
+              },
+              {
+                "has": "remains_odolwa"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "has": "song_healing"
+              }
+            ]
+          }
+        ]
+      }
     },
     "road_to_southern_swamp": {
       "name": "Road to Southern Swamp",
@@ -91,6 +434,50 @@
     "southern_swamp": {
       "name": "Southern Swamp",
       "act": "Swamp Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 20,
+                  "mask": 1
+                }
+              },
+              {
+                "has": "remains_odolwa"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "has": "song_healing"
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "odolwa",
@@ -104,6 +491,57 @@
     "woods_of_mystery": {
       "name": "Woods of Mystery",
       "act": "Southern Swamp",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 20,
+                  "mask": 1
+                }
+              },
+              {
+                "has": "remains_odolwa"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "has": "song_healing"
+              },
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 1,
+                  "mask": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "saved_koume_goal",
@@ -124,6 +562,129 @@
     "deku_palace": {
       "name": "Deku Palace",
       "act": "Swamp Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 20,
+                  "mask": 1
+                }
+              },
+              {
+                "has": "remains_odolwa"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "has": "song_healing"
+              },
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 1,
+                  "mask": 1
+                }
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 16,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 84,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 12,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "has": "song_sonata"
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 84,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 12,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "has": "song_sonata"
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 12,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "has": "song_sonata"
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "sonata_learned",
@@ -256,6 +817,77 @@
     "mountain_village": {
       "name": "Mountain Village",
       "act": "Snowhead Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 30,
+                  "mask": 1
+                }
+              },
+              {
+                "has": "remains_goht"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "has": "song_healing"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 20,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
+              },
+              {
+                "has": "remains_odolwa"
+              },
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 0,
+                  "mask": 32
+                }
+              },
+              {
+                "has": "lens_of_truth"
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "goron_mask_claimed",
@@ -326,11 +958,157 @@
     },
     "goron_racetrack": {
       "name": "Goron Racetrack",
-      "act": "Twin Islands"
+      "act": "Twin Islands",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 53,
+                  "mask": 32
+                }
+              },
+              {
+                "has": "remains_gyorg"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "has": "song_healing"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 20,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
+              },
+              {
+                "has": "remains_odolwa"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 30,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_goht"
+                  }
+                ]
+              },
+              {
+                "has": "remains_goht"
+              }
+            ]
+          }
+        ]
+      }
     },
     "goron_village": {
       "name": "Goron Village",
       "act": "Snowhead Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 30,
+                  "mask": 1
+                }
+              },
+              {
+                "has": "remains_goht"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "has": "song_healing"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 20,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
+              },
+              {
+                "has": "remains_odolwa"
+              },
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 0,
+                  "mask": 32
+                }
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "goron_mask_claimed",
@@ -447,7 +1225,95 @@
     },
     "milk_road": {
       "name": "Milk Road",
-      "act": "Western Region"
+      "act": "Western Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 53,
+                  "mask": 32
+                }
+              },
+              {
+                "has": "remains_gyorg"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "has": "song_healing"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 20,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
+              },
+              {
+                "has": "remains_odolwa"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 30,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_goht"
+                  }
+                ]
+              },
+              {
+                "has": "remains_goht"
+              },
+              {
+                "any": [
+                  {
+                    "flag": "powder_keg_held"
+                  },
+                  {
+                    "has": "song_epona"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "gorman_track": {
       "name": "Gorman Track",
@@ -455,7 +1321,95 @@
     },
     "romani_ranch": {
       "name": "Romani Ranch",
-      "act": "Western Region"
+      "act": "Western Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 53,
+                  "mask": 32
+                }
+              },
+              {
+                "has": "remains_gyorg"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "has": "song_healing"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 20,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
+              },
+              {
+                "has": "remains_odolwa"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 30,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_goht"
+                  }
+                ]
+              },
+              {
+                "has": "remains_goht"
+              },
+              {
+                "any": [
+                  {
+                    "flag": "powder_keg_held"
+                  },
+                  {
+                    "has": "song_epona"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "ranch_buildings": {
       "name": "Mama's House & Barn",
@@ -527,6 +1481,159 @@
     "pinnacle_rock": {
       "name": "Pinnacle Rock",
       "act": "Great Bay Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 53,
+                  "mask": 32
+                }
+              },
+              {
+                "has": "remains_gyorg"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "has": "song_healing"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 20,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
+              },
+              {
+                "has": "remains_odolwa"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 30,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_goht"
+                  }
+                ]
+              },
+              {
+                "has": "remains_goht"
+              },
+              {
+                "any": [
+                  {
+                    "flag": "powder_keg_held"
+                  },
+                  {
+                    "has": "song_epona"
+                  }
+                ]
+              },
+              {
+                "has": "song_epona"
+              },
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 1,
+                  "mask": 8
+                }
+              },
+              {
+                "has": "zora_mask"
+              },
+              {
+                "has": "hookshot"
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 281,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 281,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 281,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 282,
+                          "mask": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 19,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "has": "song_bossa_nova"
+                  },
+                  {
+                    "has": "remains_gyorg"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "bossa_nova_learned",
@@ -570,7 +1677,222 @@
     },
     "zora_hall": {
       "name": "Zora Hall",
-      "act": "Great Bay Region"
+      "act": "Great Bay Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 53,
+                  "mask": 32
+                }
+              },
+              {
+                "has": "remains_gyorg"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "has": "song_healing"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 20,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
+              },
+              {
+                "has": "remains_odolwa"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 30,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_goht"
+                  }
+                ]
+              },
+              {
+                "has": "remains_goht"
+              },
+              {
+                "any": [
+                  {
+                    "flag": "powder_keg_held"
+                  },
+                  {
+                    "has": "song_epona"
+                  }
+                ]
+              },
+              {
+                "has": "song_epona"
+              },
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 1,
+                  "mask": 8
+                }
+              },
+              {
+                "has": "zora_mask"
+              },
+              {
+                "has": "hookshot"
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 281,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 281,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 281,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 282,
+                          "mask": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 19,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "has": "song_bossa_nova"
+                  },
+                  {
+                    "has": "remains_gyorg"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 297,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 297,
+                          "mask": 8
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 297,
+                          "mask": 16
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 19,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "has": "song_bossa_nova"
+                  },
+                  {
+                    "has": "remains_gyorg"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 19,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "has": "song_bossa_nova"
+                  },
+                  {
+                    "has": "remains_gyorg"
+                  }
+                ]
+              },
+              {
+                "has": "song_bossa_nova"
+              }
+            ]
+          }
+        ]
+      }
     },
     "zora_hall_rooms": {
       "name": "Zora Band Rooms",
@@ -579,6 +1901,201 @@
     "pirates_fortress": {
       "name": "Pirates' Fortress",
       "act": "Great Bay Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 53,
+                  "mask": 32
+                }
+              },
+              {
+                "has": "remains_gyorg"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "has": "song_healing"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 20,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
+              },
+              {
+                "has": "remains_odolwa"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 30,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_goht"
+                  }
+                ]
+              },
+              {
+                "has": "remains_goht"
+              },
+              {
+                "any": [
+                  {
+                    "flag": "powder_keg_held"
+                  },
+                  {
+                    "has": "song_epona"
+                  }
+                ]
+              },
+              {
+                "has": "song_epona"
+              },
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 1,
+                  "mask": 8
+                }
+              },
+              {
+                "has": "zora_mask"
+              },
+              {
+                "has": "hookshot"
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 281,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 281,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 281,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 282,
+                          "mask": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 19,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "has": "song_bossa_nova"
+                  },
+                  {
+                    "has": "remains_gyorg"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 297,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 297,
+                          "mask": 8
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "switches",
+                          "index": 297,
+                          "mask": 16
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 19,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "has": "song_bossa_nova"
+                  },
+                  {
+                    "has": "remains_gyorg"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "hookshot_claimed",
@@ -965,11 +2482,240 @@
     },
     "trading_post": {
       "name": "Trading Post",
-      "act": "West Clock Town"
+      "act": "West Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "has": "song_healing"
+              },
+              {
+                "all": [
+                  {
+                    "has": "song_time"
+                  },
+                  {
+                    "not": {
+                      "difficulty": "night_3"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 59,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 8,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 8,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 73,
+                      "mask": 32
+                    }
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 74,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 74,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 74,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 17,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "bomb_shop": {
       "name": "Bomb Shop",
-      "act": "West Clock Town"
+      "act": "West Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 53,
+                  "mask": 32
+                }
+              },
+              {
+                "has": "remains_gyorg"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "has": "song_healing"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 20,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
+              },
+              {
+                "has": "remains_odolwa"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 30,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "remains_goht"
+                  }
+                ]
+              },
+              {
+                "has": "remains_goht"
+              },
+              {
+                "any": [
+                  {
+                    "flag": "powder_keg_held"
+                  },
+                  {
+                    "has": "song_epona"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "curiosity_shop": {
       "name": "Curiosity Shop",
@@ -994,6 +2740,98 @@
     "the_moon": {
       "name": "The Moon",
       "act": "Finale",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "has": "song_healing"
+              },
+              {
+                "all": [
+                  {
+                    "has": "song_time"
+                  },
+                  {
+                    "not": {
+                      "difficulty": "night_3"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 59,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 8,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 8,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "flag": "magic_power"
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 73,
+                      "mask": 32
+                    }
+                  },
+                  {
+                    "has": "ocarina_of_time"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "last_fight",

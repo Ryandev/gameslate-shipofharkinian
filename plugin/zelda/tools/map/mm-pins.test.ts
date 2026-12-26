@@ -16,6 +16,11 @@ describe('mmExitLabel', () => {
         expect(mmExitLabel(0xffff)).toBe('Exit (back the way you came)');
     });
 
+    it('MM-104: the way in to each temple’s boss names no boss', () => {
+        const lairs = [0x1c, 0x41, 0x5c, 0x33];
+        expect(lairs.map(scene => mmExitLabel(entrance(scene, 0)))).toEqual(lairs.map(() => 'Exit to the boss'));
+    });
+
     it('refuses an entrance to no scene', () => {
         expect(() => mmExitLabel(entrance(0x08, 0))).toThrow(/no scene/);
         expect(() => mmExitLabel(entrance(0x6e, 0))).toThrow(/no scene/);

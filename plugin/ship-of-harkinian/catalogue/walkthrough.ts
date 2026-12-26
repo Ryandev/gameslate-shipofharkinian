@@ -168,7 +168,8 @@ export const walkthrough: Walkthrough = {
         },
         {
             id: 'dodongos_cavern',
-            title: 'Dodongo’s Cavern',
+            /* not the place's bare name, which would keep back the way in until this chapter (OOT-104) */
+            title: 'Inside Dodongo’s Cavern',
             locationId: 'dodongos_cavern',
             steps: [
                 {

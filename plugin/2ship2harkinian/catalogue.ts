@@ -99,7 +99,7 @@ const remainsGuide: ReferenceEntry[] = MM_BOSS_REMAINS.map(r => ({
         'One Giant freed. With all four, the Giants answer your call above the Clock Tower. While you hold it, the pad at its temple’s entrance takes you straight back to the boss.',
     where: `${r.temple} Temple, from its boss`,
     locationId: r.at,
-    /* "Exit to …'s Lair", in all four */
+    /* "Exit to the boss", in all four */
     pinId: 'ex_2',
 }));
 

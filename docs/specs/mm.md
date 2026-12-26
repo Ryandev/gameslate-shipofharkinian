@@ -289,6 +289,16 @@
   on map wherever it is got in one place the maps mark. _(the coordinator, 2026-12-26, from a player's-eye review)_
 - **MM-98** No step of the walkthrough counts a temple's small keys ("the last key"): they can be taken in any order, so
   it says where one is. _(the coordinator, 2026-12-26: a step said "the last" of a key already ticked)_
+- **MM-99** A step that says where to find a spare small key, Stray Fairy or Skulltula sends the player to the list in
+  Items that ticks each place, not to one place that may be empty by now. _(the coordinator, 2026-12-26, from a
+  player's-eye review: Snowhead's hall named a key already taken)_
+- **MM-103** Once a step of the walkthrough is open, the Map names every way out to a place its title or text names, at every
+  spoiler level, on a device that has never seen the place too, and goes on naming it; until then the way out is a "?",
+  or left out at "Only what I've found". _(the coordinator, 2026-12-26, from a player's-eye review: "Leave by the south
+  gate", with every way out of South Clock Town a "?")_
+- **MM-104** The way in to each temple's boss is "Exit to the boss", as in Ocarina of Time, at every spoiler level, once
+  the maps have been built with this version: it never gives the name that the boss's own pin keeps back (MM-120).
+  _(the coordinator, 2026-12-26, from a player's-eye review: "Exit to Goht's Lair")_
 - **MM-120** Each temple's boss, and Majora, has one pin, in its lair, where the game stands it. It is ticked "Beaten"
   by the temple's cleared week event, which the Song of Time takes back as it brings the boss back; Majora leaves no
   record, so is never ticked. Its name waits, below the spoiler level "Everything", until Link is in the lair, has

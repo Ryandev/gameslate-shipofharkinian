@@ -45,6 +45,42 @@
     "dodongos_cavern": {
       "name": "Dodongo's Cavern",
       "act": "Child Dungeon 2",
+      "reachedWhen": {
+        "any": [
+          {
+            "flag": "dodongo_opened"
+          },
+          {
+            "all": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              },
+              {
+                "has": "song_saria"
+              },
+              {
+                "any": [
+                  {
+                    "has": "gorons_bracelet"
+                  },
+                  {
+                    "has": "silver_gauntlets"
+                  },
+                  {
+                    "has": "golden_gauntlets"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "bombs_claimed",
@@ -205,6 +241,44 @@
     "ice_cavern": {
       "name": "Ice Cavern",
       "act": "Mini-Dungeon",
+      "reachedWhen": {
+        "any": [
+          {
+            "has": "medallion_water"
+          },
+          {
+            "all": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              },
+              {
+                "flag": "dodongo_opened"
+              },
+              {
+                "flag": "dodongo_clear"
+              },
+              {
+                "flag": "jabu_clear"
+              },
+              {
+                "has": "master_sword"
+              },
+              {
+                "has": "medallion_forest"
+              },
+              {
+                "has": "medallion_fire"
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "iron_boots_claimed",
@@ -253,15 +327,82 @@
     },
     "hyrule_field": {
       "name": "Hyrule Field",
-      "act": "Central Hyrule"
+      "act": "Central Hyrule",
+      "reachedWhen": {
+        "any": [
+          {
+            "has": "song_lullaby"
+          },
+          {
+            "all": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "any": [
+                  {
+                    "has": "ocarina_fairy"
+                  },
+                  {
+                    "has": "ocarina_time"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "lost_woods": {
       "name": "Lost Woods",
-      "act": "Kokiri Region"
+      "act": "Kokiri Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "flag": "dodongo_opened"
+          },
+          {
+            "all": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              }
+            ]
+          }
+        ]
+      }
     },
     "sacred_forest_meadow": {
       "name": "Sacred Forest Meadow",
-      "act": "Kokiri Region"
+      "act": "Kokiri Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "flag": "dodongo_opened"
+          },
+          {
+            "all": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              }
+            ]
+          }
+        ]
+      }
     },
     "kakariko_village": {
       "name": "Kakariko Village",
@@ -283,6 +424,29 @@
     "goron_city": {
       "name": "Goron City",
       "act": "Death Mountain",
+      "reachedWhen": {
+        "any": [
+          {
+            "flag": "dodongo_opened"
+          },
+          {
+            "all": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              },
+              {
+                "has": "song_saria"
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "ruby",
@@ -296,6 +460,32 @@
     "zoras_domain": {
       "name": "Zora's Domain",
       "act": "Zora Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "flag": "jabu_clear"
+          },
+          {
+            "all": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              },
+              {
+                "flag": "dodongo_opened"
+              },
+              {
+                "flag": "dodongo_clear"
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "sapphire",
@@ -308,7 +498,33 @@
     },
     "lake_hylia": {
       "name": "Lake Hylia",
-      "act": "Lake Region"
+      "act": "Lake Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "flag": "jabu_clear"
+          },
+          {
+            "all": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              },
+              {
+                "flag": "dodongo_opened"
+              },
+              {
+                "flag": "dodongo_clear"
+              }
+            ]
+          }
+        ]
+      }
     },
     "gerudos_fortress": {
       "name": "Gerudo's Fortress",
@@ -320,7 +536,46 @@
     },
     "temple_of_time": {
       "name": "Temple of Time",
-      "act": "Central Hyrule"
+      "act": "Central Hyrule",
+      "reachedWhen": {
+        "any": [
+          {
+            "has": "master_sword"
+          },
+          {
+            "all": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              },
+              {
+                "flag": "dodongo_opened"
+              },
+              {
+                "flag": "dodongo_clear"
+              },
+              {
+                "flag": "jabu_clear"
+              },
+              {
+                "any": [
+                  {
+                    "has": "ocarina_time"
+                  },
+                  {
+                    "has": "master_sword"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "lon_lon_ranch": {
       "name": "Lon Lon Ranch",
@@ -377,7 +632,43 @@
     },
     "zoras_fountain": {
       "name": "Zora's Fountain",
-      "act": "Zora Region"
+      "act": "Zora Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "flag": "jabu_clear"
+          },
+          {
+            "all": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              },
+              {
+                "flag": "dodongo_opened"
+              },
+              {
+                "flag": "dodongo_clear"
+              },
+              {
+                "any": [
+                  {
+                    "has": "rutos_letter"
+                  },
+                  {
+                    "flag": "king_zora_moved"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "gerudo_valley": {
       "name": "Gerudo Valley",
@@ -534,7 +825,39 @@
     },
     "redead_grave": {
       "name": "Grave",
-      "act": "Graveyard"
+      "act": "Graveyard",
+      "reachedWhen": {
+        "any": [
+          {
+            "has": "medallion_forest"
+          },
+          {
+            "all": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              },
+              {
+                "flag": "dodongo_opened"
+              },
+              {
+                "flag": "dodongo_clear"
+              },
+              {
+                "flag": "jabu_clear"
+              },
+              {
+                "has": "master_sword"
+              }
+            ]
+          }
+        ]
+      }
     },
     "grave_fairys_fountain": {
       "name": "Shield Grave",
@@ -590,7 +913,57 @@
     },
     "potion_shop": {
       "name": "Potion Shop",
-      "act": "Shop"
+      "act": "Shop",
+      "reachedWhen": {
+        "any": [
+          {
+            "flag": "ganons_tower_boss_key"
+          },
+          {
+            "all": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              },
+              {
+                "flag": "dodongo_opened"
+              },
+              {
+                "flag": "dodongo_clear"
+              },
+              {
+                "flag": "jabu_clear"
+              },
+              {
+                "has": "master_sword"
+              },
+              {
+                "has": "medallion_forest"
+              },
+              {
+                "has": "medallion_fire"
+              },
+              {
+                "has": "medallion_water"
+              },
+              {
+                "has": "medallion_shadow"
+              },
+              {
+                "has": "medallion_spirit"
+              },
+              {
+                "has": "light_arrows"
+              }
+            ]
+          }
+        ]
+      }
     },
     "goron_shop": {
       "name": "Goron Shop",

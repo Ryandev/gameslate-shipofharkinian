@@ -12,7 +12,8 @@ import type { ActorSpawn } from './scene-commands.js';
 
 /*
  * Where each entrance scene (an MM entrance is scene << 9 | spawn << 4 | layer) leads, in our own
- * words. The scene order is the game's entrance scene table.
+ * words. The scene order is the game's entrance scene table. A temple's lair is "the boss", as in
+ * Ocarina of Time: the way in never names a boss its own pin still keeps back (MM-104).
  */
 export const MM_ENTRANCE_SCENE_NAMES: readonly string[] = [
     "Mayor's Residence",
@@ -43,7 +44,7 @@ export const MM_ENTRANCE_SCENE_NAMES: readonly string[] = [
     'Path to Mountain Village',
     'Ancient Castle of Ikana',
     'Deku Scrub Playground',
-    "Odolwa's Lair",
+    'the boss',
     'Town Shooting Gallery',
     'Snowhead Temple',
     'Milk Road',
@@ -66,7 +67,7 @@ export const MM_ENTRANCE_SCENE_NAMES: readonly string[] = [
     'Zora Hall',
     'Trading Post',
     'Romani Ranch',
-    "Twinmold's Lair",
+    'the boss',
     'Great Bay Coast',
     'Zora Cape',
     'Lottery Shop',
@@ -80,7 +81,7 @@ export const MM_ENTRANCE_SCENE_NAMES: readonly string[] = [
     'Doggy Racetrack',
     'Cucco Shack',
     'Ikana Graveyard',
-    "Goht's Lair",
+    'the boss',
     'Southern Swamp',
     'Woodfall',
     'Moon (Zora Trial)',
@@ -107,7 +108,7 @@ export const MM_ENTRANCE_SCENE_NAMES: readonly string[] = [
     'Snowhead',
     'Path to Goron Village',
     'Path to Goron Village',
-    "Gyorg's Lair",
+    'the boss',
     'Secret Shrine',
     'Stock Pot Inn',
     'Great Bay Turtle',
