@@ -21,7 +21,7 @@ import {
 } from './schedule.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { BOTTLE_SET } from './bottles.js';
-import { asMade, asMadeOrMoved } from '../zelda/moved.js';
+import { asMade, asMadeOrMoved, NOT_MOVED } from '../zelda/moved.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
 import { HEARTS_FROM_PIECES, HEARTS_SET } from './heart-containers.js';
 import { PIECES_OF_HEART } from './hearts.js';
@@ -464,7 +464,7 @@ const missions: CatalogueMission[] = [
         section: 'Spider Houses',
         needsText: '30 Gold Skulltulas',
         reward: 'Mask of Truth',
-        done: { any: [{ counter: 'swampSkulltulas', gte: 30 }, { has: 'mask_of_truth' }] },
+        done: { any: [{ counter: 'swampSkulltulas', gte: 30 }, { all: [NOT_MOVED, { has: 'mask_of_truth' }] }] },
         progress: { counter: 'swampSkulltulas', target: 30 },
         ask: 'Where are the Gold Skulltulas I still need in the Swamp Spider House?',
     },
@@ -479,7 +479,7 @@ const missions: CatalogueMission[] = [
         done: {
             any: [
                 { counter: 'oceanSkulltulas', gte: 30 },
-                { counter: 'walletTier', gte: 2 },
+                { all: [NOT_MOVED, { counter: 'walletTier', gte: 2 }] },
             ],
         },
         progress: { counter: 'oceanSkulltulas', target: 30 },

@@ -1,6 +1,10 @@
 import {
+    createEvaluationContext,
     evaluate,
     findCounterChecklist,
+    getActiveChips,
+    getMissionProgress,
+    getMissionStatus,
     isPinCollected,
     slotItemIds,
     type CollectibleEntry,
@@ -180,6 +184,74 @@ describe('MM-93: the Bombers’ Notebook', () => {
     it('is left out where nobody gives what they gave, and there in the plain game', () => {
         const [PLAIN, RANDOMIZER] = [0, 1];
         expect([PLAIN, RANDOMIZER].map(notebook)).toEqual([['bombers_notebook'], []]);
+    });
+});
+
+describe('OOT-91, MM-91: what ticks a side quest where things are moved', () => {
+    const ticked = (game: 'oot' | 'mm', s: GameState) => {
+        const cat = catalogueOf(game);
+        const ctx = createEvaluationContext(cat, s);
+        return cat.missions.filter(m => m.group === 'side' && getMissionStatus(m, s, ctx) === 'done').map(m => m.id);
+    };
+    const stepsDone = (s: GameState) =>
+        catalogueOf('oot').missions.filter(m => m.group === 'side').flatMap(m => (m.steps ?? []).filter(x => evaluate(x.done, s) === 'met').map(x => x.id));
+    const [PLAIN, RANDOMIZER] = [0, 1];
+    const OOT_RANDOMIZER = 2;
+    const FIELD = 0x51;
+    const everyItem = (game: 'oot' | 'mm', s: GameState): GameState => ({ ...s, inventory: catalogueOf(game).items.map(i => i.id) });
+
+    it('Ocarina: with everything held and no place done, only what the game keeps no record of', () => {
+        const all = (id: number) => everyItem('oot', inPlay({ game: 'oot', id }, FIELD));
+        const NO_RECORD = ['biggoron_trade', 'fire_arrows_quest', 'diving_scale', 'spell_dins_fire', 'spell_farores_wind', 'spell_nayrus_love'];
+        expect(ticked('oot', all(OOT_RANDOMIZER))).toEqual(NO_RECORD);
+        expect(ticked('oot', all(PLAIN))).toEqual(expect.arrayContaining([...NO_RECORD, 'mask_shop', 'gerudo_training', 'song_sun_quest', 'song_storms_quest']));
+        expect(stepsDone(all(OOT_RANDOMIZER)).filter(s => /mask|hood|carpenters|gtg|silver/.test(s))).toEqual([]);
+    });
+
+    /* the flags and the chest as the game numbers them, transcribed apart from missions.ts */
+    it('Ocarina: by the place’s own record, with nothing held', () => {
+        const eventChkInf = new Array<number>(14).fill(0);
+        eventChkInf[3] = 1 << 8;
+        eventChkInf[5] = (1 << 10) | (1 << 11);
+        eventChkInf[8] = 0xf000;
+        eventChkInf[9] = 0xf;
+        const sceneChest = new Array<number>(101).fill(0);
+        sceneChest[0x0b] = 1 << 0x0c;
+        const s = inPlay({ game: 'oot', id: OOT_RANDOMIZER }, FIELD, { eventChkInf, sceneChest });
+        expect(ticked('oot', s)).toEqual(['mask_shop', 'gerudo_training', 'song_sun_quest', 'song_storms_quest']);
+        expect(stepsDone(s)).toEqual(expect.arrayContaining(['rescue_carpenters', 'clear_gtg', 'silver_scale_step']));
+        const three = inPlay({ game: 'oot', id: OOT_RANDOMIZER }, FIELD, { eventChkInf: eventChkInf.map((w, i) => (i === 9 ? 0x7 : w)) });
+        expect(stepsDone(three)).not.toContain('rescue_carpenters');
+    });
+
+    it('OOT-93: the House of Skulltula pays by the tokens held, the card counts the spiders', () => {
+        const FIFTY_SPIDERS = [0xffffffff, 0x3ffff, 0, 0, 0, 0];
+        const s = inPlay({ game: 'oot', id: OOT_RANDOMIZER }, FIELD, { gsTokens: 3, gsFlags: FIFTY_SPIDERS });
+        expect(s.counters).toMatchObject({ skulltulas: 50, skulltulaTokens: 3 });
+        expect(ticked('oot', s)).toEqual([]);
+        const fifty = catalogueOf('oot').missions.find(m => m.id === 'skulltula_house_50');
+        expect(fifty && getMissionProgress(fifty, s)).toEqual({ current: 3, target: 50 });
+        const paid = inPlay({ game: 'oot', id: OOT_RANDOMIZER }, FIELD, { gsTokens: 20 });
+        expect(ticked('oot', paid)).toEqual(['skulltula_house_10', 'skulltula_house_20']);
+    });
+
+    it('Majora’s: a Spider House by its count and not by its prize', () => {
+        const houses = (id: number, more: object = {}) =>
+            ticked('mm', everyItem('mm', inPlay({ game: 'mm', id }, 0x6f, { invUpgrades: 2 << 12, ...more }))).filter(m => m.startsWith('spider_'));
+        expect(houses(PLAIN)).toEqual(['spider_swamp', 'spider_ocean']);
+        expect(houses(RANDOMIZER)).toEqual([]);
+        expect(houses(RANDOMIZER, { skullTokenCount: 30 << 16 })).toEqual(['spider_swamp']);
+        expect(houses(RANDOMIZER, { skullTokenCount: 30 })).toEqual(['spider_ocean']);
+    });
+
+    it('MM-93: the chat’s chip of the day’s events goes with the Notebook', () => {
+        const chips = (id: number) => {
+            const s = inPlay({ game: 'mm', id }, 0x6f, { day: 1 });
+            const cat = catalogueOf('mm');
+            return getActiveChips(cat, s, { location: 'here', difficulty: 'Day 1' }, createEvaluationContext(cat, s)).map(c => c.id);
+        };
+        expect(chips(PLAIN)).toContain('schedule');
+        expect(chips(RANDOMIZER)).toEqual(['where_next']);
     });
 });
 

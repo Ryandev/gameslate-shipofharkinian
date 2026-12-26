@@ -264,13 +264,14 @@
   so. _(the coordinator, 2026-12-25, randomizer audit)_
 - **MM-91** In a randomizer a pin on the Map ticks by its own flag alone, whatever is held and however full a count
   is. The Stray Fairies and Gold Skulltulas cards say how many there are and open no list. A pin with
-  no flag of its own (the owl statues, Clock Town's fairy) waits for the player to mark it. _(the coordinator,
+  no flag of its own (the owl statues, Clock Town's fairy) waits for the player to mark it. A Spider House's quest
+  ticks by its count alone, not by its prize. _(the coordinator,
   2026-12-25, randomizer audit: 15 fairies from anywhere ticked all 15 of the temple's, over a list that said 0/15)_
 - **MM-92** As OOT-92, in Majora's Mask: in a randomizer the Pieces of Heart, key, map and compass cards open nothing,
   the Hearts, Bottles and sizes lists say how much is held and not from whom, and an item's sheet is its name and
   its tick alone. _(the coordinator, 2026-12-25, randomizer audit)_
-- **MM-93** In a randomizer the Bombers' Notebook is left out: each entry names what somebody gives, and is ticked by
-  holding it. _(the coordinator, 2026-12-25, randomizer audit)_
+- **MM-93** In a randomizer the Bombers' Notebook is left out, and the chat's "Events on …" chip with it: each entry names
+  what somebody gives, and is ticked by holding it. _(the coordinator, 2026-12-25, randomizer audit)_
 - **MM-94** As OOT-97: the hearts made from Pieces of Heart so far have a row in the Hearts list, and those still to come
   another, so the ticked rows add up to the hearts there are. _(the coordinator, 2026-12-26)_
 - **MM-95** Below "Everything", a side quest is named once Link could first hear of it: a temple's Great Fairy with that

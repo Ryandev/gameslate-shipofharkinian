@@ -143,6 +143,7 @@ export const chips: CatalogueChip[] = [
     {
         id: 'schedule',
         label: 'Events on {difficulty}',
+        when: NOT_MOVED,
         prompt: "What Bombers' Notebook events, side quests or mask rewards happen on {difficulty} around {location} that I can do right now?",
     },
     {

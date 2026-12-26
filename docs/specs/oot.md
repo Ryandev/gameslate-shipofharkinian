@@ -265,13 +265,14 @@
   Boss Rush, whose items are handed out and not shuffled, is never called a randomizer, nor is Master Quest.
   Neither is supported for it (the maintainer, 2026-12-12). _(the coordinator, 2026-12-25, randomizer audit)_
 - **OOT-91** In a randomizer or a Boss Rush a pin on the Map ticks by its own flag alone, whatever is held and
-  however full a count is. _(the coordinator, 2026-12-25, randomizer audit)_
+  however full a count is. A side quest there ticks by the game's own record of the place, where it keeps one, and never
+  by a mask or a prize that came from somewhere else. _(the coordinator, 2026-12-25, randomizer audit)_
 - **OOT-92** In a randomizer or a Boss Rush no list, item sheet or Quest entry gives a Where, a Show on map, or what
   getting the thing takes: the game's own places aren't this file's. Quest still says what a thing does. An item's
   sheet is its name and its tick alone. The Pieces of Heart card opens nothing. People keep their place. In the
   plain game all of it is as it was. _(the coordinator, 2026-12-25, randomizer audit)_
 - **OOT-93** In a randomizer the Gold Skulltulas card counts the spiders beaten, by their own flags, as its list
-  does, and not the tokens held. _(the coordinator, 2026-12-25: "count the spiders' own flags in a randomizer")_
+  does, and not the tokens held. The House of Skulltula's rewards go by the tokens held, in every file. _(the coordinator, 2026-12-25: "count the spiders' own flags in a randomizer")_
 - **OOT-94** On a Master Quest file, the sheet of an item that lies in one of the twelve dungeons Master Quest lays
   out anew doesn't send the player to the plain game's chest: it is the item's name and tick alone. Every other
   item's sheet is as in the plain game. _(the coordinator, 2026-12-25, randomizer audit)_

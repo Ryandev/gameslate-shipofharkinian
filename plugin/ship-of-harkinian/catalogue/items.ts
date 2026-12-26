@@ -312,6 +312,8 @@ export const counters: CatalogueCounter[] = [
     { id: 'heartPiecesHeld', label: 'Pieces toward a heart', icon: 'heart_piece', max: 4, amount: true },
     { id: 'bottlesOwned', label: 'Bottles', icon: 'bottle', max: 4 },
     { id: 'skulltulas', label: 'Gold Skulltulas', icon: 'gold_skulltula', max: 100 },
+    /* on no card: what the House of Skulltula pays by, the spiders beaten or not */
+    { id: 'skulltulaTokens', label: 'Gold Skulltula tokens', icon: 'gold_skulltula', max: 100 },
     /* what a door takes, on no card of its own: a chip and the map's doors read it */
     { id: 'smallKeys', label: 'Small Keys', icon: 'small_key', role: 'keys' },
     ...DUNGEON_CARDS,

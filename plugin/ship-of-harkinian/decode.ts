@@ -346,6 +346,8 @@ function countersFor(snap: SohRawSnapshot): Record<string, number> {
         rupees: snap.rupees,
         ...dungeonCounters(snap),
         ...skulltulas(snap),
+        /* what the House of Skulltula pays by, in every file */
+        skulltulaTokens: snap.gsTokens,
         heartContainers: heartsOf(snap),
         ...heartsFromPieces(snap),
         [isMoved(snap) ? 'heartPiecesHeld' : 'heartPieces']: (snap.questItems >>> 28) & 0xf,

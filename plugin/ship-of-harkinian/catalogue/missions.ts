@@ -1,4 +1,6 @@
 import type { CatalogueMission, Condition } from '@gameslate/sdk';
+import { ootChestCollectedBy, ootEventChkInf } from '../../zelda/live.js';
+import { heldOrRecorded, NOT_MOVED } from '../../zelda/moved.js';
 import { BONUS_MASKS, MASK_SHOP, SPELLS, TRADE_SEQUENCE } from './items.js';
 import { getQuestItemReveal, SAGES_AWAKE, TIME_SKIPPED } from './reveals.js';
 
@@ -25,6 +27,15 @@ const medallion = (id: string, title: string, dungeon: string, place: string): C
     ask: `How do I reach ${dungeon} and obtain the ${title} from my current progress?`,
 });
 
+/* What the game records of the places themselves, by z64save.h's numbers. The spells, the Fire Arrows, the Golden Scale,
+ * Epona's Song and Biggoron's trade have no record a randomizer keeps outside its own data. */
+const DIVING_GAME_WON = ootEventChkInf(0x38);
+const SUNS_SONG_TAUGHT = ootEventChkInf(0x5a);
+const SONG_OF_STORMS_TAUGHT = ootEventChkInf(0x5b);
+const CARPENTERS_FREED: Condition = { all: [0x90, 0x91, 0x92, 0x93].map(ootEventChkInf) };
+/* the chest at the end of the maze; a dungeon played as Master Quest's has none by this flag, so never a false tick */
+const ICE_ARROW_CHEST_OPENED = ootChestCollectedBy(0x0b, 0x0c);
+
 /** House of Skulltula (Kakariko) token rewards. */
 export const SKULLTULA_REWARDS = [
     { tokens: 10, reward: "Adult's Wallet" },
@@ -47,8 +58,7 @@ function maskHeldAfter(index: number): Condition {
     return {
         any: [
             ...(step ? [{ flag: step.paidFlag }] : []),
-            ...MASK_SHOP.slice(index + 1).map(m => ({ has: m.id })),
-            ...BONUS_MASKS.map(m => ({ has: m.id })),
+            { all: [NOT_MOVED, { any: [...MASK_SHOP.slice(index + 1), ...BONUS_MASKS].map(m => ({ has: m.id })) }] },
         ],
     };
 }
@@ -102,9 +112,9 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         section: 'House of Skulltula',
         /* the first token says there is a reward to be had */
-        revealWhen: { counter: 'skulltulas', gte: 1 },
-        done: { counter: 'skulltulas', gte: r.tokens },
-        progress: { counter: 'skulltulas', target: r.tokens },
+        revealWhen: { counter: 'skulltulaTokens', gte: 1 },
+        done: { counter: 'skulltulaTokens', gte: r.tokens },
+        progress: { counter: 'skulltulaTokens', target: r.tokens },
     })),
 
     {
@@ -135,8 +145,7 @@ export const missions: CatalogueMission[] = [
         done: {
             any: [
                 { flag: 'paid_bunny_hood' },
-                { has: 'mask_of_truth' },
-                ...BONUS_MASKS.map(m => ({ has: m.id })),
+                { all: [NOT_MOVED, { any: [{ has: 'mask_of_truth' }, ...BONUS_MASKS.map(m => ({ has: m.id }))] }] },
             ],
         },
         steps: MASK_SHOP.slice(0, -1).map((m, i) => ({
@@ -178,17 +187,17 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         section: 'Side Quests',
         detail: "Thieves' Hideout → Gerudo Training Ground",
-        done: { has: 'ice_arrows' },
+        done: heldOrRecorded({ has: 'ice_arrows' }, ICE_ARROW_CHEST_OPENED),
         steps: [
             {
                 id: 'rescue_carpenters',
                 label: "Rescue the four carpenters in Thieves' Hideout for Gerudo's Card",
-                done: { has: 'gerudo_card' },
+                done: heldOrRecorded({ has: 'gerudo_card' }, CARPENTERS_FREED),
             },
             {
                 id: 'clear_gtg',
                 label: 'Collect the keys inside Gerudo Training Ground to reach the Ice Arrows',
-                done: { has: 'ice_arrows' },
+                done: heldOrRecorded({ has: 'ice_arrows' }, ICE_ARROW_CHEST_OPENED),
             },
         ],
         ask: "How do I earn Gerudo's Card and get through Gerudo Training Ground for the Ice Arrows?",
@@ -215,7 +224,7 @@ export const missions: CatalogueMission[] = [
             {
                 id: 'silver_scale_step',
                 label: "Win Zora's Domain diving game for the Silver Scale",
-                done: { any: [{ has: 'silver_scale' }, { has: 'golden_scale' }] },
+                done: heldOrRecorded({ any: [{ has: 'silver_scale' }, { has: 'golden_scale' }] }, DIVING_GAME_WON),
             },
             {
                 id: 'golden_scale_step',
@@ -233,7 +242,7 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         section: 'Optional Melodies',
         detail: "Royal Family's Tomb in Kakariko Graveyard (play the royal family's song at the crest)",
-        done: { has: 'song_sun' },
+        done: heldOrRecorded({ has: 'song_sun' }, SUNS_SONG_TAUGHT),
         /* the song's own Ref gate: the title is the song's name */
         revealWhen: { has: 'song_sun' },
         ask: "How do I reach the Royal Family's Tomb and learn the Sun's Song?",
@@ -245,7 +254,7 @@ export const missions: CatalogueMission[] = [
         group: 'side',
         section: 'Optional Melodies',
         detail: 'Talk to Guru-Guru inside the Kakariko Windmill as Adult Link with the Ocarina',
-        done: { has: 'song_storms' },
+        done: heldOrRecorded({ has: 'song_storms' }, SONG_OF_STORMS_TAUGHT),
         revealWhen: { has: 'song_storms' },
         ask: 'How do I learn the Song of Storms in Kakariko Village?',
     },

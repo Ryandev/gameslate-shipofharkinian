@@ -14,6 +14,12 @@ const STANDS_IN: Condition = { all: [MOVED, { not: { at: 'file_select' } }] };
 
 const both = (a: Condition, b: Condition | undefined): Condition => (b === undefined ? a : { all: [a, b] });
 
+/** Done, by holding what is given there; where things are moved that thing comes from anywhere, so by the record the
+ * game itself keeps of the place. */
+export const heldOrRecorded = (held: Condition, record: Condition): Condition => ({
+    any: [{ all: [NOT_MOVED, held] }, { all: [MOVED, record] }],
+});
+
 /** Rows or entries as they are, on a file whose things are where the game put them. */
 export const asMade = <T extends { when?: Condition | undefined }>(rows: readonly T[], where: Condition = NOT_MOVED): T[] =>
     rows.map(r => ({ ...r, when: both(where, r.when) }));

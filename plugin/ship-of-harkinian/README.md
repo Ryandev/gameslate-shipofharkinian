@@ -139,6 +139,8 @@ panels:
 - **Can be wrong:** on a Master Quest file, a route follows the vanilla dungeon's rooms and doors: the maps are built from the vanilla scenes (`sceneFolder`, `zelda/tools/map/scene-data.ts`).
 - **Can be wrong:** on a Master Quest file, the needs of the Ice Cavern's Piece of Heart, and what Quest says of a place inside a dungeon, are the plain game's. The walkthrough stays hidden there (OOT-54).
 - **Can be wrong:** in a randomizer or a Boss Rush, the Map's names are the plain game's: a "Small Key Chest" or "Piece of Heart" says what the plain game keeps there, not what this file does. The side quests, too, name the plain game's places and rewards.
+- **Can be wrong:** in a randomizer, the three spells, the Fire Arrows, the Golden Scale, learning Epona's Song and Biggoron's trade tick once the thing is held, wherever it came from: only the randomizer's own data says whether the place itself is done. The Ice Arrows' quest stays open where the seed plays the Training Ground as Master Quest's (OOT-91).
+- **Can be wrong:** in a randomizer, the objectives the chat is given for an area still name what a dungeon holds in the plain game.
 - **Can be wrong:** in a randomizer that shuffles entrances, "Exit to …" and a route name where a door leads in the plain game.
 - **Can be wrong:** in a randomizer that plays some dungeons as Master Quest's, the Map draws the plain game's chests, spiders and enemies in them.
 - **Can be wrong:** where the enemies are shuffled, an enemy's pin is the plain game's. The live ones are read from the game.
