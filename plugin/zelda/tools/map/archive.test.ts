@@ -981,3 +981,25 @@ describe.each<[ZeldaGame, Readonly<Record<string, Portrait>>]>([
         expect(failed).toEqual([]);
     }, 300_000);
 });
+
+describe.each(['oot', 'mm'] as const)('OOT-127, MM-128: the ways out of every place of %s', game => {
+    it.skipIf(!ARCHIVES[game])('are never pinned twice by one name on almost one spot', { timeout: 300_000 }, () => {
+        const [NEAR, STOREY] = [250, 100];
+        const twice: string[] = [];
+        let exits = 0;
+        for (const [id, { location }] of buildAll(game)) {
+            const pins = location.map?.layers.flatMap(l => l.landmarks ?? []).filter(p => p.kind === 'exit') ?? [];
+            exits += pins.length;
+            pins.forEach((p, i) => {
+                const beside = pins.slice(i + 1).filter(q => {
+                    if (!p.world || !q.world || p.label !== q.label) return false;
+                    const [x, y, z] = p.world.map((v, k) => v - (q.world?.[k] ?? 0));
+                    return Math.hypot(x ?? 0, z ?? 0) < NEAR && Math.abs(y ?? 0) < STOREY;
+                });
+                twice.push(...beside.map(q => `${id}: ${p.id} and ${q.id}`));
+            });
+        }
+        expect(exits).toBeGreaterThan(0);
+        expect(twice).toEqual([]);
+    });
+});

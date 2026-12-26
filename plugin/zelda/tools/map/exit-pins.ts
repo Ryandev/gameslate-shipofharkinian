@@ -9,6 +9,8 @@ import type { TransitionActor } from './scene-commands.js';
 /** What an exit is called, when that's safe to say (absent: from the start), and when it's not there. */
 export interface ExitName extends Pick<MapLandmark, 'revealWhen' | 'hiddenWhen'> {
     label: string;
+    /** it leads back into the place itself, where two ways side by side lead apart: a tunnel's two mouths */
+    within?: true;
 }
 
 /** Where a way out's pin stands, and the cell of the rooms it is in, where they can be told. */
@@ -101,6 +103,8 @@ export function waysOutByExit(col: Collision): Array<[exit: number, ways: Vec3[]
  * mean of their corners. One exit can be in many places (every grotto's, the Lost Woods' wrong
  * turns): the first keeps the exit's own id. `exits` is the scene's exit list: collision exit n
  * leads to entrance exits[n - 1]. Each names the cell of the rooms it is in, where they can be told.
+ * Two exits to one place that meet at a corner are one opening to Link (a path and the river beside it),
+ * and have one pin, on the first.
  */
 export function exitPins(
     col: Collision,
@@ -116,25 +120,31 @@ export function exitPins(
         walked?: (exit: number) => boolean;
     },
 ): MapLandmark[] {
+    const pinned: Array<{ label: string; corners: ReadonlySet<string> }> = [];
     return waysOutByExit(col).flatMap(([exit, ways]) => {
         if (!walked(exit)) return [];
         const entrance = exits[exit - 1];
         if (entrance === undefined) throw new Error(`exit ${exit} is not in the exit list`);
-        return ways.map((pts, i): MapLandmark => {
+        return ways.flatMap((pts, i): MapLandmark[] => {
             const inRooms = roomsOfWayOut(pts, rooms);
             const at: WayOutPlace = {
                 world: [mean(pts, p => p.x), mean(pts, p => p.y), mean(pts, p => p.z)],
                 ...(inRooms.length > 0 ? { cell: cellId(inRooms) } : {}),
             };
-            const { label, revealWhen, hiddenWhen } = nameOf(entrance, at);
-            return {
-                id: i === 0 ? `ex_${exit}` : `ex_${exit}_${i + 1}`,
-                label,
-                kind: 'exit',
-                ...(revealWhen ? { revealWhen } : { spoilerFree: true }),
-                ...(hiddenWhen ? { hiddenWhen } : {}),
-                ...at,
-            };
+            const { label, within, revealWhen, hiddenWhen } = nameOf(entrance, at);
+            const corners = new Set(pts.map(placeOf));
+            if (!within && pinned.some(p => p.label === label && [...corners].some(c => p.corners.has(c)))) return [];
+            pinned.push({ label, corners });
+            return [
+                {
+                    id: i === 0 ? `ex_${exit}` : `ex_${exit}_${i + 1}`,
+                    label,
+                    kind: 'exit',
+                    ...(revealWhen ? { revealWhen } : { spoilerFree: true }),
+                    ...(hiddenWhen ? { hiddenWhen } : {}),
+                    ...at,
+                },
+            ];
         });
     });
 }

@@ -168,7 +168,14 @@ export const mmExitPins = (
         walked?: (exit: number) => boolean;
     },
 ): MapLandmark[] =>
-    exitPins(col, exits, { nameOf: (entrance, at) => ({ label: ownLabel(entrance, at) ?? mmExitLabel(entrance) }), rooms, walked });
+    exitPins(col, exits, {
+        nameOf: (entrance, at) => {
+            const own = ownLabel(entrance, at);
+            return own === undefined ? { label: mmExitLabel(entrance) } : { label: own, within: true };
+        },
+        rooms,
+        walked,
+    });
 
 /* the first exit of a scene that Link's own steps don't take (Player_HandleExitsAndVoids, 2 Ship 2
  * Harkinian 4.0.2) */

@@ -325,3 +325,6 @@
   walk: on the detailed map as on the outline. The lair's own room is drawn whole, and so is the scenery of every
   other place. _(a player's-eye review, 2026-12-26: a slab under the exit in Gohma's Lair, a strip of lava and brick beside
   Volvagia's)_
+- **OOT-127** Two ways out to the same place that meet (a path, and the river beside it) are one opening, and have one
+  pin. Ways to one place that stand apart, as two doors of a shop do, keep a pin each. _(a player's-eye review,
+  2026-12-26: "Exit to Zora's River" twice, almost on one spot, in Hyrule Field)_

@@ -1,6 +1,7 @@
 import { evaluate, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import type { Collision } from './collision.js';
+import { mmExitPins } from './mm-pins.js';
 import { ootExitName, ootExitPins, ootHeartPieces } from './oot-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
@@ -91,6 +92,44 @@ it('OOT-26: pins an exit where its polygons are, spoiler-free only when its name
     });
     expect(pins[1]).toMatchObject({ id: 'ex_2', kind: 'exit', revealWhen: { has: 'master_sword' } });
     expect(pins[1]).not.toHaveProperty('spoilerFree');
+});
+
+describe('OOT-127, MM-128: two exits to one place that are one opening', () => {
+    /* a path (exit 1), the river beside it (exit 2), and a way on the far side (exit 3) */
+    const col: Collision = {
+        vertices: [
+            { x: 0, y: 0, z: 0 },
+            { x: 30, y: 0, z: 0 },
+            { x: 0, y: 0, z: 60 },
+            { x: 30, y: -90, z: 60 },
+            { x: 900, y: 0, z: 0 },
+            { x: 930, y: 0, z: 0 },
+            { x: 900, y: 0, z: 60 },
+        ],
+        polys: [
+            { type: 1, vertices: [0, 1, 2], normalY: 1 },
+            { type: 2, vertices: [1, 3, 2], normalY: 1 },
+            { type: 3, vertices: [4, 5, 6], normalY: 1 },
+        ],
+        surfaces: [0, 1 << 8, 2 << 8, 3 << 8],
+        waterBoxes: [],
+    };
+    const [RIVER_BY_LAND, RIVER_BY_WATER, WOODS] = [0xea, 0x1d9, 0x5e0];
+    const pinned = (exits: number[]) => ootExitPins(col, exits, { placeId: 'hyrule_field', rooms: NO_ROOMS }).map(p => [p.id, p.label]);
+
+    it('has one pin, on the first; one further off keeps its own', () => {
+        const name = "Exit to Zora's River";
+        expect(pinned([RIVER_BY_LAND, RIVER_BY_WATER, RIVER_BY_LAND])).toEqual([['ex_1', name], ['ex_3', name]]);
+    });
+
+    it('two side by side to different places keep both', () => {
+        expect(pinned([RIVER_BY_LAND, WOODS, RIVER_BY_LAND]).map(([id]) => id)).toEqual(['ex_1', 'ex_2', 'ex_3']);
+    });
+
+    it('and so do the two mouths of a tunnel, which lead apart', () => {
+        const ways = mmExitPins(col, [1, 2, 3], { rooms: NO_ROOMS, ownLabel: () => 'Way through' });
+        expect(ways.map(p => p.id)).toEqual(['ex_1', 'ex_2', 'ex_3']);
+    });
 });
 
 it("OOT-26: takes the child's shop doors off the Market once it lies in ruins", () => {
