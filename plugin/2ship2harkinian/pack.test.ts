@@ -422,11 +422,11 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
 
     /* the design audit's M5: the reward was the title, the place and needs one detail line */
     it.each<[string, string, string | undefined, string, string]>([
-        ['fairy_clock_town', 'Clock Town', 'North Clock Town', '1 Stray Fairy', "Magic Meter & Great Fairy's Mask"],
-        ['fairy_woodfall', 'Woodfall', 'Woodfall, outside the temple', 'The 15 Stray Fairies of Woodfall Temple', 'Great Spin Attack'],
-        ['fairy_stone_tower', 'Stone Tower', 'Ikana Canyon', 'The 15 Stray Fairies of Stone Tower Temple', "Great Fairy's Sword"],
-        ['spider_swamp', 'Swamp Spider House', undefined, '30 Gold Skulltulas', 'Mask of Truth'],
-        ['spider_ocean', 'Oceanside Spider House', undefined, '30 Gold Skulltulas, claimed on Day 1', "Giant's Wallet"],
+        ['fairy_clock_town', 'Clock Town’s fountain', 'North Clock Town', '1 Stray Fairy', "Magic Meter & Great Fairy's Mask"],
+        ['fairy_woodfall', 'Woodfall’s fountain', 'Woodfall, outside the temple', 'The 15 Stray Fairies of Woodfall Temple', 'Great Spin Attack'],
+        ['fairy_stone_tower', 'Stone Tower’s fountain', 'Ikana Canyon', 'The 15 Stray Fairies of Stone Tower Temple', "Great Fairy's Sword"],
+        ['spider_swamp', 'Clear the Swamp Spider House', undefined, '30 Gold Skulltulas', 'Mask of Truth'],
+        ['spider_ocean', 'Clear the Oceanside Spider House', undefined, '30 Gold Skulltulas, claimed on Day 1', "Giant's Wallet"],
     ])('MM-17: %s is titled %s, with its Where, Needs and Reward lines and no detail', (id, title, where, needs, reward) => {
         const m = mission(id);
         expect(m.title).toBe(title);

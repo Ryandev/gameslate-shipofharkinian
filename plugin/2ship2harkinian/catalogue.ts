@@ -23,7 +23,7 @@ import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { BOTTLE_SET } from './bottles.js';
 import { asMade, asMadeOrMoved } from '../zelda/moved.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
-import { HEARTS_SET } from './heart-containers.js';
+import { HEARTS_FROM_PIECES, HEARTS_SET } from './heart-containers.js';
 import { PIECES_OF_HEART } from './hearts.js';
 import {
     BOSS_KEYS_LIST,
@@ -37,7 +37,7 @@ import {
 import { itemEntries, mmManual } from './manual.js';
 import { BOMB_BAG_SIZES, QUIVER_SIZES, SIZE_SETS, WALLET_SIZES } from './sizes.js';
 import { SKULLTULA_SET } from './skulltulas.js';
-import { walkthrough } from './walkthrough.js';
+import { ENTERED_GREAT_BAY_COAST, ENTERED_SWAMP, getChapterReveal, walkthrough } from './walkthrough.js';
 import {
     METER_COUNTERS,
     MM_CHESTS_SET,
@@ -228,9 +228,11 @@ const TEMPLE_CARDS = [
 
 export const counters: CatalogueCounter[] = [
     { id: 'heartContainers', label: 'Hearts', icon: 'heart_container', max: 20 },
+    /* on no card: what the Hearts list says of the pieces */
+    { id: 'heartsFromPieces', label: 'Hearts from pieces', icon: 'heart_piece', max: HEARTS_FROM_PIECES },
     {
         id: 'heartPieces',
-        label: 'Pieces of Heart',
+        label: 'Pieces toward a heart',
         icon: 'heart_piece',
         max: 4,
         /* the card counts the four toward the next heart, its list all 52: named here, not by the
@@ -238,7 +240,7 @@ export const counters: CatalogueCounter[] = [
         opens: { checklist: 'pieces_of_heart' },
     },
     /* where the pieces are somewhere else: the same card, opening nothing */
-    { id: 'heartPiecesHeld', label: 'Pieces of Heart', icon: 'heart_piece', max: 4, amount: true },
+    { id: 'heartPiecesHeld', label: 'Pieces toward a heart', icon: 'heart_piece', max: 4, amount: true },
     { id: 'bottlesOwned', label: 'Bottles', icon: 'bottle', max: 6 },
     {
         id: 'walletTier',
@@ -430,7 +432,8 @@ const missions: CatalogueMission[] = [
     },
     ...MM_GREAT_FAIRY_FOUNTAINS.map((f): CatalogueMission => ({
         id: `fairy_${f.id}`,
-        title: f.place,
+        title: `${f.place}’s fountain`,
+        ...(f.chapter ? { revealWhen: getChapterReveal(f.chapter) } : {}),
         group: 'side',
         section: 'Great Fairy Fountains',
         where: f.where,
@@ -455,7 +458,8 @@ const missions: CatalogueMission[] = [
     })),
     {
         id: 'spider_swamp',
-        title: 'Swamp Spider House',
+        title: 'Clear the Swamp Spider House',
+        revealWhen: ENTERED_SWAMP,
         group: 'side',
         section: 'Spider Houses',
         needsText: '30 Gold Skulltulas',
@@ -466,7 +470,8 @@ const missions: CatalogueMission[] = [
     },
     {
         id: 'spider_ocean',
-        title: 'Oceanside Spider House',
+        title: 'Clear the Oceanside Spider House',
+        revealWhen: ENTERED_GREAT_BAY_COAST,
         group: 'side',
         section: 'Spider Houses',
         needsText: '30 Gold Skulltulas, claimed on Day 1',

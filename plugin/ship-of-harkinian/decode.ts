@@ -251,6 +251,7 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
         master_quest: questFields(snap.questId).difficulty === 'master_quest',
         givers_read: snap.itemGetInf !== undefined,
         things_moved: isMoved(snap),
+        hearts_counted: heartsFromPieces(snap).heartsFromPieces !== undefined,
         /* the Great Fairies on the mountain and in its crater: the meter, then its second half
          * (z_bg_dy_yoseizo.c); 0 for a moment while either fills it, as on loading a save */
         magic_acquired: snap.magicLevel >= 1,

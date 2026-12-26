@@ -1,6 +1,6 @@
 import type { CatalogueMission, Condition } from '@gameslate/sdk';
 import { BONUS_MASKS, MASK_SHOP, SPELLS, TRADE_SEQUENCE } from './items.js';
-import { getQuestItemReveal, TIME_SKIPPED } from './reveals.js';
+import { getQuestItemReveal, SAGES_AWAKE, TIME_SKIPPED } from './reveals.js';
 
 const stone = (id: string, title: string, dungeon: string): CatalogueMission => ({
     id: `stone_${id}`,
@@ -70,7 +70,7 @@ export const missions: CatalogueMission[] = [
         /* always drawn: the place it stands, not the castle that replaces it */
         section: 'Hyrule Castle',
         detail: "Temple of Time → Inside Ganon's Castle",
-        revealWhen: TIME_SKIPPED,
+        revealWhen: SAGES_AWAKE,
         done: { has: 'light_arrows' },
         steps: [
             {
@@ -98,10 +98,11 @@ export const missions: CatalogueMission[] = [
 
     ...SKULLTULA_REWARDS.map((r): CatalogueMission => ({
         id: `skulltula_house_${r.tokens}`,
-        title: r.reward,
+        title: `${r.tokens} tokens: ${r.reward}`,
         group: 'side',
         section: 'House of Skulltula',
-        detail: `${r.tokens} Gold Skulltula tokens`,
+        /* the first token says there is a reward to be had */
+        revealWhen: { counter: 'skulltulas', gte: 1 },
         done: { counter: 'skulltulas', gte: r.tokens },
         progress: { counter: 'skulltulas', target: r.tokens },
     })),
@@ -125,10 +126,12 @@ export const missions: CatalogueMission[] = [
 
     {
         id: 'mask_shop',
-        title: 'Happy Mask Shop',
+        title: 'Sell the masks',
         group: 'side',
         section: 'Happy Mask Shop',
-        detail: "Trade sequence in Hyrule Market after showing Zelda's Letter to the Kakariko guard",
+        detail: "In Hyrule Market, as a child, once the Kakariko guard has seen Zelda's Letter",
+        /* the shop is shut until then. Not `availableWhen`, which the core takes for having reached it */
+        revealWhen: { flag: 'zeldas_letter_obtained' },
         done: {
             any: [
                 { flag: 'paid_bunny_hood' },
@@ -141,16 +144,17 @@ export const missions: CatalogueMission[] = [
             label: `${m.label} → ${m.buyer}`,
             done: maskHeldAfter(i),
         })),
-        availableWhen: { not: { counter: 'isAdult', gte: 1 } },
         ask: 'Which Happy Mask Shop mask am I on, and who buys it?',
     },
 
     {
         id: 'epona',
-        title: 'Epona',
+        title: 'Win Epona',
         group: 'side',
         section: 'Side Quests',
         detail: 'Lon Lon Ranch',
+        /* Malon tells of her, or an adult finds her there */
+        revealWhen: { any: [{ flag: 'met_malon' }, { has: 'song_epona' }, TIME_SKIPPED] },
         done: { flag: 'epona_obtained' },
         steps: [
             {
@@ -160,8 +164,8 @@ export const missions: CatalogueMission[] = [
             },
             {
                 id: 'win_ingo_race',
-                /* adult only, which the label can't say before the seven-year skip */
-                label: 'Beat Ingo in two races at Lon Lon Ranch (50 rupees)',
+                /* adult only, which the label can't say before the seven-year skip, nor whom he races */
+                label: 'Later, win two races at the ranch (50 rupees)',
                 done: { flag: 'epona_obtained' },
             },
         ],

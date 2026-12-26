@@ -179,6 +179,23 @@ describe('OOT-84: what the hearts are made of', () => {
         ['every boss, one heart of pieces short', { hearts: 19, taken: everyLair }, false],
     ])('the pieces’ nine: %s', (_, had, done) =>
         expect(owned('heartContainers', save(had)).includes('hearts_from_pieces')).toBe(done));
+
+    /* the Fire Temple save of the player's-eye review: 9 hearts, four bosses beaten, two made from pieces */
+    it.each<[string, Had, string[]]>([
+        ['none made', { hearts: 4, taken: [0x11] }, ['9 hearts: from Pieces of Heart']],
+        ['two', { hearts: 9, taken: [0x11, 0x12, 0x13, 0x14] }, ['2 hearts: made from Pieces of Heart so far', '7 more hearts: from the Pieces of Heart still out there']],
+        ['all nine', { hearts: 20, taken: everyLair }, ['9 hearts: from Pieces of Heart']],
+    ])('OOT-97: the hearts from pieces, %s: the ticked rows add up to the hearts there are', (_, had, expected) => {
+        const state = save(had);
+        const drawn = rows('heartContainers', state);
+        expect(drawn.map(r => r.name).filter(n => n.includes('Pieces'))).toEqual(expected);
+        const sum = (es: typeof drawn) => es.reduce((n, r) => n + Number(/^\d+/.exec(r.name)?.[0]), 0);
+        const ticked = new Set(owned('heartContainers', state));
+        expect([sum(drawn.filter(r => ticked.has(r.id))), sum(drawn)]).toEqual([had.hearts, 20]);
+    });
+
+    it('OOT-97: the card of the four pieces says what they count toward, and not that they are all of them', () =>
+        expect(catalogue.counters.filter(c => c.id.startsWith('heartPieces')).map(c => c.label)).toEqual(['Pieces toward a heart', 'Pieces toward a heart']));
 });
 
 describe.each([RANDOMIZER, BOSS_RUSH])('OOT-86: the lists of a file of kind %i name nobody and no place', questId => {

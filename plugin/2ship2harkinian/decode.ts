@@ -18,6 +18,7 @@ import {
     zeldaPosition,
     type ZeldaSaveFields,
 } from '../zelda/live.js';
+import { countHeartsFromPieces } from './heart-containers.js';
 import { keysFound } from './keys.js';
 import { fairiesHeldCounter, fairiesHereCounter, MM_TEMPLES } from './temples.js';
 import { dungeonIndexForScene, MM_ITEM_IDS, MM_NOTEBOOK_MET, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
@@ -175,6 +176,7 @@ function flagsFor(snap: TwoShipRawSnapshot, items: Set<string>): Record<string, 
         first_cycle: snap.isFirstCycle !== 0 && !items.has('ocarina_of_time'),
         is_night: snap.isNight !== 0,
         things_moved: isMoved(snap),
+        hearts_counted: heartsFromPieces(snap).heartsFromPieces !== undefined,
         form_human: snap.playerForm === FORM_HUMAN,
         form_deku: snap.playerForm === FORM_DEKU,
         form_goron: snap.playerForm === FORM_GORON,
@@ -251,6 +253,15 @@ function skulltulaCounters(snap: TwoShipRawSnapshot): Record<string, number> {
     return { swampSkulltulas, oceanSkulltulas, ...here };
 }
 
+/* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
+const heartsOf = (snap: TwoShipRawSnapshot): number => Math.trunc(snap.healthCapacity / HEALTH_UNITS_PER_HEART);
+
+/* a randomizer gives hearts for anything */
+const heartsFromPieces = (snap: TwoShipRawSnapshot): Record<string, number> =>
+    snap.sceneFlags === undefined || isMoved(snap)
+        ? {}
+        : { heartsFromPieces: countHeartsFromPieces(heartsOf(snap), snap.sceneFlags.collect) };
+
 /* v2 counters (numbers the catalogue's counters and conditions read) */
 function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
     const upg = snap.invUpgrades ?? 0;
@@ -261,8 +272,8 @@ function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
         ...keyCounters(snap),
         /* a temple's own; elsewhere there are none to count (MM-57) */
         ...fairiesHere(snap),
-        /* z_lifemeter.c's s16 healthCapacity / 0x10: C's division truncates toward 0 */
-        heartContainers: Math.trunc(snap.healthCapacity / HEALTH_UNITS_PER_HEART),
+        heartContainers: heartsOf(snap),
+        ...heartsFromPieces(snap),
         [isMoved(snap) ? 'heartPiecesHeld' : 'heartPieces']: (snap.questItems >>> 28) & 0x0f,
         bottlesOwned: snap.invItems.slice(BOTTLE_SLOTS[0], BOTTLE_SLOTS[1]).filter(v => v !== EMPTY_ITEM_SLOT)
             .length,

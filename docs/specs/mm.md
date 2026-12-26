@@ -50,8 +50,8 @@
   sentence of arrows. _(the core's design rules 1, 7 and 10, from the 2026-12-16 design audit)_
 - **MM-16** With no quiver or bomb bag yet, its card says "None", never a dash a player could
   read as not reported. _(the core's design rule 4, from the 2026-12-16 design audit)_
-- **MM-17** A Great Fairy or Spider House quest is titled by its place ("Woodfall", "Swamp
-  Spider House"), with where its fairies are, what it takes and what it gives on its own Where,
+- **MM-17** A Great Fairy or Spider House quest is titled by its place ("Woodfall’s fountain", "Clear the
+  Swamp Spider House"), with where its fairies are, what it takes and what it gives on its own Where,
   Needs and Reward lines, never the reward as its title or the place and needs in one detail
   line. _(the core's design rule 10 and MISSIONS-23, from the 2026-12-16 design audit's M5)_
 - **MM-18** Majora's Mask's always-drawn text names places, not bosses or the Giants: a temple's
@@ -271,6 +271,12 @@
   its tick alone. _(the coordinator, 2026-12-25, randomizer audit)_
 - **MM-93** In a randomizer the Bombers' Notebook is left out: each entry names what somebody gives, and is ticked by
   holding it. _(the coordinator, 2026-12-25, randomizer audit)_
+- **MM-94** As OOT-97: the hearts made from Pieces of Heart so far have a row in the Hearts list, and those still to come
+  another, so the ticked rows add up to the hearts there are. _(the coordinator, 2026-12-26)_
+- **MM-95** Below "Everything", a side quest is named once Link could first hear of it: a temple's Great Fairy with that
+  temple's chapter of the walkthrough, a Spider House once he has been to its region, the town's fairy from the start.
+  A chapter waits for its place or the one before it, and the last for all four Boss Remains. _(the coordinator,
+  2026-12-26)_
 - **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
