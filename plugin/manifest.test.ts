@@ -5,6 +5,8 @@ import { z } from 'zod';
 import assets from './assets.js';
 import { archiveName } from './zelda/tools/assets.js';
 import { ROM_FILE_TYPES } from './zelda/tools/cartridge/rom.js';
+import { SOH_BUILDS } from './ship-of-harkinian/offsets.js';
+import { TWOSHIP_SUPPORTED_BUILDS } from './2ship2harkinian/offsets.js';
 import { MOD_ARCHIVE_TYPES, PORT_SETTINGS_FILE } from './zelda/tools/resources.js';
 import type { ZeldaGame } from './zelda/tools/icons.js';
 
@@ -20,6 +22,7 @@ const manifest = z
         games: z.array(
             z.object({
                 id: z.string(),
+                builds: z.array(z.object({ id: z.string(), kind: z.string(), version: z.string().optional() })),
                 inputs: z
                     .array(
                         z.object({
@@ -114,5 +117,18 @@ describe('plugin manifest', () => {
     ])("OOT-33, OOT-131, MM-32: %s builds from the port's folder in either spelling, then a new install's own", (id, game, folders) => {
         const inputs = manifest.games.find(g => g.id === id)?.inputs ?? [];
         expect(inputs.find(l => l.label.includes(archiveName(game)))?.folders).toEqual(folders);
+    });
+
+    /* what a player on another version is told works (the core's unsupported-version notice) */
+    it.each([
+        ['ship-of-harkinian', [...SOH_BUILDS].map(([id, b]) => [id, b.region])],
+        ['2ship2harkinian', [...TWOSHIP_SUPPORTED_BUILDS].map(([id, b]) => [id, b.region])],
+    ])('OOT-145, MM-145: %s names the version of every port build it reads', (id, read) => {
+        const programs = (manifest.games.find(g => g.id === id)?.builds ?? []).filter(b => b.kind === 'program');
+        expect(programs.map(b => b.id).sort()).toEqual(read.map(([build]) => build).sort());
+        for (const b of programs) {
+            expect(b.version, b.id).toMatch(/^\d+\.\d+\.\d+$/);
+            expect(read.find(([build]) => build === b.id)?.[1]).toContain(`-${b.version}-`);
+        }
     });
 });

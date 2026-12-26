@@ -370,3 +370,5 @@
   any mask of his on. Locked doors never say "Open to you", and a block with a sun on it only for Light Arrows, for not every one
   has a beam to turn on it. What is met first in the mountains, at sea or in Ikana waits for that chapter. _(with OOT-144,
   2026-12-26)_
+- **MM-145** A player on a version of 2 Ship 2 Harkinian that GameSlate can't read is told which it can: the
+  manifest names the version of every build of the port (4.0.2). _(the first-run trial, 2026-12-26)_
