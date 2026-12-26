@@ -372,10 +372,14 @@
   and the same tip its card on the Map has, in the order the story comes to them. Buttons narrow it: one for each area, which
   waits until Link has been there, then "Bosses". Its card has no health: the game keeps no list of it.
   _(the maintainer's plan for Ref, 2026-12-26: Castlevania's page of enemies, everywhere)_
-- **OOT-138** An enemy is named there once this file has beaten one, by OOT-136's counts; the two that can't be beaten once
-  Link has been where they are. A boss is named once Missions may name it, or once Link has stood before it, and Ganon only
+- **OOT-138** An enemy is named there once Link has been to a place it lives in, or this file has beaten one, by OOT-136's
+  counts, whichever is first. The save's own record says where he has been: the areas of the world map, the rooms entered in
+  a dungeon, and past the Ice Cavern, where no rooms are kept, something taken there. The grottos, the graveyard's tombs and
+  the bosses' lairs have no record, so what lives only there waits to be beaten; the Market's wait for the Master Sword too.
+  A boss is named once Missions may name it, or once Link has stood before it, and Ganon only
   then. On the title screen, before a file is open, and on a cartridge build, whose counts aren't read, each is a "?"
-  with its Reveal: never named because nothing is known. _(with OOT-137)_
+  with its Reveal: never named because nothing is known. _(with OOT-137; #12, 2026-12-26: as Majora's Mask does, for the page
+  was missing until the first kill)_
 - **OOT-139** Its card says where it is met, read from the player's own game as the maps are built: every place with one
   in its rooms, in any setup Link walks in, and those that come out of something there. What a place becomes later is
   that place: the Market in ruins, whose ReDeads stand on "later places" and whose button waits for the Master Sword. A
@@ -385,7 +389,7 @@
   _(with OOT-137; the lead, 2026-12-26: no temple's name before Link has reached it)_
 - **OOT-140** Ref is the game's manual, page by page: Story, Characters, Controls, On screen, Songs, Items,
   Quest status, Enemies, The way on, In dungeons, Secrets, and Child and adult, which isn't named until the Master Sword is
-  pulled. Songs is there from the first song and Quest status from its first thing, not a page of "?" before it, and Enemies from the first enemy or boss met. The tab is called Manual, and every page but
+  pulled. Songs is there from the first song and Quest status from its first thing, not a page of "?" before it, and Enemies from the first place with enemies reached, or the first beaten. The tab is called Manual, and every page but
   Story and On screen opens with a line saying what it holds. All that Ref said before is on one of them. _(the core's docs/specs/ref-manual.md, 2026-12-26)_
 - **OOT-141** Ref's Items page has only what Link has found, or has had and traded up from: what is still to find is
   neither shown nor counted there. It says what the item's slot says, so where the game's things are moved it says

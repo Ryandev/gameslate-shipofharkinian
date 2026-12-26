@@ -54,8 +54,8 @@ export interface FoeList {
     /** places an enemy may stand in that no area takes: a shop's game */
     ignored: ReadonlySet<string>;
     bosses: Readonly<Record<string, FoeBoss>>;
-    /** what says an ordinary enemy was met, from the areas it is found in */
-    metIn(name: string, areas: readonly FoeArea[]): Condition | undefined;
+    /** what says an ordinary enemy was met, from the areas it is found in and its places there */
+    metIn(name: string, areas: readonly FoeArea[], places: ReadonlySet<string>): Condition | undefined;
     /** names with a tip for the Map's card that the list leaves out, and why */
     leftOut: Readonly<Record<string, string>>;
 }
@@ -141,7 +141,7 @@ function entryOf(list: FoeList, name: string, places: ReadonlySet<string>, nameO
     const boss = Object.hasOwn(list.bosses, name) ? list.bosses[name] : undefined;
     const areas = areasOf(list, boss ? new Set([boss.lair]) : places);
     const chips = areas.filter(a => !a.unlisted).map(a => a.id);
-    const met = boss ? boss.met : list.metIn(name, areas);
+    const met = boss ? boss.met : list.metIn(name, areas, places);
     const where = whereOf(areas, boss ? new Set([boss.lair]) : places, nameOf);
     const filters = {
         ...(boss ? { [KIND_FILTER]: [BOSS_CHOICE] } : {}),

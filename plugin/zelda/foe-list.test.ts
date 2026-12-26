@@ -238,7 +238,7 @@ describe('OOT-139, MM-139: where each is', () => {
     });
 });
 
-describe('OOT-138: an enemy is named by the game’s own count', () => {
+describe('OOT-138: an enemy is named once Link has been where it lives, or by the game’s own count', () => {
     it('has a count for every enemy but the bosses and the two nothing beats', () => {
         const others = listedIn(OOT).filter(n => !Object.hasOwn(OOT_FOE_LIST.bosses, n) && !OOT_UNCOUNTED.has(n));
         expect(Object.keys(OOT_COUNTED_AS).sort()).toEqual(others.sort());
@@ -264,6 +264,92 @@ describe('OOT-138: an enemy is named by the game’s own count', () => {
                     kind,
                     [name],
                 ]);
+    });
+
+    /* the save's record of each, by hand: a world map area's bit, a dungeon's rooms, or something taken */
+    const one = (scene: number) => Array.from({ length: SCENES }, (_, s) => (s === scene ? 0x100 : 0));
+    const rooms = (scene: number) => ({ roomsEntered: one(scene) });
+    const area = (bit: number) => ({ worldAreas: 1 << bit });
+    const BEEN: Record<string, Partial<SohRawSnapshot>> = {
+        kokiri_forest: area(4),
+        deku_tree: rooms(0),
+        lost_woods: area(10),
+        sacred_forest_meadow: area(5),
+        hyrule_field: area(0),
+        lon_lon_ranch: area(19),
+        graveyard: area(2),
+        death_mountain_trail: area(16),
+        dodongos_cavern: rooms(1),
+        death_mountain_crater: area(17),
+        zoras_river: area(3),
+        zoras_fountain: area(8),
+        jabu_jabu: rooms(2),
+        lake_hylia: area(6),
+        market: { ...area(14), invEquipment: 0x02 },
+        forest_temple: rooms(3),
+        fire_temple: rooms(4),
+        ice_cavern: rooms(9),
+        water_temple: rooms(5),
+        bottom_of_the_well: rooms(8),
+        shadow_temple: rooms(7),
+        gerudo_valley: area(9),
+        thieves_hideout: { sceneCollect: one(12) },
+        gerudo_training_ground: { sceneChest: one(11) },
+        haunted_wasteland: area(13),
+        desert_colossus: area(11),
+        spirit_temple: rooms(6),
+        ganons_castle: { sceneChest: one(13) },
+    };
+    const page = (state: GameState) => {
+        const revealWhen = ootCatalogue.manual?.sections.find(p => p.id === 'enemies')?.revealWhen;
+        if (!revealWhen) throw new Error('the page has no gate');
+        return evaluate(revealWhen, state);
+    };
+
+    it('covers every area the save keeps a record of', () => {
+        expect(Object.keys(BEEN).sort()).toEqual(OOT_FOE_LIST.areas.filter(a => !a.unlisted).map(a => a.id).sort());
+    });
+
+    it.each(Object.entries(BEEN))('names who lives in %s once Link has been there, nobody else, and the page is there', (id, been) => {
+        const place = OOT_FOE_LIST.areas.find(a => a.id === id)?.places[0];
+        if (!place) throw new Error(`no area ${id}`);
+        const elsewhere = OOT_FOE_LIST.areas.find(a => a.id !== id)?.places[0] ?? '';
+        const lives = new Map([['Keese', new Set([place])], ['Blade Trap', new Set([place])], ['Stalfos', new Set([elsewhere])]]);
+        expect(namedOn(OOT, soh(), lives)).toEqual([]);
+        expect(namedOn(OOT, soh(been), lives).sort()).toEqual(['Blade Trap', 'Keese']);
+        expect(page(soh(been))).toBe('met');
+    });
+
+    it('a new file that has reached the Deku Tree has the Deku Baba, and one in Link’s house has nobody and no page', () => {
+        const lives = new Map([['Deku Baba', new Set(['deku_tree'])], ['Keese', new Set(['dodongos_cavern'])]]);
+        expect(namedOn(OOT, soh(), lives)).toEqual([]);
+        expect(page(soh())).toBe('unmet');
+        const inside = soh({ sceneNum: 0, roomsEntered: Array.from({ length: SCENES }, (_, s) => (s === 0 ? 1 : 0)) });
+        expect(namedOn(OOT, inside, lives)).toEqual(['Deku Baba']);
+        expect(page(inside)).toBe('met');
+    });
+
+    it('waits to be beaten where the save keeps no record of having been: a grotto, a tomb, a lair', () => {
+        for (const place of ['grottos', 'royal_familys_tomb', 'redead_grave', 'spirit_temple_boss']) {
+            const gate = gateOf(OOT, 'ReDead', place);
+            const everyRecord = soh({ worldAreas: 0xffffffff, invEquipment: 0x02, roomsEntered: Array<number>(SCENES).fill(1), sceneChest: Array<number>(SCENES).fill(1) });
+            expect([place, evaluate(gate, everyRecord)]).toEqual([place, 'unmet']);
+            /* nor while he stands there, to be nameless again once he leaves */
+            expect([place, evaluate(gate, { ...soh(), locationId: place })]).toEqual([place, 'unmet']);
+            expect([place, evaluate(gate, soh({ beatenCounts: SOH_BEATEN_KINDS.map(k => (k === 'REDEAD' ? 1 : 0)) }))]).toEqual([place, 'met']);
+        }
+    });
+
+    it('the Market’s only once Link is grown, for the child finds none there', () => {
+        const gate = gateOf(OOT, 'ReDead', 'market');
+        expect(evaluate(gate, soh({ worldAreas: 1 << 14 }))).toBe('unmet');
+        expect(page(soh({ worldAreas: 1 << 14 }))).toBe('unmet');
+        expect(evaluate(gate, soh({ worldAreas: 1 << 14, invEquipment: 0x02 }))).toBe('met');
+    });
+
+    it('says so over the list, and never on a cartridge, which reads no record', () => {
+        expect(ootCatalogue.actorNotes?.reference?.intro).toContain('once you have been to a place it lives in, or have beaten one');
+        expect(page(cartridge({ sceneNum: 0 }))).toBe('unmet');
     });
 
     it('names what nothing beats once Link has been where it is', () => {

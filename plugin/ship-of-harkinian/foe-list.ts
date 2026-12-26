@@ -162,8 +162,16 @@ export const OOT_COUNTED_AS: Readonly<Record<string, readonly SohBeatenKind[]>> 
     Guay: ['GUAY'],
 };
 
-/* nothing beats these, so nothing counts them: met once Link has been where they are */
+/* nothing beats these, so nothing counts them: only having been where they are tells */
 export const OOT_UNCOUNTED: ReadonlySet<string> = new Set(['Blade Trap', 'Muscle Block']);
+
+/* The save's word that Link has been to an area where its enemies are: not standing there, which would name them only
+ * until he left a place it keeps no record of. */
+const recordOf = (a: FoeArea): Condition[] =>
+    a.record ? [a.notBefore ? { all: [a.notBefore, a.record] } : a.record] : [];
+/* `within`, the tombs of the graveyard and the lairs, and the grottos have no record of their own */
+const recordedIn = (areas: readonly FoeArea[], places: ReadonlySet<string>): Condition[] =>
+    areas.filter(a => a.places.some(p => places.has(p))).flatMap(recordOf);
 
 /* Missions names a boss by what it gives (reveals.ts): the same gate, or having stood before it */
 const templeBoss = (lair: string, reward: string): FoeBoss => ({
@@ -186,19 +194,21 @@ export const OOT_FOE_LIST: FoeList = {
         Ganondorf: { lair: 'ganondorf_boss', met: bossFaced('ganondorf_boss') },
         Ganon: { lair: 'ganon_boss', met: bossFaced('ganon_boss') },
     },
-    metIn(name, areas) {
+    metIn(name, areas, places) {
         const kinds = Object.hasOwn(OOT_COUNTED_AS, name) ? OOT_COUNTED_AS[name] : undefined;
-        if (kinds) return recorded({ any: kinds.map(beaten) });
-        const records = areas.flatMap(a => (a.record ? [a.record] : []));
-        return records.length > 0 ? { any: records } : undefined;
+        const ways = [...(kinds ? [recorded({ any: kinds.map(beaten) })] : []), ...recordedIn(areas, places)];
+        return ways.length > 0 ? { any: ways } : undefined;
     },
     leftOut: {},
 };
 
 export const OOT_FOES_REFERENCE = foesReference(
     OOT_FOE_LIST,
-    'An enemy is named here once you have beaten one, and a boss once you have reached it. Where each is found is read from your own game as the maps are built.',
+    'An enemy is named here once you have been to a place it lives in, or have beaten one, and a boss once you have reached it. Where each is found is read from your own game as the maps are built.',
 );
 
-/** Enemies has something on it: a kind beaten, as the save counts them, or a boss reached. */
-export const OOT_ANY_FOE_MET = anyFoeMet(OOT_FOE_LIST, Object.values(OOT_COUNTED_AS).map(kinds => recorded({ any: kinds.map(beaten) })));
+/** Enemies has something on it: a place with enemies been to, a kind beaten, as the save counts them, or a boss reached. */
+export const OOT_ANY_FOE_MET = anyFoeMet(OOT_FOE_LIST, [
+    ...AREAS.flatMap(recordOf),
+    ...Object.values(OOT_COUNTED_AS).map(kinds => recorded({ any: kinds.map(beaten) })),
+]);
