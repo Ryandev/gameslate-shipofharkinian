@@ -50,7 +50,7 @@ import { buildLocationMap } from './location.js';
 import type { LocationMap } from './location.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { ootKeyPins } from './oot-spawn-pins.js';
-import { readSceneData, type SceneData } from './scene-data.js';
+import { readSceneData, standInRooms, type SceneData } from './scene-data.js';
 import { getSceneNumber } from './scene-numbers.js';
 
 /*
@@ -208,6 +208,11 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
         expect(pins.some(p => p.kind === 'enemy')).toBe(true);
     });
 
+    it("OOT-121: the chest on the roofs of Gerudo's Fortress is the Piece of Heart's", () => {
+        const chests = pinsOf(maps(), 'gerudos_fortress').filter(p => p.id.startsWith('chest_'));
+        expect(chests.map(p => [p.label, p.kind])).toEqual([['Piece of Heart Chest', 'objective']]);
+    });
+
     /* what the scene's own data holds, by id, against what reached its map */
     const lostPins = (wanted: (data: SceneData, spec: SceneSpec) => MapLandmark[]): string[] => {
         const base = openArchive(ARCHIVES.oot ?? '');
@@ -331,7 +336,8 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
         ['MM-24', 'snowhead_temple', 'Stray Fairy', 15],
         ['MM-24', 'great_bay_temple', 'Stray Fairy', 15],
         ['MM-24', 'stone_tower_temple', 'Stray Fairy', 15],
-        ['MM-24', 'stone_tower_temple_inverted', 'Stray Fairy', 15],
+        /* the other four are in rooms it has only the right way up (MM-122) */
+        ['MM-24', 'stone_tower_temple_inverted', 'Stray Fairy', 11],
         ['MM-25', 'swamp_spider_house', 'Gold Skulltula', 30],
         ['MM-25', 'oceanside_spider_house', 'Gold Skulltula', 30],
     ])('%s: pins every one of %s’s %ss, each with a flag of its own', (_, locId, label, total) => {
@@ -352,13 +358,16 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
                 .filter(p => p.label.startsWith(label))
                 .map(p => [id, p.id, p.collectedBy]),
         );
-        const listed = rows.map(e => [e.locationId, e.pinId, e.collectedBy]);
+        /* a pin on one of Stone Tower's two maps has a row for each way up */
+        const listed = [
+            ...new Map(rows.map(e => [`${e.locationId} ${e.pinId}`, [e.locationId, e.pinId, e.collectedBy]])).values(),
+        ];
         return { pinned: pinned.sort(byText), listed: listed.sort(byText) };
     };
 
     it('MM-65: every Stray Fairy on a temple’s map is on its list, by the same flag', () => {
         const { pinned, listed } = pinnedAndListed('Stray Fairy', FAIRY_SETS.flatMap(s => s.entries ?? []));
-        expect(pinned).toHaveLength(75);
+        expect(pinned).toHaveLength(4 * 15 + 11);
         expect(listed).toEqual(pinned);
     });
 
@@ -371,11 +380,11 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
 
     it.each([
         ['small_keys', 'Small Key', 9 + 4],
-        ['boss_keys', 'Boss Key', 4 + 1],
+        ['boss_keys', 'Boss Key', 4],
     ])('MM-66, MM-67: every key on a temple’s map is on its list, by the same flag: %s', (id, label, count) => {
         const rows = KEY_SETS.find(s => s.id === id)?.entries ?? [];
         const { pinned, listed } = pinnedAndListed(label, rows);
-        /* Stone Tower's are on both its maps */
+        /* Stone Tower's small keys are on both its maps, its Boss Key only upside down */
         expect(pinned).toHaveLength(count);
         expect(listed).toEqual(pinned);
     });
@@ -493,6 +502,62 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             .filter(p => /^Piece of Heart(?! Chest)/.test(p.label));
         expect(hearts.filter(p => !p.collectedBy).map(p => p.id)).toEqual([]);
         expect(new Set(hearts.map(p => JSON.stringify(p.collectedBy))).size).toBe(hearts.length);
+    });
+
+    it('MM-121: no way out names the place it is in, but one that says it is another part of it', () => {
+        const named = MM_SCENES.flatMap(({ id, name }) =>
+            pinsOf(maps(), id).filter(p => p.kind === 'exit' && p.label === `Exit to ${name}`).map(p => `${id}: ${p.id}`),
+        );
+        expect(named).toEqual([]);
+        for (const id of ['moon_deku_trial', 'moon_goron_trial', 'moon_zora_trial', 'moon_link_trial'])
+            expect(pinsOf(maps(), id).filter(p => p.label === 'Exit to The Moon'), id).toHaveLength(1);
+    });
+
+    it('MM-123: every Gibdo that asks for something is on the Well’s map, each by a switch of its own', () => {
+        const wanting = [...maps().keys()].flatMap(id =>
+            pinsOf(maps(), id).filter(p => p.id.startsWith('gibdo_')).map(p => [id, JSON.stringify(p.collectedBy)]),
+        );
+        const listed = readSceneData(openArchive(ARCHIVES.mm ?? ''), 'mm', 'Z2_REDEAD')?.actors ?? new Map();
+        const inFiles = [...listed.values()].flat().filter(x => (x.id & 0xfff) === 0x1da);
+        expect(inFiles.length).toBeGreaterThan(0);
+        expect(wanting.map(([id]) => id)).toEqual(inFiles.map(() => 'beneath_the_well'));
+        expect(new Set(wanting.map(([, flag]) => flag)).size).toBe(inFiles.length);
+    });
+
+    it('MM-122: the rooms that only stand in are those of several with no door that draw next to nothing', () => {
+        const base = openArchive(ARCHIVES.mm ?? '');
+        for (const { id, scene } of MM_SCENES) {
+            const data = readSceneData(base, 'mm', scene);
+            if (!data || data.transitionActors.length === 0) continue;
+            const joined = new Set(data.transitionActors.flatMap(d => [d.front, d.back]));
+            const scraps = [...data.actors.keys()].filter(
+                r => !joined.has(r) && (data.roomVertices.get(r)?.size ?? 0) <= 12,
+            );
+            expect(new Set(scraps), id).toEqual(standInRooms(scene));
+            /* where a scene's entrances and its ways back into it put Link */
+            for (const { room } of data.spawns) expect(scraps, `${id}: a start in room ${room}`).not.toContain(room);
+        }
+    });
+
+    it('MM-122: every chest a stand-in lists is pinned once, on the way up that has its room', () => {
+        const base = openArchive(ARCHIVES.mm ?? '');
+        const temples = ['stone_tower_temple', 'stone_tower_temple_inverted'];
+        const found = MM_SCENES.filter(s => temples.includes(s.id)).flatMap(({ id, scene }) => {
+            const listed = readSceneData(base, 'mm', scene)?.actors;
+            const chests = [...standInRooms(scene)].flatMap(r => (listed?.get(r) ?? []).filter(a => (a.id & 0xfff) === 6));
+            return chests.map(a => {
+                const pin = `chest_${a.params & 0x1f}`;
+                const on = temples.flatMap(t => pinsOf(maps(), t).filter(p => p.id === pin).map(p => `${t} ${p.cell}: ${p.label}`));
+                return [id, pin, on];
+            });
+        });
+        expect(found.sort()).toEqual([
+            ['stone_tower_temple', 'chest_30', ['stone_tower_temple_inverted room-11: Boss Key Chest']],
+            ['stone_tower_temple_inverted', 'chest_11', ['stone_tower_temple room-7: Stray Fairy Chest']],
+            ['stone_tower_temple_inverted', 'chest_13', ['stone_tower_temple room-9: Stray Fairy Chest']],
+            ['stone_tower_temple_inverted', 'chest_15', ['stone_tower_temple room-7: Stray Fairy Chest']],
+            ['stone_tower_temple_inverted', 'chest_25', ['stone_tower_temple room-9: Stray Fairy Chest']],
+        ]);
     });
 
     it('pins the exits and the freestanding Pieces of Heart', () => {

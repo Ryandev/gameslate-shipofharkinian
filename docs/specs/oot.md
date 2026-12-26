@@ -155,7 +155,7 @@
   the game says it is in, the same cell as that room's pins, so at "Only what I've found" one in a room Link hasn't
   entered is neither on the Map nor told to the chat. One in no room names none and is drawn; in any other place
   none is named. _(the core's #484)_
-- **OOT-42** In those dungeons a way out and a Piece of Heart lying in the open are drawn on a floor that draws their
+- **OOT-42** In every place of several floors a way out and a Piece of Heart lying in the open are drawn on a floor that draws their
   room, whatever their height (one whose room the files don't tell goes by its height); and two enemies of one kind, one above the other, each have a pin naming their own room.
 - **OOT-50** Every Gold Skulltula, Piece of Heart and chest in the checklists is named by where it is, as a
   person would say it ("On the ledge above the door"), never by the randomizer list's shorthand ("OGC GS",
@@ -261,6 +261,12 @@
   its Boss Key does. What nearly any weapon does isn't named. Where one of several things does, the row says
   which. _(the lead's review, 2026-12-25: the Hearts and Boss Keys lists disagreed on the Water, Spirit and Shadow
   Temples)_
+- **OOT-120** Each boss has one pin, in its lair, where the game stands it: the eight temples', Ganondorf and Ganon. It
+  is ticked "Beaten" by the game's own record of the win (the lair's clear flag; the last two keep none, so are
+  never ticked). Its name waits, below the spoiler level "Everything", until Link has been in the lair: he is there,
+  the fight is on record as begun (but in a Boss Rush, which starts with all of them marked so), or it is won. _(the lead's sweep, 2026-12-25: no boss had a pin)_
+- **OOT-121** A chest that the game fills differently for the child and the adult is named by the Piece of Heart it holds in
+  either: the one on the roofs of Gerudo's Fortress read "Odd Mushroom Chest". _(the lead's sweep, 2026-12-25)_
 - **OOT-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_

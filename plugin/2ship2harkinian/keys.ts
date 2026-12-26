@@ -16,7 +16,7 @@ interface KeyChest {
 
 const keyIn =
     (scene: number) =>
-    (flag: number, told: Pick<Find, 'name' | 'where' | 'needItems'>): KeyChest => ({
+    (flag: number, told: Pick<Find, 'name' | 'where' | 'needItems' | 'roomOnly'>): KeyChest => ({
         scene,
         flag,
         find: { pinId: `chest_${flag}`, collectedBy: mmChestCollectedBy(scene, flag), ...told },
@@ -96,6 +96,7 @@ const BOSS_KEYS: Record<Temple['id'], KeyChest> = {
     }),
     stone_tower: stoneTower(30, {
         name: 'Stone Tower Temple',
+        roomOnly: 'inverted',
         where: 'Temple upside down, past Gomess the reaper: a Light Arrow scatters his bats, then strike.',
         needItems: ['light_arrows', 'deku_mask'],
     }),

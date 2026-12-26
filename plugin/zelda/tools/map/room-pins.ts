@@ -314,6 +314,8 @@ function otherSetupPins(input: RoomPinsInput, pins: readonly RoomPin[]): RoomPin
             const same = byId.get(tracked.id);
             if (same) {
                 same.rooms.add(r);
+                /* Gerudo's Fortress, as the child has it, holds something else in the Piece of Heart's chest */
+                if (actor.kind === 'objective' && same.pin.kind === 'poi') Object.assign(same.pin, pinBody(actor, a));
                 continue;
             }
             const pin = { id: tracked.id, ...pinBody(actor, a), collectedBy: tracked.collectedBy };

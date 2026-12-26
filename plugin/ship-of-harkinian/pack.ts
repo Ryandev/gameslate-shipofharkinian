@@ -24,6 +24,7 @@ import { KEY_SETS } from './catalogue/keys.js';
 import { anywhere, asMade } from './catalogue/shuffled.js';
 import { SIZE_SETS } from './catalogue/sizes.js';
 import { AS_BUILT, MASTER_QUEST_PIN_RULES } from './catalogue/master-quest.js';
+import { PIN_CATEGORIES } from './pin-categories.js';
 
 /*
  * Ship of Harkinian (Ocarina of Time). Checklist entries come from notes/check-notes.json, which
@@ -215,6 +216,7 @@ export const catalogue: Catalogue = {
     itemGuide: [...ITEM_GUIDE, ...CARRIED_GUIDE],
     walkthrough,
     chips,
+    pinCategories: [{ id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' }],
     pinRules: [...MASTER_QUEST_PIN_RULES, ...chestItemRules(CHEST_ITEMS, AS_BUILT), ...ZELDA_ICON_RULES],
 };
 

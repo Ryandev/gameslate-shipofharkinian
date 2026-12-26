@@ -270,8 +270,8 @@ describe('OOT-28, MM-30: a dungeon map from a scene', () => {
         const at = (id: string) =>
             build('oot', id, scene).map(l => l.layer.landmarks.some(p => p.id === 'heart_c1'));
         expect(at('fire_temple')).toEqual([false, true]);
-        /* where the map hides no rooms its height decides, as for every pin of an open place */
-        expect(at('gerudo_training_ground')).toEqual([true, false]);
+        /* and where the map hides no rooms */
+        expect(at('gerudo_training_ground')).toEqual([false, true]);
     });
 
     it.each([
@@ -303,7 +303,18 @@ describe('OOT-28, MM-30: a dungeon map from a scene', () => {
         };
         const has = (id: string) => build(game, id, scene).map(l => l.layer.landmarks.some(p => p.id === 'ex_1'));
         expect(has(dungeon)).toEqual([false, true]);
-        expect(has(open)).toEqual([true, false]);
+        expect(has(open)).toEqual([false, true]);
+    });
+
+    it('MM-122: a room that only stands in for the temple the other way up is on no floor, nor what it lists', () => {
+        const chest = { id: 0x6, x: 650, y: 0, z: 50, rotX: 0, rotZ: 0, params: 0x8a };
+        const listed = (r: number): SceneData => ({ ...data, actors: new Map([...data.actors, [r, [chest]]]) });
+        const chests = (r: number) =>
+            build('mm', 'stone_tower_temple', listed(r)).flatMap(l => l.layer.landmarks.filter(p => p.id === 'chest_10'));
+        expect(build('mm', 'stone_tower_temple').map(l => l.plan.rooms)).toEqual([[4, 7], [0, 1, 2, 3]]);
+        expect(build('mm', 'woodfall_temple').map(l => l.plan.rooms)).toEqual([[4, 5, 6, 7], [0, 1, 2, 3]]);
+        expect(chests(1)).toHaveLength(1);
+        expect(chests(5)).toEqual([]);
     });
 
     it('has no fog in a place whose rooms the game keeps no record of', () => {

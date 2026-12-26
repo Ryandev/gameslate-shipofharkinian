@@ -11,6 +11,9 @@ export interface ExitName extends Pick<MapLandmark, 'revealWhen' | 'hiddenWhen'>
     label: string;
 }
 
+/** Where a way out's pin stands, and the cell of the rooms it is in, where they can be told. */
+export type WayOutPlace = Pick<MapLandmark, 'world' | 'cell'>;
+
 /* polygons of one exit nearer than this are one way out: a doorway is often cut in several */
 const SAME_WAY_OUT = 100;
 
@@ -102,22 +105,35 @@ export function waysOutByExit(col: Collision): Array<[exit: number, ways: Vec3[]
 export function exitPins(
     col: Collision,
     exits: readonly number[],
-    { nameOf, rooms }: { nameOf: (entrance: number) => ExitName; rooms: WayOutRooms },
+    {
+        nameOf,
+        rooms,
+        walked = () => true,
+    }: {
+        /** by where it leads, and where it is */
+        nameOf: (entrance: number, at: WayOutPlace) => ExitName;
+        rooms: WayOutRooms;
+        walked?: (exit: number) => boolean;
+    },
 ): MapLandmark[] {
     return waysOutByExit(col).flatMap(([exit, ways]) => {
+        if (!walked(exit)) return [];
         const entrance = exits[exit - 1];
         if (entrance === undefined) throw new Error(`exit ${exit} is not in the exit list`);
-        const { label, revealWhen, hiddenWhen } = nameOf(entrance);
         return ways.map((pts, i): MapLandmark => {
             const inRooms = roomsOfWayOut(pts, rooms);
+            const at: WayOutPlace = {
+                world: [mean(pts, p => p.x), mean(pts, p => p.y), mean(pts, p => p.z)],
+                ...(inRooms.length > 0 ? { cell: cellId(inRooms) } : {}),
+            };
+            const { label, revealWhen, hiddenWhen } = nameOf(entrance, at);
             return {
                 id: i === 0 ? `ex_${exit}` : `ex_${exit}_${i + 1}`,
                 label,
-                world: [mean(pts, p => p.x), mean(pts, p => p.y), mean(pts, p => p.z)],
                 kind: 'exit',
                 ...(revealWhen ? { revealWhen } : { spoilerFree: true }),
                 ...(hiddenWhen ? { hiddenWhen } : {}),
-                ...(inRooms.length > 0 ? { cell: cellId(inRooms) } : {}),
+                ...at,
             };
         });
     });

@@ -195,6 +195,7 @@ describe("MM-63: Twinmold's sand", () => {
                 sceneKey: 'Z2_INISIE_BS',
                 shapes: [{ tris: level([0, 50], [0, 50], 40), texel: ROCK }],
                 more: shapeFiles([{ tris: GROUND, texel: [200, 180, 120] }], () => list),
+                actors: [{ id: 0x12a, pos: [25, 40, 25], params: 0 }],
             },
             'mm',
             'twinmolds_lair',

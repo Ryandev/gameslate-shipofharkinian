@@ -105,6 +105,13 @@ function mustRead(base: O2rArchive, path: string): Uint8Array {
     return bytes;
 }
 
+/**
+ * Rooms a scene lists that no one can be in: Stone Tower Temple's two scenes each keep a flat scrap where
+ * the other way up has a room, behind no door, with that room's chests still listed.
+ */
+const STAND_IN_ROOMS: Readonly<Record<string, readonly number[]>> = { Z2_INISIE_N: [5, 6, 11], Z2_INISIE_R: [7, 9] };
+export const standInRooms = (sceneKey: string): ReadonlySet<number> => new Set(STAND_IN_ROOMS[sceneKey]);
+
 /** Undefined when the archive has no such scene. */
 export function readSceneData(
     base: O2rArchive,

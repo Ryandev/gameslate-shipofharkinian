@@ -9,7 +9,7 @@ import { fairiesHereCounter, MM_TEMPLES, templeRows, type Find, type Temple } fr
  * of Time clears the flags, as it empties the count.
  */
 
-type Told = Pick<Find, 'name' | 'where' | 'needItems'>;
+type Told = Pick<Find, 'name' | 'where' | 'needItems' | 'roomOnly'>;
 
 /** Finds of one scene: in a chest, or by its collectible or switch flag. */
 const findsIn = (scene: number) => ({
@@ -286,19 +286,23 @@ const STONE_TOWER: Find[] = [
     }),
     stoneTower.chest(15, {
         name: 'Mirror room: middle',
+        roomOnly: 'upright',
         where: 'Temple the right way up. Turn the light onto the sun on the wall, mirror by mirror, or hit it with a Light Arrow, and the chest appears.',
     }),
     stoneTower.chest(11, {
         name: 'Mirror room: right side',
+        roomOnly: 'upright',
         where: 'Temple the right way up. Behind a sun block on the right: clear it with turned light or a Light Arrow.',
     }),
     stoneTower.chest(25, {
         name: 'Lava and updraughts: ledge',
+        roomOnly: 'upright',
         where: 'Temple the right way up. Ride the updraughts to the ledge by Deku Flower.',
         needItems: ['deku_mask'],
     }),
     stoneTower.chest(13, {
         name: 'Lava and updraughts: cage',
+        roomOnly: 'upright',
         where: 'Temple the right way up. It is shut in until the switch down in the lava is pressed, and only a Goron can stand there.',
         needItems: ['goron_mask'],
     }),

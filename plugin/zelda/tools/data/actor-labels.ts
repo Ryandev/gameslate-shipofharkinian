@@ -150,6 +150,7 @@ export const MM_ENEMY_ACTOR_LABELS: ReadonlyMap<number, string> = new Map([
     [0x0109, 'Dragonfly'],
     [0x0113, 'Garo'],
     [0x0115, 'Igos du Ikana'],
+    [0x012c, 'Wart'],
     [0x0144, 'Snapper'],
     [0x014a, 'Chuchu'],
     [0x014b, 'Desbreko'],
