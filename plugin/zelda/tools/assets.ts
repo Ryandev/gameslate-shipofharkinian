@@ -33,6 +33,7 @@ import { paintedScene, standsIn } from './backdrop.js';
 import { DrawnGround, floorsApart, withoutLids, type Apart } from './scene-ground.js';
 import { SceneGrid } from './scene-grid.js';
 import { sceneryOf } from './scenery.js';
+import { roomBeforeLair, withoutRoomBefore } from './lair.js';
 import { withoutLight } from './way-out-light.js';
 
 /*
@@ -147,7 +148,12 @@ interface WholeScene extends Apart {
  * floor, whose rooms hold no such scenery */
 function wholeSceneOf(resources: ZeldaResources, sceneKey: string, data: SceneData, map: LocationMap): WholeScene | undefined {
     if (map.layers.length !== 1) return undefined;
-    const drawn = drawnBatches(resources, layerTask(sceneKey, map, 0), data.collision);
+    const task = layerTask(sceneKey, map, 0);
+    const all = drawnBatches(resources, task, data.collision);
+    const before = roomBeforeLair(map, data);
+    const drawn = before === undefined
+        ? all
+        : withoutRoomBefore(all, drawnBatches(resources, { ...task, rooms: [before] }, data.collision), data);
     if (!drawn.length) return undefined;
     /* stand-ins have no lids to tell: nothing in them is drawn as the game shows it */
     if (standsIn(drawn)) return { data, drawn, lids: [], aloft: [] };

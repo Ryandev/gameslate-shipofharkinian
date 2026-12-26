@@ -321,3 +321,7 @@
 - **OOT-125** The daylight a dark place ends in (white at its doorway, or on the floor under the hole Link fell
   through) isn't on its detailed map: the floor is, right up to the way out. _(a player's-eye review, 2026-12-26: "a bright
   white block" at the Deku Tree's exit)_
+- **OOT-126** A boss's lair shows the floor before the boss's door and nothing of the room round it, which nobody can
+  walk: on the detailed map as on the outline. The lair's own room is drawn whole, and so is the scenery of every
+  other place. _(a player's-eye review, 2026-12-26: a slab under the exit in Gohma's Lair, a strip of lava and brick beside
+  Volvagia's)_
