@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { decodeSohSnapshot } from './decode.js';
 import { waterTempleSnapshot } from './fixtures/snapshots.js';
-import { SOH_BUILDS } from './offsets.js';
+import { SOH_BEATEN_KINDS, SOH_BUILDS } from './offsets.js';
 import {
     EVENT_CHK_INF_WORDS,
     GANONS_TOWER_SCENE,
@@ -60,6 +60,13 @@ describe('OOT-29: the offsets of each Ship of Harkinian version', () => {
         expect(saveBytes).toBeLessThanOrEqual(probe.get('sizeof_SaveContext') ?? 0);
         expect(playBytes).toBeLessThanOrEqual(probe.get('sizeof_PlayState') ?? 0);
         expect(actor.bytes).toBeLessThanOrEqual(probe.get('sizeof_Actor') ?? 0);
+    });
+
+    it.each(builds)('OOT-136: $version counts each kind of enemy where our table says, one u32 each', b => {
+        const probe = probed(b.version);
+        expect(SOH_BEATEN_KINDS.map(kind => probe.get(`beaten_${kind}`))).toEqual(SOH_BEATEN_KINDS.map((_, i) => i));
+        expect(probe.get('width_beatenCount')).toBe(4);
+        expect(SOH_BEATEN_KINDS.length).toBeLessThanOrEqual(probe.get('count_beatenCounts') ?? 0);
     });
 
     /* gSaveContext's size in each soh.elf's own symbol table */

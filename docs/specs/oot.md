@@ -363,6 +363,10 @@
   Each ticks by the event the game sets, once the maps are built with this version. _(with OOT-133)_
 - **OOT-135** Whoever a step names is called the same on the Map's pin as the live person is, so the mark on where Next is
   goes to the one who stands there and never to both. _(the coordinator, 2026-12-26: the core matches the two by name)_
+- **OOT-136** Which enemies this file has beaten is Ship of Harkinian's own count of each kind, read from the save with the
+  rest: where it is kept is the compiler's answer for each supported version, a sample whose counts can't be read is
+  dropped, and a build that doesn't read them says so, never that none were beaten. _(the lead, 2026-12-26: Ref's enemies
+  are to be named by the game's own record)_
 - **OOT-140** Ref is the game's manual, page by page: Story, Characters, Controls, Songs, Items, Enemies (once the game
   has its list), Quest status, In dungeons, Secrets, and Child and adult, which isn't named until the Master Sword is
   pulled. Songs is there from the first song, not a page of "?" before it. All that Ref said before is on one of them. _(the core's docs/specs/ref-manual.md, 2026-12-26)_

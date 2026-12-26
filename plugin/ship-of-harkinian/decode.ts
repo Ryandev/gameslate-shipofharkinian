@@ -21,6 +21,7 @@ import {
     listIsTrue,
     smallKeysFound,
 } from './catalogue/keys.js';
+import { BEATEN_SET, FOES_COUNTED_FLAG, WORLD_AREAS_SET } from './foe-records.js';
 import { BOSS_DUNGEONS, findDungeonScene, HEART_CONTAINER_FLAG, HEARTS_AT_THE_START, lairScene } from './dungeons.js';
 import { OOT_ITEM_IDS, OOT_QUEST_BITS, OOT_SCENE_IDS } from './ids.js';
 
@@ -63,6 +64,10 @@ export interface SohRawSnapshot {
     sceneClear?: number[];
     /** builds that know where to look: each scene's rooms entered, one bit a room */
     roomsEntered?: number[];
+    /** builds that know where to look: gSaveContext.worldMapAreaData, a bit for each area of the world map been to */
+    worldAreas?: number;
+    /** builds that know where to look: how many of each kind of enemy this file has beaten */
+    beatenCounts?: number[];
     /** each dungeon's Boss Key, Compass and Map bits */
     dungeonItems?: number[];
     /** gSaveContext.isDoubleDefenseAcquired (the last Great Fairy's gift). */
@@ -250,6 +255,7 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
         ...trialFlags(snap.eventChkInf),
         master_quest: questFields(snap.questId).difficulty === 'master_quest',
         givers_read: snap.itemGetInf !== undefined,
+        [FOES_COUNTED_FLAG]: snap.beatenCounts !== undefined,
         things_moved: isMoved(snap),
         hearts_counted: heartsFromPieces(snap).heartsFromPieces !== undefined,
         /* the Great Fairies on the mountain and in its crater: the meter, then its second half
@@ -368,6 +374,12 @@ function wordsToBytes(words: number[]): number[] {
 const shortsToBytes = (words: number[]): number[] =>
     words.flatMap(w => [w & 0xff, (w >>> 8) & 0xff]);
 
+/** One bit each, the first the lowest of the first byte. */
+const bitsOf = (on: readonly boolean[]): number[] =>
+    Array.from({ length: Math.ceil(on.length / 8) }, (_, byte) =>
+        on.slice(byte * 8, byte * 8 + 8).reduce((sum, set, bit) => sum | (set ? 1 << bit : 0), 0),
+    );
+
 /**
  * v2 flag sets. `chests` / `collect` are every scene's SavedSceneFlags word flattened, 4 bytes per
  * scene: chest flag f of scene n is byte n*4 + (f >> 3), mask 1 << (f & 7). A set is only present
@@ -381,6 +393,8 @@ function buildFlagSets(snap: SohRawSnapshot): Record<string, number[]> {
     if (snap.sceneClear) sets['clears'] = wordsToBytes(snap.sceneClear);
     if (snap.roomsEntered) sets[ROOMS_ENTERED_SET] = wordsToBytes(snap.roomsEntered);
     if (snap.dungeonItems) sets[DUNGEON_ITEMS_SET] = snap.dungeonItems;
+    if (snap.worldAreas !== undefined) sets[WORLD_AREAS_SET] = wordsToBytes([snap.worldAreas]);
+    if (snap.beatenCounts) sets[BEATEN_SET] = bitsOf(snap.beatenCounts.map(n => n > 0));
     if (snap.sceneCollect) sets['collect'] = wordsToBytes(snap.sceneCollect);
     if (snap.itemGetInf) {
         sets['itemGetInf'] = shortsToBytes(snap.itemGetInf);

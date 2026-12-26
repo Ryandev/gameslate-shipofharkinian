@@ -81,13 +81,39 @@ export const SOH_CONTROL_9_1_2 = {
     transTriggerStart: 0x14,
 } as const;
 
+/**
+ * What SoH counts each enemy beaten under (its CountIDs COUNT_ENEMIES_DEFEATED_*, from 0), in that order: the
+ * same in both versions by the probe.
+ */
+export const SOH_BEATEN_KINDS = [
+    'ANUBIS', 'ARMOS', 'ARWING', 'BARI', 'BEAMOS', 'BIG_OCTO', 'BIRI', 'BUBBLE_GREEN', 'BUBBLE_BLUE',
+    'BUBBLE_WHITE', 'BUBBLE_RED', 'BUSINESS_SCRUB', 'DARK_LINK', 'DEAD_HAND', 'DEKU_BABA', 'DEKU_BABA_BIG',
+    'DEKU_SCRUB', 'DINOLFOS', 'DODONGO', 'DODONGO_BABY', 'DOOR_TRAP', 'FLARE_DANCER', 'FLOORMASTER',
+    'FLYING_POT', 'FLOOR_TILE', 'FREEZARD', 'GERUDO_THIEF', 'GIBDO', 'GOHMA_LARVA', 'GUAY', 'IRON_KNUCKLE',
+    'IRON_KNUCKLE_NABOORU', 'KEESE', 'KEESE_FIRE', 'KEESE_ICE', 'LEEVER', 'LEEVER_BIG', 'LIKE_LIKE',
+    'LIZALFOS', 'MAD_SCRUB', 'MOBLIN', 'MOBLIN_CLUB', 'OCTOROK', 'PARASITIC_TENTACLE', 'PEAHAT',
+    'PEAHAT_LARVA', 'POE', 'POE_BIG', 'POE_COMPOSER', 'POE_SISTERS', 'REDEAD', 'SHABOM', 'SHELLBLADE',
+    'SKULLTULA', 'SKULLTULA_BIG', 'SKULLTULA_GOLD', 'SKULLWALLTULA', 'SKULL_KID', 'SPIKE', 'STALCHILD',
+    'STALFOS', 'STINGER', 'TAILPASARAN', 'TEKTITE_BLUE', 'TEKTITE_RED', 'TORCH_SLUG', 'WALLMASTER',
+    'WITHERED_DEKU_BABA', 'WOLFOS', 'WOLFOS_WHITE',
+] as const;
+export type SohBeatenKind = (typeof SOH_BEATEN_KINDS)[number];
+
 /* Read only where verified (OotBuild.extras): the switch and room-clear words, saved and live, and
  * the double defense byte. offsetof from tools/probes/probe-soh.c against SoH's headers at 9.1.2
  * (0dc6989), on 2026-12-09; the same run reproduced sizeof(SaveContext) 138240, sceneFlags 0xec
  * (stride 0x1c), bgsFlag 0x3e and the live chest/collect words 0x2350/0x235c above. The
- * rooms entered: the same probe on 2026-12-23. */
+ * rooms entered: the same probe on 2026-12-23. The areas on the world map and SoH's own counts of the
+ * enemies beaten: the same probe on 2026-12-26, which gave every earlier number again. */
 export const SOH_EXTRAS_9_1_2 = {
-    save: { sceneFlagsSwitch: 0x4, sceneFlagsClear: 0x8, sceneFlagsRooms: 0x14, isDoubleDefenseAcquired: 0x3d },
+    save: {
+        sceneFlagsSwitch: 0x4,
+        sceneFlagsClear: 0x8,
+        sceneFlagsRooms: 0x14,
+        isDoubleDefenseAcquired: 0x3d,
+        worldMapAreaData: 0xf50,
+        beatenCounts: 0x217fc,
+    },
     play: { actorFlagsSwitch: 0x2340, actorFlagsClear: 0x2354 },
 } as const;
 
@@ -101,6 +127,11 @@ export const SOH_EXTRAS_9_1_2 = {
 export const SOH_OFFSETS_9_3_3 = {
     ...SOH_OFFSETS_9_1_2,
     save: { ...SOH_OFFSETS_9_1_2.save, shipQuestId: 0x21b68 },
+} as const;
+/* the counts moved too, by the probe of 2026-12-26 */
+export const SOH_EXTRAS_9_3_3 = {
+    ...SOH_EXTRAS_9_1_2,
+    save: { ...SOH_EXTRAS_9_1_2.save, beatenCounts: 0x2186c },
 } as const;
 
 /*
@@ -132,7 +163,7 @@ export interface SohBuild {
     region: string;
     offsets: typeof SOH_OFFSETS_9_1_2 | typeof SOH_OFFSETS_9_3_3;
     control: typeof SOH_CONTROL_9_1_2;
-    extras: typeof SOH_EXTRAS_9_1_2;
+    extras: typeof SOH_EXTRAS_9_1_2 | typeof SOH_EXTRAS_9_3_3;
     enemyHealth: typeof SOH_ENEMY_HEALTH_9_1_2 | typeof SOH_ENEMY_HEALTH_9_3_3;
 }
 
@@ -158,7 +189,7 @@ export const SOH_BUILDS: ReadonlyMap<string, SohBuild> = new Map<string, SohBuil
             offsets: SOH_OFFSETS_9_3_3,
             /* the probe gave 9.1.2's numbers for every one of these */
             control: SOH_CONTROL_9_1_2,
-            extras: SOH_EXTRAS_9_1_2,
+            extras: SOH_EXTRAS_9_3_3,
             enemyHealth: SOH_ENEMY_HEALTH_9_3_3,
         },
     ],

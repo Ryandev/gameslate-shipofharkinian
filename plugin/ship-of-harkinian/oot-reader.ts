@@ -80,7 +80,16 @@ export interface OotControl {
 /** Reads verified for some builds only (SoH): without them the fields are left out, so the flags
  * they feed read unknown, not false. */
 export interface OotExtras {
-    save: { sceneFlagsSwitch: number; sceneFlagsClear: number; sceneFlagsRooms: number; isDoubleDefenseAcquired: number };
+    save: {
+        sceneFlagsSwitch: number;
+        sceneFlagsClear: number;
+        sceneFlagsRooms: number;
+        isDoubleDefenseAcquired: number;
+        worldMapAreaData: number;
+        /** the port's own count of each kind of enemy beaten, a u32 a kind, past the block read as the save */
+        beatenCounts: number;
+    };
+    beatenKinds: number;
     play: { actorFlagsSwitch: number; actorFlagsClear: number };
 }
 
@@ -315,7 +324,7 @@ function saveExtras(
     b: OotBuild,
     save: Bytes,
     f: Fields,
-): Pick<Snapshot, 'ganonsTowerItems' | 'doubleDefense' | 'roomsEntered' | 'dungeonItems'> {
+): Pick<Snapshot, 'ganonsTowerItems' | 'doubleDefense' | 'roomsEntered' | 'dungeonItems' | 'worldAreas'> {
     const x = b.extras;
     const O = b.save;
     return {
@@ -331,9 +340,18 @@ function saveExtras(
                       SAVED_SCENES,
                       O.sceneFlagsStride,
                   ),
+                  worldAreas: f.u32(x.save.worldMapAreaData),
               }
             : {}),
     };
+}
+
+/** How many of each kind of enemy this file has beaten, where the port counts them. */
+function beatenCounts(reader: SampleMemory, b: OotBuild, saveAt: bigint): Pick<Snapshot, 'beatenCounts'> {
+    const x = b.extras;
+    if (!x) return {};
+    const counts = readAt(reader, saveAt + BigInt(x.save.beatenCounts), x.beatenKinds * 4, b.actor.platform);
+    return { beatenCounts: words(i => counts.u32(i), 0, x.beatenKinds, 4) };
 }
 
 function dungeonFields(
@@ -416,6 +434,7 @@ function readSnapshot(
         ...sceneFlagWords(b, f, sceneNum, live),
         ...spawnFlagWords(b, f, sceneNum, live),
         ...saveExtras(b, save, f),
+        ...beatenCounts(reader, b, loc.saveAt),
         ...dungeonFields(b, save, sceneNum),
         pos: live.pos,
         yawU16: live.yawU16,

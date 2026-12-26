@@ -2,7 +2,7 @@ import type { GamePlugin } from '@gameslate/sdk/plugin';
 import { MIN_HEAP_POINTER, PC_X64, readPtrAt } from '../zelda/live.js';
 import { findPortGlobals } from '../zelda/sample.js';
 import { createOotSession, type OotBuild } from './oot-reader.js';
-import { SOH_BUILDS, type SohBuild } from './offsets.js';
+import { SOH_BEATEN_KINDS, SOH_BUILDS, type SohBuild } from './offsets.js';
 
 export const readerBuild = (b: SohBuild): OotBuild => ({
     save: b.offsets.save,
@@ -11,7 +11,7 @@ export const readerBuild = (b: SohBuild): OotBuild => ({
     saveBytes: 0x1430,
     playBytes: 0x21100,
     control: b.control,
-    extras: b.extras,
+    extras: { ...b.extras, beatenKinds: SOH_BEATEN_KINDS.length },
     enemyHealth: { ...b.enemyHealth, healthAt: b.offsets.actor.health },
 });
 

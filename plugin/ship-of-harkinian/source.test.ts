@@ -5,13 +5,17 @@ import { ootChestCollectedBy, ootDungeonMapHeld, ootRoomClearedBy, ootRoomEntere
 import { failReadsInTurn } from '../zelda/failed-reads.js';
 import { fakeNotes, type FakeNote } from '../zelda/fake-notes.js';
 import {
+    SOH_BEATEN_KINDS,
     SOH_BUILDS,
     SOH_CONTROL_9_1_2 as C,
     SOH_ENEMY_HEALTH_9_1_2,
     SOH_EXTRAS_9_1_2 as X,
+    SOH_EXTRAS_9_3_3 as XN,
     SOH_OFFSETS_9_1_2 as O,
     SOH_OFFSETS_9_3_3 as N,
+    type SohBeatenKind,
 } from './offsets.js';
+import { beaten, FOES_COUNTED_FLAG, worldAreaReached } from './foe-records.js';
 import { shipOfHarkinianPlugin } from './source.js';
 
 /*
@@ -149,6 +153,25 @@ describe('Ship of Harkinian: each version by its own offsets (OOT-29)', () => {
         if (!state) throw new Error('no state');
         expect(state).toMatchObject({ variant, counters: { rupees: 77 } });
         expect(evaluate(ootChestCollectedBy(2, 3), state)).toBe('met');
+    });
+
+    /* each version's place holds a different kind, so the answer tells which was read */
+    it.each([
+        ['9.1.2', SOH_9_1_2, ['ANUBIS']],
+        ['9.3.3', SOH_9_3_3, ['WOLFOS_WHITE']],
+    ])('OOT-136: reads %s’s own counts of the enemies beaten', (_, buildId, expected) => {
+        const { v, memory } = process64(buildId);
+        const at = (from: number, kind: SohBeatenKind) => SAVE + from + SOH_BEATEN_KINDS.indexOf(kind) * 4;
+        /* past a byte: the count is a whole u32 */
+        v.setUint32(at(X.save.beatenCounts, 'ANUBIS'), 0x100, true);
+        v.setUint32(at(XN.save.beatenCounts, 'WOLFOS_WHITE'), 1, true);
+        v.setUint32(SAVE + 0xf50, 1 << 10, true);
+        const state = shipOfHarkinianPlugin.createSession(memory)?.poll();
+        if (!state) throw new Error('no state');
+        expect(SOH_BEATEN_KINDS.filter(k => evaluate(beaten(k), state) !== 'unmet')).toEqual(expected);
+        const areas = Array.from({ length: 22 }, (__, bit) => bit);
+        expect(areas.filter(bit => evaluate(worldAreaReached(bit), state) !== 'unmet')).toEqual([10]);
+        expect(state.flags?.[FOES_COUNTED_FLAG]).toBe(true);
     });
 
     it("drops the sample when the quest can't be read, rather than call it the plain game", () => {
@@ -345,9 +368,9 @@ describe.each([
 });
 
 describe.each([
-    ['9.1.2', SOH_9_1_2, O.save.shipQuestId],
-    ['9.3.3', SOH_9_3_3, N.save.shipQuestId],
-])('OOT-39: a failed read in %s', (_, buildId, questIdAt) => {
+    ['9.1.2', SOH_9_1_2, O.save.shipQuestId, X.save.beatenCounts],
+    ['9.3.3', SOH_9_3_3, N.save.shipQuestId, XN.save.beatenCounts],
+])('OOT-39, OOT-136: a failed read in %s', (_, buildId, questIdAt, countsAt) => {
     const LINK = 0x68000;
     const actorAt = (i: number) => 0x69000 + i * 0x800;
     /* the live scene; the save's own scene is the tower */
@@ -412,7 +435,7 @@ describe.each([
         const flags = [actorFlagsChest, actorFlagsCollect, X.play.actorFlagsSwitch, X.play.actorFlagsClear];
         expect(addresses).toEqual(
             expect.arrayContaining([
-                ...[SAVE, SAVE + questIdAt, PLAY_PTR, LINK].map(at),
+                ...[SAVE, SAVE + questIdAt, SAVE + countsAt, PLAY_PTR, LINK].map(at),
                 ...[...inPlay, ...flags, C.play.transitionTrigger].map(off => at(PLAY + off)),
                 ...Object.values(C.player).map(off => at(LINK + off)),
                 ...[0, 1, 2, 3, 4].map(i => at(actorAt(i))),
@@ -441,7 +464,7 @@ describe.each([
         const { v, memory } = busy();
         v.setBigUint64(PLAY_PTR, 0n, true);
         const { addresses, notDropped } = failReadsInTurn(shipOfHarkinianPlugin, memory);
-        expect(addresses).toEqual([PLAY_PTR, SAVE, SAVE + questIdAt].map(at));
+        expect(addresses).toEqual([PLAY_PTR, SAVE, SAVE + questIdAt, SAVE + countsAt].map(at));
         expect(notDropped).toEqual([]);
     });
 
