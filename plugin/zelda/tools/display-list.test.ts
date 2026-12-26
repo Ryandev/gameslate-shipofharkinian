@@ -228,19 +228,22 @@ describe('the environment colour', () => {
         expect(ramp(ARMOUR)).toEqual([{ dark: [10, 20, 100], bright: [255, 0, 51] }]);
         expect(ramp(TEXTURE_FIRST)).toEqual([{ dark: black, bright: [10, 20, 100] }]);
         expect(ramp(PRODUCT_LAST)).toEqual([{ dark: black, bright: [10, 20, 100] }]);
-        expect([PLAIN, SECOND_TEXTURE, DIFFERENCE].map(ramp)).toEqual([[null], [null], [null]]);
+        expect(ramp(PLAIN)).toEqual([{ dark: black, bright: [255, 0, 51] }]);
+        expect([SECOND_TEXTURE, DIFFERENCE].map(ramp)).toEqual([[null], [null]]);
         /* and as it was before, until something sets the colour */
         expect(ramps({ [DL_A]: drawing(CLOTHES) })).toEqual([null]);
     });
 
-    it("MM-22: colours a Bomber's cap by the primitive colour his code gives, until the list sets its own", () => {
+    it("MM-22: colours a texture by the primitive colour, whether the list or the actor's code sets it", () => {
         const given = { prim: [132, 0, 0] } as const;
         const capThen = (...after: number[][]) =>
             ramps({ [DL_A]: drawing(PLAIN, setPrim(255, 0, 0), call(10), ...after) }, { materials: { 10: given } });
         expect(capThen()).toEqual([{ dark: black, bright: given.prim }]);
-        expect(capThen(setPrim(255, 255, 255))).toEqual([null]);
-        /* a list's own is left out, and the environment's stays as it was set */
-        expect(ramps({ [DL_A]: drawing(PLAIN, setPrim(255, 0, 0)) })).toEqual([null]);
+        /* the list's own, set after the code's or alone (a ReDead's skin); neither leaves the texture as it is */
+        expect(capThen(setPrim(1, 2, 3))).toEqual([{ dark: black, bright: [1, 2, 3] }]);
+        expect(ramps({ [DL_A]: drawing(PLAIN, setPrim(255, 0, 0)) })).toEqual([{ dark: black, bright: [255, 0, 0] }]);
+        expect(ramps({ [DL_A]: drawing(PLAIN) })).toEqual([null]);
+        /* the code's leaves the environment's as it was set */
         const lists = { [DL_A]: drawing(CLOTHES, setEnv(1, 2, 3), call(10)) };
         expect(ramps(lists, { materials: { 10: given } })).toEqual([{ dark: black, bright: [1, 2, 3] }]);
     });

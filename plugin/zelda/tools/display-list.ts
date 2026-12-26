@@ -53,8 +53,8 @@ interface DrawState {
     uls: number;
     ult: number;
     prim: [number, number, number, number];
-    /** the actor's code set the primitive colour, not the list (`combineOf`'s 'prim') */
-    primGiven: boolean;
+    /** a list or the actor's code set the primitive colour: until then `prim` is only a stand-in */
+    primSet: boolean;
     /** the environment colour, null until a list or the actor's code sets it */
     env: Rgb | null;
     combine: Combine;
@@ -117,7 +117,7 @@ function freshState(model: ActorModel, matrix: Mat4, env: Rgb | null): DrawState
         uls: 0,
         ult: 0,
         prim: [240, 240, 240, 255],
-        primGiven: false,
+        primSet: false,
         env,
         combine: 'plain',
     };
@@ -127,7 +127,7 @@ function setColour(st: DrawState, { env, prim }: Colour): void {
     if (env) st.env = env;
     if (!prim) return;
     st.prim = [...prim, 255];
-    st.primGiven = true;
+    st.primSet = true;
 }
 
 function walkList(w: Walk, dl: string, depth: number, visited: Set<string>): void {
@@ -222,9 +222,8 @@ const [A_B_ZERO, C_ZERO, D_ZERO] = [8, 16, 7];
  * on (Dark Link's eyes, a Gohma Larva's). Any other use, such as a second texture's, is drawn as the
  * texture alone.
  *
- * A texture times the primitive colour alone ('prim') is a Bomber's cap: red for number one, by a list
- * his code puts on a segment. It's drawn so only where the code gives the colour; one a list sets itself
- * (a guard's spear, a ReDead's skin) is still left out, which draws those parts too white.
+ * A texture times the primitive colour alone ('prim') is a guard's spear or a ReDead's skin, by the list's
+ * own colour, and a Bomber's cap, by the one his code puts on a segment.
  */
 function combineOf(w0: number, w1: number): Combine {
     const cycles = [
@@ -254,8 +253,8 @@ function combineOf(w0: number, w1: number): Combine {
 }
 
 /* the colours a triangle's texture runs between, black texel to white; null when it's drawn plain */
-function rampOf({ env, combine, prim: [r, g, b], primGiven }: DrawState): Triangle['ramp'] {
-    if (combine === 'prim') return primGiven ? { dark: [0, 0, 0], bright: [r, g, b] } : null;
+function rampOf({ env, combine, prim: [r, g, b], primSet }: DrawState): Triangle['ramp'] {
+    if (combine === 'prim') return primSet ? { dark: [0, 0, 0], bright: [r, g, b] } : null;
     if (!env || combine === 'plain' || combine === 'other') return null;
     if (combine === 'blend') return { dark: env, bright: [r, g, b] };
     const black: Rgb = [0, 0, 0];
@@ -302,7 +301,7 @@ const COMMANDS: Partial<Record<number, (w: Walk, cmd: Command) => void>> = {
     },
     0xfa: ({ st }, { w1 }) => {
         st.prim = [(w1 >>> 24) & 0xff, (w1 >>> 16) & 0xff, (w1 >>> 8) & 0xff, w1 & 0xff];
-        st.primGiven = false;
+        st.primSet = true;
     },
     0xfb: ({ st }, { w1 }) => {
         st.env = [(w1 >>> 24) & 0xff, (w1 >>> 16) & 0xff, (w1 >>> 8) & 0xff];
