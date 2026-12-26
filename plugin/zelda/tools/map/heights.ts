@@ -144,6 +144,16 @@ export function feetOf(floors: readonly Triangle[], ends: readonly Segment[], st
     });
 }
 
+/** The most a line climbs before the next one starts: less than the app's reach for a line near Link. */
+export const CLIMB_MAX = 40;
+
+/* a sloping end as lines one above the other, so only the stretch at Link's height is drawn, and not
+ * the whole side of a hill he is level with one end of */
+function byHeight([a, b]: Segment): Segment[] {
+    const parts = Math.max(1, Math.ceil(Math.abs(b.y - a.y) / CLIMB_MAX));
+    return Array.from({ length: parts }, (_, i): Segment => [between(a, b, i / parts), between(a, b, (i + 1) / parts)]);
+}
+
 const onMap = (affine: Affine, p: Vec3): Point => [toU(affine, p.x), toV(affine, p.z)];
 
 /**
@@ -160,7 +170,7 @@ export function heightsOf(
         const beds = g.beds ?? [];
         const all = [...g.floors, ...beds];
         /* the shore is an end of the dry floor, though the ground goes on under the water */
-        const sides = [...floorEnds(g.floors, stretch), ...floorEnds(all, stretch, beds)];
+        const sides = [...floorEnds(g.floors, stretch), ...floorEnds(all, stretch, beds)].flatMap(byHeight);
         const feet = feetOf(all, sides, stretch);
         return sides.map((side, i) => ({ cell: g.cell, side, foot: feet[i] ?? Math.min(side[0].y, side[1].y) }));
     });
