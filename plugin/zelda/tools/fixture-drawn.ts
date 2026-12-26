@@ -26,7 +26,24 @@ export interface FixtureShape {
     /** its texture's first texel, when another colour */
     corner?: [number, number, number];
     plain?: [number, number, number];
+    /** the commands it is drawn by, before its colour: a render mode, a combiner */
+    drawnBy?: readonly number[];
+    /** its primitive colour's alpha */
+    alpha?: number;
 }
+
+type Inputs = readonly [a: number, b: number, c: number, d: number];
+/** The colour combiner's command (gDPSetCombineLERP): two cycles of the colour's inputs, and of the alpha's. */
+export const combine = (colour: readonly [Inputs, Inputs], alpha: readonly [Inputs, Inputs]): number[] => {
+    const [[a0, b0, c0, d0], [a1, b1, c1, d1]] = colour;
+    const [[e0, f0, g0, h0], [e1, f1, g1, h1]] = alpha;
+    return [
+        (0xfc000000 | (a0 << 20) | (c0 << 15) | (e0 << 12) | (g0 << 9) | (a1 << 5) | c1) >>> 0,
+        ((b0 << 28) | (b1 << 24) | (e1 << 21) | (g1 << 18) | (d0 << 15) | (f0 << 12) | (h0 << 9) | (d1 << 6) | (f1 << 3) | h1) >>> 0,
+    ];
+};
+/** The render mode's command (gDPSetRenderMode) with these bits. */
+export const renderMode = (bits: number): number[] => [0xe200001c, bits];
 
 export interface FixtureFloor {
     tris: readonly FixtureTriangle[];
@@ -43,6 +60,7 @@ export interface DrawnScene {
     exits?: readonly number[];
     cameras?: FixtureCollision['cameras'];
     cameraWords?: FixtureCollision['cameraWords'];
+    waterBoxes?: FixtureCollision['waterBoxes'];
     /** the room's painted pictures, each a JPEG */
     pictures?: readonly Uint8Array[];
     /** more files, by archive path */
@@ -87,11 +105,12 @@ function textureFile([r, g, b]: readonly [number, number, number], corner = [r, 
 }
 
 /** A display list drawing whole triangles from one vertex file. */
-export function listFile(vertices: string, triangles: number, look: { texture?: string; plain?: FixtureShape['plain'] }): Uint8Array {
+export function listFile(vertices: string, triangles: number, look: { texture?: string } & Pick<FixtureShape, 'plain' | 'drawnBy' | 'alpha'>): Uint8Array {
     const words: number[] = [];
     if (look.texture) words.push(0x20000000, 0, ...lusCrc64Halves(look.texture), 0xf3000000, 0);
     const [r, g, b] = look.plain ?? [255, 255, 255];
-    words.push(0xfa000000, ((r << 24) | (g << 16) | (b << 8) | 255) >>> 0);
+    words.push(...(look.drawnBy ?? []));
+    words.push(0xfa000000, ((r << 24) | (g << 16) | (b << 8) | (look.alpha ?? 255)) >>> 0);
     for (let i = 0; i < triangles; i++) {
         words.push(0x32000000 | (3 << 12) | 6, i * 3 * VERTEX_BYTES, ...lusCrc64Halves(vertices));
         words.push(0x05000204, 0);
@@ -105,11 +124,11 @@ export function listFile(vertices: string, triangles: number, look: { texture?: 
 /** Shapes as files: `name` gives each its display list's path. */
 export function shapeFiles(shapes: readonly FixtureShape[], name: (i: number) => string): Record<string, Uint8Array> {
     const files: Record<string, Uint8Array> = {};
-    shapes.forEach(({ tris, texel, corner, plain }, i) => {
+    shapes.forEach(({ tris, texel, corner, plain, drawnBy, alpha }, i) => {
         const [list, vertices, texture] = [name(i), name(i).replace(/DL(?=_|$)/, 'Vtx'), `${name(i)}_texture`];
         files[vertices] = verticesFile(tris.flat());
         if (texel) files[texture] = textureFile(texel, corner);
-        files[list] = listFile(vertices, tris.length, { plain, ...(texel ? { texture } : {}) });
+        files[list] = listFile(vertices, tris.length, { plain, drawnBy, alpha, ...(texel ? { texture } : {}) });
     });
     return files;
 }
@@ -149,6 +168,7 @@ function filesOf(game: ZeldaGame, scene: DrawnScene): Record<string, Uint8Array>
             surfaces: scene.floors.map(f => f.surface ?? 0),
             cameras: scene.cameras,
             cameraWords: scene.cameraWords,
+            ...(scene.waterBoxes ? { waterBoxes: scene.waterBoxes } : {}),
         }),
         [room]: roomFile(game, scene.actors ?? [], [], {
             lists: scene.shapes.map((_, i) => listOf(i)),

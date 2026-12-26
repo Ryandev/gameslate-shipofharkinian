@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { InputFile } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { buildLayer } from './assets.js';
+import { buildLayer, layerBatches } from './assets.js';
+import type { Collision } from './map/collision.js';
 import { ZeldaResources } from './resources.js';
 import type { LayerTask } from './scene.js';
 
@@ -51,10 +52,13 @@ const fixtureTask = (): LayerTask => {
     };
 };
 
+const emptyCollision: Collision = { vertices: [], polys: [], surfaces: [], waterBoxes: [] };
+
 describe('map layers', () => {
     it('draws a layer exactly as the Python renderer does', () => {
         const zip = file('oot.o2r', 'layer-test.zip');
-        const outputs = buildLayer(ZeldaResources.open([zip], 'oot', zip), fixtureTask());
+        const res = ZeldaResources.open([zip], 'oot', zip);
+        const outputs = buildLayer(res, fixtureTask(), layerBatches(res, fixtureTask(), emptyCollision));
         const map = outputs.find(o => o.kind === 'image' && o.purpose === 'map');
         const atlas = outputs.find(o => o.kind === 'image' && o.purpose === 'atlas');
         const mesh = outputs.find(o => o.kind === 'mesh');

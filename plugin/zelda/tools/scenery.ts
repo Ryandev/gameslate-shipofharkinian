@@ -69,7 +69,7 @@ function besideGround(drawn: readonly SceneTriangle[], floor: readonly Triangle[
 }
 
 /** A triangle's own colour: its texture's mean, under its corners' light. */
-function colourOf(resources: ZeldaResources, t: SceneTriangle): Rgb {
+export function colourOf(resources: ZeldaResources, t: SceneTriangle): Rgb {
     const pixels = resources.texture(t.tex, t.tlut, 32)?.image.pixels;
     if (!pixels) return [t.prim[0], t.prim[1], t.prim[2]];
     const sum: Rgb = [0, 0, 0];

@@ -318,3 +318,6 @@
 - **OOT-124** Tilt gives every surface its own texture: where a map's don't all fit at full size, as with an HD
   texture pack, they are made smaller together. _(the lead's question, 2026-12-26: with every texture at a pack's
   size, 17 maps drew some surfaces plain)_
+- **OOT-125** The daylight a dark place ends in (white at its doorway, or on the floor under the hole Link fell
+  through) isn't on its detailed map: the floor is, right up to the way out. _(a player's-eye review, 2026-12-26: "a bright
+  white block" at the Deku Tree's exit)_

@@ -304,6 +304,8 @@
   held back as any find's name is, and is ticked once it has been given. _(the lead's sweep, 2026-12-25)_
 - **MM-125** A sloping edge is drawn only where it is near Link's height, as OOT-123. _(with OOT-123, 2026-12-25)_
 - **MM-126** Tilt gives every surface its own texture, as OOT-124. _(with OOT-124, 2026-12-26)_
+- **MM-127** The white light on the floor under a hole Link fell through isn't on a detailed map, as OOT-125. _(with
+  OOT-125, 2026-12-26)_
 - **MM-100** Tapping an enemy or a boss on the Map says how to beat it: every name one is drawn under has a tip
   of its own on its card, once the maps have been built with this version. _(a player's-eye review, 2026-12-25: a card with a
   name and a bar and "nothing on how to beat it" was "the worst thing in the app")_
