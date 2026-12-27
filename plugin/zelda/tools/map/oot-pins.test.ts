@@ -2,7 +2,7 @@ import { evaluate, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import type { Collision } from './collision.js';
 import { mmExitPins } from './mm-pins.js';
-import { ootExitName, ootExitPins, ootHeartPieces } from './oot-pins.js';
+import { NAMED_ENTRANCES, ootExitName, ootExitPins, ootExitPlace, ootHeartPieces } from './oot-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 const NO_ROOMS = { vertices: new Map(), doors: [] };
@@ -86,6 +86,7 @@ it('OOT-26: pins an exit where its polygons are, spoiler-free only when its name
     expect(pins[0]).toEqual({
         id: 'ex_1',
         label: 'Exit to Kokiri Forest',
+        leadsTo: 'kokiri_forest',
         world: [10, 1, 20],
         kind: 'exit',
         spoilerFree: true,
@@ -191,5 +192,46 @@ describe('OOT-27: a Piece of Heart lying in the open', () => {
         const GERUDOS_FORTRESS = 0x5d;
         const rooms = [inRoom(item(0x0106), item(0x0206))];
         expect(ootHeartPieces(GERUDOS_FORTRESS, rooms).map(p => p.id)).toEqual(['heart_c2']);
+    });
+});
+
+describe('OOT-162: where a way out leads', () => {
+    it.each([
+        [0x0db, 'kakariko_village'],
+        [0x169, 'forest_temple'],
+        [0x40f, 'deku_tree_boss'],
+        [0x07e, 'market_guard_house'],
+        /* back wherever Link came from */
+        [0x7fff, undefined],
+        /* one of our ids for several houses, or fountains, far apart */
+        [0x433, undefined],
+        [0x04f, undefined],
+        [0x453, undefined],
+        [0x315, undefined],
+        /* a place in parts that don't join */
+        [0x486, undefined],
+        [0x134, undefined],
+    ])('%i: %s', (entrance, place) => {
+        expect(ootExitPlace(entrance, 'hyrule_field')).toBe(place);
+    });
+
+    it("is the castle, or what stands there once Link has come out of Ganon's", () => {
+        expect(ootExitPlace(0x138, 'castle_courtyard')).toBe('hyrule_castle');
+        expect(ootExitPlace(0x23d, 'inside_ganons_castle')).toBe('outside_ganons_castle');
+    });
+
+    it('is none between the Colossus and its temple, whose hands no way in between them reaches', () => {
+        expect(ootExitPlace(0x082, 'desert_colossus')).toBeUndefined();
+        expect(ootExitPlace(0x123, 'spirit_temple')).toBeUndefined();
+        expect(ootExitPlace(0x123, 'haunted_wasteland')).toBe('desert_colossus');
+        expect(ootExitPlace(0x082, 'spirit_temple_boss')).toBe('spirit_temple');
+    });
+
+    it('is known for every entrance with words of its own but those', () => {
+        const silent = [...NAMED_ENTRANCES.keys()].filter(e => ootExitPlace(e, 'market') === undefined);
+        expect(silent.sort((a, b) => a - b)).toEqual([
+            0x04f, 0x09c, 0x0c9, 0x134, 0x179, 0x1b5, 0x256, 0x2f9, 0x3dc, 0x3e0, 0x3e4, 0x433, 0x437, 0x44f, 0x453, 0x4b6,
+            0x5d0,
+        ]);
     });
 });

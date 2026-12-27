@@ -3,7 +3,8 @@ import type { Condition, MapLandmark } from '@gameslate/sdk';
 import { mmChestCollectedBy, ootChestCollectedBy } from '../../live.js';
 import type { ZeldaGame } from '../icons.js';
 import { MM_CHEST_GI_LABELS, OOT_CHEST_GI_LABELS } from '../data/actor-labels.js';
-import { mmExitLabel } from './mm-pins.js';
+import { leadingTo } from './exit-pins.js';
+import { mmExitLabel, mmExitPlace } from './mm-pins.js';
 import { onePinEach } from './oot-spawn-pins.js';
 import { MM_ACTOR_ID_MASK, mmTurnOf } from './scene-commands.js';
 import type { ActorSpawn } from './scene-commands.js';
@@ -95,7 +96,14 @@ export function holePins({ game, exits, setups }: Scene): MapLandmark[] {
             const index = params & 0x1f;
             const entrance = exits[index];
             guardNotNull(entrance, `a hole names exit ${index}, not in the exit list`);
-            return { id: `hole_ex_${index + 1}`, label: mmExitLabel(entrance), world, kind: 'exit', spoilerFree: true };
+            return {
+                id: `hole_ex_${index + 1}`,
+                label: mmExitLabel(entrance),
+                world,
+                kind: 'exit',
+                spoilerFree: true,
+                ...leadingTo(mmExitPlace(entrance)),
+            };
         }
         const context = rules.hiddenBy.get(opensBy);
         const about = { world, kind: 'poi' as const, spoilerFree: false, ...(context === undefined ? {} : { context }) };

@@ -443,6 +443,15 @@
   chest is marked at its hole, named and ticked as a chest, with what opens the hole. Any other open hole is a way out, seen
   from the start. Any other hidden one is a secret at every spoiler level that keeps secrets, for the game never keeps that it
   was found. _(the lead, 2026-12-26)_
+- **OOT-162** Every way out on the Map also says which place it leads to, by the scene's exit list and the game's entrance
+  table and never by its label, for the Map to use. It changes nothing a player reads: the way is named or
+  held back at each spoiler level as OOT-26 has it. Five kinds say none: one back wherever Link came from; a hole in the
+  ground; a door to one of the Kokiri's or the ranch's houses, the windmill or Dampé's grave, and a Great Fairy's Fountain,
+  for each of those is one place of ours and several of the game's; and a door to a place in parts that don't join, where the
+  door may never reach what the player is after: the Thieves' Hideout, Ganon's Tower as it falls, and both ways
+  between the Desert Colossus and the Spirit Temple, for its hands. Two ways out of one map that name one place arrive in
+  rooms its doors join. The Market's way to the castle is the child's: once Link
+  has grown up it says nothing of what stands there then. _(core #689, 2026-12-26)_
 - **OOT-163** An actor's picture shows a mirrored texture whole: held to the tile the game sets, which may be twice the
   texture's own size, so half a face is drawn as both halves. _(the lead, 2026-12-26: the Giant of "Call the four you freed"
   had a smear for a face. It also mends Pamela, the receptionist, the monkey and Wart in Majora's Mask, and less in others)_

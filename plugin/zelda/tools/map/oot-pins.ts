@@ -3,7 +3,7 @@ import { TIME_SKIPPED } from '../../../ship-of-harkinian/catalogue/reveals.js';
 import { ootCollectedBy } from '../../live.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { Collision } from './collision.js';
-import { exitPins, type ExitName, type WayOutRooms } from './exit-pins.js';
+import { exitPins, type ExitName, type WayOutPin, type WayOutRooms } from './exit-pins.js';
 import { onePinEach, SAVED_COLLECT_FLAGS } from './oot-spawn-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
@@ -120,6 +120,28 @@ export const NAMED_ENTRANCES: ReadonlyMap<number, string> = new Map([
     ].map((e): [number, string] => [e, 'the next part']),
 ]);
 
+/* the place each of those leads to, as ENTRANCES files the rest */
+export const NAMED_ENTRANCE_PLACES: Readonly<Record<string, readonly number[]>> = {
+    kokiri_houses: [0x09c, 0x0c9, 0x433, 0x437],
+    windmill_dampes_grave: [0x44f, 0x453],
+    market_guard_house: [0x07e],
+    lon_lon_buildings: [0x04f, 0x2f9, 0x5d0],
+    hyrule_castle: [0x138, 0x23d],
+    deku_tree_boss: [0x40f],
+    dodongos_cavern_boss: [0x40b],
+    jabu_jabu_boss: [0x301],
+    forest_temple_boss: [0x00c],
+    fire_temple_boss: [0x305],
+    water_temple_boss: [0x417],
+    spirit_temple_boss: [0x08d],
+    shadow_temple_boss: [0x413],
+    ganondorf_boss: [0x41f],
+    ganons_tower_exterior: [0x1c9, 0x32c, 0x330, 0x334, 0x4ba, 0x51c, 0x524],
+    ganons_castle_collapse: [0x56c],
+    ganons_tower_collapse: [0x134, 0x179, 0x1b5, 0x256, 0x3dc, 0x3e0, 0x3e4, 0x4b6],
+    ganon_boss: [0x517],
+};
+
 /* named only once Link has grown up, as their chapters are (OOT-20, OOT-25) */
 const ADULT_PLACES: ReadonlySet<string> = new Set([
     'forest_temple',
@@ -140,6 +162,41 @@ const PLACE_NAMES = new Map(OOT_SCENES.map(s => [s.id, s.name]));
 const PLACE_OF = new Map(
     Object.entries(ENTRANCES).flatMap(([id, entrances]) => entrances.map(e => [e, id] as const)),
 );
+
+/* ids that each hold several of the game's places, and places in parts that don't join (archive.test.ts finds
+ * the parts no door joins): a door to one of them is no way to the others */
+export const OOT_SEVERAL_PLACES: ReadonlySet<string> = new Set([
+    'kokiri_houses',
+    'lon_lon_buildings',
+    'windmill_dampes_grave',
+    'great_fairys_fountain',
+    'thieves_hideout',
+    'ganons_tower_collapse',
+]);
+
+/* The temple's hands stand on ledges Link can't climb to from the sand, and its way in is no way to them. */
+export const PARTED: ReadonlySet<string> = new Set(['desert_colossus spirit_temple', 'spirit_temple desert_colossus']);
+
+/* the castle, to a child; to Link grown up the same entrance is what stands there instead */
+const CASTLE = 'hyrule_castle';
+const CASTLE_IN_RUINS = 'outside_ganons_castle';
+const ONLY_GROWN: ReadonlySet<string> = new Set(['inside_ganons_castle', 'ganons_tower']);
+
+const LEADS_TO = new Map(
+    [ENTRANCES, NAMED_ENTRANCE_PLACES].flatMap(table =>
+        Object.entries(table).flatMap(([id, entrances]) => entrances.map(e => [e, id] as const)),
+    ),
+);
+
+/**
+ * The place an exit of `from` leads to, by the game's entrance table (OOT-162); undefined for one that
+ * goes back wherever Link came from, and for a door to a place in parts (`OOT_SEVERAL_PLACES`, `PARTED`).
+ */
+export function ootExitPlace(entrance: number, from: string): string | undefined {
+    const place = LEADS_TO.get(entrance);
+    if (place === undefined || OOT_SEVERAL_PLACES.has(place) || PARTED.has(`${from} ${place}`)) return undefined;
+    return place === CASTLE && ONLY_GROWN.has(from) ? CASTLE_IN_RUINS : place;
+}
 
 /** What an exit leading to this entrance is called. */
 export function ootExitName(entrance: number): ExitName {
@@ -174,9 +231,9 @@ export function ootExitPins(
     col: Collision,
     exits: readonly number[],
     { placeId, rooms }: { placeId: string; rooms: WayOutRooms },
-): MapLandmark[] {
+): WayOutPin[] {
     const nameOf = (entrance: number): ExitName => {
-        const name = ootExitName(entrance);
+        const name = { ...ootExitName(entrance), leadsTo: ootExitPlace(entrance, placeId) };
         return placeId === MARKET && !RUINED_MARKET_EXITS.has(name.label)
             ? { ...name, hiddenWhen: { flag: 'is_adult' } }
             : name;
