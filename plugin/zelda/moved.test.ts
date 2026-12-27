@@ -33,6 +33,7 @@ import {
 import { MASTER_QUEST_DUNGEONS } from '../ship-of-harkinian/catalogue/master-quest.js';
 import { offeredPages, sectionsOn } from './drawn-text.js';
 import { MOVED, NOT_MOVED } from './moved.js';
+import { wordsOf } from './side-row-checks.js';
 import { WAY_ON_SECTION_ID } from './way-on.js';
 
 /* A file whose things aren't where the game put them, in both games (moved.ts). */
@@ -152,6 +153,14 @@ describe('OOT-92, MM-92: no list or guide entry gives a Where or a Show on map',
     it.each(MOVED_FILES)('$game, $kind', file => {
         for (const state of statesOf(file)) expect([...new Set(whereTold(file, state))]).toEqual([]);
         expect(slotSources(file)).toEqual([]);
+    });
+
+    it.each(MOVED_FILES)('$game, $kind: no mission on the page says where a moved thing is', file => {
+        for (const state of statesOf(file)) {
+            const rows = catalogueOf(file.game).missions.filter(m => belongsNow(m.when, state, createEvaluationContext(catalogueOf(file.game), state)));
+            expect(rows.filter(m => /Laundry Pool|East Clock Town/.test(wordsOf(m))).map(m => m.id)).toEqual([]);
+            if (file.game === 'mm') expect(rows.map(m => m.title)).toContain('Clock Town’s fountain');
+        }
     });
 
     /* the spiders are where they were: only what they leave is moved, so their list is true */
@@ -310,7 +319,7 @@ function drawnRows(cat: Catalogue, state: GameState | null): string[] {
     return [
         ...ref,
         ...now(cat.itemGuide ?? []).map(e => `item sheet | ${e.title}`),
-        ...cat.missions.map(m => `Missions ${m.section ?? m.group} | ${m.title}`),
+        ...now(cat.missions).map(m => `Missions ${m.section ?? m.group} | ${m.title}`),
         ...cat.inventoryLayouts.flatMap(l => {
             if (l.kind === 'slotGrid') return layoutSlotViews(l, state, ctx).map(v => `Items ${l.id} | ${v.id}`);
             if (l.kind === 'counters') return l.counters.filter(id => state.counters?.[id] !== undefined).map(id => `Items ${l.id} | ${id}`);

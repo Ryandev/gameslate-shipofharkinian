@@ -18,6 +18,8 @@ export interface Moment {
     moved?: boolean;
     /** fairies caught, whose bits the save then has */
     caught?: readonly Find[];
+    /** what the smith's scene keeps of the sword he has; left out, a build that doesn't read it */
+    smithy?: number;
 }
 
 type SideQuestState = readonly [quest: string, when: string, state: Moment, goes: string | undefined, whom?: string];
@@ -49,7 +51,7 @@ const NONE_YET = {
     oceanSkulltulas: 0,
 };
 
-export function momentOf({ at = [1, 12, 0], has = [], week = [], counters = {}, place, moved, caught = [] }: Moment): GameState {
+export function momentOf({ at = [1, 12, 0], has = [], week = [], counters = {}, place, moved, caught = [], smithy }: Moment): GameState {
     const [day, hour, minute] = at;
     const weekEventReg = Array<number>(100).fill(0);
     for (const [i, mask] of week) weekEventReg[i] = (weekEventReg[i] ?? 0) | mask;
@@ -60,6 +62,7 @@ export function momentOf({ at = [1, 12, 0], has = [], week = [], counters = {}, 
         isNight: hour >= 6 && hour < 18 ? 0 : 1,
         saveType: moved ? 1 : 0,
         weekEventReg,
+        ...(smithy === undefined ? {} : { smithyWork: smithy }),
     });
     return {
         ...state,
@@ -111,6 +114,8 @@ export const NOTEBOOK_TIMES: ReadonlyArray<readonly [event: string, moment: Mome
     ['gorman_horse_race', { at: [3, 12, 0] }, 'gorman_track/act_r0_0', 'Gorman Bros.'],
     ['mountain_smithy_gilded', { at: [1, 12, 0], has: ['razor_sword'] }, 'mountain_smithy/act_r0_2', 'Zubora'],
     ['mountain_smithy_gilded', { at: [3, 12, 0] }, 'mountain_smithy/act_r0_2', 'Zubora'],
+    ['mountain_smithy_gilded', { at: [2, 12, 0], smithy: 3 }, 'mountain_smithy/act_r0_2', 'Zubora'],
+    ['mountain_smithy_gilded', { at: [3, 12, 0], smithy: 5 }, 'mountain_smithy/act_r0_2', 'Zubora'],
     ['kafei_pendant_day2', { at: [1, 0, 30], week: [MET_LATE] }, 'south_clock_town/postbox', 'Postbox'],
     ['kafei_pendant_day2', { at: [2, 11, 24], week: [MET_LATE] }, 'south_clock_town/postbox', 'Postbox'],
     ['kafei_pendant_day2', { at: [2, 9, 0], week: [MET_LATE, POSTED, LETTER] }, 'laundry_pool/ex_3', "Kafei's Hideout"],
@@ -184,6 +189,8 @@ export const SIDE_QUEST_STATES: readonly SideQuestState[] = [
     ['fairy_clock_town', 'by night, at the pool', { at: [3, 20, 0], place: 'laundry_pool' }, 'south_clock_town/ex_3', 'Exit to East Clock Town'],
     ['fairy_clock_town', 'the fairy with him', { week: [FAIRY] }, 'north_clock_town/ex_4', "Exit to Great Fairy's Fountain"],
     ['fairy_clock_town', 'things moved', { moved: true }, undefined],
+    ['fairy_clock_town_anywhere', 'things moved', { moved: true }, undefined],
+    ['fairy_clock_town_anywhere', 'things moved, the fairy with him', { moved: true, week: [FAIRY] }, 'north_clock_town/ex_4', "Exit to Great Fairy's Fountain"],
     ['fairy_clock_town', 'done', { has: ['great_fairys_mask'] }, undefined],
     ['fairy_woodfall', 'none, the temple not entered', { has: ['song_sonata'] }, 'woodfall/temple_way_in', 'Exit to Woodfall Temple'],
     ['fairy_woodfall', 'in the temple', { has: ['song_sonata'], place: 'woodfall_temple' }, 'woodfall_temple/fairy_s43', 'Stray Fairy'],

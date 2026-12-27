@@ -105,6 +105,7 @@ P(trans_trigger_start, TRANS_TRIGGER_START);
 P(trans_mode_off, TRANS_MODE_OFF);
 
 /* a scene's saved flags, a word each: the same five begin both kinds of entry (mm-reader.ts, FLAG_ENTRY) */
+P(perm_own, offsetof(PermanentSceneFlags, unk_14));
 P(perm_rooms, offsetof(PermanentSceneFlags, rooms));
 P(perm_chest, offsetof(PermanentSceneFlags, chest));
 P(cycle_chest, offsetof(CycleSceneFlags, chest));

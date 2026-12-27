@@ -4,6 +4,7 @@ import {
     TWOSHIP_CONTROL_4_0_2 as C,
     TWOSHIP_ENEMY_HEALTH_4_0_2,
     TWOSHIP_ENEMY_HEALTH_5_0_1,
+    TWOSHIP_PERM_SCENE_OWN_4_0_2,
     TWOSHIP_PERM_SCENE_ROOMS_4_0_2,
     TWOSHIP_PLAY_BYTES_4_0_2,
     TWOSHIP_SUPPORTED_BUILDS,
@@ -41,6 +42,7 @@ describe('MM-147: the offsets of each 2 Ship 2 Harkinian build', () => {
             ['flags3_hookshot', C.stateFlags3Blocking] as const,
             ['trans_trigger_start', C.transTriggerStart] as const,
             ['trans_mode_off', C.transModeOff] as const,
+            ['perm_own', TWOSHIP_PERM_SCENE_OWN_4_0_2] as const,
             ['perm_rooms', TWOSHIP_PERM_SCENE_ROOMS_4_0_2] as const,
             ['sizeof_PlayState', TWOSHIP_PLAY_BYTES_4_0_2] as const,
         ];

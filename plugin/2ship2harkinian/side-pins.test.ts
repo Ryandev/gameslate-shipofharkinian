@@ -97,12 +97,14 @@ const keptAt = (level: SpoilerLevel): string[] =>
     });
 
 /* each title names its place, so it is a "?" till this device has been there or one of its fairies is caught */
-const NAMED_FOR_A_PLACE_NOT_SEEN = ['woodfall', 'snowhead', 'great_bay', 'stone_tower'];
+const NAMED_FOR_A_PLACE_NOT_SEEN = ['woodfall', 'snowhead', 'great_bay', 'stone_tower'].map(
+    id => `fairy_${id}: none, the temple not entered`,
+);
 
 describe('MM-183: the side quests a spoiler level leaves without a button', () => {
     it('Everything: none', () => expect(keptAt('all')).toEqual([]));
     it.each(['left', 'found'] as const)('%s: those whose own title names a place not seen yet', level =>
-        expect([...new Set(keptAt(level).map(row => row.split(':')[0]))]).toEqual(NAMED_FOR_A_PLACE_NOT_SEEN.map(id => `fairy_${id}`)));
+        expect(keptAt(level)).toEqual(NAMED_FOR_A_PLACE_NOT_SEEN));
 });
 
 /* what a row calls someone or somewhere the Map has a name for */

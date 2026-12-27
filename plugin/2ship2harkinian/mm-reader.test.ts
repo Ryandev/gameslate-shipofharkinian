@@ -129,7 +129,7 @@ function memoryOf(build: {
             const perm = at(build.save) + s.permSceneFlags + Number(scene) * s.permSceneStride;
             for (let i = 0; i < 5; i++) v.setUint32(perm + i * 4, 1 << 20, le);
             /* the floors visited, then the rooms (PermanentSceneFlags 0x14 and 0x18) */
-            v.setUint32(perm + 0x14, 1 << 21, le);
+            v.setUint32(perm + 0x14, (1 << 21) | 5, le);
             v.setUint32(perm + 0x18, 1 << 22, le);
             const cycle = at(build.save) + s.cycleSceneFlags + Number(scene) * s.cycleSceneStride;
             words.forEach((w, i) => v.setUint32(cycle + i * 4, w, le));
@@ -313,6 +313,16 @@ describe("Majora's Mask builds", () => {
         /* a third scene has none */
         expect(set(f => mmChestCollectedBy(0x49, f), 32)).toEqual([]);
         expect(set(f => mmCollectedBy(0x49, f), 32)).toEqual([]);
+    });
+
+    it('MM-187: reads which sword the smith has, and says so where a build isn’t known to keep it', () => {
+        const [[, onPc], [, onN64]] = builds;
+        const asked = [onPc, onN64].map(on => {
+            const state = on(inScene(0x2c, 0x2c))?.poll();
+            if (!state) throw new Error('no state');
+            return [state.flags?.smithy_read, state.flagSets?.smithy];
+        });
+        expect(asked).toEqual([[true, [5]], [false, undefined]]);
     });
 
     it('MM-30: reads the rooms entered in each scene and the Dungeon Maps held', () => {

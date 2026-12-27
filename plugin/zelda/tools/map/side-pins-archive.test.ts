@@ -115,7 +115,7 @@ function tooSoon(p: {
     ];
 }
 
-/** The states whose pin the Map draws as done, on each save as it is and with everything else done that a mark there could be ticked by. */
+/** The states whose pin the Map draws as done, on the pin's own map, on each save as it is and with everything else done that a mark there could be ticked by. */
 const ticked = (
     maps: Map<string, Built>,
     pack: typeof ootPack,
@@ -126,10 +126,11 @@ const ticked = (
         const [place = '', pinId = ''] = goes.split('/');
         const pin = maps.get(place)?.pins.find(p => p.id === pinId);
         if (!pin) return [`${of}: no ${goes}`];
-        const flags = { ...state.flags, ...Object.fromEntries(Object.keys(state.flags ?? {}).map(f => [f, true])) };
+        /* but not another kind of file: the marks of where things were made never tick there */
+        const flags = Object.fromEntries(Object.entries(state.flags ?? {}).map(([f, on]) => [f, f === 'things_moved' ? on : true]));
         const owls = Array<number>(8).fill(0xff);
         const later = { ...state, flags, flagSets: { ...state.flagSets, owls } };
-        return [state, later].some(s => isTicked(pack.catalogue, pin, s)) ? [`${of}: ${goes} is ticked`] : [];
+        return [state, later].some(s => isTicked(pack.catalogue, pin, { ...s, locationId: place })) ? [`${of}: ${goes} is ticked`] : [];
     });
 
 const LEVELS: readonly SpoilerLevel[] = ['found', 'left', 'all'];

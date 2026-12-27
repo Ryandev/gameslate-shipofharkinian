@@ -27,6 +27,7 @@ import { asMade, NOT_MOVED, placesAsMade } from '../zelda/moved.js';
 import { STORY_SECTION_ID } from '../zelda/manual.js';
 import { anyFound, anyNamed, foundOnes, withManual, type ManualPage } from '../zelda/manual-pages.js';
 import { onScreenPage } from '../zelda/on-screen-page.js';
+import { MM_SMITHY_SET } from './data/smithy.js';
 import { MM_ON_SCREEN } from './data/on-screen.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
 import { HEARTS_FROM_PIECES, HEARTS_SET } from './heart-containers.js';
@@ -45,7 +46,7 @@ import { BOMB_BAG_SIZES, QUIVER_SIZES, SIZE_SETS, WALLET_SIZES } from './sizes.j
 import { SKULLTULA_SET } from './skulltulas.js';
 import { withStepPictures } from '../zelda/step-pictures.js';
 import { STEP_PICTURES } from './step-pictures.js';
-import { fountainPins, wayInStep } from './fountain-pins.js';
+import { asPlacedOrMoved, fountainPins, TOWN_FAIRY_BY_DAY_AND_NIGHT, wayInStep } from './fountain-pins.js';
 import { SPIDER_PINS } from './side-pins.js';
 import { ENTERED_GREAT_BAY_COAST, ENTERED_SWAMP, getChapterReveal, walkthrough } from './walkthrough.js';
 import { mmWayOn } from './way-on.js';
@@ -459,7 +460,7 @@ const missions: CatalogueMission[] = [
         where: f.where,
         needsText: f.statKey
             ? `The ${f.target} Stray Fairies of ${f.temple}`
-            : 'The town’s Stray Fairy: in the Laundry Pool by day, in East Clock Town by night',
+            : TOWN_FAIRY_BY_DAY_AND_NIGHT,
         reward: f.reward,
         done: f.rewarded,
         /* the steps say it when all are in hand and only the walk is left: a full count alone doesn't */
@@ -479,7 +480,7 @@ const missions: CatalogueMission[] = [
             : {}),
         pins: fountainPins(f),
         ask: `How do I return all the Stray Fairies for the ${f.temple} Great Fairy?`,
-    })),
+    })).flatMap(asPlacedOrMoved),
     {
         id: 'spider_swamp',
         title: 'Clear the Swamp Spider House',
@@ -643,6 +644,7 @@ export const catalogue: Catalogue = withManual({
         MM_WEEK_EVENTS_SET,
         DUNGEON_ITEMS_SET,
         ROOMS_ENTERED_SET,
+        MM_SMITHY_SET,
     ],
     inventoryLayouts: [
         /* cards, not the key and token row: a card says how many there are and opens its list, and

@@ -15,9 +15,11 @@ import {
     readPtrAt,
 } from '../zelda/live.js';
 import { findPortGlobals } from '../zelda/sample.js';
+import { MM_SMITHY_SET } from './data/smithy.js';
 import { createMmSession, type MmBuild } from './mm-reader.js';
 import {
     TWOSHIP_CONTROL_4_0_2,
+    TWOSHIP_PERM_SCENE_OWN_4_0_2,
     TWOSHIP_PERM_SCENE_ROOMS_4_0_2,
     TWOSHIP_PLAY_BYTES_4_0_2,
     TWOSHIP_SUPPORTED_BUILDS,
@@ -38,6 +40,7 @@ export const readerBuild = ({ offsets, enemyHealth }: TwoShipBuild): MmBuild => 
     playBytes: TWOSHIP_PLAY_BYTES_4_0_2,
     control: TWOSHIP_CONTROL_4_0_2,
     permSceneRooms: TWOSHIP_PERM_SCENE_ROOMS_4_0_2,
+    permSceneOwn: TWOSHIP_PERM_SCENE_OWN_4_0_2,
     enemyHealth: { ...enemyHealth, healthAt: offsets.actor.health },
 });
 
@@ -61,6 +64,7 @@ export const twoShipPlugin: GamePlugin = {
             MM_WEEK_EVENTS_SET,
             DUNGEON_ITEMS_SET,
             ROOMS_ENTERED_SET,
+            MM_SMITHY_SET,
         ],
         flagSetPrefixes: [MM_CHEST_SET_PREFIX, MM_SWITCH_SET_PREFIX, MM_CLEAR_SET_PREFIX],
     },

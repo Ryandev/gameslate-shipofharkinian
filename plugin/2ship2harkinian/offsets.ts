@@ -78,7 +78,7 @@ export const TWOSHIP_OFFSETS_4_0_2 = {
 
 /*
  * 5.0.1 (Battler Bravo, commit `8a24047`): the same probe against its own headers
- * (fixtures/probe-2ship-5.0.1.txt). Of the 91 numbers five differ, all by one cause:
+ * (fixtures/probe-2ship-5.0.1.txt). Of the 92 numbers five differ, all by one cause:
  * its randomizer's part of the save is 4,064 bytes longer (sizeof(SaveContext) 51656), so what the
  * game keeps after the saved file sits that much further on.
  */
@@ -109,6 +109,8 @@ export const TWOSHIP_PLAY_BYTES_4_0_2 = 0x1b2b0;
 
 /* offsetof(PermanentSceneFlags, rooms) on that build (the same probe, 2026-12-23) */
 export const TWOSHIP_PERM_SCENE_ROOMS_4_0_2 = 0x18;
+/* offsetof(PermanentSceneFlags, unk_14), the word a scene keeps for its own use, on both builds (2026-12-27) */
+export const TWOSHIP_PERM_SCENE_OWN_4_0_2 = 0x14;
 
 /*
  * Enemies' health (enemy-health.ts): the actor's own fields are the probe's. 2Ship's notes of each

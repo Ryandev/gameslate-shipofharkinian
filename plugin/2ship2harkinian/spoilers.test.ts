@@ -2,6 +2,7 @@ import {
     createEvaluationContext,
     evaluate,
     getMissionReach,
+    isMissionAvailable,
     namesMatcher,
     referenceFound,
     spoilerProblems,
@@ -121,7 +122,8 @@ describe('MM-95: a side quest is named once Link could first hear of it', () => 
         return decodeTwoShipSnapshot({ ...mmSnapshot(), isFirstCycle: 0, weekEventReg });
     };
     const side = cat.missions.filter(m => m.group === 'side').map(m => m.id);
-    const named = (s: GameState) => side.filter(id => missionViews(id, s)[1] === 'shown');
+    const isDrawn = (id: string, s: GameState) => cat.missions.some(m => m.id === id && isMissionAvailable(m, s, ctxOf(s)));
+    const named = (s: GameState) => side.filter(id => isDrawn(id, s) && missionViews(id, s)[1] === 'shown');
     const TOWN = 'fairy_clock_town';
 
     it('only the town’s own in a new game, then each with its place', () => {

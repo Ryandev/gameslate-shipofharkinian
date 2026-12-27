@@ -18,6 +18,7 @@ import {
     zeldaPosition,
     type ZeldaSaveFields,
 } from '../zelda/live.js';
+import { MM_SMITHY_READ_FLAG, MM_SMITHY_SET } from './data/smithy.js';
 import { MM_ROOMS_READ_FLAG } from './foe-records.js';
 import { countHeartsFromPieces } from './heart-containers.js';
 import { keysFound } from './keys.js';
@@ -77,6 +78,8 @@ export interface TwoShipRawSnapshot {
     sceneFlags?: MmSceneFlags;
     /** builds that know where to look: each scene's rooms entered this cycle, one bit a room */
     roomsEntered?: number[];
+    /** builds that know where to look: what the smith has of Link's (data/smithy.ts) */
+    smithyWork?: number;
     /** each temple's Boss Key, Compass and Map bits */
     dungeonItems?: number[];
     /** in gameplay: the scene's live switch words (actorCtx.sceneFlags.switches) */
@@ -178,6 +181,7 @@ function flagsFor(snap: TwoShipRawSnapshot, items: Set<string>): Record<string, 
         is_night: snap.isNight !== 0,
         things_moved: isMoved(snap),
         [MM_ROOMS_READ_FLAG]: snap.roomsEntered !== undefined,
+        [MM_SMITHY_READ_FLAG]: snap.smithyWork !== undefined,
         hearts_counted: heartsFromPieces(snap).heartsFromPieces !== undefined,
         form_human: snap.playerForm === FORM_HUMAN,
         form_deku: snap.playerForm === FORM_DEKU,
@@ -318,6 +322,7 @@ function flagSetsFor(snap: TwoShipRawSnapshot): Pick<GameState, 'flagSets'> {
         ...(snap.roomsEntered === undefined
             ? {}
             : { [ROOMS_ENTERED_SET]: wordsBytes(snap.roomsEntered) }),
+        ...(snap.smithyWork === undefined ? {} : { [MM_SMITHY_SET]: [snap.smithyWork & 0xff] }),
         ...(snap.dungeonItems === undefined ? {} : { [DUNGEON_ITEMS_SET]: snap.dungeonItems }),
         ...(snap.switchFlags === undefined
             ? {}

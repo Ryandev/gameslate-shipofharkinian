@@ -2,6 +2,7 @@
 
 import { guard, type Condition } from '@gameslate/sdk';
 import { mmWeekEvent } from '../../zelda/live.js';
+import { GILDED_ON_THE_WAY, IN_TIME_FOR_BOTH, SMITHY_DOABLE, SMITHY_LEFT, SWORD } from './smithy.js';
 
 export type MmCyclePhase = 'day_1' | 'night_1' | 'day_2' | 'night_2' | 'day_3' | 'night_3';
 
@@ -131,51 +132,6 @@ const ESCORT_LOST = mmWeekEvent(52, 0x02); // the milk was lost on the road: she
 const LAST_POST = on(2, '11:25', '6:00').from;
 /* the song that lifts the curse: before it Link is a Deku Scrub */
 const HUMAN: Condition = { has: 'song_healing' };
-const SWORD: Condition = { any: ['kokiri_sword', 'razor_sword', 'gilded_sword'].map(has => ({ has })) };
-const ON_DAY_1: Condition = { any: [{ difficulty: 'day_1' }, { difficulty: 'night_1' }] };
-const ON_DAY_3: Condition = { any: [{ difficulty: 'day_3' }, { difficulty: 'night_3' }] };
-/* The smith takes the sword off Link and has it ready by Day 3 at the latest (func_80B40DB4, z_en_kgy.c). */
-const FINISHED_SWORD_WAITS: Condition = { all: [{ not: SWORD }, ON_DAY_3] };
-const NO_MORE_WORK = 'It is too late this cycle: Zubora keeps each sword overnight, and takes no more on the last day.';
-
-/* what the smith is waiting for, from the sword Link has now: none, and it is with him */
-const SMITHY_LEFT: MmScheduleEntry['needsLeft'] = [
-    {
-        when: FINISHED_SWORD_WAITS,
-        text: 'Only a visit: your sword is ready',
-        summary: 'Collect it from Zubora before you go back to the First Day.',
-    },
-    {
-        when: { not: SWORD },
-        text: 'Only a night’s wait: Zubora has your sword',
-        summary: 'One he got on Day 1 is ready on Day 2, a later one on Day 3. Collect it before you go back to the First Day.',
-    },
-    {
-        when: { all: [{ has: 'razor_sword' }, ON_DAY_3] },
-        text: 'The Razor Sword and Gold Dust, handed over by the end of Night 2',
-        summary: `${NO_MORE_WORK} The Song of Time takes the Razor Sword back too, so begin again with 100 Rupees on Day 1.`,
-    },
-    {
-        when: { all: [{ has: 'razor_sword' }, { has: 'gold_dust' }] },
-        text: 'The Razor Sword and the Gold Dust, which you have: hand them over by the end of Night 2',
-        summary: 'Zubora keeps the sword overnight. Collect it before you go back to the First Day.',
-    },
-    {
-        when: { has: 'razor_sword' },
-        text: 'Gold Dust from the Goron Races, by the end of Night 2',
-        summary: 'Hand the dust over with the Razor Sword. Zubora keeps the sword overnight. Collect it before you go back to the First Day.',
-    },
-    {
-        when: { all: [{ has: 'kokiri_sword' }, { not: ON_DAY_1 }] },
-        text: 'Your sword and 100 Rupees, handed over on Day 1',
-        summary:
-            'It is too late this cycle: Zubora keeps your sword overnight twice, once for the Razor Sword and once more with Gold Dust, and takes no more on the last day. Hand it over on Day 1 of the next.',
-    },
-    {
-        when: { all: [{ has: 'kokiri_sword' }, { counter: 'rupees', lte: 99 }] },
-        text: '100 Rupees by the end of Night 1 for the Razor Sword: you have fewer. Then Gold Dust from the Goron Races',
-    },
-];
 
 export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
     {
@@ -350,22 +306,10 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         inWords: 'Drop off before Night 2 ends · collect by the end of Day 3',
         windows: [{ from: 0, to: 3 * MINUTES_PER_DAY }],
         knownWhen: MOUNTAIN_VILLAGE_SEEN,
-        doable: {
-            all: [
-                HUMAN,
-                {
-                    any: [
-                        { all: [{ has: 'razor_sword' }, { has: 'gold_dust' }] },
-                        { all: [{ has: 'kokiri_sword' }, { counter: 'rupees', gte: 100 }] },
-                        FINISHED_SWORD_WAITS,
-                    ],
-                },
-            ],
-        },
-        /* a day for each sword, and no work taken on Day 3; with no sword on him, the smith has it */
+        doable: { all: [HUMAN, SMITHY_DOABLE] },
         lostFrom: [
-            { minute: MINUTES_PER_DAY, unless: { not: { has: 'kokiri_sword' } } },
-            { minute: 2 * MINUTES_PER_DAY, unless: { not: SWORD } },
+            { minute: MINUTES_PER_DAY, unless: IN_TIME_FOR_BOTH },
+            { minute: 2 * MINUTES_PER_DAY, unless: GILDED_ON_THE_WAY },
         ],
         locationId: 'mountain_smithy',
         locationLabel: 'Mountain Smithy',

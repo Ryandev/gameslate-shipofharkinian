@@ -13,7 +13,7 @@
 - **MM-05** A route on a Majora's Mask map goes room to room through the doors, on each floor the
   map draws, built from the player's own `mm.o2r` by the map build. _(the maintainer, 2026-12-12,
   issue #13: "room-to-room routing over doors … Majora's Mask first")_
-- **MM-06** A locked door on a route names what opens it (a small key, the boss key, a switch, the
+- **MM-06** A locked door on a route names what opens it (a small key, the boss key, a switch,
   everything in the room beaten), as the game decides it, and stops asking once the door is open.
   _(the maintainer, 2026-12-12, issue #13)_
 - **MM-07** A route on a Majora's Mask map goes up and down floors where the game joins two rooms
@@ -432,6 +432,8 @@
   turns on it. The day stays off Missions itself (core MISSIONS-49). _(the lead, 2026-12-27, from a player's-eye review)_
 - **MM-186** What Show on map opens on is in the row's own words, by its name or by what the row calls it: a temple's fountain
   has "The way in to Great Bay Temple: out at sea, off the cape behind Zora Hall" as its first step, done once Link has been in,
-  and the town's says where its one fairy is by day and by night. _(the lead, 2026-12-27: "Exit to Laundry Pool", no reason given)_
+  and the town's says where its one fairy is by day and by night, on a file whose things are where the game put them. _(the lead, 2026-12-27: "Exit to Laundry Pool", no reason given)_
 - **MM-187** The smith's row says what he waits for from the sword Link has: 100 Rupees, Gold Dust, only a night, or only a visit;
+  with a sword left there, from which one it is: the first is to be collected on Day 2 and handed back with Gold Dust by the end
+  of Night 2, or it is too late, and only the second is what the row gives; a build that doesn't read which says both;
   or that it is too late this cycle, and what to bring in the next. _(the lead, 2026-12-27: LATER beside words about Day 1)_

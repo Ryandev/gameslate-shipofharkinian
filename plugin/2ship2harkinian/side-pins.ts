@@ -1,5 +1,6 @@
 import type { Condition, RowPin } from '@gameslate/sdk';
 import { mmWeekEvent } from '../zelda/live.js';
+import { SWORD_AT_THE_SMITHY } from './data/smithy.js';
 import { allOf, anyOf, notYet, pinAt } from '../zelda/side-row.js';
 
 /*
@@ -30,11 +31,7 @@ const TO_ANJU = allOf(PENDANT_TO_GIVE, notYet(NOON_GONE));
 const KAFEI_WAITS = allOf(notYet(PENDANT_TO_GIVE), anyOf(EXPRESS_MAIL_GIVEN, allOf(NIGHT_3, notYet(clockFrom(19, 0)))));
 const ESCAPED_HIDEOUT = mmWeekEvent(51, 0x20); // ESCAPED_SAKONS_HIDEOUT
 /* the smith has been met: his sword is on Link, or Link's is with him */
-const SMITH_MET = anyOf(
-    has('razor_sword'),
-    has('gilded_sword'),
-    notYet(anyOf(has('kokiri_sword'), has('razor_sword'), has('gilded_sword'))),
-);
+const SMITH_MET = anyOf(has('razor_sword'), has('gilded_sword'), SWORD_AT_THE_SMITHY);
 
 /** By the entry's id in `MM_BOMBER_SCHEDULE`. */
 export const NOTEBOOK_PINS: Readonly<Record<string, RowPin[]>> = {

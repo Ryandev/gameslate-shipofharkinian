@@ -15,6 +15,7 @@ import {
     readPtrAt,
 } from '../zelda/live.js';
 import { getMmEnemyLabel, getMmNpcLabel } from './actors.js';
+import { MM_SMITHY_SCENE } from './data/smithy.js';
 import type { MmSceneFlags, TwoShipRawSnapshot } from './decode.js';
 import { decodeTwoShipSnapshot } from './decode.js';
 import type { MmEnemyFields } from './enemy-health.js';
@@ -113,6 +114,8 @@ export interface MmBuild {
     control?: MmControl;
     /** the rooms entered within a PermanentSceneFlags entry, for a build where it's verified */
     permSceneRooms?: number;
+    /** the word each scene keeps for its own use within that entry, for a build where it's verified */
+    permSceneOwn?: number;
     enemyHealth?: MmEnemyHealth;
 }
 
@@ -332,6 +335,12 @@ function sceneFlagsEverywhere(
     return { chests, collect, switches, clears };
 }
 
+/** What the smith's scene keeps of the sword he has. */
+function smithyWork(b: MmBuild, { h }: Save): Pick<Snapshot, 'smithyWork'> {
+    if (b.permSceneOwn === undefined) return {};
+    return { smithyWork: h.u32(b.save.permSceneFlags + MM_SMITHY_SCENE * b.save.permSceneStride + b.permSceneOwn) };
+}
+
 /** Each scene's rooms entered this cycle (the game sets the save's own bit as Link enters), and each
  * temple's Boss Key, Compass and Map bits. */
 function dungeonMaps(b: MmBuild, { h, head }: Save): Pick<Snapshot, 'roomsEntered' | 'dungeonItems'> {
@@ -463,6 +472,7 @@ function readSnapshot(
         ...sceneFlags(b, s, sceneId, live),
         sceneFlags: sceneFlagsEverywhere(b, s, sceneId, live.flags),
         ...dungeonMaps(b, s),
+        ...smithyWork(b, s),
         ...(live.flags
             ? { switchFlags: live.flags.switches, clearedRooms: live.flags.clearedRooms }
             : {}),

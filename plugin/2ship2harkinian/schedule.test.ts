@@ -152,10 +152,10 @@ const bits = (...set: Array<readonly [number, number]>): number[] => {
     return reg;
 };
 const ALL_MET = [[66, 0xff], [67, 0xff], [68, 0x0f], [0, 0x20]] as const;
-function moment(sinceDawn: number, inventory: string[], weekEventReg: number[] = bits(...ALL_MET)) {
+function moment(sinceDawn: number, inventory: string[], weekEventReg: number[] = bits(...ALL_MET), more: object = {}) {
     const day = Math.floor(sinceDawn / 1440) + 1;
     const intoDay = sinceDawn % 1440;
-    const state = decodeTwoShipSnapshot({ ...mmSnapshot(), isFirstCycle: 0, day, isNight: intoDay < 720 ? 0 : 1, weekEventReg });
+    const state = decodeTwoShipSnapshot({ ...mmSnapshot(), isFirstCycle: 0, day, isNight: intoDay < 720 ? 0 : 1, weekEventReg, ...more });
     return { ...state, inventory, counters: { ...state.counters, rupees: 200, clockMinutes: (intoDay + 360) % 1440 } };
 }
 
@@ -295,8 +295,6 @@ describe("MM-54, MM-55: what the Notebook tells, and when it says now", () => {
         ['no sword but the first, rupees short', at([1, 12, 0]), ['kokiri_sword'], 99, 'later', /you have fewer/, /Day 1/],
         ['the first sword, 100 Rupees', at([1, 12, 0]), ['kokiri_sword'], 100, 'now', /^100 Rupees for the Razor Sword/, /hand it over on Day 1/],
         ['the first sword, a day late', at([2, 12, 0]), ['kokiri_sword'], 100, 'missed', /handed over on Day 1/, /too late this cycle/],
-        ['the sword at the smithy', at([2, 5, 0]), [], 0, 'later', /night’s wait/, /Collect it/],
-        ['the sword ready', at([3, 12, 0]), [], 0, 'now', /your sword is ready/, /Collect it/],
         ['the Razor Sword, no dust', at([2, 12, 0]), ['razor_sword'], 0, 'later', /^Gold Dust .* by the end of Night 2$/, /^Hand the dust over/],
         ['the Razor Sword and the dust', at([2, 12, 0]), ['razor_sword', 'gold_dust'], 0, 'now', /which you have/, /overnight/],
         ['the Razor Sword on the last day', at([3, 12, 0]), ['razor_sword', 'gold_dust'], 0, 'missed', /by the end of Night 2/, /too late this cycle/],
@@ -306,6 +304,47 @@ describe("MM-54, MM-55: what the Notebook tells, and when it says now", () => {
         expect(entry?.status).toBe(status);
         expect(entry?.needsText).toMatch(needs);
         expect(entry?.detail).toMatch(detail);
+    });
+
+    /* the word his scene keeps (z_en_kgy.c): 1, he has a sword; 2, he got it on Day 1; 4, with Gold Dust */
+    const FIRST_ON_DAY_1 = 1 | 2;
+    const FIRST_ON_DAY_2 = 1;
+    const RAZOR_WITH_DUST = 1 | 4;
+    const DUST_FROM = /^Gold Dust from the Goron Races, by the end of Night 2$/;
+    const TOO_LATE = /too late this cycle.*Razor Sword/;
+    const EITHER = /first, bring Gold Dust and hand both over by the end of Night 2.*has the dust too, collect it/;
+    it.each([
+        ['the first sword, Day 1', at([1, 14, 0]), FIRST_ON_DAY_1, [], 'later', /then Gold Dust from the Goron Races$/, /ready on Day 2.*hand both over by the end of Night 2/],
+        ['the first sword, Night 1, the dust in hand', at([1, 23, 0]), FIRST_ON_DAY_1, ['gold_dust'], 'later', /which you have$/, /ready on Day 2/],
+        ['the first sword ready, Day 2', at([2, 8, 0]), FIRST_ON_DAY_1, [], 'later', DUST_FROM, /Razor Sword is ready.*hand both over by the end of Night 2/],
+        ['the first sword ready, Night 2', at([2, 5, 0]), FIRST_ON_DAY_1, [], 'later', DUST_FROM, /hand both over/],
+        ['the first sword ready, Day 2, the dust in hand', at([2, 8, 0]), FIRST_ON_DAY_1, ['gold_dust'], 'now', /which you have: hand both over by the end of Night 2/, /hand it back with the dust/],
+        ['the first sword never collected, Day 3', at([3, 8, 0]), FIRST_ON_DAY_1, ['gold_dust'], 'missed', /handed over on Day 1/, TOO_LATE],
+        ['the first sword handed over on Day 2, that day', at([2, 14, 0]), FIRST_ON_DAY_2, ['gold_dust'], 'missed', /handed over on Day 1/, TOO_LATE],
+        ['the first sword handed over on Day 2, Day 3', at([3, 8, 0]), FIRST_ON_DAY_2, ['gold_dust'], 'missed', /handed over on Day 1/, TOO_LATE],
+        ['the Razor Sword and the dust, Night 2', at([2, 23, 0]), RAZOR_WITH_DUST, [], 'later', /^Only a night’s wait.*the Gold Dust$/, /Collect it/],
+        ['the Razor Sword and the dust, Day 3', at([3, 8, 0]), RAZOR_WITH_DUST, [], 'now', /^Only a visit: your sword is ready$/, /Collect it/],
+        ['no sword, and Link none: stolen, or never had', at([3, 8, 0]), 0, [], 'missed', /^100 Rupees for the Razor Sword/, /hand it over on Day 1/],
+        ['one of the two, a build that doesn’t say which, Day 2', at([2, 8, 0]), undefined, [], 'later', /ready the morning after$/, EITHER],
+        ['one of the two, a build that doesn’t say which, Day 3', at([3, 8, 0]), undefined, [], 'now', /^A visit/, /Gold Dust with it, collect it.*first.*Razor Sword, and it is too late/],
+    ] as const)('MM-187: with %s at the smithy, his row says so', (_, t, smithyWork, held, status, needs, detail) => {
+        const state = moment(t, ['song_healing', ...held], undefined, smithyWork === undefined ? {} : { smithyWork });
+        const entry = notebook(state).entries.find(e => e.id === 'mountain_smithy_gilded');
+        expect(entry?.status).toBe(status);
+        expect(entry?.needsText).toMatch(needs);
+        expect(entry?.detail).toMatch(detail);
+    });
+
+    it('MM-187: the first sword handed over on Day 1, day by day: collect it, bring the dust, both by the end of Night 2', () => {
+        const row = (t: number) => {
+            const e = notebook(moment(t, ['song_healing'], undefined, { smithyWork: FIRST_ON_DAY_1 })).entries.find(x => x.id === 'mountain_smithy_gilded');
+            return [e?.status, /Gold Dust/.test(e?.needsText ?? '')];
+        };
+        const [DAWN, DAY] = [at([1, 6, 0]), 1440];
+        const hours = (day: number) => Array.from({ length: 24 }, (_, h) => row(DAWN + day * DAY + h * 60));
+        expect(new Set(hours(0).map(String))).toEqual(new Set(['later,true']));
+        expect(new Set(hours(1).map(String))).toEqual(new Set(['later,true']));
+        expect(new Set(hours(2).map(String))).toEqual(new Set(['missed,false']));
     });
 
     it.each([

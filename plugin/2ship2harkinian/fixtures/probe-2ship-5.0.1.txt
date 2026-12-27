@@ -74,6 +74,7 @@ flags1_blocking 536871553
 flags3_hookshot 128
 trans_trigger_start 20
 trans_mode_off 0
+perm_own 20
 perm_rooms 24
 perm_chest 0
 cycle_chest 0

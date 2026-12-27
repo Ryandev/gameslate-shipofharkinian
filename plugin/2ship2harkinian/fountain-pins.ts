@@ -1,5 +1,5 @@
 import type { CatalogueMission, Condition, RowPin } from '@gameslate/sdk';
-import { NOT_MOVED } from '../zelda/moved.js';
+import { MOVED, NOT_MOVED, standsIn } from '../zelda/moved.js';
 import { allOf, anyOf, notYet, pinAt } from '../zelda/side-row.js';
 import type { MmGreatFairyMeta } from './data/masks.js';
 import { fairiesOf } from './fairies.js';
@@ -70,8 +70,9 @@ function fairyPins(t: Temple): RowPin[] {
 const CLOCK_TOWN_FAIRY: Condition = { flag: 'clock_town_fairy' };
 const BY_NIGHT: Condition = { any: [1, 2, 3].map(day => ({ difficulty: `night_${day}` })) };
 /* the town's one: the pool by day, East Clock Town by night, and the door to each says its name */
+const CLOCK_TOWN_FOUNTAIN = pinAt('north_clock_town', 'ex_4', CLOCK_TOWN_FAIRY);
 const CLOCK_TOWN_PINS: RowPin[] = [
-    pinAt('north_clock_town', 'ex_4', CLOCK_TOWN_FAIRY),
+    CLOCK_TOWN_FOUNTAIN,
     pinAt('south_clock_town', 'ex_3', allOf(NOT_MOVED, BY_NIGHT, notYet({ at: 'east_clock_town' }))),
     pinAt('south_clock_town', 'ex_7', allOf(NOT_MOVED, notYet(BY_NIGHT), notYet({ at: 'laundry_pool' }))),
 ];
@@ -88,6 +89,18 @@ export function fountainPins({ id, statKey, target }: Pick<MmGreatFairyMeta, 'id
         ...fairyPins(temple).map(p => ({ ...p, when: { all: [...short, ...(p.when ? [p.when] : [])] } })),
     ];
 }
+
+const TOWN_FAIRY = 'The town’s Stray Fairy';
+export const TOWN_FAIRY_BY_DAY_AND_NIGHT = `${TOWN_FAIRY}: in the Laundry Pool by day, in East Clock Town by night`;
+
+/** The town's row says where its fairy is, so it is one for the game as made and one, with no place, where things are moved. */
+export const asPlacedOrMoved = (row: CatalogueMission): CatalogueMission[] =>
+    row.needsText !== TOWN_FAIRY_BY_DAY_AND_NIGHT
+        ? [row]
+        : [
+              { ...row, when: NOT_MOVED },
+              { ...row, id: `${row.id}_anywhere`, needsText: TOWN_FAIRY, pins: [CLOCK_TOWN_FOUNTAIN], when: standsIn(MOVED) },
+          ];
 
 /** The row's first step, which says what its Show on map shows till Link has been in (MM-186). */
 export function wayInStep({ id, statKey, wayIn, temple }: MmGreatFairyMeta): NonNullable<CatalogueMission['steps']> {
