@@ -59,6 +59,7 @@ P(save_permSceneStride, sizeof(PermanentSceneFlags));
 SV(skullTokenCount, save.saveInfo.skullTokenCount);
 SV(weekEventReg, save.saveInfo.weekEventReg);
 SV(saveType, save.shipSaveInfo.saveType);
+SV(fileCompletedAt, save.shipSaveInfo.fileCompletedAt);
 SV(fileNum, fileNum);
 SV(gameMode, gameMode);
 SV(magicCapacity, magicCapacity);
@@ -117,6 +118,7 @@ P(count_cycleSceneFlags, sizeof(((SaveContext*)0)->cycleSceneFlags) / sizeof(Cyc
 P(count_invItems, sizeof(((SaveContext*)0)->save.saveInfo.inventory.items));
 P(count_weekEventReg, sizeof(((SaveContext*)0)->save.saveInfo.weekEventReg));
 P(width_saveType, sizeof(((SaveContext*)0)->save.shipSaveInfo.saveType));
+P(width_fileCompletedAt, sizeof(((SaveContext*)0)->save.shipSaveInfo.fileCompletedAt));
 
 /* TWOSHIP_ENEMY_HEALTH: the actor's init function (cleared once it has run), its draw function, the
  * number that tells the Poe Sisters apart, and Meg's */

@@ -10,6 +10,7 @@ import {
     MM_SWITCH_SET_PREFIX,
     MM_WEEK_EVENTS_SET,
     DUNGEON_ITEMS_SET,
+    FINISHED_SET,
     ROOMS_ENTERED_SET,
     PC_X64,
     readPtrAt,
@@ -35,12 +36,13 @@ export const readerBuild = ({ offsets, enemyHealth }: TwoShipBuild): MmBuild => 
     play: offsets.play,
     actor: { ...offsets.actor, bytes: 0x180, platform: PC_X64 },
     /* the save proper, then from fileNum to its end, skipping the large gap between them */
-    saveHeadBytes: 0x1040,
+    saveHeadBytes: 0x1048,
     saveTailBytes: 0xc58,
     playBytes: TWOSHIP_PLAY_BYTES_4_0_2,
     control: TWOSHIP_CONTROL_4_0_2,
     permSceneRooms: TWOSHIP_PERM_SCENE_ROOMS_4_0_2,
     permSceneOwn: TWOSHIP_PERM_SCENE_OWN_4_0_2,
+    fileCompletedAt: offsets.save.fileCompletedAt,
     enemyHealth: { ...enemyHealth, healthAt: offsets.actor.health },
 });
 
@@ -65,6 +67,7 @@ export const twoShipPlugin: GamePlugin = {
             DUNGEON_ITEMS_SET,
             ROOMS_ENTERED_SET,
             MM_SMITHY_SET,
+            FINISHED_SET,
         ],
         flagSetPrefixes: [MM_CHEST_SET_PREFIX, MM_SWITCH_SET_PREFIX, MM_CLEAR_SET_PREFIX],
     },

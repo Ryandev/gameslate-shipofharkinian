@@ -62,6 +62,13 @@
                 "has": "song_lullaby"
               },
               {
+                "bit": {
+                  "set": "infTable",
+                  "index": 14,
+                  "mask": 64
+                }
+              },
+              {
                 "has": "song_saria"
               },
               {
@@ -429,6 +436,13 @@
               },
               {
                 "has": "song_lullaby"
+              },
+              {
+                "bit": {
+                  "set": "infTable",
+                  "index": 14,
+                  "mask": 64
+                }
               }
             ]
           }
@@ -453,6 +467,13 @@
               },
               {
                 "has": "song_lullaby"
+              },
+              {
+                "bit": {
+                  "set": "infTable",
+                  "index": 14,
+                  "mask": 64
+                }
               }
             ]
           }
@@ -537,6 +558,13 @@
                 "has": "song_lullaby"
               },
               {
+                "bit": {
+                  "set": "infTable",
+                  "index": 14,
+                  "mask": 64
+                }
+              },
+              {
                 "has": "song_saria"
               }
             ]
@@ -616,6 +644,20 @@
               },
               {
                 "flag": "dodongo_clear"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "eventChkInf",
+                      "index": 7,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "flag": "king_zora_moved"
+                  }
+                ]
               }
             ]
           }
@@ -750,6 +792,20 @@
               },
               {
                 "flag": "dodongo_clear"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "eventChkInf",
+                      "index": 7,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "flag": "king_zora_moved"
+                  }
+                ]
               },
               {
                 "any": [
@@ -1029,7 +1085,18 @@
       "reachedWhen": {
         "any": [
           {
-            "flag": "ganons_tower_boss_key"
+            "all": [
+              {
+                "flag": "ganons_tower_boss_key"
+              },
+              {
+                "bit": {
+                  "set": "finished",
+                  "index": 0,
+                  "mask": 1
+                }
+              }
+            ]
           },
           {
             "all": [

@@ -41,6 +41,7 @@ export const OOT_N64_OFFSETS = {
         gsFlags: 0xe9c,
         eventChkInf: 0xed4,
         itemGetInf: 0xef0,
+        infTable: 0xef8,
         fileNum: 0x1354,
         gameMode: 0x135c,
         sceneSetupIndex: 0x1360, // sceneLayer
@@ -82,6 +83,19 @@ export const OOT_N64_CONTROL = {
     /* PLAYER_STATE3_FLYING_WITH_HOOKSHOT */
     stateFlags3Blocking: 0x80,
     transTriggerStart: 0x14,
+} as const;
+
+/* The switch and room-clear words, saved and live, the rooms entered, double defense and the areas on the
+ * world map, from the same probe on 2026-12-27, which gave every earlier number again. */
+export const OOT_N64_EXTRAS = {
+    save: {
+        sceneFlagsSwitch: 0x4,
+        sceneFlagsClear: 0x8,
+        sceneFlagsRooms: 0x14,
+        isDoubleDefenseAcquired: 0x3d,
+        worldMapAreaData: 0xf38,
+    },
+    play: { actorFlagsSwitch: 0x1d28, actorFlagsClear: 0x1d3c },
 } as const;
 
 /* SaveContext and PlayState sizes (the probe): the reads cover whole structs. */

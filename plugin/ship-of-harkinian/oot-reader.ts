@@ -46,6 +46,7 @@ type SaveField =
     | 'sceneFlagsCollect'
     | 'eventChkInf'
     | 'itemGetInf'
+    | 'infTable'
     | 'fileNum'
     | 'gameMode'
     | 'sceneSetupIndex'
@@ -77,8 +78,8 @@ export interface OotControl {
     transTriggerStart: number;
 }
 
-/** Reads verified for some builds only (SoH): without them the fields are left out, so the flags
- * they feed read unknown, not false. */
+/** Reads verified for a build: without them the fields are left out, so the flags they feed read
+ * unknown, not false. */
 export interface OotExtras {
     save: {
         sceneFlagsSwitch: number;
@@ -86,11 +87,17 @@ export interface OotExtras {
         sceneFlagsRooms: number;
         isDoubleDefenseAcquired: number;
         worldMapAreaData: number;
-        /** the port's own count of each kind of enemy beaten, a u32 a kind, past the block read as the save */
-        beatenCounts: number;
     };
-    beatenKinds: number;
     play: { actorFlagsSwitch: number; actorFlagsClear: number };
+}
+
+/** What a port notes of the file on top of the game's own save, past the block read as the save. */
+export interface OotRecord {
+    /** its count of each kind of enemy beaten, a u32 a kind */
+    beatenCounts: number;
+    beatenKinds: number;
+    /** when Ganon was beaten, a u32, 0 until then */
+    ganonBeatenAt: number;
 }
 
 /** Where a build keeps the enemies' health (optional: without it none is sent). */
@@ -111,6 +118,7 @@ export interface OotBuild {
     playBytes: number;
     control?: OotControl;
     extras?: OotExtras;
+    record?: OotRecord;
     enemyHealth?: OotEnemyHealth;
 }
 
@@ -127,6 +135,7 @@ export const INV_ITEM_SLOTS = 24;
 export const EVENT_CHK_INF_WORDS = 14;
 export const GS_FLAG_WORDS = 6;
 export const ITEM_GET_INF_WORDS = 4;
+export const INF_TABLE_WORDS = 30;
 /* Scenes with SavedSceneFlags entries, and those with dungeon item/key slots. */
 const SAVED_SCENES = 101;
 const DUNGEON_SCENES = 19;
@@ -346,12 +355,16 @@ function saveExtras(
     };
 }
 
-/** How many of each kind of enemy this file has beaten, where the port counts them. */
-function beatenCounts(reader: SampleMemory, b: OotBuild, saveAt: bigint): Pick<Snapshot, 'beatenCounts'> {
-    const x = b.extras;
-    if (!x) return {};
-    const counts = readAt(reader, saveAt + BigInt(x.save.beatenCounts), x.beatenKinds * 4, b.actor.platform);
-    return { beatenCounts: words(i => counts.u32(i), 0, x.beatenKinds, 4) };
+/** Whom this file has beaten, where the port notes it: how many of each kind of enemy, and Ganon. */
+function portRecord(reader: SampleMemory, b: OotBuild, saveAt: bigint): Pick<Snapshot, 'beatenCounts' | 'finished'> {
+    const r = b.record;
+    if (!r) return {};
+    const at = (field: number, bytes: number) => readAt(reader, saveAt + BigInt(field), bytes, b.actor.platform);
+    const counts = at(r.beatenCounts, r.beatenKinds * 4);
+    return {
+        beatenCounts: words(i => counts.u32(i), 0, r.beatenKinds, 4),
+        finished: at(r.ganonBeatenAt, 4).u32(0) !== 0,
+    };
 }
 
 function dungeonFields(
@@ -403,6 +416,7 @@ function readSaveFields(b: OotBuild, save: Bytes, f: Fields) {
         bgsFlag: save.readUInt8(O.bgsFlag),
         gsFlags: words(f.u32, O.gsFlags, GS_FLAG_WORDS, 4),
         itemGetInf: words(f.u16, O.itemGetInf, ITEM_GET_INF_WORDS, 2),
+        infTable: words(f.u16, O.infTable, INF_TABLE_WORDS, 2),
         invUpgrades: f.u32(O.invUpgrades),
         questItems: f.u32(O.invQuestItems),
         eventChkInf: words(f.u16, O.eventChkInf, EVENT_CHK_INF_WORDS, 2),
@@ -434,7 +448,7 @@ function readSnapshot(
         ...sceneFlagWords(b, f, sceneNum, live),
         ...spawnFlagWords(b, f, sceneNum, live),
         ...saveExtras(b, save, f),
-        ...beatenCounts(reader, b, loc.saveAt),
+        ...portRecord(reader, b, loc.saveAt),
         ...dungeonFields(b, save, sceneNum),
         pos: live.pos,
         yawU16: live.yawU16,

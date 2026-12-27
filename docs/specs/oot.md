@@ -468,3 +468,7 @@
   _(the lead, 2026-12-27: it stayed unticked with Next past it)_
 - **OOT-176** Only a Fire Keese's picture is on fire, in both games: a plain Keese and an Ice Keese have their own skin.
   _(the lead, 2026-12-27: the plain and the burning one had one picture)_
+- **OOT-177** Every step of the walkthrough is ticked by something in the save, or a test names why it can't be: as its thing is done, not
+  on what comes just before, and for good, however much is traded on or burnt since. Ganondorf and the escape go by where Link is
+  until Ganon is beaten, for the game itself takes Link back to the tower; Ganon is ticked for good where the port notes it
+  (Ship of Harkinian). Next goes through the steps in order, and stops there. _(the lead, 2026-12-27: twelve steps stayed open for ever)_

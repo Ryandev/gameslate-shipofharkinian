@@ -59,6 +59,7 @@ import {
     MM_WEEK_EVENTS_SET,
     mmWeekEvent,
     DUNGEON_ITEMS_SET,
+    FINISHED_SET,
     ROOMS_ENTERED_SET,
 } from '../zelda/live.js';
 
@@ -645,6 +646,7 @@ export const catalogue: Catalogue = withManual({
         DUNGEON_ITEMS_SET,
         ROOMS_ENTERED_SET,
         MM_SMITHY_SET,
+        FINISHED_SET,
     ],
     inventoryLayouts: [
         /* cards, not the key and token row: a card says how many there are and opens its list, and

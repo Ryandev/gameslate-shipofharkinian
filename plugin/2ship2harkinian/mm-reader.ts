@@ -116,6 +116,8 @@ export interface MmBuild {
     permSceneRooms?: number;
     /** the word each scene keeps for its own use within that entry, for a build where it's verified */
     permSceneOwn?: number;
+    /** when the port saw the last fight won, a u64, 0 until then */
+    fileCompletedAt?: number;
     enemyHealth?: MmEnemyHealth;
 }
 
@@ -341,6 +343,12 @@ function smithyWork(b: MmBuild, { h }: Save): Pick<Snapshot, 'smithyWork'> {
     return { smithyWork: h.u32(b.save.permSceneFlags + MM_SMITHY_SCENE * b.save.permSceneStride + b.permSceneOwn) };
 }
 
+/** Whether the last fight has been won on this file, where the port notes it. */
+function finished(b: MmBuild, { h }: Save): Pick<Snapshot, 'finished'> {
+    if (b.fileCompletedAt === undefined) return {};
+    return { finished: h.u32(b.fileCompletedAt) !== 0 || h.u32(b.fileCompletedAt + 4) !== 0 };
+}
+
 /** Each scene's rooms entered this cycle (the game sets the save's own bit as Link enters), and each
  * temple's Boss Key, Compass and Map bits. */
 function dungeonMaps(b: MmBuild, { h, head }: Save): Pick<Snapshot, 'roomsEntered' | 'dungeonItems'> {
@@ -473,6 +481,7 @@ function readSnapshot(
         sceneFlags: sceneFlagsEverywhere(b, s, sceneId, live.flags),
         ...dungeonMaps(b, s),
         ...smithyWork(b, s),
+        ...finished(b, s),
         ...(live.flags
             ? { switchFlags: live.flags.switches, clearedRooms: live.flags.clearedRooms }
             : {}),

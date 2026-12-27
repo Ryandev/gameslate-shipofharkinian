@@ -11,7 +11,7 @@ import type {
 import { readCounter } from '@gameslate/sdk';
 import { chestItemRules } from '../zelda/chests.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';
-import { DUNGEON_ITEMS_SET, ROOMS_ENTERED_SET, ootItemGetInf } from '../zelda/live.js';
+import { DUNGEON_ITEMS_SET, FINISHED_SET, OOT_INF_TABLE_SET, ROOMS_ENTERED_SET, ootItemGetInf } from '../zelda/live.js';
 import { OOT_FOES_REFERENCE } from './foe-list.js';
 import { BEATEN_SET, WORLD_AREAS_SET } from './foe-records.js';
 import { counters, inventoryLayouts, items, TRADE_SEQUENCE } from './catalogue/items.js';
@@ -219,6 +219,9 @@ export const catalogue: Catalogue = withManual({
         'gs',
         'itemGetInf',
         'eventChkInf',
+        'switches',
+        OOT_INF_TABLE_SET,
+        FINISHED_SET,
         'chests',
         'collect',
         DUNGEON_ITEMS_SET,

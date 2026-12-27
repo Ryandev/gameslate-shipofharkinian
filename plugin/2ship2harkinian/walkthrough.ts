@@ -1,5 +1,5 @@
 import { guard, type Condition, type Walkthrough } from '@gameslate/sdk';
-import { DUNGEON_ITEMS_SET, mmSavedSwitchSetBy, mmWeekEvent } from '../zelda/live.js';
+import { DUNGEON_ITEMS_SET, FINISHED, mmSavedSwitchSetBy, mmWeekEvent } from '../zelda/live.js';
 
 /*
  * Majora's Mask in chapters (MM-40 to MM-45): enough to get unstuck, not a full route. Our own
@@ -42,6 +42,10 @@ const GOHT = has('remains_goht');
 const GYORG = has('remains_gyorg');
 const TWINMOLD = has('remains_twinmold');
 const ALL_REMAINS = ['remains_odolwa', 'remains_goht', 'remains_gyorg', 'remains_twinmold'];
+/* 2 Ship 2 Harkinian's own note, made as Majora falls (Boss07_Wrath_SetupDeathCutscene, z_boss_07.c:1777) and saved with
+ * the file on the Dawn of the New Day (z_demo.c:410); the song keeps it. A timed run makes it at the end of its own
+ * list of splits too, so it counts with all four remains alone */
+const LAST_FIGHT_WON: Condition = { all: [...ALL_REMAINS.map(has), FINISHED] };
 
 /* Week events, by zeldaret/mm's names (z64save.h) or what sets them. Kept by the song: */
 export const TOWN_REACHED = mmWeekEvent(59, 0x04); // the doors' scene in South Clock Town (ObjTokeiTobira)
@@ -719,9 +723,10 @@ export const walkthrough: Walkthrough = {
                     title: 'Be in town at midnight',
                     text: 'Stock up on arrows, magic and bottled fairies. Then be in South Clock Town at midnight of the third night: the way to the roof opens as it did before. The Song of Double Time gets you there sooner.',
                     /* the tower opens every last night: a done step would show this chapter on the first */
-                    done: thisCycle({
-                        all: [...ALL_REMAINS.map(has), any(CLOCK_TOWER_OPENED, GIANTS_CALLED)],
-                    }),
+                    done: thisCycle(
+                        { all: [...ALL_REMAINS.map(has), any(CLOCK_TOWER_OPENED, GIANTS_CALLED)] },
+                        LAST_FIGHT_WON,
+                    ),
                     locationId: 'south_clock_town',
                     needs: ALL_REMAINS,
                     pinId: 'ex_9',
@@ -730,7 +735,7 @@ export const walkthrough: Walkthrough = {
                     id: 'call_giants',
                     title: 'Call the four you freed',
                     text: 'Glide or climb to the roof as before. Facing the Skull Kid, play the Oath to Order. The four Giants catch the moon, and you are drawn up into it.',
-                    done: thisCycle(GIANTS_CALLED),
+                    done: thisCycle(GIANTS_CALLED, LAST_FIGHT_WON),
                     needs: ['song_oath', ...ALL_REMAINS],
                     locationId: 'south_clock_town',
                     pinId: 'ex_9',
@@ -739,15 +744,15 @@ export const walkthrough: Walkthrough = {
                     id: 'moon_field',
                     title: 'Speak to the lone child',
                     text: 'On the moon, walk to the great tree. The child in Majora’s Mask sits alone at its foot: say you will play. The other four ask for your masks and send you through trials first; you can skip them.',
-                    done: at('majoras_lair'),
+                    done: any(at('majoras_lair'), LAST_FIGHT_WON),
                     locationId: 'the_moon',
                     pinId: 'act_r0_0',
                 },
                 {
-                    /* the game saves nothing after it: no `done` */
                     id: 'last_fight',
                     title: 'End it',
                     text: 'There are three fights in a row. Shoot the flying mask in the back, then finish it with your sword. Arrows and quick cuts stop the dancer that follows. Keep your shield up against the last one’s whips, stun it with a Light Arrow, and strike.',
+                    done: LAST_FIGHT_WON,
                     locationId: 'majoras_lair',
                     needs: ['heros_bow', 'light_arrows'],
                     pinId: 'boss',

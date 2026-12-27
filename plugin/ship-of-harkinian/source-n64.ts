@@ -4,6 +4,7 @@ import { createOotSession, type OotBuild } from './oot-reader.js';
 import {
     OOT_N64_ACTOR_BYTES,
     OOT_N64_CONTROL,
+    OOT_N64_EXTRAS,
     OOT_N64_OFFSETS as O,
     OOT_N64_PLAY_BYTES,
     OOT_N64_SAVE_BYTES,
@@ -24,6 +25,7 @@ const OOT_N64_US_1_2: OotBuild = {
     saveBytes: OOT_N64_SAVE_BYTES,
     playBytes: OOT_N64_PLAY_BYTES,
     control: OOT_N64_CONTROL,
+    extras: OOT_N64_EXTRAS,
 };
 
 /* the cartridge has no quest switch: Master Quest is a different ROM */

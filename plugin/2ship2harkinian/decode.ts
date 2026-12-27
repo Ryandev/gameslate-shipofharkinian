@@ -12,6 +12,8 @@ import {
     MM_SAVED_SWITCHES_SET,
     MM_WEEK_EVENTS_SET,
     DUNGEON_ITEMS_SET,
+    finishedBytes,
+    FINISHED_SET,
     ROOMS_ENTERED_SET,
     noSaveRead,
     readsPlayersSave,
@@ -80,6 +82,8 @@ export interface TwoShipRawSnapshot {
     roomsEntered?: number[];
     /** builds that know where to look: what the smith has of Link's (data/smithy.ts) */
     smithyWork?: number;
+    /** builds that keep a note of it: the last fight has been won on this file */
+    finished?: boolean;
     /** each temple's Boss Key, Compass and Map bits */
     dungeonItems?: number[];
     /** in gameplay: the scene's live switch words (actorCtx.sceneFlags.switches) */
@@ -307,6 +311,7 @@ function flagSetsFor(snap: TwoShipRawSnapshot): Pick<GameState, 'flagSets'> {
     const owls = snap.owlActivationFlags;
     const sets: Record<string, number[]> = {
         [MM_WEEK_EVENTS_SET]: snap.weekEventReg,
+        [FINISHED_SET]: finishedBytes(snap.finished),
         ...(owls === undefined ? {} : { owls: [owls & 0xff, (owls >>> 8) & 0x03] }),
         ...(snap.chestFlags === undefined
             ? {}
