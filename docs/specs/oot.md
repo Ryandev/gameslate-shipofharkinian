@@ -442,9 +442,12 @@
   was found. _(the lead, 2026-12-26)_
 - **OOT-162** Every way out on the Map also says which place it leads to, by the scene's exit list and the game's entrance
   table and never by its label, so the Map can ring the way to Next. It changes nothing a player reads: the way is named or
-  held back at each spoiler level as OOT-26 has it. Four kinds say none: one back wherever Link came from, a hole in the
-  ground, a door to one of the Kokiri's or the ranch's houses, the windmill or Dampé's grave, and a Great Fairy's Fountain,
-  for each of those is one place of ours and several of the game's. The Market's way to the castle is the child's: once Link
+  held back at each spoiler level as OOT-26 has it. Five kinds say none: one back wherever Link came from; a hole in the
+  ground; a door to one of the Kokiri's or the ranch's houses, the windmill or Dampé's grave, and a Great Fairy's Fountain,
+  for each of those is one place of ours and several of the game's; and a door to a place in parts that don't join, where the
+  ring could stand on a door that never reaches the step: the Thieves' Hideout, Ganon's Tower as it falls, and both ways
+  between the Desert Colossus and the Spirit Temple, for its hands. Two ways out of one map that name one place arrive in
+  rooms its doors join. The Market's way to the castle is the child's: once Link
   has grown up it isn't ringed for what stands there then. _(core #689, 2026-12-26)_
 - **OOT-163** An actor's picture shows a mirrored texture whole: held to the tile the game sets, which may be twice the
   texture's own size, so half a face is drawn as both halves. _(the lead, 2026-12-26: the Giant of "Call the four you freed"

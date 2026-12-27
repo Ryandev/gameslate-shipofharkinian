@@ -16,8 +16,10 @@ export interface ExitName extends Pick<MapLandmark, 'revealWhen' | 'hiddenWhen'>
 }
 
 /*
- * The core rings the way to Next by `leadsTo` (its MAP-488). An sdk without the field drops it, so it
- * needs no newer `minSdk`. Once the sdk here has it, `MapLandmark` does for this.
+ * The core rings the way to Next by `leadsTo` (core #689). A core without the field reads a map all the
+ * same and drops it, so it needs no newer `minSdk`; but maps built on such a core stay without it, so a
+ * release with this goes out only after the core that knows the field. Once the sdk here has it,
+ * `MapLandmark` does for this.
  */
 export interface WayOutPin extends MapLandmark {
     leadsTo?: string;

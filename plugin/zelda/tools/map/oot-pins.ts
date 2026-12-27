@@ -163,13 +163,19 @@ const PLACE_OF = new Map(
     Object.entries(ENTRANCES).flatMap(([id, entrances]) => entrances.map(e => [e, id] as const)),
 );
 
-/* ids that each hold several of the game's places: a door to one of them is no way to the others */
+/* ids that each hold several of the game's places, and places in parts that don't join (archive.test.ts finds
+ * the parts no door joins): a door to one of them is no way to the others */
 export const OOT_SEVERAL_PLACES: ReadonlySet<string> = new Set([
     'kokiri_houses',
     'lon_lon_buildings',
     'windmill_dampes_grave',
     'great_fairys_fountain',
+    'thieves_hideout',
+    'ganons_tower_collapse',
 ]);
+
+/* The temple's hands stand on ledges Link can't climb to from the sand, and its way in is no way to them. */
+export const PARTED: ReadonlySet<string> = new Set(['desert_colossus spirit_temple', 'spirit_temple desert_colossus']);
 
 /* the castle, to a child; to Link grown up the same entrance is what stands there instead */
 const CASTLE = 'hyrule_castle';
@@ -184,11 +190,11 @@ const LEADS_TO = new Map(
 
 /**
  * The place an exit of `from` leads to, by the game's entrance table (OOT-162); undefined for one that
- * goes back wherever Link came from, and for a door to one of several places our id holds.
+ * goes back wherever Link came from, and for a door to a place in parts (`OOT_SEVERAL_PLACES`, `PARTED`).
  */
 export function ootExitPlace(entrance: number, from: string): string | undefined {
     const place = LEADS_TO.get(entrance);
-    if (place === undefined || OOT_SEVERAL_PLACES.has(place)) return undefined;
+    if (place === undefined || OOT_SEVERAL_PLACES.has(place) || PARTED.has(`${from} ${place}`)) return undefined;
     return place === CASTLE && ONLY_GROWN.has(from) ? CASTLE_IN_RUINS : place;
 }
 

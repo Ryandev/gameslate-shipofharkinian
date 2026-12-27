@@ -63,7 +63,7 @@ import { buildLocationMap } from './location.js';
 import type { LocationMap } from './location.js';
 import type { WayOutPin } from './exit-pins.js';
 import { MM_ENTRANCE_PLACES, MM_SEVERAL_PLACES } from './mm-pins.js';
-import { ENTRANCES, NAMED_ENTRANCE_PLACES, OOT_SEVERAL_PLACES, ootExitPins, ootHeartPieces } from './oot-pins.js';
+import { ENTRANCES, NAMED_ENTRANCE_PLACES, OOT_SEVERAL_PLACES, ootExitPins, PARTED, ootHeartPieces } from './oot-pins.js';
 import { ootKeyPins } from './oot-spawn-pins.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import { readSceneData, standInRooms, type SceneData } from './scene-data.js';
@@ -1215,12 +1215,13 @@ describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: every way out of %s says
                 const entrance = exits[Number(index) - 1];
                 if (entrance === undefined) throw new Error(`${at} is not in the exit list`);
                 const place = tablePlace(game, entrance);
+                const unsaid = place !== undefined && (several.has(place) || PARTED.has(`${spec.id} ${place}`));
                 const ruins = place === 'hyrule_castle' && spec.id === 'inside_ganons_castle';
                 if (goesBack(entrance, game)) silent.back += pin.leadsTo === undefined ? 1 : 0;
-                else if (place !== undefined && several.has(place)) silent.several += pin.leadsTo === undefined ? 1 : 0;
+                else if (unsaid) silent.several += pin.leadsTo === undefined ? 1 : 0;
                 else said++;
                 const expected =
-                    goesBack(entrance, game) || (place !== undefined && several.has(place))
+                    goesBack(entrance, game) || unsaid
                         ? undefined
                         : ruins
                           ? 'outside_ganons_castle'
@@ -1230,8 +1231,68 @@ describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: every way out of %s says
             }
         }
         expect(wrong).toEqual([]);
-        expect(said).toBeGreaterThan(200);
+        expect(said).toBeGreaterThan(150);
         expect(silent.back).toBeGreaterThan(0);
         expect(silent.several).toBeGreaterThan(0);
+    });
+});
+
+/* the spawn each of OoT's entrances puts Link at, by the game's own table (Ship of Harkinian 9.1.2, uncommitted) */
+const SOH_SOURCE = process.env['SOH_SOURCE'];
+const ootSpawns = (): Map<number, number> =>
+    new Map(
+        [
+            ...fs
+                .readFileSync(path.join(SOH_SOURCE ?? '', 'soh/include/tables/entrance_table.h'), 'utf8')
+                .matchAll(/0x([0-9A-F]+) \*\/ DEFINE_ENTRANCE\(\w+, \w+, (\d+)/g),
+        ].map(m => [Number.parseInt(m[1] ?? '', 16), Number(m[2])]),
+    );
+
+/* every room that doors lead to from `room`, itself among them */
+function roomsJoinedTo(room: number, { transitionActors }: SceneData): Set<number> {
+    const joined = new Set([room]);
+    for (const at of joined) {
+        for (const { front, back } of transitionActors) {
+            if (front === at && back !== null) joined.add(back);
+            if (back === at && front !== null) joined.add(front);
+        }
+    }
+    return joined;
+}
+
+describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: %s names one place by several ways only where they meet inside', game => {
+    const skip = !ARCHIVES[game] || (game === 'oot' && !SOH_SOURCE);
+    it.skipIf(skip)('the rooms they arrive in are joined by doors', { timeout: 300_000 }, () => {
+        const base = openArchive(ARCHIVES[game] ?? '');
+        const specs = game === 'oot' ? OOT_SCENES : MM_SCENES;
+        const scenes = new Map(specs.map(s => [s.id, readSceneData(base, game, s.scene)]));
+        const spawns = game === 'oot' ? ootSpawns() : undefined;
+        const roomOf = (entrance: number, to: SceneData): number | undefined =>
+            to.spawns[spawns ? (spawns.get(entrance) ?? -1) : (entrance >> 4) & 0x1f]?.room;
+        const maps = buildAll(game);
+        const apart: string[] = [];
+        let compared = 0;
+        for (const { id } of specs) {
+            const exits = scenes.get(id)?.exits ?? [];
+            const arrivals = new Map<string, Array<{ pin: string; room: number | undefined }>>();
+            for (const { id: pin, leadsTo } of pinsOf(maps, id) as WayOutPin[]) {
+                const index = /^(?:hole_)?ex_(\d+)/.exec(pin)?.[1];
+                const to = leadsTo === undefined || leadsTo === id ? undefined : scenes.get(leadsTo);
+                if (leadsTo === undefined || index === undefined || !to) continue;
+                const room = roomOf(exits[Number(index) - 1] ?? -1, to);
+                arrivals.set(leadsTo, [...(arrivals.get(leadsTo) ?? []), { pin, room }]);
+            }
+            for (const [place, ways] of arrivals) {
+                const to = scenes.get(place);
+                const [first, ...others] = ways;
+                if (!to || !first || others.length === 0) continue;
+                compared++;
+                const joined = first.room === undefined ? new Set<number>() : roomsJoinedTo(first.room, to);
+                if (ways.some(w => w.room === undefined || !joined.has(w.room)))
+                    apart.push(`${id} to ${place}: ${ways.map(w => `${w.pin} in room ${w.room}`).join(', ')}`);
+            }
+        }
+        expect(apart).toEqual([]);
+        expect(compared).toBeGreaterThan(5);
     });
 });

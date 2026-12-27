@@ -181,6 +181,10 @@ describe('MM-163: where a way out leads', () => {
         [entrance(0x03, 1), undefined],
         [entrance(0x49, 0), undefined],
         [entrance(0x23, 0), undefined],
+        /* a place in parts that don't join: the graves, Dampé's cellar, the fortress's halls */
+        [entrance(0x05, 0), undefined],
+        [entrance(0x2d, 1), undefined],
+        [entrance(0x20, 2), undefined],
     ])('%i: %s', (e, place) => {
         expect(mmExitPlace(e)).toBe(place);
     });

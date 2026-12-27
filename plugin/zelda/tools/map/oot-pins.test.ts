@@ -208,6 +208,9 @@ describe('OOT-162: where a way out leads', () => {
         [0x04f, undefined],
         [0x453, undefined],
         [0x315, undefined],
+        /* a place in parts that don't join */
+        [0x486, undefined],
+        [0x134, undefined],
     ])('%i: %s', (entrance, place) => {
         expect(ootExitPlace(entrance, 'hyrule_field')).toBe(place);
     });
@@ -217,8 +220,18 @@ describe('OOT-162: where a way out leads', () => {
         expect(ootExitPlace(0x23d, 'inside_ganons_castle')).toBe('outside_ganons_castle');
     });
 
+    it('is none between the Colossus and its temple, whose hands no way in between them reaches', () => {
+        expect(ootExitPlace(0x082, 'desert_colossus')).toBeUndefined();
+        expect(ootExitPlace(0x123, 'spirit_temple')).toBeUndefined();
+        expect(ootExitPlace(0x123, 'haunted_wasteland')).toBe('desert_colossus');
+        expect(ootExitPlace(0x082, 'spirit_temple_boss')).toBe('spirit_temple');
+    });
+
     it('is known for every entrance with words of its own but those', () => {
         const silent = [...NAMED_ENTRANCES.keys()].filter(e => ootExitPlace(e, 'market') === undefined);
-        expect(silent.sort((a, b) => a - b)).toEqual([0x04f, 0x09c, 0x0c9, 0x2f9, 0x433, 0x437, 0x44f, 0x453, 0x5d0]);
+        expect(silent.sort((a, b) => a - b)).toEqual([
+            0x04f, 0x09c, 0x0c9, 0x134, 0x179, 0x1b5, 0x256, 0x2f9, 0x3dc, 0x3e0, 0x3e4, 0x433, 0x437, 0x44f, 0x453, 0x4b6,
+            0x5d0,
+        ]);
     });
 });

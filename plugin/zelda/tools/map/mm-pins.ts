@@ -245,12 +245,17 @@ export const MM_ENTRANCE_PLACES: readonly string[] = [
     'laundry_pool',
 ];
 
-/* ids that each hold several of the game's places: a door to one of them is no way to the others */
+/* ids that each hold several of the game's places, and places in parts that don't join: a door to one of
+ * them is no way to the others. archive.test.ts finds the parts no door joins; the graves, joined on no one
+ * day, are listed by hand */
 export const MM_SEVERAL_PLACES: ReadonlySet<string> = new Set([
     'grottos',
     'ranch_buildings',
     'zora_hall_rooms',
     'fairy_fountain',
+    'beneath_the_graveyard',
+    'dampes_house',
+    'pirates_fortress_interior',
 ]);
 
 /* single spawns that are a place of their own, as "scene:spawn" */
@@ -282,7 +287,7 @@ export function mmExitLabel(entrance: number): string {
 
 /**
  * The place an exit leads to, by the game's entrance table (MM-163); undefined for one that goes back
- * wherever Link came from, and for a door to one of several places our id holds.
+ * wherever Link came from, and for a door to a place in parts (`MM_SEVERAL_PLACES`).
  */
 export function mmExitPlace(entrance: number): string | undefined {
     if (entrance === ENTRANCE_RETURN) return undefined;
