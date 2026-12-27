@@ -361,6 +361,7 @@ export const OOT_HINTS: readonly HintSpec[] = [
         locations: [
             'bazaar',
             'potion_shop',
+            'market_potion_shop',
             'goron_shop',
             'zora_shop',
             'bombchu_shop',

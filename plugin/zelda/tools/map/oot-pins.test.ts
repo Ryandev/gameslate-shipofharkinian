@@ -1,4 +1,4 @@
-import { evaluate, type GameState } from '@gameslate/sdk';
+import { evaluate, namesMatcher, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import type { Collision } from './collision.js';
 import { mmExitPins } from './mm-pins.js';
@@ -209,6 +209,11 @@ describe('OOT-162: where a way out leads', () => {
         [0x433, 'midos_house'],
         [0x437, 'sarias_house'],
         [0x2f9, 'lon_lon_stable'],
+        /* OOT-188: so is each potion shop */
+        [0x388, 'market_potion_shop'],
+        [0x384, 'potion_shop'],
+        [0x3ec, 'potion_shop'],
+        [0x2a2, 'market'],
         /* the ranch's house and tower, the grave's floor of the windmill's place, or the collapse: the map wouldn't
          * say which the door leads to */
         [0x04f, undefined],
@@ -235,6 +240,15 @@ describe('OOT-162: where a way out leads', () => {
     it('is the way in at the temple’s feet, both ways', () => {
         expect(ootWayTo(0x082, 'desert_colossus')).toEqual({ opensPlace: 'spirit_temple' });
         expect(ootWayTo(0x123, 'spirit_temple')).toEqual({ opensPlace: 'desert_colossus' });
+    });
+
+    it('OOT-188: is a potion shop whose name no other, not yet visited, keeps back', () => {
+        const shops = [0x384, 0x388, 0x072].map(e => ootExitName(e).label);
+        expect(new Set(shops).size).toBe(3);
+        for (const shop of shops) {
+            const others = shops.filter(s => s !== shop).map(s => s.replace('Exit to ', ''));
+            expect(namesMatcher(others)(shop)).toBe(false);
+        }
     });
 
     it('is nothing for a way back into the place itself', () => expect(ootWayTo(0x0db, 'kakariko_village')).toEqual({}));

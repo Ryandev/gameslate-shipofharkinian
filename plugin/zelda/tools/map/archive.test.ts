@@ -1304,6 +1304,17 @@ describe.each(['oot', 'mm'] as const)('OOT-187, MM-198: tapping ways out in %s',
     });
 });
 
+describe('OOT-188: a potion shop', () => {
+    it.skipIf(!ARCHIVES.oot).each([
+        ['market', 'market_potion_shop', 1],
+        ['kakariko_village', 'potion_shop', 2],
+    ] as const)('of %s has its own doors, both ways', { timeout: 300_000 }, (town, shop, doors) => {
+        const maps = buildAll('oot');
+        expect(pinsOf(maps, town).filter(p => p.opensPlace === shop)).toHaveLength(doors);
+        expect(pinsOf(maps, shop).flatMap(p => (p.kind === 'exit' ? [p.opensPlace] : []))).toEqual(Array(doors).fill(town));
+    });
+});
+
 describe('MM-181, MM-198: the ways out that are part of an actor', () => {
     it.skipIf(!ARCHIVES.mm).each(Object.entries(ACTOR_WAY))('%s has one, to %s', { timeout: 300_000 }, (id, to) => {
         const ways = pinsOf(buildAll('mm'), id).filter(p => ACTOR_WAY_PINS.includes(p.id));

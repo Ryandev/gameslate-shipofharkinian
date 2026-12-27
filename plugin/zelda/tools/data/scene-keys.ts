@@ -194,4 +194,5 @@ export const OOT_SCENE_KEYS: Readonly<Record<string, string>> = {
     midos_house: 'kokiri_home4_scene',
     sarias_house: 'kokiri_home5_scene',
     lon_lon_stable: 'malon_stable_scene',
+    market_potion_shop: 'alley_shop_scene',
 };

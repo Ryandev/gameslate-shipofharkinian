@@ -518,3 +518,7 @@
   the Know-It-All Brothers'), so its door opens it, and Mido's chests are marked. A door to one not yet visited is a "?" by the rule for
   every place (OOT-104). An open hole to a fairy fountain opens the fountain, which is one room wherever the hole is. _(the maintainer, 2026-12-27: "you
   should be able to navigate from your current screen to any other only tapping the links on screen?")_
+- **OOT-188** The Market's potion shop and Kakariko's are two places, each with its own map and its own name, and each door opens its
+  own (both showed Kakariko's, so the Market's led back to the wrong town). Notes kept under the old one stay with Kakariko's. An id
+  stands for several of the game's scenes only when they are one place at another time, or of one shape: a test lists each with why.
+  A visit to one shop never hides behind the name of another not yet seen. _(the lead, 2026-12-27, after OOT-187)_

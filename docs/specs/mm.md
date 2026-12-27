@@ -467,3 +467,5 @@
   grottos, the ranch's buildings, the Zoras' rooms, and what only the story leads to. The turtle in Great Bay Temple, which carries
   Link back to Zora Cape, is a way out there; and the emblem that turns the Stone Tower over is one to the tower the other
   way up, from either, and says what turns it. _(the maintainer, 2026-12-27, as OOT-187)_
+- **MM-199** An id stands for several of the game's scenes only when they are one place at another time, as OOT-188: the swamp, and three
+  of the mountain's places, before and after their temple is won. A test lists each with why. _(the lead, 2026-12-27)_

@@ -59,7 +59,7 @@ const AREAS: readonly Area[] = [
     { bit: 13, place: 'haunted_wasteland', box: [-86, 32, 16, 16], point: [-93, 31] },
     {
         bit: 14, place: 'market', box: [-10, 38, 32, 19], point: [1, 38],
-        within: ['market_entrance', 'market_guard_house', 'back_alley', 'back_alley_house', 'bombchu_bowling', 'bombchu_shop', 'dog_lady_house', 'happy_mask_shop', 'treasure_box_shop', 'temple_of_time', 'temple_of_time_exterior'],
+        within: ['market_entrance', 'market_guard_house', 'back_alley', 'back_alley_house', 'bombchu_bowling', 'bombchu_shop', 'dog_lady_house', 'happy_mask_shop', 'market_potion_shop', 'treasure_box_shop', 'temple_of_time', 'temple_of_time_exterior'],
         /* its gatehouse sets the bit before the market is seen */
         reached: { market_entrance: 14 },
     },

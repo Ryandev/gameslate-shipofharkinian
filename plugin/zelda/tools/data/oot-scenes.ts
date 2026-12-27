@@ -436,7 +436,15 @@ const SCENES: readonly SceneSpec[] = [
     },
     { id: 'gravekeepers_hut', name: "Dampe's Hut", act: 'Graveyard', scene: 'hut_scene' },
     { id: 'bazaar', name: 'Bazaar', act: 'Shop', scene: 'shop1_scene' },
-    { id: 'potion_shop', name: 'Potion Shop', act: 'Shop', scene: 'drag_scene' },
+    {
+        /* once the id of the Market's too: kept, for a player's notes are filed under it. Neither shop's name is part of
+         * another's, or an unvisited one would keep back the name of one Link has been in */
+        id: 'potion_shop',
+        name: 'Kakariko Potion Shop',
+        act: 'Kakariko Village',
+        scene: 'drag_scene',
+    },
+    { id: 'market_potion_shop', name: 'Market Potion Shop', act: 'Market', scene: 'alley_shop_scene' },
     { id: 'goron_shop', name: 'Goron Shop', act: 'Goron City', scene: 'golon_scene' },
     { id: 'zora_shop', name: 'Zora Shop', act: "Zora's Domain", scene: 'zoora_scene' },
     { id: 'bombchu_shop', name: 'Bombchu Shop', act: 'Back Alley', scene: 'night_shop_scene' },

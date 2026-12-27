@@ -50,7 +50,7 @@ export const OOT_SCENE_IDS: Record<number, string> = {
     0x2e: 'goron_shop',
     0x2f: 'zora_shop',
     0x30: 'potion_shop',
-    0x31: 'potion_shop',
+    0x31: 'market_potion_shop',
     0x32: 'bombchu_shop',
     0x33: 'happy_mask_shop',
     0x34: 'links_house',
