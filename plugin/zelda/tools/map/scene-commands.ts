@@ -78,6 +78,8 @@ export interface SceneCommands {
     pictures: string[];
     /** 0x03: the collision header's resource path (in a scene file) */
     collision?: string;
+    /** 0x0D: the lists of walks its people take, by resource path (in a scene file) */
+    walkLists?: string[];
     /** 0x18: the alternate headers' resource paths, by setup from 1 ('' for a setup without one) */
     alternateHeaders: string[];
 }
@@ -92,9 +94,6 @@ const counted =
     (each: number): Skip =>
     r =>
         r.skip(r.u32() * each);
-const strings: Skip = r => {
-    for (let n = r.u32(); n > 0; n--) r.str();
-};
 
 /* 0x0A mesh header: polygon type 0 (opa/xlu lists), 1 (prerendered backgrounds), 2 (culled); the
  * backgrounds' resource paths */
@@ -151,7 +150,6 @@ const SKIPS: Readonly<Record<number, Skip | Readonly<Record<ZeldaGame, Skip>>>> 
     0x08: { mm: fixed(6), oot: fixed(5) },
     0x0b: counted(2),
     0x0c: counted(13),
-    0x0d: strings,
     0x0f: r => r.skip(r.i32() * 22),
     0x10: fixed(3),
     0x11: fixed(4),
@@ -242,6 +240,9 @@ function readMapRooms(r: Reader): Array<MapRoom | null> {
 const LISTS: Readonly<Record<number, (r: Reader, out: SceneCommands) => void>> = {
     0x06: (r, out) => {
         out.spawns = Array.from({ length: r.u32() }, () => ({ start: r.u8(), room: r.u8() }));
+    },
+    0x0d: (r, out) => {
+        out.walkLists = Array.from({ length: r.u32() }, () => r.str());
     },
     0x13: (r, out) => {
         out.exits = Array.from({ length: r.u32() }, () => r.u16());

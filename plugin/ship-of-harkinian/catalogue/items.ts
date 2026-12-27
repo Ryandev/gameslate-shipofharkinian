@@ -208,13 +208,13 @@ export const MASK_SHOP = [
     {
         id: 'spooky_mask',
         label: 'Spooky Mask',
-        buyer: 'Kakariko Graveyard boy',
+        buyer: 'Kakariko Graveyard boy, by day',
         paidFlag: 'paid_spooky_mask',
     },
     {
         id: 'bunny_hood',
         label: 'Bunny Hood',
-        buyer: 'Running man in Hyrule Field',
+        buyer: 'Running man in Hyrule Field, there once you have all three Spiritual Stones',
         paidFlag: 'paid_bunny_hood',
     },
     {

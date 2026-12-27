@@ -6,6 +6,7 @@ import { MM_HEADER, OOT_HEADER } from './data/headers.js';
 import { MM_HINTS } from './data/mm-hints.js';
 import { OOT_HINTS } from './data/oot-hints.js';
 import type { GameSpec } from './manifest.js';
+import { MM_ROW_PLACES, OOT_ROW_PLACES } from './row-places.js';
 
 export const OOT: GameSpec = {
     gameId: 'ship-of-harkinian',
@@ -15,6 +16,7 @@ export const OOT: GameSpec = {
     items: OOT_ITEMS,
     hints: OOT_HINTS,
     walkthrough: ootWalkthrough,
+    namedByRows: OOT_ROW_PLACES,
 };
 
 export const MM: GameSpec = {
@@ -25,6 +27,7 @@ export const MM: GameSpec = {
     items: MM_ITEMS,
     hints: MM_HINTS,
     walkthrough: mmWalkthrough,
+    namedByRows: MM_ROW_PLACES,
 };
 
 export const ZELDA_GAMES: readonly GameSpec[] = [OOT, MM];

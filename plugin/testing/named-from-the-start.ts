@@ -2,5 +2,5 @@
  * gives nothing away: `spoilerProblems`' `allowedNames` for both packs. */
 export const NAMED_FROM_THE_START = ['Boss Key', 'Dungeon Map', 'Compass'];
 
-/** And in Ocarina of Time the two that Mido asks for (OOT-99). */
-export const NAMED_IN_OOT = [...NAMED_FROM_THE_START, 'Kokiri Sword', 'Deku Shield'];
+/** And in Ocarina of Time the two that Mido asks for (OOT-99), and the bird that is all over Kakariko (OOT-172). */
+export const NAMED_IN_OOT = [...NAMED_FROM_THE_START, 'Kokiri Sword', 'Deku Shield', 'Cucco'];

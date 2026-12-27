@@ -10,6 +10,7 @@ import { catalogue } from './catalogue.js';
 import { isEntryKnown, veil } from './notebook.js';
 import type { MmCyclePhase, MmOwnedCounts } from './schedule.js';
 import { evaluateMmBomberSchedule, MM_PAUSE_MASK_GRID_24, needsOf, whenOf } from './schedule.js';
+import { NOTEBOOK_PINS } from './side-pins.js';
 
 /*
  * 2 Ship 2 Harkinian (Majora's Mask). The 3-day cycle is pack-computed: a status strip
@@ -70,6 +71,7 @@ function timelines(state: GameState): TimelineView[] {
             entries: known.map(e => {
                 const status = e.reward === 'obtained' ? 'done' : e.timingStatus;
                 const needs = needsOf(e, state);
+                const pins = NOTEBOOK_PINS[e.id];
                 return {
                     id: e.id,
                     title: e.title,
@@ -82,6 +84,7 @@ function timelines(state: GameState): TimelineView[] {
                     reward: text(e.rewardLabel),
                     detail: text(e.summary),
                     status,
+                    ...(pins ? { pins } : {}),
                     ask: `How do I complete "${e.title}" (${whenOf(e)}, ${e.locationLabel})?`,
                 };
             }),

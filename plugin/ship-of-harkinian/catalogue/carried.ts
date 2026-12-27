@@ -49,9 +49,12 @@ const masks: ReferenceEntry[] = [
     lent('gerudo_mask', 'Gerudo Mask', 'For fun: people have something to say about it.', ALL_SOLD),
 ];
 
+/* the bird's own name, once this one has hatched and woken him: the letter comes after (OOT-172) */
+const HATCHED: Told = { revealWhen: { any: [{ has: 'cucco_child' }, { flag: 'zeldas_letter_obtained' }] } };
+
 const errands: ReferenceEntry[] = [
     item('weird_egg', 'Weird Egg', 'Keep it until morning, and it hatches.', 'Malon, on the way up to Hyrule Castle.', at('hyrule_castle', 'act_r0_14')),
-    item('cucco_child', 'Cucco', 'Its crowing wakes Talon, asleep beside the castle.', 'Hatches from the Weird Egg at dawn.'),
+    item('cucco_child', 'Cucco', 'Its crowing wakes Talon, asleep beside the castle.', 'Hatches from the Weird Egg at dawn.', HATCHED),
     item('zeldas_letter', 'Zelda’s Letter', 'Show it to the guard at Kakariko’s mountain gate and he opens it.', 'Princess Zelda, in the castle’s inner courtyard.', at('castle_courtyard_zelda', 'act_r0_6')),
     item('rutos_letter', 'Ruto’s Letter', 'Show it to King Zora: he moves aside, and the bottle stays yours.', 'In a bottle under the water by Lake Hylia’s laboratory.', { ...at('lake_hylia', 'ex_5'), needs: ['silver_scale'] }),
 ];

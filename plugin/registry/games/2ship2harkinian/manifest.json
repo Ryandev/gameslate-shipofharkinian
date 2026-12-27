@@ -738,6 +738,13 @@
     "swamp_spider_house": {
       "name": "Swamp Spider House",
       "act": "Southern Swamp",
+      "reachedWhen": {
+        "bit": {
+          "set": "weekEvents",
+          "index": 1,
+          "mask": 1
+        }
+      },
       "objectives": [
         {
           "id": "mask_of_truth_claimed",
@@ -1193,6 +1200,23 @@
     "snowhead_temple": {
       "name": "Snowhead Temple",
       "act": "Temple 2",
+      "reachedWhen": {
+        "any": [
+          {
+            "has": "song_goron_lullaby"
+          },
+          {
+            "bit": {
+              "set": "weekEvents",
+              "index": 2,
+              "mask": 128
+            }
+          },
+          {
+            "has": "remains_goht"
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "fire_arrows_claimed",
@@ -1327,86 +1351,93 @@
           {
             "any": [
               {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 53,
-                  "mask": 32
-                }
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 53,
+                      "mask": 32
+                    }
+                  },
+                  {
+                    "has": "remains_gyorg"
+                  }
+                ]
               },
               {
-                "has": "remains_gyorg"
-              }
-            ]
-          },
-          {
-            "all": [
-              {
-                "any": [
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
                   {
                     "has": "song_healing"
                   },
                   {
-                    "all": [
+                    "any": [
                       {
-                        "has": "song_time"
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 20,
+                          "mask": 1
+                        }
                       },
                       {
-                        "not": {
-                          "difficulty": "night_3"
+                        "has": "remains_odolwa"
+                      }
+                    ]
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 30,
+                          "mask": 1
                         }
+                      },
+                      {
+                        "has": "remains_goht"
+                      }
+                    ]
+                  },
+                  {
+                    "has": "remains_goht"
+                  },
+                  {
+                    "any": [
+                      {
+                        "flag": "powder_keg_held"
+                      },
+                      {
+                        "has": "song_epona"
                       }
                     ]
                   }
                 ]
-              },
-              {
-                "has": "song_healing"
-              },
-              {
-                "any": [
-                  {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 20,
-                      "mask": 1
-                    }
-                  },
-                  {
-                    "has": "remains_odolwa"
-                  }
-                ]
-              },
-              {
-                "has": "remains_odolwa"
-              },
-              {
-                "any": [
-                  {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 30,
-                      "mask": 1
-                    }
-                  },
-                  {
-                    "has": "remains_goht"
-                  }
-                ]
-              },
-              {
-                "has": "remains_goht"
-              },
-              {
-                "any": [
-                  {
-                    "flag": "powder_keg_held"
-                  },
-                  {
-                    "has": "song_epona"
-                  }
-                ]
               }
             ]
+          },
+          {
+            "flag": "met_romani"
           }
         ]
       }
@@ -1476,7 +1507,14 @@
     },
     "oceanside_spider_house": {
       "name": "Oceanside Spider House",
-      "act": "Great Bay Coast"
+      "act": "Great Bay Coast",
+      "reachedWhen": {
+        "bit": {
+          "set": "weekEvents",
+          "index": 1,
+          "mask": 8
+        }
+      }
     },
     "pinnacle_rock": {
       "name": "Pinnacle Rock",
@@ -2361,6 +2399,23 @@
     "stone_tower_temple": {
       "name": "Stone Tower Temple",
       "act": "Temple 4 (Upright)",
+      "reachedWhen": {
+        "any": [
+          {
+            "has": "song_elegy"
+          },
+          {
+            "bit": {
+              "set": "weekEvents",
+              "index": 3,
+              "mask": 2
+            }
+          },
+          {
+            "has": "remains_twinmold"
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "light_arrows_claimed",
@@ -2719,7 +2774,21 @@
     },
     "curiosity_shop": {
       "name": "Curiosity Shop",
-      "act": "West Clock Town"
+      "act": "West Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "flag": "met_kafei"
+          },
+          {
+            "bit": {
+              "set": "weekEvents",
+              "index": 50,
+              "mask": 128
+            }
+          }
+        ]
+      }
     },
     "lottery_shop": {
       "name": "Lottery Shop",
@@ -2731,7 +2800,110 @@
     },
     "fairy_fountain": {
       "name": "Great Fairy's Fountain",
-      "act": "Sanctuary"
+      "act": "Sanctuary",
+      "reachedWhen": {
+        "any": [
+          {
+            "has": "great_fairys_mask"
+          },
+          {
+            "flag": "clock_town_fairy"
+          },
+          {
+            "bit": {
+              "set": "weekEvents",
+              "index": 23,
+              "mask": 2
+            }
+          },
+          {
+            "any": [
+              {
+                "has": "song_sonata"
+              },
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 2,
+                  "mask": 64
+                }
+              },
+              {
+                "has": "remains_odolwa"
+              }
+            ]
+          },
+          {
+            "counter": "fairiesWoodfall",
+            "gte": 1
+          },
+          {
+            "flag": "double_magic"
+          },
+          {
+            "any": [
+              {
+                "has": "song_goron_lullaby"
+              },
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 2,
+                  "mask": 128
+                }
+              },
+              {
+                "has": "remains_goht"
+              }
+            ]
+          },
+          {
+            "counter": "fairiesSnowhead",
+            "gte": 1
+          },
+          {
+            "flag": "double_defense"
+          },
+          {
+            "any": [
+              {
+                "has": "song_bossa_nova"
+              },
+              {
+                "has": "remains_gyorg"
+              }
+            ]
+          },
+          {
+            "counter": "fairiesGreatBay",
+            "gte": 1
+          },
+          {
+            "flag": "has_great_fairys_sword"
+          },
+          {
+            "any": [
+              {
+                "has": "song_elegy"
+              },
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 3,
+                  "mask": 2
+                }
+              },
+              {
+                "has": "remains_twinmold"
+              }
+            ]
+          },
+          {
+            "counter": "fairiesStoneTower",
+            "gte": 1
+          }
+        ]
+      }
     },
     "grottos": {
       "name": "Hidden Grotto",

@@ -227,7 +227,7 @@
     },
     "missions.showOnMap": {
       "state": "partial",
-      "note": "Story steps and most lists can be shown, but side quests cannot."
+      "note": "Story steps, side quests and most lists can be shown, still to be checked in play."
     },
     "missions.timeline": {
       "state": "na"

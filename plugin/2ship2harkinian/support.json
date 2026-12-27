@@ -227,7 +227,7 @@
     },
     "missions.showOnMap": {
       "state": "partial",
-      "note": "Story steps and most lists can be shown, but not Notebook events."
+      "note": "Story steps, Notebook events, side quests and most lists can be shown, still to be checked in play."
     },
     "missions.timeline": {
       "state": "yes"

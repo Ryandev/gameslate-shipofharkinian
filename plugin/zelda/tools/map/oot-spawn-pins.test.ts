@@ -1,7 +1,7 @@
-import { evaluate, type GameState } from '@gameslate/sdk';
+import { evaluate, isPinHidden, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import pack from '../../../ship-of-harkinian/pack.js';
-import { ootGoalPins, ootKeyPins, ootPrizePins } from './oot-spawn-pins.js';
+import { ootGoalPins, ootKeyPins, ootPrizePins, ootSideQuestPins } from './oot-spawn-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 const SCENE = 8;
@@ -120,4 +120,39 @@ describe('OOT-134: what a step of the walkthrough ends at, where no other pin sa
     });
 
     it('leaves out the barrier round the tower, which no trial ends at', () => expect(goals(spawn(BARRIER, 0))).toEqual([]));
+});
+
+describe('OOT-171: whom a side quest points at, where only a later day has them', () => {
+    const [FIELD, TRAIL, LAKE, VALLEY, WOODS, RANCH, VILLAGE] = [0x51, 0x60, 0x57, 0x5a, 0x5b, 0x63, 0x52];
+    const [IN, TORYO, HS, MM, KO, SUN, GO2] = [0xcb, 0x132, 0x13f, 0x162, 0x163, 0x183, 0x1ae];
+    const at = (scene: number, ...spawns: ActorSpawn[]) => ootSideQuestPins(scene, [new Map(), new Map([[0, spawns]])]);
+    const grown = { inventory: ['master_sword'] };
+    const stones = { inventory: ['kokiri_emerald', 'goron_ruby', 'zora_sapphire'] };
+    const given = { ...grown, flagSets: { itemGetInf: [0, 0, 0, 0, 0, 0, 1, 0] } };
+    const notGiven = { ...grown, flagSets: { itemGetInf: Array<number>(8).fill(0) } };
+
+    it.each([
+        ['Biggoron', TRAIL, spawn(GO2, 0x3e2, 7), 'biggoron', 'Biggoron', grown, {}],
+        ['the carpenters’ boss', VALLEY, spawn(TORYO, 0, 7), 'carpenter_boss', 'Carpenter Boss', grown, {}],
+        ['the carpenter’s son, till he has the mushroom to give', WOODS, spawn(HS, 0, 7), 'carpenters_son', "Carpenter's Son", notGiven, given],
+        ['the girl who stands there after him', WOODS, spawn(KO, 0xff0c, 7), 'kokiri_girl', 'Kokiri', given, notGiven],
+        ['the running man', FIELD, spawn(MM, 0, 7), 'running_man', 'Running Man', stones, grown],
+        ['the ranch’s horses', RANCH, spawn(IN, 2, 7), 'horse_rides', 'Horse Rides', grown, {}],
+        ['the sun to shoot', LAKE, spawn(SUN, 0xff01, 7), 'sunrise_spot', 'Sunrise Spot', grown, {}],
+    ])('%s', (_, scene, actor, id, label, there, notYet) => {
+        const [pin, ...rest] = at(scene, actor);
+        expect(rest).toEqual([]);
+        expect(pin).toMatchObject({ id, label, world: [7, 1, 2] });
+        if (!pin) throw new Error('no pin');
+        const hidden = (more: Partial<GameState>) => isPinHidden(pin, [], { ...state({}), ...more });
+        expect([hidden(there), hidden(notYet)]).toEqual([false, true]);
+    });
+
+    it('marks nobody a pin of theirs already stands for, and none of their kind who want nothing', () => {
+        expect(at(VILLAGE, spawn(TORYO, 0), spawn(KO, 0xff0c))).toEqual([]);
+        expect(at(WOODS, spawn(KO, 0xff01), spawn(TORYO, 0))).toEqual([]);
+        expect(at(TRAIL, spawn(GO2, 0x3e1))).toEqual([]);
+        expect(at(RANCH, spawn(IN, 1))).toEqual([]);
+        expect(at(LAKE, spawn(SUN, 0xff40))).toEqual([]);
+    });
 });

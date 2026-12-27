@@ -1,6 +1,8 @@
-import type { MapLandmark } from '@gameslate/sdk';
-import { SAGES_AWAKE } from '../../../ship-of-harkinian/catalogue/reveals.js';
+import { guardNotNull, type Condition, type MapLandmark } from '@gameslate/sdk';
+import { SAGES_AWAKE, STONES_HELD, TIME_SKIPPED } from '../../../ship-of-harkinian/catalogue/reveals.js';
 import { cellId, ootChestCollectedBy, ootCollectedBy, ootEventChkInf, ootItemGetInf } from '../../live.js';
+import { findOotNpcParamLabel } from '../../../ship-of-harkinian/actors.js';
+import { OOT_NPC_ACTOR_LABELS } from '../data/actor-labels.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 /*
@@ -101,6 +103,62 @@ export const ootGoalPins = (setups: Setups): MapLandmark[] =>
             collectedBy: ootEventChkInf(event),
             revealWhen: SAGES_AWAKE,
         };
+    });
+
+const EN_IN = 0x00cb;
+const OFFERS_HORSES = 2;
+const EN_TORYO = 0x0132;
+const EN_HS = 0x013f;
+const EN_MM = 0x0162;
+const EN_KO = 0x0163;
+const EN_KO_TYPE = 0xff;
+const FADO = 0x0c;
+const SHOT_SUN = 0x0183;
+const SUNRISE = 0x01;
+const EN_GO2 = 0x01ae;
+const BIGGORON = 2;
+/* set as he hands the Odd Mushroom over: he is gone from then on, and she is there instead */
+const MUSHROOM_GIVEN = ootItemGetInf(0x30);
+const GERUDO_VALLEY = 0x5a;
+const LOST_WOODS = 0x5b;
+
+type Stand = Pick<MapLandmark, 'id' | 'label' | 'kind' | 'hiddenWhen'>;
+const person = ({ id, params }: ActorSpawn, pinId: string, there: Condition): Stand => {
+    const label = findOotNpcParamLabel(id, params) ?? OOT_NPC_ACTOR_LABELS.get(id);
+    guardNotNull(label, () => `actor 0x${id.toString(16)} has no name`);
+    return { id: pinId, label, kind: 'npc', hiddenWhen: { not: there } };
+};
+
+/* the carpenters' boss has a mark of his own as a child's Kakariko lists him, and Fado her Kokiri Forest */
+function standsOnlyLater(scene: number, a: ActorSpawn): Stand | undefined {
+    const grown = TIME_SKIPPED;
+    switch (a.id) {
+        case EN_GO2:
+            return (a.params & 0x1f) === BIGGORON ? person(a, 'biggoron', grown) : undefined;
+        case EN_TORYO:
+            return scene === GERUDO_VALLEY ? person(a, 'carpenter_boss', grown) : undefined;
+        case EN_HS:
+            return person(a, 'carpenters_son', { all: [grown, { not: MUSHROOM_GIVEN }] });
+        case EN_KO:
+            return scene === LOST_WOODS && (a.params & EN_KO_TYPE) === FADO
+                ? person(a, 'kokiri_girl', { all: [grown, MUSHROOM_GIVEN] })
+                : undefined;
+        case EN_MM:
+            return person(a, 'running_man', STONES_HELD);
+        case EN_IN:
+            return a.params === OFFERS_HORSES ? { id: 'horse_rides', label: 'Horse Rides', kind: 'poi', hiddenWhen: { not: grown } } : undefined;
+        case SHOT_SUN:
+            return (a.params & 0xff) === SUNRISE ? { id: 'sunrise_spot', label: 'Sunrise Spot', kind: 'poi', hiddenWhen: { not: grown } } : undefined;
+        default:
+            return undefined;
+    }
+}
+
+/** Whom and what a side quest's row points at that the child's day has none of, so no other pin marks (OOT-171). */
+export const ootSideQuestPins = (scene: number, setups: Setups): MapLandmark[] =>
+    onePinEach(setups, a => {
+        const stand = standsOnlyLater(scene, a);
+        return stand && { ...stand, world: [a.x, a.y, a.z] };
     });
 
 const BG_MORI_HINERI = 0x0068;

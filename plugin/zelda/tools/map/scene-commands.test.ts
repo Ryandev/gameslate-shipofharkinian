@@ -19,6 +19,8 @@ describe('readSceneCommands', () => {
                 spawns: [],
                 mapRooms: [],
                 pictures: [],
+                /* MM-181: the resource its people's walks are in */
+                walkLists: ['path'],
                 alternateHeaders: [],
             });
         }

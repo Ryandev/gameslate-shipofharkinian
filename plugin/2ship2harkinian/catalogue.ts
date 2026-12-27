@@ -45,6 +45,7 @@ import { BOMB_BAG_SIZES, QUIVER_SIZES, SIZE_SETS, WALLET_SIZES } from './sizes.j
 import { SKULLTULA_SET } from './skulltulas.js';
 import { withStepPictures } from '../zelda/step-pictures.js';
 import { STEP_PICTURES } from './step-pictures.js';
+import { fountainPins, SPIDER_PINS } from './side-pins.js';
 import { ENTERED_GREAT_BAY_COAST, ENTERED_SWAMP, getChapterReveal, walkthrough } from './walkthrough.js';
 import { mmWayOn } from './way-on.js';
 import {
@@ -472,6 +473,7 @@ const missions: CatalogueMission[] = [
                   ],
               }
             : {}),
+        pins: fountainPins(f),
         ask: `How do I return all the Stray Fairies for the ${f.temple} Great Fairy?`,
     })),
     {
@@ -484,6 +486,7 @@ const missions: CatalogueMission[] = [
         reward: 'Mask of Truth',
         done: { any: [{ counter: 'swampSkulltulas', gte: 30 }, { all: [NOT_MOVED, { has: 'mask_of_truth' }] }] },
         progress: { counter: 'swampSkulltulas', target: 30 },
+        pins: SPIDER_PINS.swamp,
         ask: 'Where are the Gold Skulltulas I still need in the Swamp Spider House?',
     },
     {
@@ -501,6 +504,7 @@ const missions: CatalogueMission[] = [
             ],
         },
         progress: { counter: 'oceanSkulltulas', target: 30 },
+        pins: SPIDER_PINS.ocean,
         ask: 'Where are the Gold Skulltulas I still need in the Oceanside Spider House?',
     },
 ];

@@ -3,6 +3,19 @@ import { ootChestCollectedBy, ootEventChkInf } from '../../zelda/live.js';
 import { heldOrRecorded, NOT_MOVED } from '../../zelda/moved.js';
 import { BONUS_MASKS, MASK_SHOP, SPELLS, TRADE_SEQUENCE } from './items.js';
 import { getQuestItemReveal, GREAT_FAIRY_MET, SAGES_AWAKE, TIME_SKIPPED } from './reveals.js';
+import {
+    CARD_WON,
+    DIVING_WON,
+    EPONA_PINS,
+    FIRE_ARROWS_PINS,
+    MASK_PINS,
+    SCALE_PINS,
+    SPELL_PINS,
+    STORMS_SONG_PINS,
+    SUN_SONG_PINS,
+    TRADE_PINS,
+    TRAINING_PINS,
+} from './side-pins.js';
 
 const stone = (id: string, title: string, dungeon: string): CatalogueMission => ({
     id: `stone_${id}`,
@@ -29,10 +42,8 @@ const medallion = (id: string, title: string, dungeon: string, place: string): C
 
 /* What the game records of the places themselves, by z64save.h's numbers. The spells, the Fire Arrows, the Golden Scale,
  * Epona's Song and Biggoron's trade have no record a randomizer keeps outside its own data. */
-const DIVING_GAME_WON = ootEventChkInf(0x38);
 const SUNS_SONG_TAUGHT = ootEventChkInf(0x5a);
 const SONG_OF_STORMS_TAUGHT = ootEventChkInf(0x5b);
-const CARPENTERS_FREED: Condition = { all: [0x90, 0x91, 0x92, 0x93].map(ootEventChkInf) };
 /* the chest at the end of the maze; a dungeon played as Master Quest's has none by this flag, so never a false tick */
 const ICE_ARROW_CHEST_OPENED = ootChestCollectedBy(0x0b, 0x0c);
 
@@ -142,6 +153,7 @@ export const missions: CatalogueMission[] = [
             label: `${t.label}: ${t.next}`,
             done: heldAfter(i),
         })),
+        pins: TRADE_PINS,
         ask: 'Where am I in the Biggoron trade sequence and where do I take my current trade item next?',
     },
 
@@ -164,6 +176,7 @@ export const missions: CatalogueMission[] = [
             label: `${m.label} → ${m.buyer}`,
             done: maskHeldAfter(i),
         })),
+        pins: MASK_PINS,
         ask: 'Which Happy Mask Shop mask am I on, and who buys it?',
     },
 
@@ -179,16 +192,18 @@ export const missions: CatalogueMission[] = [
         steps: [
             {
                 id: 'learn_eponas_song',
-                label: "Learn Epona's Song from Malon at Lon Lon Ranch",
+                /* she is out by the pen once her father is home (z_en_ma1.c), and in the house at night */
+                label: "Learn Epona's Song from Malon at Lon Lon Ranch, by day, once her father is home",
                 done: { has: 'song_epona' },
             },
             {
                 id: 'win_ingo_race',
                 /* adult only, which the label can't say before the seven-year skip, nor whom he races */
-                label: 'Later, win two races at the ranch (50 rupees)',
+                label: 'Later, win two races at the ranch, by day (50 rupees)',
                 done: { flag: 'epona_obtained' },
             },
         ],
+        pins: EPONA_PINS,
         ask: 'How do I unlock Epona at Lon Lon Ranch from my current state?',
     },
 
@@ -203,7 +218,7 @@ export const missions: CatalogueMission[] = [
             {
                 id: 'rescue_carpenters',
                 label: "Rescue the four carpenters in Thieves' Hideout for Gerudo's Card",
-                done: heldOrRecorded({ has: 'gerudo_card' }, CARPENTERS_FREED),
+                done: CARD_WON,
             },
             {
                 id: 'clear_gtg',
@@ -211,6 +226,7 @@ export const missions: CatalogueMission[] = [
                 done: heldOrRecorded({ has: 'ice_arrows' }, ICE_ARROW_CHEST_OPENED),
             },
         ],
+        pins: TRAINING_PINS,
         ask: "How do I earn Gerudo's Card and get through Gerudo Training Ground for the Ice Arrows?",
     },
 
@@ -219,8 +235,9 @@ export const missions: CatalogueMission[] = [
         title: 'Fire Arrows',
         group: 'side',
         section: 'Side Quests',
-        detail: 'Shoot the rising sun from the warp island in Lake Hylia, once the lake is full again',
+        detail: 'Shoot the rising sun, from 6:30 AM, at the warp island in Lake Hylia, once the lake is full again',
         done: { has: 'fire_arrows' },
+        pins: FIRE_ARROWS_PINS,
         ask: 'How do I obtain the Fire Arrows at Lake Hylia?',
     },
 
@@ -235,7 +252,7 @@ export const missions: CatalogueMission[] = [
             {
                 id: 'silver_scale_step',
                 label: "Win Zora's Domain diving game for the Silver Scale",
-                done: heldOrRecorded({ any: [{ has: 'silver_scale' }, { has: 'golden_scale' }] }, DIVING_GAME_WON),
+                done: DIVING_WON,
             },
             {
                 id: 'golden_scale_step',
@@ -244,6 +261,7 @@ export const missions: CatalogueMission[] = [
                 done: { has: 'golden_scale' },
             },
         ],
+        pins: SCALE_PINS,
         ask: 'How do I get the Silver Scale and Golden Scale?',
     },
 
@@ -256,6 +274,7 @@ export const missions: CatalogueMission[] = [
         done: heldOrRecorded({ has: 'song_sun' }, SUNS_SONG_TAUGHT),
         /* the song's own Ref gate: the title is the song's name */
         revealWhen: { has: 'song_sun' },
+        pins: SUN_SONG_PINS,
         ask: "How do I reach the Royal Family's Tomb and learn the Sun's Song?",
     },
 
@@ -267,6 +286,7 @@ export const missions: CatalogueMission[] = [
         detail: 'Talk to Guru-Guru inside the Kakariko Windmill as Adult Link with the Ocarina',
         done: heldOrRecorded({ has: 'song_storms' }, SONG_OF_STORMS_TAUGHT),
         revealWhen: { has: 'song_storms' },
+        pins: STORMS_SONG_PINS,
         ask: 'How do I learn the Song of Storms in Kakariko Village?',
     },
 
@@ -277,6 +297,7 @@ export const missions: CatalogueMission[] = [
         section: 'Great Fairy Spells',
         detail: s.where,
         done: { has: s.id },
+        pins: SPELL_PINS[s.id],
         ask: `How do I reach the ${s.where} to learn ${s.label}?`,
     })),
 ];

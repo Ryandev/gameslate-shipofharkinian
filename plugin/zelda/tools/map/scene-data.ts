@@ -7,6 +7,7 @@ import { boxOf, verticesByPlace } from './floors.js';
 import type { Box } from './floors.js';
 import { Reader } from './reader.js';
 import { readSceneCommands } from './scene-commands.js';
+import { readWalks, type Walk } from './walks.js';
 import type { ActorSpawn, MapRoom, SpawnPoint, TransitionActor } from './scene-commands.js';
 
 /* What a map needs from one scene's files in the archive. */
@@ -19,6 +20,8 @@ export interface SceneData {
     otherSetupActors: Map<number, ActorSpawn[]>;
     /** room number → its actors once the place's temple is won, where that brings somebody (`ONCE_WON`) */
     wonActors?: Map<number, ActorSpawn[]>;
+    /** the walks its people take by the clock, read when asked: MM's inn alone needs them */
+    walks?: () => Walk[];
     /** the scene's doors between rooms (its transition actors) */
     transitionActors: TransitionActor[];
     /** where the player may enter the scene */
@@ -184,11 +187,13 @@ export function readSceneData(
         roomVertices.set(n, verticesByPlace(vertices));
     });
     const wonActors = wonActorsOf(base, game, sceneKey, scene.rooms.length);
+    const [walkList] = game === 'mm' ? (scene.walkLists ?? []) : [];
     return {
         collision: readCollision(mustRead(base, scene.collision)),
         actors,
         otherSetupActors,
         ...(wonActors ? { wonActors } : {}),
+        ...(walkList ? { walks: () => readWalks(mustRead(base, walkList)) } : {}),
         transitionActors: scene.transitionActors,
         starts: scene.starts,
         spawns: scene.spawns,

@@ -27,6 +27,8 @@ export const CHEST_ITEMS: ChestItem[] = [
 
 /* Mido asks for both by name before he lets Link by: neither is a find to keep back (OOT-99) */
 const ASKED_FOR_BY_MIDO = ['kokiri_sword', 'deku_shield'];
+/* the bird is all over Kakariko, and the lady who keeps them is named for it (OOT-172) */
+const ANY_OLD_BIRD = 'cucco_child';
 
 export const EQUIPMENT = equipmentItems({
     boss_key: 'Boss Key',
@@ -72,4 +74,4 @@ export const EQUIPMENT = equipmentItems({
     fire_arrows: 'Fire Arrows',
     ice_arrows: 'Ice Arrows',
     light_arrows: 'Light Arrows',
-}, ASKED_FOR_BY_MIDO);
+}, [...ASKED_FOR_BY_MIDO, ANY_OLD_BIRD]);

@@ -18,6 +18,7 @@ import { floorEnds, heightAt, heightsOf } from './heights.js';
 import { nameFloors, roomFloors } from './floor-names.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
+import { mmEventPins } from './mm-event-pins.js';
 import { mmItemPins } from './mm-item-pins.js';
 import { isWalkedExit, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
 import { mmGivenHearts } from './mm-given-hearts.js';
@@ -27,7 +28,7 @@ import { holePins } from './grotto-holes.js';
 import { ootGivenHearts, ootHiddenTokens } from './oot-given-pins.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { navInCells, sceneCrossings, sceneNavs } from './nav.js';
-import { ootGoalPins, ootKeyPins, ootPrizePins } from './oot-spawn-pins.js';
+import { ootGoalPins, ootKeyPins, ootPrizePins, ootSideQuestPins } from './oot-spawn-pins.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
 import { ownExitLabel, ownExitWays } from './own-exits.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
@@ -198,12 +199,18 @@ const setupsOf = ({ game, data }: Ctx) =>
 /* holes in the ground, keys no chest in a room's list holds, who gives a prize and where a step ends: each is in the
  * room that lists it */
 function roomBoundPins(ctx: Ctx): MapLandmark[] {
-    const { game, sceneNum, data } = ctx;
+    const { game, spec, sceneNum, data } = ctx;
     const setups = setupsOf(ctx);
     const holes = holePins({ game, exits: data.exits, setups });
     return game === 'mm'
-        ? holes
-        : [...holes, ...ootKeyPins(sceneNum, setups), ...ootPrizePins(setups), ...ootGoalPins(setups)];
+        ? [...holes, ...mmEventPins(spec.id, { actors: data.actors, walks: data.walks })]
+        : [
+              ...holes,
+              ...ootKeyPins(sceneNum, setups),
+              ...ootPrizePins(setups),
+              ...ootGoalPins(setups),
+              ...ootSideQuestPins(sceneNum, setups),
+          ];
 }
 
 /* the layers a scene-wide pin may go on: its room's where every room has a map of its own; else those

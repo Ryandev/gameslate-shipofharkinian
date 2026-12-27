@@ -25,6 +25,8 @@ export interface GameSpec {
     items: Readonly<Record<string, ItemSpec>>;
     hints: readonly HintSpec[];
     walkthrough: Walkthrough;
+    /** places a side quest's row names, and when it does (OOT-172, MM-182): the Map keeps no name back a row has given */
+    namedByRows: Readonly<Record<string, Condition>>;
 }
 
 export interface Location {
@@ -54,14 +56,15 @@ export interface HintGraphFile {
 
 function locations(game: GameSpec): Record<string, Location> {
     const out: Record<string, Location> = {};
-    const place = (name: string, act: string): Location => {
-        const reachedWhen = namedByStep(game.walkthrough, name);
+    const place = (id: string, name: string, act: string): Location => {
+        const [first, ...more] = [namedByStep(game.walkthrough, name), game.namedByRows[id]].filter(c => c !== undefined);
+        const reachedWhen = first && more.length > 0 ? { any: [first, ...more] } : first;
         return { name, act, ...(reachedWhen ? { reachedWhen } : {}) };
     };
     for (const { id, name, act, objectives } of game.scenes) {
-        out[id] = { ...place(name, act), ...(objectives?.length ? { objectives } : {}) };
+        out[id] = { ...place(id, name, act), ...(objectives?.length ? { objectives } : {}) };
     }
-    for (const { id, name, act } of game.extraLocations) out[id] = place(name, act);
+    for (const { id, name, act } of game.extraLocations) out[id] = place(id, name, act);
     return out;
 }
 

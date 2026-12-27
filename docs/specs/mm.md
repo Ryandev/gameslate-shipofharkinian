@@ -402,3 +402,13 @@
   leads. One in ground only spring has, which the map doesn't draw, has no mark. _(with OOT-161, 2026-12-26)_
 - **MM-153** Each walkthrough step shows who or what it is about, as OOT-150, and nobody for a boss its step doesn't name. _(core #731, the maintainer, 2026-12-26:
   "the rest has lots of pictures, this is just a bit of a slab of text")_
+- **MM-180** Each Bombers' Notebook event still to come has Show on map, on whoever it is where they are by its hours; the
+  entry says the hours, so before then the pin is where they will be. The last day's goes from the Curiosity Shop's back room
+  to Kafei in Ikana, into the hideout with him, and to Anju at the inn. The smith's waits until Link has met him. A Great
+  Fairy's row goes to the temple while its fairies are short, and to her fountain with all of them; the town's to the way in to
+  the pool by day and to East Clock Town by night; a spider house's to its door. _(core #744, the lead, 2026-12-26)_
+- **MM-181** Two events are where no person is listed, so the Map has a mark for each: the inn's kitchen, at the end of the walk
+  Anju takes there at midnight, and Cremia's wagon in the ranch's yard. _(with MM-180, 2026-12-26)_
+- **MM-182** No pin a row or an event sends the player to is hidden, a "?" or named for what a level keeps back, as OOT-172.
+  _(with MM-180; core #745)_
+- **MM-183** A row that is itself a "?" has no button, and a test lists which those are. _(with MM-180, 2026-12-26)_

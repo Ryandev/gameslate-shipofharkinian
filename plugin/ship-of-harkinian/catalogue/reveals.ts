@@ -27,6 +27,11 @@ export const GREAT_FAIRY_MET: Condition = {
     any: [{ flag: 'magic_acquired' }, { has: 'dins_fire' }, { has: 'farores_wind' }, { has: 'nayrus_love' }],
 };
 
+/* Play_Init lets the running man into Hyrule Field only once a young Link holds all three. */
+export const STONES_HELD: Condition = {
+    all: ['kokiri_emerald', 'goron_ruby', 'zora_sapphire'].map(has => ({ has })),
+};
+
 /* The last chapter waits for all it needs. */
 export const SAGES_AWAKE: Condition = {
     all: ['light', 'forest', 'fire', 'water', 'shadow', 'spirit'].map(m => ({ has: `medallion_${m}` })),
