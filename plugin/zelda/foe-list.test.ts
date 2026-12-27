@@ -17,7 +17,7 @@ import { mmSnapshot } from '../2ship2harkinian/fixtures/snapshots.js';
 import { STAGES, stateOf } from '../2ship2harkinian/fixtures/story.js';
 import { getQuestItemReveal } from '../ship-of-harkinian/catalogue/reveals.js';
 import { decodeSohSnapshot, type SohRawSnapshot } from '../ship-of-harkinian/decode.js';
-import { OOT_COUNTED_AS, OOT_FOE_LIST, OOT_UNCOUNTED } from '../ship-of-harkinian/foe-list.js';
+import { OOT_COUNTED_AS, OOT_FOE_LIST, OOT_GROWN_ONLY, OOT_UNCOUNTED } from '../ship-of-harkinian/foe-list.js';
 import { OOT_FOE_TIPS } from '../ship-of-harkinian/foes.js';
 import { sohSnapshot } from '../ship-of-harkinian/fixtures/snapshots.js';
 import { SOH_BEATEN_KINDS } from '../ship-of-harkinian/offsets.js';
@@ -314,9 +314,9 @@ describe('OOT-138: an enemy is named once Link has been where it lives, or by th
         const place = OOT_FOE_LIST.areas.find(a => a.id === id)?.places[0];
         if (!place) throw new Error(`no area ${id}`);
         const elsewhere = OOT_FOE_LIST.areas.find(a => a.id !== id)?.places[0] ?? '';
-        const lives = new Map([['Keese', new Set([place])], ['Blade Trap', new Set([place])], ['Stalfos', new Set([elsewhere])]]);
+        const lives = new Map([['Floormaster', new Set([place])], ['Blade Trap', new Set([place])], ['Stalfos', new Set([elsewhere])]]);
         expect(namedOn(OOT, soh(), lives)).toEqual([]);
-        expect(namedOn(OOT, soh(been), lives).sort()).toEqual(['Blade Trap', 'Keese']);
+        expect(namedOn(OOT, soh(been), lives).sort()).toEqual(['Blade Trap', 'Floormaster']);
         expect(page(soh(been))).toBe('met');
     });
 
@@ -346,6 +346,15 @@ describe('OOT-138: an enemy is named once Link has been where it lives, or by th
         expect(page(soh({ worldAreas: 1 << 14 }))).toBe('unmet');
         expect(evaluate(gate, soh({ worldAreas: 1 << 14, invEquipment: 0x02 }))).toBe('met');
     });
+
+    it.each(Object.entries(OOT_GROWN_ONLY).flatMap(([name, places]) => places.map(place => [name, place] as const)))(
+        '%s in %s only once Link is grown, for a child who has been there met none',
+        (name, place) => {
+            const gate = gateOf(OOT, name, place);
+            expect(evaluate(gate, soh({ worldAreas: 0xffffffff }))).toBe('unmet');
+            expect(evaluate(gate, soh({ worldAreas: 0xffffffff, invEquipment: 0x02 }))).toBe('met');
+        },
+    );
 
     it('says so over the list, and never on a cartridge, which reads no record', () => {
         expect(ootCatalogue.actorNotes?.reference?.intro).toContain('once you have been to a place it lives in, or have beaten one');

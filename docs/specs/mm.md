@@ -14,7 +14,7 @@
   map draws, built from the player's own `mm.o2r` by the map build. _(the maintainer, 2026-12-12,
   issue #13: "room-to-room routing over doors … Majora's Mask first")_
 - **MM-06** A locked door on a route names what opens it (a small key, the boss key, a switch, the
-  room cleared of enemies), as the game decides it, and stops asking once the door is open.
+  everything in the room beaten), as the game decides it, and stops asking once the door is open.
   _(the maintainer, 2026-12-12, issue #13)_
 - **MM-07** A route on a Majora's Mask map goes up and down floors where the game joins two rooms
   on different floors: a door (locked ones naming what opens them, as MM-06), a staircase, a

@@ -165,13 +165,34 @@ export const OOT_COUNTED_AS: Readonly<Record<string, readonly SohBeatenKind[]>> 
 /* nothing beats these, so nothing counts them: only having been where they are tells */
 export const OOT_UNCOUNTED: ReadonlySet<string> = new Set(['Blade Trap', 'Muscle Block']);
 
+/* places a child walks too, whose actor lists have these for the grown Link alone (by day or night): a child who has been
+ * there has met none. Checked against the player's own files (`foe-places.test.ts`). */
+export const OOT_GROWN_ONLY: Readonly<Record<string, readonly string[]>> = {
+    'Big Poe': ['hyrule_field'],
+    Bubble: ['death_mountain_crater'],
+    Guay: ['lake_hylia'],
+    Keese: ['graveyard'],
+    'Mad Scrub': ['kokiri_forest'],
+    Moblin: ['sacred_forest_meadow'],
+    Octorok: ['gerudo_valley', 'kokiri_forest', 'zoras_fountain'],
+    Poe: ['graveyard'],
+    Skulltula: ['kokiri_forest', 'zoras_fountain'],
+    Skullwalltula: ['graveyard'],
+    Tektite: ['zoras_fountain'],
+};
+
 /* The save's word that Link has been to an area where its enemies are: not standing there, which would name them only
  * until he left a place it keeps no record of. */
-const recordOf = (a: FoeArea): Condition[] =>
-    a.record ? [a.notBefore ? { all: [a.notBefore, a.record] } : a.record] : [];
+const recordOf = (a: FoeArea, grown: boolean): Condition[] => {
+    const notBefore = a.notBefore ?? (grown ? TIME_SKIPPED : undefined);
+    return a.record ? [notBefore ? { all: [notBefore, a.record] } : a.record] : [];
+};
 /* `within`, the tombs of the graveyard and the lairs, and the grottos have no record of their own */
-const recordedIn = (areas: readonly FoeArea[], places: ReadonlySet<string>): Condition[] =>
-    areas.filter(a => a.places.some(p => places.has(p))).flatMap(recordOf);
+const recordedIn = (name: string, areas: readonly FoeArea[], places: ReadonlySet<string>): Condition[] =>
+    areas.flatMap(a => {
+        const here = a.places.filter(p => places.has(p));
+        return here.length > 0 ? recordOf(a, here.every(p => OOT_GROWN_ONLY[name]?.includes(p))) : [];
+    });
 
 /* Missions names a boss by what it gives (reveals.ts): the same gate, or having stood before it */
 const templeBoss = (lair: string, reward: string): FoeBoss => ({
@@ -196,7 +217,7 @@ export const OOT_FOE_LIST: FoeList = {
     },
     metIn(name, areas, places) {
         const kinds = Object.hasOwn(OOT_COUNTED_AS, name) ? OOT_COUNTED_AS[name] : undefined;
-        const ways = [...(kinds ? [recorded({ any: kinds.map(beaten) })] : []), ...recordedIn(areas, places)];
+        const ways = [...(kinds ? [recorded({ any: kinds.map(beaten) })] : []), ...recordedIn(name, areas, places)];
         return ways.length > 0 ? { any: ways } : undefined;
     },
     leftOut: {},
@@ -209,6 +230,6 @@ export const OOT_FOES_REFERENCE = foesReference(
 
 /** Enemies has something on it: a place with enemies been to, a kind beaten, as the save counts them, or a boss reached. */
 export const OOT_ANY_FOE_MET = anyFoeMet(OOT_FOE_LIST, [
-    ...AREAS.flatMap(recordOf),
+    ...AREAS.flatMap(a => recordOf(a, false)),
     ...Object.values(OOT_COUNTED_AS).map(kinds => recorded({ any: kinds.map(beaten) })),
 ]);

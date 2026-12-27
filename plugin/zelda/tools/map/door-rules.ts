@@ -94,7 +94,8 @@ export const LABELS = {
     smallKey: 'a small key',
     bossKey: 'the boss key',
     switch: 'the switch that opens it',
-    clear: 'the room cleared of enemies',
+    /* true of a Deku Scrub too, whom the Map shows as a person: the door waits for all the game counts (Flags_GetClear) */
+    clear: 'everything in the room beaten',
     web: 'the web over it broken',
     pillar: 'the pillar over it knocked down',
     cracked: 'the cracked floor over it broken',

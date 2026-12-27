@@ -143,7 +143,7 @@ describe.skipIf(!ARCHIVES.mm)("MM-70: Majora's Mask's ways between floors", () =
                 '1 to 10: teleport',
                 '3 to 1: door, a small key',
                 '3 to 9: teleport',
-                '6 to 5: door, the room cleared of enemies',
+                '6 to 5: door, everything in the room beaten',
                 '9 to 3: teleport',
                 '10 to 1: drop',
                 '10 to 1: drop',
@@ -158,7 +158,7 @@ describe.skipIf(!ARCHIVES.mm)("MM-70: Majora's Mask's ways between floors", () =
                 '10 to 4: door, a small key',
                 '10 to 11: teleport',
                 '11 to 10: teleport',
-                '12 to 4: door, the room cleared of enemies',
+                '12 to 4: door, everything in the room beaten',
             ],
             /* the front hall both ways, and the two holes in the roof, down only */
             ancient_castle_of_ikana: [
@@ -179,9 +179,9 @@ describe.skipIf(!ARCHIVES.mm)("MM-70: Majora's Mask's ways between floors", () =
             stone_tower_temple_inverted: [
                 '1 to 8: door, the switch that opens it',
                 '8 to 10: door, the boss key',
-                '11 to 3: door, the room cleared of enemies',
+                '11 to 3: door, everything in the room beaten',
             ],
-            moon_link_trial: ['3 to 7: door, the room cleared of enemies'],
+            moon_link_trial: ['3 to 7: door, everything in the room beaten'],
         });
     });
 
@@ -220,7 +220,7 @@ describe.skipIf(!ARCHIVES.oot)("OOT-59: Ocarina of Time's ways between floors", 
                 '0 to 2: door, the switch that opens it',
                 '3 to 10: door, the switch that opens it',
                 '3 to 12: door, the switch that opens it',
-                '15 to 2: door, the room cleared of enemies',
+                '15 to 2: door, everything in the room beaten',
             ],
             jabu_jabu: ['6 to 3: door, the switch that opens it'],
             forest_temple: [
@@ -260,11 +260,11 @@ describe.skipIf(!ARCHIVES.oot)("OOT-59: Ocarina of Time's ways between floors", 
             shadow_temple: [
                 '5 to 8: door, a small key',
                 '6 to 21: drop',
-                '7 to 5: door, the room cleared of enemies',
+                '7 to 5: door, everything in the room beaten',
                 '8 to 5: door, a small key',
             ],
             gerudo_training_ground: ['1 to 2: door, the switch that opens it', '5 to 4: door, the switch that opens it'],
-            ganons_tower: ['4 to 5: door, the room cleared of enemies', '5 to 8: door, the boss key'],
+            ganons_tower: ['4 to 5: door, everything in the room beaten', '5 to 8: door, the boss key'],
         });
     });
 

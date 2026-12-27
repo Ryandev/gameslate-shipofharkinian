@@ -78,12 +78,16 @@ export const UNREAD_SCENES: Readonly<Record<ZeldaGame, Readonly<Record<string, s
 };
 
 /** The enemies of one scene, by name, each as often as it is there; and its people, whom nothing asks for. */
-export function foesIn(base: O2rArchive, game: ZeldaGame, scene: string): string[] {
+export const foesIn = (base: O2rArchive, game: ZeldaGame, scene: string): string[] =>
+    foeNames(game, readActorLists(base, game, scene));
+
+/** Those of an actor list. */
+export function foeNames(game: ZeldaGame, actors: ReadonlyArray<{ id: number; params: number }>): string[] {
     /* some an enemy's tip is for stand among the people: the Deku King's guards */
     const [enemyLabel, npcLabel] =
         game === 'oot' ? [getOotEnemyLabel, getOotNpcLabel] : [getMmEnemyLabel, getMmNpcLabel];
     const spawners = game === 'oot' ? OOT_SPAWNERS : MM_SPAWNERS;
-    return readActorLists(base, game, scene).flatMap(actor => {
+    return actors.flatMap(actor => {
         const actorId = game === 'mm' ? actor.id & MM_ACTOR_ID_MASK : actor.id;
         const found =
             enemyLabel(actorId, actor.params) ??

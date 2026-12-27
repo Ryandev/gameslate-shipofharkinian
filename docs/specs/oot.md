@@ -379,7 +379,8 @@
 - **OOT-138** An enemy is named there once Link has been to a place it lives in, or this file has beaten one, by OOT-136's
   counts, whichever is first. The save's own record says where he has been: the areas of the world map, the rooms entered in
   a dungeon, and past the Ice Cavern, where no rooms are kept, something taken there. The grottos, the graveyard's tombs and
-  the bosses' lairs have no record, so what lives only there waits to be beaten; the Market's wait for the Master Sword too.
+  the bosses' lairs have no record, so what lives only there waits to be beaten; the Market's wait for the Master Sword too,
+  and so do those a country has for the grown Link alone (a Big Poe in Hyrule Field, a Poe in the graveyard).
   A boss is named once Missions may name it, or once Link has stood before it, and Ganon only
   then. On the title screen, before a file is open, and on a cartridge build, whose counts aren't read, each is a "?"
   with its Reveal: never named because nothing is known. _(with OOT-137; #12, 2026-12-26: as Majora's Mask does, for the page

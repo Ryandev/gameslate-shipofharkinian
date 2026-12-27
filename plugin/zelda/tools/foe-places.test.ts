@@ -3,14 +3,15 @@ import { zipSync } from 'fflate';
 import { afterAll, describe, expect, it } from 'vitest';
 import { MM_FOE_LIST } from '../../2ship2harkinian/foe-list.js';
 import { MM_FOE_TIPS } from '../../2ship2harkinian/foes.js';
-import { OOT_FOE_LIST } from '../../ship-of-harkinian/foe-list.js';
+import { OOT_FOE_LIST, OOT_GROWN_ONLY } from '../../ship-of-harkinian/foe-list.js';
 import { OOT_FOE_TIPS } from '../../ship-of-harkinian/foes.js';
 import { foeNotesJson, type FoeCards } from './foe-notes-asset.js';
-import { foeRooms, foeScenes, foesIn, readFoePlaces, UNREAD_SCENES } from './foe-places.js';
+import { foeNames, foeRooms, foeScenes, foesIn, readFoePlaces, UNREAD_SCENES } from './foe-places.js';
 import type { ZeldaGame } from './icons.js';
 import { ARCHIVES, closeArchives, openArchive } from './map/archive-files.js';
 import { roomFile, sceneFile } from './map/fixture-scene.js';
 import { classifyActor } from './map/room-pins.js';
+import { readSceneCommands } from './map/scene-commands.js';
 import { readSceneData } from './map/scene-data.js';
 import { O2rArchive } from './o2r.js';
 
@@ -140,4 +141,29 @@ describe.each(GAMES)('%s, over the player’s own archive', (id, cards) => {
         },
         300_000, // room for a loaded machine, not a budget
     );
+});
+
+describe('OOT-138: who is in a place for the grown Link alone', () => {
+    it.skipIf(!ARCHIVES.oot)('is as the player’s own archive has it, in every country a child walks too', () => {
+        const base = openArchive(ARCHIVES.oot ?? '');
+        const read = (path: string) => readSceneCommands(base.read(path) ?? new Uint8Array(), 'oot');
+        const found: Record<string, string[]> = {};
+        for (const { id, places } of OOT_FOE_LIST.areas.filter(a => !a.dungeonAfter))
+            for (const { id: place, scene } of foeRooms('oot').filter(r => places.includes(r.id))) {
+                const main = [...base.paths()].find(p => p.endsWith(`/${scene}/${scene}`));
+                if (main === undefined) throw new Error(`no scene of ${id}`);
+                const child = new Set<string>();
+                const grown = new Set<string>();
+                for (const room of read(main).rooms) {
+                    /* the room's own list is the child's day; a setup left out is played as the one before it */
+                    const own = read(room);
+                    const [night, day, late] = own.alternateHeaders.map(h => (h === '' ? undefined : read(h).actors));
+                    foeNames('oot', [...own.actors, ...(night ?? [])]).forEach(n => child.add(n));
+                    foeNames('oot', [...(day ?? own.actors), ...(late ?? [])]).forEach(n => grown.add(n));
+                }
+                for (const name of grown)
+                    if (!child.has(name) && Object.hasOwn(OOT_FOE_TIPS, name)) found[name] = [...(found[name] ?? []), place].sort();
+            }
+        expect(found).toEqual(OOT_GROWN_ONLY);
+    }, 120_000); // room for a loaded machine, not a budget
 });
