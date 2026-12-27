@@ -3,7 +3,7 @@ import { modelTriangles } from './display-list.js';
 import { identity, type ActorModel, type Triangle } from './model.js';
 import type { O2rArchive } from './o2r.js';
 import type { ZeldaResources } from './resources.js';
-import { renderToken } from './token.js';
+import { renderToken, texel } from './token.js';
 
 /* A made-up object's display lists, vertices and textures (no game data): what the walk hands the
  * token renderer, and the colours, opacity and framing a pick asks of it (#4). */
@@ -306,3 +306,65 @@ function shifted(t: Triangle, y: number): Triangle {
     const [a, b, c] = t.v;
     return { ...t, v: [{ ...a, y: a.y + y }, { ...b, y: b.y + y }, { ...c, y: c.y + y }] };
 }
+
+describe('OOT-163: a texture mirrored over a tile wider or taller than itself', () => {
+    const [CLAMPED, MIRRORED_CLAMPED] = [2, 3];
+    /* tile 0's corners, from `from`, its size in texels */
+    const tile = ([width, height]: [number, number], from: [number, number] = [0, 0]) => {
+        const corner = (s: number, t: number) => ((s * 4) << 12) | (t * 4);
+        return [(0xf2000000 | corner(from[0], from[1])) >>> 0, corner(from[0] + width - 1, from[1] + height - 1)];
+    };
+    const drawn = (words: readonly number[], mode = MIRRORED_CLAMPED): Triangle => {
+        const set = [0xf5000000, (mode << 18) | (mode << 8)];
+        const list = [...set, ...fromSegment(8), ...words, ...LOAD_3, ...TRIANGLE, ...END];
+        const [only] = modelTriangles(resources({ [DL_A]: list })(GREY), model({}));
+        if (!only) throw new Error('nothing drawn');
+        return only;
+    };
+    /* what is read at -1, 0, 1, 2, 3, 4, 5 and 9 texels from the tile's own corner, along s or t, of a
+     * texture 10 | 200 both ways (or twice as fine): red tells the column, green the row */
+    const along = (axis: 's' | 't', t: Triangle, finer = 1): (number | undefined)[] => {
+        const size = 2 * finer;
+        const shade = (i: number) => (i < finer ? 10 : 200);
+        const pixels = Uint8Array.from(
+            Array.from({ length: size * size }, (_, i) => [shade(i % size), shade(Math.floor(i / size)), 0, 255]).flat(),
+        );
+        const tex = { width: 2, height: 2, image: { width: size, height: size, pixels } };
+        return [-1, 0, 1, 2, 3, 4, 5, 9].map(n => {
+            const texels = { s: t.uls, t: t.ult, [axis]: (axis === 's' ? t.uls : t.ult) + n };
+            const at = { x: 0, y: 0, z: 0, s: texels.s * 32 + 16, t: texels.t * 32 + 16 };
+            return texel({ ...t, v: [at, at, at] }, tex, [1, 0, 0], 1)[axis === 's' ? 0 : 1];
+        });
+    };
+    const WHOLE = [10, 10, 200, 200, 10, 10, 10, 10];
+    const ITS_OWN = [10, 10, 200, 200, 200, 200, 200, 200];
+
+    it('shows its other half, then its edge: a face drawn as half of one', () => {
+        for (const finer of [1, 2]) {
+            const wide = drawn(tile([4, 2]));
+            expect([along('s', wide, finer), along('t', wide, finer)]).toEqual([WHOLE, ITS_OWN]);
+        }
+    });
+
+    it('does so upwards too, by the tile’s height', () => {
+        for (const finer of [1, 2]) {
+            const tall = drawn(tile([2, 4]));
+            expect([along('s', tall, finer), along('t', tall, finer)]).toEqual([ITS_OWN, WHOLE]);
+        }
+    });
+
+    it('goes by the tile’s size where it does not start at the texture’s corner', () => {
+        const both = drawn(tile([4, 4], [6, 3]));
+        expect([both.uls, both.ult]).toEqual([6, 3]);
+        expect([along('s', both), along('t', both)]).toEqual([WHOLE, WHOLE]);
+    });
+
+    it('is held to its own edge where the tile is no wider, or no list sets one', () => {
+        for (const words of [tile([2, 2]), []]) expect(along('s', drawn(words))).toEqual(ITS_OWN);
+    });
+
+    it('is held to its own edge where it is clamped and not mirrored, however wide the tile', () => {
+        const clamped = drawn(tile([4, 4]), CLAMPED);
+        expect([along('s', clamped), along('t', clamped)]).toEqual([ITS_OWN, ITS_OWN]);
+    });
+});

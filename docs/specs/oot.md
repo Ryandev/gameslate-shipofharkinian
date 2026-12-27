@@ -440,6 +440,9 @@
   chest is marked at its hole, named and ticked as a chest, with what opens the hole. Any other open hole is a way out, seen
   from the start. Any other hidden one is a secret at every spoiler level that keeps secrets, for the game never keeps that it
   was found. _(the lead, 2026-12-26)_
+- **OOT-163** An actor's picture shows a mirrored texture whole: held to the tile the game sets, which may be twice the
+  texture's own size, so half a face is drawn as both halves. _(the lead, 2026-12-26: the Giant of "Call the four you freed"
+  had a smear for a face. It also mends Pamela, the receptionist, the monkey and Wart in Majora's Mask, and less in others)_
 - **OOT-150** Each step of the walkthrough shows who or what it is about, one or two pictures the pack already has
   (MISSIONS-43), or `step-pictures.ts` says why it shows none; never more than its own title and text tell. _(core #731, the maintainer, 2026-12-26:
   "the rest has lots of pictures, this is just a bit of a slab of text")_

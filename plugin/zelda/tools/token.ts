@@ -31,12 +31,17 @@ function project(v: Vertex, [CP, SP]: Pitch): [number, number, number] {
     return [xr, v.y * CP - zr * SP, v.y * SP + zr * CP];
 }
 
-/* _wrap_coord: clamp (2, 3), mirror (1) or wrap (0) a texel coordinate */
-function wrap(uv: number, mode: number, size: number): number {
+const [MIRROR, MIRROR_CLAMP] = [1, 3];
+
+/* _wrap_coord: clamp (2, 3), mirror (1) or wrap (0) a texel coordinate. Mirrored and clamped, it is held
+ * to the tile, which may be wider than the texture: half a face drawn as a whole one (MM's Giants) */
+function wrap(uv: number, mode: number, size: number, tile: number): number {
     if (size <= 1) return 0;
     const i = Math.floor(uv) | 0;
+    if (mode === MIRROR_CLAMP && tile > size)
+        return wrap(Math.min(tile - 1, Math.max(0, i)), MIRROR, size, tile);
     if (mode >= 2) return Math.min(size - 1, Math.max(0, i));
-    if (mode === 1) {
+    if (mode === MIRROR) {
         const period = size * 2;
         const m = ((i % period) + period) % period;
         return m >= size ? period - 1 - m : m;
@@ -259,7 +264,11 @@ export function texel(
     const tt = f(
         f(f(f(interp('t') * f(t.scaleT)) / f(32)) - f(t.ult)) * f(th / Math.max(1, tex.height)),
     );
-    const at = (wrap(tt, t.cmt, th) * tw + wrap(s, t.cms, tw)) * 4;
+    const [wide, high] = t.tile ?? [0, 0];
+    const at =
+        (wrap(tt, t.cmt, th, (high * th) / Math.max(1, tex.height)) * tw +
+            wrap(s, t.cms, tw, (wide * tw) / Math.max(1, tex.width))) *
+        4;
     const px = tex.image.pixels;
     if (t.tint) return tinted(t.tint, [px[at] ?? 0, px[at + 1] ?? 0, px[at + 2] ?? 0, px[at + 3] ?? 0], lit);
     const { ramp } = t;

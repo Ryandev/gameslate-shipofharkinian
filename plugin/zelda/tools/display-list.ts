@@ -52,6 +52,7 @@ interface DrawState {
     scaleT: number;
     uls: number;
     ult: number;
+    tile: Triangle['tile'];
     prim: [number, number, number, number];
     /** a list or the actor's code set the primitive colour: until then `prim` is only a stand-in */
     primSet: boolean;
@@ -116,6 +117,7 @@ function freshState(model: ActorModel, matrix: Mat4, env: Rgb | null): DrawState
         scaleT: 1,
         uls: 0,
         ult: 0,
+        tile: null,
         prim: [240, 240, 240, 255],
         primSet: false,
         env,
@@ -276,8 +278,8 @@ function triangle({ st, tris, tint }: Walk, w: number): void {
         st.vbuf[(w & 0xff) >>> 1],
     ];
     if (!a || !b || !c) return;
-    const { tex, tlut, cms, cmt, scaleS, scaleT, uls, ult, prim } = st;
-    tris.push({ v: [a, b, c], tex, tlut, cms, cmt, scaleS, scaleT, uls, ult, prim, tint, ramp: rampOf(st), missed: missedColour(st) });
+    const { tex, tlut, cms, cmt, scaleS, scaleT, uls, ult, tile, prim } = st;
+    tris.push({ v: [a, b, c], tex, tlut, cms, cmt, scaleS, scaleT, uls, ult, tile, prim, tint, ramp: rampOf(st), missed: missedColour(st) });
 }
 
 /* The two-word commands the walk follows (state, textures, triangles). */
@@ -319,6 +321,7 @@ const COMMANDS: Partial<Record<number, (w: Walk, cmd: Command) => void>> = {
         if (((w1 >>> 24) & 0x7) !== 0) return;
         st.uls = ((w0 >>> 12) & 0xfff) / 4;
         st.ult = (w0 & 0xfff) / 4;
+        st.tile = [((w1 >>> 12) & 0xfff) / 4 - st.uls + 1, (w1 & 0xfff) / 4 - st.ult + 1];
     },
     0x05: (w, { w0 }) => triangle(w, w0),
     0x06: (w, { w0, w1 }) => {
