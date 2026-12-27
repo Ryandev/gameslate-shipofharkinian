@@ -6,27 +6,19 @@ import { exitIndexOf } from './collision.js';
 import { boxOf, placeOf, type Box, type DrawnRooms } from './floors.js';
 import type { TransitionActor } from './scene-commands.js';
 
+/**
+ * The place whose map a tap on a way out opens (our id, by the game's own tables), or neither where it opens none.
+ * `opensPlace` also says this is the way to anything in there, so the app marks it while Next is. `area` says only
+ * where it goes, for a door that may not reach the part Next is in.
+ */
+export type WayTo = Pick<MapLandmark, 'opensPlace' | 'area'>;
+
 /** What an exit is called, when that's safe to say (absent: from the start), and when it's not there. */
-export interface ExitName extends Pick<MapLandmark, 'revealWhen' | 'hiddenWhen'> {
+export interface ExitName extends WayTo, Pick<MapLandmark, 'revealWhen' | 'hiddenWhen'> {
     label: string;
     /** it leads back into the place itself, where two ways side by side lead apart: a tunnel's two mouths */
     within?: true;
-    /** the place (our id) it leads to, by the game's own tables; undefined where they can't say one */
-    leadsTo?: string | undefined;
 }
-
-/*
- * Where each way out leads, for the core (#689). A core without the field reads a map all the
- * same and drops it, so it needs no newer `minSdk`; but maps built on such a core stay without it, so a
- * release with this goes out only after the core that knows the field. Once the sdk here has it,
- * `MapLandmark` does for this.
- */
-export interface WayOutPin extends MapLandmark {
-    leadsTo?: string;
-}
-
-export const leadingTo = (place: string | undefined): Pick<WayOutPin, 'leadsTo'> =>
-    place === undefined ? {} : { leadsTo: place };
 
 /** Where a way out's pin stands, and the cell of the rooms it is in, where they can be told. */
 export type WayOutPlace = Pick<MapLandmark, 'world' | 'cell'>;
@@ -134,19 +126,19 @@ export function exitPins(
         rooms: WayOutRooms;
         walked?: (exit: number) => boolean;
     },
-): WayOutPin[] {
+): MapLandmark[] {
     const pinned: Array<{ label: string; corners: ReadonlySet<string> }> = [];
     return waysOutByExit(col).flatMap(([exit, ways]) => {
         if (!walked(exit)) return [];
         const entrance = exits[exit - 1];
         if (entrance === undefined) throw new Error(`exit ${exit} is not in the exit list`);
-        return ways.flatMap((pts, i): WayOutPin[] => {
+        return ways.flatMap((pts, i): MapLandmark[] => {
             const inRooms = roomsOfWayOut(pts, rooms);
             const at: WayOutPlace = {
                 world: [mean(pts, p => p.x), mean(pts, p => p.y), mean(pts, p => p.z)],
                 ...(inRooms.length > 0 ? { cell: cellId(inRooms) } : {}),
             };
-            const { label, within, revealWhen, hiddenWhen, leadsTo } = nameOf(entrance, at);
+            const { label, within, ...told } = nameOf(entrance, at);
             const corners = new Set(pts.map(placeOf));
             if (!within && pinned.some(p => p.label === label && [...corners].some(c => p.corners.has(c)))) return [];
             pinned.push({ label, corners });
@@ -155,9 +147,8 @@ export function exitPins(
                     id: i === 0 ? `ex_${exit}` : `ex_${exit}_${i + 1}`,
                     label,
                     kind: 'exit',
-                    ...leadingTo(leadsTo),
-                    ...(revealWhen ? { revealWhen } : { spoilerFree: true }),
-                    ...(hiddenWhen ? { hiddenWhen } : {}),
+                    ...(told.revealWhen ? {} : { spoilerFree: true }),
+                    ...told,
                     ...at,
                 },
             ];

@@ -1,6 +1,5 @@
 import type { InputFile } from '@gameslate/sdk';
 import { LocationMetaSchema, NavGraphSchema } from '@gameslate/sdk';
-import { asSdkKeeps } from '../../../testing/as-sdk-keeps.js';
 import { mmSwitchSetBy } from '../../live.js';
 import { zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
@@ -53,9 +52,7 @@ describe('a location map from a scene', () => {
     });
 
     it('is a valid location entry named from our own tables', () => {
-        const kept = asSdkKeeps(map.location);
-        expect(kept).not.toEqual(map.location);
-        expect(LocationMetaSchema.parse(map.location)).toEqual(kept);
+        expect(LocationMetaSchema.parse(map.location)).toEqual(map.location);
         expect([map.location.name, map.location.act]).toEqual([spec.name, spec.act]);
         expect(map.location.map?.layers.map(l => [l.id, l.svg, l.rooms])).toEqual([
             ['clock_tower_rooftop-main', 'maps/clock_tower_rooftop-main.svg', [0, 1]],

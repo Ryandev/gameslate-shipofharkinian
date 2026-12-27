@@ -91,8 +91,8 @@ describe('OOT-161, MM-162: a hole with no chest of its own', () => {
 
     it('MM-163: such a one says the place too, unless that is one of many', () => {
         const [playground, grotto] = [0x1b, 0x0a].map(scene => holes('mm', 0x300, 0, [scene << 9])[0]);
-        expect(playground).toMatchObject({ id: 'hole_ex_1', leadsTo: 'deku_scrub_playground' });
+        expect(playground).toMatchObject({ id: 'hole_ex_1', opensPlace: 'deku_scrub_playground' });
         expect(grotto).toMatchObject({ id: 'hole_ex_1' });
-        expect(grotto).not.toHaveProperty('leadsTo');
+        expect(grotto).not.toHaveProperty('opensPlace');
     });
 });

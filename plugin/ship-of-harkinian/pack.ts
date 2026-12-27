@@ -18,9 +18,10 @@ import { counters, inventoryLayouts, items, TRADE_SEQUENCE } from './catalogue/i
 import { missions, missionSections } from './catalogue/missions.js';
 import { ITEM_SHEETS, PAGES, reference } from './catalogue/reference.js';
 import { withManual } from '../zelda/manual-pages.js';
+import { SIDE_PICTURES } from './catalogue/side-pictures.js';
 import { STEP_PICTURES } from './catalogue/step-pictures.js';
 import { walkthrough } from './catalogue/walkthrough.js';
-import { withStepPictures } from '../zelda/step-pictures.js';
+import { withMissionPictures, withStepPictures } from '../zelda/step-pictures.js';
 import { CARRIED_LAYOUT } from './catalogue/carried.js';
 import { CHEST_ITEMS, EQUIPMENT } from './catalogue/chests.js';
 import { HEARTS_SET } from './catalogue/hearts.js';
@@ -230,7 +231,7 @@ export const catalogue: Catalogue = withManual({
         WORLD_AREAS_SET,
     ],
     inventoryLayouts: [...inventoryLayouts, CARRIED_LAYOUT],
-    missions,
+    missions: withMissionPictures(missions, SIDE_PICTURES),
     missionSections,
     collectibles,
     reference,

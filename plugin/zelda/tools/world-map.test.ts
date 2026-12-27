@@ -1,4 +1,4 @@
-import { cellViewFor, createEvaluationContext, evaluate, isFloorWithheld, reachedAreas, selectMapLayer, worldToMapPoint, type Catalogue, type GameState, type MapLayer } from '@gameslate/sdk';
+import { cellViewFor, createEvaluationContext, evaluate, isFloorWithheld, pinStandsOn, reachedAreas, SharedLayerSchema, worldToMapPoint, type Catalogue, type GameState, type MapLayer } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { decodeTwoShipSnapshot } from '../../2ship2harkinian/decode.js';
 import { mmSnapshot } from '../../2ship2harkinian/fixtures/snapshots.js';
@@ -8,15 +8,14 @@ import { decodeSohSnapshot } from '../../ship-of-harkinian/decode.js';
 import { sohSnapshot } from '../../ship-of-harkinian/fixtures/snapshots.js';
 import { OOT_NOT_ON_WORLD_MAP, OOT_WORLD_MAP } from '../../ship-of-harkinian/world-map.js';
 import { catalogueOf } from '../../testing/file-kinds.js';
-import { joinedToLast } from '../../testing/floor-transition.js';
 import { MM_SCENES } from './data/mm-scenes.js';
 import { OOT_SCENES } from './data/oot-scenes.js';
 import type { RgbaImage } from './otex.js';
 import type { Texture } from './resources.js';
 import { outlinesOf } from './world-map-outline.js';
-import { buildWorldMap, frameOf, hasWorldMap, withoutPaper } from './world-map-picture.js';
+import { buildWorldMap, canvasOf, hasWorldMap, withoutPaper } from './world-map-picture.js';
 import type { WorldMapSpec } from './world-map-spec.js';
-import { exploredWhen, goalId, NO_HEIGHTS, withWorldLayer, worldLayer } from './world-map.js';
+import { besideWorldMap, exploredWhen, sharedWorldLayer } from './world-map.js';
 
 /* OOT-180 to OOT-185 and MM-190 to MM-195: the Whole map, on a made-up world and by each game's own table */
 
@@ -33,11 +32,10 @@ const SPEC: WorldMapSpec = {
     start: [12, 0, 8, 10],
     fog: [{ clouds: [['cloud', 0, 0]], ground: [{ at: [2, 5], liftedWhen: been('west') }, { at: [8, 5], liftedWhen: been('middle') }] }],
     areas: [
-        { at: [15, 5], places: ['town', 'house'], walked: [12, 0, 8, 10], reached: { town: been('town') } },
+        { at: [15, 5], places: ['town', 'house'], reached: { town: been('town') } },
         { at: [5, 5], places: ['cave'] },
     ],
     names: [{ label: 'Town', place: 'town' }, { label: 'Cave', place: 'cave' }],
-    goals: [{ locationId: 'cave', pinId: 'chest_0' }, { locationId: 'nowhere', pinId: 'chest_1' }],
 };
 const TEXTURES: Record<string, Texture> = { world: texture(flat(20, 10, [40, 90, 30, 255])), cloud: texture(flat(10, 10, [255, 255, 255, 255])) };
 const archiveOf = (textures: Record<string, Texture>) => ({ texture: (path: string | null) => textures[path ?? ''] ?? null });
@@ -59,16 +57,6 @@ const OWN: MapLayer = {
     id: 'town-main', name: 'Main Floor', priority: 1, rooms: [0], svg: 'maps/town-main.svg', affine: [0.1, 0, 500, 0, 0.1, 495],
     headingOffsetDeg: 180, headingSign: -1, landmarks: [],
 };
-const layerFrom = (from: string) => {
-    const layer = worldLayer(SPEC, from, OWN, id => `the ${id}`);
-    if (!layer) throw new Error(`${from} is not on it`);
-    return layer;
-};
-const spotOn = (layer: MapLayer, [x, y, z]: readonly [number, number, number]) => {
-    const { u, v } = worldToMapPoint(layer, { x, y, z, headingDeg: 0 });
-    return [u, v];
-};
-
 describe('OOT-180, MM-190: the picture is the game’s own', () => {
     it('is there only where the files have it and every cloud', () => {
         expect(hasWorldMap(archive, SPEC)).toBe(true);
@@ -80,7 +68,7 @@ describe('OOT-180, MM-190: the picture is the game’s own', () => {
 
     it('draws the start, and the ground under a cloud shared between the regions in it', () => {
         const { picture, cells, across } = drawingOf(TEXTURES);
-        expect(picture).toMatchObject({ id: 'whole_map', purpose: 'map', width: 100, height: 95 });
+        expect(picture).toMatchObject({ id: 'whole_map', purpose: 'map', width: 100, height: 50 });
         expect(cells).toEqual(['start', 'g0_0', 'g0_1']);
         /* halfway between the two spots at 2 and 8 is 5 of 20, and each is drawn one pixel wider; land beside the
          * cloud under none, 10 to 12, goes with it */
@@ -125,88 +113,47 @@ describe('OOT-180, MM-190: the picture is the game’s own', () => {
     });
 });
 
-describe('OOT-181, MM-191: the Whole map as a place carries it', () => {
-    const frame = frameOf(SPEC.picture.size);
+describe('OOT-181, MM-191: the Whole map, one floor the places share', () => {
+    const layer = sharedWorldLayer(SPEC);
 
-    it.each(['town', 'house', 'cave'])('names a place at the same spot from %s', from => {
-        const layer = layerFrom(from);
-        const cave = layer.placeNames?.find(n => n.label === 'Cave');
-        const [u, v] = spotOn(layer, cave?.world ?? [NaN, NaN, NaN]);
-        expect(u).toBeCloseTo(frame.u(5), 0);
-        expect(v).toBeCloseTo(frame.v(5), 0);
+    it('has a pin for each place it names, at its spot, that opens the place’s map and speaks for what one goes into there', () => {
+        const { scale } = canvasOf(SPEC.picture.size);
+        expect(layer.landmarks).toMatchObject([
+            { label: 'Town', area: 'town', opensPlace: 'town', standsFor: ['house'] },
+            { label: 'Cave', area: 'cave', opensPlace: 'cave' },
+        ]);
+        /* the sdk refuses an empty list */
+        expect(layer.landmarks[1]).not.toHaveProperty('standsFor');
+        const [x = 0, y = 0, z = 0] = layer.landmarks[1]?.world ?? [];
+        const { u, v } = worldToMapPoint(layer, { x, y, z, headingDeg: 0 });
+        expect([u, v]).toEqual([5 * scale, 5 * scale]);
     });
 
-    it('puts Link in the part he walks in, and at its spot from inside a house', () => {
-        const u = (from: string, x: number) => spotOn(layerFrom(from), [x, 0, 0])[0] ?? NaN;
-        expect(u('town', 4000) - u('town', -4000)).toBeGreaterThan(300);
-        expect(u('house', 4000)).toBeCloseTo(frame.u(15), -2);
+    it('may open another place than the one it is named by', () => {
+        const [town] = sharedWorldLayer({ ...SPEC, names: [{ label: 'Town', place: 'town', opens: 'house' }] }).landmarks;
+        expect(town).toMatchObject({ area: 'town', opensPlace: 'house', standsFor: ['town'] });
     });
 
-    it('has a pin for each step’s goal that is on it, named by its place', () => {
-        const goals = layerFrom('town').landmarks;
-        expect(goals).toMatchObject([{ label: 'the cave', goal: { locationId: 'cave', pinId: 'chest_0' } }]);
-    });
-
-    it('goes after the place’s own maps, with the save’s word for the place, and only where the place is on it', () => {
-        const place = { name: 'Town', map: { viewBox: [1000, 950] as [number, number], hysteresisMs: 1, layers: [OWN] } };
-        const nameOf = (id: string) => id;
-        const town = withWorldLayer(SPEC, 'town', place, nameOf);
-        expect(town.map?.layers.map(l => l.name)).toEqual(['Town (Local map)', 'Whole map']);
-        expect(town.reachedWhen).toEqual(been('town'));
-        expect(withWorldLayer(SPEC, 'house', place, nameOf)).not.toHaveProperty('reachedWhen');
-        expect(withWorldLayer(SPEC, 'moon', place, nameOf)).toBe(place);
+    it('is offered in the places on it alone', () => {
+        expect(layer.places).toEqual(['town', 'house', 'cave']);
     });
 });
 
-describe('OOT-181, MM-191: the place’s own floors stay as they were', () => {
-    const nameOf = (id: string) => id;
-    const at = (more: object) => ({ x: 0, y: 3000, z: 0, headingDeg: 0, ...more });
-    const mapWith = (...layers: MapLayer[]) => {
-        const { map } = withWorldLayer(SPEC, 'town', { name: 'Town', map: { viewBox: [1000, 950], hysteresisMs: 0, layers } }, nameOf);
-        if (!map) throw new Error('no map');
-        return map;
-    };
-    const one = mapWith({ ...OWN, yRange: [-500, 500] });
-    const two = mapWith({ ...OWN, id: 'up', rooms: [1], priority: 0, yRange: [400, 900] }, { ...OWN, id: 'down', yRange: [-500, 100] });
+describe('OOT-181, MM-191: a place beside the Whole map', () => {
+    const placeWith = (...layers: MapLayer[]) => ({ name: 'Town', map: { viewBox: [1000, 950] as [number, number], hysteresisMs: 0, layers } });
+    const floor: MapLayer = { ...OWN, yRange: [-500, 500] };
 
-    it('a place’s one floor says no heights, so nobody on it is sorted off it; the floors of a building keep theirs', () => {
-        expect(one.layers[0]).not.toHaveProperty('yRange');
-        expect(two.layers.slice(0, 2).map(l => l.yRange)).toEqual([[400, 900], [-500, 100]]);
+    it('keeps its floors as they were, but that its only one is named as its own', () => {
+        expect(besideWorldMap(SPEC, 'cave', placeWith(floor)).map?.layers).toEqual([{ ...floor, name: 'Town (Local map)' }]);
+        const two = placeWith(floor, { ...floor, id: 'up' });
+        expect(besideWorldMap(SPEC, 'cave', two)).toEqual(two);
     });
 
-    it.each([
-        ['no place read', null, 'town-main', 'up'],
-        ['no room read', at({}), 'town-main', 'up'],
-        ['a room no floor lists', at({ roomId: 7 }), 'town-main', 'up'],
-        ['a known room', at({ roomId: 0 }), 'town-main', 'down'],
-    ])('opens on the place’s own with %s, and never flips to the Whole map', (_, position, single, double) => {
-        expect(selectMapLayer(one, position, null, 0).layerId).toBe(single);
-        expect(selectMapLayer(two, position, null, 0).layerId).toBe(double);
-        const before = { layerId: single, switchedAtMs: 0 };
-        expect(selectMapLayer(one, position, before, 9999).layerId).toBe(single);
-    });
-
-    it('opens on a floor that is offered where an older wrapper withholds the Whole map', () => {
-        const opened = one.layers.find(l => l.id === selectMapLayer(one, null, null, 0).layerId);
-        expect(opened && isFloorWithheld('left', opened, oot(undefined))).toBe(false);
-    });
-
-    it('changes to the Whole map and back with the view left as it is, from one floor or several', () => {
-        const [low, high]: [number, number][] = [[-500, 100], [400, 900]];
-        const floors = (n: number): MapLayer[] => [{ ...OWN, yRange: low }, { ...OWN, id: 'up', rooms: [1], priority: 0, yRange: high }].slice(0, n);
-        for (const spec of [SPEC, OOT_WORLD_MAP, MM_WORLD_MAP]) {
-            for (const id of spec.areas.flatMap(a => a.places)) {
-                for (const count of [1, 2]) {
-                    const { map } = withWorldLayer(spec, id, { name: 'Town', map: { viewBox: [1000, 950], hysteresisMs: 0, layers: floors(count) } }, nameOf);
-                    expect([id, map?.layers.length, joinedToLast(map?.layers ?? [], [1000, 950])]).toEqual([id, count + 1, []]);
-                }
-            }
-        }
-    });
-
-    it('has heights nobody is at beside one floor, so people in no room stay off it, and none beside a building’s', () => {
-        expect(one.layers.at(-1)?.yRange).toEqual(NO_HEIGHTS);
-        expect(two.layers.at(-1)).not.toHaveProperty('yRange');
+    it('has the save’s word for the place, and a place not on it is left alone', () => {
+        expect(besideWorldMap(SPEC, 'town', placeWith(floor)).reachedWhen).toEqual(been('town'));
+        expect(besideWorldMap(SPEC, 'house', placeWith(floor))).not.toHaveProperty('reachedWhen');
+        const moon = placeWith(floor);
+        expect(besideWorldMap(SPEC, 'moon', moon)).toBe(moon);
     });
 });
 
@@ -222,11 +169,17 @@ describe.each(GAMES)('OOT-182, MM-192: every place of $game', ({ spec, scenes, n
         expect([...places, ...Object.keys(not)].sort()).toEqual(scenes.map(s => s.id).sort());
     });
 
-    it('has a goal pin of its own for every step’s, whatever step is put before it', () => {
-        const ids = spec.goals.map(goalId);
-        expect(new Set(ids).size).toBe(new Set(spec.goals.map(g => `${g.locationId}/${g.pinId}`)).size);
-        expect(new Set(ids).size).toBe(ids.length);
-        expect(goalId({ locationId: 'cave', pinId: 'chest_0' })).toBe('goal_59hstt');
+    it('has one pin for each spot, and each place one pin that opens it or stands for it', () => {
+        const layer = sharedWorldLayer(spec);
+        expect(SharedLayerSchema.parse(layer)).toEqual(layer);
+        const pins = layer.landmarks;
+        expect(pins).toHaveLength(spec.areas.length);
+        for (const id of places) expect([id, pins.filter(p => pinStandsOn(p, id)).length]).toEqual([id, 1]);
+    });
+
+    it('has every pin inside its own canvas', () => {
+        const { viewBox: [width, height] = [0, 0], affine: [scale], landmarks } = sharedWorldLayer(spec);
+        for (const { world: [x, , z] } of landmarks) expect(x > 0 && z > 0 && x * scale < width && z * scale < height).toBe(true);
     });
 
     it('has its spot and its name inside the picture', () => {
@@ -332,28 +285,44 @@ describe.each([
     { game: 'oot' as const, id: 'OOT-185', spec: OOT_WORLD_MAP, none: oot(0), unread: oot(undefined) },
     { game: 'mm' as const, id: 'MM-195', spec: MM_WORLD_MAP, none: mm([]), unread: decodeTwoShipSnapshot(mmSnapshot()) },
 ])('$id: before a place of $game is reached', ({ game, spec, none, unread }) => {
-    const layer = (() => {
-        const home = spec.areas[0]?.places[0] ?? '';
-        const made = worldLayer(spec, home, OWN, id => id);
-        if (!made) throw new Error(`${home} is not on it`);
-        return made;
-    })();
+    const layer = sharedWorldLayer(spec);
 
-    it('its name waits for it, and every pin is a goal’s, drawn only while Next is there', () => {
-        expect(layer.placeNames?.map(n => n.area)).toEqual(spec.names.map(n => n.place));
-        expect(layer.landmarks.length).toBeGreaterThan(3);
-        expect(layer.landmarks.filter(p => !p.goal)).toEqual([]);
+    it('its pin waits for it, or for the place the save marks', () => {
+        expect(layer.landmarks.map(p => p.area)).toEqual(spec.names.map(n => n.place));
+        expect(layer.landmarks.filter(p => p.spoilerFree || p.revealWhen)).toEqual([]);
         expect(placeOf(spec, catalogueOf(game)).ground(none)).toEqual([]);
     });
 
     it('nothing in the ids of the ground or the pins says what it is', () => {
         const ids = [...Object.keys(layer.exploredWhen ?? {}), ...layer.landmarks.map(p => p.id)];
-        expect(ids.filter(id => !/^(g\d+_\d+|goal_[a-z0-9]+)$/.test(id))).toEqual([]);
+        expect(ids.filter(id => !/^(g\d+_\d+|place_\d+)$/.test(id))).toEqual([]);
     });
 
     it('the map isn’t offered where an older wrapper sends no record of it: the app would take all of it for explored', () => {
         expect(evaluate(layer.exploredWhen?.['g0_0'] ?? { flag: '' }, unread)).toBe('unknown');
         expect(isFloorWithheld('left', layer, unread)).toBe(true);
         expect(isFloorWithheld('left', layer, none)).toBe(false);
+    });
+});
+
+describe('OOT-181: Hyrule Castle', () => {
+    it('is one pin at a time, that opens what stands there in Link’s own time', () => {
+        const shown = (isAdult: number) => {
+            const state = oot(0);
+            const at = { ...state, flags: { ...state.flags, is_adult: isAdult === 1 } };
+            return sharedWorldLayer(OOT_WORLD_MAP).landmarks
+                .filter(p => p.label === 'Hyrule Castle' && p.hiddenWhen && evaluate(p.hiddenWhen, at) === 'unmet')
+                .map(p => p.opensPlace);
+        };
+        expect(shown(0)).toEqual(['hyrule_castle']);
+        expect(shown(1)).toEqual(['outside_ganons_castle']);
+    });
+});
+
+describe('OOT-181: Castle Town', () => {
+    it('is named by its gatehouse, which the save marks, and opens the market', () => {
+        const pin = sharedWorldLayer(OOT_WORLD_MAP).landmarks.find(p => p.label === 'Castle Town');
+        expect(pin).toMatchObject({ area: 'market_entrance', opensPlace: 'market' });
+        expect(pin?.standsFor).toContain('market_entrance');
     });
 });

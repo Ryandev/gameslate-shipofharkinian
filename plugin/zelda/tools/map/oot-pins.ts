@@ -3,7 +3,7 @@ import { TIME_SKIPPED } from '../../../ship-of-harkinian/catalogue/reveals.js';
 import { ootCollectedBy } from '../../live.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { Collision } from './collision.js';
-import { exitPins, type ExitName, type WayOutPin, type WayOutRooms } from './exit-pins.js';
+import { exitPins, type ExitName, type WayOutRooms, type WayTo } from './exit-pins.js';
 import { onePinEach, SAVED_COLLECT_FLAGS } from './oot-spawn-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
@@ -163,19 +163,23 @@ const PLACE_OF = new Map(
     Object.entries(ENTRANCES).flatMap(([id, entrances]) => entrances.map(e => [e, id] as const)),
 );
 
-/* ids that each hold several of the game's places, and places in parts that don't join (archive.test.ts finds
- * the parts no door joins): a door to one of them is no way to the others */
-export const OOT_SEVERAL_PLACES: ReadonlySet<string> = new Set([
+/* Ids that each hold several of the game's places, or one in parts that don't join (archive.test.ts finds the parts no
+ * door joins): a door to one may not reach what is in it. These still open, for the map is what the door's own
+ * words name, or lights the one way back. */
+export const OOT_PARTED_PLACES: ReadonlySet<string> = new Set(['great_fairys_fountain', 'thieves_hideout']);
+/* and these don't: nothing on the map would say which house, or which part, the door leads to */
+export const OOT_UNTOLD_PLACES: ReadonlySet<string> = new Set([
     'kokiri_houses',
     'lon_lon_buildings',
     'windmill_dampes_grave',
-    'great_fairys_fountain',
-    'thieves_hideout',
     'ganons_tower_collapse',
 ]);
+/* the village has one way into that place, the windmill, and it lights; the grave's is on the floor below */
+const WINDMILL = 0x453;
 
-/* The temple's hands stand on ledges Link can't climb to from the sand, and its way in is no way to them. */
-export const PARTED: ReadonlySet<string> = new Set(['desert_colossus spirit_temple', 'spirit_temple desert_colossus']);
+/* The temple's hands, both ways: they stand on ledges Link can't climb to from the sand, and the way in at their feet
+ * is no way to them. */
+export const TEMPLE_HANDS: ReadonlySet<number> = new Set([0x3f0, 0x3f4, 0x1e1, 0x1e5]);
 
 /* the castle, to a child; to Link grown up the same entrance is what stands there instead */
 const CASTLE = 'hyrule_castle';
@@ -188,14 +192,14 @@ const LEADS_TO = new Map(
     ),
 );
 
-/**
- * The place an exit of `from` leads to, by the game's entrance table (OOT-162); undefined for one that
- * goes back wherever Link came from, and for a door to a place in parts (`OOT_SEVERAL_PLACES`, `PARTED`).
- */
-export function ootExitPlace(entrance: number, from: string): string | undefined {
+/** The place a tap on an exit of `from` opens, by the game's entrance table (OOT-162). */
+export function ootWayTo(entrance: number, from: string): WayTo {
     const place = LEADS_TO.get(entrance);
-    if (place === undefined || OOT_SEVERAL_PLACES.has(place) || PARTED.has(`${from} ${place}`)) return undefined;
-    return place === CASTLE && ONLY_GROWN.has(from) ? CASTLE_IN_RUINS : place;
+    /* undefined goes back wherever Link came from */
+    if (place === undefined || place === from) return {};
+    if (OOT_PARTED_PLACES.has(place) || TEMPLE_HANDS.has(entrance) || entrance === WINDMILL) return { area: place };
+    if (OOT_UNTOLD_PLACES.has(place)) return {};
+    return { opensPlace: place === CASTLE && ONLY_GROWN.has(from) ? CASTLE_IN_RUINS : place };
 }
 
 /** What an exit leading to this entrance is called. */
@@ -231,15 +235,25 @@ export function ootExitPins(
     col: Collision,
     exits: readonly number[],
     { placeId, rooms }: { placeId: string; rooms: WayOutRooms },
-): WayOutPin[] {
+): MapLandmark[] {
     const nameOf = (entrance: number): ExitName => {
-        const name = { ...ootExitName(entrance), leadsTo: ootExitPlace(entrance, placeId) };
+        const name = { ...ootExitName(entrance), ...ootWayTo(entrance, placeId) };
         return placeId === MARKET && !RUINED_MARKET_EXITS.has(name.label)
             ? { ...name, hiddenWhen: { flag: 'is_adult' } }
             : name;
     };
-    return exitPins(col, exits, { nameOf, rooms });
+    const pins = exitPins(col, exits, { nameOf, rooms });
+    return placeId === MARKET ? pins.flatMap(castleOfEachAge) : pins;
 }
+
+/* the market's way to the castle leads to what stands there in Link's own time, so it is a pin for each */
+const castleOfEachAge = (pin: MapLandmark): MapLandmark[] =>
+    pin.opensPlace === CASTLE
+        ? [
+              { ...pin, hiddenWhen: { flag: 'is_adult' } },
+              { ...pin, id: `${pin.id}_grown`, opensPlace: CASTLE_IN_RUINS, hiddenWhen: { not: { flag: 'is_adult' } } },
+          ]
+        : [pin];
 
 const OOT_EN_ITEM00 = 0x0015;
 const ITEM00_HEART_PIECE = 6;

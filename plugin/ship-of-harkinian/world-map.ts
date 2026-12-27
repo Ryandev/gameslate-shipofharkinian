@@ -1,6 +1,4 @@
-import { knownGoalPins } from '@gameslate/sdk';
 import type { PictureBox, Spot, WorldArea, WorldFog, WorldMapSpec, WorldName } from '../zelda/tools/world-map-spec.js';
-import { walkthrough } from './catalogue/walkthrough.js';
 import { worldAreaReached } from './foe-records.js';
 
 /*
@@ -42,6 +40,8 @@ interface Area {
     reached?: Readonly<Record<string, number>>;
 }
 
+const CASTLE_BOX: PictureBox = [-6, 50, 32, 17];
+
 const AREAS: readonly Area[] = [
     { bit: 0, place: 'hyrule_field', box: [-41, 30, 96, 59], point: [14, 7] },
     { bit: 1, place: 'kakariko_village', box: [19, 36, 32, 19], point: [35, 30], within: ['grannys_potion_shop', 'house_of_skulltula', 'impas_house', 'kakariko_houses', 'potion_shop', 'windmill_dampes_grave', 'bottom_of_the_well'] },
@@ -64,10 +64,12 @@ const AREAS: readonly Area[] = [
         reached: { market_entrance: 14 },
     },
     {
-        bit: 15, place: 'hyrule_castle', box: [-6, 50, 32, 17],
-        within: ['castle_courtyard', 'castle_courtyard_zelda', 'outside_ganons_castle', 'inside_ganons_castle', 'ganons_tower', 'ganons_tower_exterior', 'ganondorf_boss', 'ganon_boss', 'ganons_castle_collapse', 'ganons_tower_collapse'],
+        bit: 15, place: 'hyrule_castle', box: CASTLE_BOX, within: ['castle_courtyard', 'castle_courtyard_zelda'],
+    },
+    {
         /* seven years on it has a number of its own, in the same box */
-        reached: { hyrule_castle: 15, outside_ganons_castle: 21 },
+        bit: 21, place: 'outside_ganons_castle', box: CASTLE_BOX,
+        within: ['inside_ganons_castle', 'ganons_tower', 'ganons_tower_exterior', 'ganondorf_boss', 'ganon_boss', 'ganons_castle_collapse', 'ganons_tower_collapse'],
     },
     { bit: 16, place: 'death_mountain_trail', box: [19, 57, 32, 26], point: [24, 47], within: ['dodongos_cavern', 'dodongos_cavern_boss'] },
     { bit: 17, place: 'death_mountain_crater', box: [24, 58, 32, 13], within: ['fire_temple', 'fire_temple_boss'] },
@@ -78,7 +80,6 @@ const AREAS: readonly Area[] = [
 const areas: WorldArea[] = AREAS.map(({ bit, place, box: [x, y, w, h], point, within = [], reached = { [place]: bit } }) => ({
     at: point ? [point[0] + ACROSS + POINT_HALF, DOWN - point[1] + POINT_HALF] : [x + ACROSS + w / 2, DOWN - y + h / 2],
     places: [place, ...within],
-    walked: [x + ACROSS, DOWN - y, w, h],
     reached: Object.fromEntries(Object.entries(reached).map(([id, n]) => [id, worldAreaReached(n)])),
 }));
 
@@ -94,7 +95,8 @@ export const OOT_NOT_ON_WORLD_MAP: Readonly<Record<string, string>> = {
 const names: WorldName[] = [
     { label: 'Hyrule Field', place: 'hyrule_field' },
     { label: 'Kakariko Village', place: 'kakariko_village' },
-    { label: 'Castle Town', place: 'market_entrance' },
+    /* the save marks it at the gatehouse; what it opens is the market, once Link has been seen there */
+    { label: 'Castle Town', place: 'market_entrance', opens: 'market' },
     { label: 'Zora’s Domain', place: 'zoras_domain' },
     { label: 'Kokiri Forest', place: 'kokiri_forest' },
     { label: 'Lake Hylia', place: 'lake_hylia' },
@@ -104,7 +106,9 @@ const names: WorldName[] = [
     { label: 'Lon Lon Ranch', place: 'lon_lon_ranch' },
     { label: 'Haunted Wasteland', place: 'haunted_wasteland' },
     { label: 'Desert Colossus', place: 'desert_colossus' },
-    { label: 'Hyrule Castle', place: 'hyrule_castle' },
+    /* one spot, and what stands there in Link's own time */
+    { label: 'Hyrule Castle', place: 'hyrule_castle', hiddenWhen: { flag: 'is_adult' } },
+    { label: 'Hyrule Castle', place: 'outside_ganons_castle', hiddenWhen: { not: { flag: 'is_adult' } } },
     { label: 'Zora’s River', place: 'zoras_river' },
     { label: 'Death Mountain Trail', place: 'death_mountain_trail' },
     { label: 'Goron City', place: 'goron_city' },
@@ -124,5 +128,4 @@ export const OOT_WORLD_MAP: WorldMapSpec = {
     fog,
     areas,
     names,
-    goals: knownGoalPins(walkthrough).flatMap(({ locationId, pinIds }) => pinIds.map(pinId => ({ locationId, pinId }))),
 };

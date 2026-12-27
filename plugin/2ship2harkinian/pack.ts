@@ -10,6 +10,7 @@ import { catalogue } from './catalogue.js';
 import { isEntryKnown, veil } from './notebook.js';
 import type { MmCyclePhase, MmOwnedCounts } from './schedule.js';
 import { evaluateMmBomberSchedule, MM_PAUSE_MASK_GRID_24, whatIsLeft, whenOf } from './schedule.js';
+import { NOTEBOOK_PICTURES } from './side-pictures.js';
 import { NOTEBOOK_PINS } from './side-pins.js';
 
 /*
@@ -73,6 +74,7 @@ function timelines(state: GameState): TimelineView[] {
                 const status = e.reward === 'obtained' ? 'done' : e.timingStatus;
                 const { needsText: needs, summary } = whatIsLeft(e, state);
                 const pins = NOTEBOOK_PINS[e.id];
+                const picture = NOTEBOOK_PICTURES[e.id];
                 return {
                     id: e.id,
                     title: e.title,
@@ -86,6 +88,7 @@ function timelines(state: GameState): TimelineView[] {
                     detail: text(summary),
                     status,
                     ...(pins ? { pins } : {}),
+                    ...(picture ? { shows: [picture] } : {}),
                     ask: `How do I complete "${e.title}" (${whenOf(e)}, ${e.locationLabel})?`,
                 };
             }),

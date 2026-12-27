@@ -1,4 +1,4 @@
-import type { StepShow, Walkthrough } from '@gameslate/sdk';
+import type { CatalogueMission, StepShow, Walkthrough } from '@gameslate/sdk';
 
 /** A picture the pack already has: an actor's (`actors/<id>`), an item's icon, or any icon by its id. */
 export type StepPicture = StepShow;
@@ -16,3 +16,10 @@ export function withStepPictures(walkthrough: Walkthrough, pictures: Readonly<Re
         })),
     };
 }
+
+/** Each side quest with its entry of `pictures` as `shows`, by its id (OOT-186, MM-197). */
+export const withMissionPictures = (missions: readonly CatalogueMission[], pictures: Readonly<Record<string, StepPicture>>): CatalogueMission[] =>
+    missions.map(m => {
+        const shown = pictures[m.id];
+        return shown ? { ...m, shows: [shown] } : m;
+    });

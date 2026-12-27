@@ -45,7 +45,8 @@ import {
 import { itemEntries, mmManual } from './manual.js';
 import { BOMB_BAG_SIZES, QUIVER_SIZES, SIZE_SETS, WALLET_SIZES } from './sizes.js';
 import { SKULLTULA_SET } from './skulltulas.js';
-import { withStepPictures } from '../zelda/step-pictures.js';
+import { withMissionPictures, withStepPictures } from '../zelda/step-pictures.js';
+import { SIDE_PICTURES } from './side-pictures.js';
 import { STEP_PICTURES } from './step-pictures.js';
 import { asPlacedOrMoved, fountainPins, TOWN_FAIRY_BY_DAY_AND_NIGHT, wayInStep } from './fountain-pins.js';
 import { SPIDER_PINS } from './side-pins.js';
@@ -699,7 +700,7 @@ export const catalogue: Catalogue = withManual({
             slots: MM_BOSS_REMAINS.map(r => r.id),
         },
     ],
-    missions,
+    missions: withMissionPictures(missions, SIDE_PICTURES),
     /* a heading is drawn over its quests even while they wait (MM-95) */
     missionSections: [
         { section: 'Spider Houses', revealWhen: { any: [ENTERED_SWAMP, ENTERED_GREAT_BAY_COAST] } },

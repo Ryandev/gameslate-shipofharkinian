@@ -398,7 +398,8 @@ const SCENES: readonly SceneSpec[] = [
     },
     {
         id: 'fairys_fountain',
-        name: "Fairy's Fountain",
+        /* the plural: the singular is in "Great Fairy's Fountain", whose doors would wait for this place to be visited */
+        name: "Fairies' Fountain",
         act: 'Sanctuary',
         scene: 'yousei_izumi_tate_scene',
     },

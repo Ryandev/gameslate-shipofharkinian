@@ -2,7 +2,7 @@ import { evaluate, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import type { Collision } from './collision.js';
 import { mmExitPins } from './mm-pins.js';
-import { NAMED_ENTRANCES, ootExitName, ootExitPins, ootExitPlace, ootHeartPieces } from './oot-pins.js';
+import { NAMED_ENTRANCES, ootExitName, ootExitPins, ootWayTo, ootHeartPieces } from './oot-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 const NO_ROOMS = { vertices: new Map(), doors: [] };
@@ -86,7 +86,7 @@ it('OOT-26: pins an exit where its polygons are, spoiler-free only when its name
     expect(pins[0]).toEqual({
         id: 'ex_1',
         label: 'Exit to Kokiri Forest',
-        leadsTo: 'kokiri_forest',
+        opensPlace: 'kokiri_forest',
         world: [10, 1, 20],
         kind: 'exit',
         spoilerFree: true,
@@ -203,34 +203,60 @@ describe('OOT-162: where a way out leads', () => {
         [0x07e, 'market_guard_house'],
         /* back wherever Link came from */
         [0x7fff, undefined],
-        /* one of our ids for several houses, or fountains, far apart */
+        /* one of our ids for several houses, the grave's floor of the windmill's place, or the collapse: the map
+         * wouldn't say which the door leads to */
         [0x433, undefined],
         [0x04f, undefined],
-        [0x453, undefined],
-        [0x315, undefined],
-        /* a place in parts that don't join */
-        [0x486, undefined],
+        [0x44f, undefined],
         [0x134, undefined],
-    ])('%i: %s', (entrance, place) => {
-        expect(ootExitPlace(entrance, 'hyrule_field')).toBe(place);
-    });
+    ])('%i: %s', (entrance, opensPlace) =>
+        expect(ootWayTo(entrance, 'hyrule_field')).toEqual(opensPlace === undefined ? {} : { opensPlace }));
+
+    it.each([
+        [0x453, 'kakariko_village', 'windmill_dampes_grave'],
+        [0x315, 'zoras_fountain', 'great_fairys_fountain'],
+        [0x486, 'gerudos_fortress', 'thieves_hideout'],
+        /* the temple's hands, from the sand and from inside */
+        [0x3f0, 'desert_colossus', 'spirit_temple'],
+        [0x1e1, 'spirit_temple', 'desert_colossus'],
+    ])('%i from %s: %s, in parts that a door may not reach, so only its area', (entrance, from, area) =>
+        expect(ootWayTo(entrance, from)).toEqual({ area }));
 
     it("is the castle, or what stands there once Link has come out of Ganon's", () => {
-        expect(ootExitPlace(0x138, 'castle_courtyard')).toBe('hyrule_castle');
-        expect(ootExitPlace(0x23d, 'inside_ganons_castle')).toBe('outside_ganons_castle');
+        expect(ootWayTo(0x138, 'castle_courtyard')).toEqual({ opensPlace: 'hyrule_castle' });
+        expect(ootWayTo(0x23d, 'inside_ganons_castle')).toEqual({ opensPlace: 'outside_ganons_castle' });
     });
 
-    it('is none between the Colossus and its temple, whose hands no way in between them reaches', () => {
-        expect(ootExitPlace(0x082, 'desert_colossus')).toBeUndefined();
-        expect(ootExitPlace(0x123, 'spirit_temple')).toBeUndefined();
-        expect(ootExitPlace(0x123, 'haunted_wasteland')).toBe('desert_colossus');
-        expect(ootExitPlace(0x082, 'spirit_temple_boss')).toBe('spirit_temple');
+    it('is the way in at the temple’s feet, both ways', () => {
+        expect(ootWayTo(0x082, 'desert_colossus')).toEqual({ opensPlace: 'spirit_temple' });
+        expect(ootWayTo(0x123, 'spirit_temple')).toEqual({ opensPlace: 'desert_colossus' });
+    });
+
+    it('is nothing for a way back into the place itself', () => expect(ootWayTo(0x0db, 'kakariko_village')).toEqual({}));
+
+    it("is two pins at the market's way to the castle, one for each of Link's ages", () => {
+        const col: Collision = {
+            vertices: [
+                { x: 0, y: 0, z: 0 },
+                { x: 3, y: 0, z: 0 },
+                { x: 0, y: 0, z: 3 },
+            ],
+            polys: [{ type: 1, vertices: [0, 1, 2], normalY: 1 }],
+            surfaces: [0, 1 << 8],
+            waterBoxes: [],
+        };
+        const seen = (isAdult: boolean) =>
+            ootExitPins(col, [0x138], { placeId: 'market', rooms: NO_ROOMS })
+                .filter(p => p.hiddenWhen && evaluate(p.hiddenWhen, state({ flags: { is_adult: isAdult } })) === 'unmet')
+                .map(p => [p.id, p.label, p.opensPlace]);
+        expect(seen(false)).toEqual([['ex_1', 'Exit to the castle grounds', 'hyrule_castle']]);
+        expect(seen(true)).toEqual([['ex_1_grown', 'Exit to the castle grounds', 'outside_ganons_castle']]);
     });
 
     it('is known for every entrance with words of its own but those', () => {
-        const silent = [...NAMED_ENTRANCES.keys()].filter(e => ootExitPlace(e, 'market') === undefined);
+        const silent = [...NAMED_ENTRANCES.keys()].filter(e => Object.keys(ootWayTo(e, 'market')).length === 0);
         expect(silent.sort((a, b) => a - b)).toEqual([
-            0x04f, 0x09c, 0x0c9, 0x134, 0x179, 0x1b5, 0x256, 0x2f9, 0x3dc, 0x3e0, 0x3e4, 0x433, 0x437, 0x44f, 0x453, 0x4b6,
+            0x04f, 0x09c, 0x0c9, 0x134, 0x179, 0x1b5, 0x256, 0x2f9, 0x3dc, 0x3e0, 0x3e4, 0x433, 0x437, 0x44f, 0x4b6,
             0x5d0,
         ]);
     });

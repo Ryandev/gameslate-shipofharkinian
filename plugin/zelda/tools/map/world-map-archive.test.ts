@@ -1,18 +1,16 @@
-import { isValidAssetOutput, LocationMetaSchema, worldToMapPoint, type Condition, type MapLayer } from '@gameslate/sdk';
+import { isValidAssetOutput, LocationMetaSchema, type Condition } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { MM_NOT_ON_WORLD_MAP, MM_WORLD_MAP } from '../../../2ship2harkinian/world-map.js';
 import { OOT_NOT_ON_WORLD_MAP, OOT_WORLD_MAP } from '../../../ship-of-harkinian/world-map.js';
 import { worldAreaReached } from '../../../ship-of-harkinian/foe-records.js';
-import { joinedToLast } from '../../../testing/floor-transition.js';
-import { scenesOf, zeldaExtractor } from '../assets.js';
+import { zeldaExtractor } from '../assets.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { ZeldaGame } from '../icons.js';
 import { sceneDir } from '../scene.js';
-import { cellId, frameOf } from '../world-map-picture.js';
+import { canvasOf, cellId } from '../world-map-picture.js';
 import type { Spot } from '../world-map-spec.js';
 import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-files.js';
 import { readSceneCommands } from './scene-commands.js';
-import { readSceneData } from './scene-data.js';
 
 /* The Whole map over the player's own archives (local tier, never committed): ZELDA_OOT_O2R / ZELDA_MM_O2R. */
 
@@ -30,7 +28,7 @@ const GAMES = [
         not: OOT_NOT_ON_WORLD_MAP,
         start: ['start'],
         grounds: OOT_WORLD_MAP.fog.flatMap(f => f.ground.map(g => liftedBy(g.liftedWhen))),
-        others: { lost_woods: 'sacred_forest_meadow', haunted_wasteland: 'desert_colossus', death_mountain_crater: 'death_mountain_trail' },
+        others: { lost_woods: 'sacred_forest_meadow', haunted_wasteland: 'desert_colossus', outside_ganons_castle: 'hyrule_castle', death_mountain_crater: 'death_mountain_trail' },
     },
     {
         game: 'mm' as const,
@@ -63,37 +61,9 @@ function isInPath(path: string, x: number, y: number): boolean {
     }, within), false);
 }
 
-/* the app's own rule for an actor in no room it knows (withinFloorHeight, packages/web/src/map/liveActors.ts in the
- * core), which the sdk doesn't export */
-function isOnFloor(y: number, floor: MapLayer | undefined, floorCount: number): boolean {
-    if (!floor?.yRange || floorCount <= 1) return true;
-    const [low, high] = floor.yRange;
-    const margin = Math.max(4, (high - low) * 0.2);
-    return y >= low - margin && y <= high + margin;
-}
-
 describe.each(GAMES)('OOT-182, MM-192: $game', ({ game, spec, not, start, grounds, others }) => {
     describe.runIf(ARCHIVES[game])('from its archive', () => {
         const extractor = zeldaExtractor(game, spec);
-        const plain = zeldaExtractor(game);
-        /* the height of everything the place's rooms list, in every setup Link walks in */
-        let base: ReturnType<typeof openArchive> | undefined;
-        const actorsOf = (id: string): number[] => {
-            base ??= openArchive(ARCHIVES[game] ?? '');
-            const data = readSceneData(base, game, scenesOf(game).find(s => s.id === id)?.scene ?? '');
-            if (!data) throw new Error(`no scene for ${id}`);
-            return [data.actors, data.otherSetupActors].flatMap(rooms => [...rooms.values()].flat().map(a => a.y));
-        };
-
-        it('has places whose one floor would lose somebody by its ground’s heights, so the check below can fail', () => {
-            const lose = scenesOf(game).filter(({ id }) => {
-                const built = plain.buildAsset(`map.${id}`, inputsOf(game)).find(o => o.kind === 'location');
-                const floors = built?.kind === 'location' ? (built.location.map?.layers ?? []) : [];
-                return floors.length === 1 && actorsOf(id).some(y => !isOnFloor(y, floors[0], 2));
-            });
-            expect(lose.map(s => s.id)).toEqual(expect.arrayContaining(game === 'oot' ? ['death_mountain_trail'] : ['stone_tower']));
-        }, ALL_MAPS_MS);
-
         it('draws ground for every cloud, and each place’s spot is on its own ground but for those named', () => {
             const outputs = extractor.buildAsset('whole_map', inputsOf(game));
             const plan = outputs.find(o => o.kind === 'floorplan');
@@ -102,54 +72,46 @@ describe.each(GAMES)('OOT-182, MM-192: $game', ({ game, spec, not, start, ground
             const { cells = [], paths = [] } = plan.drawing.layers[0] ?? {};
             const wanted = spec.fog.flatMap(({ ground }, n) => ground.map((_, part) => cellId(n, part)));
             expect(cells).toEqual([...start, ...wanted]);
-            const frame = frameOf(spec.picture.size);
+            const { scale, canvas } = canvasOf(spec.picture.size);
+            /* the drawing and the picture are the shape of the floor its pins stand on, or they'd be beside their ground */
+            const [floor] = outputs.flatMap(o => (o.kind === 'sharedLayers' ? o.layers : []));
+            expect([plan.drawing.width, plan.drawing.height]).toEqual(floor?.viewBox);
+            const picture = outputs.find(o => o.kind === 'image');
+            expect(picture?.kind === 'image' && picture.height / picture.width).toBeCloseTo(canvas[1] / canvas[0], 5);
             const names = [...start.map(() => 'kokiri_forest'), ...grounds];
-            const groundAt = ([x, y]: Spot) => names.filter((_, i) => isInPath(paths[i] ?? '', frame.u(x), frame.v(y)));
+            const groundAt = ([x, y]: Spot) => names.filter((_, i) => isInPath(paths[i] ?? '', x * scale, y * scale));
             const astray = spec.areas
                 .map(a => ({ place: a.places[0] ?? '', on: groundAt(a.at) }))
                 .filter(({ place, on }) => !on.includes(place));
             expect(Object.fromEntries(astray.map(({ place, on }) => [place, on.join()]))).toEqual(others);
         });
 
-        it('every place with a map has the Whole map after its own, Link on the picture and the view left as it is, but for those listed', () => {
-            const parts = extractor.listAssets(inputsOf(game), 'folder').assets.filter(a => a.id.startsWith('map.'));
-            const [without, joined, several]: [string[], string[], string[]] = [[], [], []];
-            for (const { id } of parts) {
-                const location = extractor.buildAsset(id, inputsOf(game)).find(o => o.kind === 'location');
-                if (location?.kind !== 'location') throw new Error(`${id} has no map`);
-                expect(LocationMetaSchema.safeParse(location.location).success).toBe(true);
-                const layers = location.location.map?.layers ?? [];
-                const world = layers.find(l => l.id === 'whole_map');
-                if (!world) {
-                    without.push(location.id);
-                    continue;
-                }
-                expect(layers.at(-1)).toBe(world);
-                expect(world.priority).toBe(Math.max(...layers.map(l => l.priority)));
-                const lost = actorsOf(location.id).filter(y => layers.length === 2 && !isOnFloor(y, layers[0], layers.length));
-                expect([location.id, lost]).toEqual([location.id, []]);
-                /* beside several floors only its room keeps them off: heights there would make it a storey of theirs */
-                const onWorld = actorsOf(location.id).filter(y => layers.length === 2 && isOnFloor(y, world, layers.length));
-                expect([location.id, onWorld]).toEqual([location.id, []]);
-                joined.push(...joinedToLast(layers, location.location.map?.viewBox ?? [0, 0]).map(kind => `${location.id} ${kind}`));
-                if (layers.length > 2) several.push(location.id);
-                /* the middle of the place's own map, on the Whole map */
-                const [sx, , tx, , sz, ty] = layers[0]?.affine ?? [];
-                const middle = { x: (500 - (tx ?? 0)) / (sx ?? 1), y: 0, z: (495 - (ty ?? 0)) / (sz ?? 1), headingDeg: 0 };
-                const { u, v } = worldToMapPoint(world, middle);
-                expect([location.id, u > 0 && u < 1000 && v > 170 && v < 780]).toEqual([location.id, true]);
+        it('the Whole map is one floor, offered in every place with a map but those listed, and no place has it for its own', () => {
+            const shared = extractor.buildAsset('whole_map', inputsOf(game)).flatMap(o => (o.kind === 'sharedLayers' ? o.layers : []));
+            expect(shared.map(l => l.id)).toEqual(['whole_map']);
+            const offered = new Set(shared[0]?.places);
+            const without: string[] = [];
+            const opens = new Set(shared[0]?.landmarks.flatMap(p => p.opensPlace ?? []));
+            expect(opens.size).toBe(spec.areas.length);
+            for (const { id } of extractor.listAssets(inputsOf(game), 'folder').assets.filter(a => a.id.startsWith('map.'))) {
+                const place = extractor.buildAsset(id, inputsOf(game)).find(o => o.kind === 'location');
+                if (place?.kind !== 'location') throw new Error(`${id} has no map`);
+                expect(LocationMetaSchema.safeParse(place.location).success).toBe(true);
+                expect(place.location.map?.layers.map(l => l.id)).not.toContain('whole_map');
+                if (!offered.has(place.id)) without.push(place.id);
+                opens.delete(place.id);
             }
+            /* every place its pins open has a map */
+            expect([...opens]).toEqual([]);
             expect(without.sort()).toEqual(Object.keys(not).sort());
-            expect(several).toEqual(expect.arrayContaining(game === 'oot' ? ['deku_tree', 'jabu_jabu'] : ['deku_shrine']));
-            expect(joined).toEqual([]);
         }, ALL_MAPS_MS);
     });
 });
 
 describe.runIf(ARCHIVES.oot)('OOT-182: the areas the game’s own scenes say they are in', () => {
-    /* what the scenes with no area of their own say: a dungeon 0, the windmill 20, the castle seven years on 21 */
+    /* what the scenes with no area of their own say: a dungeon 0, the windmill 20 */
     const UNSAID = 0;
-    const OWN_NUMBER: Readonly<Record<number, string>> = { 20: 'kakariko_village', 21: 'hyrule_castle' };
+    const OWN_NUMBER: Readonly<Record<number, string>> = { 20: 'kakariko_village' };
 
     it('are ours', () => {
         const base = openArchive(ARCHIVES.oot ?? '');

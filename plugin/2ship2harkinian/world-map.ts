@@ -1,7 +1,6 @@
-import { knownGoalPins, type Condition } from '@gameslate/sdk';
+import type { Condition } from '@gameslate/sdk';
 import type { Cloud, Spot, WorldArea, WorldFog, WorldMapSpec, WorldName } from '../zelda/tools/world-map-spec.js';
 import { isMmRegion, MM_REGIONS, mmCloudsLifted, mmRegionVisited, type MmRegion } from './data/world-map-record.js';
-import { walkthrough } from './walkthrough.js';
 
 /*
  * Termina as the pause menu draws it: where the game's code draws each cloud, region and owl statue
@@ -141,5 +140,4 @@ export const MM_WORLD_MAP: WorldMapSpec = {
     fog,
     areas,
     names,
-    goals: knownGoalPins(walkthrough).flatMap(({ locationId, pinIds }) => pinIds.map(pinId => ({ locationId, pinId }))),
 };

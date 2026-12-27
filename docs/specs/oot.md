@@ -443,15 +443,18 @@
   chest is marked at its hole, named and ticked as a chest, with what opens the hole. Any other open hole is a way out, seen
   from the start. Any other hidden one is a secret at every spoiler level that keeps secrets, for the game never keeps that it
   was found. _(the lead, 2026-12-26)_
-- **OOT-162** Every way out on the Map also says which place it leads to, by the scene's exit list and the game's entrance
-  table and never by its label, for the Map to use. It changes nothing a player reads: the way is named or
-  held back at each spoiler level as OOT-26 has it. Five kinds say none: one back wherever Link came from; a hole in the
-  ground; a door to one of the Kokiri's or the ranch's houses, the windmill or Dampé's grave, and a Great Fairy's Fountain,
-  for each of those is one place of ours and several of the game's; and a door to a place in parts that don't join, where the
-  door may never reach what the player is after: the Thieves' Hideout, Ganon's Tower as it falls, and both ways
-  between the Desert Colossus and the Spirit Temple, for its hands. Two ways out of one map that name one place arrive in
-  rooms its doors join. The Market's way to the castle is the child's: once Link
-  has grown up it says nothing of what stands there then. _(core #689, 2026-12-26)_
+- **OOT-162** A tap on a way out opens the map of the place it leads to, by the scene's exit list and the game's entrance
+  table and never by its label, and never a map that doesn't show where the way goes. Both sides of the way to Ganon's Castle
+  open; so do the Desert Colossus and the Spirit Temple, by the way in and by each hand; the Thieves' Hideout and the Great
+  Fairy's Fountains, whose map is plainly that place; and the windmill from the village, whose one way back lights. These say
+  none: one back wherever Link came from; a way back into the same place; a hole in the ground, for the grottos are one map and
+  nothing on it would say which; the houses of the Kokiri and of the ranch, for the same reason; Dampé's grave from the
+  graveyard, for the map opens on the windmill's floor; and Ganon's Tower as it falls. The Market's way to the castle is
+  two, the child's to Hyrule Castle and the grown Link's to what stands there then, each only in its own time. Where the
+  place's parts don't join (the hideout, a fountain, the temple by a hand, the windmill) the door says only where it goes, and
+  isn't marked as the way to what Next is after, which it may never reach; it is a "?" until the place is reached. Of the rest,
+  two ways out of one map to one place arrive in rooms its doors join. _(core #689 and #794, on the pictures, 2026-12-27; it said none for
+  each place in parts before)_
 - **OOT-163** An actor's picture shows a mirrored texture whole: held to the tile the game sets, which may be twice the
   texture's own size, so half a face is drawn as both halves. _(the lead, 2026-12-26: the Giant of "Call the four you freed"
   had a smear for a face. It also mends Pamela, the receptionist, the monkey and Wart in Majora's Mask, and less in others)_
@@ -490,11 +493,12 @@
 - **OOT-180** The Map has a "Whole map" beside each place's own: the picture of Hyrule the game's pause menu has, drawn from
   the player's own files as their maps are built and never committed. A texture pack's own picture is used in its place. Where the
   files lack the picture or one of its clouds there is no Whole map, never half of one. _(the maintainer, 2026-12-27, of the trial's pictures: "looks good")_
-- **OOT-181** On it are the player's arrow, in the part of the picture he walks in or at its spot from inside a house, a cave or a
-  dungeon; the names of the places reached; and where Next is. The people and enemies near Link are on his place's own map only,
-  but for one the game keeps in no room, in a place of several floors. That map draws everyone it did before the Whole map was
-  beside it. The Whole map is never what opens by itself, whatever of Link's room or place isn't read, and tapping it or going
-  back from it leaves the view as it is. _(with OOT-180; the correctness review, 2026-12-27)_
+- **OOT-181** On it is a pin for each place it marks, named once the place is reached, whose card opens that place's own map
+  where it may be opened (core MAP-499). The pin also speaks for the houses, caves and dungeons one goes into there: Link's mark and
+  Next's are on it while either is in one. Castle Town's is named by its gatehouse and opens the market. Hyrule Castle's opens what
+  stands there in Link's own time. It is one floor the
+  places share, so nobody is drawn on it, it is never what opens by itself, and a place's own floors, with everyone on them, are as
+  they were without it. _(with OOT-180; core #794, 2026-12-27)_
 - **OOT-182** Every place with a map is at one spot of the picture, a dungeon or a house at the place one goes in from, or is on
   the list of those that aren't, with why (`OOT_NOT_ON_WORLD_MAP`): the grottos and the fountains, each one scene for many places, and
   the two shops that move to Kakariko Village. The game's own number for each scene agrees. _(with OOT-180)_
@@ -504,5 +508,7 @@
 - **OOT-184** In a randomizer the record means the same, for the game sets it as a place loads, however Link came there.
   The gatehouse and the market share one mark, so Castle Town's name says he was in either, which is true of both. _(with OOT-180)_
 - **OOT-185** Below the spoiler level "Everything" the ground of a place not reached is grey, with no name on it, and nothing in
-  the ids of the drawing says what it is; Next in such a place has a mark that reads "?". Where a launch wrapper from before
+  the ids of the drawing says what it is; Next's own mark there reads "?" at "Only what I've found", and is named at "Where to go next", which names Next anyway. Where a launch wrapper from before
   this sends no record, there is no Whole map, for all of it would look reached. _(with OOT-180)_
+- **OOT-186** Each side quest's row has a small picture before its name, one the pack already has: what it wins, or whoever it is
+  about. Never one the row's own words don't name. _(the maintainer, 2026-12-27: "under side quests can we have lead pictures?")_

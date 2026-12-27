@@ -43,7 +43,7 @@ import { sceneryOf } from './scenery.js';
 import { withoutEaves } from './eaves.js';
 import { roomBeforeLair, withoutRoomBefore } from './lair.js';
 import { withoutLight } from './way-out-light.js';
-import { withWorldLayer } from './world-map.js';
+import { besideWorldMap, sharedWorldLayer } from './world-map.js';
 import { buildWorldMap, hasWorldMap, WHOLE_MAP } from './world-map-picture.js';
 import type { WorldMapSpec } from './world-map-spec.js';
 
@@ -341,11 +341,11 @@ export function zeldaExtractor(game: ZeldaGame, world?: WorldMapSpec): ZeldaExtr
         if (drawable?.resources !== resources) drawable = { resources, has: hasWorldMap(resources, world) };
         return drawable.has ? world : undefined;
     };
-    /* each place carries the Whole map beside its own */
+    /* each place says whether the save has it reached, and tells its own map from the Whole one */
     const withWorld = (resources: ZeldaResources, outputs: AssetOutput[]): AssetOutput[] => {
         const spec = worldIn(resources);
         if (!spec) return outputs;
-        return outputs.map(o => (o.kind === 'location' ? { ...o, location: withWorldLayer(spec, o.id, o.location, id => specOf(game, id).name) } : o));
+        return outputs.map(o => (o.kind === 'location' ? { ...o, location: besideWorldMap(spec, o.id, o.location) } : o));
     };
     /* every location whose scene the archive has, once as its plain map and once in detail; each
      * part names its place, so the core builds the player's own place first (its MAP-51) */
@@ -394,7 +394,9 @@ export function zeldaExtractor(game: ZeldaGame, world?: WorldMapSpec): ZeldaExtr
             const resources = resourcesFor(inputs, file);
             resources.startPart();
             if (id === ICONS) return buildIcons(resources, game);
-            if (id === WHOLE_MAP && world) return buildWorldMap(resources, world);
+            if (id === WHOLE_MAP && world) {
+                return [...buildWorldMap(resources, world), { kind: 'sharedLayers', id: WHOLE_MAP, layers: [sharedWorldLayer(world)] }];
+            }
             if (id === ON_SCREEN) return buildOnScreen(resources, game);
             if (id.startsWith(ACTOR)) return buildActor(resources, game, id.slice(ACTOR.length));
             if (id.startsWith(PORTRAIT)) {

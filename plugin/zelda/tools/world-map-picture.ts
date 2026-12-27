@@ -1,5 +1,5 @@
 import { append, guardNotNull, type AssetOutput } from '@gameslate/sdk';
-import { VIEW_H, VIEW_W } from './map/affine.js';
+import { VIEW_W } from './map/affine.js';
 import type { RgbaImage } from './otex.js';
 import { LANCZOS, resample } from './resample.js';
 import type { Texture, ZeldaResources } from './resources.js';
@@ -23,11 +23,10 @@ const START_CELL = 'start';
 
 export type Archive = Pick<ZeldaResources, 'texture'>;
 
-/** The picture's place on the canvas every map of the game shares: as wide as it, and halfway down. */
-export function frameOf([width, height]: readonly [number, number]) {
-    const scale = Math.min(VIEW_W / width, VIEW_H / height);
-    const [left, top] = [(VIEW_W - width * scale) / 2, (VIEW_H - height * scale) / 2];
-    return { scale, u: (x: number) => left + x * scale, v: (y: number) => top + y * scale };
+/** The Whole map's canvas: the picture's own shape, as wide as the game's other maps. A picture's pixel is `scale` across. */
+export function canvasOf([width, height]: readonly [number, number]): { scale: number; canvas: [width: number, height: number] } {
+    const scale = VIEW_W / width;
+    return { scale, canvas: [VIEW_W, height * scale] };
 }
 
 const pictureOf = (res: Archive, { picture }: WorldMapSpec) => res.texture(picture.texture, picture.palette, LARGEST_TEXTURE);
@@ -91,15 +90,6 @@ function landOf(res: Archive, spec: WorldMapSpec): RgbaImage {
     const tex = pictureOf(res, spec);
     guardNotNull(tex, `no ${spec.picture.texture} in these files`);
     return spec.start ? withoutPaper(tex.image) : tex.image;
-}
-
-function onCanvas(land: RgbaImage, [width, height]: readonly [number, number]): RgbaImage {
-    const [w, h] = [width * ENLARGED, height * ENLARGED];
-    const drawn = resample(land, w, h, LANCZOS);
-    const canvas = Math.round((w * VIEW_H) / VIEW_W);
-    const pixels = new Uint8Array(w * canvas * 4);
-    pixels.set(drawn.pixels, Math.round((canvas - h) / 2) * w * 4);
-    return { width: w, height: canvas, pixels };
 }
 
 /* a texture's texel under a pixel of the size the game draws it at, one of its colours */
@@ -170,11 +160,11 @@ const nearest = (spots: readonly Spot[], x: number, y: number): number => {
 
 function cellsOf(res: Archive, spec: WorldMapSpec, land: RgbaImage): Array<{ id: string; path: string }> {
     const [width, height] = spec.picture.size;
-    const frame = frameOf(spec.picture.size);
+    const { scale } = canvasOf(spec.picture.size);
     const by = fogByPixel(res, spec, land);
     const pathOf = (has: (x: number, y: number) => boolean): string =>
         outlinesOf({ width, height, has })
-            .map(loop => `M${loop.map(([x, y]) => `${frame.u(x).toFixed(1)},${frame.v(y).toFixed(1)}`).join('L')}Z`)
+            .map(loop => `M${loop.map(([x, y]) => `${(x * scale).toFixed(1)},${(y * scale).toFixed(1)}`).join('L')}Z`)
             .join('');
     const fogged = spec.fog.flatMap(({ ground }, n) => {
         const spots = ground.map(g => g.at);
@@ -190,12 +180,15 @@ function cellsOf(res: Archive, spec: WorldMapSpec, land: RgbaImage): Array<{ id:
 export function buildWorldMap(res: Archive, spec: WorldMapSpec): AssetOutput[] {
     const land = landOf(res, spec);
     const cells = cellsOf(res, spec, land);
+    const [width, height] = spec.picture.size;
+    const { canvas } = canvasOf(spec.picture.size);
+    const drawn = resample(land, width * ENLARGED, height * ENLARGED, LANCZOS);
     return [
-        { kind: 'image', id: WHOLE_MAP, purpose: 'map', encoding: { format: 'webp', quality: 88 }, ...onCanvas(land, spec.picture.size) },
+        { kind: 'image', id: WHOLE_MAP, purpose: 'map', encoding: { format: 'webp', quality: 88 }, ...drawn },
         {
             kind: 'floorplan',
             id: WHOLE_MAP,
-            drawing: { width: VIEW_W, height: VIEW_H, layers: [{ fill: '#59636b', paths: cells.map(c => c.path), cells: cells.map(c => c.id) }] },
+            drawing: { width: canvas[0], height: canvas[1], layers: [{ fill: '#59636b', paths: cells.map(c => c.path), cells: cells.map(c => c.id) }] },
         },
     ];
 }

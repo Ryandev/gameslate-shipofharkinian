@@ -1,7 +1,7 @@
 import { guard, type MapLandmark } from '@gameslate/sdk';
 import { cellId, mmCollectedBy, mmSavedSwitchSetBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
 import type { Collision } from './collision.js';
-import { exitPins, leadingTo, type WayOutPin, type WayOutPlace, type WayOutRooms } from './exit-pins.js';
+import { exitPins, type WayOutPlace, type WayOutRooms, type WayTo } from './exit-pins.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import type { ActorSpawn } from './scene-commands.js';
 
@@ -245,18 +245,16 @@ export const MM_ENTRANCE_PLACES: readonly string[] = [
     'laundry_pool',
 ];
 
-/* ids that each hold several of the game's places, and places in parts that don't join: a door to one of
- * them is no way to the others. archive.test.ts finds the parts no door joins; the graves, whose two
- * ways in arrive in one room, are listed by hand */
-export const MM_SEVERAL_PLACES: ReadonlySet<string> = new Set([
-    'grottos',
-    'ranch_buildings',
-    'zora_hall_rooms',
+/* Ids that each hold several of the game's places, or one in parts that don't join, as `OOT_PARTED_PLACES`:
+ * archive.test.ts finds the parts no door joins; the graves, whose two ways in arrive in one room, are listed by hand. */
+export const MM_PARTED_PLACES: ReadonlySet<string> = new Set([
     'fairy_fountain',
+    'pirates_fortress_interior',
     'beneath_the_graveyard',
     'dampes_house',
-    'pirates_fortress_interior',
 ]);
+/* and these say nothing of which grotto, building or room the door leads to, as `OOT_UNTOLD_PLACES` */
+export const MM_UNTOLD_PLACES: ReadonlySet<string> = new Set(['grottos', 'ranch_buildings', 'zora_hall_rooms']);
 
 /* single spawns that are a place of their own, as "scene:spawn" */
 const MM_SPAWN_LABELS: ReadonlyMap<string, string> = new Map([
@@ -285,15 +283,13 @@ export function mmExitLabel(entrance: number): string {
     return `Exit to ${name}`;
 }
 
-/**
- * The place an exit leads to, by the game's entrance table (MM-163); undefined for one that goes back
- * wherever Link came from, and for a door to a place in parts (`MM_SEVERAL_PLACES`).
- */
-export function mmExitPlace(entrance: number): string | undefined {
-    if (entrance === ENTRANCE_RETURN) return undefined;
+/** The place a tap on an exit opens, by the game's entrance table (MM-163). */
+export function mmWayTo(entrance: number): WayTo {
+    if (entrance === ENTRANCE_RETURN) return {};
     const place = MM_ENTRANCE_PLACES[entrance >>> 9];
     if (!place) throw new Error(`entrance 0x${entrance.toString(16)} leads to no scene`);
-    return MM_SEVERAL_PLACES.has(place) ? undefined : place;
+    if (MM_UNTOLD_PLACES.has(place)) return {};
+    return MM_PARTED_PLACES.has(place) ? { area: place } : { opensPlace: place };
 }
 
 /** `ownLabel` names a way that leads back into the scene itself: "Exit to" where Link already is says nothing. */
@@ -309,12 +305,11 @@ export const mmExitPins = (
         ownLabel?: (entrance: number, at: WayOutPlace) => string | undefined;
         walked?: (exit: number) => boolean;
     },
-): WayOutPin[] =>
+): MapLandmark[] =>
     exitPins(col, exits, {
         nameOf: (entrance, at) => {
             const own = ownLabel(entrance, at);
-            const leadsTo = mmExitPlace(entrance);
-            return own === undefined ? { label: mmExitLabel(entrance), leadsTo } : { label: own, within: true, leadsTo };
+            return own === undefined ? { label: mmExitLabel(entrance), ...mmWayTo(entrance) } : { label: own, within: true };
         },
         rooms,
         walked,
@@ -340,9 +335,9 @@ const OPEN_PORTAL = 0;
 export function mmPortalPins(
     exits: readonly number[],
     actors: ReadonlyMap<number, readonly ActorSpawn[]>,
-): WayOutPin[] {
+): MapLandmark[] {
     return [...actors].flatMap(([room, list]) =>
-        list.flatMap((a, idx): WayOutPin[] => {
+        list.flatMap((a, idx): MapLandmark[] => {
             if ((a.id & MM_ACTOR_ID_MASK) !== MM_DOOR_WARP || (a.params & 0xff) !== OPEN_PORTAL) return [];
             const entrance = exits[a.params >> 8];
             if (entrance === undefined) throw new Error(`a portal names exit ${a.params >> 8}, not in the exit list`);
@@ -350,7 +345,7 @@ export function mmPortalPins(
                 {
                     id: `portal_r${room}_${idx}`,
                     label: mmExitLabel(entrance),
-                    ...leadingTo(mmExitPlace(entrance)),
+                    ...mmWayTo(entrance),
                     world: [a.x, a.y, a.z],
                     kind: 'exit',
                     spoilerFree: true,
@@ -363,13 +358,13 @@ export function mmPortalPins(
 
 /* the temples whose way in is part of an actor, not of the place's own ground: Woodfall's rises from the lake with
  * its doors, and a turtle carries Link to Great Bay's (z_dm_char01.c, z_dm_char08.c) */
-const TEMPLE_WAYS_IN: ReadonlyMap<string, { actor: number; params: number; temple: string; leadsTo: string }> = new Map([
-    ['woodfall', { actor: 0x0193, params: 2, temple: 'Woodfall Temple', leadsTo: 'woodfall_temple' }],
-    ['zora_cape', { actor: 0x019a, params: 0, temple: 'Great Bay Temple', leadsTo: 'great_bay_temple' }],
+const TEMPLE_WAYS_IN: ReadonlyMap<string, { actor: number; params: number; temple: string; opensPlace: string }> = new Map([
+    ['woodfall', { actor: 0x0193, params: 2, temple: 'Woodfall Temple', opensPlace: 'woodfall_temple' }],
+    ['zora_cape', { actor: 0x019a, params: 0, temple: 'Great Bay Temple', opensPlace: 'great_bay_temple' }],
 ]);
 
 /** The way in to a temple that no exit of its place marks (MM-186): where the actor that has it is. */
-export function mmTempleWayInPins(placeId: string, actors: ReadonlyMap<number, readonly ActorSpawn[]>): WayOutPin[] {
+export function mmTempleWayInPins(placeId: string, actors: ReadonlyMap<number, readonly ActorSpawn[]>): MapLandmark[] {
     const way = TEMPLE_WAYS_IN.get(placeId);
     if (!way) return [];
     const found = [...actors].flatMap(([room, list]) =>
@@ -382,7 +377,7 @@ export function mmTempleWayInPins(placeId: string, actors: ReadonlyMap<number, r
         {
             id: 'temple_way_in',
             label: `Exit to ${way.temple}`,
-            ...leadingTo(way.leadsTo),
+            opensPlace: way.opensPlace,
             world: [a.x, a.y, a.z],
             kind: 'exit',
             spoilerFree: true,

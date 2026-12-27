@@ -31,21 +31,18 @@ export interface WorldArea {
     at: Spot;
     /** the place it is, then the houses, caves and dungeons one goes into from it */
     places: readonly string[];
-    /** the part of the picture the first is walked in, where that is wide enough to see Link move */
-    walked?: PictureBox;
     /** when the save has a place of these down as reached; one it can't be sure of isn't here */
     reached?: Readonly<Record<string, Condition>>;
 }
 
 export interface WorldName {
     label: string;
-    /** the place that has to be reached for it to be read */
+    /** the place that has to be reached for it to be read, and whose map it opens */
     place: string;
-}
-
-export interface WorldGoal {
-    locationId: string;
-    pinId: string;
+    /** the place whose map it opens, where that is another */
+    opens?: string;
+    /** when it isn't there: one of two places that stand on one spot at different times */
+    hiddenWhen?: Condition;
 }
 
 export interface WorldMapSpec {
@@ -58,6 +55,4 @@ export interface WorldMapSpec {
     areas: readonly WorldArea[];
     /** the most telling first: where they can't all be drawn, the first are */
     names: readonly WorldName[];
-    /** the pins the steps name */
-    goals: readonly WorldGoal[];
 }

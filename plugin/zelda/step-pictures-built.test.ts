@@ -1,6 +1,7 @@
 import type { AssetOutput } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import mmPack from '../2ship2harkinian/pack.js';
+import { NOTEBOOK_PICTURES } from '../2ship2harkinian/side-pictures.js';
 import assets from '../assets.js';
 import ootPack from '../ship-of-harkinian/pack.js';
 import { ARCHIVES, archiveInput, closeArchives } from './tools/map/archive-files.js';
@@ -16,9 +17,9 @@ function isDrawn(out: AssetOutput | undefined): boolean {
 }
 
 describe.each([
-    ['OOT-150', 'oot', 'ship-of-harkinian', ootPack.catalogue],
-    ['MM-153', 'mm', '2ship2harkinian', mmPack.catalogue],
-] as const)('%s: the pictures the steps name', (criterion, game, id, catalogue) => {
+    ['OOT-150, OOT-186', 'oot', 'ship-of-harkinian', ootPack.catalogue, {}],
+    ['MM-153, MM-197', 'mm', '2ship2harkinian', mmPack.catalogue, NOTEBOOK_PICTURES],
+] as const)('%s: the pictures the steps and the side quests name', (criterion, game, id, catalogue, notebook) => {
     it.skipIf(!ARCHIVES[game])(
         `${criterion}: a build from the player's archive makes every one`,
         () => {
@@ -30,6 +31,10 @@ describe.each([
             const icons = [...build('icons'), ...[...listed].filter(a => a.startsWith('portrait.')).flatMap(build)];
             const iconNames = new Map(catalogue.items.map(i => [i.id, i.icon]));
             const shown = (catalogue.walkthrough?.chapters ?? []).flatMap(c => c.steps.flatMap(s => (s.shows ?? []).map(show => ({ step: s.id, show }))));
+            const quests = catalogue.missions.flatMap(m => (m.shows ?? []).map(show => ({ step: m.id, show })));
+            const entries = Object.entries(notebook).map(([step, show]) => ({ step, show }));
+            expect(quests.length).toBeGreaterThan(6);
+            shown.push(...quests, ...entries);
             expect(shown.length).toBeGreaterThan(40);
             const missing = shown.filter(({ show }) => {
                 if ('actor' in show) return !isDrawn(build(`actor.${show.actor}`)[0]);

@@ -400,10 +400,11 @@
   _(the lead, 2026-12-26)_
 - **MM-162** The holes in the ground are on the Map, as OOT-161. One that is among the place's own exits is named by where it
   leads. One in ground only spring has, which the map doesn't draw, has no mark. _(with OOT-161, 2026-12-26)_
-- **MM-163** Every way out on the Map also says which place it leads to, as OOT-162. Those that say none: one back wherever
-  Link came from; a door to a grotto, Lone Peak Shrine, a ranch building, one of the Zoras' rooms or a Great Fairy's
-  Fountain; and a door to a place in parts that don't join: the Pirates' Fortress inside, Beneath the Graveyard and Dampé's
-  House, whose cellar is reached by a grave. _(core #689, 2026-12-26)_
+- **MM-163** A tap on a way out opens the map of the place it leads to, as OOT-162. The Pirates' Fortress inside, Beneath
+  the Graveyard, Dampé's House and the Great Fairy's Fountains open too, for each map is plainly that place, and a fountain's
+  own way out names where it stands; their parts don't join, so those doors say only where they go, as OOT-162's do. These
+  say none: one back wherever Link came from; a way through to the same place; and a door to a grotto, Lone Peak Shrine, a ranch building or one of the Zoras' rooms, for nothing on
+  the map would say which. _(core #689 and #794, on the pictures, 2026-12-27)_
 - **MM-153** Each walkthrough step shows who or what it is about, as OOT-150, and a boss only as MM-184 says. _(core #731, the maintainer, 2026-12-26:
   "the rest has lots of pictures, this is just a bit of a slab of text")_
 - **MM-180** Each Bombers' Notebook event still to come has Show on map, on whoever it is where they are by its hours; the
@@ -448,7 +449,7 @@
   first three days skipped, a statue left unstruck. What the Song of Time wipes still comes back after it. _(the lead, 2026-12-27)_
 - **MM-190** The Map has a "Whole map" beside each place's own, as OOT-180: the picture of Termina the game's pause menu has.
   _(the maintainer, 2026-12-27, of the trial's pictures: "looks good")_
-- **MM-191** On it are the player's arrow, the names of the places reached and where Next is, as OOT-181. _(with MM-190)_
+- **MM-191** On it is a pin for each place it marks, and it is a floor the places share, as OOT-181. _(with MM-190; core #794)_
 - **MM-192** Every place with a map is at one spot of the picture, or on the list of those that aren't, with why
   (`MM_NOT_ON_WORLD_MAP`): the grottos, the Great Fairies' fountain, the two places before Termina, the Giants' and the Moon's. _(with MM-190)_
 - **MM-193** The ground shown is what the save's own record of its world map says: the clouds a map of Tingle's lifts, and the
@@ -460,3 +461,5 @@
 - **MM-195** What isn't reached is as OOT-185. _(with MM-190)_
 - **MM-196** A chapter's last step ticks all before it, as OOT-179: with a temple's remains held, nothing on the way to it stays open.
   _(the lead, 2026-12-27)_
+- **MM-197** Each side quest's row and each Bombers' Notebook entry has a small picture before its name, as OOT-186. Kafei's own
+  shows his letter, never him: what the curse made of him is for him to show. _(the maintainer, 2026-12-27)_

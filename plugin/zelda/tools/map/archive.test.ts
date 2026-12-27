@@ -40,8 +40,6 @@ import mmPack from '../../../2ship2harkinian/pack.js';
 import sohPack from '../../../ship-of-harkinian/pack.js';
 import { catalogueOf, holdingEverything, inPlay, MOVED_FILES, PLAIN_FILES, type FileKind } from '../../../testing/file-kinds.js';
 import { SKULLTULA_SET } from '../../../2ship2harkinian/skulltulas.js';
-import { MM_SCENE_IDS } from '../../../2ship2harkinian/ids.js';
-import { OOT_SCENE_IDS } from '../../../ship-of-harkinian/ids.js';
 import { MM_TEMPLES } from '../../../2ship2harkinian/temples.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
@@ -59,11 +57,11 @@ import { renderToken } from '../token.js';
 import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon, type Portrait } from '../data/portraits.js';
 import { zeldaExtractor } from '../assets.js';
 import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-files.js';
+import type { WayTo } from './exit-pins.js';
 import { buildLocationMap } from './location.js';
 import type { LocationMap } from './location.js';
-import type { WayOutPin } from './exit-pins.js';
-import { MM_ENTRANCE_PLACES, MM_SEVERAL_PLACES } from './mm-pins.js';
-import { ENTRANCES, NAMED_ENTRANCE_PLACES, OOT_SEVERAL_PLACES, ootExitPins, PARTED, ootHeartPieces } from './oot-pins.js';
+import { MM_ENTRANCE_PLACES, MM_PARTED_PLACES, MM_UNTOLD_PLACES } from './mm-pins.js';
+import { ENTRANCES, NAMED_ENTRANCE_PLACES, OOT_PARTED_PLACES, OOT_UNTOLD_PLACES, ootExitPins, ootHeartPieces, TEMPLE_HANDS } from './oot-pins.js';
 import { ootKeyPins } from './oot-spawn-pins.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import { readSceneData, standInRooms, type SceneData } from './scene-data.js';
@@ -1162,6 +1160,8 @@ describe.each(['oot', 'mm'] as const)('OOT-127, MM-128: the ways out of every pl
             pins.forEach((p, i) => {
                 const beside = pins.slice(i + 1).filter(q => {
                     if (!p.world || !q.world || p.label !== q.label) return false;
+                    /* one for each of Link's ages, never both there */
+                    if (q.id === `${p.id}_grown`) return false;
                     const [x, y, z] = p.world.map((v, k) => v - (q.world?.[k] ?? 0));
                     return Math.hypot(x ?? 0, z ?? 0) < NEAR && Math.abs(y ?? 0) < STOREY;
                 });
@@ -1180,7 +1180,6 @@ const tablePlace = (game: ZeldaGame, entrance: number): string | undefined =>
         : [ENTRANCES, NAMED_ENTRANCE_PLACES]
               .flatMap(t => Object.entries(t))
               .find(([, entrances]) => entrances.includes(entrance))?.[0];
-const sceneIdsOf = (game: ZeldaGame): string[] => Object.values(game === 'oot' ? OOT_SCENE_IDS : MM_SCENE_IDS);
 
 /* "wherever Link came from": a grotto, a fountain, a shop two towns share */
 const goesBack = (e: number, game: ZeldaGame): boolean => (game === 'mm' ? e === 0xffff : e >= 0x7ff9 && e <= 0x7fff);
@@ -1188,56 +1187,58 @@ const goesBack = (e: number, game: ZeldaGame): boolean => (game === 'mm' ? e ===
 /* a way in that is part of an actor, which no exit list names (MM-181) */
 const TEMPLE_WAY_IN: Readonly<Record<string, string>> = { woodfall: 'woodfall_temple', zora_cape: 'great_bay_temple' };
 
+/* the village's own door to the windmill, whose place holds the grave too */
+const WINDMILL = 0x453;
+
+/* what a way out should say by the table: the place it opens, only its area, or neither */
+function wayByTable(game: ZeldaGame, { entrance, from, grown }: { entrance: number; from: string; grown: boolean }): WayTo {
+    const place = tablePlace(game, entrance);
+    if (goesBack(entrance, game) || place === from) return {};
+    if (place === undefined) throw new Error(`entrance 0x${entrance.toString(16)} is in no table`);
+    const [parted, untold] =
+        game === 'oot' ? [OOT_PARTED_PLACES, OOT_UNTOLD_PLACES] : [MM_PARTED_PLACES, MM_UNTOLD_PLACES];
+    if (parted.has(place) || (game === 'oot' && (TEMPLE_HANDS.has(entrance) || entrance === WINDMILL))) return { area: place };
+    if (untold.has(place)) return {};
+    return { opensPlace: place === 'hyrule_castle' && grown ? 'outside_ganons_castle' : place };
+}
+
 describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: every way out of %s says where it leads', game => {
     it.skipIf(!ARCHIVES[game])('by its own entry in the exit list and the entrance table', { timeout: 300_000 }, () => {
         const file = ARCHIVES[game];
         if (!file) throw new Error(`no archive for ${game}`);
         const base = openArchive(file);
-        const several = game === 'oot' ? OOT_SEVERAL_PLACES : MM_SEVERAL_PLACES;
-        const known = new Set(sceneIdsOf(game));
         const wrong: string[] = [];
-        const silent = { back: 0, several: 0 };
-        let said = 0;
+        const count = { opens: 0, area: 0, nothing: 0 };
         const maps = buildAll(game);
         for (const spec of game === 'oot' ? OOT_SCENES : MM_SCENES) {
             const exits = readSceneData(base, game, spec.scene)?.exits ?? [];
-            const pins: WayOutPin[] = pinsOf(maps, spec.id).filter(p => p.kind === 'exit');
+            const pins: MapLandmark[] = pinsOf(maps, spec.id).filter(p => p.kind === 'exit');
             for (const pin of pins) {
                 const at = `${spec.id}: ${pin.id}`;
-                /* an `area` would hide the way by the place's own rule, not its label's */
-                if (pin.area !== undefined) wrong.push(`${at} has an area`);
+                const target = pin.opensPlace ?? pin.area;
+                if (target !== undefined && !maps.get(target)?.location.map?.layers.length) wrong.push(`${at}: ${target} has no map`);
+                if (target === spec.id) wrong.push(`${at} opens the place it is in`);
                 const index = /^(?:hole_)?ex_(\d+)/.exec(pin.id)?.[1];
-                /* a hole in the ground leads to a grotto or a fountain, each one id for many; the Moon's
+                /* a hole in the ground leads to a grotto, one id for many; the Moon's
                  * portals name their exit in the actor, not in the pin's id */
                 if (index === undefined) {
-                    if (pin.id.startsWith('hole_at_') && pin.leadsTo === undefined) silent.several++;
-                    else if (pin.id.startsWith('portal_') && pin.leadsTo === 'the_moon') said++;
-                    else if (pin.id === 'temple_way_in' && pin.leadsTo === TEMPLE_WAY_IN[spec.id]) said++;
-                    else wrong.push(`${at}: ${pin.leadsTo}`);
+                    const place = pin.id.startsWith('portal_') ? 'the_moon' : pin.id === 'temple_way_in' ? TEMPLE_WAY_IN[spec.id] : undefined;
+                    if (pin.opensPlace !== place || (place === undefined && !pin.id.startsWith('hole_at_'))) wrong.push(`${at}: ${pin.opensPlace}`);
                     continue;
                 }
                 const entrance = exits[Number(index) - 1];
                 if (entrance === undefined) throw new Error(`${at} is not in the exit list`);
-                const place = tablePlace(game, entrance);
-                const unsaid = place !== undefined && (several.has(place) || PARTED.has(`${spec.id} ${place}`));
-                const ruins = place === 'hyrule_castle' && spec.id === 'inside_ganons_castle';
-                if (goesBack(entrance, game)) silent.back += pin.leadsTo === undefined ? 1 : 0;
-                else if (unsaid) silent.several += pin.leadsTo === undefined ? 1 : 0;
-                else said++;
-                const expected =
-                    goesBack(entrance, game) || unsaid
-                        ? undefined
-                        : ruins
-                          ? 'outside_ganons_castle'
-                          : (place ?? 'no place');
-                if (pin.leadsTo !== expected) wrong.push(`${at}: ${pin.leadsTo}, not ${expected}`);
-                if (expected !== undefined && !known.has(expected)) wrong.push(`${at}: ${expected} is no place of ours`);
+                const grown = spec.id === 'inside_ganons_castle' || pin.id.endsWith('_grown');
+                const expected = wayByTable(game, { entrance, from: spec.id, grown });
+                count[expected.opensPlace ? 'opens' : expected.area ? 'area' : 'nothing']++;
+                if (pin.opensPlace !== expected.opensPlace || pin.area !== expected.area)
+                    wrong.push(`${at}: ${pin.opensPlace} ${pin.area}, not ${JSON.stringify(expected)}`);
             }
         }
         expect(wrong).toEqual([]);
-        expect(said).toBeGreaterThan(150);
-        expect(silent.back).toBeGreaterThan(0);
-        expect(silent.several).toBeGreaterThan(0);
+        expect(count.opens).toBeGreaterThan(150);
+        expect(count.area).toBeGreaterThan(5);
+        expect(count.nothing).toBeGreaterThan(0);
     });
 });
 
@@ -1279,12 +1280,12 @@ describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: %s names one place by se
         for (const { id } of specs) {
             const exits = scenes.get(id)?.exits ?? [];
             const arrivals = new Map<string, Array<{ pin: string; room: number | undefined }>>();
-            for (const { id: pin, leadsTo } of pinsOf(maps, id) as WayOutPin[]) {
+            for (const { id: pin, opensPlace } of pinsOf(maps, id)) {
                 const index = /^(?:hole_)?ex_(\d+)/.exec(pin)?.[1];
-                const to = leadsTo === undefined || leadsTo === id ? undefined : scenes.get(leadsTo);
-                if (leadsTo === undefined || index === undefined || !to) continue;
+                const to = opensPlace === undefined || opensPlace === id ? undefined : scenes.get(opensPlace);
+                if (opensPlace === undefined || index === undefined || !to) continue;
                 const room = roomOf(exits[Number(index) - 1] ?? -1, to);
-                arrivals.set(leadsTo, [...(arrivals.get(leadsTo) ?? []), { pin, room }]);
+                arrivals.set(opensPlace, [...(arrivals.get(opensPlace) ?? []), { pin, room }]);
             }
             for (const [place, ways] of arrivals) {
                 const to = scenes.get(place);
