@@ -104,6 +104,7 @@ describe('MM-184: a temple done shows its boss, and nobody sees him sooner', () 
     it.each([
         ['great_bay_boss_key', 'the bay’s jet', 'great_bay_ice', /^If no water jet lifts you .* turn the yellow valve/],
         ['stone_tower_boss', 'the tower’s first chest', 'giants_mask', /^If no chest hangs by the door .* stand on the switch/],
+        ['woodfall_boss_key', 'a way up without the hall’s ladders', 'woodfall_bow', /^If the main hall’s two ladders are gone, .* lower east door/],
     ])('%s says how to bring back %s, for the step that did stays done', (id, _what, kept, words) => {
         const row = ROWS.find(r => r.id === kept);
         expect([row?.kind, steps.find(s => s.id === id)?.text]).toEqual(['kept', expect.stringMatching(words)]);

@@ -17,7 +17,9 @@ import { DUNGEON_ITEMS_SET, mmSavedSwitchSetBy, mmWeekEvent } from '../zelda/liv
  * and Great Bay's last red valve and its yellow one turn back when pushed again (BgDblueMovebg's two-way
  * switches 0x36 and 0x33). The song wipes those switches but not the weapon or the mask of an earlier step, so
  * what only such a step switched is said again under an "if": the bay's first yellow valve (0x3a, its jet) and
- * the tower's first hanging chest (0x0c). The way has the id the one step had, so a Reveal kept from then shows no boss.
+ * the tower's first hanging chest (0x0c). Woodfall's ladders (0x09) go too, but nothing after the bow needs them: the
+ * east room's flower lift rises from its water (path 0, y -1498 to -1185) once its eye (0x40) is shot, from any level, and
+ * its upper west door opens on the hall's upper ledge. The way has the id the one step had, so a Reveal kept from then shows no boss.
  * What is kept: `sPersistentCycleWeekEventRegs` and `Sram_SaveEndOfCycle` (zeldaret/mm,
  * z_sram_NES.c). A chapter ends on the step that puts it behind the player (`findNextStep`).
  */
@@ -288,7 +290,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'woodfall_boss_key',
                     title: 'Get the boss key',
-                    text: 'It lies past a pair of frog and turtle, behind the hall’s north ledge. The flower that lifts you there only starts to rise once you shoot the eye across from the bow’s room: ride it and glide over. Knock the frog off the ceiling with an arrow; when it rides the turtle, burst out of a Deku Flower under them. The key is in the next room.',
+                    text: 'If the main hall’s two ladders are gone, you can do without them: hop to its lower east door. In the room behind it, shoot the eye in the north ledge’s edge, across from the bow’s room: the flower on the water now goes up and down. Ride it up and glide to the north door, where a frog and a turtle fight as a pair. Knock the frog off the ceiling with an arrow; when it rides the turtle, burst out of a Deku Flower under them. The key is in the next room.',
                     done: bossKey(0, 'remains_odolwa'),
                     needs: ['heros_bow', 'deku_mask'],
                     pinId: 'chest_30',
@@ -296,7 +298,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'woodfall_boss',
                     title: 'Reach the boss’s door',
-                    text: 'If the main hall’s water is still poisoned, shoot an arrow through the lit torch at the one on the turning platform: the water clears. If the torch by the north door is out, light it the same way from that platform. Beyond the door, glide over the pillars to the big door.',
+                    text: 'If the main hall’s water is still poisoned, leave the east room by its upper west door and, from the ledge there, shoot an arrow through the lit torch at the one on the turning platform: the water clears. If the torch by the north door is out, light it the same way from that platform. Beyond the door, glide over the pillars to the big door.',
                     done: thisCycle(at('odolwas_lair'), ODOLWA),
                     needs: ['boss_key', 'heros_bow', 'deku_mask'],
                     pinId: 'ex_2',

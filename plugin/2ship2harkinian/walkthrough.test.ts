@@ -110,6 +110,14 @@ describe('MM-42: Next names the right step', () => {
         expect(nextOf(stateOf(merge(seaFirst, item('fire_arrows'), goht)))).toBe('captains_hat');
     });
 
+    /* the ladders' switch: the way to the key goes round it, so it never changes what is next */
+    it.each([
+        ['the ladders down, on a first visit or a later one', { switches: [[0x1b, 0x09]] }],
+        ['the ladders gone, after the song', {}],
+    ] satisfies Array<[string, Save]>)('the boss key is next with the bow won, %s', (_visit, ladders) =>
+        expect(nextOf(stateOf(merge(saveBefore('woodfall_boss_key'), ladders)))).toBe('woodfall_boss_key'),
+    );
+
     it('one egg short is not all of them', () => {
         const three = merge(eggsNeeded, { switches: fortressBottled.switches?.slice(1) ?? [] });
         expect(nextOf(stateOf(three))).toBe('fortress_eggs');

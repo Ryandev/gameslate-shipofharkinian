@@ -422,6 +422,6 @@
   lair, once the steps before it are done; there the boss's pin has its name too (MM-120). Out of it again, Next is the
   way, whose words are true for a second visit too: what the temple keeps switched is under an "if". A temple's step also says, under
   an "if", how to set again a switch the Song of Time took back whose own step stays done (Great Bay's jet, Stone Tower's
-  first hanging chest). A Reveal kept from
+  first hanging chest), or the way round it (Woodfall's ladders: the east room's own flower lifts you). A Reveal kept from
   before the step was split opens the way, never the fight. Until then its card is a "?" below
   the spoiler level "Everything". _(the lead, 2026-12-27: all four finished temples showed the same boss key)_
