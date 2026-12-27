@@ -349,6 +349,7 @@ export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir:
         {
             skel: 'gGohmaSkel',
             anim: 'gGohmaIdleCrouchedAnim',
+            seen: 'from_below',
             colours: {
                 base: { env: [0, 255, 170] },
                 limbs: { gGohmaEyeDL: { env: [255, 255, 255] }, gGohmaIrisDL: { env: [255, 255, 255] } },
@@ -413,6 +414,7 @@ export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir:
         {
             skel: 'gTwinrovaSkel',
             anim: 'gTwinrovaWindUpAnim',
+            seen: 'whole',
             segments: { 0x09: 'gTwinrovaEyeOpenTex' },
             limbs: {
                 gTwinrovaLeftBroomDL: [],
@@ -435,6 +437,7 @@ export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir:
         {
             skel: 'gHoleVolvagiaSkel',
             anim: 'gHoleVolvagiaIdleAnim',
+            seen: 'from_below',
             segments: { 0x09: 'gHoleVolvagiaEyeOpenTex' },
             limbs: {
                 gHoleVolvagiaSkelLimbsLimb_011838DL_00FF70: [],

@@ -1121,13 +1121,15 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     potion_granny: ['object_ds', null],
     princess_ruto: asPicturedOot('ruto_and_king_zora'),
     princess_zelda: asPicturedOot('princess_zelda'),
-    /* Boss_Goma, as she waits (VISUALSTATE_DEFAULT): lit blue-green, which greys by turns, her eye white */
+    /* Boss_Goma, as she waits (VISUALSTATE_DEFAULT): lit blue-green, which greys by turns, her eye white. From
+     * above, her brow hides the eye */
     queen_gohma: [
         'object_goma',
         null,
         {
             skel: 'gGohmaSkel',
             anim: 'gGohmaIdleCrouchedAnim',
+            seen: 'from_below',
             colours: {
                 base: { env: [0, 255, 170] },
                 limbs: { gGohmaEyeDL: { env: [255, 255, 255] }, gGohmaIrisDL: { env: [255, 255, 255] } },
@@ -1217,6 +1219,7 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         {
             skel: 'gTwinrovaSkel',
             anim: 'gTwinrovaWindUpAnim',
+            seen: 'whole',
             segments: { 0x09: 'gTwinrovaEyeOpenTex' },
             limbs: {
                 gTwinrovaLeftBroomDL: [],
@@ -1235,13 +1238,14 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         },
     ],
     /* Boss_Fd2, out of its hole; Boss_Fd flies in pieces. Segment 9 is the eyes, and
-     * BossFd2_OverrideLimbDraw hides the 15 limbs below the hole */
+     * BossFd2_OverrideLimbDraw hides the 15 limbs below the hole. From above, its bowed head is a dark lump */
     volvagia: [
         'object_fd2',
         null,
         {
             skel: 'gHoleVolvagiaSkel',
             anim: 'gHoleVolvagiaIdleAnim',
+            seen: 'from_below',
             segments: { 0x09: 'gHoleVolvagiaEyeOpenTex' },
             limbs: {
                 gHoleVolvagiaSkelLimbsLimb_011838DL_00FF70: [],

@@ -1,8 +1,11 @@
+import { createEvaluationContext, evaluate, findNextStep, spoilerView, walkthroughReach, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { MM_ACTOR_OBJECTS } from '../zelda/tools/data/actor-tables.js';
 import { MM_ICON_RESOURCES, MM_TINTED_ICONS } from '../zelda/tools/data/icon-tables.js';
 import { MM_PORTRAITS, portraitIcon } from '../zelda/tools/data/portraits.js';
+import { mmBossStatus } from './boss-pins.js';
 import { catalogue } from './catalogue.js';
+import { saveBefore, STAGES, stateOf } from './fixtures/story.js';
 import { STEP_PICTURES, STEPS_WITHOUT_PICTURE } from './step-pictures.js';
 import { walkthrough } from './walkthrough.js';
 
@@ -44,10 +47,66 @@ describe('core #731: who or what each step shows', () => {
         expect(same.map(s => s.id)).toEqual([]);
     });
 
-    it('shows nobody for a boss its step does not name', () => {
-        const bosses = steps.filter(s => s.title.startsWith('Beat the temple’s boss') || s.id === 'great_bay_boss').map(s => s.id);
-        expect(bosses).toEqual(['woodfall_boss', 'snowhead_boss', 'great_bay_boss', 'stone_tower_boss']);
-        for (const id of bosses)
-            for (const s of STEP_PICTURES[id] ?? []) expect(Object.keys(s), id).toEqual(['item']);
+    it('shows no twins, and no two skeletons, beside each other', () => {
+        const alike = [['koume', 'kotake'], ['captain_keeta', 'stalchild']];
+        const actorsOf = (id = '') => (STEP_PICTURES[id] ?? []).flatMap(s => ('actor' in s ? [s.actor] : []));
+        const same = steps.filter((s, i) => alike.some(pair => [s.id, steps[i - 1]?.id].every(id => actorsOf(id).some(a => pair.includes(a)))));
+        expect(same.map(s => s.id)).toEqual([]);
+    });
+});
+
+/* each temple's chapter, its lair, and the boss in it, written out here */
+const TEMPLES = [
+    ['swamp_temple', 'odolwas_lair', 'odolwa'],
+    ['mountain_temple', 'gohts_lair', 'goht'],
+    ['sea_temple', 'gyorgs_lair', 'gyorg'],
+    ['tower_temple', 'twinmolds_lair', 'twinmold'],
+] as const;
+const LAIRS: ReadonlyMap<string, string> = new Map([...TEMPLES.map(([, lair, boss]) => [boss, lair] as const), ['majora', 'majoras_lair']]);
+/* a boss's body, or the face he leaves */
+const bossOf = (picture: string) => picture.replace(/^remains_/, '');
+
+describe('MM-184: a temple done shows its boss, and nobody sees him sooner', () => {
+    const nextIn = (state: GameState) => findNextStep(walkthrough, state, createEvaluationContext(catalogue, state))?.step;
+    const bossesOn = (id: string) => (STEP_PICTURES[id] ?? []).flatMap(s => ('icon' in s ? s.icon : 'item' in s ? s.item : s.actor)).map(bossOf).filter(b => LAIRS.has(b));
+
+    it.each(TEMPLES)('%s: its last picture, which is a finished chapter’s, is its boss', (chapterId, _lair, boss) => {
+        const chapter = walkthrough.chapters.find(c => c.id === chapterId);
+        const pictured = (chapter?.steps ?? []).filter(s => STEP_PICTURES[s.id]);
+        expect(STEP_PICTURES[pictured.at(-1)?.id ?? '']).toEqual([{ item: `remains_${boss}` }]);
+    });
+
+    it.each(TEMPLES)('%s: the way to him is Next until Link is in the lair, and again once he is out', (chapterId, lair, boss) => {
+        const [way, fight] = (walkthrough.chapters.find(c => c.id === chapterId)?.steps ?? []).slice(-2);
+        if (!way || !fight) throw new Error(`${chapterId} has no last two steps`);
+        const outside = { ...stateOf(saveBefore(way.id)), locationId: chapterId };
+        const ctx = createEvaluationContext(catalogue, outside);
+        expect([nextIn(outside)?.id, bossesOn(way.id)]).toEqual([way.id, []]);
+        /* so his step is a "?" there, and its picture is not even asked for (the core's SPOILERS-53, 54) */
+        const found = walkthroughReach(walkthrough, outside, ctx).step(fight.id);
+        expect(spoilerView('left', { found, safe: undefined, kind: 'find' })).toBe('masked');
+        expect([nextIn({ ...outside, locationId: lair })?.id, bossesOn(fight.id)]).toEqual([fight.id, [boss]]);
+    });
+
+    /* Next draws its picture at once at the default level, whatever the step's title */
+    it('Next never shows a boss before his pin would name him, at any stage and in any place', () => {
+        const named = walkthrough.chapters.flatMap(c => [c.locationId, ...c.steps.map(s => s.locationId)]);
+        const places = [...new Set([...named.filter(p => p !== undefined), ...LAIRS.values()])];
+        const met = new Set<string>();
+        const early = STAGES.flatMap(([stage, save]) =>
+            places.flatMap(locationId => {
+                const state: GameState = { ...stateOf(save), locationId };
+                return bossesOn(nextIn(state)?.id ?? '').flatMap(boss => {
+                    const { revealWhen } = mmBossStatus(LAIRS.get(boss) ?? '');
+                    if (revealWhen && evaluate(revealWhen, state) === 'met') {
+                        met.add(boss);
+                        return [];
+                    }
+                    return [`${stage}, at ${locationId}: ${boss}`];
+                });
+            }),
+        );
+        expect(early).toEqual([]);
+        expect(met).toContain('odolwa');
     });
 });

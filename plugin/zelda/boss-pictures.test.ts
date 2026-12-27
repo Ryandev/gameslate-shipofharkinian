@@ -107,6 +107,16 @@ function drawnShare(out: AssetOutput | undefined): number {
     return alphas.filter(a => a > 0).length / alphas.length;
 }
 
+/* a figure cut off runs out of its picture; one drawn whole stops short of every edge */
+function isCutOff(out: AssetOutput | undefined): boolean {
+    if (out?.kind !== 'image' || !(out.pixels instanceof Uint8Array)) throw new Error('no picture');
+    const { width, height, pixels } = out;
+    const drawn = (x: number, y: number) => (pixels[(y * width + x) * 4 + 3] ?? 0) > 0;
+    const across = Array.from({ length: width }, (_, x) => drawn(x, 0) || drawn(x, height - 1));
+    const down = Array.from({ length: height }, (_, y) => drawn(0, y) || drawn(width - 1, y));
+    return [...across, ...down].includes(true);
+}
+
 describe.each(GAMES)('%s, a boss’s card', (criterion, g) => {
     const names = Object.values(g.bosses);
 
@@ -150,6 +160,18 @@ describe.each(GAMES)('%s, a boss’s card', (criterion, g) => {
                 .map(name => ({ name, drawn: drawnShare(extractor.buildAsset(`actor.${actorLabelToSlug(name)}`, inputs)[0]) }))
                 .filter(({ drawn }) => drawn < LEAST_DRAWN);
             expect(faint).toEqual([]);
+        },
+        300_000, // room for a loaded machine, not a budget
+    );
+
+    /* a finished temple's picture on Missions; Ganondorf's is from the knees up, as a tall person's is */
+    it.skipIf(!ARCHIVES[g.game])(
+        `${criterion}: each but Ganondorf is drawn whole`,
+        () => {
+            const inputs = [archiveInput(ARCHIVES[g.game] ?? '')];
+            const extractor = extractorOf(g.id);
+            const cut = names.filter(name => isCutOff(extractor.buildAsset(`actor.${actorLabelToSlug(name)}`, inputs)[0]));
+            expect(cut).toEqual(names.filter(name => name === 'Ganondorf'));
         },
         300_000, // room for a loaded machine, not a budget
     );

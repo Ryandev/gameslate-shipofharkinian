@@ -400,7 +400,7 @@
   _(the lead, 2026-12-26)_
 - **MM-162** The holes in the ground are on the Map, as OOT-161. One that is among the place's own exits is named by where it
   leads. One in ground only spring has, which the map doesn't draw, has no mark. _(with OOT-161, 2026-12-26)_
-- **MM-153** Each walkthrough step shows who or what it is about, as OOT-150, and nobody for a boss its step doesn't name. _(core #731, the maintainer, 2026-12-26:
+- **MM-153** Each walkthrough step shows who or what it is about, as OOT-150, and a boss only as MM-184 says. _(core #731, the maintainer, 2026-12-26:
   "the rest has lots of pictures, this is just a bit of a slab of text")_
 - **MM-180** Each Bombers' Notebook event still to come has Show on map, on whoever it is where they are by its hours; the
   entry says the hours, so before then the pin is where they will be. With Anju's letter in hand Kafei's goes to a postbox, then
@@ -417,3 +417,7 @@
 - **MM-182** No pin a row or an event sends the player to is hidden, a "?" or named for what a level keeps back, as OOT-172.
   _(with MM-180; core #745)_
 - **MM-183** A row that is itself a "?" has no button, and a test lists which those are. _(with MM-180, 2026-12-26)_
+- **MM-184** A finished temple shows its boss on Missions, and so does the fight's own step. Its title names no boss
+  (MM-44), so the fight is a step of its own after the way to the big door, and is Next only while Link is in the
+  lair, where the boss's pin has its name too (MM-120); out of it again, Next is the way. Until then its card is a "?" below
+  the spoiler level "Everything". _(the lead, 2026-12-27: all four finished temples showed the same boss key)_

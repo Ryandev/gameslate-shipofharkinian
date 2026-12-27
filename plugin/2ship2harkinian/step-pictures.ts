@@ -3,7 +3,9 @@ import type { StepPicture } from '../zelda/step-pictures.js';
 /*
  * Who or what each walkthrough step is about, for Missions' picture cards (core #731): what the player
  * knows it by on getting there, and never more than the step's own title and text tell. The pack
- * gives each step its entry as `shows` (`withStepPictures`).
+ * gives each step its entry as `shows` (`withStepPictures`). A temple's boss is on its fight's step, which
+ * is Next only in his lair (MM-184): his remains' icon, his face, for a finished temple's small picture made a
+ * dark blur of his whole body.
  */
 export const STEP_PICTURES: Readonly<Record<string, readonly StepPicture[]>> = {
     reach_town: [{ icon: 'person_skull_kid' }],
@@ -17,8 +19,9 @@ export const STEP_PICTURES: Readonly<Record<string, readonly StepPicture[]>> = {
     take_ocarina: [{ item: 'ocarina_of_time' }],
     first_song_of_time: [{ item: 'song_time' }],
     song_of_healing: [{ actor: 'happy_mask_salesman' }],
-    find_koume: [{ actor: 'koume' }],
-    koume_potion: [{ actor: 'kotake' }],
+    /* the way to her: her own picture is on her healing, and her twin's looks the same */
+    find_koume: [{ actor: 'monkey' }],
+    koume_potion: [{ icon: 'bottle' }],
     save_koume: [{ actor: 'koume' }],
     deku_palace: [{ actor: 'deku_king' }],
     monkeys_song: [{ actor: 'monkey' }],
@@ -26,6 +29,7 @@ export const STEP_PICTURES: Readonly<Record<string, readonly StepPicture[]>> = {
     raise_temple: [{ item: 'song_sonata' }],
     woodfall_bow: [{ actor: 'dinolfos' }],
     woodfall_boss_key: [{ item: 'boss_key' }],
+    woodfall_boss: [{ item: 'remains_odolwa' }],
     enter_mountains: [{ item: 'bombs' }],
     lens_of_truth: [{ actor: 'kaepora_gaebora' }],
     goron_mask: [{ actor: 'darmanis_ghost' }],
@@ -35,6 +39,7 @@ export const STEP_PICTURES: Readonly<Record<string, readonly StepPicture[]>> = {
     sleeping_giant: [{ actor: 'biggoron' }],
     snowhead_fire: [{ item: 'fire_arrows' }],
     snowhead_boss_key: [{ item: 'boss_key' }],
+    snowhead_boss: [{ item: 'remains_goht' }],
     powder_keg: [{ item: 'powder_keg' }],
     eponas_song: [{ actor: 'romani' }],
     zora_mask: [{ actor: 'mikau' }],
@@ -46,8 +51,10 @@ export const STEP_PICTURES: Readonly<Record<string, readonly StepPicture[]>> = {
     wake_turtle: [{ actor: 'lulu' }],
     great_bay_ice: [{ item: 'ice_arrows' }],
     great_bay_boss_key: [{ item: 'boss_key' }],
+    great_bay_boss: [{ item: 'remains_gyorg' }],
     captains_hat: [{ actor: 'captain_keeta' }],
-    song_of_storms: [{ actor: 'stalchild' }],
+    /* what makes them obey: one of them looks like the captain on the step before */
+    song_of_storms: [{ item: 'captains_hat' }],
     garos_mask: [{ actor: 'gorman_bros' }],
     climb_canyon: [{ item: 'hookshot' }],
     ikana_spring: [{ actor: 'composer_bro' }],
@@ -58,7 +65,7 @@ export const STEP_PICTURES: Readonly<Record<string, readonly StepPicture[]>> = {
     light_arrows: [{ item: 'light_arrows' }],
     stone_tower_boss_key: [{ item: 'boss_key' }],
     giants_mask: [{ actor: 'eyegore' }],
-    stone_tower_boss: [{ item: 'giants_mask' }],
+    stone_tower_boss: [{ item: 'remains_twinmold' }],
     call_giants: [{ actor: 'giant' }],
     last_fight: [{ actor: 'majora' }],
 };
@@ -68,11 +75,12 @@ export const STEPS_WITHOUT_PICTURE: Readonly<Record<string, string>> = {
     first_midnight: 'a door',
     first_roof: 'a door',
     enter_swamp: 'a way out',
-    woodfall_boss: 'its title and text never say who the boss is',
-    snowhead_boss: 'its title and text never say who the boss is',
+    woodfall_boss_door: 'a door',
+    snowhead_boss_door: 'a door',
     enter_coast: 'a way out',
-    great_bay_boss: 'its title and text never say who the boss is',
+    great_bay_boss_door: 'a temple’s water',
     turn_tower: 'a red gem',
+    stone_tower_boss_door: 'a door',
     last_midnight: 'a clock',
     moon_field: 'the picture of a moon child is of one of the other four, in another mask',
 };
