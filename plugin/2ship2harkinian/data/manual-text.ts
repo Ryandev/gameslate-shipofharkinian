@@ -542,7 +542,7 @@ export const HOW_TO_PLAY_TEXT: Array<{ id: string } & ControlsText> = [
             { label: 'Deku Flower', detail: 'Stand on one and hold A to burrow in, then let go: up you shoot, and fly.', buttons: ['A'], when: ['held', 'at the right spot'], short: 'Burrow in, then fly' },
             { label: 'Stop flying', detail: 'A drops you out of the air.', buttons: ['A'], when: ['flying'] },
             { label: 'Drop a Deku Nut', detail: 'B lets one fall on what is below, if you have any.', buttons: ['B'], when: ['flying'] },
-            { label: 'Skip over water', detail: 'Run at it and you hop by yourself, five times at most before you sink.' },
+            { label: 'Skip over water', detail: 'Run at it and you hop by yourself. You get five hops to reach land or a lily pad.' },
         ],
     },
     {
