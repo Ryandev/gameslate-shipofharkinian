@@ -52,8 +52,8 @@ export interface MmScheduleEntry {
     rewardLabel: string;
     /** what it takes besides being there on time: the entry's Needs line (design rule 10) */
     needsText?: string;
-    /** what it still takes once part of that is done */
-    needsLeft?: { when: Condition; text: string };
+    /** what it still takes once part of that is done or lost: the first that is so */
+    needsLeft?: ReadonlyArray<{ when: Condition; text: string }>;
     /** how to do it, after the Where, Needs and Reward lines: never the reward or the needs again */
     summary: string;
     completedByItems: string[];
@@ -102,6 +102,27 @@ const LETTER_POSTED = mmWeekEvent(27, 0x3e);
  * reach Kafei that afternoon (LETTER_TO_KAFEI_SENT_IN_TIME, LETTER_TO_KAFEI_SCHEDULED_DAY_2) */
 const LETTER_IN_TIME: Condition = { any: [mmWeekEvent(91, 0x04), mmWeekEvent(28, 0x08)] };
 const ESCAPED_HIDEOUT = mmWeekEvent(51, 0x20); // ESCAPED_SAKONS_HIDEOUT
+const WITH_KAFEI: Condition = { any: [ESCAPED_HIDEOUT, { at: 'sakons_hideout' }] };
+const MAIL_RECEIVED = mmWeekEvent(80, 0x10); // RECEIVED_PRIORITY_MAIL
+const clockFrom = (clock: string): Condition => ({ counter: 'clockMinutes', gte: clockToMin(clock) });
+/* noon has gone with what he gave still on Link, or Kafei has gone in alone, and the mail is still to be had */
+const ONLY_THE_MAIL_LEFT: Condition = {
+    all: [
+        { not: MAIL_RECEIVED },
+        { not: WITH_KAFEI },
+        {
+            any: [
+                {
+                    all: [
+                        { not: PENDANT_DELIVERED },
+                        { any: [{ all: [{ difficulty: 'day_3' }, clockFrom('12:00')] }, { difficulty: 'night_3' }] },
+                    ],
+                },
+                { all: [{ difficulty: 'night_3' }, clockFrom('19:00')] },
+            ],
+        },
+    ],
+};
 /* Sakon lost the bag, or his life: Kafei never goes to Ikana (RECOVERED_STOLEN_BOMB_BAG, SAKON_DEAD) */
 const SAKON_STOPPED: Condition = { any: [mmWeekEvent(33, 0x08), mmWeekEvent(79, 0x40)] };
 const ESCORT_WON = mmWeekEvent(52, 0x01); // ESCORTED_CREMIA: the brothers leave their track (z_en_in.c)
@@ -311,7 +332,7 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         npcLabel: 'Zubora',
         rewardLabel: 'Gilded Sword',
         needsText: '100 Rupees for the Razor Sword, then Gold Dust from the Goron Races',
-        needsLeft: { when: { has: 'razor_sword' }, text: 'Gold Dust from the Goron Races' },
+        needsLeft: [{ when: { has: 'razor_sword' }, text: 'Gold Dust from the Goron Races' }],
         summary:
             'Thaw the hearth. The smith keeps your sword overnight each time: hand it over on Day 1, and again on Day 2 with the dust. Collect it before you go back to the First Day.',
         completedByItems: ['gilded_sword'],
@@ -331,7 +352,7 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         npcLabel: 'Kafei',
         rewardLabel: 'Pendant of Memories',
         needsText: 'The letter to Kafei in a postbox by 11:25 AM, the time the South Clock Town one is emptied',
-        needsLeft: { when: LETTER_POSTED, text: 'Your letter to Kafei, delivered by the Postman around 3:10 PM' },
+        needsLeft: [{ when: LETTER_POSTED, text: 'Your letter to Kafei, delivered by the Postman around 3:10 PM' }],
         summary: 'Enter the unlocked Laundry Pool door, talk to Kafei, and take what he gives you to Anju.',
         completedByItems: ['pendant_of_memories', 'couples_mask'],
     },
@@ -376,23 +397,31 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         knownWhen: { any: [MET.kafei, PENDANT_RECEIVED] },
         after: 'kafei_pendant_day2',
         doable: PENDANT_RECEIVED,
-        /* Kafei waits in Ikana until 19:00; inside with him, the hour no longer matters */
+        /* Kafei waits in Ikana until 19:00; inside with him, the hour no longer matters. Whatever else is lost, the man in
+         * the back room has the mask and the mail to give until 22:00 (z_en_fsn.c) */
         lostFrom: [
             { minute: 0, unless: { not: SAKON_STOPPED } },
-            { minute: on(3, '12:00', '13:00').from, unless: PENDANT_DELIVERED },
+            { minute: on(3, '12:00', '13:00').from, unless: { any: [PENDANT_DELIVERED, { not: MAIL_RECEIVED }] } },
             {
                 minute: on(3, '19:00', '6:00').from,
-                unless: { any: [ESCAPED_HIDEOUT, { at: 'sakons_hideout' }] },
+                unless: { any: [WITH_KAFEI, { not: MAIL_RECEIVED }] },
             },
+            { minute: on(3, '22:00', '6:00').from, unless: WITH_KAFEI },
         ],
         locationId: 'sakons_hideout',
         locationLabel: 'Stock Pot Inn → Laundry Pool → Ikana Canyon → Stock Pot Inn',
         npcLabel: 'Kafei',
         rewardLabel: "Couple's Mask & Postman's Hat",
         needsText: 'What Kafei gives you on Day 2, in Anju’s hands by noon on the Final Day, and Sakon not stopped on Night 1',
-        needsLeft: { when: PENDANT_DELIVERED, text: 'Sakon not stopped on Night 1' },
+        needsLeft: [
+            {
+                when: ONLY_THE_MAIL_LEFT,
+                text: "A visit to the back room by 10:00 PM: the man there still has the Keaton Mask, and the Express Mail that earns the Postman's Hat. It is too late for the Couple's Mask this cycle",
+            },
+            { when: PENDANT_DELIVERED, text: 'Sakon not stopped on Night 1' },
+        ],
         summary:
-            "Anju is at the Inn's desk until 7:50 PM on Day 2, and upstairs on the morning of the Final Day. At 1:00 PM the man in the back room gives you the Keaton Mask and the Express Mail, for the Postman or Madame Aroma. Help Kafei inside Sakon's Hideout at 6:00 PM, then be with Anju at the Inn by 4:30 AM.",
+            "Anju is at the Inn's desk until 7:50 PM on Day 2, by its front door until 8:30 PM, and upstairs on the morning of the Final Day. At 1:00 PM the man in the back room gives you the Keaton Mask and the Express Mail, for the Postman or Madame Aroma. Help Kafei inside Sakon's Hideout at 6:00 PM, then be with Anju at the Inn by 4:30 AM.",
         completedByItems: ['couples_mask'],
     },
 ];

@@ -63,7 +63,7 @@ a core older than 0.36.0 refuses; and each way between a dungeon's rooms names t
 which one older than 0.39.0 drops. Items' "Carrying now" has no total (OOT-87, MM-83), which a core older than
 0.40.0 would draw; and one older than 0.41.0 refuses a new install's folder, `~/.local/share/soh` (OOT-131), and one
 older than 0.42.0 draws no pages in Ref (OOT-140, MM-140). Each game's `support.json` came with 0.44.0. A core older
-than 0.45.0 refuses a walkthrough step's pictures (OOT-150, MM-153), so the plugin declares `minSdk` 0.45.0.
+than 0.46.0 refuses a side quest's Show on map (OOT-170, MM-180), so the plugin declares `minSdk` 0.46.0.
 
 A build makes the place Link is in first, its plain map and then its detailed one, then every other
 place's plain map, all the pictures, the other detailed maps, and last Ocarina's check notes (OOT-32, MM-31). Each of a place's two

@@ -47,6 +47,21 @@ describe('MM-180: a Notebook event’s Show on map', () => {
         expect(needs('day3_curiosity_and_sakon', [[50, 0x80], [51, 0x01]])).toBe('Sakon not stopped on Night 1');
     });
 
+    it('says what is still to be had once the Couple’s Mask is out of reach', () => {
+        const lastDay = (moment: Moment) => entryAt('day3_curiosity_and_sakon', moment);
+        const PENDANT = [50, 0x80] as const;
+        const GIVEN = [51, 0x01] as const;
+        const left = /back room by 10:00 PM/;
+        expect(lastDay({ at: [3, 13, 0], week: [PENDANT] })).toMatchObject({ status: 'now', needs: expect.stringMatching(left) });
+        expect(lastDay({ at: [3, 20, 0], week: [PENDANT, GIVEN] }).needs).toMatch(left);
+        for (const before of [
+            { at: [3, 11, 59], week: [PENDANT] },
+            { at: [3, 18, 59], week: [PENDANT, GIVEN] },
+            { at: [3, 20, 0], week: [PENDANT, GIVEN], place: 'sakons_hideout' },
+        ] satisfies Moment[])
+            expect(lastDay(before).needs).not.toMatch(left);
+    });
+
     it('is on every event, and every pin of each has its moment in the table', () => {
         expect(Object.keys(NOTEBOOK_PINS).sort()).toEqual(MM_BOMBER_SCHEDULE.map(e => e.id).sort());
         const tabled = new Set(NOTEBOOK_TIMES.map(([event, , goes]) => `${event} ${goes}`));

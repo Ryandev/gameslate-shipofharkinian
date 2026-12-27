@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BARN_DEFENDED, LETTER_TO_POST } from '../../../2ship2harkinian/side-pins.js';
+import { BARN_DEFENDED, LETTER_TO_POST, PENDANT_TO_GIVE } from '../../../2ship2harkinian/side-pins.js';
 import { mmEventPins } from './mm-event-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 import { readWalks, type Walk } from './walks.js';
@@ -23,7 +23,7 @@ describe('MM-181: where some of the Notebook’s events are', () => {
     });
 
     it('is upstairs where the walk she sweeps by starts, not where it ends', () =>
-        expect(from('stock_pot_inn', spawn(ANJU, 1))[1]).toMatchObject({ id: 'upstairs', world: [-23, 1, 0] }));
+        expect(from('stock_pot_inn', spawn(ANJU, 1))[1]).toMatchObject({ id: 'upstairs', world: [-23, 1, 0], hiddenWhen: { not: PENDANT_TO_GIVE } }));
 
     it('marks the postbox that is emptied last, and only while there is a letter to put in it', () => {
         const boxes = from('south_clock_town', { ...spawn(POSTBOX, 0), x: 9 }, spawn(POSTBOX, 4));

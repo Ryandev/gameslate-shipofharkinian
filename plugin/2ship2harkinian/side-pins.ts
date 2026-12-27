@@ -17,13 +17,18 @@ export const BARN_DEFENDED = mmWeekEvent(22, 0x01); // DEFENDED_AGAINST_ALIENS
 /* HAD_MIDNIGHT_MEETING, and none of DEPOSITED_LETTER_TO_KAFEI_*: the letter is still on Link */
 export const LETTER_TO_POST = allOf(mmWeekEvent(50, 0x20), notYet(mmWeekEvent(27, 0x3e)));
 /* RECEIVED_PENDANT_OF_MEMORIES, DELIVERED_PENDANT_OF_MEMORIES */
-const PENDANT_TO_GIVE = allOf(mmWeekEvent(50, 0x80), notYet(mmWeekEvent(51, 0x01)));
-/* off the desk at 7:50 PM on Day 2, and next to be found upstairs in the morning */
+export const PENDANT_TO_GIVE = allOf(mmWeekEvent(50, 0x80), notYet(mmWeekEvent(51, 0x01)));
 const clockFrom = (hour: number, minute: number): Condition => ({ counter: 'clockMinutes', gte: hour * 60 + minute });
+/* off the desk at 7:50 PM on Day 2, but on the ground floor by it until 8:30; she takes it as she goes up too, and is next
+ * to be found upstairs in the morning (z_en_an.c) */
 const ANJU_UPSTAIRS = anyOf(
     { difficulty: 'day_3' },
-    allOf({ difficulty: 'night_2' }, anyOf(clockFrom(19, 50), notYet(clockFrom(6, 0)))),
+    allOf({ difficulty: 'night_2' }, anyOf(clockFrom(20, 30), notYet(clockFrom(6, 0)))),
 );
+const NOON_GONE = anyOf(allOf({ difficulty: 'day_3' }, clockFrom(12, 0)), NIGHT_3);
+const TO_ANJU = allOf(PENDANT_TO_GIVE, notYet(NOON_GONE));
+/* Kafei waits there till 7:00 PM, for nothing if Anju never got what he sent */
+const KAFEI_WAITS = allOf(notYet(PENDANT_TO_GIVE), anyOf(EXPRESS_MAIL_GIVEN, allOf(NIGHT_3, notYet(clockFrom(19, 0)))));
 const ESCAPED_HIDEOUT = mmWeekEvent(51, 0x20); // ESCAPED_SAKONS_HIDEOUT
 /* the smith has been met: his sword is on Link, or Link's is with him */
 const SMITH_MET = anyOf(
@@ -55,11 +60,11 @@ export const NOTEBOOK_PINS: Readonly<Record<string, RowPin[]>> = {
     /* first Anju, before she leaves town; then the last day is three places in turn. Kafei leaves Ikana's rocks at dusk,
      * mail fetched or not */
     day3_curiosity_and_sakon: [
-        pinAt('stock_pot_inn', 'upstairs', allOf(PENDANT_TO_GIVE, ANJU_UPSTAIRS)),
-        pinAt('stock_pot_inn', 'act_r0_19', PENDANT_TO_GIVE),
+        pinAt('stock_pot_inn', 'upstairs', allOf(TO_ANJU, ANJU_UPSTAIRS)),
+        pinAt('stock_pot_inn', 'act_r0_19', TO_ANJU),
         pinAt('stock_pot_inn', 'act_r2_11', ESCAPED_HIDEOUT),
         pinAt('sakons_hideout', 'act_r1_1', { at: 'sakons_hideout' }),
-        pinAt('ikana_canyon', 'act_r4_9', anyOf(EXPRESS_MAIL_GIVEN, NIGHT_3)),
+        pinAt('ikana_canyon', 'act_r4_9', KAFEI_WAITS),
         pinAt('curiosity_shop', 'act_r1_0'),
     ],
 };

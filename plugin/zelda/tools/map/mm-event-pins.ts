@@ -1,6 +1,6 @@
 import type { MapLandmark } from '@gameslate/sdk';
 import { guard, guardNotNull } from '@gameslate/sdk';
-import { BARN_DEFENDED, LETTER_TO_POST } from '../../../2ship2harkinian/side-pins.js';
+import { BARN_DEFENDED, LETTER_TO_POST, PENDANT_TO_GIVE } from '../../../2ship2harkinian/side-pins.js';
 import { cellId } from '../../live.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import type { ActorSpawn } from './scene-commands.js';
@@ -51,8 +51,8 @@ export function mmEventPins(
         const walkOn = (on: number) => walkOnFrom(walks?.() ?? [], anju.a.params & AN_WALK, on);
         return [
             spot('kitchen', 'Inn Kitchen', walkOn(MIDNIGHT_WALKS_ON).at(-1)),
-            /* she sweeps where the walk down starts */
-            { ...spot('upstairs', 'Upstairs at the Inn', walkOn(SWEEPING_WALKS_ON)[0]), context: ANJU_SWEEPS },
+            /* she sweeps where the walk down starts; seen only with something to give her, for it tells that she leaves */
+            { ...spot('upstairs', 'Upstairs at the Inn', walkOn(SWEEPING_WALKS_ON)[0]), hiddenWhen: { not: PENDANT_TO_GIVE }, context: ANJU_SWEEPS },
         ];
     }
     /* seen only while there is a letter to put in it: the box is no find of its own */

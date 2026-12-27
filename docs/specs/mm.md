@@ -406,12 +406,13 @@
   entry says the hours, so before then the pin is where they will be. With Anju's letter in hand Kafei's goes to a postbox, then
   to his hideout. The last day's goes to Anju at the inn while Link holds what Kafei gave her, then from the Curiosity Shop's
   back room to Kafei in Ikana, into the hideout with him, and to Anju again. An event whose chain has gone wrong this cycle is
-  missed, and points at nobody: the letter not posted by 11:25 AM on Day 2, Kafei's keepsake not with Anju by noon on Day 3,
-  the milk lost on the road, the Gorman race once the brothers are beaten off the wagon. The smith's waits until Link has met him. A Great
+  missed, and points at nobody: the letter not posted by 11:25 AM on Day 2, Kafei's keepsake not with Anju by noon on Day 3
+  once the Express Mail is in hand (till then the back room still has it to give, and the entry says so), the milk lost on the road, the Gorman race once the brothers are beaten off the wagon. The smith's waits until Link has met him. A Great
   Fairy's row goes to the temple while its fairies are short, and to her fountain with all of them; the town's to the way in to
   the pool by day and to East Clock Town by night; a spider house's to its door. _(core #744, the lead, 2026-12-26)_
 - **MM-181** Some events are where no person is listed, so the Map has a mark for each: the inn's kitchen, at the end of the walk
-  Anju takes there at midnight; the room upstairs she sweeps on the last morning; Cremia's wagon in the ranch's yard, only once
+  Anju takes there at midnight; the room upstairs she sweeps on the last morning, only while there is
+  something to give her; Cremia's wagon in the ranch's yard, only once
   the barn is defended; and the postbox emptied last, only while there is a letter to put in it. _(with MM-180, 2026-12-27)_
 - **MM-182** No pin a row or an event sends the player to is hidden, a "?" or named for what a level keeps back, as OOT-172.
   _(with MM-180; core #745)_
