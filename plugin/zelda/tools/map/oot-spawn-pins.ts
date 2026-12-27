@@ -1,5 +1,6 @@
 import { guardNotNull, type Condition, type MapLandmark } from '@gameslate/sdk';
-import { SAGES_AWAKE, STONES_HELD, TIME_SKIPPED } from '../../../ship-of-harkinian/catalogue/reveals.js';
+import { SAGES_AWAKE, TIME_SKIPPED } from '../../../ship-of-harkinian/catalogue/reveals.js';
+import { RUNNING_MAN_THERE } from '../../../ship-of-harkinian/catalogue/side-pins.js';
 import { cellId, ootChestCollectedBy, ootCollectedBy, ootEventChkInf, ootItemGetInf } from '../../live.js';
 import { findOotNpcParamLabel } from '../../../ship-of-harkinian/actors.js';
 import { OOT_NPC_ACTOR_LABELS } from '../data/actor-labels.js';
@@ -117,8 +118,10 @@ const SHOT_SUN = 0x0183;
 const SUNRISE = 0x01;
 const EN_GO2 = 0x01ae;
 const BIGGORON = 2;
-/* set as he hands the Odd Mushroom over: he is gone from then on, and she is there instead */
+/* set as the old witch takes the mushroom he gave (z_en_ds.c): he is gone from then on (z_en_hs.c) */
 const MUSHROOM_GIVEN = ootItemGetInf(0x30);
+/* the ranch is its old self once she is won, and he offers no more rides (z_en_in.c) */
+const EPONA_WON = { flag: 'epona_obtained' };
 const GERUDO_VALLEY = 0x5a;
 const LOST_WOODS = 0x5b;
 
@@ -141,12 +144,14 @@ function standsOnlyLater(scene: number, a: ActorSpawn): Stand | undefined {
             return person(a, 'carpenters_son', { all: [grown, { not: MUSHROOM_GIVEN }] });
         case EN_KO:
             return scene === LOST_WOODS && (a.params & EN_KO_TYPE) === FADO
-                ? person(a, 'kokiri_girl', { all: [grown, MUSHROOM_GIVEN] })
+                ? person(a, 'kokiri_girl', { all: [grown, { has: 'odd_potion' }] })
                 : undefined;
         case EN_MM:
-            return person(a, 'running_man', STONES_HELD);
+            return person(a, 'running_man', RUNNING_MAN_THERE);
         case EN_IN:
-            return a.params === OFFERS_HORSES ? { id: 'horse_rides', label: 'Horse Rides', kind: 'poi', hiddenWhen: { not: grown } } : undefined;
+            return a.params === OFFERS_HORSES
+                ? { id: 'horse_rides', label: 'Horse Rides', kind: 'poi', hiddenWhen: { not: { all: [grown, { not: EPONA_WON }] } } }
+                : undefined;
         case SHOT_SUN:
             return (a.params & 0xff) === SUNRISE ? { id: 'sunrise_spot', label: 'Sunrise Spot', kind: 'poi', hiddenWhen: { not: grown } } : undefined;
         default:

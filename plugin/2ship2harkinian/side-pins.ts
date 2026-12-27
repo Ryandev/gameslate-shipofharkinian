@@ -13,6 +13,17 @@ const has = (id: string): Condition => ({ has: id });
 const NIGHT_3: Condition = { difficulty: 'night_3' };
 
 const EXPRESS_MAIL_GIVEN = mmWeekEvent(80, 0x10); // RECEIVED_PRIORITY_MAIL
+export const BARN_DEFENDED = mmWeekEvent(22, 0x01); // DEFENDED_AGAINST_ALIENS
+/* HAD_MIDNIGHT_MEETING, and none of DEPOSITED_LETTER_TO_KAFEI_*: the letter is still on Link */
+export const LETTER_TO_POST = allOf(mmWeekEvent(50, 0x20), notYet(mmWeekEvent(27, 0x3e)));
+/* RECEIVED_PENDANT_OF_MEMORIES, DELIVERED_PENDANT_OF_MEMORIES */
+const PENDANT_TO_GIVE = allOf(mmWeekEvent(50, 0x80), notYet(mmWeekEvent(51, 0x01)));
+/* off the desk at 7:50 PM on Day 2, and next to be found upstairs in the morning */
+const clockFrom = (hour: number, minute: number): Condition => ({ counter: 'clockMinutes', gte: hour * 60 + minute });
+const ANJU_UPSTAIRS = anyOf(
+    { difficulty: 'day_3' },
+    allOf({ difficulty: 'night_2' }, anyOf(clockFrom(19, 50), notYet(clockFrom(6, 0)))),
+);
 const ESCAPED_HIDEOUT = mmWeekEvent(51, 0x20); // ESCAPED_SAKONS_HIDEOUT
 /* the smith has been met: his sword is on Link, or Link's is with him */
 const SMITH_MET = anyOf(
@@ -37,11 +48,15 @@ export const NOTEBOOK_PINS: Readonly<Record<string, RowPin[]>> = {
     gorman_horse_race: [pinAt('gorman_track', 'act_r0_0')],
     mountain_smithy_gilded: [pinAt('mountain_smithy', 'act_r0_2', SMITH_MET)],
     /* he is out at the postbox for the first of it: the door is where he comes back to */
-    kafei_pendant_day2: [pinAt('laundry_pool', 'ex_3')],
-    cremia_milk_escort: [pinAt('romani_ranch', 'milk_wagon')],
+    kafei_pendant_day2: [pinAt('south_clock_town', 'postbox', LETTER_TO_POST), pinAt('laundry_pool', 'ex_3')],
+    /* no wagon stands there unless the barn was defended */
+    cremia_milk_escort: [pinAt('romani_ranch', 'milk_wagon', BARN_DEFENDED)],
     milk_bar_gorman_troupe: [pinAt('milk_bar', 'act_r0_2')],
-    /* the last day is three places in turn; he leaves Ikana's rocks at dusk, mail fetched or not */
+    /* first Anju, before she leaves town; then the last day is three places in turn. Kafei leaves Ikana's rocks at dusk,
+     * mail fetched or not */
     day3_curiosity_and_sakon: [
+        pinAt('stock_pot_inn', 'upstairs', allOf(PENDANT_TO_GIVE, ANJU_UPSTAIRS)),
+        pinAt('stock_pot_inn', 'act_r0_19', PENDANT_TO_GIVE),
         pinAt('stock_pot_inn', 'act_r2_11', ESCAPED_HIDEOUT),
         pinAt('sakons_hideout', 'act_r1_1', { at: 'sakons_hideout' }),
         pinAt('ikana_canyon', 'act_r4_9', anyOf(EXPRESS_MAIL_GIVEN, NIGHT_3)),

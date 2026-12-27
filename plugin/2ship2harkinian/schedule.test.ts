@@ -167,7 +167,7 @@ describe("MM-51: the Bombers' Notebook's times, every half-hour of the three day
     const timeAt = (id: string, sinceDawn: number): MmTimingStatus | undefined => {
         const entry = MM_BOMBER_SCHEDULE.find(e => e.id === id);
         /* promised, defended, met, posted: all this cycle's steps, so that only the hour decides */
-        const week = bits(...ALL_MET, [21, 0x20], [22, 0x01], [27, 0x02], [91, 0x04], [50, 0x88], [51, 0x20]);
+        const week = bits(...ALL_MET, [21, 0x20], [22, 0x01], [27, 0x02], [91, 0x04], [50, 0x88], [51, 0x21]);
         return entry && evaluateMmBomberSchedule(moment(sinceDawn, TOOLS, week)).entries.find(e => e.id === id)?.timingStatus;
     };
 
@@ -313,7 +313,7 @@ describe("MM-54, MM-55: what the Notebook tells, and when it says now", () => {
 
     it.each([
         ['kafei_pendant_day2', at([2, 8, 0]), [50, 0x20]],
-        ['day3_curiosity_and_sakon', at([3, 14, 0]), [50, 0x80]],
+        ['day3_curiosity_and_sakon', at([3, 11, 0]), [50, 0x80]],
         ['cremia_milk_escort', at([2, 8, 0]), [22, 0x01]],
     ] as const)('MM-51: %s is missed once the event it follows from is', (id, t, bit) => {
         expect(status(moment(t, []), id)).toBe('missed');
@@ -324,7 +324,7 @@ describe("MM-54, MM-55: what the Notebook tells, and when it says now", () => {
         ['anju_midnight_letter', at([1, 23, 30]), [[50, 0x08]]],
         ['kafei_pendant_day2', at([2, 16, 0]), [[27, 0x10], [91, 0x04]]],
         ['cremia_milk_escort', at([2, 18, 0]), [[22, 0x01]]],
-        ['day3_curiosity_and_sakon', at([3, 14, 0]), [[50, 0x80]]],
+        ['day3_curiosity_and_sakon', at([3, 14, 0]), [[50, 0x80], [51, 0x01]]],
     ] as const)('MM-55: %s is on now only once the step before it is done', (id, t, did) => {
         expect(['later', 'missed']).toContain(status(moment(t, ['heros_bow']), id));
         expect(status(moment(t, ['heros_bow'], bits(...ALL_MET, ...did)), id)).toBe('now');
@@ -334,6 +334,7 @@ describe("MM-54, MM-55: what the Notebook tells, and when it says now", () => {
     const HAD_LETTER = [50, 0x20] as const;
     const POSTED = [27, 0x02] as const;
     const PENDANT = [50, 0x80] as const;
+    const GIVEN = [51, 0x01] as const;
     const SMITHY = 'mountain_smithy_gilded';
     const HIDEOUT = 'kafei_pendant_day2';
     const IKANA = 'day3_curiosity_and_sakon';
@@ -351,16 +352,18 @@ describe("MM-54, MM-55: what the Notebook tells, and when it says now", () => {
         ['a letter sent late', HIDEOUT, at([2, 16, 0]), [], [POSTED, [91, 0x08]], 'missed'],
         ['a letter kept, boxes still full', HIDEOUT, at([2, 11, 0]), [], [HAD_LETTER], 'later'],
         ['a letter kept, boxes emptied', HIDEOUT, at([2, 12, 0]), [], [HAD_LETTER], 'missed'],
-        ['Sakon at large', IKANA, at([3, 14, 0]), [], [PENDANT], 'now'],
-        ['Sakon stopped', IKANA, at([3, 14, 0]), [], [PENDANT, [33, 0x08]], 'missed'],
-        ['Sakon dead', IKANA, at([3, 14, 0]), [], [PENDANT, [79, 0x40]], 'missed'],
-        ['Kafei gone home alone', IKANA, at([3, 22, 30]), [], [PENDANT], 'missed'],
-        ['out of the hideout', IKANA, at([3, 22, 30]), [], [PENDANT, [51, 0x20]], 'now'],
+        ['Sakon at large', IKANA, at([3, 14, 0]), [], [PENDANT, GIVEN], 'now'],
+        ['Sakon stopped', IKANA, at([3, 14, 0]), [], [PENDANT, GIVEN, [33, 0x08]], 'missed'],
+        ['Sakon dead', IKANA, at([3, 14, 0]), [], [PENDANT, GIVEN, [79, 0x40]], 'missed'],
+        ['the pendant kept past noon', IKANA, at([3, 14, 0]), [], [PENDANT], 'missed'],
+        ['the pendant still to hand on', IKANA, at([3, 11, 59]), [], [PENDANT], 'soon'],
+        ['Kafei gone home alone', IKANA, at([3, 22, 30]), [], [PENDANT, GIVEN], 'missed'],
+        ['out of the hideout', IKANA, at([3, 22, 30]), [], [PENDANT, GIVEN, [51, 0x20]], 'now'],
     ] as const)('MM-51, MM-55: with %s, %s', (_, id, t, held, did, expected) =>
         expect(status(moment(t, ['song_healing', ...held], bits(...ALL_MET, ...did)), id)).toBe(expected));
 
     it('MM-51: the hideout is not lost while Link is inside it past seven', () => {
-        const state = moment(at([3, 19, 30]), [], bits(...ALL_MET, PENDANT));
+        const state = moment(at([3, 19, 30]), [], bits(...ALL_MET, PENDANT, GIVEN));
         expect(status({ ...state, locationId: 'sakons_hideout' }, IKANA)).toBe('now');
     });
 

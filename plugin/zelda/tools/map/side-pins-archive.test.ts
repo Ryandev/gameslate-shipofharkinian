@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { CatalogueMission, GameState, MapLandmark, PlacePins, RowPin, SpoilerLevel } from '@gameslate/sdk';
+import type { CatalogueMission, GameState, KnownGoalPins, MapLandmark, RowPin, SpoilerLevel } from '@gameslate/sdk';
 import { evaluate, isPinHidden, rowPinProblems, worldToMapPoint } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { MM_BOMBER_SCHEDULE } from '../../../2ship2harkinian/data/bombers.js';
@@ -68,8 +68,17 @@ const MM_ROWS = [
     ...Object.entries(NOTEBOOK_PINS).map(([where, pins]) => ({ where, pins })),
 ];
 const placesIn = (rows: ReadonlyArray<{ pins: readonly RowPin[] }>) => new Set(rows.flatMap(r => r.pins.map(p => p.locationId)));
-const pinIds = (maps: Map<string, Built>): PlacePins[] =>
+const pinIds = (maps: Map<string, Built>): KnownGoalPins[] =>
     [...maps].map(([locationId, { pins }]) => ({ locationId, pinIds: pins.map(p => p.id) }));
+
+/** The states whose pin isn't whom the quest needs then. */
+const wrongName = (maps: Map<string, Built>, states: ReadonlyArray<{ of: string; goes?: string; whom?: string }>): string[] =>
+    states.flatMap(({ of, goes, whom }) => {
+        if (goes === undefined) return [];
+        const [place = '', pinId = ''] = goes.split('/');
+        const label = maps.get(place)?.pins.find(p => p.id === pinId)?.label;
+        return whom !== undefined && label === whom ? [] : [`${of}: ${goes} is ${label ?? 'no pin'}, not ${whom ?? 'said'}`];
+    });
 
 /** What the button's pin says and shows that the player hasn't met, at each level. */
 function tooSoon(p: {
@@ -116,6 +125,9 @@ describe.skipIf(!ARCHIVES.oot)('Ocarina’s side quests on the built maps', () =
         expect(off).toEqual([]);
     });
 
+    it('OOT-170: each part’s pin is the person or place it needs, by name', () =>
+        expect(wrongName(maps(), OOT_STATES.map(([quest, when, , goes, whom]) => ({ of: `${quest}, ${when}`, goes, whom })))).toEqual([]));
+
     it('OOT-172: no pin a row sends the player to is hidden, a “?” or names what a level keeps back', () => {
         const wrong = OOT_STATES.flatMap(([quest, when, h, goes]) => {
             const state = holding(h);
@@ -140,6 +152,12 @@ describe.skipIf(!ARCHIVES.mm)('Majora’s Mask’s Notebook and side quests on t
         expect(rowPinProblems(MM_ROWS, pinIds(maps()))).toEqual([]);
         const off = MM_ROWS.flatMap(r => r.pins.filter(p => maps().get(p.locationId)?.off.includes(p.pinId)).map(p => p.pinId));
         expect(off).toEqual([]);
+    });
+
+    it('MM-180: each part’s pin is the person or place it needs, by name', () => {
+        const rows = MM_STATES.map(([quest, when, , goes, whom]) => ({ of: `${quest}, ${when}`, goes, whom }));
+        const events = NOTEBOOK_TIMES.map(([event, { at = [] }, goes, whom]) => ({ of: `${event}, ${at.join(' ')}`, goes, whom }));
+        expect(wrongName(maps(), [...rows, ...events])).toEqual([]);
     });
 
     it('MM-182: no pin a row sends the player to is hidden, a “?” or names what a level keeps back', () => {

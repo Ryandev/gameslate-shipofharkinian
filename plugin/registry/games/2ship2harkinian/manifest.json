@@ -1203,7 +1203,11 @@
       "reachedWhen": {
         "any": [
           {
-            "has": "song_goron_lullaby"
+            "bit": {
+              "set": "weekEvents",
+              "index": 0,
+              "mask": 128
+            }
           },
           {
             "bit": {
@@ -2402,7 +2406,11 @@
       "reachedWhen": {
         "any": [
           {
-            "has": "song_elegy"
+            "bit": {
+              "set": "weekEvents",
+              "index": 2,
+              "mask": 2
+            }
           },
           {
             "bit": {

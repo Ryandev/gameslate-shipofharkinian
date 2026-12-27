@@ -3,7 +3,14 @@ import { MM_BOMBER_SCHEDULE } from '../../plugin/2ship2harkinian/data/bombers.js
 import { GREAT_FAIRY_MET } from '../../plugin/ship-of-harkinian/catalogue/reveals.js';
 import { CARD_WON } from '../../plugin/ship-of-harkinian/catalogue/side-pins.js';
 import { MM_GREAT_FAIRY_FOUNTAINS } from '../../plugin/2ship2harkinian/data/masks.js';
-import { ENTERED_GREAT_BAY_COAST, ENTERED_SWAMP, getChapterReveal } from '../../plugin/2ship2harkinian/walkthrough.js';
+import {
+    ENTERED_GREAT_BAY_COAST,
+    ENTERED_SNOWHEAD_TEMPLE,
+    ENTERED_STONE_TOWER_TEMPLE,
+    ENTERED_SWAMP,
+    getChapterReveal,
+} from '../../plugin/2ship2harkinian/walkthrough.js';
+import { mmWeekEvent } from '../../plugin/zelda/live.js';
 
 /*
  * The places a side quest's row names and sends the player to, and when it is drawn (OOT-172, MM-182): as a
@@ -16,6 +23,9 @@ export const OOT_ROW_PLACES: RowPlaces = {
     great_fairys_fountain: GREAT_FAIRY_MET,
     gerudo_training_ground: CARD_WON,
 };
+
+const ENTERED_SNOWHEAD = mmWeekEvent(0, 0x80);
+const ENTERED_STONE_TOWER = mmWeekEvent(2, 0x02);
 
 /* a temple's row is drawn once its chapter is, or once one of its fairies is caught, and names the fountain */
 const fountainNamed: Condition = {
@@ -35,8 +45,9 @@ const eventKnown = (id: string): Condition => {
 
 export const MM_ROW_PLACES: RowPlaces = {
     fairy_fountain: fountainNamed,
-    snowhead_temple: getChapterReveal('mountain_temple'),
-    stone_tower_temple: getChapterReveal('tower_temple'),
+    /* its chapter opens on a song learned elsewhere: the way in is named once Link stands before it */
+    snowhead_temple: { any: [ENTERED_SNOWHEAD, ENTERED_SNOWHEAD_TEMPLE, { has: 'remains_goht' }] },
+    stone_tower_temple: { any: [ENTERED_STONE_TOWER, ENTERED_STONE_TOWER_TEMPLE, { has: 'remains_twinmold' }] },
     swamp_spider_house: ENTERED_SWAMP,
     oceanside_spider_house: ENTERED_GREAT_BAY_COAST,
     romani_ranch: eventKnown('romani_aliens'),

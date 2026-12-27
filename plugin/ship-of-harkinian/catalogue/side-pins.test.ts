@@ -13,7 +13,7 @@ const manifestPath = path.resolve(import.meta.dirname, '../../registry/games/shi
 const NO_ONE_PLACE = /^skulltula_house_/;
 
 describe('OOT-170: a side quest’s Show on map', () => {
-    it.each(SIDE_QUEST_STATES)('%s, %s', (quest, _when, state, goes) => {
+    it.each(SIDE_QUEST_STATES.map(([quest, when, state, goes]) => [quest, when, state, goes] as const))('%s, %s', (quest, _when, state, goes) => {
         expect(goesTo(catalogue, quest, holding(state))).toBe(goes);
     });
 
@@ -52,7 +52,9 @@ const keptAt = (level: SpoilerLevel): string[] =>
 const NAMED_FOR_A_THING_NOT_HELD: string[] = [
     'biggoron_trade: grown, nothing in hand',
     'biggoron_trade: the egg',
-    'epona: no song',
+    'epona: no song, her father away',
+    'epona: no song, her father awake but not home',
+    'epona: no song, her father home',
     'gerudo_training: none freed',
     'gerudo_training: one freed',
     'gerudo_training: the second freed first',

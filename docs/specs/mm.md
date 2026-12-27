@@ -403,12 +403,16 @@
 - **MM-153** Each walkthrough step shows who or what it is about, as OOT-150, and nobody for a boss its step doesn't name. _(core #731, the maintainer, 2026-12-26:
   "the rest has lots of pictures, this is just a bit of a slab of text")_
 - **MM-180** Each Bombers' Notebook event still to come has Show on map, on whoever it is where they are by its hours; the
-  entry says the hours, so before then the pin is where they will be. The last day's goes from the Curiosity Shop's back room
-  to Kafei in Ikana, into the hideout with him, and to Anju at the inn. The smith's waits until Link has met him. A Great
+  entry says the hours, so before then the pin is where they will be. With Anju's letter in hand Kafei's goes to a postbox, then
+  to his hideout. The last day's goes to Anju at the inn while Link holds what Kafei gave her, then from the Curiosity Shop's
+  back room to Kafei in Ikana, into the hideout with him, and to Anju again. An event whose chain has gone wrong this cycle is
+  missed, and points at nobody: the letter not posted by 11:25 AM on Day 2, Kafei's keepsake not with Anju by noon on Day 3,
+  the milk lost on the road, the Gorman race once the brothers are beaten off the wagon. The smith's waits until Link has met him. A Great
   Fairy's row goes to the temple while its fairies are short, and to her fountain with all of them; the town's to the way in to
   the pool by day and to East Clock Town by night; a spider house's to its door. _(core #744, the lead, 2026-12-26)_
-- **MM-181** Two events are where no person is listed, so the Map has a mark for each: the inn's kitchen, at the end of the walk
-  Anju takes there at midnight, and Cremia's wagon in the ranch's yard. _(with MM-180, 2026-12-26)_
+- **MM-181** Some events are where no person is listed, so the Map has a mark for each: the inn's kitchen, at the end of the walk
+  Anju takes there at midnight; the room upstairs she sweeps on the last morning; Cremia's wagon in the ranch's yard, only once
+  the barn is defended; and the postbox emptied last, only while there is a letter to put in it. _(with MM-180, 2026-12-27)_
 - **MM-182** No pin a row or an event sends the player to is hidden, a "?" or named for what a level keeps back, as OOT-172.
   _(with MM-180; core #745)_
 - **MM-183** A row that is itself a "?" has no button, and a test lists which those are. _(with MM-180, 2026-12-26)_

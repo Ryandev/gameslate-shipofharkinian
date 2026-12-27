@@ -377,7 +377,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         timing: 'Night 3 (4:30 AM – 6:00 AM)',
         use: 'Wear it in the mayor’s office, and it ends the quarrel there.',
         at: { locationId: 'stock_pot_inn', pinId: 'act_r2_11' },
-        hint: "Complete the full 3-day Anju & Kafei questline through Sakon's Hideout in Ikana Canyon, then wait with Anju until Kafei arrives before dawn.",
+        hint: "Complete the full 3-day Anju & Kafei questline through Sakon's Hideout in Ikana Canyon, with Anju given Kafei’s keepsake by noon on the Final Day, then wait with her until Kafei arrives before dawn.",
     },
     mask_of_truth: {
         id: 'mask_of_truth',

@@ -13,8 +13,11 @@ import { GREAT_FAIRY_MET, STONES_HELD, TIME_SKIPPED } from './reveals.js';
 
 const has = (id: string): Condition => ({ has: id });
 
+/* his daughter is at the ranch, by day, only once he is home from the castle; till then she waits for him there
+ * (z_en_ma1.c) */
+const TALON_HOME = ootEventChkInf(0x14);
 /* EVENTCHKINF_TALON_WOKEN_IN_CASTLE, _RETURNED_FROM_CASTLE, _WOKEN_IN_KAKARIKO */
-const TALON_MET = anyOf(ootEventChkInf(0x13), ootEventChkInf(0x14));
+const TALON_MET = anyOf(ootEventChkInf(0x13), TALON_HOME);
 const TALON_AWAKE = ootEventChkInf(0x6a);
 
 const atCuccoLady = (when: Condition) => pinAt('kakariko_village', 'act_r0_31', when);
@@ -49,13 +52,16 @@ export const TRADE_PINS: RowPin[] = [
     atCuccoLady(allOf(NOT_MOVED, TIME_SKIPPED, notYet({ any: TRADE_IDS.map(has) }))),
 ];
 
+/* z_en_mm.c: he runs for a child who holds all three stones, and for no grown Link */
+export const RUNNING_MAN_THERE = allOf(STONES_HELD, { flag: 'age_child' });
+
 type MaskId = Exclude<(typeof MASK_SHOP)[number]['id'], 'mask_of_truth'>;
 
 const MASK_BUYERS: Record<MaskId, RowPin> = {
     keaton_mask: pinAt('kakariko_village', 'act_r0_7', has('keaton_mask')),
     skull_mask: pinAt('lost_woods', 'act_r9_0', has('skull_mask')),
     spooky_mask: pinAt('graveyard', 'act_r1_0', has('spooky_mask')),
-    bunny_hood: pinAt('hyrule_field', 'running_man', allOf(has('bunny_hood'), STONES_HELD)),
+    bunny_hood: pinAt('hyrule_field', 'running_man', allOf(has('bunny_hood'), RUNNING_MAN_THERE)),
 };
 
 /* no mask in hand: one to fetch, or one to pay for */
@@ -67,7 +73,8 @@ export const MASK_PINS: RowPin[] = [
 /* the race's man is not named before he is met, nor that there is one before Link is grown */
 export const EPONA_PINS: RowPin[] = [
     pinAt('lon_lon_ranch', 'horse_rides', allOf(has('song_epona'), TIME_SKIPPED)),
-    pinAt('lon_lon_ranch', 'act_r0_14', allOf(NOT_MOVED, notYet(has('song_epona')))),
+    pinAt('lon_lon_ranch', 'act_r0_14', allOf(NOT_MOVED, notYet(has('song_epona')), TALON_HOME)),
+    pinAt('hyrule_castle', 'act_r0_14', allOf(NOT_MOVED, notYet(has('song_epona')), notYet(TALON_HOME))),
 ];
 
 /* each carpenter's cell, by the flag his freeing sets (EVENTCHKINF_CARPENTER_n_RESCUED, n his params & 3) */

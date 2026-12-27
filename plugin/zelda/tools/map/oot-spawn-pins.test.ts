@@ -127,7 +127,7 @@ describe('OOT-171: whom a side quest points at, where only a later day has them'
     const [IN, TORYO, HS, MM, KO, SUN, GO2] = [0xcb, 0x132, 0x13f, 0x162, 0x163, 0x183, 0x1ae];
     const at = (scene: number, ...spawns: ActorSpawn[]) => ootSideQuestPins(scene, [new Map(), new Map([[0, spawns]])]);
     const grown = { inventory: ['master_sword'] };
-    const stones = { inventory: ['kokiri_emerald', 'goron_ruby', 'zora_sapphire'] };
+    const stones = { inventory: ['kokiri_emerald', 'goron_ruby', 'zora_sapphire'], flags: { age_child: true } };
     const given = { ...grown, flagSets: { itemGetInf: [0, 0, 0, 0, 0, 0, 1, 0] } };
     const notGiven = { ...grown, flagSets: { itemGetInf: Array<number>(8).fill(0) } };
 
@@ -135,9 +135,11 @@ describe('OOT-171: whom a side quest points at, where only a later day has them'
         ['Biggoron', TRAIL, spawn(GO2, 0x3e2, 7), 'biggoron', 'Biggoron', grown, {}],
         ['the carpenters’ boss', VALLEY, spawn(TORYO, 0, 7), 'carpenter_boss', 'Carpenter Boss', grown, {}],
         ['the carpenter’s son, till he has the mushroom to give', WOODS, spawn(HS, 0, 7), 'carpenters_son', "Carpenter's Son", notGiven, given],
-        ['the girl who stands there after him', WOODS, spawn(KO, 0xff0c, 7), 'kokiri_girl', 'Kokiri', given, notGiven],
-        ['the running man', FIELD, spawn(MM, 0, 7), 'running_man', 'Running Man', stones, grown],
-        ['the ranch’s horses', RANCH, spawn(IN, 2, 7), 'horse_rides', 'Horse Rides', grown, {}],
+        ['the girl who stands there after him', WOODS, spawn(KO, 0xff0c, 7), 'kokiri_girl', 'Kokiri', { inventory: ['master_sword', 'odd_potion'] }, given],
+        ['the running man', FIELD, spawn(MM, 0, 7), 'running_man', 'Running Man', stones, { ...stones, flags: { age_child: false } }],
+        ['the running man, short of a stone', FIELD, spawn(MM, 0, 7), 'running_man', 'Running Man', stones, { flags: { age_child: true } }],
+        ['the ranch’s horses', RANCH, spawn(IN, 2, 7), 'horse_rides', 'Horse Rides', { ...grown, flags: { epona_obtained: false } }, {}],
+        ['the ranch’s horses, till she is won', RANCH, spawn(IN, 2, 7), 'horse_rides', 'Horse Rides', { ...grown, flags: { epona_obtained: false } }, { ...grown, flags: { epona_obtained: true } }],
         ['the sun to shoot', LAKE, spawn(SUN, 0xff01, 7), 'sunrise_spot', 'Sunrise Spot', grown, {}],
     ])('%s', (_, scene, actor, id, label, there, notYet) => {
         const [pin, ...rest] = at(scene, actor);

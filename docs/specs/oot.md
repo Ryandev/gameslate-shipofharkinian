@@ -448,12 +448,14 @@
   "the rest has lots of pictures, this is just a bit of a slab of text")_
 - **OOT-170** A side quest still to do has Show on map, on the person or place its next part needs: a trade's on whoever wants
   the thing Link holds now, the masks' on the buyer of the one he carries or the shop, the carpenters' on the next one still
-  locked up. Where there is nowhere to send him yet (Epona between her song and growing up, the Bunny Hood until its buyer is
+  locked up, Epona's on Malon where she is: at Hyrule Castle until her father is home, then at the ranch. A part only a child can
+  do says so. Where there is nowhere to send him yet (Epona between her song and growing up, the Bunny Hood until its buyer is
   there), the row says so and has no button. On a file whose things are moved, it points only at what is wanted, freed or won
   there. The House of Skulltula's rows have none: a hundred tokens are no one place. _(core #744, the lead, 2026-12-26)_
 - **OOT-171** Those a side quest points at whom only a later day has are on the Map: Biggoron, the two in the Lost Woods, the
   carpenters' boss at Gerudo Valley, the running man, the ranch's horses to ride and where to shoot the sunrise. Each is there
-  only when the game has them there. _(with OOT-170, 2026-12-26)_
+  only when the game has them there: the Kokiri girl while Link holds the Odd Potion, the running man for a child, the horses until
+  Epona is won. _(with OOT-170, 2026-12-26)_
 - **OOT-172** No pin a row sends the player to is one the Map keeps hidden, a "?", or named for what a spoiler level still
   keeps back: a place a drawn row names counts as named. _(with OOT-170; core #745)_
 - **OOT-173** A row that is itself a "?" has no button, and a test lists which those are. _(with OOT-170, 2026-12-26)_

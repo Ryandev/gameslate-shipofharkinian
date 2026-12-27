@@ -202,7 +202,7 @@ export const MASK_SHOP = [
     {
         id: 'skull_mask',
         label: 'Skull Mask',
-        buyer: 'A Skull Kid, on a stump in the Lost Woods',
+        buyer: 'A Skull Kid, on a stump in the Lost Woods, once you have played Saria’s Song to him',
         paidFlag: 'paid_skull_mask',
     },
     {
@@ -242,7 +242,7 @@ const masks: CatalogueItem[] = [
 ];
 
 export const SPELLS = [
-    { id: 'dins_fire', label: "Din's Fire", where: 'Great Fairy near Hyrule Castle' },
+    { id: 'dins_fire', label: "Din's Fire", where: 'Great Fairy near Hyrule Castle (as a child)' },
     { id: 'farores_wind', label: "Farore's Wind", where: "Great Fairy at Zora's Fountain" },
     { id: 'nayrus_love', label: "Nayru's Love", where: 'Great Fairy at the Desert Colossus' },
 ] as const;

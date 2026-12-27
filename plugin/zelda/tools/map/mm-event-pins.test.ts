@@ -1,25 +1,34 @@
 import { describe, expect, it } from 'vitest';
+import { BARN_DEFENDED, LETTER_TO_POST } from '../../../2ship2harkinian/side-pins.js';
 import { mmEventPins } from './mm-event-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 import { readWalks, type Walk } from './walks.js';
 
-const [ANJU, WAGON] = [0x202, 0x215];
+const [ANJU, WAGON, POSTBOX] = [0x202, 0x215, 0x1f2];
 const spawn = (id: number, params: number): ActorSpawn => ({ id, x: 1, y: 2, z: 3, rotX: 0, rotZ: 0, params });
 /* walk 1 leads on through 2, 3 … each ending where its number says; walk 0 is nobody's here */
-const walks: Walk[] = Array.from({ length: 20 }, (_, n) => ({
+const walks: Walk[] = Array.from({ length: 30 }, (_, n) => ({
     next: n + 1,
     points: [
-        [0, 0, 0],
+        [-n, 1, 0],
         [n, 0, 0],
     ],
 }));
 const from = (place: string, ...actors: ActorSpawn[]) => mmEventPins(place, { actors: new Map([[4, actors]]), walks: () => walks });
 
-describe('MM-181: where two of the Notebook’s events are', () => {
+describe('MM-181: where some of the Notebook’s events are', () => {
     it('is in the inn’s kitchen where the walk Anju takes at midnight ends, not where she is listed', () => {
-        expect(from('stock_pot_inn', spawn(ANJU | 0x4000, 1))).toEqual([
-            { id: 'kitchen', label: 'Inn Kitchen', kind: 'poi', world: [16, 0, 0], spoilerFree: true },
-        ]);
+        const [kitchen] = from('stock_pot_inn', spawn(ANJU | 0x4000, 1));
+        expect(kitchen).toEqual({ id: 'kitchen', label: 'Inn Kitchen', kind: 'poi', world: [16, 0, 0], spoilerFree: true });
+    });
+
+    it('is upstairs where the walk she sweeps by starts, not where it ends', () =>
+        expect(from('stock_pot_inn', spawn(ANJU, 1))[1]).toMatchObject({ id: 'upstairs', world: [-23, 1, 0] }));
+
+    it('marks the postbox that is emptied last, and only while there is a letter to put in it', () => {
+        const boxes = from('south_clock_town', { ...spawn(POSTBOX, 0), x: 9 }, spawn(POSTBOX, 4));
+        expect(boxes).toMatchObject([{ id: 'postbox', world: [1, 2, 3], cell: 'room-4', hiddenWhen: { not: LETTER_TO_POST } }]);
+        expect(from('east_clock_town', spawn(POSTBOX, 4))).toEqual([]);
     });
 
     it('takes the Anju who walks, never the one of a scripted scene', () => {
@@ -33,7 +42,7 @@ describe('MM-181: where two of the Notebook’s events are', () => {
         ));
 
     it('marks the milk wagon as it waits at the ranch, and none on the road', () => {
-        expect(from('romani_ranch', spawn(WAGON, 0x0100))).toMatchObject([{ id: 'milk_wagon', world: [1, 2, 3], cell: 'room-4' }]);
+        expect(from('romani_ranch', spawn(WAGON, 0x0100))).toMatchObject([{ id: 'milk_wagon', world: [1, 2, 3], cell: 'room-4', hiddenWhen: { not: BARN_DEFENDED } }]);
         expect(from('romani_ranch', spawn(WAGON, 0x0200))).toEqual([]);
         expect(from('milk_road', spawn(WAGON, 0x0100))).toEqual([]);
     });

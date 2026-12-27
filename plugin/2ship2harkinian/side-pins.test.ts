@@ -3,7 +3,7 @@ import type { SpoilerLevel } from '@gameslate/sdk';
 import { createEvaluationContext, findRowPin } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { drawnSideQuests, goesTo, nameOf, sideQuests } from '../zelda/side-row-checks.js';
-import { EVERYONE_MET, momentOf, NOTEBOOK_TIMES, SIDE_QUEST_STATES, type Moment } from './fixtures/side-quests.js';
+import { EVERYONE_MET, momentOf, NOTEBOOK_LOST, NOTEBOOK_TIMES, SIDE_QUEST_STATES, type Moment } from './fixtures/side-quests.js';
 import pack from './pack.js';
 import { MM_BOMBER_SCHEDULE } from './schedule.js';
 import { NOTEBOOK_PINS } from './side-pins.js';
@@ -16,13 +16,35 @@ function entryAt(event: string, moment: Moment) {
     const state = momentOf({ ...moment, week: [...EVERYONE_MET, ...(moment.week ?? [])] });
     const entry = pack.ui?.timelines?.(state)[0]?.entries.find(e => e.id === event);
     if (!entry) throw new Error(`no entry ${event}`);
-    return { status: entry.status, goes: nameOf(findRowPin(entry.pins, state, createEvaluationContext(catalogue, state))) };
+    return { status: entry.status, needs: entry.needsText, goes: nameOf(findRowPin(entry.pins, state, createEvaluationContext(catalogue, state))) };
 }
 
 describe('MM-180: a Notebook event’s Show on map', () => {
     it.each(NOTEBOOK_TIMES)('%s, %o', (event, moment, goes) => {
         const { status, goes: went } = entryAt(event, moment);
         expect([went, ['done', 'missed'].includes(status)]).toEqual([goes, false]);
+    });
+
+    it.each(NOTEBOOK_LOST)('%s is over, with %s', (event, _wrong, moment) => expect(entryAt(event, moment).status).toBe('missed'));
+
+    it('lists the letter to post before Kafei has been met', () => {
+        const ids = (week: Moment['week']) => pack.ui?.timelines?.(momentOf({ at: [2, 8, 0], week }))[0]?.entries.map(e => e.id);
+        expect(ids([[50, 0x20]])).toContain('kafei_pendant_day2');
+        expect(ids([])).not.toContain('kafei_pendant_day2');
+    });
+
+    it('goes on to where the last day begins as soon as Anju has what Kafei gave', () =>
+        expect(entryAt('day3_curiosity_and_sakon', { at: [2, 17, 0], week: [[50, 0x80], [51, 0x01]] }).goes).toBe('curiosity_shop/act_r1_0'));
+
+    it('names no wagon while the barn has not been defended', () =>
+        expect(entryAt('cremia_milk_escort', { at: [1, 12, 0] }).goes).toBeUndefined());
+
+    it('says what is still to do: the letter to post, then what Kafei gave to hand on', () => {
+        const needs = (event: string, week: Moment['week']) => entryAt(event, { at: [2, 9, 0], week }).needs;
+        expect(needs('kafei_pendant_day2', [[50, 0x20]])).toMatch(/in a postbox by 11:25 AM/);
+        expect(needs('kafei_pendant_day2', [[50, 0x20], [27, 0x02], [91, 0x04]])).toMatch(/^Your letter to Kafei, delivered/);
+        expect(needs('day3_curiosity_and_sakon', [[50, 0x80]])).toMatch(/Anju’s hands by noon on the Final Day/);
+        expect(needs('day3_curiosity_and_sakon', [[50, 0x80], [51, 0x01]])).toBe('Sakon not stopped on Night 1');
     });
 
     it('is on every event, and every pin of each has its moment in the table', () => {
@@ -39,7 +61,7 @@ describe('MM-180: a Notebook event’s Show on map', () => {
 });
 
 describe('MM-180: a side quest’s Show on map', () => {
-    it.each(SIDE_QUEST_STATES)('%s, %s', (quest, _when, moment, goes) => {
+    it.each(SIDE_QUEST_STATES.map(([quest, when, moment, goes]) => [quest, when, moment, goes] as const))('%s, %s', (quest, _when, moment, goes) => {
         expect(goesTo(catalogue, quest, momentOf(moment))).toBe(goes);
     });
 

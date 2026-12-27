@@ -193,7 +193,7 @@ export const missions: CatalogueMission[] = [
             {
                 id: 'learn_eponas_song',
                 /* she is out by the pen once her father is home (z_en_ma1.c), and in the house at night */
-                label: "Learn Epona's Song from Malon at Lon Lon Ranch, by day, once her father is home",
+                label: "As a child, learn Epona's Song from Malon at Lon Lon Ranch, by day, once her father is home from the castle",
                 done: { has: 'song_epona' },
             },
             {
@@ -251,7 +251,7 @@ export const missions: CatalogueMission[] = [
         steps: [
             {
                 id: 'silver_scale_step',
-                label: "Win Zora's Domain diving game for the Silver Scale",
+                label: "As a child, win Zora's Domain diving game for the Silver Scale",
                 done: DIVING_WON,
             },
             {
