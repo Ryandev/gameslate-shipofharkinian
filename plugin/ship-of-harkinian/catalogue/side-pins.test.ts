@@ -61,6 +61,7 @@ const NAMED_FOR_A_THING_NOT_HELD: string[] = [
     'gerudo_training: things moved, the card and none freed',
     'fire_arrows_quest: grown',
     'diving_scale: no scale',
+    'diving_scale: no scale, grown',
     'diving_scale: things moved, a scale and the game not won',
     'song_sun_quest: not learned',
     'song_storms_quest: grown',
