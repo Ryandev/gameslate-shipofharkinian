@@ -203,9 +203,14 @@ describe('OOT-162: where a way out leads', () => {
         [0x07e, 'market_guard_house'],
         /* back wherever Link came from */
         [0x7fff, undefined],
-        /* one of our ids for several houses, the grave's floor of the windmill's place, or the collapse: the map
-         * wouldn't say which the door leads to */
-        [0x433, undefined],
+        /* OOT-187: each Kokiri's house, and the stable, is a place of its own */
+        [0x09c, 'twins_house'],
+        [0x0c9, 'kokiri_houses'],
+        [0x433, 'midos_house'],
+        [0x437, 'sarias_house'],
+        [0x2f9, 'lon_lon_stable'],
+        /* the ranch's house and tower, the grave's floor of the windmill's place, or the collapse: the map wouldn't
+         * say which the door leads to */
         [0x04f, undefined],
         [0x44f, undefined],
         [0x134, undefined],
@@ -256,8 +261,7 @@ describe('OOT-162: where a way out leads', () => {
     it('is known for every entrance with words of its own but those', () => {
         const silent = [...NAMED_ENTRANCES.keys()].filter(e => Object.keys(ootWayTo(e, 'market')).length === 0);
         expect(silent.sort((a, b) => a - b)).toEqual([
-            0x04f, 0x09c, 0x0c9, 0x134, 0x179, 0x1b5, 0x256, 0x2f9, 0x3dc, 0x3e0, 0x3e4, 0x433, 0x437, 0x44f, 0x4b6,
-            0x5d0,
+            0x04f, 0x134, 0x179, 0x1b5, 0x256, 0x3dc, 0x3e0, 0x3e4, 0x44f, 0x4b6, 0x5d0,
         ]);
     });
 });

@@ -2745,7 +2745,120 @@
       "act": "Kokiri Forest"
     },
     "kokiri_houses": {
-      "name": "Kokiri House",
+      "name": "Know-It-All Brothers' House",
+      "act": "Kokiri Forest"
+    },
+    "twins_house": {
+      "name": "Twins' House",
+      "act": "Kokiri Forest"
+    },
+    "midos_house": {
+      "name": "Mido's House",
+      "act": "Kokiri Forest",
+      "reachedWhen": {
+        "any": [
+          {
+            "any": [
+              {
+                "flag": "showed_mido"
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 0,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 1,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 2,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 3,
+                          "mask": 255
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "has": "kokiri_sword"
+                  },
+                  {
+                    "any": [
+                      {
+                        "flag": "showed_mido"
+                      },
+                      {
+                        "any": [
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 0,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 1,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 2,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 3,
+                                  "mask": 255
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "sarias_house": {
+      "name": "Saria's House",
       "act": "Kokiri Forest"
     },
     "kakariko_houses": {
@@ -2977,6 +3090,10 @@
     },
     "lon_lon_buildings": {
       "name": "Lon Lon Ranch House & Tower",
+      "act": "Lon Lon Ranch"
+    },
+    "lon_lon_stable": {
+      "name": "Lon Lon Ranch Stable",
       "act": "Lon Lon Ranch"
     },
     "lakeside_laboratory": {

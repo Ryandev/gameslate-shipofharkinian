@@ -463,3 +463,7 @@
   _(the lead, 2026-12-27)_
 - **MM-197** Each side quest's row and each Bombers' Notebook entry has a small picture before its name, as OOT-186. Kafei's own
   shows his letter, never him: what the curse made of him is for him to show. _(the maintainer, 2026-12-27)_
+- **MM-198** Tapping ways out leads from South Clock Town to every place, but for a list with why each isn't, as OOT-187: the
+  grottos, the ranch's buildings, the Zoras' rooms, and what only the story leads to. The turtle in Great Bay Temple, which carries
+  Link back to Zora Cape, is a way out there; and the emblem that turns the Stone Tower over is one to the tower the other
+  way up, from either, and says what turns it. _(the maintainer, 2026-12-27, as OOT-187)_

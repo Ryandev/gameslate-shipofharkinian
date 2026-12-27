@@ -80,6 +80,18 @@ describe('OOT-161, MM-162: a hole with no chest of its own', () => {
         expect(holes('oot', 0x11ff)[0]?.label).toBe('Hidden hole to a fairy fountain');
     });
 
+    it('OOT-187: an open one to a fairy fountain opens its map; one to a grotto doesn’t, nor a hidden one', () => {
+        expect(holes('oot', 0x10ff)[0]).toMatchObject({ kind: 'exit', opensPlace: 'fairys_fountain' });
+        expect(holes('oot', 0x11ff)[0]).not.toHaveProperty('opensPlace');
+        for (const game of ['oot', 'mm'] as const) {
+            const [grotto] = holes(game, 0xe0, turned(game, OTHER_GROTTO));
+            expect(grotto).toMatchObject({ kind: 'exit' });
+            expect(grotto).not.toHaveProperty('opensPlace');
+        }
+        /* bits 12 to 14 mean a grotto there: that game has no such fountain */
+        expect(holes('mm', 0x10e0)[0]).not.toHaveProperty('opensPlace');
+    });
+
     it('MM: one that is an exit of the place is named by where it leads', () => {
         expect(holes('mm', 0x301, 0, [0, DEKU_PALACE_GROTTO])[0]).toMatchObject({
             id: 'hole_ex_2',

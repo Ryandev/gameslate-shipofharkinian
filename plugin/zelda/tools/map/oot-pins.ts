@@ -35,7 +35,7 @@ export const ENTRANCES: Readonly<Record<string, readonly number[]>> = {
     ],
     inside_ganons_castle: [0x467, 0x534],
     ganons_tower: [0x41b],
-    kokiri_forest: [0x209, 0x20d, 0x211, 0x266, 0x26a, 0x286],
+    kokiri_forest: [0x209, 0x20d, 0x211, 0x266, 0x26a, 0x286, 0x33c, 0x443, 0x447],
     links_house: [0x272],
     kokiri_shop: [0x0c1],
     lost_woods: [0x11e, 0x1a9, 0x4d6, 0x4da, 0x4de, 0x5e0],
@@ -43,7 +43,7 @@ export const ENTRANCES: Readonly<Record<string, readonly number[]>> = {
     hyrule_field: [
         0x17d, 0x181, 0x185, 0x189, 0x18d, 0x1f9, 0x1fd, 0x28a, 0x28e, 0x292, 0x311,
     ],
-    lon_lon_ranch: [0x157, 0x378, 0x5d4],
+    lon_lon_ranch: [0x157, 0x378, 0x42f, 0x5d4],
     market_entrance: [0x033, 0x26e, 0x276],
     market: [0x0b1, 0x1d1, 0x1d5, 0x25a, 0x25e, 0x262, 0x29e, 0x3bc],
     back_alley: [0x067, 0x0ad, 0x29a, 0x38c, 0x3c0],
@@ -122,10 +122,14 @@ export const NAMED_ENTRANCES: ReadonlyMap<number, string> = new Map([
 
 /* the place each of those leads to, as ENTRANCES files the rest */
 export const NAMED_ENTRANCE_PLACES: Readonly<Record<string, readonly number[]>> = {
-    kokiri_houses: [0x09c, 0x0c9, 0x433, 0x437],
+    kokiri_houses: [0x0c9],
+    twins_house: [0x09c],
+    midos_house: [0x433],
+    sarias_house: [0x437],
     windmill_dampes_grave: [0x44f, 0x453],
     market_guard_house: [0x07e],
-    lon_lon_buildings: [0x04f, 0x2f9, 0x5d0],
+    lon_lon_buildings: [0x04f, 0x5d0],
+    lon_lon_stable: [0x2f9],
     hyrule_castle: [0x138, 0x23d],
     deku_tree_boss: [0x40f],
     dodongos_cavern_boss: [0x40b],
@@ -167,9 +171,8 @@ const PLACE_OF = new Map(
  * door joins): a door to one may not reach what is in it. These still open, for the map is what the door's own
  * words name, or lights the one way back. */
 export const OOT_PARTED_PLACES: ReadonlySet<string> = new Set(['great_fairys_fountain', 'thieves_hideout']);
-/* and these don't: nothing on the map would say which house, or which part, the door leads to */
+/* and these don't: nothing on the map would say which part the door leads to */
 export const OOT_UNTOLD_PLACES: ReadonlySet<string> = new Set([
-    'kokiri_houses',
     'lon_lon_buildings',
     'windmill_dampes_grave',
     'ganons_tower_collapse',

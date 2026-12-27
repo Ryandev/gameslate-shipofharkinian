@@ -405,7 +405,16 @@ const SCENES: readonly SceneSpec[] = [
     },
     { id: 'links_house', name: "Link's House", act: 'Kokiri Forest', scene: 'link_home_scene' },
     { id: 'kokiri_shop', name: 'Kokiri Shop', act: 'Kokiri Forest', scene: 'kokiri_shop_scene' },
-    { id: 'kokiri_houses', name: 'Kokiri House', act: 'Kokiri Forest', scene: 'kokiri_home_scene' },
+    {
+        /* once the id of all four Kokiri houses: kept, for a player's notes are filed under it */
+        id: 'kokiri_houses',
+        name: "Know-It-All Brothers' House",
+        act: 'Kokiri Forest',
+        scene: 'kokiri_home_scene',
+    },
+    { id: 'twins_house', name: "Twins' House", act: 'Kokiri Forest', scene: 'kokiri_home3_scene' },
+    { id: 'midos_house', name: "Mido's House", act: 'Kokiri Forest', scene: 'kokiri_home4_scene' },
+    { id: 'sarias_house', name: "Saria's House", act: 'Kokiri Forest', scene: 'kokiri_home5_scene' },
     {
         id: 'kakariko_houses',
         name: 'Kakariko House',
@@ -463,6 +472,12 @@ const SCENES: readonly SceneSpec[] = [
         name: 'Lon Lon Ranch House & Tower',
         act: 'Lon Lon Ranch',
         scene: 'souko_scene',
+    },
+    {
+        id: 'lon_lon_stable',
+        name: 'Lon Lon Ranch Stable',
+        act: 'Lon Lon Ranch',
+        scene: 'malon_stable_scene',
     },
     {
         id: 'lakeside_laboratory',

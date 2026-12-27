@@ -1184,8 +1184,15 @@ const tablePlace = (game: ZeldaGame, entrance: number): string | undefined =>
 /* "wherever Link came from": a grotto, a fountain, a shop two towns share */
 const goesBack = (e: number, game: ZeldaGame): boolean => (game === 'mm' ? e === 0xffff : e >= 0x7ff9 && e <= 0x7fff);
 
-/* a way in that is part of an actor, which no exit list names (MM-181) */
-const TEMPLE_WAY_IN: Readonly<Record<string, string>> = { woodfall: 'woodfall_temple', zora_cape: 'great_bay_temple' };
+/* a way out that is part of an actor, which no exit list names (MM-181, MM-198) */
+const ACTOR_WAY: Readonly<Record<string, string>> = {
+    woodfall: 'woodfall_temple',
+    zora_cape: 'great_bay_temple',
+    great_bay_temple: 'zora_cape',
+    stone_tower: 'stone_tower_inverted',
+    stone_tower_inverted: 'stone_tower',
+};
+const ACTOR_WAY_PINS = ['temple_way_in', 'turtle_way_out', 'tower_turns'];
 
 /* the village's own door to the windmill, whose place holds the grave too */
 const WINDMILL = 0x453;
@@ -1222,7 +1229,13 @@ describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: every way out of %s says
                 /* a hole in the ground leads to a grotto, one id for many; the Moon's
                  * portals name their exit in the actor, not in the pin's id */
                 if (index === undefined) {
-                    const place = pin.id.startsWith('portal_') ? 'the_moon' : pin.id === 'temple_way_in' ? TEMPLE_WAY_IN[spec.id] : undefined;
+                    const place = pin.id.startsWith('portal_')
+                        ? 'the_moon'
+                        : ACTOR_WAY_PINS.includes(pin.id)
+                          ? ACTOR_WAY[spec.id]
+                          : pin.label === 'Hole to a fairy fountain'
+                            ? 'fairys_fountain'
+                            : undefined;
                     if (pin.opensPlace !== place || (place === undefined && !pin.id.startsWith('hole_at_'))) wrong.push(`${at}: ${pin.opensPlace}`);
                     continue;
                 }
@@ -1239,6 +1252,82 @@ describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: every way out of %s says
         expect(count.opens).toBeGreaterThan(150);
         expect(count.area).toBeGreaterThan(5);
         expect(count.nothing).toBeGreaterThan(0);
+    });
+});
+
+/*
+ * The places no run of taps from the first town leads to, and why: these lists only get shorter. A tap is followed as
+ * the app does it (the core's MAP-518): an exit's `opensPlace`, or with none its `area`.
+ */
+const NOT_LED_TO: Record<ZeldaGame, { from: string; places: Readonly<Record<string, string>> }> = {
+    oot: {
+        from: 'hyrule_field',
+        places: {
+            grottos: 'one map of many: a hole can’t say which',
+            lon_lon_buildings: 'the house and the tower: a door can’t say which',
+            ganons_tower_collapse: 'the last climb down, one way',
+            ganons_tower_exterior: 'the last climb down, one way',
+            ganons_castle_collapse: 'the last climb down, one way',
+            ganon_boss: 'the last climb down, one way',
+        },
+    },
+    mm: {
+        from: 'south_clock_town',
+        places: {
+            grottos: 'one map of many: a hole can’t say which',
+            ranch_buildings: 'the house and the barn: a door can’t say which',
+            zora_hall_rooms: 'five rooms: a door can’t say which',
+            lost_woods_intro: 'only before the first day',
+            the_moon: 'the moon is entered by the story',
+            moon_deku_trial: 'the moon is entered by the story',
+            moon_goron_trial: 'the moon is entered by the story',
+            moon_zora_trial: 'the moon is entered by the story',
+            moon_link_trial: 'the moon is entered by the story',
+            majoras_lair: 'the moon is entered by the story',
+            giants_chamber: 'entered by the story, a temple won',
+        },
+    },
+};
+
+describe.each(['oot', 'mm'] as const)('OOT-187, MM-198: tapping ways out in %s', game => {
+    it.skipIf(!ARCHIVES[game])('leads to every place but those listed', { timeout: 300_000 }, () => {
+        const maps = buildAll(game);
+        const { from, places } = NOT_LED_TO[game];
+        const reached = new Set([from]);
+        for (const at of reached) {
+            for (const p of pinsOf(maps, at)) {
+                const to = p.kind === 'exit' ? (p.opensPlace ?? p.area) : undefined;
+                if (to !== undefined && maps.has(to)) reached.add(to);
+            }
+        }
+        expect([...maps.keys()].filter(id => !reached.has(id)).sort()).toEqual(Object.keys(places).sort());
+    });
+});
+
+describe('MM-181, MM-198: the ways out that are part of an actor', () => {
+    it.skipIf(!ARCHIVES.mm).each(Object.entries(ACTOR_WAY))('%s has one, to %s', { timeout: 300_000 }, (id, to) => {
+        const ways = pinsOf(buildAll('mm'), id).filter(p => ACTOR_WAY_PINS.includes(p.id));
+        expect(ways.map(p => p.opensPlace)).toEqual([to]);
+    });
+});
+
+describe('MM-198: the emblem that turns the Stone Tower over', () => {
+    const OBJ_WTURN = 0x0027;
+    const SUN_SWITCH = 0x00b2;
+    it.skipIf(!ARCHIVES.mm)('sets the one switch the tower waits for, either way up', () => {
+        const base = openArchive(ARCHIVES.mm ?? '');
+        const maps = buildAll('mm');
+        for (const [id, scene] of [['stone_tower', 'Z2_F40'], ['stone_tower_inverted', 'Z2_F41']] as const) {
+            const actors = [...(readSceneData(base, 'mm', scene)?.actors.values() ?? [])].flat();
+            const [turner, ...more] = actors.filter(a => (a.id & MM_ACTOR_ID_MASK) === OBJ_WTURN);
+            expect(more).toEqual([]);
+            const pin = pinsOf(maps, id).find(p => p.id === 'tower_turns');
+            const emblem = actors.find(
+                a => (a.id & MM_ACTOR_ID_MASK) === SUN_SWITCH && a.x === pin?.world[0] && a.z === pin?.world[2],
+            );
+            expect(turner?.params, id).toBeGreaterThanOrEqual(0);
+            expect((emblem?.params ?? 0) >> 8, id).toBe(turner?.params);
+        }
     });
 });
 

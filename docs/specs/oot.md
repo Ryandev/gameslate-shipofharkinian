@@ -448,7 +448,7 @@
   open; so do the Desert Colossus and the Spirit Temple, by the way in and by each hand; the Thieves' Hideout and the Great
   Fairy's Fountains, whose map is plainly that place; and the windmill from the village, whose one way back lights. These say
   none: one back wherever Link came from; a way back into the same place; a hole in the ground, for the grottos are one map and
-  nothing on it would say which; the houses of the Kokiri and of the ranch, for the same reason; Dampé's grave from the
+  nothing on it would say which, but for a fairy fountain's (OOT-187); the ranch's house and tower, for the same reason; Dampé's grave from the
   graveyard, for the map opens on the windmill's floor; and Ganon's Tower as it falls. The Market's way to the castle is
   two, the child's to Hyrule Castle and the grown Link's to what stands there then, each only in its own time. Where the
   place's parts don't join (the hideout, a fountain, the temple by a hand, the windmill) the door says only where it goes, and
@@ -512,3 +512,9 @@
   this sends no record, there is no Whole map, for all of it would look reached. _(with OOT-180)_
 - **OOT-186** Each side quest's row has a small picture before its name, one the pack already has: what it wins, or whoever it is
   about. Never one the row's own words don't name. _(the maintainer, 2026-12-27: "under side quests can we have lead pictures?")_
+- **OOT-187** Tapping ways out leads from Hyrule Field to every place, but for a list with why each isn't, which only gets
+  shorter: the grottos, the ranch's house and tower, and the last climb down from Ganon's Tower. Each of the four Kokiri houses and
+  the ranch's stable is a place of its own with its own map, as each is a scene of its own in the game (all four houses showed
+  the Know-It-All Brothers'), so its door opens it, and Mido's chests are marked. A door to one not yet visited is a "?" by the rule for
+  every place (OOT-104). An open hole to a fairy fountain opens the fountain, which is one room wherever the hole is. _(the maintainer, 2026-12-27: "you
+  should be able to navigate from your current screen to any other only tapping the links on screen?")_

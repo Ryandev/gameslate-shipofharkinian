@@ -54,6 +54,7 @@ const RULES: Record<ZeldaGame, HoleRules> = {
 /* bits 12 to 14 name one of the first few ways down, whatever the z turn */
 const namedWay = (params: number): number => (params >> 12) & 7;
 const TO_A_FOUNTAIN = 1;
+const FOUNTAIN = 'fairys_fountain';
 /* in Majora's Mask, a hole that is one of the place's own exits */
 const TO_AN_EXIT = 3;
 
@@ -113,10 +114,11 @@ export function holePins({ game, exits, setups }: Scene): MapLandmark[] {
             return { ...about, id: grottoChestPin(flag), label: `${chest.label}, down a hole`, collectedBy: rules.opened(flag) };
         }
         const id = `hole_at_${a.x}_${a.y}_${a.z}`;
-        const leads = game === 'oot' && namedWay(params) === TO_A_FOUNTAIN ? 'to a fairy fountain' : 'to a grotto';
-        /* an open one is a way out like any other */
+        const toFountain = game === 'oot' && namedWay(params) === TO_A_FOUNTAIN;
+        const leads = toFountain ? 'to a fairy fountain' : 'to a grotto';
+        /* an open one is a way out like any other: every fountain is the one room, but the grottos are many */
         return context === undefined
-            ? { id, label: `Hole ${leads}`, world, kind: 'exit', spoilerFree: true }
+            ? { id, label: `Hole ${leads}`, world, kind: 'exit', spoilerFree: true, ...(toFountain ? { opensPlace: FOUNTAIN } : {}) }
             : { ...about, id, label: `Hidden hole ${leads}`, revealWhen: NEVER_KEPT };
     });
 }

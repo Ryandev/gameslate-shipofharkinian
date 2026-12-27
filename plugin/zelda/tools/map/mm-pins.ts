@@ -356,34 +356,48 @@ export function mmPortalPins(
     );
 }
 
-/* the temples whose way in is part of an actor, not of the place's own ground: Woodfall's rises from the lake with
- * its doors, and a turtle carries Link to Great Bay's (z_dm_char01.c, z_dm_char08.c) */
-const TEMPLE_WAYS_IN: ReadonlyMap<string, { actor: number; params: number; temple: string; opensPlace: string }> = new Map([
-    ['woodfall', { actor: 0x0193, params: 2, temple: 'Woodfall Temple', opensPlace: 'woodfall_temple' }],
-    ['zora_cape', { actor: 0x019a, params: 0, temple: 'Great Bay Temple', opensPlace: 'great_bay_temple' }],
+const TURTLE = 0x019a;
+/* the emblem that turns the Stone Tower over, and back: its switch is the one Obj_Wturn waits for in either scene */
+const TOWER_EMBLEM = {
+    id: 'tower_turns',
+    actor: 0x00b2,
+    params: 0x1418,
+    context: 'Shoot the emblem with a Light Arrow and the whole tower turns over.',
+};
+
+interface ActorWay {
+    id: string;
+    actor: number;
+    params: number;
+    label: string;
+    opensPlace: string;
+    context?: string;
+}
+/*
+ * The ways out that are part of an actor, not of the place's own ground: Woodfall Temple rises from the lake with its
+ * doors, a turtle carries Link to Great Bay Temple and back, and the Stone Tower turns over (z_dm_char01.c,
+ * z_dm_char08.c, z_obj_lightswitch.c and z_obj_wturn.c, 2 Ship 2 Harkinian 4.0.2).
+ */
+const ACTOR_WAYS: ReadonlyMap<string, ActorWay> = new Map([
+    ['woodfall', { id: 'temple_way_in', actor: 0x0193, params: 2, label: 'Exit to Woodfall Temple', opensPlace: 'woodfall_temple' }],
+    ['zora_cape', { id: 'temple_way_in', actor: TURTLE, params: 0, label: 'Exit to Great Bay Temple', opensPlace: 'great_bay_temple' }],
+    ['great_bay_temple', { id: 'turtle_way_out', actor: TURTLE, params: 0, label: 'Exit to Zora Cape', opensPlace: 'zora_cape' }],
+    ['stone_tower', { ...TOWER_EMBLEM, label: 'Exit to Stone Tower (Inverted)', opensPlace: 'stone_tower_inverted' }],
+    ['stone_tower_inverted', { ...TOWER_EMBLEM, label: 'Exit to Stone Tower', opensPlace: 'stone_tower' }],
 ]);
 
-/** The way in to a temple that no exit of its place marks (MM-186): where the actor that has it is. */
-export function mmTempleWayInPins(placeId: string, actors: ReadonlyMap<number, readonly ActorSpawn[]>): MapLandmark[] {
-    const way = TEMPLE_WAYS_IN.get(placeId);
+/** The way out of a place that no exit of its ground marks (MM-181, MM-198): where the actor that has it is. */
+export function mmActorWayPins(placeId: string, actors: ReadonlyMap<number, readonly ActorSpawn[]>): MapLandmark[] {
+    const way = ACTOR_WAYS.get(placeId);
     if (!way) return [];
+    const { id, label, opensPlace, context } = way;
     const found = [...actors].flatMap(([room, list]) =>
         list.filter(a => (a.id & MM_ACTOR_ID_MASK) === way.actor && a.params === way.params).map(a => ({ room, a })),
     );
     const [only] = found;
-    guard(only !== undefined && found.length === 1, () => `${placeId} has ${found.length} ways in to ${way.temple}, not one`);
+    guard(only !== undefined && found.length === 1, () => `${placeId} has ${found.length} of the actor behind "${label}", not one`);
     const { room, a } = only;
-    return [
-        {
-            id: 'temple_way_in',
-            label: `Exit to ${way.temple}`,
-            opensPlace: way.opensPlace,
-            world: [a.x, a.y, a.z],
-            kind: 'exit',
-            spoilerFree: true,
-            cell: cellId([room]),
-        },
-    ];
+    return [{ id, label, opensPlace, world: [a.x, a.y, a.z], kind: 'exit', spoilerFree: true, cell: cellId([room]), ...(context ? { context } : {}) }];
 }
 
 const MM_EN_ITEM00 = 0x000e;

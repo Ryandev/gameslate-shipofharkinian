@@ -190,4 +190,8 @@ export const OOT_SCENE_KEYS: Readonly<Record<string, string>> = {
     lakeside_laboratory: 'hylia_labo_scene',
     fishing_pond: 'turibori_scene',
     carpenters_tent: 'tent_scene',
+    twins_house: 'kokiri_home3_scene',
+    midos_house: 'kokiri_home4_scene',
+    sarias_house: 'kokiri_home5_scene',
+    lon_lon_stable: 'malon_stable_scene',
 };

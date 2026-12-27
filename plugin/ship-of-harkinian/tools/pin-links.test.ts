@@ -14,9 +14,7 @@ import type { Location } from './parse.js';
 /* OOT-160: every row of the Gold Skulltula, Piece of Heart and Chest lists opens the map on its mark. */
 
 /* rows with no mark, and why: this list only gets shorter */
-const NO_MARK: ReadonlyMap<string, string> = new Map(
-    [0, 1, 2, 3].map(flag => [`40_${flag}`, 'Mido’s house has no map of its own']),
-);
+const NO_MARK: ReadonlyMap<string, string> = new Map();
 const unmarked = (rows: readonly CollectibleEntry[]) =>
     rows.filter(r => r.pinId === undefined).map(r => r.id.split('-').slice(1, 3).join('_'));
 

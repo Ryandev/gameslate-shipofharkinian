@@ -47,7 +47,7 @@ const AREAS: readonly Area[] = [
     { bit: 1, place: 'kakariko_village', box: [19, 36, 32, 19], point: [35, 30], within: ['grannys_potion_shop', 'house_of_skulltula', 'impas_house', 'kakariko_houses', 'potion_shop', 'windmill_dampes_grave', 'bottom_of_the_well'] },
     { bit: 2, place: 'graveyard', box: [44, 35, 32, 13], within: ['gravekeepers_hut', 'royal_familys_tomb', 'redead_grave', 'grave_fairys_fountain', 'shadow_temple', 'shadow_temple_boss'] },
     { bit: 3, place: 'zoras_river', box: [40, 26, 48, 19] },
-    { bit: 4, place: 'kokiri_forest', box: [49, 7, 48, 38], point: [74, -9], within: ['links_house', 'kokiri_houses', 'kokiri_shop', 'deku_tree', 'deku_tree_boss'] },
+    { bit: 4, place: 'kokiri_forest', box: [49, 7, 48, 38], point: [74, -9], within: ['links_house', 'kokiri_houses', 'twins_house', 'midos_house', 'sarias_house', 'kokiri_shop', 'deku_tree', 'deku_tree_boss'] },
     { bit: 5, place: 'sacred_forest_meadow', box: [51, 11, 32, 17], within: ['forest_temple', 'forest_temple_boss'] },
     { bit: 6, place: 'lake_hylia', box: [-49, -31, 48, 38], point: [-33, -49], within: ['lakeside_laboratory', 'fishing_pond', 'water_temple', 'water_temple_boss'] },
     { bit: 7, place: 'zoras_domain', box: [83, 30, 32, 17], point: [89, 25], within: ['zora_shop'] },
@@ -74,7 +74,7 @@ const AREAS: readonly Area[] = [
     { bit: 16, place: 'death_mountain_trail', box: [19, 57, 32, 26], point: [24, 47], within: ['dodongos_cavern', 'dodongos_cavern_boss'] },
     { bit: 17, place: 'death_mountain_crater', box: [24, 58, 32, 13], within: ['fire_temple', 'fire_temple_boss'] },
     { bit: 18, place: 'goron_city', box: [11, 56, 32, 17], within: ['goron_shop'] },
-    { bit: 19, place: 'lon_lon_ranch', box: [-17, 12, 32, 17], point: [-10, 8], within: ['lon_lon_buildings'] },
+    { bit: 19, place: 'lon_lon_ranch', box: [-17, 12, 32, 17], point: [-10, 8], within: ['lon_lon_buildings', 'lon_lon_stable'] },
 ];
 
 const areas: WorldArea[] = AREAS.map(({ bit, place, box: [x, y, w, h], point, within = [], reached = { [place]: bit } }) => ({

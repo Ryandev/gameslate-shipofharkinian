@@ -314,6 +314,9 @@ export const OOT_HINTS: readonly HintSpec[] = [
             'fairys_fountain',
             'great_fairys_fountain',
             'kokiri_houses',
+            'twins_house',
+            'midos_house',
+            'sarias_house',
             'kakariko_houses',
             'impas_house',
             'house_of_skulltula',
@@ -329,7 +332,7 @@ export const OOT_HINTS: readonly HintSpec[] = [
     },
     {
         id: 'oot-lon-lon-ranch',
-        locations: ['lon_lon_ranch', 'lon_lon_buildings'],
+        locations: ['lon_lon_ranch', 'lon_lon_buildings', 'lon_lon_stable'],
         tiers: [
             'Lon Lon Ranch is worth a visit as a child: Talon has a game, and Malon is singing a song worth learning.',
             "As a child, find Talon's three Super Cuccos for a bottle of Lon Lon Milk, and learn Epona's Song from Malon. The storage tower at the back hides a Piece of Heart.",

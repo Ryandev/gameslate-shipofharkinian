@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mmSavedSwitchSetBy } from '../../live.js';
 import type { Collision } from './collision.js';
-import { isWalkedExit, mmExitLabel, mmExitPins, mmWayTo, mmGibdoPins, mmHeartPieces, mmPortalPins, mmTempleWayInPins } from './mm-pins.js';
+import { isWalkedExit, mmExitLabel, mmExitPins, mmWayTo, mmGibdoPins, mmHeartPieces, mmPortalPins, mmActorWayPins } from './mm-pins.js';
 
 const entrance = (scene: number, spawn: number, layer = 0) => (scene << 9) | (spawn << 4) | layer;
 
@@ -167,20 +167,35 @@ describe('MM-123: the Gibdos that ask for something', () => {
     });
 });
 
-describe('MM-181: the ways in to temples that no exit marks', () => {
+describe('MM-181, MM-198: the ways out that no exit marks', () => {
     const at = (id: number, params: number) => ({ id, params, x: 10, y: -20, z: 30, rotX: 0, rotY: 0, rotZ: 0 });
 
     it('marks the turtle to Great Bay’s, whatever flags its id carries', () =>
-        expect(mmTempleWayInPins('zora_cape', new Map([[0, [at(0x01c1, 0), at(0x819a, 0)]]]))).toEqual([
+        expect(mmActorWayPins('zora_cape', new Map([[0, [at(0x01c1, 0), at(0x819a, 0)]]]))).toEqual([
             { id: 'temple_way_in', label: 'Exit to Great Bay Temple', opensPlace: 'great_bay_temple', world: [10, -20, 30], kind: 'exit', spoilerFree: true, cell: expect.any(String) },
         ]));
 
+    it('MM-198: and the turtle in the temple, which carries Link back to the cape', () =>
+        expect(mmActorWayPins('great_bay_temple', new Map([[13, [at(0x019a, 0)]]]))).toEqual([
+            { id: 'turtle_way_out', label: 'Exit to Zora Cape', opensPlace: 'zora_cape', world: [10, -20, 30], kind: 'exit', spoilerFree: true, cell: 'room-13' },
+        ]));
+
+    it.each([
+        ['stone_tower', 'stone_tower_inverted', 'Exit to Stone Tower (Inverted)'],
+        ['stone_tower_inverted', 'stone_tower', 'Exit to Stone Tower'],
+    ])('MM-198: the emblem of %s opens %s, and says how', (place, opensPlace, label) => {
+        /* a sun switch of another kind is no way out */
+        const pins = mmActorWayPins(place, new Map([[0, [at(0x00b2, 0x1408), at(0x00b2, 0x1418)]]]));
+        expect(pins).toMatchObject([{ id: 'tower_turns', label, opensPlace, kind: 'exit', cell: 'room-0' }]);
+        expect(pins[0]?.context).toContain('Light Arrow');
+    });
+
     it('marks the temple’s own part of Woodfall’s lake, not its poison or its stage', () =>
-        expect(mmTempleWayInPins('woodfall', new Map([[2, [at(0x0193, 0), at(0x0193, 2)]]])).map(p => p.label)).toEqual(['Exit to Woodfall Temple']));
+        expect(mmActorWayPins('woodfall', new Map([[2, [at(0x0193, 0), at(0x0193, 2)]]])).map(p => p.label)).toEqual(['Exit to Woodfall Temple']));
 
     it('has none anywhere else, and stops the build where the actor is missing', () => {
-        expect(mmTempleWayInPins('snowhead', new Map())).toEqual([]);
-        expect(() => mmTempleWayInPins('woodfall', new Map([[2, [at(0x0193, 0)]]]))).toThrow(/0 ways in/);
+        expect(mmActorWayPins('snowhead', new Map())).toEqual([]);
+        expect(() => mmActorWayPins('woodfall', new Map([[2, [at(0x0193, 0)]]]))).toThrow(/has 0 of the actor behind/);
     });
 });
 
