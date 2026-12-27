@@ -120,7 +120,16 @@ export const MM_PORTRAITS: Readonly<Record<string, Portrait>> = {
         objectDir: 'object_harfgibud',
         pick: { skel: 'gPamelasFatherHumanSkel', anim: 'gPamelasFatherArmsFoldedAnim' },
     },
-    four_giants: plain('object_giant'),
+    /* EnGiant_PostLimbDrawOpa: the beard hangs from his head, which is his whole body */
+    four_giants: {
+        objectDir: 'object_giant',
+        pick: {
+            anim: 'gGiantIdleAnim',
+            limbs: {
+                gGiantHeadDL: ['objects/object_giant/gGiantHeadDL', 'objects/object_giant/gGiantBeardDL'],
+            },
+        },
+    },
     /* z_en_bombers.c: segment 9 the number on the shirt's back; two limbs always hidden;
      * segment 10 the cap's colour, red for number one */
     bombers: {

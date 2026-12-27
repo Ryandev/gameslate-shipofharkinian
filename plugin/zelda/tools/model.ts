@@ -92,6 +92,8 @@ export interface Triangle {
     scaleT: number;
     uls: number;
     ult: number;
+    /** the tile's size in texels, where its list sets one: a mirrored texture may fill more than its own */
+    tile: readonly [width: number, height: number] | null;
     prim: [number, number, number, number];
     tint: Tint | null;
     /** the colours its texture is drawn between, channel by channel (`DrawState.env`) */

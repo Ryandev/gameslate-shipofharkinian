@@ -982,6 +982,10 @@ export const MM_PICTURED_FACES: Readonly<Record<string, ModelPick>> = {
     },
     darmani: { eyes: 'object_gg_Tex_009260' },
     deku_butler: { limbs: { gDekuButlerParasolLowerPetalsDL: [], gDekuButlerParasolMiddlePetalsDL: [] } },
+    /* with the beard EnGiant_PostLimbDrawOpa adds */
+    four_giants: {
+        limbs: { gGiantHeadDL: ['objects/object_giant/gGiantHeadDL', 'objects/object_giant/gGiantBeardDL'] },
+    },
     gorman: { eyes: 'object_in2_Tex_0054A8' },
     gorman_brothers: { eyes: 'object_in_Tex_0035E0', mouth: 'object_in_Tex_003520' },
     grog: { limbs: { object_hs_DL_004140: [] } },
