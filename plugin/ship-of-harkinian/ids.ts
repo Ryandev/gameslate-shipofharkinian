@@ -190,3 +190,14 @@ export const OOT_QUEST_BITS: Array<[number, string]> = [
     [21, 'stone_of_agony'],
     [22, 'gerudo_card'],
 ];
+
+/** What is used up, with what a step's needs call having some (zelda/in-hand.ts). */
+export const OOT_USED_UP = {
+    fairy_bow: 'Fairy Bow with arrows',
+    slingshot: 'Slingshot with seeds',
+    bombs: 'Bombs in hand',
+    bombchu: 'Bombchu in hand',
+    deku_stick: 'Deku Sticks in hand',
+    deku_nut: 'Deku Nuts in hand',
+    magic_beans: 'Magic Beans in hand',
+};

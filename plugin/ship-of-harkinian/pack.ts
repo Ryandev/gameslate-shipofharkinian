@@ -11,6 +11,8 @@ import type {
 import { readCounter } from '@gameslate/sdk';
 import { chestItemRules } from '../zelda/chests.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';
+import { inHandItems, needsInHand } from '../zelda/in-hand.js';
+import { OOT_USED_UP } from './ids.js';
 import { DUNGEON_ITEMS_SET, FINISHED_SET, OOT_INF_TABLE_SET, ROOMS_ENTERED_SET, ootItemGetInf } from '../zelda/live.js';
 import { OOT_FOES_REFERENCE } from './foe-list.js';
 import { BEATEN_SET, WORLD_AREAS_SET } from './foe-records.js';
@@ -214,7 +216,7 @@ export const catalogue: Catalogue = withManual({
         { id: 'vanilla', label: 'Vanilla' },
         { id: 'randomizer', label: 'Randomizer', shuffled: true },
     ],
-    items: [...items, ...EQUIPMENT],
+    items: [...items, ...EQUIPMENT, ...inHandItems(OOT_USED_UP, [...items, ...EQUIPMENT])],
     counters,
     flagSets: [
         'gs',
@@ -236,7 +238,7 @@ export const catalogue: Catalogue = withManual({
     collectibles,
     reference,
     itemGuide: ITEM_SHEETS,
-    walkthrough: withStepPictures(walkthrough, STEP_PICTURES),
+    walkthrough: withStepPictures(needsInHand(walkthrough, OOT_USED_UP), STEP_PICTURES),
     chips,
     pinCategories: [{ id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' }],
     pinRules: [...MASTER_QUEST_PIN_RULES, ...chestItemRules(CHEST_ITEMS, AS_BUILT), ...ZELDA_ICON_RULES],

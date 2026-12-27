@@ -524,5 +524,8 @@
   A visit to one shop never hides behind the name of another not yet seen. _(the lead, 2026-12-27, after OOT-187)_
 - **OOT-189** A step's needs are as MM-200. Four errands told in a sentence, or not at all, are steps of their own: the diving
   game's Silver Scale before the letter in the lake; magic, from the first Great Fairy, and then Din's Fire before the Shadow Temple; and
-  the Fire Arrows before Ganon's Castle. Each is done too by what only comes after it, so nobody past it is sent back.
+  the Fire Arrows before Ganon's Castle. Each is passed by only once nothing ahead needs it: the Fire Arrows by the three
+  trials that take them, not by the bridge; Din's Fire by the Shadow Temple's end, not by the Hover Boots.
   _(the maintainer, 2026-12-27, as MM-200)_
+- **OOT-190** What is used up meets a step's need only with one or more left, as MM-201: in Ship of Harkinian. On the cartridge nothing
+  has shown where the counts are, so such a need reads as not tracked. _(the lead, 2026-12-27, after OOT-189)_

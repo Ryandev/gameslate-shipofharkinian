@@ -338,7 +338,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'bomb_bag',
                     title: 'Buy a Bomb Bag',
-                    text: 'The Bomb Shop in West Clock Town never closes. Its bag costs 50 rupees and comes with 20 bombs in it. You keep the bag for good. The big snowballs on the way north need a blast.',
+                    text: 'The Bomb Shop in West Clock Town never closes. Its bag costs 50 rupees and comes with 20 bombs in it. If the shop has a bigger bag instead, that one costs 90. You keep the bag for good. The big snowballs up north need a blast.',
                     /* the song keeps the bag, not what is in it */
                     done: { any: [has('bombs'), ENTERED_MOUNTAIN_VILLAGE, ...MOUNTAINS_KNOWN] },
                     locationId: 'bomb_shop',

@@ -58,6 +58,8 @@ describe('MM-147: the offsets of each 2 Ship 2 Harkinian build', () => {
         expect(probe.get('perm_chest')).toBe(0);
         expect(probe.get('count_cycleSceneFlags')).toBe(120);
         expect(probe.get('count_invItems')).toBe(48);
+        /* MM-201: s8 ammo[24], which the upgrades follow */
+        expect((probe.get('save_invUpgrades') ?? 0) - (probe.get('save_invAmmo') ?? 0)).toBe(24);
         expect(probe.get('count_weekEventReg')).toBe(100);
         expect(probe.get('width_saveType')).toBe(4);
         expect(probe.get('width_fileCompletedAt')).toBe(8);

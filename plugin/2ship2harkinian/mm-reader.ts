@@ -49,6 +49,7 @@ type SaveField =
     | 'equipsButtonItems'
     | 'equipsMask'
     | 'invItems'
+    | 'invAmmo'
     | 'invUpgrades'
     | 'invQuestItems'
     | 'invDungeonItems'
@@ -133,6 +134,8 @@ export interface MmLocation {
 }
 
 const INV_ITEM_SLOTS = 48;
+/* the first 24 places, the item screen's, have a count each (z64save.h: s8 ammo[24]) */
+const AMMO_SLOTS = 24;
 /* the whole of SaveInfo's u8 weekEventReg[100] (z64save.h) */
 const WEEK_EVENT_BYTES = 100;
 /* invStrayFairies[0..3] are the four temples'; [4] is Clock Town's fairy, counted outside them. */
@@ -446,6 +449,7 @@ function readSaveFields(b: MmBuild, s: Save) {
         invItems: Array.from({ length: INV_ITEM_SLOTS }, (_, i) =>
             head.readUInt8(b.save.invItems + i),
         ),
+        ammo: Array.from({ length: AMMO_SLOTS }, (_, i) => head.readInt8(b.save.invAmmo + i)),
         invUpgrades: h.u32(b.save.invUpgrades),
         owlActivationFlags: h.u16(b.save.owlActivationFlags),
         skullTokenCount: h.u32(b.save.skullTokenCount),

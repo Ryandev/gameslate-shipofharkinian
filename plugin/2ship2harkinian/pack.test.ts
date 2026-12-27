@@ -81,7 +81,7 @@ function emittableItemIds(): Set<string> {
     for (let i = 0; i < codes.length; i += 48) {
         const chunk = codes.slice(i, i + 48);
         const invItems = [...chunk, ...Array<number>(48 - chunk.length).fill(0xff)];
-        held(decodeTwoShipSnapshot(snapshot({ invItems }))).forEach(id => ids.add(id));
+        held(decodeTwoShipSnapshot(snapshot({ invItems, ammo: Array<number>(24).fill(1) }))).forEach(id => ids.add(id));
     }
     held(decodeTwoShipSnapshot(snapshot({ questItems: 0x01ffffff }))).forEach(id =>
         ids.add(id),

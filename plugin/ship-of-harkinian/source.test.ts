@@ -543,3 +543,22 @@ describe.each([
         expect(log).toEqual([line]);
     });
 });
+
+describe('OOT-190: how many are left of what is used up', () => {
+    const [BOMB_SLOT, BOMBS] = [2, 0x02];
+    it.each([
+        ['9.1.2', SOH_9_1_2],
+        ['9.3.3', SOH_9_3_3],
+    ])('%s: none left is not in hand, and the bag is still held', (_, buildId) => {
+        const held = [0, 3].map(left => {
+            const { mem, memory } = process64(buildId);
+            mem.fill(0xff, SAVE + O.save.invItems, SAVE + O.save.invItems + 24);
+            mem.fill(3 - left, SAVE + O.save.invAmmo, SAVE + O.save.invAmmo + 16);
+            mem[SAVE + O.save.invItems + BOMB_SLOT] = BOMBS;
+            mem[SAVE + O.save.invAmmo + BOMB_SLOT] = left;
+            const state = shipOfHarkinianPlugin.createSession(memory)?.poll();
+            return ['bombs', 'bombs_in_hand'].map(id => state?.inventory?.includes(id));
+        });
+        expect(held).toEqual([[true, false], [true, true]]);
+    });
+});

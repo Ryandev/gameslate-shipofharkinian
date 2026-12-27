@@ -136,6 +136,7 @@ describe("the OoT guide in Ganon's Castle", () => {
             'medallion_shadow',
             'medallion_spirit',
             'light_arrows',
+            'fire_arrows',
             'mirror_shield',
             'lens_of_truth',
             'hover_boots',

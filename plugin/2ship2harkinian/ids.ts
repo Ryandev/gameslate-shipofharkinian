@@ -236,3 +236,14 @@ export function dungeonIndexForScene(sceneId: number): number {
     if (sceneId === 0x16 || sceneId === 0x18 || sceneId === 0x36) return 3; // Stone Tower Temple
     return -1;
 }
+
+/** What is used up, with what a step's needs call having some (zelda/in-hand.ts). */
+export const MM_USED_UP = {
+    heros_bow: "Hero's Bow with arrows",
+    bombs: 'Bombs in hand',
+    bombchu: 'Bombchu in hand',
+    deku_stick: 'Deku Sticks in hand',
+    deku_nut: 'Deku Nuts in hand',
+    magic_beans: 'Magic Beans in hand',
+    powder_keg: 'Powder Keg in hand',
+};

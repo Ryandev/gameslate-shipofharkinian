@@ -207,3 +207,15 @@ describe('Ocarina of Time on the N64', () => {
         expect(ootN64Plugin.createSession(c.memory)?.poll()).toMatchObject({ position: null });
     });
 });
+
+describe('OOT-190: the cartridge, where nothing has shown where the counts are', () => {
+    it('says a bag is held, and not whether anything is in it', () => {
+        const c = console64();
+        startGameplay(c, S.Play_Main);
+        const items = c.phys(S.gSaveContext) + O.save.invItems;
+        c.ram.fill(0xff, items, items + 24);
+        c.ram[items + 2] = 0x02;
+        const state = ootN64Plugin.createSession(c.memory)?.poll();
+        expect([state?.inventory?.includes('bombs'), state?.inventory?.includes('bombs_in_hand'), state?.inventoryUnread]).toEqual([true, false, ['bombs_in_hand']]);
+    });
+});

@@ -472,6 +472,9 @@
 - **MM-200** What a step can't be done without is in its needs, or a step before it always gives it; one that is used up (bombs, a
   Deku Stick, a powder keg) is in its needs whoever gave it first. A thing its words name and its needs don't is on a list with
   why. An errand a player could reach the step without is a step of its own: a Bomb Bag, from the shop in West Clock Town, comes
-  before the ice in the north. It is done by the bag, which the Song of Time keeps, or by having been in the north, so nobody past it is
-  sent back. _(the maintainer, 2026-12-27: "it says you need only the heros bow, NOT the bombs & nowhere does it say to go to clock
+  before the ice in the north. It is done by the bag, which the Song of Time keeps, or by having been in the north, which a Blast Mask opens too, so nobody past it is
+  sent back; the later steps that take bombs list them. _(the maintainer, 2026-12-27: "it says you need only the heros bow, NOT the bombs & nowhere does it say to go to clock
   town to get bombs")_
+- **MM-201** What is used up (arrows, bombs, Bombchu, Deku Sticks and Nuts, Magic Beans, a Powder Keg) meets a step's need only with
+  one or more left. The Song of Time empties them and leaves each its place on the item screen, so the Items page and the Bomb Bag's own
+  step go by the place, as before. _(the lead, 2026-12-27, after MM-200)_

@@ -27,7 +27,8 @@ import { MM_ROOMS_READ_FLAG } from './foe-records.js';
 import { countHeartsFromPieces } from './heart-containers.js';
 import { keysFound } from './keys.js';
 import { fairiesHeldCounter, fairiesHereCounter, MM_TEMPLES } from './temples.js';
-import { dungeonIndexForScene, MM_ITEM_IDS, MM_NOTEBOOK_MET, MM_QUEST_BITS, MM_SCENE_IDS } from './ids.js';
+import { dungeonIndexForScene, MM_ITEM_IDS, MM_NOTEBOOK_MET, MM_QUEST_BITS, MM_SCENE_IDS, MM_USED_UP } from './ids.js';
+import { inHand } from '../zelda/in-hand.js';
 
 /** Every scene's flag words, by scene number: `switches` has two a scene. */
 export interface MmSceneFlags {
@@ -69,6 +70,8 @@ export interface TwoShipRawSnapshot {
     equipsMask: number;
     equippedBtn0: number;
     invItems: number[];
+    /** how many of what each of the first 24 places holds */
+    ammo?: number[];
     invUpgrades?: number;
     owlActivationFlags?: number;
     skullTokenCount?: number;
@@ -379,11 +382,13 @@ function cycleFields(snap: TwoShipRawSnapshot): Pick<GameState, 'difficulty' | '
 function saveFields(snap: TwoShipRawSnapshot): ZeldaSaveFields {
     const equipped = FORM_MASKS.get(snap.playerForm) ?? MM_ITEM_IDS[snap.equippedBtn0] ?? null;
     const items = inventoryFor(snap, equipped);
+    const some = inHand(MM_USED_UP, snap.invItems.map(raw => MM_ITEM_IDS[raw]), snap.ammo);
     const counters = countersFor(snap);
     return {
         counters,
         ...flagSetsFor(snap),
-        inventory: Array.from(items),
+        inventory: [...items, ...some.inventory],
+        ...(some.inventoryUnread.length > 0 ? { inventoryUnread: some.inventoryUnread } : {}),
         equipped,
         /* the Ocarina and the Remains are the registry's completedByItems: the sdk decides */
         objectives: {},

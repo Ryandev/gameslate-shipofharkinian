@@ -916,3 +916,39 @@ describe('MM-147: 2 Ship 2 Harkinian 5.0.1', () => {
         expect(reads).toBe(0);
     });
 });
+
+describe('MM-201: how many are left of what is used up', () => {
+    const BOMBS = 0x06;
+    const four = (byte: number) => ((byte << 24) | (byte << 16) | (byte << 8) | byte) >>> 0;
+    const { invItems, invAmmo } = TWOSHIP_OFFSETS_4_0_2.save;
+    /* bombs in places 4 to 7, `left` of them, and a different count in the places on both sides */
+    const words = (left: number) => ({ [invItems + 4]: four(BOMBS), [invAmmo]: four(9 - left), [invAmmo + 4]: four(left), [invAmmo + 8]: four(9 - left) });
+    const played = [
+        ['4.0.2', (left: number) => twoShipPlugin.createSession(memoryOf({ ...PC, words: words(left) }))],
+        [
+            '5.0.1',
+            (left: number) =>
+                twoShipPlugin.createSession(
+                    memoryOf({
+                        ...PC,
+                        words: words(left),
+                        offsets: TWOSHIP_OFFSETS_5_0_1,
+                        program: { buildId: '647eaa9b4de93af76a18450edb66256679dd949a', notes: TWOSHIP_ENEMY_HEALTH_5_0_1.notes },
+                    }),
+                ),
+        ],
+        [
+            'the cartridge',
+            (left: number) =>
+                mmN64Plugin.createSession(
+                    memoryOf({ ...N64, words: words(left), stateMain: { at: MM_N64_OFFSETS.play.stateMain, value: MM_N64_SYMBOLS.Play_Main } }),
+                ),
+        ],
+    ] as const;
+
+    it.each(played)('%s: none left is not in hand, and the bag is still held', (_, open) => {
+        const [none, some] = [0, 9].map(left => open(left)?.poll()?.inventory);
+        expect([none?.includes('bombs'), none?.includes('bombs_in_hand')]).toEqual([true, false]);
+        expect([some?.includes('bombs'), some?.includes('bombs_in_hand')]).toEqual([true, true]);
+    });
+});

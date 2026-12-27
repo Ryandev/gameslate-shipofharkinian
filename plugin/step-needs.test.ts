@@ -1,9 +1,13 @@
-import type { Walkthrough } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate, type Walkthrough } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue as mmCatalogue } from './2ship2harkinian/catalogue.js';
+import { item, merge, stateAfterSong, stateOf, swampDone, type Save } from './2ship2harkinian/fixtures/story.js';
+import { MM_USED_UP } from './2ship2harkinian/ids.js';
 import { walkthrough as mmWalkthrough } from './2ship2harkinian/walkthrough.js';
+import { OOT_USED_UP } from './ship-of-harkinian/ids.js';
 import { walkthrough as ootWalkthrough } from './ship-of-harkinian/catalogue/walkthrough.js';
 import { catalogue as ootCatalogue } from './ship-of-harkinian/pack.js';
+import { inHandId } from './zelda/in-hand.js';
 import { itemsNamed, leftUnsaid, namedOnly, neverGiven, stepsIn, type Reasons, type Words } from './zelda/step-needs-checks.js';
 
 /*
@@ -161,4 +165,49 @@ describe('OOT-189, MM-200: the words it looks for', () => {
         ['Show the scrub the Moon’s Tear', ['moons_tear']],
         ['A Fire Arrow melts it', ['heros_bow']],
     ])('%s', (text, items) => expect(itemsNamed(text, mmCatalogue.items, MM_WORDS)).toEqual(items));
+});
+
+describe('MM-201, OOT-190: a need is met with one or more left, not by the place on the item screen', () => {
+    const steps = mmCatalogue.walkthrough?.chapters.flatMap(c => c.steps) ?? [];
+    const lackingAt = (id: string, state: ReturnType<typeof stateOf>) => {
+        const step = steps.find(s => s.id === id);
+        expect(step?.needs?.length).toBeGreaterThan(0);
+        return (step?.needs ?? []).filter(has => evaluate({ has }, state, createEvaluationContext(mmCatalogue, state)) !== 'met');
+    };
+    const all: Save = merge(swampDone, ...['bombs', 'goron_mask', 'fire_arrows', 'powder_keg', 'magic_beans', 'deku_nut', 'deku_stick', 'gibdo_mask'].map(item), { mirrorShield: true });
+
+    it.each([
+        ['enter_mountains', ['heros_bow', 'bombs']],
+        ['snowhead_fire', ['heros_bow', 'bombs']],
+        ['eponas_song', ['powder_keg']],
+        ['mirror_shield', ['heros_bow', 'magic_beans', 'deku_nut', 'bombs']],
+        ['elegy', ['powder_keg']],
+        ['woodfall_bow', ['deku_stick']],
+    ])('%s: with everything held nothing is missing, and after the Song of Time what it emptied is', (id, emptied) => {
+        expect(lackingAt(id, stateOf(all))).toEqual([]);
+        expect(lackingAt(id, stateAfterSong(all))).toEqual(emptied.map(inHandId));
+    });
+
+    it('the Bomb Bag’s own step gives the price of either bag, and nothing of the thief', () => {
+        const text = steps.find(s => s.id === 'bomb_bag')?.text ?? '';
+        expect(text).toMatch(/50 rupees.*bigger bag.*90/);
+        expect(text).not.toMatch(/Sakon|thief|robb|stole/i);
+    });
+
+    it('the Bomb Bag’s own step stays done with the bag empty', () => {
+        const step = steps.find(s => s.id === 'bomb_bag');
+        const after = stateAfterSong(all);
+        expect(step?.done && evaluate(step.done, after, createEvaluationContext(mmCatalogue, after))).toBe('met');
+    });
+
+    it.each([
+        ['Majora’s Mask', mmCatalogue, MM_USED_UP],
+        ['Ocarina of Time', ootCatalogue, OOT_USED_UP],
+    ])('%s: every step asks for some of what is used up, and the Items page never does', (_, catalogue, usedUp) => {
+        const needs = new Set(catalogue.walkthrough?.chapters.flatMap(c => c.steps.flatMap(s => s.needs ?? [])));
+        const asked = Object.keys(usedUp).map(inHandId).filter(id => needs.has(id));
+        expect(asked.length).toBeGreaterThan(2);
+        expect(Object.keys(usedUp).filter(id => needs.has(id))).toEqual([]);
+        expect(JSON.stringify([catalogue.inventoryLayouts, catalogue.itemGuide, catalogue.collectibles])).not.toContain(inHandId(''));
+    });
 });

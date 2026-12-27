@@ -109,7 +109,7 @@ export interface OotEnemyHealth extends OotEnemyFields {
 }
 
 export interface OotBuild {
-    save: Record<SaveField, number>;
+    save: Record<SaveField, number> & { /** left out where nothing has shown where it is: the cartridge's */ invAmmo?: number };
     play: Record<PlayField, number>;
     actor: ActorLayout;
     /** gSaveContext is read in one block this long, covering every save field used */
@@ -132,6 +132,8 @@ export interface OotLocation {
 }
 
 export const INV_ITEM_SLOTS = 24;
+/* the first 16 places have a count each (z64save.h: s8 ammo[16]) */
+const AMMO_SLOTS = 16;
 export const EVENT_CHK_INF_WORDS = 14;
 export const GS_FLAG_WORDS = 6;
 export const ITEM_GET_INF_WORDS = 4;
@@ -412,6 +414,7 @@ function readSaveFields(b: OotBuild, save: Bytes, f: Fields) {
         gsTokens: f.s16(O.invGsTokens),
         equippedButton0: save.readUInt8(O.equipsButtonItems),
         invItems: words(i => save.readUInt8(i), O.invItems, INV_ITEM_SLOTS, 1),
+        ...(O.invAmmo === undefined ? {} : { ammo: words(i => save.readInt8(i), O.invAmmo, AMMO_SLOTS, 1) }),
         invEquipment: f.u16(O.invEquipment),
         bgsFlag: save.readUInt8(O.bgsFlag),
         gsFlags: words(f.u32, O.gsFlags, GS_FLAG_WORDS, 4),

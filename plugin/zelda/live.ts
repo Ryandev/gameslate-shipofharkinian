@@ -329,7 +329,7 @@ export const noSaveRead = (): Pick<GameState, 'objectives' | 'flags'> => ({
 /** The GameState fields a Zelda decoder reads from the player's save. */
 export type ZeldaSaveFields = Pick<
     GameState,
-    'counters' | 'flagSets' | 'inventory' | 'equipped' | 'objectives' | 'flags'
+    'counters' | 'flagSets' | 'inventory' | 'inventoryUnread' | 'equipped' | 'objectives' | 'flags'
 >;
 
 /* Not clamped to 0..1: a hacked save's health past its hearts is shown as the game holds it

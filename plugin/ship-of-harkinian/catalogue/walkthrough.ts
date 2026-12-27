@@ -39,6 +39,7 @@ const BRACELET = ['gorons_bracelet', 'silver_gauntlets', 'golden_gauntlets'].map
 const JABU_OPEN = any(JABU_FED, beenInside(JABU_JABU), { has: 'boomerang' }, { flag: 'jabu_clear' });
 const KING_ZORA_MOVED = any({ flag: 'king_zora_moved' }, JABU_OPEN);
 const BARRIER_DOWN = any({ flag: 'ganons_tower_barrier_dispelled' }, { flag: 'ganons_tower_boss_key' });
+const FIRE_ARROW_TRIALS = ['forest', 'spirit', 'shadow'].map(t => ({ flag: `${t}_trial_clear` }));
 const TRIALS = ['forest', 'water', 'spirit', 'shadow', 'fire', 'light'].map(t => ({ flag: `${t}_trial_clear` }));
 
 /*
@@ -522,7 +523,8 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     id: 'magic_meter',
                     title: 'Get magic from the mountain’s peak',
                     text: 'The Shadow Temple can’t be opened without magic. Climb to the top of Death Mountain, bomb the wall up there and play Zelda’s Lullaby on the crest inside.',
-                    done: any({ flag: 'magic_acquired' }, { has: 'dins_fire' }, { has: 'hover_boots' }),
+                    /* the fairy who gives the spell gives none before it (z_bg_dy_yoseizo.c) */
+                    done: any({ flag: 'magic_acquired' }, { has: 'dins_fire' }),
                     locationId: 'death_mountain_trail',
                     pinId: 'ex_5',
                     needs: ['bombs', 'song_lullaby'],
@@ -533,7 +535,8 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     revealWhen: GREAT_FAIRY_MET,
                     title: 'As a child: Din’s Fire',
                     text: 'On the road to Hyrule Castle, before the castle gate, bomb the boulder at the dead end. Crawl in and play Zelda’s Lullaby on the crest: this spell lights the Shadow Temple’s way in.',
-                    done: any({ has: 'dins_fire' }, { has: 'hover_boots' }),
+                    /* not the Hover Boots: a Fire Arrow can light the way in to them, but not to the boss key */
+                    done: { has: 'dins_fire' },
                     locationId: 'hyrule_castle',
                     pinId: 'ex_3',
                     needs: ['bombs', 'song_lullaby'],
@@ -627,8 +630,8 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     id: 'fire_arrows',
                     title: 'Shoot the sun for the Fire Arrows',
                     text: 'The castle’s trials need them. On the small island at Lake Hylia, over the Water Temple, stand by the stone at dawn and shoot an arrow at the rising sun.',
-                    /* nobody already over the bridge is sent back for them */
-                    done: { any: [{ has: 'fire_arrows' }, BRIDGE_BUILT, ...TRIALS, BARRIER_DOWN] },
+                    /* the bridge and three of the trials do without them: only these three done, or all, says they are no longer needed */
+                    done: any({ has: 'fire_arrows' }, { all: FIRE_ARROW_TRIALS }, BARRIER_DOWN),
                     locationId: 'lake_hylia',
                     pinId: 'sunrise_spot',
                     needs: ['fairy_bow'],

@@ -51,6 +51,8 @@ describe('OOT-29: the offsets of each Ship of Harkinian version', () => {
     it.each(builds)('$version: its arrays are as long as the reader takes them, inside what it reads', b => {
         const probe = probed(b.version);
         expect(probe.get('count_invItems')).toBe(INV_ITEM_SLOTS);
+        /* OOT-190: s8 ammo[16], which the equipment follows */
+        expect((probe.get('save_invEquipment') ?? 0) - (probe.get('save_invAmmo') ?? 0)).toBe(16);
         expect(probe.get('count_gsFlags')).toBe(GS_FLAG_WORDS);
         expect(probe.get('count_eventChkInf')).toBe(EVENT_CHK_INF_WORDS);
         expect(probe.get('count_itemGetInf')).toBe(ITEM_GET_INF_WORDS);

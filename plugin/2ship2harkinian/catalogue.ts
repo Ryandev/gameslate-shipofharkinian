@@ -23,7 +23,9 @@ import { MM_ANY_FOE_MET, MM_FOES_REFERENCE } from './foe-list.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { BOTTLE_SET } from './bottles.js';
+import { inHandItems, needsInHand } from '../zelda/in-hand.js';
 import { asMade, NOT_MOVED, placesAsMade } from '../zelda/moved.js';
+import { MM_USED_UP } from './ids.js';
 import { STORY_SECTION_ID } from '../zelda/manual.js';
 import { anyFound, anyNamed, foundOnes, withManual, type ManualPage } from '../zelda/manual-pages.js';
 import { onScreenPage } from '../zelda/on-screen-page.js';
@@ -636,7 +638,7 @@ export const catalogue: Catalogue = withManual({
     ],
     /* how to beat each enemy, on its card (foes.ts) */
     actorNotes: { file: 'notes/foes.json', reference: MM_FOES_REFERENCE },
-    items,
+    items: [...items, ...inHandItems(MM_USED_UP, items)],
     counters,
     flagSets: [
         'owls',
@@ -746,5 +748,5 @@ export const catalogue: Catalogue = withManual({
     chips,
     pinCategories: [{ id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' }],
     pinRules,
-    walkthrough: withStepPictures(walkthrough, STEP_PICTURES),
+    walkthrough: withStepPictures(needsInHand(walkthrough, MM_USED_UP), STEP_PICTURES),
 }, { logo: 'game_logo', sections: PAGES });

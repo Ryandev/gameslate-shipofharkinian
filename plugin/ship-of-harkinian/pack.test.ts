@@ -69,7 +69,7 @@ function emittableItemIds(): Set<string> {
     for (let i = 0; i < itemCodes.length; i += 24) {
         const chunk = itemCodes.slice(i, i + 24);
         const invItems = [...chunk, ...Array<number>(24 - chunk.length).fill(0xff)];
-        held(decodeSohSnapshot(snapshot({ invItems }))).forEach(id => ids.add(id));
+        held(decodeSohSnapshot(snapshot({ invItems, ammo: Array<number>(24).fill(1) }))).forEach(id => ids.add(id));
     }
     const allQuestBits = 0x00ffffff;
     for (const bgsFlag of [0, 1]) {

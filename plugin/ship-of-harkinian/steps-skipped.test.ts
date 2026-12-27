@@ -148,18 +148,32 @@ describe('OOT-179: what a player never fetched, or lost, holds no chapter open',
     });
 });
 
-describe('OOT-189: a step added later sends nobody back who is past it', () => {
+describe('OOT-189: an errand is passed by only once nothing ahead needs it', () => {
+    const missing = (id: string, items: readonly string[]) => lacking(without(saveBefore(id), [{ flag: 'magic_acquired' }]), items);
+
     it.each([
+        /* what comes after can't be had without it, or is past the last use of it */
         ['silver_scale', ['silver_scale'], 'king_zora'],
-        ['magic_meter', ['dins_fire'], 'bongo_bongo'],
-        ['dins_fire', ['dins_fire'], 'bongo_bongo'],
-        ['fire_arrows', ['fire_arrows'], 'forest_trial'],
-    ])('%s, without %j, at %s', (step, items, now) => {
-        const past = lacking(without(saveBefore(now), [{ flag: 'magic_acquired' }]), items);
+        ['magic_meter', [], 'hover_boots'],
+        ['dins_fire', ['dins_fire'], 'gerudo_card'],
+        ['fire_arrows', ['fire_arrows'], 'fire_trial'],
+        ['fire_arrows', ['fire_arrows'], 'tower'],
+    ])('%s, without %j, is over at %s', (step, items, now) => {
+        const past = missing(now, items);
         expect([statusOf(step, past), nextOf(past)]).toEqual(['done', now]);
-        /* and one who isn't past it is sent there */
-        expect(nextOf(lacking(saveBefore(step), items))).toBe(step);
     });
+
+    it.each([
+        /* the bridge and the other trials do without them */
+        ['fire_arrows', ['fire_arrows'], 'forest_trial'],
+        ['fire_arrows', ['fire_arrows'], 'water_trial'],
+        ['fire_arrows', ['fire_arrows'], 'spirit_trial'],
+        ['fire_arrows', ['fire_arrows'], 'shadow_trial'],
+        /* a Fire Arrow lights the way in as well, but the boss key takes the spell */
+        ['dins_fire', ['dins_fire'], 'bongo_bongo'],
+        ['silver_scale', ['silver_scale'], 'rutos_letter'],
+    ])('%s, without %j, is next at %s', (step, items, now) =>
+        expect(nextOf(lacking(saveBefore(now), items))).toBe(step));
 });
 
 describe('OOT-178: a wrapper from before these sets were read', () => {

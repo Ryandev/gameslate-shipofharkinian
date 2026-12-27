@@ -27,7 +27,8 @@ import {
 import { WORLD_MAP_READ_FLAG } from '../zelda/live.js';
 import { BEATEN_SET, FOES_COUNTED_FLAG, WORLD_AREAS_SET } from './foe-records.js';
 import { BOSS_DUNGEONS, findDungeonScene, HEART_CONTAINER_FLAG, HEARTS_AT_THE_START, lairScene } from './dungeons.js';
-import { OOT_ITEM_IDS, OOT_QUEST_BITS, OOT_SCENE_IDS } from './ids.js';
+import { OOT_ITEM_IDS, OOT_QUEST_BITS, OOT_SCENE_IDS, OOT_USED_UP } from './ids.js';
+import { inHand } from '../zelda/in-hand.js';
 
 /* What the memory source reads each tick, already split into plain fields (see source.ts). */
 export interface SohRawSnapshot {
@@ -55,6 +56,8 @@ export interface SohRawSnapshot {
     gsTokens: number;
     equippedButton0: number;
     invItems: number[];
+    /** builds that know where to look: how many of what each of the first 16 places holds */
+    ammo?: number[];
     invEquipment: number;
     /** Distinguishes Biggoron's Sword (1) from the Giant's Knife (0); both set equipment bit 0x0004. */
     bgsFlag?: number;
@@ -422,11 +425,13 @@ function locationFor(phase: GamePhase, sceneNum: number): string {
 function saveFields(snap: SohRawSnapshot): ZeldaSaveFields {
     const equipped = OOT_ITEM_IDS[snap.equippedButton0] ?? null;
     const items = inventoryFor(snap, equipped);
+    const some = inHand(OOT_USED_UP, snap.invItems.map(raw => OOT_ITEM_IDS[raw]), snap.ammo);
     const counters = countersFor(snap);
     return {
         counters,
         flagSets: buildFlagSets(snap),
-        inventory: Array.from(items),
+        inventory: [...items, ...some.inventory],
+        ...(some.inventoryUnread.length > 0 ? { inventoryUnread: some.inventoryUnread } : {}),
         equipped,
         /* the stones and medallions are the registry's completedByItems: the sdk decides */
         objectives: {},

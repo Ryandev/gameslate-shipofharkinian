@@ -63,6 +63,7 @@ function snapshotOf(s: Save): TwoShipRawSnapshot {
         strayFairies: 0,
         equipsMask: s.mirrorShield ? 0x21 : 0x11,
         invItems,
+        ammo: invItems.slice(0, 24).map(raw => (raw === 0xff ? 0 : 1)),
         questItems: (s.quest ?? []).reduce((acc, q) => acc | (1 << questBit(q)), 0) >>> 0,
         owlActivationFlags: (s.owls ?? []).reduce((acc, b) => acc | (1 << b), 0),
         dungeonItems: [0, 1, 2, 3].map(t => (s.bossKeys?.includes(t) ? 1 : 0)),
