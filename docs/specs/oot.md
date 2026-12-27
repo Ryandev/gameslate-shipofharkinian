@@ -466,3 +466,5 @@
   _(the lead, 2026-12-27)_
 - **OOT-175** The step into the Water Temple is ticked once Link has been in it; what its water takes is the next step's to tell.
   _(the lead, 2026-12-27: it stayed unticked with Next past it)_
+- **OOT-176** Only a Fire Keese's picture is on fire, in both games: a plain Keese and an Ice Keese have their own skin.
+  _(the lead, 2026-12-27: the plain and the burning one had one picture)_

@@ -1,5 +1,20 @@
 import type { ModelPick } from '../model.js';
 
+const PLAIN_OOT_KEESE = {
+    gFireKeeseBodyTex: 'gKeeseBodyTex',
+    gFireKeeseEarTex: 'gKeeseEarTex',
+    gFireKeeseEyeTex: 'gKeeseEyeTex',
+    gFireKeeseTalonTex: 'gKeeseTalonTex',
+    gFireKeeseWingTex: 'gKeeseWingTex',
+};
+const PLAIN_MM_KEESE = {
+    gFireKeeseBodyTex: 'gKeeseBodyTex',
+    gFireKeeseEarTex: 'gKeeseEarTex',
+    gFireKeeseEyeTex: 'gKeeseRedEyeTex',
+    gFireKeeseTalonTex: 'gKeeseTalonTex',
+    gFireKeeseWingTex: 'gKeeseWingTex',
+};
+
 /*
  * The Map tokens drawn as a person's Characters picture (OOT-24, MM-22): token slug → the
  * person's id in portraits.ts. Written by hand, apart from the tables it checks, so a token
@@ -84,6 +99,8 @@ export const OOT_TOKENS_NOT_THEIR_PROP: Readonly<Record<string, string>> = {
  * catches a pick that changes later, not one that was wrong. Look again before copying a new row.
  */
 export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: string, pick: ModelPick]>> = {
+    ice_keese: ['object_firefly', { instead: PLAIN_OOT_KEESE }],
+    keese: ['object_firefly', { instead: PLAIN_OOT_KEESE }],
     armos: ['object_am', { seen: 'whole' }],
     barinade: ['object_bv', { skel: 'gBarinadeBodySkel', anim: 'gBarinadeBodyAnim' }],
     beamos: ['object_vm', { seen: 'whole' }],
@@ -465,6 +482,8 @@ export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir:
 
 /** As OOT_TOKENS_DRAWN_WITH, for Majora's Mask (MM-22). */
 export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: string, pick: ModelPick]>> = {
+    ice_keese: ['object_firefly', { instead: PLAIN_MM_KEESE }],
+    keese: ['object_firefly', { instead: PLAIN_MM_KEESE }],
     anjus_mother: [
         'object_ah',
         {

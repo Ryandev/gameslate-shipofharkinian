@@ -81,6 +81,10 @@ describe('modelTriangles', () => {
         ]);
     });
 
+    it('OOT-176: draws the texture a pick names in place of the one a list does', () => {
+        expect([drawnFrom(8, { instead: { [EYES]: OTHER } }), drawnFrom(9, { instead: { [EYES]: OTHER } })]).toEqual([[OTHER], [MOUTH]]);
+    });
+
     it("MM-22: runs a pick's lists on from each other (a material, then its model), and limbs apart", () => {
         const res = resources({ [DL_A]: [...namedTexture, ...END], [DL_B]: [...LOAD_3, ...TRIANGLE, ...END] })(GREY);
         const calls = [DL_A, DL_B].map(dl => ({ dl, matrix: identity() }));

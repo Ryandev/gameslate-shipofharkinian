@@ -271,14 +271,15 @@ function missedColour({ env, combine }: DrawState): Triangle['missed'] {
     return env ? null : 'colour';
 }
 
-function triangle({ st, tris, tint }: Walk, w: number): void {
+function triangle({ st, tris, tint, model }: Walk, w: number): void {
     const [a, b, c] = [
         st.vbuf[((w >>> 16) & 0xff) >>> 1],
         st.vbuf[((w >>> 8) & 0xff) >>> 1],
         st.vbuf[(w & 0xff) >>> 1],
     ];
     if (!a || !b || !c) return;
-    const { tex, tlut, cms, cmt, scaleS, scaleT, uls, ult, tile, prim } = st;
+    const { tlut, cms, cmt, scaleS, scaleT, uls, ult, tile, prim } = st;
+    const tex = st.tex === null ? null : (model.instead?.[st.tex] ?? st.tex);
     tris.push({ v: [a, b, c], tex, tlut, cms, cmt, scaleS, scaleT, uls, ult, tile, prim, tint, ramp: rampOf(st), missed: missedColour(st) });
 }
 

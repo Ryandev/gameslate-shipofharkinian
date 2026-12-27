@@ -277,6 +277,8 @@ export interface ActorModel {
     mouthTex: string | null;
     /** the textures on other segments (`ModelPick.segments`) */
     segments?: Readonly<Record<number, string | undefined>>;
+    /** the texture drawn in place of one the lists name (`ModelPick.instead`), by path */
+    instead?: Readonly<Record<string, string | undefined>>;
     anyTex: string | null;
     tlut: string | null;
     /** a tall figure is framed from its lower end, not its head (`ModelPick.hangs`) */
@@ -356,6 +358,9 @@ export interface ModelPick {
     /** what the actor's Draw puts on a texture segment, by its number, where 8 isn't the eyes or 9
      * the mouth: Saria's 9 is her other eye and 0x0a her mouth */
     segments?: Readonly<Record<number, string>>;
+    /** textures drawn in place of others, by name: a list mixes two by a colour the actor's code sets, all of one or
+     * all of the other (a Keese's own and its flames), and the walk draws the first it loads */
+    instead?: Readonly<Record<string, string>>;
     /** the limbs' display lists the actor's Draw changes, by name: the paths drawn instead (another
      * sort's head; the limb's own and the hair PostLimbDraw adds), none for one it hides (a sword) */
     limbs?: Readonly<Record<string, readonly string[]>>;
@@ -434,6 +439,7 @@ function objectModel(base: O2rArchive, actor: ModelSource): ActorModel | null {
                 pickedFile({ objectDir, magic }, name, 'XETO'),
             ]),
         ),
+        instead: texturesInstead({ objectDir, magic }, actor.pick.instead),
         materials: Object.fromEntries(
             Object.entries(actor.pick.colours?.segments ?? {}).map(([segment, set]) => [
                 segment,
@@ -484,6 +490,15 @@ function pickedFile(
     const path = `objects/${object.objectDir}/${name}`;
     if (object.magic.get(path) !== kind) throw new Error(`${path} is no ${kind} in this archive`);
     return path;
+}
+
+function texturesInstead(object: Parameters<typeof pickedFile>[0], names: ModelPick['instead'] = {}): Record<string, string | undefined> {
+    const paths: Record<string, string | undefined> = {};
+    for (const [drawn, name] of Object.entries(names)) {
+        const path = pickedFile(object, drawn, 'XETO');
+        if (path !== undefined) paths[path] = pickedFile(object, name, 'XETO');
+    }
+    return paths;
 }
 
 /* the animation a pick names, in the model's own object or in the one the pick names */

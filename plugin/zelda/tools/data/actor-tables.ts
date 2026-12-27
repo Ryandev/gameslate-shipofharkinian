@@ -56,6 +56,16 @@ const AVEIL: ActorObject = [
  * (func_80AE067C and func_80AE089C of ovl_En_Poh) */
 const POE_FACE: Colour = { env: [255, 255, 210] };
 const LANTERN_GLOW: Colour = { env: [240, 205, 175] };
+
+/* a Keese's lists mix its own skin with its flames by the environment's alpha, all of one or all of the other
+ * (EnFirefly_Draw): only the Fire Keese burns */
+const UNLIT_KEESE = (eyes: string): Readonly<Record<string, string>> => ({
+    gFireKeeseBodyTex: 'gKeeseBodyTex',
+    gFireKeeseEarTex: 'gKeeseEarTex',
+    gFireKeeseEyeTex: eyes,
+    gFireKeeseTalonTex: 'gKeeseTalonTex',
+    gFireKeeseWingTex: 'gKeeseWingTex',
+});
 const FIELD_LANTERN = ['objects/object_po_field/gPoeFieldLanternDL', 'objects/object_po_field/gPoeFieldLanternTopDL'];
 
 export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
@@ -262,7 +272,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     happy_mask_salesman: asPictured('happy_mask_salesman'),
     /* masked, as in the temples: the woods' three wear none (EnPp_OverrideLimbDraw) */
     hiploop: ['object_pp', null, { skel: 'gHiploopSkel' }],
-    ice_keese: ['object_firefly', null],
+    ice_keese: ['object_firefly', null, { instead: UNLIT_KEESE('gKeeseRedEyeTex') }],
     igos_du_ikana: ['object_knight', null, { skel: 'gIgosSkel' }],
     /* the first of sIronKnuckleArmorType, with its helmet's and armour's sIronKnuckleArmorMarkings */
     iron_knuckle: [
@@ -328,7 +338,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     ],
     kamaro: asPictured('kamaro'),
     keaton: ['object_kitan', null],
-    keese: ['object_firefly', null],
+    keese: ['object_firefly', null, { instead: UNLIT_KEESE('gKeeseRedEyeTex') }],
     /* En_Trt; object_tru is Koume's (En_Tru). Both draw an eye on each of segments 8 and 9 */
     kotake: ['object_trt', null, { mouth: 'gKotakeEyeOpenTex', limbs: { gKotakeBroomDL: [] } }],
     /* En_Tru, in the Woods of Mystery; object_tro is her kiosk */
@@ -872,7 +882,6 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     dinolfos: ['object_zf', null, { skel: 'gZfDinolfosSkel' }],
     diving_zora: ['object_zo', null],
     dodongo: ['object_dodongo', null],
-    /* En_Firefly draws every Keese alike, but for the flame or frost around it */
     fire_keese: ['object_firefly', null],
     /* En_Fd loads object_fw; object_fd is Volvagia's */
     flare_dancer: ['object_fw', null, { skel: 'gFlareDancerSkel', anim: 'gFlareDancerGettingUpAnim' }],
@@ -982,7 +991,7 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     guay: ['object_crow', null],
     /* En_Heishi4 */
     hylian_soldier: ['object_sd', null, { anim: 'gEnHeishiIdleAnim' }],
-    ice_keese: ['object_firefly', null],
+    ice_keese: ['object_firefly', null, { instead: UNLIT_KEESE('gKeeseEyeTex') }],
     ingo: asPicturedOot('ingo'),
     /* not the armour breaking off Nabooru, nor its pieces */
     /* EnIk_OverrideLimbDrawEnemy: the skeleton holds Nabooru's helmet and head, which only she wears.
@@ -1019,7 +1028,7 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         },
     ],
     kaepora_gaebora: asPicturedOot('kaepora_gaebora'),
-    keese: ['object_firefly', null],
+    keese: ['object_firefly', null, { instead: UNLIT_KEESE('gKeeseEyeTex') }],
     /* Boss_Dodongo */
     king_dodongo: [
         'object_kingdodongo',

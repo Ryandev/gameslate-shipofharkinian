@@ -251,6 +251,8 @@ describe('pickedModel', () => {
         ['an animation named as the skeleton', { anim: 'gBSecondSkel' }, 'gBSecondSkel is no MNAO'],
         ['eyes that are no texture', { eyes: 'gAIdleAnim' }, 'gAIdleAnim is no XETO'],
         ['a mouth the object lacks', { mouth: 'gNoTex' }, 'gNoTex is no XETO'],
+        ['a texture in place of one the object lacks', { instead: { gNoTex: 'gFaceTex' } }, 'gNoTex is no XETO'],
+        ['one the object lacks in its place', { instead: { gFaceTex: 'gNoTex' } }, 'gNoTex is no XETO'],
     ])('refuses %s', (_, pick, message) => expect(() => picked(pick)).toThrow(message));
 
     it('poses with an animation from the other object a pick names, and refuses one it lacks (#3)', () => {
