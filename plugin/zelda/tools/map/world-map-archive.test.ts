@@ -3,6 +3,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { MM_NOT_ON_WORLD_MAP, MM_WORLD_MAP } from '../../../2ship2harkinian/world-map.js';
 import { OOT_NOT_ON_WORLD_MAP, OOT_WORLD_MAP } from '../../../ship-of-harkinian/world-map.js';
 import { worldAreaReached } from '../../../ship-of-harkinian/foe-records.js';
+import { joinedToLast } from '../../../testing/floor-transition.js';
 import { scenesOf, zeldaExtractor } from '../assets.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { ZeldaGame } from '../icons.js';
@@ -110,9 +111,9 @@ describe.each(GAMES)('OOT-182, MM-192: $game', ({ game, spec, not, start, ground
             expect(Object.fromEntries(astray.map(({ place, on }) => [place, on.join()]))).toEqual(others);
         });
 
-        it('every place with a map has the Whole map after its own, Link on the picture, but for those listed', () => {
+        it('every place with a map has the Whole map after its own, Link on the picture and the view left as it is, but for those listed', () => {
             const parts = extractor.listAssets(inputsOf(game), 'folder').assets.filter(a => a.id.startsWith('map.'));
-            const without: string[] = [];
+            const [without, joined, several]: [string[], string[], string[]] = [[], [], []];
             for (const { id } of parts) {
                 const location = extractor.buildAsset(id, inputsOf(game)).find(o => o.kind === 'location');
                 if (location?.kind !== 'location') throw new Error(`${id} has no map`);
@@ -127,7 +128,11 @@ describe.each(GAMES)('OOT-182, MM-192: $game', ({ game, spec, not, start, ground
                 expect(world.priority).toBe(Math.max(...layers.map(l => l.priority)));
                 const lost = actorsOf(location.id).filter(y => layers.length === 2 && !isOnFloor(y, layers[0], layers.length));
                 expect([location.id, lost]).toEqual([location.id, []]);
-                expect([location.id, actorsOf(location.id).filter(y => isOnFloor(y, world, layers.length))]).toEqual([location.id, []]);
+                /* beside several floors only its room keeps them off: heights there would make it a storey of theirs */
+                const onWorld = actorsOf(location.id).filter(y => layers.length === 2 && isOnFloor(y, world, layers.length));
+                expect([location.id, onWorld]).toEqual([location.id, []]);
+                joined.push(...joinedToLast(layers, location.location.map?.viewBox ?? [0, 0]).map(kind => `${location.id} ${kind}`));
+                if (layers.length > 2) several.push(location.id);
                 /* the middle of the place's own map, on the Whole map */
                 const [sx, , tx, , sz, ty] = layers[0]?.affine ?? [];
                 const middle = { x: (500 - (tx ?? 0)) / (sx ?? 1), y: 0, z: (495 - (ty ?? 0)) / (sz ?? 1), headingDeg: 0 };
@@ -135,6 +140,8 @@ describe.each(GAMES)('OOT-182, MM-192: $game', ({ game, spec, not, start, ground
                 expect([location.id, u > 0 && u < 1000 && v > 170 && v < 780]).toEqual([location.id, true]);
             }
             expect(without.sort()).toEqual(Object.keys(not).sort());
+            expect(several).toEqual(expect.arrayContaining(game === 'oot' ? ['deku_tree', 'jabu_jabu'] : ['deku_shrine']));
+            expect(joined).toEqual([]);
         }, ALL_MAPS_MS);
     });
 });

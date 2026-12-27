@@ -16,9 +16,11 @@ const SPOT_PX = 1;
 const FILLED = { w: 840, h: 790, u: 500, v: 495 };
 /**
  * A room no place has, and heights nothing is read at: the live people and enemies near Link are drawn on their own
- * floor, not heaped on this one. The room keeps off those in a room, the heights those in none. The app takes floors
- * whose heights don't meet for storeys only when both are drawn to one scale, which this never is (FILLED isn't
- * square). Both can go once the core keeps live actors off a shared floor.
+ * floor, not heaped on this one. The room keeps off those in a room, the heights those in none. The heights go only
+ * beside a place's one floor, which then says none itself: two floors with heights that don't meet are storeys to the
+ * app, and it zooms from one to the other to keep the scale (it takes scales as small as these for the same). So
+ * beside several floors the few people in no room are on this one too. Both can go once the Whole map is a shared
+ * floor (core #798), which takes no live actors.
  */
 export const NO_ROOM = 9999;
 export const NO_HEIGHTS: [number, number] = [2 * MAX_ABS_COORD, 2 * MAX_ABS_COORD + 1];
@@ -76,7 +78,6 @@ export function worldLayer(spec: WorldMapSpec, locationId: string, own: MapLayer
         name: WHOLE_MAP_NAME,
         priority: 0,
         rooms: [NO_ROOM],
-        yRange: NO_HEIGHTS,
         svg: `maps/${WHOLE_MAP}.svg`,
         affine,
         headingOffsetDeg: own.headingOffsetDeg,
@@ -99,9 +100,10 @@ export function withWorldLayer(spec: WorldMapSpec, locationId: string, location:
     /* a second floor turns on the app's sorting of floors by height, and a place's one floor has all there is in it: its
      * heights are only its ground's, half a tower's enemies are past them */
     const { yRange: _heights, ...whole } = first;
-    const own = others.length === 0 ? [{ ...whole, name: `${location.name} (Local map)` }] : [first, ...others];
+    const isOnlyFloor = others.length === 0;
+    const own = isOnlyFloor ? [{ ...whole, name: `${location.name} (Local map)` }] : [first, ...others];
     /* after them all: the first by priority is what opens where Link's room or place isn't known */
-    const last = { ...world, priority: own.reduce((most, l) => Math.max(most, l.priority), 0) + 1 };
+    const last = { ...world, ...(isOnlyFloor ? { yRange: NO_HEIGHTS } : {}), priority: own.reduce((most, l) => Math.max(most, l.priority), 0) + 1 };
     const reachedWhen = areaOf(spec, locationId)?.reached?.[locationId];
     return { ...location, ...(reachedWhen ? { reachedWhen } : {}), map: { ...location.map, layers: [...own, last] } };
 }

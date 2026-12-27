@@ -8,6 +8,7 @@ import { decodeSohSnapshot } from '../../ship-of-harkinian/decode.js';
 import { sohSnapshot } from '../../ship-of-harkinian/fixtures/snapshots.js';
 import { OOT_NOT_ON_WORLD_MAP, OOT_WORLD_MAP } from '../../ship-of-harkinian/world-map.js';
 import { catalogueOf } from '../../testing/file-kinds.js';
+import { joinedToLast } from '../../testing/floor-transition.js';
 import { MM_SCENES } from './data/mm-scenes.js';
 import { OOT_SCENES } from './data/oot-scenes.js';
 import type { RgbaImage } from './otex.js';
@@ -15,7 +16,7 @@ import type { Texture } from './resources.js';
 import { outlinesOf } from './world-map-outline.js';
 import { buildWorldMap, frameOf, hasWorldMap, withoutPaper } from './world-map-picture.js';
 import type { WorldMapSpec } from './world-map-spec.js';
-import { exploredWhen, goalId, withWorldLayer, worldLayer } from './world-map.js';
+import { exploredWhen, goalId, NO_HEIGHTS, withWorldLayer, worldLayer } from './world-map.js';
 
 /* OOT-180 to OOT-185 and MM-190 to MM-195: the Whole map, on a made-up world and by each game's own table */
 
@@ -190,13 +191,22 @@ describe('OOT-181, MM-191: the place’s own floors stay as they were', () => {
         expect(opened && isFloorWithheld('left', opened, oot(undefined))).toBe(false);
     });
 
-    it('is never drawn to one scale with the Whole map, which the app would take for a storey and zoom to', () => {
-        for (const spec of [OOT_WORLD_MAP, MM_WORLD_MAP]) {
+    it('changes to the Whole map and back with the view left as it is, from one floor or several', () => {
+        const [low, high]: [number, number][] = [[-500, 100], [400, 900]];
+        const floors = (n: number): MapLayer[] => [{ ...OWN, yRange: low }, { ...OWN, id: 'up', rooms: [1], priority: 0, yRange: high }].slice(0, n);
+        for (const spec of [SPEC, OOT_WORLD_MAP, MM_WORLD_MAP]) {
             for (const id of spec.areas.flatMap(a => a.places)) {
-                const [x, , , , z] = worldLayer(spec, id, OWN, nameOf)?.affine ?? [1, 0, 0, 0, 1];
-                expect(Math.abs(x / z - 1)).toBeGreaterThan(0.01);
+                for (const count of [1, 2]) {
+                    const { map } = withWorldLayer(spec, id, { name: 'Town', map: { viewBox: [1000, 950], hysteresisMs: 0, layers: floors(count) } }, nameOf);
+                    expect([id, map?.layers.length, joinedToLast(map?.layers ?? [], [1000, 950])]).toEqual([id, count + 1, []]);
+                }
             }
         }
+    });
+
+    it('has heights nobody is at beside one floor, so people in no room stay off it, and none beside a building’s', () => {
+        expect(one.layers.at(-1)?.yRange).toEqual(NO_HEIGHTS);
+        expect(two.layers.at(-1)).not.toHaveProperty('yRange');
     });
 });
 

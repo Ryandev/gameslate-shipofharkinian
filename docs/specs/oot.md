@@ -483,8 +483,9 @@
   files lack the picture or one of its clouds there is no Whole map, never half of one. _(the maintainer, 2026-12-27, of the trial's pictures: "looks good")_
 - **OOT-181** On it are the player's arrow, in the part of the picture he walks in or at its spot from inside a house, a cave or a
   dungeon; the names of the places reached; and where Next is. The people and enemies near Link are on his place's own map only,
-  and that map draws everyone it did before the Whole map was beside it. The Whole map is never what opens by
-  itself, whatever of Link's room or place isn't read. _(with OOT-180; the correctness review, 2026-12-27)_
+  but for one the game keeps in no room, in a place of several floors. That map draws everyone it did before the Whole map was
+  beside it. The Whole map is never what opens by itself, whatever of Link's room or place isn't read, and tapping it or going
+  back from it leaves the view as it is. _(with OOT-180; the correctness review, 2026-12-27)_
 - **OOT-182** Every place with a map is at one spot of the picture, a dungeon or a house at the place one goes in from, or is on
   the list of those that aren't, with why (`OOT_NOT_ON_WORLD_MAP`): the grottos and the fountains, each one scene for many places, and
   the two shops that move to Kakariko Village. The game's own number for each scene agrees. _(with OOT-180)_

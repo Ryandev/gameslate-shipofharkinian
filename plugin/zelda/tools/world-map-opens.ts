@@ -2,7 +2,7 @@ import type { MapLandmark, MapLayer } from '@gameslate/sdk';
 import { WORLD_MAP_READ_FLAG } from '../live.js';
 import { frameOf, WHOLE_MAP } from './world-map-picture.js';
 import type { WorldMapSpec } from './world-map-spec.js';
-import { exploredWhen, NO_HEIGHTS, NO_ROOM, WHOLE_MAP_NAME } from './world-map.js';
+import { exploredWhen, NO_ROOM, WHOLE_MAP_NAME } from './world-map.js';
 
 /*
  * The Whole map declared once for the game, its places opening their own maps, for a core with `sharedLayers`,
@@ -49,7 +49,6 @@ export function sharedWorldLayer(spec: WorldMapSpec, own: Pick<MapLayer, 'headin
         name: WHOLE_MAP_NAME,
         priority: 0,
         rooms: [NO_ROOM],
-        yRange: NO_HEIGHTS,
         svg: `maps/${WHOLE_MAP}.svg`,
         viewBox: [width * scale, height * scale],
         affine: [scale, 0, 0, 0, scale, 0],
