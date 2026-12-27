@@ -2,7 +2,8 @@ import { createEvaluationContext, findNextStep, getStepStatus, walkthroughReach,
 import { describe, expect, it } from 'vitest';
 import { FINISHED_SET, OOT_INF_TABLE_SET, ootEventChkInf, ootInfTable, ootSwitchSetBy, ROOMS_ENTERED_SET } from '../zelda/live.js';
 import { walkthrough } from './catalogue/walkthrough.js';
-import { saveBefore } from './fixtures/story.js';
+import { saveMeeting } from '../zelda/story-saves.js';
+import { readAndClear, saveBefore } from './fixtures/story.js';
 import { catalogue } from './pack.js';
 
 /*
@@ -100,12 +101,49 @@ describe('OOT-178: any one moment lost is made good by what follows it', () => {
 
     it('every step resting on a flag has a row, but a chapter’s boss and the last fight', () => {
         const rowed = new Set([...LOST.map(([id]) => id), ...ALSO_BY_HAND]);
-        const left = steps.filter(s => restsOnAFlag(s.done) && !rowed.has(s.id)).map(s => s.id);
+        /* a step's own way of being done: its chapter's end, which ticks it too (OOT-179), stands second */
+        const own = (chapter: { steps: typeof steps }) =>
+            chapter.steps.map((s, i) => ({ id: s.id, done: i < chapter.steps.length - 1 && s.done && 'any' in s.done ? s.done.any[0] : s.done }));
+        const left = walkthrough.chapters.flatMap(own).filter(s => restsOnAFlag(s.done) && !rowed.has(s.id)).map(s => s.id);
         expect(left).toEqual([
             /* the shield goes by Mido's row; the others are each closed by what the boss, Zelda or the tower gives, or by the place */
             'deku_shield', 'gohma', 'zeldas_letter', 'king_dodongo', 'barinade',
             'tower', 'ganondorf', 'escape', 'ganon',
         ]);
+    });
+});
+
+const lacking = (state: GameState, items: readonly string[]): GameState => ({ ...state, inventory: (state.inventory ?? []).filter(i => !items.includes(i)) });
+const openIn = (state: GameState) => steps.filter(s => statusOf(s.id, state) !== 'done').map(s => s.id);
+
+describe('OOT-179: what a player never fetched, or lost, holds no chapter open', () => {
+    it('all six medallions and no Zora Tunic: every chapter before Ganon’s Castle is finished', () => {
+        const castle = saveBefore('light_arrows');
+        const eaten = lacking(castle, ['zora_tunic', 'goron_tunic', 'deku_shield']);
+        expect(lacking(castle, ['zora_tunic']).inventory).not.toContain('zora_tunic');
+        for (const state of [castle, lacking(castle, ['zora_tunic']), eaten]) {
+            const before = steps.slice(0, at('light_arrows')).map(s => s.id);
+            expect([openIn(state).filter(id => before.includes(id)), nextOf(state)]).toEqual([[], 'light_arrows']);
+        }
+    });
+
+    it('what the temple gives passes by the tunic and the boots, and what comes before it does not', () => {
+        const rows = [['goron_tunic', 'megaton_hammer', 'fairy_bow'], ['zora_tunic', 'longshot', 'iron_boots'], ['iron_boots', 'longshot', 'zora_tunic']] as const;
+        for (const [step, by, notBy] of rows) {
+            const fresh = saveBefore('kokiri_sword');
+            expect([by, notBy].map(i => [i, statusOf(step, { ...fresh, inventory: [i] })])).toEqual([[by, 'done'], [notBy, 'not_done']]);
+        }
+    });
+
+    it('a chapter’s end closes every step in it, and none of the next chapter’s', () => {
+        walkthrough.chapters.forEach((c, i) => {
+            const end = c.steps.at(-1)?.done;
+            if (!end) throw new Error(`no end in ${c.id}`);
+            const state = saveMeeting([end], Object.keys(saveBefore('kokiri_sword').flags), readAndClear());
+            expect([c.id, c.steps.filter(s => statusOf(s.id, state) !== 'done').map(s => s.id)]).toEqual([c.id, []]);
+            const next = walkthrough.chapters[i + 1]?.steps.at(-1);
+            if (next) expect([next.id, statusOf(next.id, state)]).toEqual([next.id, 'not_done']);
+        });
     });
 });
 

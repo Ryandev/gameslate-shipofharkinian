@@ -1,4 +1,5 @@
 import { guard, type Condition, type Walkthrough } from '@gameslate/sdk';
+import { closedByTheirEnds } from '../zelda/chapter-ends.js';
 import { DUNGEON_ITEMS_SET, FINISHED, mmSavedSwitchSetBy, mmWeekEvent } from '../zelda/live.js';
 
 /*
@@ -94,7 +95,7 @@ const PINNACLE_EGGS_BOTTLED = switches(0x25, [0x0a, 0x0b, 0x0c]);
 /* the red gem's switch, on while the tower is upside down (ObjWturn) */
 const TOWER_TURNED = mmSavedSwitchSetBy(0x58, 0x14);
 
-export const walkthrough: Walkthrough = {
+export const walkthrough: Walkthrough = closedByTheirEnds({
     chapters: [
         {
             id: 'first_three_days',
@@ -769,7 +770,7 @@ export const walkthrough: Walkthrough = {
             ],
         },
     ],
-};
+});
 
 /** When a chapter may be named: a side quest that begins in it is named with it (MM-95). */
 export function getChapterReveal(id: string): Condition {

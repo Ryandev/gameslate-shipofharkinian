@@ -1,4 +1,5 @@
 import type { Condition, Walkthrough } from '@gameslate/sdk';
+import { closedByTheirEnds } from '../../zelda/chapter-ends.js';
 import { ootEventChkInf, ootInfTable, ootSwitchSetBy } from '../../zelda/live.js';
 import { AT_THE_COLLAPSE, beenInside, bossMet, GANON_BEATEN, SAGES_AWAKE, TIME_SKIPPED } from './reveals.js';
 
@@ -48,7 +49,7 @@ const TRIALS = ['forest', 'water', 'spirit', 'shadow', 'fire', 'light'].map(t =>
  * keep is told in the step that it does. Only Ganondorf and the escape go by the place, as the save sends Link
  * back before them.
  */
-export const walkthrough: Walkthrough = {
+export const walkthrough: Walkthrough = closedByTheirEnds({
     chapters: [
         {
             id: 'kokiri_forest',
@@ -387,10 +388,11 @@ export const walkthrough: Walkthrough = {
             locationId: 'fire_temple',
             steps: [
                 {
+                    /* it can be done without, and a Like Like eats it: what the temple gives passes it by (OOT-179) */
                     id: 'goron_tunic',
                     title: 'Get the Goron Tunic',
                     text: 'Goron City is empty but for one rolling Goron: stop him with a bomb. He is Darunia’s son, and gives you the tunic.',
-                    done: { has: 'goron_tunic' },
+                    done: any({ has: 'goron_tunic' }, { has: 'megaton_hammer' }),
                     needs: ['bombs'],
                 },
                 {
@@ -432,7 +434,7 @@ export const walkthrough: Walkthrough = {
                     id: 'iron_boots',
                     title: 'Brave the Ice Cavern',
                     text: 'Cross the ice floes of Zora’s Fountain. Fill a bottle with Blue Fire to melt red ice. Sheik and the Iron Boots wait at the end.',
-                    done: { has: 'iron_boots' },
+                    done: any({ has: 'iron_boots' }, { has: 'longshot' }),
                     pinId: 'chest_2',
                     locationId: 'ice_cavern',
                     needs: ['bottle'],
@@ -441,7 +443,7 @@ export const walkthrough: Walkthrough = {
                     id: 'zora_tunic',
                     title: 'Thaw King Zora',
                     text: 'Pour Blue Fire on his ice and he gives you the Zora Tunic, for breathing underwater.',
-                    done: { has: 'zora_tunic' },
+                    done: any({ has: 'zora_tunic' }, { has: 'longshot' }),
                     locationId: 'zoras_domain',
                     pinId: 'act_r0_1',
                 },
@@ -692,4 +694,4 @@ export const walkthrough: Walkthrough = {
             ],
         },
     ],
-};
+});

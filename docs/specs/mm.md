@@ -442,3 +442,5 @@
   (2 Ship 2 Harkinian); the cartridge keeps no note of it. Next goes through the steps in order, and stops there. _(the lead, 2026-12-27: steps stayed open for ever)_
 - **MM-189** A step whose moment is passed by is ticked by what comes after it, as OOT-178: fewer Zora eggs asked for, the intro and
   first three days skipped, a statue left unstruck. What the Song of Time wipes still comes back after it. _(the lead, 2026-12-27)_
+- **MM-190** A chapter's last step ticks all before it, as OOT-179: with a temple's remains held, nothing on the way to it stays open.
+  _(the lead, 2026-12-27)_

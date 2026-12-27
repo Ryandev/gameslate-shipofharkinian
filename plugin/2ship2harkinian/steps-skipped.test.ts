@@ -90,6 +90,25 @@ describe('MM-189: any one moment lost is made good by what follows it', () => {
     });
 });
 
+describe('MM-190: what a player never fetched holds no chapter open', () => {
+    /* the save as each chapter ends: what its last step rests on, that night and after the Song of Time once the remains are held */
+    it('a chapter’s end closes every step in it', () => {
+        for (const c of walkthrough.chapters) {
+            const end = c.steps.at(-1);
+            const save = ROWS.find(r => r.id === end?.id)?.on[0];
+            if (!save) throw new Error(`no end in ${c.id}`);
+            expect([c.id, c.steps.filter(s => statusOf(s.id, stateOf(save)) !== 'done').map(s => s.id)]).toEqual([c.id, []]);
+        }
+    });
+
+    it('the four remains alone: every temple and the way to it is finished, and stays so', () => {
+        const remains: Save = { quest: ['remains_odolwa', 'remains_goht', 'remains_gyorg', 'remains_twinmold'] };
+        const ways = ['to_the_swamp', 'swamp_temple', 'mountain_temple', 'to_the_mountains', 'sea_temple', 'to_the_sea', 'tower_temple', 'to_the_canyon'];
+        const open = walkthrough.chapters.filter(c => ways.includes(c.id)).flatMap(c => c.steps).filter(s => statusOf(s.id, stateAfterSong(remains)) !== 'done');
+        expect(open.map(s => s.id)).toEqual([]);
+    });
+});
+
 describe('MM-189: a wrapper from before the port’s note of the last fight was read', () => {
     const older = (state: GameState): GameState => {
         const { [FINISHED_SET]: _finished, ...flagSets } = state.flagSets ?? {};

@@ -475,3 +475,6 @@
 - **OOT-178** A step whose moment a setting of the port's passes by is ticked by what comes after it: Next never goes back to a step
   behind the player. With the fish for Jabu-Jabu skipped, being inside him does; with the waterfall open for good, the way into
   Zora's Domain. _(the lead, 2026-12-27, from a review: both stayed open)_
+- **OOT-179** A step resting on a thing a player can do without, lose or use up (a tunic, a shield) holds no chapter open: the chapter's
+  last step ticks all before it, and the Longshot the Zora Tunic and the Iron Boots, the Megaton Hammer the Goron Tunic.
+  _(the maintainer, 2026-12-27: the Ice Cavern's was the one chapter with no picture, all six medallions won and no Zora Tunic)_
