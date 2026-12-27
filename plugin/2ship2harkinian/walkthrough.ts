@@ -12,7 +12,10 @@ import { DUNGEON_ITEMS_SET, mmSavedSwitchSetBy, mmWeekEvent } from '../zelda/liv
  *    one of `later`, which the song keeps, says the player never has to do it again.
  * A temple's last two steps are the way to its boss and the fight. The way is done by standing in the
  * lair (or holding the remains), so Next draws the fight, with the boss's picture, only to somebody
- * who has met him (MM-184); out of the lair again, it is the way once more.
+ * who has met him (MM-184); out of the lair again, it is the way once more, so its words must be true for
+ * somebody who has walked it before: the temple keeps its switches until the song (Play_SaveCycleSceneFlags),
+ * and Great Bay's last red valve and its yellow one turn back when pushed again (BgDblueMovebg's two-way
+ * switches 0x36 and 0x33). The way has the id the one step had, so a Reveal kept from then shows no boss.
  * What is kept: `sPersistentCycleWeekEventRegs` and `Sram_SaveEndOfCycle` (zeldaret/mm,
  * z_sram_NES.c). A chapter ends on the step that puts it behind the player (`findNextStep`).
  */
@@ -289,15 +292,15 @@ export const walkthrough: Walkthrough = {
                     pinId: 'chest_30',
                 },
                 {
-                    id: 'woodfall_boss_door',
-                    title: 'Open the way to the boss',
-                    text: 'In the main hall, shoot an arrow through the lit torch at the one on the turning platform: the water clears. From that platform, light the torch by the north door the same way. Beyond it, glide over the pillars to the big door.',
+                    id: 'woodfall_boss',
+                    title: 'Reach the boss’s door',
+                    text: 'If the main hall’s water is still poisoned, shoot an arrow through the lit torch at the one on the turning platform: the water clears. If the torch by the north door is out, light it the same way from that platform. Beyond the door, glide over the pillars to the big door.',
                     done: thisCycle(at('odolwas_lair'), ODOLWA),
                     needs: ['boss_key', 'heros_bow', 'deku_mask'],
                     pinId: 'ex_2',
                 },
                 {
-                    id: 'woodfall_boss',
+                    id: 'woodfall_boss_fight',
                     title: 'Beat the temple’s boss',
                     text: 'Stun the boss with arrows, or drop Deku Nuts from the air, and strike while it is down.',
                     done: ODOLWA,
@@ -399,7 +402,7 @@ export const walkthrough: Walkthrough = {
                     pinId: 'chest_30',
                 },
                 {
-                    id: 'snowhead_boss_door',
+                    id: 'snowhead_boss',
                     title: 'Roll to the boss’s door',
                     text: 'The big door is over the gap at the top of the hall’s south stairs: a Goron at full roll clears it.',
                     done: thisCycle(at('gohts_lair'), GOHT),
@@ -407,7 +410,7 @@ export const walkthrough: Walkthrough = {
                     pinId: 'ex_2',
                 },
                 {
-                    id: 'snowhead_boss',
+                    id: 'snowhead_boss_fight',
                     title: 'Beat the temple’s boss',
                     text: 'The boss is frozen until a Fire Arrow hits it. Then it runs laps: keep pace, ram its legs until it drops, and strike. Rolling burns magic, and the green jars along the track refill it.',
                     done: GOHT,
@@ -535,15 +538,15 @@ export const walkthrough: Walkthrough = {
                     pinId: 'chest_30',
                 },
                 {
-                    id: 'great_bay_boss_door',
-                    title: 'Turn the water the other way',
-                    text: 'In the waterwheel room, turn the last red valve, then shut the yellow one at the surface: the whirlpool now runs the other way. Three green valves are left: through the north door, past the seesaws, and up the pipe at the end of the all-green tunnel. The last sends up a jet to the big door.',
+                    id: 'great_bay_boss',
+                    title: 'Reach the boss’s door',
+                    text: 'If the whirlpool still runs the way it did when you first came, turn the last red valve in the waterwheel room, then the yellow one at the surface. Once it runs the other way, leave both alone: another push turns them back. Then come the three green valves: through the north door, past the seesaws, and up the pipe at the end of the all-green tunnel. The last sends up a jet to the big door.',
                     done: thisCycle(at('gyorgs_lair'), GYORG),
                     needs: ['boss_key', 'ice_arrows', 'fire_arrows', 'zora_mask', 'hookshot'],
                     pinId: 'ex_2',
                 },
                 {
-                    id: 'great_bay_boss',
+                    id: 'great_bay_boss_fight',
                     title: 'Beat the temple’s boss',
                     text: 'Shoot the fish from the platform, then dive as a Zora and ram it with the electric shield while it is stunned.',
                     done: GYORG,
@@ -682,16 +685,16 @@ export const walkthrough: Walkthrough = {
                     pinId: 'chest_26',
                 },
                 {
-                    id: 'stone_tower_boss_door',
+                    id: 'stone_tower_boss',
                     title: 'Hook your way up to the boss',
-                    text: 'Above the entrance hall, past the bridge where the mask was, hit the crystal switch with the Hookshot and hook the chest that appears to get up to the big door. Jump into the pit.',
+                    text: 'Above the entrance hall, past the bridge where the mask was, hook the chest that hangs there to get up to the big door. If there is none yet, hit the crystal switch with the Hookshot and it appears. Jump into the pit.',
                     done: thisCycle(at('twinmolds_lair'), TWINMOLD),
                     locationId: 'stone_tower_temple_inverted',
                     needs: ['boss_key', 'hookshot'],
                     pinId: 'ex_2',
                 },
                 {
-                    id: 'stone_tower_boss',
+                    id: 'stone_tower_boss_fight',
                     title: 'Beat the temple’s boss',
                     text: 'The Giant’s Mask makes you huge: swing at heads and tails. It eats magic: break the ruins for more, or shoot from the platform in the middle.',
                     done: TWINMOLD,

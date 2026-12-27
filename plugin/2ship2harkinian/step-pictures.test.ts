@@ -88,6 +88,18 @@ describe('MM-184: a temple done shows its boss, and nobody sees him sooner', () 
         expect([nextIn({ ...outside, locationId: lair })?.id, bossesOn(fight.id)]).toEqual([fight.id, [boss]]);
     });
 
+    /* Reveal is kept by the step's id, and 0.8.37 had one step here, by these */
+    it.each(['woodfall_boss', 'snowhead_boss', 'great_bay_boss', 'stone_tower_boss'])('a Reveal of the old %s shows no boss', id => {
+        expect([steps.some(s => s.id === id), bossesOn(id)]).toEqual([true, []]);
+    });
+
+    /* both valves turn back when pushed again, and hold while Link is out of the temple */
+    it('sends nobody to a valve already turned', () => {
+        const way = steps.find(s => s.id === 'great_bay_boss');
+        expect(way?.text).toMatch(/^If the whirlpool still runs the way it did/);
+        expect(way?.text).toContain('leave both alone');
+    });
+
     /* Next draws its picture at once at the default level, whatever the step's title */
     it('Next never shows a boss before his pin would name him, at any stage and in any place', () => {
         const named = walkthrough.chapters.flatMap(c => [c.locationId, ...c.steps.map(s => s.locationId)]);
