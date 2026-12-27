@@ -14,7 +14,7 @@ import {
     WORLD_MAP_READ_FLAG,
 } from '../zelda/live.js';
 import { failReadsInTurn } from '../zelda/failed-reads.js';
-import { MM_REGIONS, mmCloudsLifted, mmRegionVisited, type MmRegion } from './data/world-map-record.js';
+import { isMmRegion, MM_REGIONS, mmCloudsLifted, mmRegionVisited } from './data/world-map-record.js';
 import { fakeNotes, type FakeNote } from '../zelda/fake-notes.js';
 import { readWeekEventReg } from './mm-reader.js';
 import {
@@ -35,7 +35,6 @@ import { mmN64Plugin } from './source-n64.js';
  */
 
 const RAM_BYTES = 8 * 1024 * 1024;
-const isRegion = (id: string): id is MmRegion => Object.hasOwn(MM_REGIONS, id);
 const TWOSHIP_4_0_2 = '6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86';
 
 /** flag words to write: a scene's saved entry, and the live scene's own */
@@ -311,7 +310,7 @@ describe("Majora's Mask builds", () => {
         const state = session()?.poll();
         if (!state) throw new Error('no state');
         expect(state.flags?.[WORLD_MAP_READ_FLAG]).toBe(true);
-        const regions = Object.keys(MM_REGIONS).filter(isRegion);
+        const regions = Object.keys(MM_REGIONS).filter(isMmRegion);
         expect(regions.filter(r => evaluate(mmRegionVisited(r), state) !== 'unmet')).toEqual(['stone_tower']);
         const clouds = Array.from({ length: 15 }, (__, bit) => bit);
         expect(clouds.filter(bit => evaluate(mmCloudsLifted(1 << bit), state) !== 'unmet')).toEqual([8]);

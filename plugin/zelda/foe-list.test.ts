@@ -361,6 +361,12 @@ describe('OOT-138: an enemy is named once Link has been where it lives, or by th
         expect(page(cartridge({ sceneNum: 0 }))).toBe('unmet');
     });
 
+    it('names nobody on a cartridge by the areas reached, which it does read, for it counts none beaten', () => {
+        const been = cartridge({ worldAreas: 0xffffffff });
+        expect(namedOn(OOT, been)).toEqual(namedOn(OOT, cartridge()));
+        expect(page(been)).toBe('unmet');
+    });
+
     it('names what nothing beats once Link has been where it is', () => {
         const gate = gateOf(OOT, 'Muscle Block', 'jabu_jabu');
         const been = (scene: number) => soh({ roomsEntered: Array.from({ length: SCENES }, (_, s) => (s === scene ? 1 << 9 : 0)) });

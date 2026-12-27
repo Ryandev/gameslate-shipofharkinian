@@ -95,7 +95,8 @@ export const MIN_HEAP_POINTER = 0x10000n;
 /* Bytes of the player actor read for position, rotation and room. */
 const PLAYER_ACTOR_BYTES = 0xe0;
 /* World coordinates are s16-range; anything beyond is a garbage read. */
-const MAX_ABS_COORD = 32760;
+/** What a live actor's or Link's place is read below; past it is garbage. */
+export const MAX_ABS_COORD = 32760;
 const U16_TURN = 65536;
 const MAX_ACTORS = 32;
 const ENEMY_LIST_STEPS = 32;

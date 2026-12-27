@@ -23,6 +23,7 @@ export const MM_REGIONS = {
     stone_tower: 10,
 } as const;
 export type MmRegion = keyof typeof MM_REGIONS;
+export const isMmRegion = (id: string): id is MmRegion => Object.hasOwn(MM_REGIONS, id);
 
 export const mmRegionVisited = (region: MmRegion): Condition => {
     const bit = MM_REGIONS[region];

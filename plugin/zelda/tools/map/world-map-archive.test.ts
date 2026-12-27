@@ -1,23 +1,53 @@
-import { isValidAssetOutput, LocationMetaSchema, worldToMapPoint } from '@gameslate/sdk';
+import { isValidAssetOutput, LocationMetaSchema, worldToMapPoint, type Condition, type MapLayer } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { MM_NOT_ON_WORLD_MAP, MM_WORLD_MAP } from '../../../2ship2harkinian/world-map.js';
 import { OOT_NOT_ON_WORLD_MAP, OOT_WORLD_MAP } from '../../../ship-of-harkinian/world-map.js';
 import { worldAreaReached } from '../../../ship-of-harkinian/foe-records.js';
-import { zeldaExtractor } from '../assets.js';
+import { scenesOf, zeldaExtractor } from '../assets.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { ZeldaGame } from '../icons.js';
 import { sceneDir } from '../scene.js';
 import { cellId, frameOf } from '../world-map-picture.js';
+import type { Spot } from '../world-map-spec.js';
 import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-files.js';
 import { readSceneCommands } from './scene-commands.js';
+import { readSceneData } from './scene-data.js';
 
 /* The Whole map over the player's own archives (local tier, never committed): ZELDA_OOT_O2R / ZELDA_MM_O2R. */
 
 afterAll(closeArchives);
 
+/* the place each cloud's ground is lifted by, cloud by cloud (`grounds`), and the places whose spot is on another's
+ * (`others`): the game has no cloud of their own for most, and the graveyard's point is under Clock Town's cloud, the
+ * denser of the two there */
+const liftedBy = (when: Condition) =>
+    OOT_WORLD_MAP.areas.find(a => Object.values(a.reached ?? {}).some(c => JSON.stringify(c) === JSON.stringify(when)))?.places[0] ?? '';
 const GAMES = [
-    { game: 'oot' as const, spec: OOT_WORLD_MAP, not: OOT_NOT_ON_WORLD_MAP, start: ['start'] },
-    { game: 'mm' as const, spec: MM_WORLD_MAP, not: MM_NOT_ON_WORLD_MAP, start: [] },
+    {
+        game: 'oot' as const,
+        spec: OOT_WORLD_MAP,
+        not: OOT_NOT_ON_WORLD_MAP,
+        start: ['start'],
+        grounds: OOT_WORLD_MAP.fog.flatMap(f => f.ground.map(g => liftedBy(g.liftedWhen))),
+        others: { lost_woods: 'sacred_forest_meadow', haunted_wasteland: 'desert_colossus', death_mountain_crater: 'death_mountain_trail' },
+    },
+    {
+        game: 'mm' as const,
+        spec: MM_WORLD_MAP,
+        not: MM_NOT_ON_WORLD_MAP,
+        start: [],
+        grounds: [
+            'south_clock_town', 'southern_swamp', 'deku_palace', 'mountain_village', 'goron_village', 'romani_ranch', 'great_bay_coast',
+            'zora_hall', 'ikana_graveyard', 'ikana_canyon', 'stone_tower',
+        ],
+        others: {
+            milk_road: 'south_clock_town,romani_ranch',
+            woodfall: 'southern_swamp',
+            snowhead: 'mountain_village',
+            zora_cape: 'zora_hall',
+            ikana_graveyard: 'south_clock_town',
+        },
+    },
 ];
 const inputsOf = (game: ZeldaGame) => [archiveInput(ARCHIVES[game] ?? '')];
 /* a map for every place of the game */
@@ -32,11 +62,38 @@ function isInPath(path: string, x: number, y: number): boolean {
     }, within), false);
 }
 
-describe.each(GAMES)('OOT-182, MM-192: $game', ({ game, spec, not, start }) => {
+/* the app's own rule for an actor in no room it knows (withinFloorHeight, packages/web/src/map/liveActors.ts in the
+ * core), which the sdk doesn't export */
+function isOnFloor(y: number, floor: MapLayer | undefined, floorCount: number): boolean {
+    if (!floor?.yRange || floorCount <= 1) return true;
+    const [low, high] = floor.yRange;
+    const margin = Math.max(4, (high - low) * 0.2);
+    return y >= low - margin && y <= high + margin;
+}
+
+describe.each(GAMES)('OOT-182, MM-192: $game', ({ game, spec, not, start, grounds, others }) => {
     describe.runIf(ARCHIVES[game])('from its archive', () => {
         const extractor = zeldaExtractor(game, spec);
+        const plain = zeldaExtractor(game);
+        /* the height of everything the place's rooms list, in every setup Link walks in */
+        let base: ReturnType<typeof openArchive> | undefined;
+        const actorsOf = (id: string): number[] => {
+            base ??= openArchive(ARCHIVES[game] ?? '');
+            const data = readSceneData(base, game, scenesOf(game).find(s => s.id === id)?.scene ?? '');
+            if (!data) throw new Error(`no scene for ${id}`);
+            return [data.actors, data.otherSetupActors].flatMap(rooms => [...rooms.values()].flat().map(a => a.y));
+        };
 
-        it('draws ground for every cloud, and each region’s own spot is on its own', () => {
+        it('has places whose one floor would lose somebody by its ground’s heights, so the check below can fail', () => {
+            const lose = scenesOf(game).filter(({ id }) => {
+                const built = plain.buildAsset(`map.${id}`, inputsOf(game)).find(o => o.kind === 'location');
+                const floors = built?.kind === 'location' ? (built.location.map?.layers ?? []) : [];
+                return floors.length === 1 && actorsOf(id).some(y => !isOnFloor(y, floors[0], 2));
+            });
+            expect(lose.map(s => s.id)).toEqual(expect.arrayContaining(game === 'oot' ? ['death_mountain_trail'] : ['stone_tower']));
+        }, ALL_MAPS_MS);
+
+        it('draws ground for every cloud, and each place’s spot is on its own ground but for those named', () => {
             const outputs = extractor.buildAsset('whole_map', inputsOf(game));
             const plan = outputs.find(o => o.kind === 'floorplan');
             if (plan?.kind !== 'floorplan') throw new Error('no drawing');
@@ -45,14 +102,12 @@ describe.each(GAMES)('OOT-182, MM-192: $game', ({ game, spec, not, start }) => {
             const wanted = spec.fog.flatMap(({ ground }, n) => ground.map((_, part) => cellId(n, part)));
             expect(cells).toEqual([...start, ...wanted]);
             const frame = frameOf(spec.picture.size);
-            const astray = spec.fog.flatMap(({ ground }, n) =>
-                ground.flatMap(({ at: [x, y] }, part) => {
-                    const on = isInPath(paths[cells.indexOf(cellId(n, part))] ?? '', frame.u(x), frame.v(y));
-                    return on || ground.length === 1 ? [] : [[n, part]];
-                }),
-            );
-            /* the graveyard's own point is under Clock Town's cloud, the denser of the two there */
-            expect(astray).toEqual(game === 'mm' ? [[5, 0]] : []);
+            const names = [...start.map(() => 'kokiri_forest'), ...grounds];
+            const groundAt = ([x, y]: Spot) => names.filter((_, i) => isInPath(paths[i] ?? '', frame.u(x), frame.v(y)));
+            const astray = spec.areas
+                .map(a => ({ place: a.places[0] ?? '', on: groundAt(a.at) }))
+                .filter(({ place, on }) => !on.includes(place));
+            expect(Object.fromEntries(astray.map(({ place, on }) => [place, on.join()]))).toEqual(others);
         });
 
         it('every place with a map has the Whole map after its own, Link on the picture, but for those listed', () => {
@@ -69,6 +124,10 @@ describe.each(GAMES)('OOT-182, MM-192: $game', ({ game, spec, not, start }) => {
                     continue;
                 }
                 expect(layers.at(-1)).toBe(world);
+                expect(world.priority).toBe(Math.max(...layers.map(l => l.priority)));
+                const lost = actorsOf(location.id).filter(y => layers.length === 2 && !isOnFloor(y, layers[0], layers.length));
+                expect([location.id, lost]).toEqual([location.id, []]);
+                expect([location.id, actorsOf(location.id).filter(y => isOnFloor(y, world, layers.length))]).toEqual([location.id, []]);
                 /* the middle of the place's own map, on the Whole map */
                 const [sx, , tx, , sz, ty] = layers[0]?.affine ?? [];
                 const middle = { x: (500 - (tx ?? 0)) / (sx ?? 1), y: 0, z: (495 - (ty ?? 0)) / (sz ?? 1), headingDeg: 0 };

@@ -1,6 +1,6 @@
 import { knownGoalPins, type Condition } from '@gameslate/sdk';
 import type { Cloud, Spot, WorldArea, WorldFog, WorldMapSpec, WorldName } from '../zelda/tools/world-map-spec.js';
-import { mmCloudsLifted, mmRegionVisited, type MmRegion } from './data/world-map-record.js';
+import { isMmRegion, MM_REGIONS, mmCloudsLifted, mmRegionVisited, type MmRegion } from './data/world-map-record.js';
 import { walkthrough } from './walkthrough.js';
 
 /*
@@ -53,7 +53,8 @@ const fog: WorldFog[] = [
 
 const owlStruck = (bit: number): Condition => ({ bit: { set: 'owls', index: bit >> 3, mask: 1 << (bit & 7) } });
 const has = (item: string): Condition => ({ has: item });
-const inPlainGame = (...any: Condition[]): Condition => ({ all: [{ variant: 'vanilla' }, { any }] });
+const inPlain = (any: Condition[]): Condition => ({ all: [{ variant: 'vanilla' }, { any }] });
+const inPlainGame = (...any: Condition[]): Condition => inPlain(any);
 
 /* each spot: when the save has its place down as reached, the place, and what one goes into from it. A road the game
  * counts as Clock Town's is Clock Town's here too */
@@ -63,8 +64,16 @@ const spot = (at: Spot, reached: Condition, places: readonly [string, ...string[
     reached: { [places[0]]: reached },
 });
 
+/* the Clock Tower's inside is Clock Town's region too, and the game starts there: Link is out in the town once he has
+ * struck its statue, been in any other region, or has the song taught only when he comes back to the tower */
+const leftTheTower = inPlain([
+    owlStruck(4),
+    ...Object.keys(MM_REGIONS).filter(isMmRegion).filter(r => r !== 'clock_town').map(mmRegionVisited),
+    has('song_healing'),
+]);
+
 const areas: WorldArea[] = [
-    spot(REGION_AT.clock_town, inPlainGame(mmRegionVisited('clock_town')), [
+    spot(REGION_AT.clock_town, leftTheTower, [
         'south_clock_town', 'north_clock_town', 'east_clock_town', 'west_clock_town', 'laundry_pool', 'termina_field', 'astral_observatory',
         'road_to_southern_swamp', 'path_to_mountain_village', 'road_to_ikana', 'swamp_shooting_gallery', 'clock_tower_interior', 'clock_tower_rooftop',
         'mayors_residence', 'stock_pot_inn', 'milk_bar', 'honey_and_darlings', 'treasure_chest_shop', 'town_shooting_gallery', 'swordsmans_school',

@@ -1,7 +1,7 @@
 import type { AssetOutput, Condition, MapLandmark, MapLayer } from '@gameslate/sdk';
-import { WORLD_MAP_READ_FLAG } from '../live.js';
+import { MAX_ABS_COORD, WORLD_MAP_READ_FLAG } from '../live.js';
 import { cellId, frameOf, WHOLE_MAP } from './world-map-picture.js';
-import type { PictureBox, Spot, WorldArea, WorldMapSpec } from './world-map-spec.js';
+import type { PictureBox, Spot, WorldArea, WorldGoal, WorldMapSpec } from './world-map-spec.js';
 
 /*
  * The Whole map as each place of the game carries it: one drawing (world-map-picture.ts), and where this place lies
@@ -14,8 +14,14 @@ export const WHOLE_MAP_NAME = 'Whole map';
 const SPOT_PX = 1;
 /* what a place's own map fills of its canvas, about its middle (affine.ts) */
 const FILLED = { w: 840, h: 790, u: 500, v: 495 };
-/** a room no place has: the live people and enemies near Link are drawn on their own floor, not heaped on this */
+/**
+ * A room no place has, and heights nothing is read at: the live people and enemies near Link are drawn on their own
+ * floor, not heaped on this one. The room keeps off those in a room, the heights those in none. The app takes floors
+ * whose heights don't meet for storeys only when both are drawn to one scale, which this never is (FILLED isn't
+ * square). Both can go once the core keeps live actors off a shared floor.
+ */
 export const NO_ROOM = 9999;
+export const NO_HEIGHTS: [number, number] = [2 * MAX_ABS_COORD, 2 * MAX_ABS_COORD + 1];
 
 type Location = Extract<AssetOutput, { kind: 'location' }>['location'];
 
@@ -46,6 +52,14 @@ function worldOf(spec: WorldMapSpec, affine: MapLayer['affine']): (spot: Spot) =
     return ([x, y]) => [Math.round((frame.u(x) - tx) / sx), 0, Math.round((frame.v(y) - ty) / sz)];
 }
 
+/* FNV-1a, 32 bits: a goal keeps its pin's id when a step is put before it, for a Reveal is kept by the id, and
+ * the id names nothing */
+export function goalId({ locationId, pinId }: WorldGoal): string {
+    let hash = 0x811c9dc5;
+    for (const char of `${locationId}/${pinId}`) hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 0x01000193) >>> 0;
+    return `goal_${hash.toString(36)}`;
+}
+
 /** The Whole map as one place carries it, or undefined for a place that is nowhere on it (a grotto, the Moon). */
 export function worldLayer(spec: WorldMapSpec, locationId: string, own: MapLayer, nameOf: (id: string) => string): MapLayer | undefined {
     const area = areaOf(spec, locationId);
@@ -53,15 +67,16 @@ export function worldLayer(spec: WorldMapSpec, locationId: string, own: MapLayer
     const affine = placeAffine(spec, area, locationId, own.affine);
     const at = worldOf(spec, affine);
     /* one for each pin a step names: the app draws the one Next is, and "?" for a place not reached */
-    const goals = spec.goals.flatMap((goal, n): MapLandmark[] => {
+    const goals = spec.goals.flatMap((goal): MapLandmark[] => {
         const place = areaOf(spec, goal.locationId);
-        return place ? [{ id: `goal_${n}`, label: nameOf(goal.locationId), world: at(place.at), kind: 'poi', goal }] : [];
+        return place ? [{ id: goalId(goal), label: nameOf(goal.locationId), world: at(place.at), kind: 'poi', goal }] : [];
     });
     return {
         id: WHOLE_MAP,
         name: WHOLE_MAP_NAME,
         priority: 0,
         rooms: [NO_ROOM],
+        yRange: NO_HEIGHTS,
         svg: `maps/${WHOLE_MAP}.svg`,
         affine,
         headingOffsetDeg: own.headingOffsetDeg,
@@ -81,7 +96,12 @@ export function withWorldLayer(spec: WorldMapSpec, locationId: string, location:
     const [first, ...others] = location.map?.layers ?? [];
     const world = first && worldLayer(spec, locationId, first, nameOf);
     if (!location.map || !first || !world) return location;
-    const own = others.length === 0 ? [{ ...first, name: `${location.name} (Local map)` }] : [first, ...others];
+    /* a second floor turns on the app's sorting of floors by height, and a place's one floor has all there is in it: its
+     * heights are only its ground's, half a tower's enemies are past them */
+    const { yRange: _heights, ...whole } = first;
+    const own = others.length === 0 ? [{ ...whole, name: `${location.name} (Local map)` }] : [first, ...others];
+    /* after them all: the first by priority is what opens where Link's room or place isn't known */
+    const last = { ...world, priority: own.reduce((most, l) => Math.max(most, l.priority), 0) + 1 };
     const reachedWhen = areaOf(spec, locationId)?.reached?.[locationId];
-    return { ...location, ...(reachedWhen ? { reachedWhen } : {}), map: { ...location.map, layers: [...own, world] } };
+    return { ...location, ...(reachedWhen ? { reachedWhen } : {}), map: { ...location.map, layers: [...own, last] } };
 }

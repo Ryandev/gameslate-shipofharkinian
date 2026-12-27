@@ -445,7 +445,7 @@
 - **MM-193** The ground shown is what the save's own record of its world map says: the clouds a map of Tingle's lifts, and the
   region of a place been to, its own ground and not its neighbours' under the same clouds. The Song of Time takes neither back. A
   region is several places, so one is named only where the region can't be marked without it, or by a statue struck there
-  or something had only there. A sample whose record can't be read is dropped. _(with MM-190)_
+  or something had only there. Clock Town's is marked inside the Clock Tower, so it waits for a sign of him outside. A sample whose record can't be read is dropped. _(with MM-190)_
 - **MM-194** In a randomizer no place is named by the save, for a statue found elsewhere warps Link past the way in: each is
   named once the app has seen him there. The ground is still the save's. _(with MM-190)_
 - **MM-195** What isn't reached is as OOT-185. _(with MM-190)_

@@ -1,4 +1,4 @@
-import { cellViewFor, createEvaluationContext, evaluate, isFloorWithheld, reachedAreas, worldToMapPoint, type Catalogue, type GameState, type MapLayer } from '@gameslate/sdk';
+import { cellViewFor, createEvaluationContext, evaluate, isFloorWithheld, reachedAreas, selectMapLayer, worldToMapPoint, type Catalogue, type GameState, type MapLayer } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { decodeTwoShipSnapshot } from '../../2ship2harkinian/decode.js';
 import { mmSnapshot } from '../../2ship2harkinian/fixtures/snapshots.js';
@@ -15,7 +15,7 @@ import type { Texture } from './resources.js';
 import { outlinesOf } from './world-map-outline.js';
 import { buildWorldMap, frameOf, hasWorldMap, withoutPaper } from './world-map-picture.js';
 import type { WorldMapSpec } from './world-map-spec.js';
-import { exploredWhen, withWorldLayer, worldLayer } from './world-map.js';
+import { exploredWhen, goalId, withWorldLayer, worldLayer } from './world-map.js';
 
 /* OOT-180 to OOT-185 and MM-190 to MM-195: the Whole map, on a made-up world and by each game's own table */
 
@@ -157,6 +157,49 @@ describe('OOT-181, MM-191: the Whole map as a place carries it', () => {
     });
 });
 
+describe('OOT-181, MM-191: the place’s own floors stay as they were', () => {
+    const nameOf = (id: string) => id;
+    const at = (more: object) => ({ x: 0, y: 3000, z: 0, headingDeg: 0, ...more });
+    const mapWith = (...layers: MapLayer[]) => {
+        const { map } = withWorldLayer(SPEC, 'town', { name: 'Town', map: { viewBox: [1000, 950], hysteresisMs: 0, layers } }, nameOf);
+        if (!map) throw new Error('no map');
+        return map;
+    };
+    const one = mapWith({ ...OWN, yRange: [-500, 500] });
+    const two = mapWith({ ...OWN, id: 'up', rooms: [1], priority: 0, yRange: [400, 900] }, { ...OWN, id: 'down', yRange: [-500, 100] });
+
+    it('a place’s one floor says no heights, so nobody on it is sorted off it; the floors of a building keep theirs', () => {
+        expect(one.layers[0]).not.toHaveProperty('yRange');
+        expect(two.layers.slice(0, 2).map(l => l.yRange)).toEqual([[400, 900], [-500, 100]]);
+    });
+
+    it.each([
+        ['no place read', null, 'town-main', 'up'],
+        ['no room read', at({}), 'town-main', 'up'],
+        ['a room no floor lists', at({ roomId: 7 }), 'town-main', 'up'],
+        ['a known room', at({ roomId: 0 }), 'town-main', 'down'],
+    ])('opens on the place’s own with %s, and never flips to the Whole map', (_, position, single, double) => {
+        expect(selectMapLayer(one, position, null, 0).layerId).toBe(single);
+        expect(selectMapLayer(two, position, null, 0).layerId).toBe(double);
+        const before = { layerId: single, switchedAtMs: 0 };
+        expect(selectMapLayer(one, position, before, 9999).layerId).toBe(single);
+    });
+
+    it('opens on a floor that is offered where an older wrapper withholds the Whole map', () => {
+        const opened = one.layers.find(l => l.id === selectMapLayer(one, null, null, 0).layerId);
+        expect(opened && isFloorWithheld('left', opened, oot(undefined))).toBe(false);
+    });
+
+    it('is never drawn to one scale with the Whole map, which the app would take for a storey and zoom to', () => {
+        for (const spec of [OOT_WORLD_MAP, MM_WORLD_MAP]) {
+            for (const id of spec.areas.flatMap(a => a.places)) {
+                const [x, , , , z] = worldLayer(spec, id, OWN, nameOf)?.affine ?? [1, 0, 0, 0, 1];
+                expect(Math.abs(x / z - 1)).toBeGreaterThan(0.01);
+            }
+        }
+    });
+});
+
 const GAMES = [
     { game: 'Hyrule', spec: OOT_WORLD_MAP, scenes: OOT_SCENES, not: OOT_NOT_ON_WORLD_MAP },
     { game: 'Termina', spec: MM_WORLD_MAP, scenes: MM_SCENES, not: MM_NOT_ON_WORLD_MAP },
@@ -167,6 +210,13 @@ describe.each(GAMES)('OOT-182, MM-192: every place of $game', ({ spec, scenes, n
 
     it('is at one spot on the picture, or on the list of those that aren’t', () => {
         expect([...places, ...Object.keys(not)].sort()).toEqual(scenes.map(s => s.id).sort());
+    });
+
+    it('has a goal pin of its own for every step’s, whatever step is put before it', () => {
+        const ids = spec.goals.map(goalId);
+        expect(new Set(ids).size).toBe(new Set(spec.goals.map(g => `${g.locationId}/${g.pinId}`)).size);
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(goalId({ locationId: 'cave', pinId: 'chest_0' })).toBe('goal_59hstt');
     });
 
     it('has its spot and its name inside the picture', () => {
@@ -226,17 +276,23 @@ describe('OOT-183: the places of Hyrule reached', () => {
 
 describe('MM-193: the places of Termina reached', () => {
     const { reached, ground } = placeOf(MM_WORLD_MAP, catalogueOf('mm'));
+    const beyond = (state: GameState) => reached(state).filter(id => id !== 'south_clock_town');
 
     it('are those a region can’t be marked without', () => {
         expect(reached(mm([]))).toEqual([]);
-        expect(reached(mm(['clock_town']))).toEqual(['south_clock_town']);
-        expect(reached(mm(['romani_ranch']))).toEqual(['milk_road']);
-        expect(reached(mm(['snowhead']))).toEqual(['mountain_village']);
-        expect(reached(mm(['great_bay']))).toEqual(['great_bay_coast']);
+        /* the Clock Tower's inside marks the town before Link is out in it */
+        expect(reached(mm(['clock_town']))).toEqual([]);
+        expect(reached(mm(['clock_town'], { owlActivationFlags: 1 << 4 }))).toEqual(['south_clock_town']);
+        expect(reached(mm([], { questItems: 1 << 13 }))).toEqual(['south_clock_town']);
+        /* being anywhere else says he has been out in the town */
+        expect(reached(mm(['romani_ranch']))).toContain('south_clock_town');
+        expect(beyond(mm(['romani_ranch']))).toEqual(['milk_road']);
+        expect(beyond(mm(['snowhead']))).toEqual(['mountain_village']);
+        expect(beyond(mm(['great_bay']))).toEqual(['great_bay_coast']);
         /* the Woods of Mystery mark the palace's region, and the graves mark the canyon's */
-        expect(reached(mm(['woodfall', 'deku_palace']))).toEqual(['southern_swamp']);
-        expect(reached(mm(['ikana_graveyard', 'ikana_canyon']))).toEqual(['ikana_graveyard']);
-        expect(reached(mm(['ikana_canyon', 'stone_tower']))).toEqual(['ikana_canyon', 'stone_tower']);
+        expect(beyond(mm(['woodfall', 'deku_palace']))).toEqual(['southern_swamp']);
+        expect(beyond(mm(['ikana_graveyard', 'ikana_canyon']))).toEqual(['ikana_graveyard']);
+        expect(beyond(mm(['ikana_canyon', 'stone_tower']))).toEqual(['ikana_canyon', 'stone_tower']);
     });
 
     it('and those with a statue struck, or something had only there', () => {
@@ -282,7 +338,7 @@ describe.each([
 
     it('nothing in the ids of the ground or the pins says what it is', () => {
         const ids = [...Object.keys(layer.exploredWhen ?? {}), ...layer.landmarks.map(p => p.id)];
-        expect(ids.filter(id => !/^(g\d+_\d+|goal_\d+)$/.test(id))).toEqual([]);
+        expect(ids.filter(id => !/^(g\d+_\d+|goal_[a-z0-9]+)$/.test(id))).toEqual([]);
     });
 
     it('the map isn’t offered where an older wrapper sends no record of it: the app would take all of it for explored', () => {
