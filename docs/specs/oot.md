@@ -516,9 +516,13 @@
   shorter: the grottos, the ranch's house and tower, and the last climb down from Ganon's Tower. Each of the four Kokiri houses and
   the ranch's stable is a place of its own with its own map, as each is a scene of its own in the game (all four houses showed
   the Know-It-All Brothers'), so its door opens it, and Mido's chests are marked. A door to one not yet visited is a "?" by the rule for
-  every place (OOT-104). An open hole to a fairy fountain opens the fountain, which is one room wherever the hole is. _(the maintainer, 2026-12-27: "you
+  every place (OOT-104), but the stable's door and the open holes to a fairy fountain keep their names. An open hole to a fairy fountain opens the fountain, which is one room wherever the hole is. _(the maintainer, 2026-12-27: "you
   should be able to navigate from your current screen to any other only tapping the links on screen?")_
 - **OOT-188** The Market's potion shop and Kakariko's are two places, each with its own map and its own name, and each door opens its
   own (both showed Kakariko's, so the Market's led back to the wrong town). Notes kept under the old one stay with Kakariko's. An id
   stands for several of the game's scenes only when they are one place at another time, or of one shape: a test lists each with why.
   A visit to one shop never hides behind the name of another not yet seen. _(the lead, 2026-12-27, after OOT-187)_
+- **OOT-189** A step's needs are as MM-200. Four errands told in a sentence, or not at all, are steps of their own: the diving
+  game's Silver Scale before the letter in the lake; magic, from the first Great Fairy, and then Din's Fire before the Shadow Temple; and
+  the Fire Arrows before Ganon's Castle. Each is done too by what only comes after it, so nobody past it is sent back.
+  _(the maintainer, 2026-12-27, as MM-200)_

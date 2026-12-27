@@ -156,6 +156,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     text: 'Go back through the tunnel to South Clock Town and step up to the Deku Flower below the Clock Tower. Its owner flies in: show the scrub the Moon’s Tear, and the deed and the flower are yours.',
                     done: thisCycle(TOWN_DEED_TRADED, OCARINA),
                     pinId: 'act_r0_0',
+                    needs: ['moons_tear'],
                 },
                 {
                     id: 'first_midnight',
@@ -298,7 +299,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     title: 'Win the temple’s weapon',
                     text: 'From the main hall, hop over the poison water to the east room for a small key, then open the west door. Carry fire on a Deku Stick to the torches and the web, light the three torches in the dark room upstairs, and glide over the moving flowers to the hall’s upper ledge. The switch there drops two ladders. Take the east door and beat the lizard behind the next one.',
                     done: has('heros_bow'),
-                    needs: ['deku_mask'],
+                    needs: ['deku_mask', 'deku_stick'],
                     pinId: 'chest_27',
                 },
                 {
@@ -335,11 +336,20 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
             locationId: 'mountain_village',
             steps: [
                 {
+                    id: 'bomb_bag',
+                    title: 'Buy a Bomb Bag',
+                    text: 'The Bomb Shop in West Clock Town never closes. Its bag costs 50 rupees and comes with 20 bombs in it. You keep the bag for good. The big snowballs on the way north need a blast.',
+                    /* the song keeps the bag, not what is in it */
+                    done: { any: [has('bombs'), ENTERED_MOUNTAIN_VILLAGE, ...MOUNTAINS_KNOWN] },
+                    locationId: 'bomb_shop',
+                    pinId: 'act_r0_0',
+                },
+                {
                     id: 'enter_mountains',
                     title: 'Break through the ice',
-                    text: 'With bombs from West Clock Town, leave by the north gate. Shoot down the icicle that hangs over the ice blocks on the northern path, then bomb the big snowballs in the pass beyond. Strike the Owl Statue in the village.',
+                    text: 'Leave town by the north gate. Shoot down the icicle that hangs over the ice blocks on the northern path, then bomb the big snowballs in the pass beyond. Strike the Owl Statue in the village. If you have turned back time, your Bomb Bag is empty: the Bomb Shop sells more.',
                     done: { any: [ENTERED_MOUNTAIN_VILLAGE, ...MOUNTAINS_KNOWN] },
-                    needs: ['heros_bow'],
+                    needs: ['heros_bow', 'bombs'],
                     pinId: 'ex_4',
                     locationId: 'termina_field',
                 },
@@ -408,7 +418,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     title: 'Win the arrows that melt ice',
                     text: 'Push the block in the entrance as a Goron. The way ahead is iced over, so take the east door and roll at full speed over the broken bridge to the big hall. Its yellow door has a small key behind stacked blocks, for the west door off the entrance. Bomb the cracked wall there, go up, and find another key under the snowball. Past the coloured switches, roll over both gaps to the wizard’s door. Hit it only when it stands still to cast.',
                     done: has('fire_arrows'),
-                    needs: ['goron_mask', 'heros_bow'],
+                    needs: ['goron_mask', 'heros_bow', 'bombs'],
                     pinId: 'chest_27',
                 },
                 {
@@ -459,7 +469,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     text: 'Early on the First Day, buy a keg as a Goron, from the Goron in the Bomb Shop or from the giant one. Set it by the boulder on Milk Road, south-west of town, and stand back: it blocks the ranch until the third day. Beyond it, talk to the girl with the bow at Romani Ranch as yourself before six in the evening and play her game. She teaches you to call Epona.',
                     done: has('song_epona'),
                     locationId: 'romani_ranch',
-                    needs: ['goron_mask'],
+                    needs: ['goron_mask', 'powder_keg'],
                     pinId: 'act_r0_5',
                 },
                 {
@@ -635,10 +645,10 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'mirror_shield',
                     title: 'Trade your way through the well',
-                    text: 'Each mummy in the well wants one thing for its door: wear the Gibdo Mask to hear it. Right-hand door: 5 Magic Beans. Beyond it, give the fish first, which empties a bottle, then 10 Deku Nuts, then 10 bombs, and catch the Big Poe. The fish’s door takes the Poe, then a bottle of milk; short of a bottle, fetch it later, as doors stay open for these three days. The chest at the end stays hidden until all four torches burn: use Fire Arrows.',
+                    text: 'Each mummy in the well wants one thing for its door: wear the Gibdo Mask to hear it. Right-hand door: 5 Magic Beans, sold in the hole in the Deku Palace’s garden. Beyond it, give the fish first, which empties a bottle, then 10 Deku Nuts, then 10 bombs, and catch the Big Poe. The fish’s door takes the Poe, then milk: a cow gives a bottle of it for Epona’s Song. Doors stay open for these three days. Light all four torches at the end with Fire Arrows for the chest.',
                     done: has('mirror_shield'),
                     locationId: 'beneath_the_well',
-                    needs: ['gibdo_mask', 'fire_arrows', 'heros_bow'],
+                    needs: ['gibdo_mask', 'fire_arrows', 'heros_bow', 'magic_beans', 'deku_nut', 'bombs'],
                     pinId: 'chest_27',
                 },
                 {
@@ -647,7 +657,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     text: 'At the well’s end, turn its light on the sun block to come up in the castle. After a Song of Time, use the front gate instead: a floor switch there lets in light for its sun block. Go through and over the roof, and set a powder keg on the cracked patch: light falls into the hall, for you to turn on the block. Burn the king’s curtains with Fire Arrows, fell him and his guards, and shine light on them while they lie there. He teaches you a song.',
                     done: has('song_elegy'),
                     locationId: 'ancient_castle_of_ikana',
-                    needs: ['mirror_shield', 'fire_arrows', 'gibdo_mask', 'goron_mask', 'deku_mask'],
+                    needs: ['mirror_shield', 'fire_arrows', 'gibdo_mask', 'goron_mask', 'deku_mask', 'powder_keg'],
                     pinId: 'ex_7',
                 },
                 {
@@ -672,7 +682,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     title: 'Win the arrows of light',
                     text: 'From the entrance hall’s upper level, go left. Hold the four switches with statues and a crate. In the basement, wake the stone statues as a Goron and let them blow up for a key; bomb the marked floor and turn light on the sun blocks with the Mirror Shield. Swim the flooded room for another key, light the mirrors beyond it, and as a Deku Scrub ride the updraughts across. Dodge the swordsman’s charge and strike when he has missed.',
                     done: has('light_arrows'),
-                    needs: ['mirror_shield', 'song_elegy', 'goron_mask', 'zora_mask', 'deku_mask'],
+                    needs: ['mirror_shield', 'song_elegy', 'goron_mask', 'zora_mask', 'deku_mask', 'bombs'],
                     pinId: 'chest_27',
                 },
                 {

@@ -220,6 +220,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         use: 'Turns you into a Goron: roll at speed, punch and pound the ground, walk on hot ground, and carry Powder Kegs.',
         at: { locationId: 'goron_graveyard', pinId: 'act_r0_4' },
         hint: 'Darmani’s ghost is in Mountain Village, for the Lens of Truth only. Follow him to his grave, where the Song of Healing gives him peace.',
+        needs: ['lens_of_truth', 'song_healing'],
     },
     zora_mask: {
         id: 'zora_mask',
@@ -230,6 +231,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         use: 'Turns you into a Zora: swim fast, walk along the sea bed, throw both arm fins, and raise an electric shield.',
         at: { locationId: 'great_bay_coast', pinId: 'mikaus_grave' },
         hint: 'Mikau drifts off the Great Bay Coast, too weak to swim. Push him to the beach and heal his sorrow with the Song of Healing.',
+        needs: ['song_healing'],
     },
     fierce_deity_mask: {
         id: 'fierce_deity_mask',
@@ -281,6 +283,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         use: 'Makes you as easy to overlook as a stone: the pirates and many enemies take no notice of you.',
         at: { locationId: 'road_to_ikana', pinId: 'act_r0_34' },
         hint: 'Take a Red or Blue Potion to the ring of stones on Road to Ikana. Shiro is there, hurt, but only the Lens of Truth shows him.',
+        needs: ['lens_of_truth'],
     },
     great_fairys_mask: {
         id: 'great_fairys_mask',
@@ -322,6 +325,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         use: 'You run faster and jump further.',
         at: { locationId: 'cucco_shack', pinId: 'act_r0_10' },
         hint: 'Play the Bremen Mask in the pen until all 10 chicks march behind you: they grow up, and their keeper thanks you with it.',
+        needs: ['bremen_mask'],
     },
     don_geros_mask: {
         id: 'don_geros_mask',
@@ -343,6 +347,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         use: 'Shows you the smell of mushrooms, so you can find where they grow.',
         at: { locationId: 'deku_shrine', pinId: 'act_r0_0' },
         hint: 'The Deku Butler gives it for keeping pace with him through the Deku Shrine. See the princess home first. The Bunny Hood makes it easier.',
+        needs: ['deku_mask'],
     },
     romanis_mask: {
         id: 'romanis_mask',
@@ -354,6 +359,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         /* where she stands once the milk is through */
         at: { locationId: 'romani_ranch', pinId: 'act_r0_2' },
         hint: "Defend Romani's barn from ghosts on Night 1, then ride shotgun on Cremia's wagon at 6:00 PM on Night 2 and fend off the Gorman bandits.",
+        needs: ['heros_bow'],
     },
     circus_leaders_mask: {
         id: 'circus_leaders_mask',
@@ -364,6 +370,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         use: 'The Gorman brothers think better of you, and leave the milk cart alone.',
         at: { locationId: 'milk_bar', pinId: 'act_r0_2' },
         hint: "Enter Milk Bar with Romani's Mask and perform Toto's sound check across Human, Deku, Goron, and Zora forms.",
+        needs: ['romanis_mask', 'deku_mask', 'goron_mask', 'zora_mask'],
     },
     kafeis_mask: {
         id: 'kafeis_mask',
@@ -404,6 +411,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         use: 'Press B to dance. The Rosa Sisters want to learn the steps.',
         at: { locationId: 'termina_field', pinId: 'act_r0_212' },
         hint: 'Kamaro’s ghost dances after midnight on the stone mushroom outside North Clock Town. Climb up: the Song of Healing is what he needs.',
+        needs: ['song_healing'],
     },
     gibdo_mask: {
         id: 'gibdo_mask',
@@ -414,6 +422,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         use: 'Gibdos talk to you instead of attacking, and ReDeads dance.',
         at: { locationId: 'music_box_house', pinId: 'act_r0_2' },
         hint: 'The Song of Storms in Sharp’s cave brings back the river, and the river turns the Music Box House. Once Pamela steps outside, slip in: her father needs the Song of Healing.',
+        needs: ['song_storms', 'song_healing'],
     },
     garos_mask: {
         id: 'garos_mask',
@@ -424,6 +433,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         use: 'Draws out the Garo that hide around Ikana, so you can fight them for what they know.',
         at: { locationId: 'gorman_track', pinId: 'act_r0_0' },
         hint: 'Summon Epona, speak to the Gorman Bros. while mounted, and win their horse race. It costs 10 Rupees to enter.',
+        needs: ['song_epona'],
     },
     captains_hat: {
         id: 'captains_hat',
@@ -431,7 +441,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         category: 'regular',
         region: 'Ikana Graveyard',
         timing: 'Any Day',
-        needs: ['song_sonata'],
+        needs: ['song_sonata', 'heros_bow'],
         use: 'Stalchildren take you for their captain and do as you say.',
         at: { locationId: 'ikana_graveyard', pinId: 'chest_0' },
         hint: 'Play Sonata of Awakening for sleeping giant skeleton Captain Keeta, stun him with arrows during the chase, and defeat him before he reaches the bridge.',

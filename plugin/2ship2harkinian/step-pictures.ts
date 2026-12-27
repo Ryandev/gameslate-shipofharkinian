@@ -30,6 +30,7 @@ export const STEP_PICTURES: Readonly<Record<string, readonly StepPicture[]>> = {
     woodfall_bow: [{ actor: 'dinolfos' }],
     woodfall_boss_key: [{ item: 'boss_key' }],
     woodfall_boss_fight: [{ item: 'remains_odolwa' }],
+    bomb_bag: [{ icon: 'bomb_bag' }],
     enter_mountains: [{ item: 'bombs' }],
     lens_of_truth: [{ actor: 'kaepora_gaebora' }],
     goron_mask: [{ actor: 'darmanis_ghost' }],

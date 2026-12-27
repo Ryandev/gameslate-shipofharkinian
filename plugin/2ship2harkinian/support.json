@@ -166,7 +166,7 @@
     },
     "map.nextMarked": {
       "state": "partial",
-      "note": "59 of the story's 64 steps are marked on the Map, still to be checked in play."
+      "note": "64 of the story's 69 steps are marked on the Map, still to be checked in play."
     },
     "map.routes": {
       "state": "partial",
@@ -211,7 +211,7 @@
     },
     "missions.walkthrough": {
       "state": "partial",
-      "note": "11 chapters and 64 steps cover the story from start to end, still to be checked in play."
+      "note": "11 chapters and 69 steps cover the story from start to end, still to be checked in play."
     },
     "missions.side": {
       "state": "yes"
@@ -221,7 +221,7 @@
     },
     "missions.requirements": {
       "state": "yes",
-      "seen": "49 of the story's 64 steps, and the Notebook's events, say what you need first."
+      "seen": "54 of the story's 69 steps, and the Notebook's events, say what you need first."
     },
     "missions.collectibles": {
       "state": "yes"

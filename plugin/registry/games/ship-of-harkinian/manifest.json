@@ -445,6 +445,165 @@
     "water_temple": {
       "name": "Water Temple",
       "act": "Adult Dungeon 3",
+      "reachedWhen": {
+        "any": [
+          {
+            "all": [
+              {
+                "flag": "ganons_tower_boss_key"
+              },
+              {
+                "bit": {
+                  "set": "finished",
+                  "index": 0,
+                  "mask": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              },
+              {
+                "any": [
+                  {
+                    "flag": "dodongo_opened"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 4,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 5,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 6,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 7,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "flag": "dodongo_clear"
+              },
+              {
+                "flag": "jabu_clear"
+              },
+              {
+                "has": "master_sword"
+              },
+              {
+                "has": "medallion_forest"
+              },
+              {
+                "has": "medallion_fire"
+              },
+              {
+                "has": "medallion_water"
+              },
+              {
+                "has": "medallion_shadow"
+              },
+              {
+                "has": "medallion_spirit"
+              },
+              {
+                "any": [
+                  {
+                    "has": "light_arrows"
+                  },
+                  {
+                    "all": [
+                      {
+                        "flag": "ganons_tower_boss_key"
+                      },
+                      {
+                        "bit": {
+                          "set": "finished",
+                          "index": 0,
+                          "mask": 1
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "longshot_claimed",
@@ -492,6 +651,157 @@
     "shadow_temple": {
       "name": "Shadow Temple",
       "act": "Adult Dungeon 4",
+      "reachedWhen": {
+        "any": [
+          {
+            "has": "medallion_shadow"
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              },
+              {
+                "any": [
+                  {
+                    "flag": "dodongo_opened"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 4,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 5,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 6,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 7,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "flag": "dodongo_clear"
+              },
+              {
+                "flag": "jabu_clear"
+              },
+              {
+                "has": "master_sword"
+              },
+              {
+                "has": "medallion_forest"
+              },
+              {
+                "has": "medallion_fire"
+              },
+              {
+                "has": "medallion_water"
+              },
+              {
+                "any": [
+                  {
+                    "has": "song_nocturne"
+                  },
+                  {
+                    "has": "medallion_shadow"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "has": "song_storms"
+                  },
+                  {
+                    "has": "medallion_shadow"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "has": "lens_of_truth"
+                  },
+                  {
+                    "has": "medallion_shadow"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "hover_boots_claimed",
@@ -1969,6 +2279,86 @@
                     "flag": "jabu_clear"
                   }
                 ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "has": "silver_scale"
+                      },
+                      {
+                        "has": "golden_scale"
+                      },
+                      {
+                        "has": "rutos_letter"
+                      },
+                      {
+                        "any": [
+                          {
+                            "flag": "king_zora_moved"
+                          },
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "eventChkInf",
+                                  "index": 7,
+                                  "mask": 4
+                                }
+                              },
+                              {
+                                "any": [
+                                  {
+                                    "any": [
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 8,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 9,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 10,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 11,
+                                          "mask": 255
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "has": "boomerang"
+                              },
+                              {
+                                "flag": "jabu_clear"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "flag": "jabu_clear"
+                  }
+                ]
               }
             ]
           }
@@ -2288,6 +2678,86 @@
                           "index": 20,
                           "mask": 16
                         }
+                      },
+                      {
+                        "any": [
+                          {
+                            "flag": "king_zora_moved"
+                          },
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "eventChkInf",
+                                  "index": 7,
+                                  "mask": 4
+                                }
+                              },
+                              {
+                                "any": [
+                                  {
+                                    "any": [
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 8,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 9,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 10,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 11,
+                                          "mask": 255
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "has": "boomerang"
+                              },
+                              {
+                                "flag": "jabu_clear"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "flag": "jabu_clear"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "has": "silver_scale"
+                      },
+                      {
+                        "has": "golden_scale"
+                      },
+                      {
+                        "has": "rutos_letter"
                       },
                       {
                         "any": [

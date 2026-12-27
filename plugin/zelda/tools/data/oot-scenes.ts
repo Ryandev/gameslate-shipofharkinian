@@ -406,7 +406,8 @@ const SCENES: readonly SceneSpec[] = [
     { id: 'links_house', name: "Link's House", act: 'Kokiri Forest', scene: 'link_home_scene' },
     { id: 'kokiri_shop', name: 'Kokiri Shop', act: 'Kokiri Forest', scene: 'kokiri_shop_scene' },
     {
-        /* once the id of all four Kokiri houses: kept, for a player's notes are filed under it */
+        /* once the id of all four Kokiri houses: kept, for a player's notes are filed under it. Likewise the ranch's
+         * `lon_lon_buildings`, once the stable's too: notes made in the stable stay with the house and tower */
         id: 'kokiri_houses',
         name: "Know-It-All Brothers' House",
         act: 'Kokiri Forest',

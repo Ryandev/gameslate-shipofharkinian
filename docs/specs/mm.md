@@ -469,3 +469,9 @@
   way up, from either, and says what turns it. _(the maintainer, 2026-12-27, as OOT-187)_
 - **MM-199** An id stands for several of the game's scenes only when they are one place at another time, as OOT-188: the swamp, and three
   of the mountain's places, before and after their temple is won. A test lists each with why. _(the lead, 2026-12-27)_
+- **MM-200** What a step can't be done without is in its needs, or a step before it always gives it; one that is used up (bombs, a
+  Deku Stick, a powder keg) is in its needs whoever gave it first. A thing its words name and its needs don't is on a list with
+  why. An errand a player could reach the step without is a step of its own: a Bomb Bag, from the shop in West Clock Town, comes
+  before the ice in the north. It is done by the bag, which the Song of Time keeps, or by having been in the north, so nobody past it is
+  sent back. _(the maintainer, 2026-12-27: "it says you need only the heros bow, NOT the bombs & nowhere does it say to go to clock
+  town to get bombs")_

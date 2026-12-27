@@ -1,0 +1,164 @@
+import type { Walkthrough } from '@gameslate/sdk';
+import { describe, expect, it } from 'vitest';
+import { catalogue as mmCatalogue } from './2ship2harkinian/catalogue.js';
+import { walkthrough as mmWalkthrough } from './2ship2harkinian/walkthrough.js';
+import { walkthrough as ootWalkthrough } from './ship-of-harkinian/catalogue/walkthrough.js';
+import { catalogue as ootCatalogue } from './ship-of-harkinian/pack.js';
+import { itemsNamed, leftUnsaid, namedOnly, neverGiven, stepsIn, type Reasons, type Words } from './zelda/step-needs-checks.js';
+
+/*
+ * What a step can't be done without is in its needs, or a step before it always gives it (OOT-189, MM-200). Majora's
+ * "Break through the ice" named bombs in a sentence, listed the bow alone, and no step sent anybody for a Bomb Bag.
+ */
+
+const WORDS: Words = [
+    [/\b(bombs?|Bomb)\b(?! (Shop|Bag|Flower))/, 'bombs'],
+    [/\bBombchus?\b/, 'bombchu'],
+    [/\b[Bb]ottles?\b/, 'bottle'],
+    [/\bbeans?\b/, 'magic_beans'],
+    [/(?<![Ss]ilver )\b[Rr]upees\b/, 'rupees'],
+];
+const MM_WORDS: Words = [
+    ...WORDS,
+    [/\b([Aa]rrows?|[Bb]ow)\b/, 'heros_bow'],
+    [/\bkeg\b/, 'powder_keg'],
+    [/\bas a Goron\b/, 'goron_mask'],
+    [/\bas a Deku Scrub\b/, 'deku_mask'],
+    [/\bas a Zora\b/, 'zora_mask'],
+];
+const OOT_WORDS: Words = [...WORDS, [/\b([Aa]rrows?|[Bb]ow)\b/, 'fairy_bow'], [/\bmagic\b/, 'magic']];
+
+const USED_UP = ['bombs', 'bombchu', 'deku_stick', 'deku_nut', 'magic_beans', 'powder_keg', 'blue_fire'];
+
+/* no save says which bottles are empty, so none is ever in a need: the witch’s potion comes in one everybody keeps */
+const BOTTLE = 'the witch’s potion in the swamp comes in one, kept for good';
+
+const MM: Reasons = {
+    start: ['kokiri_sword', 'deku_mask'],
+    usedUp: USED_UP,
+    onTheWay: {
+        moons_tear: 'the step before, outside the Observatory',
+        deku_stick: 'Deku Babas, some of them in the temple',
+        boss_key: 'the step before',
+        powder_keg: 'the step before, and the Bomb Shop after a Song of Time',
+        magic_beans: 'the step’s words say who sells them',
+        deku_nut: 'the Trading Post',
+        song_oath: 'the first boss’s Giant',
+    },
+    named: {
+        'moons_tear: moons_tear': 'given by it',
+        'enter_swamp: song_time': 'learnt on the roof, and handy only',
+        'koume_potion: bottle': 'given by it',
+        'save_koume: bottle': BOTTLE,
+        'monkeys_song: bottle': BOTTLE,
+        'monkeys_song: magic_beans': 'got on the way there, the first one free',
+        'woodfall_boss_fight: deku_nut': 'the other way to stun him',
+        'bomb_bag: rupees': 'its price, and no item',
+        'goron_mask: bottle': BOTTLE,
+        'powder_keg: powder_keg': 'given by it',
+        'fortress_eggs: bottle': BOTTLE,
+        'pinnacle_eggs: bottle': BOTTLE,
+        'eggs_to_lab: bottle': BOTTLE,
+        'garos_mask: rupees': 'the race’s price, and no item',
+        'mirror_shield: bottle': BOTTLE,
+        'elegy: song_time': 'what may have come before',
+    },
+};
+const OOT: Reasons = {
+    start: [],
+    usedUp: USED_UP,
+    onTheWay: {
+        deku_stick: 'the withered plants by Mido, as his step says',
+        cucco_child: 'the egg of the step before, by morning',
+        zeldas_letter: 'Zelda, in the garden',
+        bombs: 'what cut grass, pots and rocks leave, once the bag is held',
+        bottle: 'Ruto’s letter comes in it',
+        kokiri_emerald: 'the first boss’s end',
+        goron_ruby: 'the second boss’s end',
+        zora_sapphire: 'the third boss’s end',
+        blue_fire: 'the Ice Cavern, in the step before',
+        golden_gauntlets: 'a chest in the Shadow trial',
+    },
+    named: {
+        'deku_shield: rupees': 'its price, and no item',
+        'show_mido: deku_stick': 'picked up there, for the tree',
+        'silver_scale: rupees': 'the game’s price, and no item',
+        'rutos_letter: bottle': 'given by it',
+        'king_zora: bottle': 'given by it',
+        'phantom_ganon: song_prelude': 'given after it',
+        'iron_boots: blue_fire': 'got there',
+        'longshot: dins_fire': 'handy only: the Hammer does it, which every player has',
+        'magic_meter: magic': 'given by it',
+        'rainbow_bridge: magic': 'what a potion fills',
+        'water_trial: blue_fire': 'got there',
+        'spirit_trial: bombchu': 'a chest in the trial has them',
+        'shadow_trial: golden_gauntlets': 'given by it',
+        'ganon: biggoron_sword': 'the other way is the Hammer, which every player has',
+    },
+};
+
+/* what the game's code asks for, where a step before may not have given it */
+const MM_REALLY: Readonly<Record<string, readonly string[]>> = {
+    town_deed: ['moons_tear'],
+    monkeys_song: ['deku_mask', 'ocarina_of_time'],
+    woodfall_bow: ['deku_mask', 'deku_stick'],
+    enter_mountains: ['heros_bow', 'bombs'],
+    goron_mask: ['lens_of_truth', 'song_healing'],
+    snowhead_fire: ['goron_mask', 'bombs'],
+    eponas_song: ['goron_mask', 'powder_keg'],
+    fortress_eggs: ['zora_mask', 'hookshot'],
+    mirror_shield: ['gibdo_mask', 'magic_beans', 'deku_nut', 'bombs', 'fire_arrows'],
+    elegy: ['mirror_shield', 'fire_arrows', 'powder_keg', 'goron_mask'],
+    light_arrows: ['song_elegy', 'mirror_shield', 'bombs', 'goron_mask', 'zora_mask', 'deku_mask'],
+};
+const OOT_REALLY: Readonly<Record<string, readonly string[]>> = {
+    rutos_letter: ['silver_scale'],
+    zora_tunic: ['blue_fire'],
+    magic_meter: ['bombs', 'song_lullaby'],
+    dins_fire: ['bombs', 'song_lullaby'],
+    hover_boots: ['dins_fire', 'lens_of_truth'],
+    bongo_bongo: ['hover_boots', 'lens_of_truth'],
+    gerudo_card: ['longshot'],
+    requiem: ['longshot', 'lens_of_truth'],
+    silver_gauntlets: ['song_requiem'],
+    fire_arrows: ['fairy_bow'],
+    forest_trial: ['fire_arrows', 'light_arrows'],
+    spirit_trial: ['bombs', 'mirror_shield', 'fire_arrows'],
+    shadow_trial: ['fire_arrows', 'lens_of_truth', 'megaton_hammer'],
+    fire_trial: ['longshot', 'hover_boots', 'goron_tunic'],
+};
+
+const GAMES: Array<[string, Walkthrough, typeof mmCatalogue, Words, Reasons, Readonly<Record<string, readonly string[]>>]> = [
+    ['MM-200: Majora’s Mask', mmWalkthrough, mmCatalogue, MM_WORDS, MM, MM_REALLY],
+    ['OOT-189: Ocarina of Time', ootWalkthrough, ootCatalogue, OOT_WORDS, OOT, OOT_REALLY],
+];
+
+describe.each(GAMES)('%s, walked from a new game', (_id, walkthrough, catalogue, words, reasons, really) => {
+    const steps = stepsIn(walkthrough);
+
+    it('a thing its words name is in its needs, given by it or by a step before, or listed here with why', () =>
+        expect(namedOnly(steps, catalogue.items, words, reasons)).toEqual(Object.keys(reasons.named)));
+
+    it('a thing in its needs is given by a step before it, or got on the way, listed here with where', () => {
+        expect(neverGiven(steps, reasons)).toEqual([]);
+        const needed = new Set(steps.flatMap(s => s.needs ?? []));
+        expect(Object.keys(reasons.onTheWay).filter(id => !needed.has(id))).toEqual([]);
+    });
+
+    it('what the game’s own code asks for there is in its needs, or a step before it always gives it', () => {
+        expect(leftUnsaid(steps, reasons, really)).toEqual([]);
+        expect(Object.keys(really).filter(id => !steps.some(s => s.id === id))).toEqual([]);
+    });
+});
+
+describe('OOT-189, MM-200: the words it looks for', () => {
+    it.each([
+        ['With bombs from West Clock Town', ['bombs']],
+        ['Bomb the cracked wall', ['bombs']],
+        ['Buy a Bomb Bag at the Bomb Shop', []],
+        ['Pick the Bomb Flower', []],
+        ['Set the keg down as a Goron', ['powder_keg', 'goron_mask']],
+        ['Show the scrub the Moon’s Tear', ['moons_tear']],
+        ['A Fire Arrow melts it', ['heros_bow']],
+    ])('%s', (text, items) => expect(itemsNamed(text, mmCatalogue.items, MM_WORDS)).toEqual(items));
+});

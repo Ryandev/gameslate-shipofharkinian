@@ -140,7 +140,7 @@ describe('MM-42: Next names the right step', () => {
     });
 
     it('does not count the roof’s open door in a later cycle as the end', () => {
-        expect(nextOf(stateOf(merge(swampDone, week(8, 0x40), { day: 3, night: true })))).toBe('enter_mountains');
+        expect(nextOf(stateOf(merge(swampDone, week(8, 0x40), { day: 3, night: true })))).toBe('bomb_bag');
     });
 });
 
@@ -182,6 +182,7 @@ describe('MM-134: a step names what the player goes to', () => {
     it.each([
         ['enter_swamp', 'south_clock_town', 'ex_2'],
         ['find_koume', 'southern_swamp', 'ex_8'],
+        ['bomb_bag', 'bomb_shop', 'act_r0_0'],
         ['enter_mountains', 'termina_field', 'ex_4'],
         ['enter_coast', 'termina_field', 'ex_3'],
         ['pinnacle_eggs', 'great_bay_coast', 'ex_4'],
@@ -251,7 +252,8 @@ describe('MM-43: a step points at the Map and lists its needs', () => {
 
     it('needs nothing the player could not have by then', () => {
         /* each step's needs are won in an earlier step, come with the game, or are bought */
-        const START = ['kokiri_sword', 'deku_mask', 'boss_key', 'song_oath'];
+        const BOUGHT = ['moons_tear', 'deku_stick', 'powder_keg', 'magic_beans', 'deku_nut']; // where, in step-needs.test.ts
+        const START = ['kokiri_sword', 'deku_mask', 'boss_key', 'song_oath', ...BOUGHT];
         const won = new Set(START);
         for (const { step } of allSteps) {
             expect([step.id, (step.needs ?? []).filter(id => !won.has(id))]).toEqual([step.id, []]);

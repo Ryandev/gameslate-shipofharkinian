@@ -1,7 +1,7 @@
 import type { Condition, Walkthrough } from '@gameslate/sdk';
 import { closedByTheirEnds } from '../../zelda/chapter-ends.js';
 import { ootEventChkInf, ootInfTable, ootSwitchSetBy } from '../../zelda/live.js';
-import { AT_THE_COLLAPSE, beenInside, bossMet, GANON_BEATEN, SAGES_AWAKE, TIME_SKIPPED } from './reveals.js';
+import { AT_THE_COLLAPSE, beenInside, bossMet, GANON_BEATEN, GREAT_FAIRY_MET, SAGES_AWAKE, TIME_SKIPPED } from './reveals.js';
 
 /* the dungeons each of an adult's chapters goes through, by scene */
 const FIRE_TEMPLE = 4;
@@ -260,9 +260,16 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     pinId: 'ex_3',
                 },
                 {
+                    id: 'silver_scale',
+                    title: 'Win the diving game',
+                    text: 'The Zora above the Domain’s waterfall asks 20 rupees a go: jump down and pick up everything he throws in before the time is up. You win the Silver Scale, to dive deeper.',
+                    done: any({ has: 'silver_scale' }, { has: 'golden_scale' }, { has: 'rutos_letter' }, KING_ZORA_MOVED),
+                    pinId: 'act_r0_8',
+                },
+                {
                     id: 'rutos_letter',
                     title: 'Find the letter in a bottle',
-                    text: 'It lies underwater at Lake Hylia, south of the field: it is too deep for a plain dive, so win the Silver Scale at the diving game above the Domain’s waterfall first. The scale also opens a short cut between the two, under the water.',
+                    text: 'It lies underwater at Lake Hylia, south of the field. The Silver Scale takes you deep enough, and also through a short cut between the lake and the Domain, under the water.',
                     done: any({ has: 'rutos_letter' }, KING_ZORA_MOVED),
                     needs: ['silver_scale'],
                     locationId: 'lake_hylia',
@@ -446,6 +453,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     done: any({ has: 'zora_tunic' }, { has: 'longshot' }),
                     locationId: 'zoras_domain',
                     pinId: 'act_r0_1',
+                    needs: ['blue_fire'],
                 },
                 {
                     id: 'water_level',
@@ -511,6 +519,26 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     needs: ['song_storms'],
                 },
                 {
+                    id: 'magic_meter',
+                    title: 'Get magic from the mountain’s peak',
+                    text: 'The Shadow Temple can’t be opened without magic. Climb to the top of Death Mountain, bomb the wall up there and play Zelda’s Lullaby on the crest inside.',
+                    done: any({ flag: 'magic_acquired' }, { has: 'dins_fire' }, { has: 'hover_boots' }),
+                    locationId: 'death_mountain_trail',
+                    pinId: 'ex_5',
+                    needs: ['bombs', 'song_lullaby'],
+                },
+                {
+                    id: 'dins_fire',
+                    /* the spell's own Ref gate: the title names it */
+                    revealWhen: GREAT_FAIRY_MET,
+                    title: 'As a child: Din’s Fire',
+                    text: 'On the road to Hyrule Castle, before the castle gate, bomb the boulder at the dead end. Crawl in and play Zelda’s Lullaby on the crest: this spell lights the Shadow Temple’s way in.',
+                    done: any({ has: 'dins_fire' }, { has: 'hover_boots' }),
+                    locationId: 'hyrule_castle',
+                    pinId: 'ex_3',
+                    needs: ['bombs', 'song_lullaby'],
+                },
+                {
                     id: 'hover_boots',
                     title: 'Get the Hover Boots',
                     text: 'Din’s Fire lights the entrance torches. The Lens finds the hidden wall to the boots in the first basement; they carry you across the temple’s gaps.',
@@ -559,6 +587,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     done: { any: [{ has: 'silver_gauntlets' }, { has: 'golden_gauntlets' }] },
                     pinId: 'chest_11',
                     locationId: 'desert_colossus',
+                    needs: ['song_requiem'],
                 },
                 {
                     id: 'mirror_shield',
@@ -595,6 +624,16 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     pinId: 'act_r0_5',
                 },
                 {
+                    id: 'fire_arrows',
+                    title: 'Shoot the sun for the Fire Arrows',
+                    text: 'The castle’s trials need them. On the small island at Lake Hylia, over the Water Temple, stand by the stone at dawn and shoot an arrow at the rising sun.',
+                    /* nobody already over the bridge is sent back for them */
+                    done: { any: [{ has: 'fire_arrows' }, BRIDGE_BUILT, ...TRIALS, BARRIER_DOWN] },
+                    locationId: 'lake_hylia',
+                    pinId: 'sunrise_spot',
+                    needs: ['fairy_bow'],
+                },
+                {
                     id: 'rainbow_bridge',
                     title: 'Stock up, then raise the bridge',
                     text: 'Where Hyrule Castle stood there is a drop: walk up and the Sages bridge it with light. Bring bottled fairies and Blue Potion (Kakariko, behind the potion shop), which fills hearts and magic together. A hidden room under the hall’s entrance has more.',
@@ -623,7 +662,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     title: 'Spirit trial (orange door)',
                     text: 'Silver rupees among spike traps: bomb the Beamos, push the statues. A Bombchu sent up through the gap in the bars hits the switch. Burn the ceiling web with a Fire Arrow and aim the light with the Mirror Shield at the sun just right of your way in.',
                     done: any({ flag: 'spirit_trial_clear' }, BARRIER_DOWN),
-                    needs: ['mirror_shield', 'fire_arrows'],
+                    needs: ['mirror_shield', 'fire_arrows', 'bombs'],
                     pinId: 'trial_spirit',
                 },
                 {

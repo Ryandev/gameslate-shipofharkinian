@@ -77,6 +77,7 @@ const LOST: Array<[step: string, lost: Mark, by: string, also: Mark[]]> = [
     ['zora_waterfall', WATERFALL, 'feed_jabu', []],
     ['king_zora', { flag: 'king_zora_moved' }, 'boomerang', []],
     ['feed_jabu', FISH, 'barinade', []],
+    ['magic_meter', { flag: 'magic_acquired' }, 'hover_boots', []],
     ['rainbow_bridge', ootEventChkInf(0x4d), 'water_trial', []],
     ['forest_trial', { flag: 'forest_trial_clear' }, 'tower', []],
     ['water_trial', { flag: 'water_trial_clear' }, 'tower', []],
@@ -88,7 +89,7 @@ const LOST: Array<[step: string, lost: Mark, by: string, also: Mark[]]> = [
 ];
 
 /* a step resting on what Link carries needs no row: no setting takes a thing away */
-const ALSO_BY_HAND = ['fairy_ocarina', 'malon_egg', 'rutos_letter', 'ocarina_of_time', 'door_of_time', 'water_level'];
+const ALSO_BY_HAND = ['fairy_ocarina', 'malon_egg', 'silver_scale', 'rutos_letter', 'ocarina_of_time', 'door_of_time', 'water_level', 'fire_arrows'];
 const restsOnAFlag = (c: Condition | undefined): boolean =>
     !!c && ('any' in c ? c.any.some(restsOnAFlag) : 'all' in c ? c.all.some(restsOnAFlag) : 'flag' in c || 'bit' in c);
 
@@ -144,6 +145,20 @@ describe('OOT-179: what a player never fetched, or lost, holds no chapter open',
             const next = walkthrough.chapters[i + 1]?.steps.at(-1);
             if (next) expect([next.id, statusOf(next.id, state)]).toEqual([next.id, 'not_done']);
         });
+    });
+});
+
+describe('OOT-189: a step added later sends nobody back who is past it', () => {
+    it.each([
+        ['silver_scale', ['silver_scale'], 'king_zora'],
+        ['magic_meter', ['dins_fire'], 'bongo_bongo'],
+        ['dins_fire', ['dins_fire'], 'bongo_bongo'],
+        ['fire_arrows', ['fire_arrows'], 'forest_trial'],
+    ])('%s, without %j, at %s', (step, items, now) => {
+        const past = lacking(without(saveBefore(now), [{ flag: 'magic_acquired' }]), items);
+        expect([statusOf(step, past), nextOf(past)]).toEqual(['done', now]);
+        /* and one who isn't past it is sent there */
+        expect(nextOf(lacking(saveBefore(step), items))).toBe(step);
     });
 });
 

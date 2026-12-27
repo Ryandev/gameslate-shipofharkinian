@@ -235,7 +235,7 @@ export const missions: CatalogueMission[] = [
         title: 'Fire Arrows',
         group: 'side',
         section: 'Side Quests',
-        detail: 'Shoot the rising sun, from 6:30 AM, at the warp island in Lake Hylia, once the lake is full again',
+        detail: 'With the Fairy Bow, shoot the rising sun, from 6:30 AM, at the warp island in Lake Hylia, once the lake is full again',
         done: { has: 'fire_arrows' },
         pins: FIRE_ARROWS_PINS,
         ask: 'How do I obtain the Fire Arrows at Lake Hylia?',

@@ -139,7 +139,7 @@ const SNOWHEAD: Find[] = [
     snowhead.broken(30, {
         name: 'Compass room: crate',
         where: "A crate stands on a pillar out of reach. Throw a bomb so it goes off up there, and call the fairy down in the Great Fairy's Mask.",
-        needItems: ['great_fairys_mask'],
+        needItems: ['great_fairys_mask', 'bombs'],
     }),
     snowhead.chest(25, {
         name: 'Compass room: ledge',

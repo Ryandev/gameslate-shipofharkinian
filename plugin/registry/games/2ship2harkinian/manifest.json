@@ -1266,6 +1266,54 @@
                   {
                     "any": [
                       {
+                        "has": "bombs"
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 0,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "owls",
+                          "index": 0,
+                          "mask": 8
+                        }
+                      },
+                      {
+                        "has": "lens_of_truth"
+                      },
+                      {
+                        "has": "goron_mask"
+                      },
+                      {
+                        "has": "remains_goht"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 30,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "remains_goht"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
                         "bit": {
                           "set": "weekEvents",
                           "index": 0,
@@ -1540,6 +1588,54 @@
               },
               {
                 "has": "remains_odolwa"
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "has": "bombs"
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 0,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "owls",
+                          "index": 0,
+                          "mask": 8
+                        }
+                      },
+                      {
+                        "has": "lens_of_truth"
+                      },
+                      {
+                        "has": "goron_mask"
+                      },
+                      {
+                        "has": "remains_goht"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 30,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "remains_goht"
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "any": [
@@ -3875,12 +3971,12 @@
               {
                 "bit": {
                   "set": "weekEvents",
-                  "index": 53,
-                  "mask": 32
+                  "index": 30,
+                  "mask": 1
                 }
               },
               {
-                "has": "remains_gyorg"
+                "has": "remains_goht"
               }
             ]
           },
@@ -3924,51 +4020,6 @@
               },
               {
                 "has": "remains_odolwa"
-              },
-              {
-                "any": [
-                  {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 30,
-                      "mask": 1
-                    }
-                  },
-                  {
-                    "has": "remains_goht"
-                  }
-                ]
-              },
-              {
-                "has": "remains_goht"
-              },
-              {
-                "any": [
-                  {
-                    "any": [
-                      {
-                        "flag": "powder_keg_held"
-                      },
-                      {
-                        "has": "song_epona"
-                      }
-                    ]
-                  },
-                  {
-                    "any": [
-                      {
-                        "bit": {
-                          "set": "weekEvents",
-                          "index": 53,
-                          "mask": 32
-                        }
-                      },
-                      {
-                        "has": "remains_gyorg"
-                      }
-                    ]
-                  }
-                ]
               }
             ]
           }

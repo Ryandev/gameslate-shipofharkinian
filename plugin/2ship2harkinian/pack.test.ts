@@ -486,7 +486,7 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
         const geros = guide.find(e => e.id === 'don_geros_mask');
         expect(geros?.where).toBe('Mountain Village · Any Day');
         expect(geros?.needs).toEqual(['goron_mask']);
-        expect(guide.find(e => e.id === 'captains_hat')?.needs).toEqual(['song_sonata']);
+        expect(guide.find(e => e.id === 'captains_hat')?.needs).toEqual(['song_sonata', 'heros_bow']);
         expect(guide.find(e => e.id === 'great_fairys_mask')?.needsText).toBe('Human Form');
         expect(guide.filter(e => /require|\(human form\)/i.test(e.where ?? '')).map(e => e.id)).toEqual([]);
     });

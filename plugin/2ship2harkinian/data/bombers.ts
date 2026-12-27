@@ -238,7 +238,7 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Romani Ranch',
         npcLabel: 'Romani',
         rewardLabel: 'Milk Bottle',
-        needsText: 'The Inverted Song of Time, and the Bow',
+        needsText: 'The Bow, a Powder Keg for the boulder on Milk Road, and the Inverted Song of Time to have time for it',
         summary: "Keep the ghosts out of the barn until dawn; unlocks Cremia's Night 2 escort.",
         completedByItems: ['romanis_mask'],
     },
@@ -368,7 +368,7 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         locationLabel: 'Milk Bar (East Clock Town)',
         npcLabel: 'Toto',
         rewardLabel: "Troupe Leader's Mask",
-        needsText: "Romani's Mask, to get in",
+        needsText: "Romani's Mask, to get in, and the Deku, Goron and Zora Masks",
         summary:
             "Enter after 10:00 PM and play the four-form ballad on Toto's stage to move Gorman to tears.",
         completedByItems: ['circus_leaders_mask'],
