@@ -420,6 +420,8 @@
 - **MM-184** A finished temple shows its boss on Missions, and so does the fight's own step. Its title names no boss
   (MM-44), so the fight is a step of its own after the way to the big door, and is Next only while Link is in the
   lair, once the steps before it are done; there the boss's pin has its name too (MM-120). Out of it again, Next is the
-  way, whose words are true for a second visit too: what the temple keeps switched is under an "if". A Reveal kept from
+  way, whose words are true for a second visit too: what the temple keeps switched is under an "if". A temple's step also says, under
+  an "if", how to set again a switch the Song of Time took back whose own step stays done (Great Bay's jet, Stone Tower's
+  first hanging chest). A Reveal kept from
   before the step was split opens the way, never the fight. Until then its card is a "?" below
   the spoiler level "Everything". _(the lead, 2026-12-27: all four finished temples showed the same boss key)_

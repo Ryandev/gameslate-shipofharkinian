@@ -15,7 +15,9 @@ import { DUNGEON_ITEMS_SET, mmSavedSwitchSetBy, mmWeekEvent } from '../zelda/liv
  * who has met him (MM-184); out of the lair again, it is the way once more, so its words must be true for
  * somebody who has walked it before: the temple keeps its switches until the song (Play_SaveCycleSceneFlags),
  * and Great Bay's last red valve and its yellow one turn back when pushed again (BgDblueMovebg's two-way
- * switches 0x36 and 0x33). The way has the id the one step had, so a Reveal kept from then shows no boss.
+ * switches 0x36 and 0x33). The song wipes those switches but not the weapon or the mask of an earlier step, so
+ * what only such a step switched is said again under an "if": the bay's first yellow valve (0x3a, its jet) and
+ * the tower's first hanging chest (0x0c). The way has the id the one step had, so a Reveal kept from then shows no boss.
  * What is kept: `sPersistentCycleWeekEventRegs` and `Sram_SaveEndOfCycle` (zeldaret/mm,
  * z_sram_NES.c). A chapter ends on the step that puts it behind the player (`findNextStep`).
  */
@@ -532,7 +534,7 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'great_bay_boss_key',
                     title: 'Get the boss key',
-                    text: 'Freeze the Octorok below and jump from it to the red valve. Back down the red and green tunnel, make ice steps to the south door, and freeze the jumping blob there to reach the next red valve. In the small key’s room, step over ice to the frozen passage, melt it with a Fire Arrow and beat the frog: freeze the blobs when they cling to the ceiling.',
+                    text: 'If no water jet lifts you up out of the waterwheel room, turn the yellow valve deep in it first. Where the lowest tunnel leads, freeze the Octorok and jump from it to the red valve. Back down the red and green tunnel, make ice steps to the south door, and freeze the jumping blob there to reach the next red valve. In the small key’s room, step over ice to the frozen passage, melt it with a Fire Arrow and beat the frog: freeze the blobs when they cling to the ceiling.',
                     done: bossKey(2, 'remains_gyorg'),
                     needs: ['ice_arrows', 'fire_arrows', 'zora_mask'],
                     pinId: 'chest_30',
@@ -687,10 +689,10 @@ export const walkthrough: Walkthrough = {
                 {
                     id: 'stone_tower_boss',
                     title: 'Hook your way up to the boss',
-                    text: 'Above the entrance hall, past the bridge where the mask was, hook the chest that hangs there to get up to the big door. If there is none yet, hit the crystal switch with the Hookshot and it appears. Jump into the pit.',
+                    text: 'If no chest hangs by the door above the entrance hall, clear the statue off the small corner ledge with a Light Arrow, stand on the switch there and soar back to the entrance. Hook up to that door. Past the bridge where the mask was, hook the chest that hangs there to get up to the big door. If there is none yet, hit the crystal switch with the Hookshot and it appears. Jump into the pit.',
                     done: thisCycle(at('twinmolds_lair'), TWINMOLD),
                     locationId: 'stone_tower_temple_inverted',
-                    needs: ['boss_key', 'hookshot'],
+                    needs: ['boss_key', 'hookshot', 'light_arrows'],
                     pinId: 'ex_2',
                 },
                 {

@@ -5,7 +5,7 @@ import { MM_ICON_RESOURCES, MM_TINTED_ICONS } from '../zelda/tools/data/icon-tab
 import { MM_PORTRAITS, portraitIcon } from '../zelda/tools/data/portraits.js';
 import { mmBossStatus } from './boss-pins.js';
 import { catalogue } from './catalogue.js';
-import { saveBefore, STAGES, stateOf } from './fixtures/story.js';
+import { ROWS, saveBefore, STAGES, stateOf } from './fixtures/story.js';
 import { STEP_PICTURES, STEPS_WITHOUT_PICTURE } from './step-pictures.js';
 import { walkthrough } from './walkthrough.js';
 
@@ -98,6 +98,15 @@ describe('MM-184: a temple done shows its boss, and nobody sees him sooner', () 
         const way = steps.find(s => s.id === 'great_bay_boss');
         expect(way?.text).toMatch(/^If the whirlpool still runs the way it did/);
         expect(way?.text).toContain('leave both alone');
+    });
+
+    /* the song wipes the switch and keeps what its own step was for, so that step stays done */
+    it.each([
+        ['great_bay_boss_key', 'the bay’s jet', 'great_bay_ice', /^If no water jet lifts you .* turn the yellow valve/],
+        ['stone_tower_boss', 'the tower’s first chest', 'giants_mask', /^If no chest hangs by the door .* stand on the switch/],
+    ])('%s says how to bring back %s, for the step that did stays done', (id, _what, kept, words) => {
+        const row = ROWS.find(r => r.id === kept);
+        expect([row?.kind, steps.find(s => s.id === id)?.text]).toEqual(['kept', expect.stringMatching(words)]);
     });
 
     /* Next draws its picture at once at the default level, whatever the step's title */
