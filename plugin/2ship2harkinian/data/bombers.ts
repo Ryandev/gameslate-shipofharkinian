@@ -254,7 +254,7 @@ export const MM_BOMBER_SCHEDULE: MmScheduleEntry[] = [
         rewardLabel: "Kamaro's Mask",
         needsText: 'The Song of Healing',
         summary:
-            'Jump onto the tall mushroom rock outside North Clock Town after midnight and play the song.',
+            'He dances after midnight on the stone mushroom outside North Clock Town. Climb up to him and play the song.',
         completedByItems: ['kamaros_mask'],
     },
     {

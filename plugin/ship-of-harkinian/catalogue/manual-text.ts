@@ -35,7 +35,7 @@ export const BACKSTORY_TEXT: Array<{ id: string } & ManualText> = [
         title: 'A boy with no fairy',
         summary: 'The odd one out in the village, troubled by the same nightmare.',
         notes: [
-            'Link is the only child in the village with no partner. Night after night he dreams of a stormy castle gate, a girl fleeing on horseback and a dark rider giving chase.',
+            'Link is the only child in the village with no partner. He sleeps badly: a man in black hunts a girl through a storm, outside a castle Link has never seen.',
             'The story starts on the morning a fairy is sent to fetch him.',
         ],
     },
@@ -46,7 +46,7 @@ export const STORY_TEXT: Record<string, ManualText> = {
         title: 'A fairy at last',
         summary: 'A fairy wakes the boy from a bad dream, and a jealous guard bars the path.',
         notes: [
-            'Navi has come to take you to the Great Deku Tree. Saria is thrilled that you finally have a fairy, but Mido is sour about it and refuses to let you pass.',
+            'Navi has been sent to bring you to the Great Deku Tree. Mido stands in the way: he can’t see why you, of all people, were sent for.',
             'He will only step aside once you carry a sword and a shield, so the village is where you start.',
         ],
     },
@@ -62,7 +62,7 @@ export const STORY_TEXT: Record<string, ManualText> = {
         title: 'Leaving home',
         summary: 'The curse is lifted, but too late, and the boy must leave the forest.',
         notes: [
-            'The curse is broken, but the Great Deku Tree’s fate was already sealed. Before he dies he tells of a wicked man from the desert who wanted power, and hands you Kokiri’s Emerald to keep it safe.',
+            'You broke the curse, but not in time to save the Great Deku Tree. With his last words he blames a man from the desert, and leaves you the stone that man came for: Kokiri’s Emerald.',
             'Saria waits at the bridge with her Fairy Ocarina as a keepsake. Your road now leads to Hyrule Castle and the princess.',
         ],
     },
@@ -79,7 +79,7 @@ export const STORY_TEXT: Record<string, ManualText> = {
         summary: 'A starving mountain folk lost their food supply to a sealed-up cave.',
         notes: [
             'Saria’s Song cheered Darunia up, and he gave you the Goron’s Bracelet. A Bomb Flower dropped by the boulder has opened the way into Dodongo’s Cavern.',
-            'The Gorons eat rock, and the best rock comes from this cave, which Ganondorf sealed. The Goron’s Ruby is his price for lifting the boulder. Monsters now fill the cave, so the Gorons are going hungry.',
+            'The cavern is the Gorons’ larder: they live on its rock. Ganondorf wanted the Goron’s Ruby before he’d move his boulder, and beasts have moved in since.',
         ],
     },
     jabu_jabu: {
@@ -95,7 +95,7 @@ export const STORY_TEXT: Record<string, ManualText> = {
         summary: 'With all the stones in hand, the boy hurries back to a city that feels wrong.',
         notes: [
             'Ruto handed over Zora’s Sapphire, so you now hold all three Spiritual Stones. Only the Ocarina of Time is missing.',
-            'On your way home from Zora’s River, Navi senses that something is wrong at the castle. Saria says the same when you play her song. Storm clouds are gathering over Castle Town, and its drawbridge has been raised.',
+            'Don’t expect to walk into Castle Town as before: the drawbridge is up, under a black sky. Navi and Saria both feel trouble there.',
         ],
     },
     forest_temple: {
@@ -103,7 +103,7 @@ export const STORY_TEXT: Record<string, ManualText> = {
         summary: 'The world has changed while you slept, and a friend calls for help.',
         notes: [
             'Pulling the Master Sword set Ganondorf’s plan in motion: he entered the Sacred Realm behind you. You woke in the Chamber of the Sages. Rauru, the Sage of Light, explained that seven years have gone by. Back in the Temple of Time a stranger named Sheik was waiting.',
-            'Kokiri Forest is overrun and the children hide indoors. Mido lets you into the Lost Woods once you play Saria’s Song, and her answer tells you she is stuck in the Forest Temple and wants your help.',
+            'Monsters have the run of Kokiri Forest. Saria is in trouble in the Forest Temple: play her song and she’ll say so. It is also what gets you past Mido, in the Lost Woods.',
         ],
     },
     fire_temple: {
@@ -111,7 +111,7 @@ export const STORY_TEXT: Record<string, ManualText> = {
         summary: 'A mountain burns red, and its people have disappeared.',
         notes: [
             'Phantom Ganon is beaten and the spirit of the Forest Temple is free: Saria awakens as the Sage of the Forest. Sheik teaches you a new song that takes you back to the temple where the sword rests.',
-            'Death Mountain now glows red under a sky of ash, and Goron City stands almost empty. Ganondorf has taken the Gorons prisoner and locked them away in the Fire Temple.',
+            'The ring of cloud round Death Mountain is on fire. Almost all the Gorons are gone from their city: Ganondorf is holding them in the Fire Temple.',
         ],
     },
     water_temple: {
@@ -119,7 +119,7 @@ export const STORY_TEXT: Record<string, ManualText> = {
         summary: 'A cold wind blows from the river folk’s home, and the lake has run dry.',
         notes: [
             'Volvagia is beaten, and Darunia awakens as the Sage of Fire. The mountain calms.',
-            'Now a freezing wind blows out of Zora’s Domain, which has iced over: King Zora and the shop door are locked in odd red ice. Lake Hylia has drained, and Sheik is ready to teach a song that takes you there.',
+            'Lake Hylia has run dry, and Zora’s Domain has frozen. Red ice holds King Zora and the shop’s door. Sheik is somewhere past it, with a song for the way to the lake.',
         ],
     },
     shadow_temple: {
@@ -127,7 +127,7 @@ export const STORY_TEXT: Record<string, ManualText> = {
         summary: 'Flames fill a quiet town and something foul slips away from its well.',
         notes: [
             'Morpha is beaten and the lake refills: Ruto awakens as the Sage of Water.',
-            'Kakariko Village is on fire. Sheik stands by the well, which has been hiding a terrible evil. It breaks free, throws him aside, and flees to the Shadow Temple behind the graveyard.',
+            'What was shut up in Kakariko Village’s well is out, and the houses are burning. Sheik couldn’t stop it, and nor could you. It has gone to the Shadow Temple, behind the graveyard.',
         ],
     },
     spirit_temple: {
@@ -135,15 +135,15 @@ export const STORY_TEXT: Record<string, ManualText> = {
         summary: 'The last stronghold lies across dunes, past thieves who guard the way.',
         notes: [
             'Bongo Bongo is beaten, and Impa awakens as the Sage of Shadow.',
-            'Only one temple remains. Ganondorf has taken over the Spirit Temple, which the Gerudo once built to honour a sand goddess. To reach it you must cross Gerudo Valley, where the bridge is broken, then the Gerudo Fortress and the Haunted Wasteland.',
+            'One temple is left, the Spirit Temple, out in the desert. It is the Gerudo’s own, though Ganondorf holds it now. Between you and it are a broken bridge in Gerudo Valley, their fortress and the Haunted Wasteland.',
         ],
     },
     ganons_castle: {
         title: 'Face to face',
         summary: 'A friend’s secret comes out, and a castle rises where a palace once stood.',
         notes: [
-            'Twinrova is beaten and Nabooru awakens as the Sage of Spirit. Back at the Master Sword’s temple, Sheik shows who he really is: Princess Zelda, the seventh Sage, meant to lead the other six.',
-            'Ganondorf seizes her and tells you to come to his castle, which stands on the ground the royal castle once held. The Sages build a bridge of light to reach it.',
+            'Twinrova is beaten and Nabooru awakens as the Sage of Spirit. That makes six. The seventh has been helping you all along: Sheik was Princess Zelda in disguise.',
+            'Coming out of hiding cost her: Ganondorf has her now, in the castle he put where the royal one stood. No road goes there, but the Sages can make you one of light.',
         ],
     },
 };
@@ -157,7 +157,7 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         ],
     },
     saria: {
-        summary: 'The boy’s childhood friend, delighted that he has finally been given a fairy.',
+        summary: 'The boy’s best friend in the village, fairy or no fairy.',
         where: 'Kokiri Forest, outside your house',
         notes: ['She loves music and plays her ocarina on a tree stump in a quiet meadow deep in the Lost Woods.'],
     },
@@ -175,7 +175,7 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         summary: 'A large owl who turns up with advice, and sometimes a ride.',
         where: 'Hyrule Field, the first time you step into it',
         notes: [
-            'He stops you at the edge of new regions, such as Zora’s River, to explain things, and now and then lifts you on his talons.',
+            'He waits on the edge of places you haven’t been, with plenty to say. From some high or far ones he’ll carry you back.',
         ],
     },
     malon_and_talon: {
@@ -236,10 +236,10 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
     sheik: {
         summary: 'A stranger who turns up before each temple to teach a song.',
         where: 'The Temple of Time, as you wake',
-        notes: ['He vanishes in a flash from a Deku Nut, but he returns before every new temple.'],
+        notes: ['He never stays to talk: a Deku Nut flashes, and he is gone.'],
     },
     rauru: {
-        summary: 'The Sage of Light, an age-old keeper of the Triforce.',
+        summary: 'The Sage of Light, awake when the others aren’t.',
         where: 'The Chamber of the Sages, reached by drawing the Master Sword',
     },
     nabooru: {

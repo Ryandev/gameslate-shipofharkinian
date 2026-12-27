@@ -430,7 +430,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'snowhead_boss_fight',
                     title: 'Beat the temple’s boss',
-                    text: 'The boss is frozen until a Fire Arrow hits it. Then it runs laps: keep pace, ram its legs until it drops, and strike. Rolling burns magic, and the green jars along the track refill it.',
+                    text: 'Thaw it with a Fire Arrow, then chase it round the track as a Goron. Enough knocks to the legs bring it down: hit it then. Rolling burns magic, so break the green jars you pass.',
                     done: GOHT,
                     locationId: 'gohts_lair',
                     needs: ['fire_arrows', 'goron_mask'],
@@ -714,7 +714,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'stone_tower_boss_fight',
                     title: 'Beat the temple’s boss',
-                    text: 'The Giant’s Mask makes you huge: swing at heads and tails. It eats magic: break the ruins for more, or shoot from the platform in the middle.',
+                    text: 'In the Giant’s Mask, use your sword on either end of them. Out of magic? The ruins hold some. Or use arrows from the middle platform.',
                     done: TWINMOLD,
                     locationId: 'twinmolds_lair',
                     needs: ['giants_mask'],

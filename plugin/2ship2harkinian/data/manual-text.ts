@@ -47,8 +47,8 @@ export const BACKSTORY_TEXT: Array<{ id: string } & ManualText> = [
         title: 'Another world',
         summary: 'He lands in Termina, a twisted mirror of Hyrule with a grinning moon in its sky.',
         notes: [
-            'Termina looks like home, but wrong: places you know, people with sad troubles of their own. Above it all hangs a moon with a face, sinking closer every hour.',
-            'It is due to land when the Carnival of Time begins, three days away. Clock Town, at the centre of the land, argues over whether to leave or keep decorating.',
+            'You meet faces from Hyrule here, under other names and with other worries. Look up: the moon has a face, and it is coming down.',
+            'It hits in three days, on the morning of the Carnival of Time. Some in Clock Town want to flee; others are still building for the party.',
         ],
     },
 ];
@@ -59,15 +59,15 @@ export const STORY_TEXT: Record<string, ManualText> = {
         summary: 'Chase a thief through a strange town before the days run out.',
         notes: [
             'Tatl leads you out of the tunnels into Clock Town, which is busy with carnival plans under that low moon. A traveling mask seller says he will stay only three days, and he wants his stolen property back.',
-            'Start by exploring town: a shattered Great Fairy to the north, a gang of kids who love hide and seek, and a hidden way to an observatory. The tower where the imp waits stays shut until the stroke of midnight, three days in.',
+            'The imp is up on the Clock Tower, whose door opens only at midnight on the third night. Until then you have the town: a Great Fairy in the north needs putting back together, and a gang of kids knows a secret way to the observatory.',
         ],
     },
     woodfall: {
         title: 'Poison in the swamp',
         summary: 'Your ocarina is home again; the first of four sick lands waits.',
         notes: [
-            'With the ocarina back, a new song lifts the curse and returns you to human shape, and you keep a Deku Mask as a memento. The mask seller soon spots that the imp still has his prize and sends you after it again. Before that, Tael has said that four Giants are the hope of this land.',
-            'Their homes lie in the four directions. Head out of Clock Town to the swamp, where the water is poisoned and a Deku princess has been taken. Tatl spots a drawing of the imp on a tree.',
+            'The ocarina is yours again, and a new song makes you human. Your Deku shape is now a mask you can wear. The seller wants his own mask, though, and the imp still has it, so out you go. Tael has told you who can help: four Giants.',
+            'Each lives a different way out of Clock Town. Go south first: the swamp’s water has turned to poison, and a Deku princess is missing. On the way Tatl finds the imp drawn on a tree.',
         ],
     },
     snowhead: {
@@ -75,7 +75,7 @@ export const STORY_TEXT: Record<string, ManualText> = {
         summary: 'The swamp runs clean again; the mountains are frozen solid.',
         notes: [
             'The first boss is down. The swamp is clear, and a Giant has appeared to you and taught the Oath to Order, a song that calls all four to Clock Town.',
-            'Next, leave by the north gate and climb the icy canyon to the mountain village. The Gorons are starving in a winter that never ends, and in their village a baby Goron cries for his missing father.',
+            'Next, take the icy canyon north to the mountain village. It should be spring, but the snow won’t stop and the Gorons are short of food. One of their babies wants his father.',
         ],
     },
     great_bay: {
@@ -83,7 +83,7 @@ export const STORY_TEXT: Record<string, ManualText> = {
         summary: 'Spring has come to the peaks; now the coast needs help.',
         notes: [
             'The mountain boss has fallen, a second Giant has taught you his part, and spring has finally reached the snowy slopes.',
-            'Go out of the western gate toward the sea. The bay’s water is fouled and its creatures have turned savage. Soon Tatl spots something floating offshore: a hurt Zora, who has a request about his band’s singer.',
+            'Go out of the western gate to the sea. It is murky, and what lives in it attacks. Look where Tatl points, offshore: a hurt Zora has something to ask about his band’s singer.',
         ],
     },
     ikana: {
@@ -98,8 +98,8 @@ export const STORY_TEXT: Record<string, ManualText> = {
         title: 'The last midnight',
         summary: 'All four guardians are free, and one midnight is left.',
         notes: [
-            'The canyon boss is down. The fourth Giant asks you to call all four at the Clock Tower, and to go easy on the imp, who has been foolish rather than wicked.',
-            'The imp can only be faced after midnight on the last night. Spend the days as you like, stock up on arrows and potions, then return to Clock Town. When the tower door opens, climb up.',
+            'The canyon boss is down. The last Giant says to call all four at the Clock Tower, and puts in a word for the imp.',
+            'The way up the Clock Tower opens at midnight on the last night, and not before. Until then your time is your own: fill your quiver and your bottles.',
         ],
     },
 };
@@ -109,7 +109,7 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         summary: 'A bell-voiced fairy who sticks with you and helps you lock on to things.',
         where: 'Joins you in the tunnels at the very start',
         notes: [
-            'She chimes rather than speaks words, and is protective of her younger brother. Target something and she flies to it.',
+            'Her voice is a bell, and her little brother is never far from her mind. Target something and she flies to it.',
         ],
     },
     tael: {
@@ -126,9 +126,9 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         where: 'Inside the Clock Tower, as you first arrive in Clock Town',
     },
     deku_butler: {
-        summary: 'A proper, polite palace servant, much calmer than the family he serves.',
+        summary: 'The Deku King’s butler, who minds his manners.',
         where: 'Deku Palace, Southern Swamp',
-        notes: ['He worries about a missing princess and a poisoned swamp, but cannot talk his king round.'],
+        notes: ['With the princess gone, his king is past listening to him.'],
     },
     koume_and_kotake: {
         summary: 'Twin witches: one sells potions, and the other is lost in the forest.',
@@ -136,16 +136,16 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         notes: ['The shop gives you your first bottle of medicine to carry to the hurt sister.'],
     },
     darmani: {
-        summary: 'The Goron tribe’s most celebrated warrior and its likely next leader.',
+        summary: 'A Goron hero, known to his whole tribe.',
         where: 'Snowhead, past the Lone Peak Shrine; you need the Lens of Truth to follow him',
     },
     mikau: {
-        summary: 'The guitarist of a famous Zora band and a hero among his people.',
+        summary: 'Plays guitar for Zora Hall’s own band.',
         where: 'Great Bay Coast, floating offshore soon after you arrive',
     },
     lulu: {
         summary: 'The lead singer of a Zora band, who has lost her voice.',
-        where: 'Zora Cape, gazing at the sea all day',
+        where: 'Zora Cape, looking out to sea',
     },
     pamela_and_her_father: {
         summary: 'A girl and her researcher father, shut in together in their house.',
@@ -165,7 +165,7 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         notes: ['Win their hide-and-seek game and they give you the password to the hideout.'],
     },
     anju: {
-        summary: 'A nervous, friendly innkeeper who is engaged to be married.',
+        summary: 'The innkeeper: soon to be married, and fretting about it.',
         where: 'Stock Pot Inn, East Clock Town; the inn opens from 8 AM',
     },
     kafei: {
@@ -182,15 +182,15 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         where: 'West Clock Town; on her night round in North Clock Town at about quarter past midnight',
     },
     romani: {
-        summary: 'A lively ranch girl who loves to talk about herself in the third person.',
-        where: 'Romani Ranch; jogging outside her home by day',
+        summary: 'The younger ranch sister, who says her own name where you’d say “I”.',
+        where: 'Romani Ranch, out in the yard by day',
     },
     cremia: {
-        summary: 'A hardworking, kind sister who runs a ranch and its milk delivery.',
+        summary: 'The elder ranch sister. She runs the place and drives the milk to town.',
         where: 'The farmhouse at Romani Ranch',
     },
     mayor_dotour: {
-        summary: 'The mayor, who cannot choose between cancelling the carnival and holding it.',
+        summary: 'The mayor, stuck between those who would flee and those who would feast.',
         where: 'Mayor’s Residence, East Clock Town, in his office every day',
     },
     madame_aroma: {
@@ -203,16 +203,16 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         where: 'The mayor’s office by day; the Milk Bar in the evening',
     },
     gorman: {
-        summary: 'The leader of a traveling troupe, heartbroken the carnival may be cancelled.',
+        summary: 'Leads the traveling troupe that came to play the carnival.',
         where: 'The mayor’s office by day; the Milk Bar later on',
     },
     postman: {
-        summary: 'A devoted mail carrier who will not stop talking until the post is delivered.',
+        summary: 'The town’s postman. Nothing comes before his round.',
         where: 'Around Clock Town; his Post Office is in West Clock Town',
-        notes: ['In his free time he tries to stop a counter at exactly ten seconds.'],
+        notes: ['Off duty, he practises counting ten seconds without a clock.'],
     },
     rosa_sisters: {
-        summary: 'Twin dancers from a troupe, worried about too little time to rehearse.',
+        summary: 'Twin dancers, stuck for a new routine.',
         where: 'Stock Pot Inn by day; at night they practise over in West Clock Town',
     },
     toilet_hand: {
@@ -225,7 +225,7 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         notes: ['On the second day she tells the story of the four guardian Giants.'],
     },
     kamaro: {
-        summary: 'A dancer who wishes the whole world could learn his moves.',
+        summary: 'A dancer who never got to pass his steps on.',
         where: 'North Termina Field, among mushroom-shaped stones, after dark',
     },
     grog: {
@@ -233,11 +233,11 @@ export const PEOPLE_TEXT: Record<string, PersonText> = {
         where: 'Cucco Shack, on the grounds of Romani Ranch',
     },
     gorman_brothers: {
-        summary: 'Two rough brothers who run a racetrack and dismiss anyone without a horse.',
+        summary: 'Two rough brothers with a racetrack. Come on horseback or they won’t race.',
         where: 'Gorman Track, off Milk Road',
     },
     shiro: {
-        summary: 'A soldier so plain that he goes unnoticed, even though he waves.',
+        summary: 'A soldier nobody can see without help.',
         where: 'A stone circle east of Clock Town on the way to Ikana; the Lens of Truth shows him',
         notes: ['He is hurt and needs a potion.'],
     },

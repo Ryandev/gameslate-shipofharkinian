@@ -43,7 +43,7 @@ export const MM_OCARINA_SONGS: MmOcarinaSongMeta[] = [
         id: 'song_healing',
         name: 'Song of Healing',
         notes: ['left', 'right', 'down', 'left', 'right', 'down'],
-        effect: 'Heals troubled spirits and seals sorrow into masks.',
+        effect: 'Lays a restless soul to rest, and leaves its sorrow as a mask.',
         category: 'utility',
     },
     {

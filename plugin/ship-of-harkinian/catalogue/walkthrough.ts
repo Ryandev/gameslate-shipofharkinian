@@ -391,7 +391,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     /* it can be done without, and a Like Like eats it: what the temple gives passes it by (OOT-179) */
                     id: 'goron_tunic',
                     title: 'Get the Goron Tunic',
-                    text: 'Goron City is empty but for one rolling Goron: stop him with a bomb. He is Darunia’s son, and gives you the tunic.',
+                    text: 'The last Goron rolling round the city is Darunia’s son. Stop him with a bomb and he gives you the tunic.',
                     done: any({ has: 'goron_tunic' }, { has: 'megaton_hammer' }),
                     needs: ['bombs'],
                 },
@@ -597,7 +597,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'rainbow_bridge',
                     title: 'Stock up, then raise the bridge',
-                    text: 'Walk to the edge where Hyrule Castle stood, and the Sages build a bridge of light. Bring Blue Potions (hearts and magic at once, sold behind Kakariko’s potion shop) and bottled fairies. Below the hall’s entrance, a hidden room refills hearts and magic.',
+                    text: 'Where Hyrule Castle stood there is a drop: walk up and the Sages bridge it with light. Bring bottled fairies and Blue Potion (Kakariko, behind the potion shop), which fills hearts and magic together. A hidden room under the hall’s entrance has more.',
                     done: { any: [BRIDGE_BUILT, ...TRIALS, BARRIER_DOWN] },
                     locationId: 'outside_ganons_castle',
                     pinId: 'ex_2',
@@ -613,7 +613,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'water_trial',
                     title: 'Water trial',
-                    text: 'Bottle Blue Fire and melt the red ice; leave the chest by the far door shut. Ice blocks slide until they hit something: walk out and back in to reset them and the clock. The Hammer hits the last switch.',
+                    text: 'Blue Fire is needed twice: refill after the first door. The chest by it is a trap. Ice block stuck? Go out and in, and the room and its clock start afresh. The Hammer hits the last switch.',
                     done: any({ flag: 'water_trial_clear' }, BARRIER_DOWN),
                     needs: ['bottle', 'megaton_hammer'],
                     pinId: 'trial_water',
@@ -678,7 +678,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     id: 'escape',
                     revealWhen: AT_THE_COLLAPSE,
                     title: 'Escape with Zelda',
-                    text: 'Three minutes before the tower falls. Stay by Zelda, who opens the barred ways; when flames ring her, beat both Stalfos quickly or they rise again.',
+                    text: 'You have three minutes. Only Zelda can open the gates, so don’t lose her. Where fire traps her, the two Stalfos must go down close together.',
                     done: { any: [{ at: 'ganon_boss' }, GANON_BEATEN] },
                 },
                 {

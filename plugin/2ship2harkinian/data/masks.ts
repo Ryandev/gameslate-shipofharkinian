@@ -209,7 +209,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         timing: 'Any Day',
         use: 'Turns you into a Deku Scrub: skip over water, burrow into Deku Flowers and fly from them, and blow bubbles.',
         at: { locationId: 'clock_tower_interior', pinId: 'act_r0_1' },
-        hint: 'Play the Song of Healing for the Happy Mask Salesman after reclaiming your Ocarina of Time.',
+        hint: 'Win your ocarina back, and the song the Happy Mask Salesman teaches you turns the curse into this mask.',
     },
     goron_mask: {
         id: 'goron_mask',
@@ -219,7 +219,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         timing: 'Any Day',
         use: 'Turns you into a Goron: roll at speed, punch and pound the ground, walk on hot ground, and carry Powder Kegs.',
         at: { locationId: 'goron_graveyard', pinId: 'act_r0_4' },
-        hint: "Follow Darmani's ghost with the Lens of Truth from Mountain Village to his grave and play the Song of Healing.",
+        hint: 'Darmani’s ghost is in Mountain Village, for the Lens of Truth only. Follow him to his grave, where the Song of Healing gives him peace.',
     },
     zora_mask: {
         id: 'zora_mask',
@@ -229,7 +229,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         timing: 'Any Day',
         use: 'Turns you into a Zora: swim fast, walk along the sea bed, throw both arm fins, and raise an electric shield.',
         at: { locationId: 'great_bay_coast', pinId: 'mikaus_grave' },
-        hint: 'Push weak-floating Mikau ashore near the Marine Research Lab and heal his sorrow with the Song of Healing.',
+        hint: 'Mikau drifts off the Great Bay Coast, too weak to swim. Push him to the beach and heal his sorrow with the Song of Healing.',
     },
     fierce_deity_mask: {
         id: 'fierce_deity_mask',
@@ -260,7 +260,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         timing: 'Night 3 (10:00 PM – 6:00 AM)',
         use: 'Keeps you awake, so you can hear Anju’s grandmother’s stories to the end.',
         at: { locationId: 'curiosity_shop', pinId: 'act_r0_0' },
-        hint: "Save the Bomb Shop lady from Sakon on Night 1, then buy this mask at the Curiosity Shop on Final Night for 500 Rupees (Giant's Wallet).",
+        hint: "500 Rupees at the Curiosity Shop on the Final Night (Giant's Wallet), but only if you stopped Sakon robbing the old lady on Night 1.",
     },
     blast_mask: {
         id: 'blast_mask',
@@ -270,7 +270,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         timing: 'Night 1 (12:00 AM – 12:20 AM)',
         use: 'Press B and it goes off like a bomb, and hurts you too unless your shield is up. It takes about 15 seconds before it can again.',
         at: { locationId: 'north_clock_town', pinId: 'act_r0_18' },
-        hint: 'Slash Sakon with your sword (not arrows, or the Bomb Bag explodes!) when he ambushes the Old Lady at midnight.',
+        hint: 'Stop Sakon robbing the Old Lady just after midnight. Get close and use your sword: an arrow or the Hookshot sets off her bag.',
     },
     stone_mask: {
         id: 'stone_mask',
@@ -280,7 +280,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         timing: 'Any Day',
         use: 'Makes you as easy to overlook as a stone: the pirates and many enemies take no notice of you.',
         at: { locationId: 'road_to_ikana', pinId: 'act_r0_34' },
-        hint: 'Use the Lens of Truth to spot invisible soldier Shiro inside the ring of stones on Road to Ikana and give him a Red or Blue Potion.',
+        hint: 'Take a Red or Blue Potion to the ring of stones on Road to Ikana. Shiro is there, hurt, but only the Lens of Truth shows him.',
     },
     great_fairys_mask: {
         id: 'great_fairys_mask',
@@ -291,7 +291,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         needsText: 'Human Form',
         use: 'Its hair shimmers when a temple’s Stray Fairy is near, and loose ones fly to you.',
         at: { locationId: 'north_clock_town', pinId: 'ex_4' },
-        hint: 'Return the stray fairy (Laundry Pool by day, East Clock Town by night) to the Fairy Fountain while in Human Link form.',
+        hint: 'A Stray Fairy is loose in town, at the Laundry Pool by day and in East Clock Town by night. Take it to the Fairy Fountain in human form.',
     },
     keaton_mask: {
         id: 'keaton_mask',
@@ -321,7 +321,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         timing: 'Day 1–3 (6:00 AM – 8:00 PM)',
         use: 'You run faster and jump further.',
         at: { locationId: 'cucco_shack', pinId: 'act_r0_10' },
-        hint: 'March all 10 baby chicks around the pen using the Bremen Mask so they grow into roosters.',
+        hint: 'Play the Bremen Mask in the pen until all 10 chicks march behind you: they grow up, and their keeper thanks you with it.',
     },
     don_geros_mask: {
         id: 'don_geros_mask',
@@ -332,7 +332,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         needs: ['goron_mask'],
         use: 'Frogs talk to you, and you can call the scattered choir back to Mountain Village.',
         at: { locationId: 'mountain_village', pinId: 'act_r0_0' },
-        hint: 'Light all torches in Goron Shrine to spin the chandelier and knock loose a Rock Sirloin, then toss it up to the shivering Goron on the ledge.',
+        hint: 'The shivering Goron on the ledge is hungry. A Rock Sirloin hangs in Goron Shrine’s chandelier: light every torch to set it turning, then roll into it.',
     },
     mask_of_scents: {
         id: 'mask_of_scents',
@@ -342,7 +342,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         timing: 'After Woodfall Temple',
         use: 'Shows you the smell of mushrooms, so you can find where they grow.',
         at: { locationId: 'deku_shrine', pinId: 'act_r0_0' },
-        hint: 'Return the Deku Princess to Deku Palace, then hop across the lily pads to race the Deku Butler through the Deku Shrine (Bunny Hood helps!).',
+        hint: 'The Deku Butler gives it for keeping pace with him through the Deku Shrine. See the princess home first. The Bunny Hood makes it easier.',
     },
     romanis_mask: {
         id: 'romanis_mask',
@@ -373,7 +373,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         timing: 'Day 1 or Day 2 (10:00 AM – 8:00 PM)',
         use: 'Shows people whom you are looking for, and they tell you what they know of Kafei.',
         at: { locationId: 'mayors_residence', pinId: 'act_r2_0' },
-        hint: 'Speak to Madame Aroma in the right-hand drawing room and agree to help locate her missing son Kafei.',
+        hint: 'Madame Aroma, in the room on the right, hands it over once you say you’ll look for her son Kafei.',
     },
     couples_mask: {
         id: 'couples_mask',
@@ -393,7 +393,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         timing: 'Any Day',
         use: 'Gossip Stones tell you what they know, and you hear what dogs think.',
         at: { locationId: 'swamp_spider_house', pinId: 'act_r0_1' },
-        hint: "Collect all 30 Gold Skulltula Spirits inside the Swamp Spider House to break the wealthy man's curse at the entrance.",
+        hint: 'All 30 Gold Skulltula Spirits of the Swamp Spider House lift the curse on the man by its entrance, and he gives you this.',
     },
     kamaros_mask: {
         id: 'kamaros_mask',
@@ -403,7 +403,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         timing: 'Night 1–3 (12:00 AM – 6:00 AM)',
         use: 'Press B to dance. The Rosa Sisters want to learn the steps.',
         at: { locationId: 'termina_field', pinId: 'act_r0_212' },
-        hint: 'Leap onto the tall mushroom-shaped rock outside North Clock Town after midnight and play the Song of Healing for dancing ghost Kamaro.',
+        hint: 'Kamaro’s ghost dances after midnight on the stone mushroom outside North Clock Town. Climb up: the Song of Healing is what he needs.',
     },
     gibdo_mask: {
         id: 'gibdo_mask',
@@ -413,7 +413,7 @@ export const MM_MASK_GUIDE: Record<string, MmMaskGuideEntry> = {
         timing: 'After Song of Storms',
         use: 'Gibdos talk to you instead of attacking, and ReDeads dance.',
         at: { locationId: 'music_box_house', pinId: 'act_r0_2' },
-        hint: "Play the Song of Storms inside Sharp's cave to restore the river and start the Music Box House, sneak inside when Pamela leaves, and play Song of Healing for her father.",
+        hint: 'The Song of Storms in Sharp’s cave brings back the river, and the river turns the Music Box House. Once Pamela steps outside, slip in: her father needs the Song of Healing.',
     },
     garos_mask: {
         id: 'garos_mask',

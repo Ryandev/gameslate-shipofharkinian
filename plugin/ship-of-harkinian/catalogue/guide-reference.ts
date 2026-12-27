@@ -60,7 +60,7 @@ const tools: ReferenceEntry[] = [
 
 const equipment: ReferenceEntry[] = [
     item('kokiri_sword', 'Kokiri Sword', 'Your first blade.', 'A chest in Kokiri Forest, past the training hill’s crawlspace.', chest(0, 'kokiri_forest')),
-    item('master_sword', 'Master Sword', 'The blade of evil’s bane. Pulling it, or putting it back, moves you across seven years.', 'The pedestal behind the Door of Time.', at('temple_of_time_exterior', 'ex_2')),
+    item('master_sword', 'Master Sword', 'Your sword as an adult. Pulling it, or putting it back, moves you across seven years.', 'The pedestal behind the Door of Time.', at('temple_of_time_exterior', 'ex_2')),
     item('deku_shield', 'Deku Shield', 'Wooden: blocks attacks and bounces nuts, but fire burns it up.', 'The Kokiri shop, 40 rupees.', at('kokiri_forest', 'ex_5')),
     item('hylian_shield', 'Hylian Shield', 'Metal and fireproof. Too big to use as a child except by crouching behind it.', 'A grave in Kakariko’s graveyard you can pull back, or the market bazaar.'),
     item('mirror_shield', 'Mirror Shield', 'Reflects light beams onto sun switches and returns some magic attacks.', 'The Spirit Temple, on one of the great statue’s hands.', chest(9, 'desert_colossus')),
