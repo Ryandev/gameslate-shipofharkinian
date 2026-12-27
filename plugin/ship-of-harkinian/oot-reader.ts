@@ -46,6 +46,7 @@ type SaveField =
     | 'sceneFlagsCollect'
     | 'eventChkInf'
     | 'itemGetInf'
+    | 'worldMapAreaData'
     | 'fileNum'
     | 'gameMode'
     | 'sceneSetupIndex'
@@ -85,7 +86,6 @@ export interface OotExtras {
         sceneFlagsClear: number;
         sceneFlagsRooms: number;
         isDoubleDefenseAcquired: number;
-        worldMapAreaData: number;
         /** the port's own count of each kind of enemy beaten, a u32 a kind, past the block read as the save */
         beatenCounts: number;
     };
@@ -318,7 +318,7 @@ function spawnFlagWords(
     return { sceneSwitch, sceneClear };
 }
 
-/** Save bytes a few flags read: Ganon's Tower's dungeon items (every build), double
+/** Save bytes a few flags read: Ganon's Tower's dungeon items and the world map's areas (every build), double
  * defense and the rooms entered (extras). */
 function saveExtras(
     b: OotBuild,
@@ -330,6 +330,7 @@ function saveExtras(
     return {
         ganonsTowerItems: save.readUInt8(b.save.invDungeonItems + GANONS_TOWER_SCENE),
         dungeonItems: words(i => save.readUInt8(i), O.invDungeonItems, DUNGEON_SCENES, 1),
+        worldAreas: f.u32(O.worldMapAreaData),
         ...(x
             ? {
                   doubleDefense: save.readUInt8(x.save.isDoubleDefenseAcquired) !== 0,
@@ -340,7 +341,6 @@ function saveExtras(
                       SAVED_SCENES,
                       O.sceneFlagsStride,
                   ),
-                  worldAreas: f.u32(x.save.worldMapAreaData),
               }
             : {}),
     };

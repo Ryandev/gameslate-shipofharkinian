@@ -11,8 +11,10 @@ import {
     mmSavedRoomClearedBy,
     mmSavedSwitchSetBy,
     mmSwitchSet,
+    WORLD_MAP_READ_FLAG,
 } from '../zelda/live.js';
 import { failReadsInTurn } from '../zelda/failed-reads.js';
+import { MM_REGIONS, mmCloudsLifted, mmRegionVisited, type MmRegion } from './data/world-map-record.js';
 import { fakeNotes, type FakeNote } from '../zelda/fake-notes.js';
 import { readWeekEventReg } from './mm-reader.js';
 import {
@@ -33,6 +35,7 @@ import { mmN64Plugin } from './source-n64.js';
  */
 
 const RAM_BYTES = 8 * 1024 * 1024;
+const isRegion = (id: string): id is MmRegion => Object.hasOwn(MM_REGIONS, id);
 const TWOSHIP_4_0_2 = '6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86';
 
 /** flag words to write: a scene's saved entry, and the live scene's own */
@@ -77,6 +80,8 @@ function memoryOf(build: {
     npcs?: readonly { id: number; params: number }[];
     flags?: SceneFlagWords;
     enemies?: { head: 'enemyActorFirst' | 'bossActorFirst'; list: readonly TestEnemy[] };
+    /** u32s to write into the save, by their offset */
+    words?: Readonly<Record<number, number>>;
 }): GameMemory {
     const ram = new Uint8Array(RAM_BYTES);
     const v = new DataView(ram.buffer);
@@ -110,6 +115,7 @@ function memoryOf(build: {
     ram[at(build.save) + s.weekEventReg + 55] = 0x80;
     ram[at(build.save) + s.weekEventReg + 66] = 0x01;
     ram[at(build.save) + s.weekEventReg + 68] = 0x04;
+    for (const [offset, word] of Object.entries(build.words ?? {})) v.setUint32(at(build.save) + Number(offset), word, le);
     ptr(build.playPtrAt, build.play);
     if (build.stateMain)
         v.setUint32(at(build.play) + build.stateMain.at, build.stateMain.value, le);
@@ -185,6 +191,17 @@ function memoryOf(build: {
 }
 
 const PC_BASE = 0x5550_0000_0000;
+const PC = {
+    bigEndian: false,
+    pointerBytes: 8,
+    base: PC_BASE,
+    save: PC_BASE + 0x1000,
+    play: PC_BASE + 0x40_0000,
+    link: PC_BASE + 0x60_0000,
+    playPtrAt: PC_BASE + 0x100,
+    offsets: TWOSHIP_OFFSETS_4_0_2,
+    symbols: { gSaveContext: BigInt(PC_BASE + 0x1000), gPlayState: BigInt(PC_BASE + 0x100) },
+} as const;
 const pc = (
     strayFairies?: number,
     dungeon?: Dungeon,
@@ -198,18 +215,20 @@ const pc = (
         flags,
         strayFairies,
         dungeon,
-        bigEndian: false,
-        pointerBytes: 8,
-        base: PC_BASE,
-        save: PC_BASE + 0x1000,
-        play: PC_BASE + 0x40_0000,
-        link: PC_BASE + 0x60_0000,
-        playPtrAt: PC_BASE + 0x100,
-        offsets: TWOSHIP_OFFSETS_4_0_2,
-        symbols: { gSaveContext: BigInt(PC_BASE + 0x1000), gPlayState: BigInt(PC_BASE + 0x100) },
+        ...PC,
     });
 
 const N64_BASE = 0x8000_0000;
+const N64 = {
+    bigEndian: true,
+    pointerBytes: 4,
+    base: N64_BASE,
+    save: Number(MM_N64_SYMBOLS.gSaveContext),
+    play: 0x8030_0000,
+    link: 0x8038_0000,
+    playPtrAt: Number(MM_N64_SYMBOLS.sCamPlayState),
+    offsets: MM_N64_OFFSETS,
+} as const;
 const n64 = (
     main: number,
     strayFairies?: number,
@@ -222,14 +241,7 @@ const n64 = (
         flags,
         strayFairies,
         dungeon,
-        bigEndian: true,
-        pointerBytes: 4,
-        base: N64_BASE,
-        save: Number(MM_N64_SYMBOLS.gSaveContext),
-        play: 0x8030_0000,
-        link: 0x8038_0000,
-        playPtrAt: Number(MM_N64_SYMBOLS.sCamPlayState),
-        offsets: MM_N64_OFFSETS,
+        ...N64,
         stateMain: { at: MM_N64_OFFSETS.play.stateMain, value: main },
     });
 
@@ -279,6 +291,30 @@ describe("Majora's Mask builds", () => {
             double_magic: true,
             double_defense: true,
         });
+    });
+
+    /* the probe's numbers, not the tables', and the words round them full */
+    const REGIONS_AT = 0xf5c;
+    const CLOUDS_AT = 0xf60;
+    const words = { [REGIONS_AT - 4]: 0xffffffff, [REGIONS_AT]: 1 << 10, [CLOUDS_AT]: 0x100, [CLOUDS_AT + 4]: 0xffffffff };
+    it.each([
+        ['2 Ship 2 Harkinian 4.0.2', () => twoShipPlugin.createSession(memoryOf({ ...PC, words }))],
+        [
+            '2 Ship 2 Harkinian 5.0.1',
+            () => {
+                const program = { buildId: '647eaa9b4de93af76a18450edb66256679dd949a', notes: TWOSHIP_ENEMY_HEALTH_5_0_1.notes };
+                return twoShipPlugin.createSession(memoryOf({ ...PC, offsets: TWOSHIP_OFFSETS_5_0_1, program, words }));
+            },
+        ],
+        ['the N64 cartridge', () => mmN64Plugin.createSession(memoryOf({ ...N64, stateMain: { at: MM_N64_OFFSETS.play.stateMain, value: MM_N64_SYMBOLS.Play_Main }, words }))],
+    ])('MM-193: %s: reads the regions been to and the clouds lifted, each its own word', (_, session) => {
+        const state = session()?.poll();
+        if (!state) throw new Error('no state');
+        expect(state.flags?.[WORLD_MAP_READ_FLAG]).toBe(true);
+        const regions = Object.keys(MM_REGIONS).filter(isRegion);
+        expect(regions.filter(r => evaluate(mmRegionVisited(r), state) !== 'unmet')).toEqual(['stone_tower']);
+        const clouds = Array.from({ length: 15 }, (__, bit) => bit);
+        expect(clouds.filter(bit => evaluate(mmCloudsLifted(1 << bit), state) !== 'unmet')).toEqual([8]);
     });
 
     /* the saved words of two scenes, and the live ones of the scene Link is in, each its own bit */

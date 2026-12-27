@@ -52,6 +52,8 @@ export const MM_N64_OFFSETS = {
         permSceneStride: 0x1c,
         skullTokenCount: 0xec0,
         weekEventReg: 0xef8,
+        regionsVisited: 0xf5c, // this and the next: the same probe on 2026-12-27
+        worldMapCloudVisibility: 0xf60,
         fileNum: 0x3ca0,
         gameMode: 0x3ca8,
         magicCapacity: 0x3f2e,

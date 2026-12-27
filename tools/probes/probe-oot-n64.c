@@ -49,6 +49,7 @@ SC(dungeonItems, save.info.inventory.dungeonItems);
 SC(dungeonKeys, save.info.inventory.dungeonKeys);
 SC(gsTokens, save.info.inventory.gsTokens);
 SC(sceneFlags, save.info.sceneFlags);
+SC(worldMapAreaData, save.info.worldMapAreaData);
 SC(gsFlags, save.info.gsFlags);
 SC(eventChkInf, save.info.eventChkInf);
 SC(itemGetInf, save.info.itemGetInf);

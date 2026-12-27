@@ -90,7 +90,8 @@
       "note": "Not shown in the dungeons that fill in as you explore, where most floors are."
     },
     "map.wholeMap": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Seen in the app on prepared saves, with maps built from the game."
     },
     "map.everyArea": {
       "state": "yes",

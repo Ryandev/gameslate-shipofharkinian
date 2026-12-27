@@ -41,6 +41,7 @@ export const OOT_N64_OFFSETS = {
         gsFlags: 0xe9c,
         eventChkInf: 0xed4,
         itemGetInf: 0xef0,
+        worldMapAreaData: 0xf38, // the same probe on 2026-12-27, which gave every other number again
         fileNum: 0x1354,
         gameMode: 0x135c,
         sceneSetupIndex: 0x1360, // sceneLayer

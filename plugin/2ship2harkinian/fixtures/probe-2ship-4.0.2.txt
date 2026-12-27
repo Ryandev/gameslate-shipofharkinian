@@ -34,6 +34,8 @@ save_permSceneFlags 248
 save_permSceneStride 28
 save_skullTokenCount 3776
 save_weekEventReg 3832
+save_regionsVisited 3932
+save_worldMapCloudVisibility 3936
 save_saveType 4148
 save_fileNum 44432
 save_gameMode 44440

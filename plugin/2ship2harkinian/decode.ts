@@ -13,12 +13,14 @@ import {
     MM_WEEK_EVENTS_SET,
     DUNGEON_ITEMS_SET,
     ROOMS_ENTERED_SET,
+    WORLD_MAP_READ_FLAG,
     noSaveRead,
     readsPlayersSave,
     zeldaPosition,
     type ZeldaSaveFields,
 } from '../zelda/live.js';
 import { MM_SMITHY_READ_FLAG, MM_SMITHY_SET } from './data/smithy.js';
+import { MM_LIFTED_CLOUDS_SET, MM_REGIONS_SET } from './data/world-map-record.js';
 import { MM_ROOMS_READ_FLAG } from './foe-records.js';
 import { countHeartsFromPieces } from './heart-containers.js';
 import { keysFound } from './keys.js';
@@ -80,6 +82,10 @@ export interface TwoShipRawSnapshot {
     roomsEntered?: number[];
     /** builds that know where to look: what the smith has of Link's (data/smithy.ts) */
     smithyWork?: number;
+    /** saveInfo.regionsVisited, a bit for each region of the world map been to; an older wrapper doesn't send it */
+    regionsVisited?: number;
+    /** saveInfo.worldMapCloudVisibility, a bit for each of its clouds a map of Tingle's has lifted; sent with it */
+    liftedClouds?: number;
     /** each temple's Boss Key, Compass and Map bits */
     dungeonItems?: number[];
     /** in gameplay: the scene's live switch words (actorCtx.sceneFlags.switches) */
@@ -182,6 +188,7 @@ function flagsFor(snap: TwoShipRawSnapshot, items: Set<string>): Record<string, 
         things_moved: isMoved(snap),
         [MM_ROOMS_READ_FLAG]: snap.roomsEntered !== undefined,
         [MM_SMITHY_READ_FLAG]: snap.smithyWork !== undefined,
+        [WORLD_MAP_READ_FLAG]: snap.regionsVisited !== undefined && snap.liftedClouds !== undefined,
         hearts_counted: heartsFromPieces(snap).heartsFromPieces !== undefined,
         form_human: snap.playerForm === FORM_HUMAN,
         form_deku: snap.playerForm === FORM_DEKU,
@@ -323,6 +330,8 @@ function flagSetsFor(snap: TwoShipRawSnapshot): Pick<GameState, 'flagSets'> {
             ? {}
             : { [ROOMS_ENTERED_SET]: wordsBytes(snap.roomsEntered) }),
         ...(snap.smithyWork === undefined ? {} : { [MM_SMITHY_SET]: [snap.smithyWork & 0xff] }),
+        ...(snap.regionsVisited === undefined ? {} : { [MM_REGIONS_SET]: u32Bytes(snap.regionsVisited) }),
+        ...(snap.liftedClouds === undefined ? {} : { [MM_LIFTED_CLOUDS_SET]: u32Bytes(snap.liftedClouds) }),
         ...(snap.dungeonItems === undefined ? {} : { [DUNGEON_ITEMS_SET]: snap.dungeonItems }),
         ...(snap.switchFlags === undefined
             ? {}

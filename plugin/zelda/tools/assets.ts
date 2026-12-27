@@ -43,6 +43,9 @@ import { sceneryOf } from './scenery.js';
 import { withoutEaves } from './eaves.js';
 import { roomBeforeLair, withoutRoomBefore } from './lair.js';
 import { withoutLight } from './way-out-light.js';
+import { withWorldLayer } from './world-map.js';
+import { buildWorldMap, hasWorldMap, WHOLE_MAP } from './world-map-picture.js';
+import type { WorldMapSpec } from './world-map-spec.js';
 
 /*
  * The Zelda ports' assets, built in the core's sandbox from the player's archives (oot.o2r /
@@ -321,7 +324,7 @@ export interface ZeldaExtractor extends AssetExtractor {
     usesDefaults(inputs: readonly InputFile[]): boolean;
 }
 
-export function zeldaExtractor(game: ZeldaGame): ZeldaExtractor {
+export function zeldaExtractor(game: ZeldaGame, world?: WorldMapSpec): ZeldaExtractor {
     /* one run's archives, opened once (their directories and path index are large) */
     let opened: { key: string; resources: ZeldaResources } | null = null;
     const resourcesFor = (inputs: readonly InputFile[], file: InputFile) => {
@@ -330,6 +333,19 @@ export function zeldaExtractor(game: ZeldaGame): ZeldaExtractor {
         if (opened?.key !== key)
             opened = { key, resources: ZeldaResources.open(inputs, game, file) };
         return opened.resources;
+    };
+    /* the game's own picture of its world, where these files have it, asked once a run: every place's map asks again */
+    let drawable: { resources: ZeldaResources; has: boolean } | null = null;
+    const worldIn = (resources: ZeldaResources): WorldMapSpec | undefined => {
+        if (!world) return undefined;
+        if (drawable?.resources !== resources) drawable = { resources, has: hasWorldMap(resources, world) };
+        return drawable.has ? world : undefined;
+    };
+    /* each place carries the Whole map beside its own */
+    const withWorld = (resources: ZeldaResources, outputs: AssetOutput[]): AssetOutput[] => {
+        const spec = worldIn(resources);
+        if (!spec) return outputs;
+        return outputs.map(o => (o.kind === 'location' ? { ...o, location: withWorldLayer(spec, o.id, o.location, id => specOf(game, id).name) } : o));
     };
     /* every location whose scene the archive has, once as its plain map and once in detail; each
      * part names its place, so the core builds the player's own place first (its MAP-51) */
@@ -356,6 +372,7 @@ export function zeldaExtractor(game: ZeldaGame): ZeldaExtractor {
             return {
                 assets: [
                     ...mapAssets(resources, MAP, 'Map'),
+                    ...(worldIn(resources) ? [{ id: WHOLE_MAP, label: 'Whole map' }] : []),
                     { id: ICONS, label: 'Item icons' },
                     ...Object.keys(actorTable(game))
                         .sort()
@@ -377,14 +394,15 @@ export function zeldaExtractor(game: ZeldaGame): ZeldaExtractor {
             const resources = resourcesFor(inputs, file);
             resources.startPart();
             if (id === ICONS) return buildIcons(resources, game);
+            if (id === WHOLE_MAP && world) return buildWorldMap(resources, world);
             if (id === ON_SCREEN) return buildOnScreen(resources, game);
             if (id.startsWith(ACTOR)) return buildActor(resources, game, id.slice(ACTOR.length));
             if (id.startsWith(PORTRAIT)) {
                 return buildPortrait(resources, game, id.slice(PORTRAIT.length));
             }
-            if (id.startsWith(MAP)) return buildMap(resources, game, id.slice(MAP.length));
+            if (id.startsWith(MAP)) return withWorld(resources, buildMap(resources, game, id.slice(MAP.length)));
             if (id.startsWith(RENDER)) {
-                return buildRenders(resources, game, id.slice(RENDER.length));
+                return withWorld(resources, buildRenders(resources, game, id.slice(RENDER.length)));
             }
             throw new Error(`no asset ${id}`);
         },

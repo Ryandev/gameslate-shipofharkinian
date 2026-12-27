@@ -21,6 +21,7 @@ import {
     listIsTrue,
     smallKeysFound,
 } from './catalogue/keys.js';
+import { WORLD_MAP_READ_FLAG } from '../zelda/live.js';
 import { BEATEN_SET, FOES_COUNTED_FLAG, WORLD_AREAS_SET } from './foe-records.js';
 import { BOSS_DUNGEONS, findDungeonScene, HEART_CONTAINER_FLAG, HEARTS_AT_THE_START, lairScene } from './dungeons.js';
 import { OOT_ITEM_IDS, OOT_QUEST_BITS, OOT_SCENE_IDS } from './ids.js';
@@ -64,7 +65,7 @@ export interface SohRawSnapshot {
     sceneClear?: number[];
     /** builds that know where to look: each scene's rooms entered, one bit a room */
     roomsEntered?: number[];
-    /** builds that know where to look: gSaveContext.worldMapAreaData, a bit for each area of the world map been to */
+    /** gSaveContext.worldMapAreaData, a bit for each area of the world map been to; an older wrapper doesn't send it */
     worldAreas?: number;
     /** builds that know where to look: how many of each kind of enemy this file has beaten */
     beatenCounts?: number[];
@@ -256,6 +257,7 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
         master_quest: questFields(snap.questId).difficulty === 'master_quest',
         givers_read: snap.itemGetInf !== undefined,
         [FOES_COUNTED_FLAG]: snap.beatenCounts !== undefined,
+        [WORLD_MAP_READ_FLAG]: snap.worldAreas !== undefined,
         things_moved: isMoved(snap),
         hearts_counted: heartsFromPieces(snap).heartsFromPieces !== undefined,
         /* the Great Fairies on the mountain and in its crater: the meter, then its second half

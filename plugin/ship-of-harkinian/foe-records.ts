@@ -3,9 +3,9 @@ import { SOH_BEATEN_KINDS, type SohBeatenKind } from './offsets.js';
 
 /*
  * What the save says of the enemies met: Ship of Harkinian counts each kind beaten in the file, and the game
- * marks each area of the world map as Link first comes to it. A cartridge build reads neither, and a condition
+ * marks each area of the world map as Link first comes to it. A cartridge build has no counts, and a condition
  * on a set that isn't there is unknown, which the app takes for "met"; so the decoder says with a flag whether
- * they were read, and everything that names an enemy or an area by them asks it too.
+ * they were read, and everything that names an enemy by them asks it too.
  */
 export const BEATEN_SET = 'beaten';
 export const WORLD_AREAS_SET = 'worldAreas';

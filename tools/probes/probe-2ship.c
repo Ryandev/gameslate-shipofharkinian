@@ -58,6 +58,8 @@ SV(permSceneFlags, save.saveInfo.permanentSceneFlags);
 P(save_permSceneStride, sizeof(PermanentSceneFlags));
 SV(skullTokenCount, save.saveInfo.skullTokenCount);
 SV(weekEventReg, save.saveInfo.weekEventReg);
+SV(regionsVisited, save.saveInfo.regionsVisited);
+SV(worldMapCloudVisibility, save.saveInfo.worldMapCloudVisibility);
 SV(saveType, save.shipSaveInfo.saveType);
 SV(fileNum, fileNum);
 SV(gameMode, gameMode);

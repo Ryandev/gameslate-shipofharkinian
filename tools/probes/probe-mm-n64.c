@@ -55,6 +55,8 @@ SC(invStrayFairies, save.saveInfo.inventory.strayFairies);
 SC(permSceneFlags, save.saveInfo.permanentSceneFlags);
 SC(skullTokenCount, save.saveInfo.skullTokenCount);
 SC(weekEventReg, save.saveInfo.weekEventReg);
+SC(regionsVisited, save.saveInfo.regionsVisited);
+SC(worldMapCloudVisibility, save.saveInfo.worldMapCloudVisibility);
 SC(fileNum, fileNum);
 SC(gameMode, gameMode);
 SC(magicCapacity, magicCapacity);

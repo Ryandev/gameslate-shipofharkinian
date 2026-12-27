@@ -38,6 +38,8 @@ export const TWOSHIP_OFFSETS_4_0_2 = {
         permSceneStride: 0x1c,
         skullTokenCount: 0xec0,
         weekEventReg: 0xef8,
+        regionsVisited: 0xf5c, // this and the next: the same probe on 2026-12-27
+        worldMapCloudVisibility: 0xf60,
         saveType: 0x1034,
         fileNum: 0xad90,
         gameMode: 0xad98,

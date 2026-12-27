@@ -28,6 +28,7 @@ import { STORY_SECTION_ID } from '../zelda/manual.js';
 import { anyFound, anyNamed, foundOnes, withManual, type ManualPage } from '../zelda/manual-pages.js';
 import { onScreenPage } from '../zelda/on-screen-page.js';
 import { MM_SMITHY_SET } from './data/smithy.js';
+import { MM_LIFTED_CLOUDS_SET, MM_REGIONS_SET } from './data/world-map-record.js';
 import { MM_ON_SCREEN } from './data/on-screen.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
 import { HEARTS_FROM_PIECES, HEARTS_SET } from './heart-containers.js';
@@ -645,6 +646,8 @@ export const catalogue: Catalogue = withManual({
         DUNGEON_ITEMS_SET,
         ROOMS_ENTERED_SET,
         MM_SMITHY_SET,
+        MM_REGIONS_SET,
+        MM_LIFTED_CLOUDS_SET,
     ],
     inventoryLayouts: [
         /* cards, not the key and token row: a card says how many there are and opens its list, and

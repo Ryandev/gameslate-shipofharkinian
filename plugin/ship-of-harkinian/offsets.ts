@@ -36,6 +36,7 @@ export const SOH_OFFSETS_9_1_2 = {
         sceneFlagsChest: 0x0,
         sceneFlagsCollect: 0xc,
         itemGetInf: 0xf08,
+        worldMapAreaData: 0xf50,
         fileNum: 0x1370,
         gameMode: 0x1378,
         sceneSetupIndex: 0x137c,
@@ -103,15 +104,14 @@ export type SohBeatenKind = (typeof SOH_BEATEN_KINDS)[number];
  * the double defense byte. offsetof from tools/probes/probe-soh.c against SoH's headers at 9.1.2
  * (0dc6989), on 2026-12-09; the same run reproduced sizeof(SaveContext) 138240, sceneFlags 0xec
  * (stride 0x1c), bgsFlag 0x3e and the live chest/collect words 0x2350/0x235c above. The
- * rooms entered: the same probe on 2026-12-23. The areas on the world map and SoH's own counts of the
- * enemies beaten: the same probe on 2026-12-26, which gave every earlier number again. */
+ * rooms entered: the same probe on 2026-12-23. SoH's own counts of the enemies beaten, and the save's
+ * worldMapAreaData above: the same probe on 2026-12-26, which gave every earlier number again. */
 export const SOH_EXTRAS_9_1_2 = {
     save: {
         sceneFlagsSwitch: 0x4,
         sceneFlagsClear: 0x8,
         sceneFlagsRooms: 0x14,
         isDoubleDefenseAcquired: 0x3d,
-        worldMapAreaData: 0xf50,
         beatenCounts: 0x217fc,
     },
     play: { actorFlagsSwitch: 0x2340, actorFlagsClear: 0x2354 },

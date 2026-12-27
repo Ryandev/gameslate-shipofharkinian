@@ -1,0 +1,107 @@
+import { isValidAssetOutput, LocationMetaSchema, worldToMapPoint } from '@gameslate/sdk';
+import { afterAll, describe, expect, it } from 'vitest';
+import { MM_NOT_ON_WORLD_MAP, MM_WORLD_MAP } from '../../../2ship2harkinian/world-map.js';
+import { OOT_NOT_ON_WORLD_MAP, OOT_WORLD_MAP } from '../../../ship-of-harkinian/world-map.js';
+import { worldAreaReached } from '../../../ship-of-harkinian/foe-records.js';
+import { zeldaExtractor } from '../assets.js';
+import { OOT_SCENES } from '../data/oot-scenes.js';
+import type { ZeldaGame } from '../icons.js';
+import { sceneDir } from '../scene.js';
+import { cellId, frameOf } from '../world-map-picture.js';
+import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-files.js';
+import { readSceneCommands } from './scene-commands.js';
+
+/* The Whole map over the player's own archives (local tier, never committed): ZELDA_OOT_O2R / ZELDA_MM_O2R. */
+
+afterAll(closeArchives);
+
+const GAMES = [
+    { game: 'oot' as const, spec: OOT_WORLD_MAP, not: OOT_NOT_ON_WORLD_MAP, start: ['start'] },
+    { game: 'mm' as const, spec: MM_WORLD_MAP, not: MM_NOT_ON_WORLD_MAP, start: [] },
+];
+const inputsOf = (game: ZeldaGame) => [archiveInput(ARCHIVES[game] ?? '')];
+/* a map for every place of the game */
+const ALL_MAPS_MS = 600_000;
+
+/* whether a point is inside a drawing's path of closed loops, by the crossings to its right */
+function isInPath(path: string, x: number, y: number): boolean {
+    const loops = path.split('Z').filter(Boolean).map(l => l.slice(1).split('L').map(p => p.split(',').map(Number)));
+    return loops.reduce((within, loop) => loop.reduce((w, [ax = 0, ay = 0], i) => {
+        const [bx = 0, by = 0] = loop[(i + 1) % loop.length] ?? [];
+        return ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay) ? !w : w;
+    }, within), false);
+}
+
+describe.each(GAMES)('OOT-182, MM-192: $game', ({ game, spec, not, start }) => {
+    describe.runIf(ARCHIVES[game])('from its archive', () => {
+        const extractor = zeldaExtractor(game, spec);
+
+        it('draws ground for every cloud, and each region’s own spot is on its own', () => {
+            const outputs = extractor.buildAsset('whole_map', inputsOf(game));
+            const plan = outputs.find(o => o.kind === 'floorplan');
+            if (plan?.kind !== 'floorplan') throw new Error('no drawing');
+            for (const o of outputs) expect(isValidAssetOutput(o)).toBe(true);
+            const { cells = [], paths = [] } = plan.drawing.layers[0] ?? {};
+            const wanted = spec.fog.flatMap(({ ground }, n) => ground.map((_, part) => cellId(n, part)));
+            expect(cells).toEqual([...start, ...wanted]);
+            const frame = frameOf(spec.picture.size);
+            const astray = spec.fog.flatMap(({ ground }, n) =>
+                ground.flatMap(({ at: [x, y] }, part) => {
+                    const on = isInPath(paths[cells.indexOf(cellId(n, part))] ?? '', frame.u(x), frame.v(y));
+                    return on || ground.length === 1 ? [] : [[n, part]];
+                }),
+            );
+            /* the graveyard's own point is under Clock Town's cloud, the denser of the two there */
+            expect(astray).toEqual(game === 'mm' ? [[5, 0]] : []);
+        });
+
+        it('every place with a map has the Whole map after its own, Link on the picture, but for those listed', () => {
+            const parts = extractor.listAssets(inputsOf(game), 'folder').assets.filter(a => a.id.startsWith('map.'));
+            const without: string[] = [];
+            for (const { id } of parts) {
+                const location = extractor.buildAsset(id, inputsOf(game)).find(o => o.kind === 'location');
+                if (location?.kind !== 'location') throw new Error(`${id} has no map`);
+                expect(LocationMetaSchema.safeParse(location.location).success).toBe(true);
+                const layers = location.location.map?.layers ?? [];
+                const world = layers.find(l => l.id === 'whole_map');
+                if (!world) {
+                    without.push(location.id);
+                    continue;
+                }
+                expect(layers.at(-1)).toBe(world);
+                /* the middle of the place's own map, on the Whole map */
+                const [sx, , tx, , sz, ty] = layers[0]?.affine ?? [];
+                const middle = { x: (500 - (tx ?? 0)) / (sx ?? 1), y: 0, z: (495 - (ty ?? 0)) / (sz ?? 1), headingDeg: 0 };
+                const { u, v } = worldToMapPoint(world, middle);
+                expect([location.id, u > 0 && u < 1000 && v > 170 && v < 780]).toEqual([location.id, true]);
+            }
+            expect(without.sort()).toEqual(Object.keys(not).sort());
+        }, ALL_MAPS_MS);
+    });
+});
+
+describe.runIf(ARCHIVES.oot)('OOT-182: the areas the game’s own scenes say they are in', () => {
+    /* what the scenes with no area of their own say: a dungeon 0, the windmill 20, the castle seven years on 21 */
+    const UNSAID = 0;
+    const OWN_NUMBER: Readonly<Record<number, string>> = { 20: 'kakariko_village', 21: 'hyrule_castle' };
+
+    it('are ours', () => {
+        const base = openArchive(ARCHIVES.oot ?? '');
+        const places = OOT_WORLD_MAP.areas.flatMap(a => a.places.map(id => ({ id, own: a.places[0] })));
+        const told = places.map(({ id, own }) => {
+            const scene = OOT_SCENES.find(s => s.id === id)?.scene ?? '';
+            const bytes = base.read(`${sceneDir(base, scene) ?? ''}${scene}`);
+            if (!bytes) throw new Error(`no scene ${scene}`);
+            const area = readSceneCommands(bytes, 'oot').worldMapArea;
+            if (area === undefined) throw new Error(`${scene} says no area`);
+            return { id, own, area };
+        });
+        const saying = told.filter(t => t.area !== UNSAID || t.id === 'hyrule_field');
+        /* the area numbered so on our map */
+        const ours = (area: number) =>
+            OWN_NUMBER[area] ?? OOT_WORLD_MAP.areas.find(a => Object.values(a.reached ?? {}).some(c => JSON.stringify(c) === JSON.stringify(worldAreaReached(area))))?.places[0];
+        expect(saying.filter(t => ours(t.area) !== t.own)).toEqual([]);
+        const dungeons = told.filter(t => !saying.includes(t)).map(t => t.id.replace(/_boss$/, ''));
+        expect([...new Set(dungeons)].sort()).toEqual(['deku_tree', 'dodongos_cavern', 'fire_temple', 'forest_temple', 'jabu_jabu', 'shadow_temple', 'spirit_temple', 'water_temple']);
+    });
+});

@@ -6,7 +6,7 @@ import { Reader } from './reader.js';
  * A scene or room resource (O2R "scene" commands): after the 64-byte resource header, a u32
  * count, then each command as an i32 id and its fields. The layouts are the ports' resource
  * factories' (2 Ship 2 Harkinian's are CC0; the file format itself is a fact). Only the room list,
- * actor list, transition actors, start positions, painted pictures, exit list, spawns, map data and alternate headers are kept; every other command is read past, so an unknown one or a
+ * actor list, transition actors, start positions, painted pictures, exit list, spawns, map data, world map area and alternate headers are kept; every other command is read past, so an unknown one or a
  * length that doesn't end the file means the format isn't what this expects, and it throws.
  */
 
@@ -82,6 +82,8 @@ export interface SceneCommands {
     walkLists?: string[];
     /** 0x18: the alternate headers' resource paths, by setup from 1 ('' for a setup without one) */
     alternateHeaders: string[];
+    /** 0x19, OoT only: the area of the world map it is in, by its bit in the save (MM's command has no fields) */
+    worldMapArea?: number;
 }
 
 type Skip = (r: Reader, game: ZeldaGame) => void;
@@ -163,7 +165,6 @@ const SKIPS: Readonly<Record<number, Skip | Readonly<Record<ZeldaGame, Skip>>>> 
             throw new Error('command 0x17 in an MM scene');
         },
     },
-    0x19: { oot: fixed(5), mm: fixed(0) },
     0x1a: r => void r.str(),
     0x1b: counted(16),
     0x1e: counted(10),
@@ -176,6 +177,7 @@ const CMD_COLLISION = 0x03;
 const CMD_ROOMS = 0x04;
 const CMD_MESH = 0x0a;
 const CMD_TRANSITION_ACTORS = 0x0e;
+const CMD_CAMERA_AND_AREA = 0x19;
 
 function readActors(r: Reader): ActorSpawn[] {
     const out: ActorSpawn[] = [];
@@ -206,6 +208,12 @@ function readTransitionActors(r: Reader): TransitionActor[] {
         out.push({ front, back, id: r.i16(), x: r.i16(), y: r.i16(), z: r.i16(), rotY: r.i16(), params: r.u16() });
     }
     return out;
+}
+
+/* past how the camera moves */
+function readWorldMapArea(r: Reader): number {
+    r.skip(1);
+    return r.i32();
 }
 
 function readRooms(r: Reader): string[] {
@@ -277,7 +285,9 @@ export function readSceneCommands(bytes: Uint8Array, game: ZeldaGame): SceneComm
         else if (id === CMD_ROOMS) out.rooms = readRooms(r);
         else if (id === CMD_COLLISION) out.collision = r.str();
         else if (id === CMD_TRANSITION_ACTORS) out.transitionActors = readTransitionActors(r);
-        else if (LISTS[id]) LISTS[id](r, out);
+        else if (id === CMD_CAMERA_AND_AREA) {
+            if (game === 'oot') out.worldMapArea = readWorldMapArea(r);
+        } else if (LISTS[id]) LISTS[id](r, out);
         else {
             const skip = SKIPS[id];
             if (!skip) throw new Error(`unknown scene command 0x${id.toString(16)}`);

@@ -407,6 +407,9 @@ export const ootRoomClearedBy = (scene: number, room: number): BitCondition =>
  */
 export const ROOMS_ENTERED_SET = 'rooms';
 export const DUNGEON_ITEMS_SET = 'dungeonItems';
+/** The save's record of its world map was read: an older launch wrapper doesn't send it, and a condition on a set
+ * that isn't there is unknown, which a map takes for explored. */
+export const WORLD_MAP_READ_FLAG = 'world_map_read';
 const DUNGEON_MAP_BIT = 2;
 export const OOT_BOSS_KEY_BIT = 0;
 export const OOT_COMPASS_BIT = 1;

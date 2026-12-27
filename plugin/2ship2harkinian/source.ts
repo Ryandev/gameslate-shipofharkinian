@@ -16,6 +16,7 @@ import {
 } from '../zelda/live.js';
 import { findPortGlobals } from '../zelda/sample.js';
 import { MM_SMITHY_SET } from './data/smithy.js';
+import { MM_LIFTED_CLOUDS_SET, MM_REGIONS_SET } from './data/world-map-record.js';
 import { createMmSession, type MmBuild } from './mm-reader.js';
 import {
     TWOSHIP_CONTROL_4_0_2,
@@ -65,6 +66,8 @@ export const twoShipPlugin: GamePlugin = {
             DUNGEON_ITEMS_SET,
             ROOMS_ENTERED_SET,
             MM_SMITHY_SET,
+            MM_REGIONS_SET,
+            MM_LIFTED_CLOUDS_SET,
         ],
         flagSetPrefixes: [MM_CHEST_SET_PREFIX, MM_SWITCH_SET_PREFIX, MM_CLEAR_SET_PREFIX],
     },

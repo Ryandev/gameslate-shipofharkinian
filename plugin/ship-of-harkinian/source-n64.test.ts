@@ -2,7 +2,8 @@ import { Bytes, evaluate } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { failReadsInTurn } from '../zelda/failed-reads.js';
-import { ootDungeonMapHeld, ootRoomEnteredBy } from '../zelda/live.js';
+import { ootDungeonMapHeld, ootRoomEnteredBy, WORLD_MAP_READ_FLAG } from '../zelda/live.js';
+import { worldAreaReached } from './foe-records.js';
 import { OOT_N64_CONTROL as C, OOT_N64_OFFSETS as O, OOT_N64_SYMBOLS as S } from './offsets-n64.js';
 import { ootN64Plugin } from './source-n64.js';
 
@@ -75,6 +76,21 @@ describe('Ocarina of Time on the N64', () => {
         expect(evaluate(ootRoomEnteredBy(FOREST_TEMPLE, 0), state)).toBe('unknown');
         const held = [FOREST_TEMPLE, FOREST_TEMPLE + 1].map(s => ootDungeonMapHeld(s));
         expect(held.map(h => h && evaluate(h, state))).toEqual(['met', 'unmet']);
+    });
+
+    it('OOT-183: reads the areas of the world map reached, a bit each in one word', () => {
+        const c = console64();
+        startGameplay(c, S.Play_Main);
+        /* the probe's number, not the table's, and the words beside it full */
+        const at = c.phys(S.gSaveContext) + 0xf38;
+        c.v.setUint32(at - 4, 0xffffffff);
+        c.v.setUint32(at, (1 << 10) | (1 << 19));
+        c.v.setUint32(at + 4, 0xffffffff);
+        const state = ootN64Plugin.createSession(c.memory)?.poll();
+        if (!state) throw new Error('no state');
+        const areas = Array.from({ length: 22 }, (_, bit) => bit);
+        expect(areas.filter(bit => evaluate(worldAreaReached(bit), state) !== 'unmet')).toEqual([10, 19]);
+        expect(state.flags?.[WORLD_MAP_READ_FLAG]).toBe(true);
     });
 
     /* OOT-21: below 0 (0xFF) is the game's "no keys yet": z_parameter.c hides the counter and a

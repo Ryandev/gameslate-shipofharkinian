@@ -437,3 +437,15 @@
   with a sword left there, from which one it is: the first is to be collected on Day 2 and handed back with Gold Dust by the end
   of Night 2, or it is too late, and only the second is what the row gives; a build that doesn't read which says both;
   or that it is too late this cycle, and what to bring in the next. _(the lead, 2026-12-27: LATER beside words about Day 1)_
+- **MM-190** The Map has a "Whole map" beside each place's own, as OOT-180: the picture of Termina the game's pause menu has.
+  _(the maintainer, 2026-12-27, of the trial's pictures: "looks good")_
+- **MM-191** On it are the player's arrow, the names of the places reached and where Next is, as OOT-181. _(with MM-190)_
+- **MM-192** Every place with a map is at one spot of the picture, or on the list of those that aren't, with why
+  (`MM_NOT_ON_WORLD_MAP`): the grottos, the Great Fairies' fountain, the two places before Termina, the Giants' and the Moon's. _(with MM-190)_
+- **MM-193** The ground shown is what the save's own record of its world map says: the clouds a map of Tingle's lifts, and the
+  region of a place been to, its own ground and not its neighbours' under the same clouds. The Song of Time takes neither back. A
+  region is several places, so one is named only where the region can't be marked without it, or by a statue struck there
+  or something had only there. A sample whose record can't be read is dropped. _(with MM-190)_
+- **MM-194** In a randomizer no place is named by the save, for a statue found elsewhere warps Link past the way in: each is
+  named once the app has seen him there. The ground is still the save's. _(with MM-190)_
+- **MM-195** What isn't reached is as OOT-185. _(with MM-190)_

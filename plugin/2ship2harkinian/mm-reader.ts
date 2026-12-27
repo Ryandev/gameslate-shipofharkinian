@@ -58,6 +58,8 @@ type SaveField =
     | 'permSceneStride'
     | 'skullTokenCount'
     | 'weekEventReg'
+    | 'regionsVisited'
+    | 'worldMapCloudVisibility'
     | 'fileNum'
     | 'gameMode'
     | 'magicCapacity'
@@ -358,6 +360,12 @@ function dungeonMaps(b: MmBuild, { h, head }: Save): Pick<Snapshot, 'roomsEntere
     };
 }
 
+/** The save's own record of its world map: the regions been to, and the clouds Tingle's maps have lifted. */
+const worldMap = (b: MmBuild, { h }: Save): Pick<Snapshot, 'regionsVisited' | 'liftedClouds'> => ({
+    regionsVisited: h.u32(b.save.regionsVisited),
+    liftedClouds: h.u32(b.save.worldMapCloudVisibility),
+});
+
 function dungeonFields(
     b: MmBuild,
     head: Bytes,
@@ -473,6 +481,7 @@ function readSnapshot(
         sceneFlags: sceneFlagsEverywhere(b, s, sceneId, live.flags),
         ...dungeonMaps(b, s),
         ...smithyWork(b, s),
+        ...worldMap(b, s),
         ...(live.flags
             ? { switchFlags: live.flags.switches, clearedRooms: live.flags.clearedRooms }
             : {}),

@@ -468,3 +468,19 @@
   _(the lead, 2026-12-27: it stayed unticked with Next past it)_
 - **OOT-176** Only a Fire Keese's picture is on fire, in both games: a plain Keese and an Ice Keese have their own skin.
   _(the lead, 2026-12-27: the plain and the burning one had one picture)_
+- **OOT-180** The Map has a "Whole map" beside each place's own: the picture of Hyrule the game's pause menu has, drawn from
+  the player's own files as their maps are built and never committed. A texture pack's own picture is used in its place. Where the
+  files lack the picture or one of its clouds there is no Whole map, never half of one. _(the maintainer, 2026-12-27, of the trial's pictures: "looks good")_
+- **OOT-181** On it are the player's arrow, in the part of the picture he walks in or at its spot from inside a house, a cave or a
+  dungeon; the names of the places reached; and where Next is. The people and enemies near Link are on his place's own map only.
+  _(with OOT-180)_
+- **OOT-182** Every place with a map is at one spot of the picture, a dungeon or a house at the place one goes in from, or is on
+  the list of those that aren't, with why (`OOT_NOT_ON_WORLD_MAP`): the grottos and the fountains, each one scene for many places, and
+  the two shops that move to Kakariko Village. The game's own number for each scene agrees. _(with OOT-180)_
+- **OOT-183** Which places are reached is the save's own record of its world map, in every supported version and on the
+  cartridge. Castle Town's is set at its gatehouse, so it stands for the gatehouse, not the market behind it. A sample whose record
+  can't be read is dropped. _(with OOT-180)_
+- **OOT-184** In a randomizer the record means the same, for the game sets it as a place loads, however Link came there. _(with OOT-180)_
+- **OOT-185** Below the spoiler level "Everything" the ground of a place not reached is grey, with no name on it, and nothing in
+  the ids of the drawing says what it is; Next in such a place has a mark that reads "?". Where a launch wrapper from before
+  this sends no record, there is no Whole map, for all of it would look reached. _(with OOT-180)_
