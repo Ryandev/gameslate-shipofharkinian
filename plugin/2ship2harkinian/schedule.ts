@@ -120,9 +120,11 @@ export function whenOf(ev: MmScheduleEntry): string {
     return `${which}, ${clock(first.from)} – ${clock(first.to)}`;
 }
 
-/** What it takes still: less, once part of it is done or lost. */
-export const needsOf = (ev: MmScheduleEntry, state: GameState): string | undefined =>
-    ev.needsLeft?.find(left => evaluate(left.when, state) === 'met')?.text ?? ev.needsText;
+/** What it takes still, and what there is to do: less, once part of it is done or lost. */
+export function whatIsLeft(ev: MmScheduleEntry, state: GameState): Pick<MmScheduleEntry, 'needsText' | 'summary'> {
+    const left = ev.needsLeft?.find(l => evaluate(l.when, state) === 'met');
+    return { needsText: left?.text ?? ev.needsText, summary: left?.summary ?? ev.summary };
+}
 
 /** The time, but nothing is on now or soon that Link hasn't what it takes for (MM-55). */
 export function timingFor(ev: MmScheduleEntry, state: GameState): MmTimingStatus {

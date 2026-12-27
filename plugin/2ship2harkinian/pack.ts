@@ -9,7 +9,7 @@ import { readCounter } from '@gameslate/sdk';
 import { catalogue } from './catalogue.js';
 import { isEntryKnown, veil } from './notebook.js';
 import type { MmCyclePhase, MmOwnedCounts } from './schedule.js';
-import { evaluateMmBomberSchedule, MM_PAUSE_MASK_GRID_24, needsOf, whenOf } from './schedule.js';
+import { evaluateMmBomberSchedule, MM_PAUSE_MASK_GRID_24, whatIsLeft, whenOf } from './schedule.js';
 import { NOTEBOOK_PINS } from './side-pins.js';
 
 /*
@@ -55,7 +55,8 @@ function timelines(state: GameState): TimelineView[] {
     const unmet = s.entries.length - known.length;
     /* the mask count only when the inventory is read: 0/24 would claim the masks are missing */
     const subtitle = [
-        s.clockText,
+        /* every entry turns on the day, and Missions draws no status strip that would say it (MM-185) */
+        [PHASE_LABEL[s.currentPhase], s.clockText].filter(Boolean).join(', '),
         s.owned && `${masksHeld(s.owned)}/${MM_PAUSE_MASK_GRID_24.length} masks`,
         unmet > 0 && `${unmet} more as you meet people`,
     ]
@@ -70,7 +71,7 @@ function timelines(state: GameState): TimelineView[] {
             ...(subtitle ? { subtitle } : {}),
             entries: known.map(e => {
                 const status = e.reward === 'obtained' ? 'done' : e.timingStatus;
-                const needs = needsOf(e, state);
+                const { needsText: needs, summary } = whatIsLeft(e, state);
                 const pins = NOTEBOOK_PINS[e.id];
                 return {
                     id: e.id,
@@ -82,7 +83,7 @@ function timelines(state: GameState): TimelineView[] {
                     where: e.locationLabel,
                     ...(needs ? { needsText: text(needs) } : {}),
                     reward: text(e.rewardLabel),
-                    detail: text(e.summary),
+                    detail: text(summary),
                     status,
                     ...(pins ? { pins } : {}),
                     ask: `How do I complete "${e.title}" (${whenOf(e)}, ${e.locationLabel})?`,

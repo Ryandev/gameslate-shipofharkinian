@@ -386,10 +386,11 @@
   was missing until the first kill)_
 - **OOT-139** Its card says where it is met, read from the player's own game as the maps are built: every place with one
   in its rooms, in any setup Link walks in, and those that come out of something there. What a place becomes later is
-  that place: the Market in ruins, whose ReDeads stand on "later places" and whose button waits for the Master Sword. A
+  that place: the Market in ruins, whose ReDeads stand on "other places" and whose button waits for the Master Sword. A
   scene of the game with a listed enemy that isn't read is named with why. A boss's lair is said as the
   temple its door is in, for its name names the boss. The card is the same on every save, so a dungeon is named on it only where
-  Link has been to it however he came to meet the enemy; the countries are named, and the rest are "later places".
+  Link has been to it however he came to meet the enemy; the countries are named, and the rest are "other places", which
+  is true wherever he is, in one of them too.
   _(with OOT-137; the lead, 2026-12-26: no temple's name before Link has reached it)_
 - **OOT-140** Ref is the game's manual, page by page: Story, Characters, Controls, On screen, Songs, Items,
   Quest status, Enemies, The way on, In dungeons, Secrets, and Child and adult, which isn't named until the Master Sword is
@@ -458,5 +459,9 @@
   only when the game has them there: the Kokiri girl while Link holds the Odd Potion, the running man for a child, the horses until
   Epona is won. _(with OOT-170, 2026-12-26)_
 - **OOT-172** No pin a row sends the player to is one the Map keeps hidden, a "?", or named for what a spoiler level still
-  keeps back: a place a drawn row names counts as named. _(with OOT-170; core #745)_
+  keeps back: a place a drawn row names counts as named. Nor is it one the Map ticks as done. _(with OOT-170; core #745)_
 - **OOT-173** A row that is itself a "?" has no button, and a test lists which those are. _(with OOT-170, 2026-12-26)_
+- **OOT-174** What Show on map opens on is in the row's own words, as MM-186: "the man napping in Kakariko" is Talon.
+  _(the lead, 2026-12-27)_
+- **OOT-175** The step into the Water Temple is ticked once Link has been in it; what its water takes is the next step's to tell.
+  _(the lead, 2026-12-27: it stayed unticked with Next past it)_

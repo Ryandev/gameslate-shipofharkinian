@@ -20,7 +20,7 @@ import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
 import { mmEventPins } from './mm-event-pins.js';
 import { mmItemPins } from './mm-item-pins.js';
-import { isWalkedExit, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
+import { isWalkedExit, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins, mmTempleWayInPins } from './mm-pins.js';
 import { mmGivenHearts } from './mm-given-hearts.js';
 import { roomOf } from './floors.js';
 import type { Triangle } from './floors.js';
@@ -180,6 +180,7 @@ function sceneWidePins(ctx: Ctx, layers: readonly BuiltLayer[]): MapLandmark[] {
                   ownLabel: (entrance, at) => ownLabel(entrance, layerOf(ctx, layers, at)?.plan),
               }),
               ...mmPortalPins(data.exits, data.actors),
+              ...mmTempleWayInPins(spec.id, data.actors),
               ...mmGibdoPins(sceneNum, data.actors),
               ...mmHeartPieces(sceneNum, data.actors),
           ]

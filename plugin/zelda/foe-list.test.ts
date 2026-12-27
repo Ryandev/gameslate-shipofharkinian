@@ -183,12 +183,12 @@ describe('OOT-139, MM-139: where each is', () => {
         actorsOf(cards, new Map([[name, new Set(places)]]))[actorLabelToSlug(name)];
 
     it('names the countries, and a dungeon only where Link has been to it however he met the enemy', () => {
-        expect(whereOf(OOT, 'Stalfos', 'ganons_tower', 'forest_temple')?.where).toEqual(['Forest Temple, and later places']);
+        expect(whereOf(OOT, 'Stalfos', 'ganons_tower', 'forest_temple')?.where).toEqual(['Forest Temple, and other places']);
         expect(whereOf(OOT, 'Stalfos', 'ganons_tower')?.where).toEqual(['Ganon’s Tower']);
         /* either may come first, so neither is said */
         expect(whereOf(OOT, 'Stalfos', 'forest_temple', 'fire_temple')?.where).toEqual(['More than one dungeon']);
-        expect(whereOf(OOT, 'Keese', 'graveyard', 'fire_temple')?.where).toEqual(['Kakariko Graveyard, and later places']);
-        expect(whereOf(MM, 'Dinolfos', 'moon_link_trial', 'woodfall_temple')?.where).toEqual(['Woodfall Temple, and later places']);
+        expect(whereOf(OOT, 'Keese', 'graveyard', 'fire_temple')?.where).toEqual(['Kakariko Graveyard, and other places']);
+        expect(whereOf(MM, 'Dinolfos', 'moon_link_trial', 'woodfall_temple')?.where).toEqual(['Woodfall Temple, and other places']);
         expect(whereOf(MM, 'Gomess', 'stone_tower_temple_inverted')?.where).toEqual(['Inverted Stone Tower Temple']);
         /* a country not yet come to by its own name, not its castle's */
         expect(whereOf(MM, 'Keese', 'termina_field', 'ancient_castle_of_ikana')?.where).toEqual(['Termina Field, Ikana Canyon']);
@@ -228,7 +228,7 @@ describe('OOT-139, MM-139: where each is', () => {
 
     it('OOT-139: never says the Market has ReDeads in it, which only the grown Link finds', () => {
         const redead = whereOf(OOT, 'ReDead', 'royal_familys_tomb', 'bottom_of_the_well', 'market');
-        expect(redead?.where).toEqual(['Kakariko Graveyard, and later places']);
+        expect(redead?.where).toEqual(['Kakariko Graveyard, and other places']);
         expect(redead?.filters?.['area']).toContain('market');
     });
 

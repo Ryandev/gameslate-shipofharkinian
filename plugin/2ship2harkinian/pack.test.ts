@@ -18,7 +18,7 @@ import { catalogue, shortMaskName } from './catalogue.js';
 import { MM_BOSS_REMAINS, MM_MASK_GUIDE, MM_PAUSE_MASK_GRID_24 } from './data/masks.js';
 import { MM_OCARINA_SONGS } from './data/songs.js';
 import { MM_BOMBER_SCHEDULE } from './data/bombers.js';
-import { whenOf } from './schedule.js';
+import { whatIsLeft, whenOf } from './schedule.js';
 import { ITEM_TEXT } from './data/manual-text.js';
 import { countedRewardsInProse, entriesOf } from '../zelda/entry-prose.js';
 import pack from './pack.js';
@@ -182,7 +182,7 @@ describe('2ship2harkinian pack ↔ decoder', () => {
         for (const event of MM_BOMBER_SCHEDULE) {
             const entry = entries.find(e => e.id === event.id);
             expect(entry?.reward).toBe(event.rewardLabel);
-            expect(entry?.detail).toBe(event.summary);
+            expect(entry?.detail).toBe(whatIsLeft(event, EVERYTHING_MET).summary);
         }
         expect(TimelineViewSchema.safeParse(bombers).success).toBe(true);
     });
@@ -425,7 +425,7 @@ describe("an entry's facts, labelled and apart (design rule 10, 2026-12-16)", ()
 
     /* the design audit's M5: the reward was the title, the place and needs one detail line */
     it.each<[string, string, string | undefined, string, string]>([
-        ['fairy_clock_town', 'Clock Town’s fountain', 'North Clock Town', '1 Stray Fairy', "Magic Meter & Great Fairy's Mask"],
+        ['fairy_clock_town', 'Clock Town’s fountain', 'North Clock Town', 'The town’s Stray Fairy: in the Laundry Pool by day, in East Clock Town by night', "Magic Meter & Great Fairy's Mask"],
         ['fairy_woodfall', 'Woodfall’s fountain', 'Woodfall, outside the temple', 'The 15 Stray Fairies of Woodfall Temple', 'Great Spin Attack'],
         ['fairy_stone_tower', 'Stone Tower’s fountain', 'Ikana Canyon', 'The 15 Stray Fairies of Stone Tower Temple', "Great Fairy's Sword"],
         ['spider_swamp', 'Clear the Swamp Spider House', undefined, '30 Gold Skulltulas', 'Mask of Truth'],
@@ -523,9 +523,10 @@ describe('what the Song of Time does not undo', () => {
                 const state = decodeTwoShipSnapshot(snapshot({ dungeonFairies: [n, n, n, n] }));
                 const ctx = createEvaluationContext(catalogue, state);
                 const steps = catalogue.missions.find(m => m.id === `fairy_${id}`)?.steps ?? [];
-                expect(steps).toHaveLength(2);
+                expect(steps.map(s => s.id)).toEqual(['way_in', 'find', 'return']);
                 return steps.filter(s => evaluate(s.done, state, ctx) !== 'met').map(s => s.id);
             };
+            expect(left(0)).toEqual(['way_in', 'find', 'return']);
             expect(left(14)).toEqual(['find', 'return']);
             expect(left(15)).toEqual(['return']);
         },

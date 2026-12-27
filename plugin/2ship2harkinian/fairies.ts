@@ -10,7 +10,7 @@ import { fairiesHeldCounter, fairiesHereCounter, MM_TEMPLES, templeRows, type Fi
  * of Time clears the flags, as it empties the count.
  */
 
-type Told = Pick<Find, 'name' | 'where' | 'needItems' | 'roomOnly'>;
+type Told = Pick<Find, 'name' | 'where' | 'needItems' | 'roomOnly' | 'turned'>;
 
 /** Finds of one scene: in a chest, or by its collectible or switch flag. */
 const findsIn = (scene: number) => ({
@@ -261,6 +261,7 @@ const STONE_TOWER: Find[] = [
         needItems: ['light_arrows'],
     }),
     stoneTower.chest(16, {
+        turned: true,
         name: 'Entrance hall: sun switch',
         where: 'Hit the sun in the hall with a Light Arrow while the temple is the right way up. The chest is there once it is upside down.',
         needItems: ['light_arrows'],
@@ -312,16 +313,19 @@ const STONE_TOWER: Find[] = [
         where: 'Temple the right way up. Just before the bridge over the pool. Set off the crystal switch with a blast and the chest appears.',
     }),
     stoneTower.chest(14, {
+        turned: true,
         name: 'Tall updraught room: top',
         where: 'Temple upside down. Glide to the highest walkway, leave a statue on its switch with the Elegy of Emptiness, and the chest appears.',
         needItems: ['deku_mask', 'song_elegy'],
     }),
     stoneTower.chest(19, {
+        turned: true,
         name: 'Tall updraught room: low',
         where: 'Temple upside down. Its eye switch is iced over: a Fire Arrow frees it and sets it off, then glide to the low ledge.',
         needItems: ['deku_mask', 'fire_arrows'],
     }),
     stoneTower.chest(17, {
+        turned: true,
         name: "Wizzrobe's room",
         where: 'Temple upside down. Beat the Wizzrobe, then hook up to the chest that appears above.',
         needItems: ['hookshot'],
@@ -334,6 +338,9 @@ const FINDS: Record<Temple['id'], readonly Find[]> = {
     great_bay: GREAT_BAY,
     stone_tower: STONE_TOWER,
 };
+
+/** A temple's fairies, in its list's order. */
+export const fairiesOf = (t: Temple): readonly Find[] => FINDS[t.id];
 
 const FAIRIES_PER_TEMPLE = 15;
 const setIdOf = (t: Temple) => `stray_fairies_${t.id}`;

@@ -262,3 +262,16 @@ describe('OOT-133: a step names what the player goes to', () => {
         expect([hit?.step.locationId ?? hit?.chapter.locationId, hit?.step.pinId]).toEqual([place, pin]);
     });
 });
+
+describe('OOT-175: the way into the Water Temple', () => {
+    const step = walkthrough.chapters.flatMap(c => c.steps).find(s => s.id === 'water_level');
+    const status = (state: GameState) => step && getStepStatus(step, state, createEvaluationContext(catalogue, state));
+    /* the Water Temple's first room, in the save's own record of rooms entered */
+    const beenIn = Array.from({ length: 404 }, (_, i) => (i === 5 * 4 ? 1 : 0));
+
+    it.each([
+        ['at the lake, never in it', 'lake_hylia', Array<number>(404).fill(0), 'not_done'],
+        ['in it', 'water_temple', beenIn, 'done'],
+        ['out of it again', 'lake_hylia', beenIn, 'done'],
+    ])('%s', (_, locationId, rooms, expected) => expect(status({ ...adult, inventory: ['iron_boots', 'zora_tunic'], locationId, flagSets: { ...adult.flagSets, rooms } })).toBe(expected));
+});

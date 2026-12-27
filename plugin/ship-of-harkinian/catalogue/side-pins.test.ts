@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { SpoilerLevel } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { drawnSideQuests, goesTo, sideQuests } from '../../zelda/side-row-checks.js';
+import { drawnSideQuests, goesTo, mentions, sideQuests, wordsOf } from '../../zelda/side-row-checks.js';
 import { holding, SIDE_QUEST_STATES } from '../fixtures/side-quests.js';
 import pack from '../pack.js';
 import { TRADE_SEQUENCE } from './items.js';
@@ -76,4 +76,21 @@ describe('OOT-173: the side quests a spoiler level leaves without a button', () 
     it('Everything: none', () => expect(keptAt('all')).toEqual([]));
     it.each(['left', 'found'] as const)('%s: those whose own title names what isn’t held yet', level =>
         expect(keptAt(level)).toEqual(NAMED_FOR_A_THING_NOT_HELD));
+});
+
+/* what a row calls someone or somewhere the Map has a name for */
+const DESCRIBED_AS: Readonly<Record<string, string>> = {
+    Talon: 'the man napping',
+    'Sunrise Spot': 'the rising sun',
+};
+
+describe('OOT-174: what Show on map shows is in the row’s own words', () => {
+    it.each(SIDE_QUEST_STATES.filter(([, , , goes]) => goes !== undefined).map(([quest, when, , , whom]) => [quest, when, whom] as const))(
+        '%s, %s: %s',
+        (quest, _when, whom) => {
+            const row = catalogue.missions.find(m => m.id === quest);
+            if (!row) throw new Error(`no mission ${quest}`);
+            expect([wordsOf(row), mentions(wordsOf(row), whom ?? '', DESCRIBED_AS)]).toEqual([wordsOf(row), true]);
+        },
+    );
 });

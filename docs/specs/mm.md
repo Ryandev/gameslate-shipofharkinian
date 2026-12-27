@@ -408,14 +408,17 @@
   back room to Kafei in Ikana, into the hideout with him, and to Anju again. An event whose chain has gone wrong this cycle is
   missed, and points at nobody: the letter not posted by 11:25 AM on Day 2, Kafei's keepsake not with Anju by noon on Day 3
   once the Express Mail is in hand (till then the back room still has it to give, and the entry says so), the milk lost on the road, the Gorman race once the brothers are beaten off the wagon. The smith's waits until Link has met him. A Great
-  Fairy's row goes to the temple while its fairies are short, and to her fountain with all of them; the town's to the way in to
-  the pool by day and to East Clock Town by night; a spider house's to its door. _(core #744, the lead, 2026-12-26)_
+  Fairy's row goes to the way in to its temple until Link has been in it, then to the first of its fairies he hasn't caught, and
+  to her fountain with all of them; the town's to the way in to the pool by day and to East Clock Town by night; a spider house's
+  to its door. _(core #744, the lead, 2026-12-26; the fairies, 2026-12-27: the row opened on an Owl Statue already ticked)_
 - **MM-181** Some events are where no person is listed, so the Map has a mark for each: the inn's kitchen, at the end of the walk
   Anju takes there at midnight; the room upstairs she sweeps on the last morning, only while there is
   something to give her; Cremia's wagon in the ranch's yard, only once
-  the barn is defended; and the postbox emptied last, only while there is a letter to put in it. _(with MM-180, 2026-12-27)_
+  the barn is defended; and the postbox emptied last, only while there is a letter to put in it. So have the ways in to
+  Woodfall's temple, which rises from the lake with its doors, and to Great Bay's, where the turtle swims. _(with MM-180, 2026-12-27)_
 - **MM-182** No pin a row or an event sends the player to is hidden, a "?" or named for what a level keeps back, as OOT-172.
-  _(with MM-180; core #745)_
+  Nor is it one the Map ticks as done. A Stray Fairy's own row says it is one, so its mark may be a "?" still; Show on map
+  goes there and never names it. _(with MM-180; core #745)_
 - **MM-183** A row that is itself a "?" has no button, and a test lists which those are. _(with MM-180, 2026-12-26)_
 - **MM-184** A finished temple shows its boss on Missions, and so does the fight's own step. Its title names no boss
   (MM-44), so the fight is a step of its own after the way to the big door, and is Next only while Link is in the
@@ -425,3 +428,10 @@
   first hanging chest), or the way round it (Woodfall's ladders: the east room's own flower lifts you). A Reveal kept from
   before the step was split opens the way, never the fight. Until then its card is a "?" below
   the spoiler level "Everything". _(the lead, 2026-12-27: all four finished temples showed the same boss key)_
+- **MM-185** The Notebook's own header says the day with the time ("Day 2, 6:33 AM", "Final Night, 11:05 PM"), for every entry
+  turns on it. The day stays off Missions itself (core MISSIONS-49). _(the lead, 2026-12-27, from a player's-eye review)_
+- **MM-186** What Show on map opens on is in the row's own words, by its name or by what the row calls it: a temple's fountain
+  has "The way in to Great Bay Temple: out at sea, off the cape behind Zora Hall" as its first step, done once Link has been in,
+  and the town's says where its one fairy is by day and by night. _(the lead, 2026-12-27: "Exit to Laundry Pool", no reason given)_
+- **MM-187** The smith's row says what he waits for from the sword Link has: 100 Rupees, Gold Dust, only a night, or only a visit;
+  or that it is too late this cycle, and what to bring in the next. _(the lead, 2026-12-27: LATER beside words about Day 1)_

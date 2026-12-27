@@ -8,7 +8,7 @@ import mmPack from '../../../2ship2harkinian/pack.js';
 import { NOTEBOOK_PINS } from '../../../2ship2harkinian/side-pins.js';
 import { holding, SIDE_QUEST_STATES as OOT_STATES } from '../../../ship-of-harkinian/fixtures/side-quests.js';
 import ootPack from '../../../ship-of-harkinian/pack.js';
-import { drawnSideQuests, keptBackAt, sideQuests } from '../../side-row-checks.js';
+import { drawnSideQuests, isTicked, keptBackAt, sideQuests } from '../../side-row-checks.js';
 import { MM_SCENES } from '../data/mm-scenes.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
 import type { ZeldaGame } from '../icons.js';
@@ -77,8 +77,11 @@ const wrongName = (maps: Map<string, Built>, states: ReadonlyArray<{ of: string;
         if (goes === undefined) return [];
         const [place = '', pinId = ''] = goes.split('/');
         const label = maps.get(place)?.pins.find(p => p.id === pinId)?.label;
-        return whom !== undefined && label === whom ? [] : [`${of}: ${goes} is ${label ?? 'no pin'}, not ${whom ?? 'said'}`];
+        return whom !== undefined && (label === whom || label?.startsWith(`${whom} (`)) ? [] : [`${of}: ${goes} is ${label ?? 'no pin'}, not ${whom ?? 'said'}`];
     });
+
+/* a fairy's own row says it is one: the route goes to a find's "?" and never names it (core #745) */
+const SAID_BY_THE_ROW = /^Stray Fairy/;
 
 /** What the button's pin says and shows that the player hasn't met, at each level. */
 function tooSoon(p: {
@@ -103,11 +106,31 @@ function tooSoon(p: {
                     keptBackAt({ catalogue, state, level, manifestPath })(pin.label) ||
                     (level !== 'all' && pin.revealWhen !== undefined && evaluate(pin.revealWhen, state) !== 'met') ||
                     /* a find not made yet is a "?" on the Map */
-                    (level !== 'all' && pin.collectedBy !== undefined && evaluate(pin.collectedBy, state) !== 'met'),
+                    (level !== 'all' &&
+                        pin.collectedBy !== undefined &&
+                        !SAID_BY_THE_ROW.test(pin.label) &&
+                        evaluate(pin.collectedBy, state) !== 'met'),
             )
             .map(level => `${goes} at ${level}: "${pin.label}"`),
     ];
 }
+
+/** The states whose pin the Map draws as done, on each save as it is and with everything else done that a mark there could be ticked by. */
+const ticked = (
+    maps: Map<string, Built>,
+    pack: typeof ootPack,
+    states: ReadonlyArray<{ of: string; state: GameState; goes: string | undefined }>,
+): string[] =>
+    states.flatMap(({ of, state, goes }) => {
+        if (goes === undefined) return [];
+        const [place = '', pinId = ''] = goes.split('/');
+        const pin = maps.get(place)?.pins.find(p => p.id === pinId);
+        if (!pin) return [`${of}: no ${goes}`];
+        const flags = { ...state.flags, ...Object.fromEntries(Object.keys(state.flags ?? {}).map(f => [f, true])) };
+        const owls = Array<number>(8).fill(0xff);
+        const later = { ...state, flags, flagSets: { ...state.flagSets, owls } };
+        return [state, later].some(s => isTicked(pack.catalogue, pin, s)) ? [`${of}: ${goes} is ticked`] : [];
+    });
 
 const LEVELS: readonly SpoilerLevel[] = ['found', 'left', 'all'];
 /* a row's button is drawn only where its own words are */
@@ -127,6 +150,9 @@ describe.skipIf(!ARCHIVES.oot)('Ocarina’s side quests on the built maps', () =
 
     it('OOT-170: each part’s pin is the person or place it needs, by name', () =>
         expect(wrongName(maps(), OOT_STATES.map(([quest, when, , goes, whom]) => ({ of: `${quest}, ${when}`, goes, whom })))).toEqual([]));
+
+    it('OOT-172: no pin a row sends the player to is one the Map ticks as done', () =>
+        expect(ticked(maps(), ootPack, OOT_STATES.map(([quest, when, h, goes]) => ({ of: `${quest}, ${when}`, state: holding(h), goes })))).toEqual([]));
 
     it('OOT-172: no pin a row sends the player to is hidden, a “?” or names what a level keeps back', () => {
         const wrong = OOT_STATES.flatMap(([quest, when, h, goes]) => {
@@ -158,6 +184,12 @@ describe.skipIf(!ARCHIVES.mm)('Majora’s Mask’s Notebook and side quests on t
         const rows = MM_STATES.map(([quest, when, , goes, whom]) => ({ of: `${quest}, ${when}`, goes, whom }));
         const events = NOTEBOOK_TIMES.map(([event, { at = [] }, goes, whom]) => ({ of: `${event}, ${at.join(' ')}`, goes, whom }));
         expect(wrongName(maps(), [...rows, ...events])).toEqual([]);
+    });
+
+    it('MM-182: no pin a row or an event sends the player to is one the Map ticks as done', () => {
+        const rows = MM_STATES.map(([quest, when, moment, goes]) => ({ of: `${quest}, ${when}`, state: momentOf(moment), goes }));
+        const events = NOTEBOOK_TIMES.map(([event, moment, goes]) => ({ of: event, state: momentOf(moment), goes }));
+        expect(ticked(maps(), mmPack, [...rows, ...events])).toEqual([]);
     });
 
     it('MM-182: no pin a row sends the player to is hidden, a “?” or names what a level keeps back', () => {

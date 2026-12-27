@@ -1,4 +1,4 @@
-import type { MapLandmark } from '@gameslate/sdk';
+import { guard, type MapLandmark } from '@gameslate/sdk';
 import { cellId, mmCollectedBy, mmSavedSwitchSetBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
 import type { Collision } from './collision.js';
 import { exitPins, type WayOutPlace, type WayOutRooms } from './exit-pins.js';
@@ -216,6 +216,35 @@ export function mmPortalPins(
             ];
         }),
     );
+}
+
+/* the temples whose way in is part of an actor, not of the place's own ground: Woodfall's rises from the lake with
+ * its doors, and a turtle carries Link to Great Bay's (z_dm_char01.c, z_dm_char08.c) */
+const TEMPLE_WAYS_IN: ReadonlyMap<string, { actor: number; params: number; temple: string }> = new Map([
+    ['woodfall', { actor: 0x0193, params: 2, temple: 'Woodfall Temple' }],
+    ['zora_cape', { actor: 0x019a, params: 0, temple: 'Great Bay Temple' }],
+]);
+
+/** The way in to a temple that no exit of its place marks (MM-186): where the actor that has it is. */
+export function mmTempleWayInPins(placeId: string, actors: ReadonlyMap<number, readonly ActorSpawn[]>): MapLandmark[] {
+    const way = TEMPLE_WAYS_IN.get(placeId);
+    if (!way) return [];
+    const found = [...actors].flatMap(([room, list]) =>
+        list.filter(a => (a.id & MM_ACTOR_ID_MASK) === way.actor && a.params === way.params).map(a => ({ room, a })),
+    );
+    const [only] = found;
+    guard(only !== undefined && found.length === 1, () => `${placeId} has ${found.length} ways in to ${way.temple}, not one`);
+    const { room, a } = only;
+    return [
+        {
+            id: 'temple_way_in',
+            label: `Exit to ${way.temple}`,
+            world: [a.x, a.y, a.z],
+            kind: 'exit',
+            spoilerFree: true,
+            cell: cellId([room]),
+        },
+    ];
 }
 
 const MM_EN_ITEM00 = 0x000e;

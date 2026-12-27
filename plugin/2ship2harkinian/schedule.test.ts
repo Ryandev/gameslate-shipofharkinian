@@ -287,8 +287,32 @@ describe("MM-54, MM-55: what the Notebook tells, and when it says now", () => {
     it('MM-96: the smith asks no rupees for a Razor Sword already held', () => {
         const needs = (held: string[]) => notebook(moment(NOON, held)).entries.find(e => e.id === 'mountain_smithy_gilded')?.needsText;
         expect(needs(['kokiri_sword'])).toMatch(/^100 Rupees .*Gold Dust/);
-        expect(needs(['razor_sword'])).toBe('Gold Dust from the Goron Races');
+        expect(needs(['razor_sword'])).toBe('Gold Dust from the Goron Races, by the end of Night 2');
     });
+
+    /* what the smith waits for, or that it is too late, and never a step already taken */
+    it.each([
+        ['no sword but the first, rupees short', at([1, 12, 0]), ['kokiri_sword'], 99, 'later', /you have fewer/, /Day 1/],
+        ['the first sword, 100 Rupees', at([1, 12, 0]), ['kokiri_sword'], 100, 'now', /^100 Rupees for the Razor Sword/, /hand it over on Day 1/],
+        ['the first sword, a day late', at([2, 12, 0]), ['kokiri_sword'], 100, 'missed', /handed over on Day 1/, /too late this cycle/],
+        ['the sword at the smithy', at([2, 5, 0]), [], 0, 'later', /night’s wait/, /Collect it/],
+        ['the sword ready', at([3, 12, 0]), [], 0, 'now', /your sword is ready/, /Collect it/],
+        ['the Razor Sword, no dust', at([2, 12, 0]), ['razor_sword'], 0, 'later', /^Gold Dust .* by the end of Night 2$/, /^Hand the dust over/],
+        ['the Razor Sword and the dust', at([2, 12, 0]), ['razor_sword', 'gold_dust'], 0, 'now', /which you have/, /overnight/],
+        ['the Razor Sword on the last day', at([3, 12, 0]), ['razor_sword', 'gold_dust'], 0, 'missed', /by the end of Night 2/, /too late this cycle/],
+    ] as const)('MM-187: with %s, the smith’s row says so', (_, t, held, rupees, status, needs, detail) => {
+        const state = moment(t, ['song_healing', ...held]);
+        const entry = notebook({ ...state, counters: { ...state.counters, rupees } }).entries.find(e => e.id === 'mountain_smithy_gilded');
+        expect(entry?.status).toBe(status);
+        expect(entry?.needsText).toMatch(needs);
+        expect(entry?.detail).toMatch(detail);
+    });
+
+    it.each([
+        [at([2, 6, 33]), 'Day 2, 6:33 AM'],
+        [at([1, 23, 5]), 'Night 1, 11:05 PM'],
+        [at([3, 6, 33]), 'Final Day, 6:33 AM'],
+    ])('MM-185: the Notebook’s header says the day with the time', (t, when) => expect(notebook(moment(t, [])).subtitle).toContain(when));
 
     it.each([
         ["To be wearing Kafei's Mask", [], 'To be wearing a mask you haven’t found'],

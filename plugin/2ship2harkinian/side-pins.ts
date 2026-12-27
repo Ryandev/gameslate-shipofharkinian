@@ -1,6 +1,5 @@
 import type { Condition, RowPin } from '@gameslate/sdk';
 import { mmWeekEvent } from '../zelda/live.js';
-import { NOT_MOVED } from '../zelda/moved.js';
 import { allOf, anyOf, notYet, pinAt } from '../zelda/side-row.js';
 
 /*
@@ -68,58 +67,6 @@ export const NOTEBOOK_PINS: Readonly<Record<string, RowPin[]>> = {
         pinAt('curiosity_shop', 'act_r1_0'),
     ],
 };
-
-interface FountainPins {
-    /** the way in to the Great Fairy */
-    fountain: RowPin;
-    /** the way to the temple her fairies are in */
-    temple: RowPin;
-    /** the places of the temple itself, whose own map marks each fairy */
-    inside: readonly string[];
-}
-
-const TEMPLES: Readonly<Record<string, FountainPins>> = {
-    woodfall: {
-        fountain: pinAt('woodfall', 'ex_3'),
-        temple: pinAt('woodfall', 'act_r0_23'),
-        inside: ['woodfall_temple'],
-    },
-    snowhead: {
-        fountain: pinAt('snowhead', 'ex_3'),
-        temple: pinAt('snowhead', 'ex_2'),
-        inside: ['snowhead_temple'],
-    },
-    great_bay: {
-        fountain: pinAt('zora_cape', 'ex_6'),
-        temple: pinAt('zora_cape', 'act_r0_51'),
-        inside: ['great_bay_temple'],
-    },
-    stone_tower: {
-        fountain: pinAt('ikana_canyon', 'ex_9'),
-        temple: pinAt('stone_tower', 'ex_2'),
-        inside: ['stone_tower_temple', 'stone_tower_temple_inverted'],
-    },
-};
-
-const CLOCK_TOWN_FAIRY: Condition = { flag: 'clock_town_fairy' };
-const BY_NIGHT: Condition = { any: [1, 2, 3].map(day => ({ difficulty: `night_${day}` })) };
-
-/** A fountain's: the temple while its fairies are short, then the fountain itself. */
-export function fountainPins({ id, statKey, target }: { id: string; statKey?: string; target: number }): RowPin[] {
-    const at = TEMPLES[id];
-    /* the town's one: the pool by day, East Clock Town by night, and the door to each says its name */
-    if (!at || statKey === undefined)
-        return [
-            pinAt('north_clock_town', 'ex_4', CLOCK_TOWN_FAIRY),
-            pinAt('south_clock_town', 'ex_3', allOf(NOT_MOVED, BY_NIGHT, notYet({ at: 'east_clock_town' }))),
-            pinAt('south_clock_town', 'ex_7', allOf(NOT_MOVED, notYet(BY_NIGHT), notYet({ at: 'laundry_pool' }))),
-        ];
-    const short = notYet({ counter: statKey, gte: target });
-    return [
-        { ...at.fountain, when: { counter: statKey, gte: target } },
-        { ...at.temple, when: { all: [NOT_MOVED, short, ...at.inside.map(place => notYet({ at: place }))] } },
-    ];
-}
 
 /* inside, the house's own map marks each spider */
 export const SPIDER_PINS = {

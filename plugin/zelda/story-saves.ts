@@ -4,7 +4,7 @@ import fs from 'node:fs';
 
 /*
  * For tests: a save on which the given conditions hold, built from the conditions themselves (an
- * item held, a flag set, a count reached, a place), so a story test needs no hand-kept list of
+ * item held, a flag or a bit set, a count reached, a place), so a story test needs no hand-kept list of
  * what each chapter's end leaves in the save. `any` is met by its first choice; a `not` can't be
  * met this way and throws.
  */
@@ -29,12 +29,18 @@ function meet(c: Condition, s: GameState): void {
     else if ('all' in c) c.all.forEach(x => meet(x, s));
     else if ('any' in c) c.any.slice(0, 1).forEach(x => meet(x, s));
     else if ('counter' in c && c.gte !== undefined) s.counters = { ...s.counters, [c.counter]: c.gte };
-    else throw new Error(`a story save can't meet ${JSON.stringify(c)}`);
+    else if ('bit' in c) {
+        const { set, index, mask } = c.bit;
+        const bytes = [...(s.flagSets?.[set] ?? [])];
+        while (bytes.length <= index) bytes.push(0);
+        bytes[index] = (bytes[index] ?? 0) | mask;
+        s.flagSets = { ...s.flagSets, [set]: bytes };
+    } else throw new Error(`a story save can't meet ${JSON.stringify(c)}`);
 }
 
-/** A save on which every one of `conds` holds; the decoder's other flags read unset, not unknown. */
-export function saveMeeting(conds: readonly Condition[], decodedFlags: readonly string[] = []): GameState {
-    const s = emptySave();
+/** A save on which every one of `conds` holds; the decoder's other flags, and the sets given, read unset and not unknown. */
+export function saveMeeting(conds: readonly Condition[], decodedFlags: readonly string[] = [], sets: Record<string, number[]> = {}): GameState {
+    const s: GameState = { ...emptySave(), flagSets: sets };
     for (const f of decodedFlags) s.flags[f] = false;
     conds.forEach(c => meet(c, s));
     return s;

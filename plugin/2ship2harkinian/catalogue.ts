@@ -45,7 +45,8 @@ import { BOMB_BAG_SIZES, QUIVER_SIZES, SIZE_SETS, WALLET_SIZES } from './sizes.j
 import { SKULLTULA_SET } from './skulltulas.js';
 import { withStepPictures } from '../zelda/step-pictures.js';
 import { STEP_PICTURES } from './step-pictures.js';
-import { fountainPins, SPIDER_PINS } from './side-pins.js';
+import { fountainPins, wayInStep } from './fountain-pins.js';
+import { SPIDER_PINS } from './side-pins.js';
 import { ENTERED_GREAT_BAY_COAST, ENTERED_SWAMP, getChapterReveal, walkthrough } from './walkthrough.js';
 import { mmWayOn } from './way-on.js';
 import {
@@ -456,7 +457,9 @@ const missions: CatalogueMission[] = [
         group: 'side',
         section: 'Great Fairy Fountains',
         where: f.where,
-        needsText: f.statKey ? `The ${f.target} Stray Fairies of ${f.temple}` : '1 Stray Fairy',
+        needsText: f.statKey
+            ? `The ${f.target} Stray Fairies of ${f.temple}`
+            : 'The town’s Stray Fairy: in the Laundry Pool by day, in East Clock Town by night',
         reward: f.reward,
         done: f.rewarded,
         /* the steps say it when all are in hand and only the walk is left: a full count alone doesn't */
@@ -464,6 +467,7 @@ const missions: CatalogueMission[] = [
             ? {
                   progress: { counter: f.statKey, target: f.target },
                   steps: [
+                      ...wayInStep(f),
                       {
                           id: 'find',
                           label: `Find all ${f.target}`,

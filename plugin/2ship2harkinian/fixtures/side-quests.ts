@@ -1,5 +1,7 @@
 import type { GameState } from '@gameslate/sdk';
 import { decodeTwoShipSnapshot } from '../decode.js';
+import { fairiesOf } from '../fairies.js';
+import { MM_TEMPLES, type Find, type Temple } from '../temples.js';
 import { mmSnapshot } from './snapshots.js';
 
 /* For tests: a moment of the three days, as the pack's own decoder reads it, and where each thing to do is then (MM-180). */
@@ -14,6 +16,25 @@ export interface Moment {
     place?: string;
     /** a randomizer's file */
     moved?: boolean;
+    /** fairies caught, whose bits the save then has */
+    caught?: readonly Find[];
+}
+
+type SideQuestState = readonly [quest: string, when: string, state: Moment, goes: string | undefined, whom?: string];
+
+const SAVED_SETS = ['chests', 'collect', 'switches', 'rooms', 'dungeonItems'];
+const SAVED_SET_BYTES = 0x80 * 16;
+
+/** Those sets as a new cycle has them, with these fairies' bits struck. */
+function setsWith(caught: readonly Find[]): Record<string, number[]> {
+    const sets: Record<string, number[]> = Object.fromEntries(SAVED_SETS.map(s => [s, Array<number>(SAVED_SET_BYTES).fill(0)]));
+    for (const { pinId, collectedBy } of caught) {
+        const set = 'bit' in collectedBy ? sets[collectedBy.bit.set] : undefined;
+        if (!set || !('bit' in collectedBy)) throw new Error(`${pinId} is kept in no set of the save's`);
+        const { index, mask } = collectedBy.bit;
+        set[index] = (set[index] ?? 0) | mask;
+    }
+    return sets;
 }
 
 /** Everyone in the notebook, and the mountains seen. */
@@ -28,7 +49,7 @@ const NONE_YET = {
     oceanSkulltulas: 0,
 };
 
-export function momentOf({ at = [1, 12, 0], has = [], week = [], counters = {}, place, moved }: Moment): GameState {
+export function momentOf({ at = [1, 12, 0], has = [], week = [], counters = {}, place, moved, caught = [] }: Moment): GameState {
     const [day, hour, minute] = at;
     const weekEventReg = Array<number>(100).fill(0);
     for (const [i, mask] of week) weekEventReg[i] = (weekEventReg[i] ?? 0) | mask;
@@ -43,6 +64,7 @@ export function momentOf({ at = [1, 12, 0], has = [], week = [], counters = {}, 
     return {
         ...state,
         ...(place ? { locationId: place } : {}),
+        flagSets: { ...state.flagSets, ...setsWith(caught) },
         inventory: ['song_healing', ...has],
         counters: { ...state.counters, ...NONE_YET, clockMinutes: hour * 60 + minute, ...counters },
     };
@@ -130,12 +152,31 @@ export const NOTEBOOK_LOST: ReadonlyArray<readonly [event: string, wrong: string
     ['day3_curiosity_and_sakon', 'Kafei left to go in alone', { at: [3, 19, 0], week: [PENDANT, GIVEN, MAIL] }],
 ];
 
+/** Each fairy of a temple in turn, those before it caught: the four of Stone Tower's that need it turned come last. */
+function fairyInTurn(t: Temple): SideQuestState[] {
+    const finds = [...fairiesOf(t)].sort((a, b) => Number(a.turned ?? false) - Number(b.turned ?? false));
+    return finds.flatMap((f, n): SideQuestState[] => {
+        const caught = finds.slice(0, n);
+        const whom = f.pinId.startsWith('chest_') ? 'Stray Fairy Chest' : 'Stray Fairy';
+        const to = (moment: Moment, place: string): SideQuestState => [`fairy_${t.id}`, `${n} caught`, moment, `${place}/${f.pinId}`, whom];
+        const here = to({ place: t.at, caught }, t.at);
+        if (!f.turned || t.inverted === undefined) return [here];
+        return [here, to({ week: [IN_STONE_TOWER, IN_INVERTED], caught }, t.inverted), to({ place: t.inverted, caught }, t.inverted)];
+    });
+}
+
 const FAIRY = [8, 0x80] as const;
+/* ENTERED_WOODFALL_TEMPLE, _SNOWHEAD_, _STONE_TOWER_ and _STONE_TOWER_TEMPLE_INVERTED */
+const IN_WOODFALL = [2, 0x40] as const;
+const IN_SNOWHEAD = [2, 0x80] as const;
+const IN_STONE_TOWER = [3, 0x02] as const;
+const IN_INVERTED = [3, 0x04] as const;
+
 const SWAMP = [1, 0x01] as const;
 const COAST = [1, 0x08] as const;
 
 /** quest · what Link has and has done · where Show on map goes (undefined: no button) */
-export const SIDE_QUEST_STATES: ReadonlyArray<readonly [quest: string, when: string, state: Moment, goes: string | undefined, whom?: string]> = [
+export const SIDE_QUEST_STATES: readonly SideQuestState[] = [
     ['fairy_clock_town', 'by day', {}, 'south_clock_town/ex_7', 'Exit to Laundry Pool'],
     ['fairy_clock_town', 'by day, at the pool', { place: 'laundry_pool' }, undefined],
     ['fairy_clock_town', 'by night', { at: [1, 20, 0] }, 'south_clock_town/ex_3', 'Exit to East Clock Town'],
@@ -144,21 +185,25 @@ export const SIDE_QUEST_STATES: ReadonlyArray<readonly [quest: string, when: str
     ['fairy_clock_town', 'the fairy with him', { week: [FAIRY] }, 'north_clock_town/ex_4', "Exit to Great Fairy's Fountain"],
     ['fairy_clock_town', 'things moved', { moved: true }, undefined],
     ['fairy_clock_town', 'done', { has: ['great_fairys_mask'] }, undefined],
-    ['fairy_woodfall', 'some short', { has: ['song_sonata'] }, 'woodfall/act_r0_23', 'Owl Statue'],
-    ['fairy_woodfall', 'one caught', { counters: { fairiesWoodfall: 1 } }, 'woodfall/act_r0_23', 'Owl Statue'],
-    ['fairy_woodfall', 'in the temple', { has: ['song_sonata'], place: 'woodfall_temple' }, undefined],
+    ['fairy_woodfall', 'none, the temple not entered', { has: ['song_sonata'] }, 'woodfall/temple_way_in', 'Exit to Woodfall Temple'],
+    ['fairy_woodfall', 'in the temple', { has: ['song_sonata'], place: 'woodfall_temple' }, 'woodfall_temple/fairy_s43', 'Stray Fairy'],
+    ['fairy_woodfall', 'been in, and out again', { week: [IN_WOODFALL] }, 'woodfall_temple/fairy_s43', 'Stray Fairy'],
     ['fairy_woodfall', 'all of them', { has: ['song_sonata'], counters: { fairiesWoodfall: 15 } }, 'woodfall/ex_3', "Exit to Great Fairy's Fountain"],
     ['fairy_woodfall', 'things moved, some short', { moved: true }, undefined],
     ['fairy_woodfall', 'done', { week: [[23, 0x02]] }, undefined],
-    ['fairy_snowhead', 'some short', { has: ['song_goron_lullaby'] }, 'snowhead/ex_2', 'Exit to Snowhead Temple'],
-    ['fairy_snowhead', 'in the temple', { place: 'snowhead_temple' }, undefined],
+    ['fairy_snowhead', 'none, the temple not entered', { has: ['song_goron_lullaby'] }, 'snowhead/ex_2', 'Exit to Snowhead Temple'],
+    ['fairy_snowhead', 'in the temple', { place: 'snowhead_temple' }, 'snowhead_temple/fairy_s48', 'Stray Fairy (in a bubble)'],
+    ['fairy_snowhead', 'been in, and out again', { week: [IN_SNOWHEAD] }, 'snowhead_temple/fairy_s48', 'Stray Fairy (in a bubble)'],
     ['fairy_snowhead', 'all of them', { has: ['song_goron_lullaby'], counters: { fairiesSnowhead: 15 } }, 'snowhead/ex_3', "Exit to Great Fairy's Fountain"],
-    ['fairy_great_bay', 'some short', { has: ['song_new_wave'] }, 'zora_cape/act_r0_51', 'Owl Statue'],
-    ['fairy_great_bay', 'in the temple', { place: 'great_bay_temple' }, undefined],
+    ['fairy_great_bay', 'none, the temple not entered', { has: ['song_new_wave'] }, 'zora_cape/temple_way_in', 'Exit to Great Bay Temple'],
+    ['fairy_great_bay', 'in the temple', { place: 'great_bay_temple' }, 'great_bay_temple/chest_24', 'Stray Fairy Chest'],
     ['fairy_great_bay', 'all of them', { has: ['song_new_wave'], counters: { fairiesGreatBay: 15 } }, 'zora_cape/ex_6', "Exit to Great Fairy's Fountain"],
-    ['fairy_stone_tower', 'some short', { has: ['song_elegy'] }, 'stone_tower/ex_2', 'Exit to Stone Tower Temple'],
-    ['fairy_stone_tower', 'in the temple', { place: 'stone_tower_temple' }, undefined],
-    ['fairy_stone_tower', 'in it upside down', { place: 'stone_tower_temple_inverted' }, undefined],
+    ['fairy_stone_tower', 'none, the temple not entered', { has: ['song_elegy'] }, 'stone_tower/ex_2', 'Exit to Stone Tower Temple'],
+    ['fairy_stone_tower', 'in the temple', { place: 'stone_tower_temple' }, 'stone_tower_temple/chest_22', 'Stray Fairy Chest'],
+    ['fairy_stone_tower', 'in it upside down', { place: 'stone_tower_temple_inverted' }, 'stone_tower_temple_inverted/chest_16', 'Stray Fairy Chest'],
+    ['fairy_stone_tower', 'been in, and out again', { week: [IN_STONE_TOWER] }, 'stone_tower_temple/chest_22', 'Stray Fairy Chest'],
+    ['fairy_stone_tower', 'one caught, the save silent on the temple', { has: ['song_elegy'], counters: { fairiesStoneTower: 1 } }, 'stone_tower_temple/chest_22', 'Stray Fairy Chest'],
+    ...MM_TEMPLES.flatMap(fairyInTurn),
     ['fairy_stone_tower', 'all of them', { has: ['song_elegy'], counters: { fairiesStoneTower: 15 } }, 'ikana_canyon/ex_9', "Exit to Great Fairy's Fountain"],
     ['spider_swamp', 'some short', { week: [SWAMP] }, 'southern_swamp/ex_9', 'Exit to Swamp Spider House'],
     ['spider_swamp', 'inside', { week: [SWAMP], place: 'swamp_spider_house' }, undefined],

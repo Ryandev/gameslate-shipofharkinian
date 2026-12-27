@@ -109,7 +109,8 @@ function areasOf(list: FoeList, places: ReadonlySet<string>): FoeArea[] {
     return list.areas.filter(a => placesOf(a).some(p => places.has(p)));
 }
 
-const LATER = 'later places';
+/* true wherever Link is: he may be standing in one of them */
+const OTHERS = 'other places';
 const NONE_SURE = 'More than one dungeon';
 
 const been = (a: FoeArea): readonly string[] => a.dungeonAfter ?? a.after ?? [];
@@ -117,7 +118,7 @@ const been = (a: FoeArea): readonly string[] => a.dungeonAfter ?? a.after ?? [];
 /**
  * Where an enemy is, on a card that is the same on every save (the app gates the card, not its lines). So a dungeon
  * is named only where Link has been to it however he came to meet the enemy: it is the one place it lives in, or
- * comes before every other. The countries are named, the first by its own places; the rest are "later places".
+ * comes before every other. The countries are named, the first by its own places; the rest are "other places".
  */
 function whereOf(areas: readonly FoeArea[], places: ReadonlySet<string>, nameOf: (place: string) => string): string[] {
     const [first] = areas;
@@ -130,7 +131,7 @@ function whereOf(areas: readonly FoeArea[], places: ReadonlySet<string>, nameOf:
     const told = areas.filter(a => !a.dungeonAfter || sure(a));
     const names = [...new Set(told.flatMap(a => (a === first || sure(a) ? inFull(a) : [a.label])))];
     if (names.length === 0) return [NONE_SURE];
-    return [told.length === areas.length ? names.join(', ') : `${names.join(', ')}, and ${LATER}`];
+    return [told.length === areas.length ? names.join(', ') : `${names.join(', ')}, and ${OTHERS}`];
 }
 
 /**

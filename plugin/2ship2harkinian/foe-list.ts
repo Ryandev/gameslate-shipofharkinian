@@ -23,7 +23,7 @@ const ENTERED_TERMINA_FIELD = mmWeekEvent(0, 0x02);
 const ENTERED_PIRATES_FORTRESS = mmWeekEvent(1, 0x10);
 const ENTERED_IKANA_CANYON = mmWeekEvent(1, 0x80);
 const ENTERED_STONE_TOWER = mmWeekEvent(2, 0x02);
-const ENTERED_INVERTED_STONE_TOWER_TEMPLE = mmWeekEvent(3, 0x04);
+export const ENTERED_INVERTED_STONE_TOWER_TEMPLE = mmWeekEvent(3, 0x04);
 /* in one of the moon's trials, whose bits the song keeps too */
 const MOON_TRIALS = [0x10, 0x20, 0x40].map(trial => mmWeekEvent(3, trial));
 
@@ -34,7 +34,7 @@ const AS_MADE: Condition = { variant: 'vanilla' };
 const GREAT_BAY_TEMPLE = 0x49;
 const GREAT_BAY_TEMPLE_ITEMS = 2;
 const MAP_AND_COMPASS = 0x06;
-const BEEN_TO_GREAT_BAY_TEMPLE: Condition = {
+export const BEEN_TO_GREAT_BAY_TEMPLE: Condition = {
     any: [
         {
             all: [

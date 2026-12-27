@@ -159,12 +159,12 @@ export const TRADE_SEQUENCE = [
     {
         id: 'pocket_egg',
         label: 'Pocket Egg',
-        next: 'Hatch it overnight, then wake someone who oversleeps',
+        next: 'Hatch it overnight, then wake the man napping in Kakariko',
     },
     { id: 'pocket_cucco', label: 'Pocket Cucco', next: 'Show it to the man napping in Kakariko' },
     { id: 'cojiro', label: 'Cojiro', next: 'Take it to a young man in the Lost Woods' },
     { id: 'odd_mushroom', label: 'Odd Mushroom', next: 'Bring it to the potion shop in Kakariko' },
-    { id: 'odd_potion', label: 'Odd Potion', next: 'Return to the Lost Woods with the potion' },
+    { id: 'odd_potion', label: 'Odd Potion', next: 'Return to the Lost Woods with the potion: a Kokiri waits there now' },
     {
         id: 'poachers_saw',
         label: "Poacher's Saw",

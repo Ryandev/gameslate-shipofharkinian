@@ -105,6 +105,8 @@ export interface MmGreatFairyMeta {
     temple: string;
     /** where the fountain itself is, which no temple holds: the maps' "Exit to Great Fairy's Fountain" */
     where: string;
+    /** where the way in to that temple is, in words: what the Map marks there (`fountain-pins.ts`) */
+    wayIn?: string;
     /** the walkthrough's chapter for that temple: named with it */
     chapter?: string;
     statKey?: 'fairiesWoodfall' | 'fairiesSnowhead' | 'fairiesGreatBay' | 'fairiesStoneTower';
@@ -131,6 +133,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         place: 'Woodfall',
         temple: 'Woodfall Temple',
         where: 'Woodfall, outside the temple',
+        wayIn: 'in the middle of the lake',
         chapter: 'swamp_temple',
         statKey: 'fairiesWoodfall',
         target: 15,
@@ -143,6 +146,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         place: 'Snowhead',
         temple: 'Snowhead Temple',
         where: 'Snowhead, outside the temple',
+        wayIn: 'the door at the top of Snowhead',
         chapter: 'mountain_temple',
         statKey: 'fairiesSnowhead',
         target: 15,
@@ -155,6 +159,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         place: 'Great Bay',
         temple: 'Great Bay Temple',
         where: 'Zora Cape',
+        wayIn: 'out at sea, off the cape behind Zora Hall',
         chapter: 'sea_temple',
         statKey: 'fairiesGreatBay',
         target: 15,
@@ -167,6 +172,7 @@ export const MM_GREAT_FAIRY_FOUNTAINS: MmGreatFairyMeta[] = [
         place: 'Stone Tower',
         temple: 'Stone Tower Temple',
         where: 'Ikana Canyon',
+        wayIn: 'the door at the top of Stone Tower',
         chapter: 'tower_temple',
         statKey: 'fairiesStoneTower',
         target: 15,

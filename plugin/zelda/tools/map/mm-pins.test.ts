@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mmSavedSwitchSetBy } from '../../live.js';
 import type { Collision } from './collision.js';
-import { isWalkedExit, mmExitLabel, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins } from './mm-pins.js';
+import { isWalkedExit, mmExitLabel, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins, mmTempleWayInPins } from './mm-pins.js';
 
 const entrance = (scene: number, spawn: number, layer = 0) => (scene << 9) | (spawn << 4) | layer;
 
@@ -162,5 +162,22 @@ describe('MM-123: the Gibdos that ask for something', () => {
 
     it('refuses one that asks for what the table lacks', () => {
         expect(() => pinsOf(12)).toThrow('item 12');
+    });
+});
+
+describe('MM-181: the ways in to temples that no exit marks', () => {
+    const at = (id: number, params: number) => ({ id, params, x: 10, y: -20, z: 30, rotX: 0, rotY: 0, rotZ: 0 });
+
+    it('marks the turtle to Great Bay’s, whatever flags its id carries', () =>
+        expect(mmTempleWayInPins('zora_cape', new Map([[0, [at(0x01c1, 0), at(0x819a, 0)]]]))).toEqual([
+            { id: 'temple_way_in', label: 'Exit to Great Bay Temple', world: [10, -20, 30], kind: 'exit', spoilerFree: true, cell: expect.any(String) },
+        ]));
+
+    it('marks the temple’s own part of Woodfall’s lake, not its poison or its stage', () =>
+        expect(mmTempleWayInPins('woodfall', new Map([[2, [at(0x0193, 0), at(0x0193, 2)]]])).map(p => p.label)).toEqual(['Exit to Woodfall Temple']));
+
+    it('has none anywhere else, and stops the build where the actor is missing', () => {
+        expect(mmTempleWayInPins('snowhead', new Map())).toEqual([]);
+        expect(() => mmTempleWayInPins('woodfall', new Map([[2, [at(0x0193, 0)]]]))).toThrow(/0 ways in/);
     });
 });

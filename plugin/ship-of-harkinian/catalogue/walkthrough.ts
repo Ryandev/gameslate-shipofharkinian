@@ -413,17 +413,19 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'water_level',
-                    title: 'Sink to the temple and work the water',
-                    text: 'Walk off Lake Hylia’s island in the boots. Inside, three Triforce crests set the water high, middle or low to Zelda’s Lullaby; most rooms need one level in particular.',
-                    needs: ['iron_boots', 'zora_tunic', 'song_lullaby'],
+                    title: 'Sink to the temple in the lake',
+                    text: 'Walk off Lake Hylia’s island in the boots: its door is on the lake’s floor.',
+                    done: { any: [beenInside(WATER_TEMPLE), { has: 'longshot' }] },
+                    needs: ['iron_boots', 'zora_tunic'],
                     locationId: 'lake_hylia',
                     pinId: 'ex_3',
                 },
                 {
                     id: 'longshot',
                     title: 'Beat your shadow, take the Longshot',
-                    text: 'A misty room holds a dark copy of you; the Hammer or Din’s Fire land hits on it. The Longshot is beyond.',
+                    text: 'Three Triforce crests set the water high, middle or low to Zelda’s Lullaby; most rooms need one level in particular. A misty room holds a dark copy of you; the Hammer or Din’s Fire land hits on it. The Longshot is beyond.',
                     done: { has: 'longshot' },
+                    needs: ['song_lullaby'],
                     pinId: 'chest_7',
                 },
                 {

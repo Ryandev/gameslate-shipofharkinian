@@ -2,7 +2,7 @@ import path from 'node:path';
 import type { SpoilerLevel } from '@gameslate/sdk';
 import { createEvaluationContext, findRowPin } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { drawnSideQuests, goesTo, nameOf, sideQuests } from '../zelda/side-row-checks.js';
+import { drawnSideQuests, goesTo, mentions, nameOf, sideQuests, wordsOf } from '../zelda/side-row-checks.js';
 import { EVERYONE_MET, momentOf, NOTEBOOK_LOST, NOTEBOOK_TIMES, SIDE_QUEST_STATES, type Moment } from './fixtures/side-quests.js';
 import pack from './pack.js';
 import { MM_BOMBER_SCHEDULE } from './schedule.js';
@@ -97,15 +97,31 @@ const keptAt = (level: SpoilerLevel): string[] =>
     });
 
 /* each title names its place, so it is a "?" till this device has been there or one of its fairies is caught */
-const NAMED_FOR_A_PLACE_NOT_SEEN = [
-    'fairy_woodfall: some short',
-    'fairy_snowhead: some short',
-    'fairy_great_bay: some short',
-    'fairy_stone_tower: some short',
-];
+const NAMED_FOR_A_PLACE_NOT_SEEN = ['woodfall', 'snowhead', 'great_bay', 'stone_tower'];
 
 describe('MM-183: the side quests a spoiler level leaves without a button', () => {
     it('Everything: none', () => expect(keptAt('all')).toEqual([]));
     it.each(['left', 'found'] as const)('%s: those whose own title names a place not seen yet', level =>
-        expect(keptAt(level)).toEqual(NAMED_FOR_A_PLACE_NOT_SEEN));
+        expect([...new Set(keptAt(level).map(row => row.split(':')[0]))]).toEqual(NAMED_FOR_A_PLACE_NOT_SEEN.map(id => `fairy_${id}`)));
+});
+
+/* what a row calls someone or somewhere the Map has a name for */
+const DESCRIBED_AS: Readonly<Record<string, string>> = {};
+
+describe('MM-186: what Show on map shows is in the row’s own words', () => {
+    it.each(SIDE_QUEST_STATES.filter(([, , , goes]) => goes !== undefined).map(([quest, when, , , whom]) => [quest, when, whom] as const))(
+        '%s, %s: %s',
+        (quest, _when, whom) => {
+            const row = catalogue.missions.find(m => m.id === quest);
+            if (!row) throw new Error(`no mission ${quest}`);
+            expect([wordsOf(row), mentions(wordsOf(row), whom ?? '', DESCRIBED_AS)]).toEqual([wordsOf(row), true]);
+        },
+    );
+
+    it.each(NOTEBOOK_TIMES.map(([event, moment, , whom]) => [event, whom, moment] as const))('%s: %s, %o', (event, whom, moment) => {
+        const state = momentOf({ ...moment, week: [...EVERYONE_MET, ...(moment.week ?? [])] });
+        const entry = pack.ui?.timelines?.(state)[0]?.entries.find(e => e.id === event);
+        if (!entry) throw new Error(`no entry ${event}`);
+        expect([wordsOf(entry), mentions(wordsOf(entry), whom, DESCRIBED_AS)]).toEqual([wordsOf(entry), true]);
+    });
 });

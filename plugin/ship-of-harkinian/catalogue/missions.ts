@@ -162,7 +162,7 @@ export const missions: CatalogueMission[] = [
         title: 'Sell the masks',
         group: 'side',
         section: 'Happy Mask Shop',
-        detail: "In Hyrule Market, as a child, once the Kakariko guard has seen Zelda's Letter",
+        detail: "From the shopkeeper in Hyrule Market, as a child, once the Kakariko guard has seen Zelda's Letter",
         /* not `availableWhen`, which the core takes for having reached it */
         revealWhen: LETTER_IN_HAND,
         done: {
@@ -193,13 +193,13 @@ export const missions: CatalogueMission[] = [
             {
                 id: 'learn_eponas_song',
                 /* she is out by the pen once her father is home (z_en_ma1.c), and in the house at night */
-                label: "As a child, learn Epona's Song from Malon at Lon Lon Ranch, by day, once her father is home from the castle",
+                label: "As a child, learn Epona's Song from Malon at Lon Lon Ranch, by day, once her father is home from Hyrule Castle; till then she waits for him there",
                 done: { has: 'song_epona' },
             },
             {
                 id: 'win_ingo_race',
                 /* adult only, which the label can't say before the seven-year skip, nor whom he races */
-                label: 'Later, win two races at the ranch, by day (50 rupees)',
+                label: 'Later, win two races at the ranch’s horse rides, by day (50 rupees)',
                 done: { flag: 'epona_obtained' },
             },
         ],
@@ -283,7 +283,7 @@ export const missions: CatalogueMission[] = [
         title: 'Song of Storms',
         group: 'side',
         section: 'Optional Melodies',
-        detail: 'Talk to Guru-Guru inside the Kakariko Windmill as Adult Link with the Ocarina',
+        detail: 'Talk to the man inside the Kakariko Windmill as Adult Link with the Ocarina',
         done: heldOrRecorded({ has: 'song_storms' }, SONG_OF_STORMS_TAUGHT),
         revealWhen: { has: 'song_storms' },
         pins: STORMS_SONG_PINS,

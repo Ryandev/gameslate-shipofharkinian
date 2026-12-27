@@ -61,6 +61,8 @@ export interface Find {
     needItems?: string[];
     /** the one way up Stone Tower's temple has the room it is in; on the other map it has no pin */
     roomOnly?: 'upright' | 'inverted';
+    /** it is there only while Stone Tower's temple is upside down */
+    turned?: true;
 }
 
 /**
@@ -76,7 +78,7 @@ export function templeRows(
 ): CollectibleEntry[] {
     const mapOf = { upright: t.at, inverted: t.inverted ?? t.at };
     const rowsAt = (locationId: string, suffix: string, when: Condition | undefined): CollectibleEntry[] =>
-        finds.map(({ roomOnly, ...f }) => ({
+        finds.map(({ roomOnly, turned: _, ...f }) => ({
             id: `${prefix}_${t.id}_${f.pinId}${suffix}`,
             locationId: roomOnly === undefined ? locationId : mapOf[roomOnly],
             ...f,
