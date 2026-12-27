@@ -74,7 +74,7 @@ describe('OOT-177: the step ticks as it is done, and not on what comes just befo
         ['into_grounds', { events: [0x13] }, { events: [0x14] }, 'Talon awake, then gone'],
         ['mountain_gate', { events: [0x40, 0x76], infos: [0x75, 0x77] }, { infos: [0x76] }, 'the letter won, then shown'],
         ['skull_eyes', { switches: [[DODONGOS_CAVERN, 0x19], [DEKU_TREE, 0x1a]] }, { switches: [[DODONGOS_CAVERN, 0x1a]] }, 'both eyes'],
-        ['zora_waterfall', { events: [0x3a] }, { events: [0x39] }, 'the waterfall'],
+        ['zora_waterfall', { events: [0x38, 0xa5] }, { events: [0x39] }, 'the waterfall'],
         ['feed_jabu', { events: [0x39, 0x33] }, { events: [0x3a] }, 'the fish'],
         ['rainbow_bridge', { events: [0x4e] }, { events: [0x4d] }, 'the bridge'],
         ['ganondorf', { scene: 0x19, events: [0x78] }, { scene: 0x1a }, 'his room, then the tower outside'],

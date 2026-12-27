@@ -12,8 +12,8 @@ const flagsIn = (c: Condition): string[] =>
 const flags = steps.flatMap(s => (s.done ? flagsIn(s.done) : []));
 
 const everyScene = () => Array<number>(SCENES * SCENE_FLAG_BYTES).fill(0);
-/* the sets the decoder reads, all of them clear */
-const readAndClear = () => ({
+/** For tests: the sets the decoder reads, all of them clear. */
+export const readAndClear = () => ({
     [ROOMS_ENTERED_SET]: everyScene(),
     switches: everyScene(),
     eventChkInf: Array<number>(28).fill(0),

@@ -472,3 +472,6 @@
   on what comes just before, and for good, however much is traded on or burnt since. Ganondorf and the escape go by where Link is
   until Ganon is beaten, for the game itself takes Link back to the tower; Ganon is ticked for good where the port notes it
   (Ship of Harkinian). Next goes through the steps in order, and stops there. _(the lead, 2026-12-27: twelve steps stayed open for ever)_
+- **OOT-178** A step whose moment a setting of the port's passes by is ticked by what comes after it: Next never goes back to a step
+  behind the player. With the fish for Jabu-Jabu skipped, being inside him does; with the waterfall open for good, the way into
+  Zora's Domain. _(the lead, 2026-12-27, from a review: both stayed open)_

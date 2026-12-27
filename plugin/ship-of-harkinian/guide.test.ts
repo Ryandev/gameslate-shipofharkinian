@@ -143,13 +143,15 @@ describe("the OoT guide in Ganon's Castle", () => {
         flags: { ...adult.flags, ...trials },
         flagSets: { ...adult.flagSets, [FINISHED_SET]: finishedBytes(false) },
     });
+    /* the tower's boss key is beyond the barrier: no save holds it with a trial to do */
+    const BARRIER_UP = { ganons_tower_barrier_dispelled: false, ganons_tower_boss_key: false };
     const nextIn = (state: GameState) => {
         const next = findNextStep(walkthrough, state, createEvaluationContext(catalogue, state));
         return [next?.chapter.id, next?.step.id];
     };
 
     it('points at the first trial the save has not cleared', () => {
-        const state = endGame({ forest_trial_clear: true, water_trial_clear: true, spirit_trial_clear: false });
+        const state = endGame({ forest_trial_clear: true, water_trial_clear: true, spirit_trial_clear: false, ...BARRIER_UP });
         expect(nextIn(state)).toEqual(['ganons_castle', 'spirit_trial']);
     });
 
@@ -161,7 +163,7 @@ describe("the OoT guide in Ganon's Castle", () => {
             shadow_trial_clear: true,
             fire_trial_clear: true,
             light_trial_clear: false,
-            ganons_tower_barrier_dispelled: false,
+            ...BARRIER_UP,
         });
         expect(nextIn(state)).toEqual(['ganons_castle', 'light_trial']);
     });

@@ -440,3 +440,5 @@
 - **MM-188** Every step of the walkthrough is ticked by something in the save, or a test names why it can't be. The last fight is ticked once it
   is won, with the four Giants, the roof and the moon, and stays so after the credits and the Song of Time, where the port notes it
   (2 Ship 2 Harkinian); the cartridge keeps no note of it. Next goes through the steps in order, and stops there. _(the lead, 2026-12-27: steps stayed open for ever)_
+- **MM-189** A step whose moment is passed by is ticked by what comes after it, as OOT-178: fewer Zora eggs asked for, the intro and
+  first three days skipped, a statue left unstruck. What the Song of Time wipes still comes back after it. _(the lead, 2026-12-27)_

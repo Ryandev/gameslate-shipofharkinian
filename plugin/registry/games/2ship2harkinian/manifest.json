@@ -532,11 +532,31 @@
                 "has": "song_healing"
               },
               {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 1,
-                  "mask": 1
-                }
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 1,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "has": "song_sonata"
+                  },
+                  {
+                    "has": "song_soaring"
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
               }
             ]
           }
@@ -603,34 +623,76 @@
                 "has": "song_healing"
               },
               {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 1,
-                  "mask": 1
-                }
-              },
-              {
                 "any": [
                   {
                     "bit": {
                       "set": "weekEvents",
-                      "index": 16,
-                      "mask": 16
+                      "index": 1,
+                      "mask": 1
                     }
                   },
                   {
                     "bit": {
-                      "set": "weekEvents",
-                      "index": 84,
-                      "mask": 64
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 128
                     }
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 12,
-                      "mask": 8
-                    }
+                    "has": "song_sonata"
+                  },
+                  {
+                    "has": "song_soaring"
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 16,
+                          "mask": 16
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 84,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 12,
+                          "mask": 8
+                        }
+                      },
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 18,
+                              "mask": 1
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 88,
+                              "mask": 1
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
                     "has": "song_sonata"
@@ -643,18 +705,40 @@
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 84,
-                      "mask": 64
-                    }
-                  },
-                  {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 12,
-                      "mask": 8
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 84,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 12,
+                          "mask": 8
+                        }
+                      },
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 18,
+                              "mask": 1
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 88,
+                              "mask": 1
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
                     "has": "song_sonata"
@@ -667,11 +751,33 @@
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 12,
-                      "mask": 8
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 12,
+                          "mask": 8
+                        }
+                      },
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 18,
+                              "mask": 1
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 88,
+                              "mask": 1
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
                     "has": "song_sonata"
@@ -882,11 +988,31 @@
                 "has": "remains_odolwa"
               },
               {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 0,
-                  "mask": 32
-                }
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 0,
+                      "mask": 32
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "has": "lens_of_truth"
+                  },
+                  {
+                    "has": "goron_mask"
+                  },
+                  {
+                    "has": "remains_goht"
+                  }
+                ]
               },
               {
                 "has": "lens_of_truth"
@@ -1106,11 +1232,31 @@
                 "has": "remains_odolwa"
               },
               {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 0,
-                  "mask": 32
-                }
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 0,
+                      "mask": 32
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "has": "lens_of_truth"
+                  },
+                  {
+                    "has": "goron_mask"
+                  },
+                  {
+                    "has": "remains_goht"
+                  }
+                ]
               }
             ]
           }
@@ -1611,11 +1757,28 @@
                 "has": "song_epona"
               },
               {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 1,
-                  "mask": 8
-                }
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 1,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "zora_mask"
+                  },
+                  {
+                    "has": "remains_gyorg"
+                  }
+                ]
               },
               {
                 "has": "zora_mask"
@@ -1808,11 +1971,28 @@
                 "has": "song_epona"
               },
               {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 1,
-                  "mask": 8
-                }
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 1,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "zora_mask"
+                  },
+                  {
+                    "has": "remains_gyorg"
+                  }
+                ]
               },
               {
                 "has": "zora_mask"
@@ -2031,11 +2211,28 @@
                 "has": "song_epona"
               },
               {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 1,
-                  "mask": 8
-                }
+                "any": [
+                  {
+                    "bit": {
+                      "set": "weekEvents",
+                      "index": 1,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "has": "zora_mask"
+                  },
+                  {
+                    "has": "remains_gyorg"
+                  }
+                ]
               },
               {
                 "has": "zora_mask"
@@ -2623,11 +2820,44 @@
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 73,
-                      "mask": 32
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 73,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 74,
+                              "mask": 128
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 74,
+                                  "mask": 64
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 17,
+                                  "mask": 128
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
                     "has": "ocarina_of_time"
@@ -2637,18 +2867,33 @@
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 74,
-                      "mask": 128
-                    }
-                  },
-                  {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 74,
-                      "mask": 64
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 74,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 74,
+                              "mask": 64
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 17,
+                              "mask": 128
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
                     "has": "ocarina_of_time"
@@ -2658,11 +2903,22 @@
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 74,
-                      "mask": 64
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 74,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 17,
+                          "mask": 128
+                        }
+                      }
+                    ]
                   },
                   {
                     "has": "ocarina_of_time"
@@ -2997,11 +3253,44 @@
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 73,
-                      "mask": 32
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 73,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 74,
+                              "mask": 128
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 74,
+                                  "mask": 64
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 17,
+                                  "mask": 128
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
                     "has": "ocarina_of_time"
