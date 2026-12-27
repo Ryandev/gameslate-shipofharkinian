@@ -144,6 +144,6 @@ describe('OOT-177: the end of the game', () => {
     it('a timed run’s own end, before the tower is climbed, is not Ganon beaten', () =>
         expect(statusOf('ganon', file({ finished: true }))).toBe('not_done'));
 
-    it('a wrapper or a build that sends no note of it leaves the fight to win', () =>
+    it('the cartridge, which keeps no note of it, leaves the fight to win', () =>
         expect(nextOf(lastFile(0x0a, { finished: undefined }))).toBe('ganondorf'));
 });
