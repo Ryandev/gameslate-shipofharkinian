@@ -246,8 +246,8 @@ export const MM_ENTRANCE_PLACES: readonly string[] = [
 ];
 
 /* ids that each hold several of the game's places, and places in parts that don't join: a door to one of
- * them is no way to the others. archive.test.ts finds the parts no door joins; the graves, joined on no one
- * day, are listed by hand */
+ * them is no way to the others. archive.test.ts finds the parts no door joins; the graves, whose two
+ * ways in arrive in one room, are listed by hand */
 export const MM_SEVERAL_PLACES: ReadonlySet<string> = new Set([
     'grottos',
     'ranch_buildings',
