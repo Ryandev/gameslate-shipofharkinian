@@ -26,6 +26,7 @@ export function emptySave(): GameState {
 function meet(c: Condition, s: GameState): void {
     if ('has' in c) s.inventory = [...(s.inventory ?? []), c.has];
     else if ('flag' in c) s.flags[c.flag] = true;
+    else if ('at' in c) s.locationId = c.at;
     else if ('all' in c) c.all.forEach(x => meet(x, s));
     else if ('any' in c) c.any.slice(0, 1).forEach(x => meet(x, s));
     else if ('counter' in c && c.gte !== undefined) s.counters = { ...s.counters, [c.counter]: c.gte };

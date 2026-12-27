@@ -1,7 +1,15 @@
 import { Bytes, evaluate } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
-import { ootChestCollectedBy, ootDungeonMapHeld, ootRoomClearedBy, ootRoomEnteredBy, ootSwitchSetBy } from '../zelda/live.js';
+import {
+    FINISHED,
+    ootChestCollectedBy,
+    ootDungeonMapHeld,
+    ootInfTable,
+    ootRoomClearedBy,
+    ootRoomEnteredBy,
+    ootSwitchSetBy,
+} from '../zelda/live.js';
 import { failReadsInTurn } from '../zelda/failed-reads.js';
 import { fakeNotes, type FakeNote } from '../zelda/fake-notes.js';
 import {
@@ -174,6 +182,29 @@ describe('Ship of Harkinian: each version by its own offsets (OOT-29)', () => {
         expect(state.flags?.[FOES_COUNTED_FLAG]).toBe(true);
     });
 
+    it.each([
+        ['9.1.2', SOH_9_1_2],
+        ['9.3.3', SOH_9_3_3],
+    ])('OOT-177: %s: reads what Link has shown people, and when Ganon was beaten', (_, buildId) => {
+        const { v, memory } = process64(buildId);
+        const read = () => {
+            const state = shipOfHarkinianPlugin.createSession(memory)?.poll();
+            if (!state) throw new Error('no state');
+            const infos = Array.from({ length: 30 * 16 }, (__, f) => f).filter(f => evaluate(ootInfTable(f), state) !== 'unmet');
+            return [infos, evaluate(FINISHED, state)];
+        };
+        expect(read()).toEqual([[], 'unmet']);
+        v.setUint16(SAVE + 0xf10 + 7 * 2, 1 << 6, true);
+        /* the last of its thirty words */
+        v.setUint16(SAVE + 0xf10 + 29 * 2, 1 << 15, true);
+        /* past a byte: the time is a whole u32 */
+        v.setUint32(SAVE + GANON_BEATEN_AT, 0x100, true);
+        expect(read()).toEqual([[0x76, 0x1df], 'met']);
+    });
+
+    it('OOT-177: an older wrapper may leave both out, so the core reads them itself', () =>
+        expect(shipOfHarkinianPlugin.wrapperMayOmit?.flagSets).toEqual(['infTable', 'finished']));
+
     it("drops the sample when the quest can't be read, rather than call it the plain game", () => {
         const { memory } = process64(SOH_9_3_3);
         const at = BASE + BigInt(SAVE + N.save.shipQuestId);
@@ -194,6 +225,9 @@ describe('Ship of Harkinian: each version by its own offsets (OOT-29)', () => {
         expect(touched).toEqual([]);
     });
 });
+
+/* where SoH notes the time Ganon was beaten, in both versions (probe-soh.c) */
+const GANON_BEATEN_AT = 0x1758;
 
 describe.each([
     ['9.1.2', SOH_9_1_2],
@@ -435,7 +469,7 @@ describe.each([
         const flags = [actorFlagsChest, actorFlagsCollect, X.play.actorFlagsSwitch, X.play.actorFlagsClear];
         expect(addresses).toEqual(
             expect.arrayContaining([
-                ...[SAVE, SAVE + questIdAt, SAVE + countsAt, PLAY_PTR, LINK].map(at),
+                ...[SAVE, SAVE + questIdAt, SAVE + countsAt, SAVE + GANON_BEATEN_AT, PLAY_PTR, LINK].map(at),
                 ...[...inPlay, ...flags, C.play.transitionTrigger].map(off => at(PLAY + off)),
                 ...Object.values(C.player).map(off => at(LINK + off)),
                 ...[0, 1, 2, 3, 4].map(i => at(actorAt(i))),
@@ -464,7 +498,7 @@ describe.each([
         const { v, memory } = busy();
         v.setBigUint64(PLAY_PTR, 0n, true);
         const { addresses, notDropped } = failReadsInTurn(shipOfHarkinianPlugin, memory);
-        expect(addresses).toEqual([PLAY_PTR, SAVE, SAVE + questIdAt, SAVE + countsAt].map(at));
+        expect(addresses).toEqual([PLAY_PTR, SAVE, SAVE + questIdAt, SAVE + countsAt, SAVE + GANON_BEATEN_AT].map(at));
         expect(notDropped).toEqual([]);
     });
 

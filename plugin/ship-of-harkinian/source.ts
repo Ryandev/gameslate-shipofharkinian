@@ -1,5 +1,5 @@
 import type { GamePlugin } from '@gameslate/sdk/plugin';
-import { MIN_HEAP_POINTER, PC_X64, readPtrAt } from '../zelda/live.js';
+import { FINISHED_SET, MIN_HEAP_POINTER, OOT_INF_TABLE_SET, PC_X64, readPtrAt } from '../zelda/live.js';
 import { findPortGlobals } from '../zelda/sample.js';
 import { createOotSession, type OotBuild } from './oot-reader.js';
 import { SOH_BEATEN_KINDS, SOH_BUILDS, type SohBuild } from './offsets.js';
@@ -11,7 +11,12 @@ export const readerBuild = (b: SohBuild): OotBuild => ({
     saveBytes: 0x1430,
     playBytes: 0x21100,
     control: b.control,
-    extras: { ...b.extras, beatenKinds: SOH_BEATEN_KINDS.length },
+    extras: b.extras,
+    record: {
+        beatenCounts: b.extras.save.beatenCounts,
+        beatenKinds: SOH_BEATEN_KINDS.length,
+        ganonBeatenAt: b.extras.save.ganonBeatenAt,
+    },
     enemyHealth: { ...b.enemyHealth, healthAt: b.offsets.actor.health },
 });
 
@@ -21,6 +26,8 @@ export const shipOfHarkinianPlugin: GamePlugin = {
     capabilities: ['location', 'map_2d', 'objectives', 'inventory', 'stats', 'chat_chips'],
     supportedBuildIds: SOH_BUILDS,
     executableHints: ['soh.elf'],
+    /* a wrapper from before 0.8.41 sends neither (OOT-177) */
+    wrapperMayOmit: { flagSets: [OOT_INF_TABLE_SET, FINISHED_SET] },
 
     createSession(memory) {
         /* the running program's own id picks the offsets: one that isn't in the table is never read */

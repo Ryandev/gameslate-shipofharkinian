@@ -41,6 +41,7 @@ export const TWOSHIP_OFFSETS_4_0_2 = {
         regionsVisited: 0xf5c, // this and the next: the same probe on 2026-12-27
         worldMapCloudVisibility: 0xf60,
         saveType: 0x1034,
+        fileCompletedAt: 0x1040,
         fileNum: 0xad90,
         gameMode: 0xad98,
         magicCapacity: 0xb01e,

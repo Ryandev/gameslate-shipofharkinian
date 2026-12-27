@@ -1,5 +1,6 @@
 import { guard, type Condition, type Walkthrough } from '@gameslate/sdk';
-import { DUNGEON_ITEMS_SET, mmSavedSwitchSetBy, mmWeekEvent } from '../zelda/live.js';
+import { closedByTheirEnds } from '../zelda/chapter-ends.js';
+import { DUNGEON_ITEMS_SET, FINISHED, mmSavedSwitchSetBy, mmWeekEvent } from '../zelda/live.js';
 
 /*
  * Majora's Mask in chapters (MM-40 to MM-45): enough to get unstuck, not a full route. Our own
@@ -41,7 +42,15 @@ const ODOLWA = has('remains_odolwa');
 const GOHT = has('remains_goht');
 const GYORG = has('remains_gyorg');
 const TWINMOLD = has('remains_twinmold');
+/* the first place of each chapter, by what can only be won or struck beyond its way in (MM-189) */
+const SWAMP_KNOWN = [owlStruck(7), SONATA, has('song_soaring'), ODOLWA];
+const MOUNTAINS_KNOWN = [owlStruck(3), has('lens_of_truth'), has('goron_mask'), GOHT];
+const COAST_KNOWN = [owlStruck(0), has('zora_mask'), GYORG];
 const ALL_REMAINS = ['remains_odolwa', 'remains_goht', 'remains_gyorg', 'remains_twinmold'];
+/* 2 Ship 2 Harkinian's own note, made as Majora falls (Boss07_Wrath_SetupDeathCutscene, z_boss_07.c:1777) and saved with
+ * the file on the Dawn of the New Day (z_demo.c:410); the song keeps it. A timed run makes it at the end of its own
+ * list of splits too, so it counts with all four remains alone */
+const LAST_FIGHT_WON: Condition = { all: [...ALL_REMAINS.map(has), FINISHED] };
 
 /* Week events, by zeldaret/mm's names (z64save.h) or what sets them. Kept by the song: */
 export const TOWN_REACHED = mmWeekEvent(59, 0x04); // the doors' scene in South Clock Town (ObjTokeiTobira)
@@ -66,6 +75,11 @@ const KOUME_POTION = mmWeekEvent(84, 0x40); // RECEIVED_RED_POTION_FOR_KOUME
 const KOUME_SAVED = mmWeekEvent(12, 0x08); // SAVED_KOUME
 const DEKU_KING_MET = mmWeekEvent(18, 0x01); // EnDnq
 const MONKEY_MET = mmWeekEvent(88, 0x01); // EnMnk, tied up in the king's chamber
+/* the palace is reached by the boat, so the guide is back at it: whoever was there this time needn't heal her */
+const PALACE_REACHED = any(DEKU_KING_MET, MONKEY_MET);
+/* what each needs of the one before, down to the flower by the tower (MM-189) */
+const TEAR_TAKEN = any(MOONS_TEAR_TAKEN, TOWN_DEED_TRADED);
+const TEAR_FELL = any(MOONS_TEAR_FELL, TEAR_TAKEN);
 const WOODFALL_RAISED = mmWeekEvent(20, 0x01);
 const BIGGORON_ASLEEP = mmWeekEvent(30, 0x01); // EnDai
 const EGGS_HATCHED = mmWeekEvent(19, 0x40); // EnZoraegg
@@ -81,7 +95,7 @@ const PINNACLE_EGGS_BOTTLED = switches(0x25, [0x0a, 0x0b, 0x0c]);
 /* the red gem's switch, on while the tower is upside down (ObjWturn) */
 const TOWER_TURNED = mmSavedSwitchSetBy(0x58, 0x14);
 
-export const walkthrough: Walkthrough = {
+export const walkthrough: Walkthrough = closedByTheirEnds({
     chapters: [
         {
             id: 'first_three_days',
@@ -116,7 +130,7 @@ export const walkthrough: Walkthrough = {
                     id: 'bombers_code',
                     title: 'Win the Bombers’ hide-and-seek',
                     text: 'Their code opens the way to the Observatory, and it differs in every game, so note it down when you get it. In North Clock Town, burst the balloon with a bubble and talk to Jim, the boy in the red cap. You have until the next morning to catch his five friends: some hide here, the rest in East and West Clock Town, up on ledges too.',
-                    done: thisCycle(BOMBERS_CODE_TOLD, OCARINA),
+                    done: thisCycle(any(BOMBERS_CODE_TOLD, TEAR_FELL), OCARINA),
                     locationId: 'north_clock_town',
                     pinId: 'act_r0_14',
                 },
@@ -124,7 +138,7 @@ export const walkthrough: Walkthrough = {
                     id: 'telescope',
                     title: 'Look through the telescope',
                     text: 'Give the code to the boy guarding the alley in the north-east of East Clock Town. Follow the tunnel, burst the balloon at its end with a bubble and climb to the Observatory. Ask the professor for a look, aim at the Clock Tower’s roof and zoom in on the Skull Kid: a tear drops from the moon.',
-                    done: thisCycle(MOONS_TEAR_FELL, MOONS_TEAR_TAKEN, OCARINA),
+                    done: thisCycle(TEAR_FELL, OCARINA),
                     locationId: 'east_clock_town',
                     pinId: 'ex_3',
                 },
@@ -132,7 +146,7 @@ export const walkthrough: Walkthrough = {
                     id: 'moons_tear',
                     title: 'Pick up what fell',
                     text: 'Take the door out of the Observatory, on the telescope’s floor. The Moon’s Tear glows on the ground just outside, inside the fence.',
-                    done: thisCycle(MOONS_TEAR_TAKEN, OCARINA),
+                    done: thisCycle(TEAR_TAKEN, OCARINA),
                     locationId: 'astral_observatory',
                     pinId: 'ex_2',
                 },
@@ -147,7 +161,7 @@ export const walkthrough: Walkthrough = {
                     id: 'first_midnight',
                     title: 'Wait for midnight on the last night',
                     text: 'The door high on the Clock Tower opens at midnight of the third night. To get there sooner, dance with a scarecrow, up in the Observatory or at West Clock Town’s Trading Post: each dance skips to the next dawn or dusk.',
-                    done: thisCycle(CLOCK_TOWER_OPENED, OCARINA),
+                    done: thisCycle(any(CLOCK_TOWER_OPENED, at('clock_tower_rooftop')), OCARINA),
                     pinId: 'ex_9',
                 },
                 {
@@ -204,7 +218,7 @@ export const walkthrough: Walkthrough = {
                     id: 'enter_swamp',
                     title: 'Go south to the swamp',
                     text: 'Follow the path south from Clock Town across Termina Field to the Southern Swamp, and strike the Owl Statue there with your sword. Short of time? The Song of Time’s notes in reverse make the clock run slower until you next go back.',
-                    done: ENTERED_SWAMP,
+                    done: { any: [ENTERED_SWAMP, ...SWAMP_KNOWN] },
                     needs: ['kokiri_sword'],
                     pinId: 'ex_2',
                     locationId: 'south_clock_town',
@@ -213,7 +227,7 @@ export const walkthrough: Walkthrough = {
                     id: 'find_koume',
                     title: 'Find the missing boat guide',
                     text: 'The boat hut is empty. Visit the potion shop deeper in the swamp, then enter the Woods of Mystery beside it and follow the monkey from glade to glade: she lies hurt on the ground. Talk to her.',
-                    done: thisCycle(KOUME_FOUND, KOUME_POTION, KOUME_SAVED, SONATA, ODOLWA),
+                    done: thisCycle(any(KOUME_FOUND, KOUME_POTION, KOUME_SAVED, PALACE_REACHED), SONATA, ODOLWA),
                     locationId: 'southern_swamp',
                     pinId: 'ex_8',
                 },
@@ -221,14 +235,14 @@ export const walkthrough: Walkthrough = {
                     id: 'koume_potion',
                     title: 'Fetch a potion for the guide',
                     text: 'On the First Day, tell the witch at the potion shop’s counter what happened. On the Second and Third her shop is empty: she is in the Woods of Mystery, and talks to you only as yourself, not in a mask that changes you. The red potion costs nothing, and the first time the bottle is yours too; after that, bring an empty one.',
-                    done: thisCycle(KOUME_POTION, KOUME_SAVED, SONATA, ODOLWA),
+                    done: thisCycle(any(KOUME_POTION, KOUME_SAVED, PALACE_REACHED), SONATA, ODOLWA),
                     locationId: 'magic_hags_potion_shop',
                 },
                 {
                     id: 'save_koume',
                     title: 'Heal the boat guide',
                     text: 'Follow the monkey through the Woods of Mystery again and use the bottle in front of her. She flies home to her boats, and you keep the bottle.',
-                    done: thisCycle(KOUME_SAVED, SONATA, ODOLWA),
+                    done: thisCycle(any(KOUME_SAVED, PALACE_REACHED), SONATA, ODOLWA),
                     locationId: 'southern_swamp',
                     pinId: 'ex_8',
                 },
@@ -237,7 +251,7 @@ export const walkthrough: Walkthrough = {
                     title: 'Take the boat to the palace',
                     text: 'Talk to the guide in the boat hut: the ride is free and clears the big Octorok out of the way. Get off at the Deku Palace, become a Deku Scrub so the guards let you in, walk straight on to the king’s chamber and talk to the king or the monkey tied up there.',
                     done: thisCycle(
-                        any(at('deku_kings_chamber'), DEKU_KING_MET, MONKEY_MET),
+                        any(at('deku_kings_chamber'), PALACE_REACHED),
                         SONATA,
                         ODOLWA,
                     ),
@@ -324,7 +338,7 @@ export const walkthrough: Walkthrough = {
                     id: 'enter_mountains',
                     title: 'Break through the ice',
                     text: 'With bombs from West Clock Town, leave by the north gate. Shoot down the icicle that hangs over the ice blocks on the northern path, then bomb the big snowballs in the pass beyond. Strike the Owl Statue in the village.',
-                    done: ENTERED_MOUNTAIN_VILLAGE,
+                    done: { any: [ENTERED_MOUNTAIN_VILLAGE, ...MOUNTAINS_KNOWN] },
                     needs: ['heros_bow'],
                     pinId: 'ex_4',
                     locationId: 'termina_field',
@@ -452,7 +466,7 @@ export const walkthrough: Walkthrough = {
                     id: 'enter_coast',
                     title: 'Ride over the western fences',
                     text: 'Outside the town walls, play Epona’s Song and mount. Ride west from Clock Town and jump the fences down to the sea.',
-                    done: ENTERED_GREAT_BAY_COAST,
+                    done: { any: [ENTERED_GREAT_BAY_COAST, ...COAST_KNOWN] },
                     needs: ['song_epona'],
                     pinId: 'ex_3',
                     locationId: 'termina_field',
@@ -597,7 +611,7 @@ export const walkthrough: Walkthrough = {
                     id: 'climb_canyon',
                     title: 'Climb into the canyon',
                     text: 'Where the road east forks, wear Garo’s Mask and talk to the hooded figure up on the ledge: a stump appears to hook. Further on, freeze the two Octoroks in the river with Ice Arrows and cross on them, then hook from stump to stump up the cliff. Strike the Owl Statue at the top.',
-                    done: any(owlStruck(8), has('gibdo_mask'), has('mirror_shield'), has('song_elegy')),
+                    done: any(owlStruck(8), IKANA_SPRING_RESTORED, has('gibdo_mask'), has('mirror_shield'), has('song_elegy')),
                     needs: ['garos_mask', 'hookshot', 'ice_arrows'],
                     pinId: 'act_r0_57',
                 },
@@ -640,7 +654,7 @@ export const walkthrough: Walkthrough = {
                     id: 'climb_stone_tower',
                     title: 'Climb the tower of blocks',
                     text: 'Hook your way up from the canyon’s north end. On each floor switch play the Elegy of Emptiness: it leaves a statue of the form you are in to hold it down, one for each form, but the Deku’s is too light. Three held switches line up the blocks to cross. At the top, strike the Owl Statue.',
-                    done: any(owlStruck(9), ENTERED_STONE_TOWER_TEMPLE, TWINMOLD),
+                    done: any(owlStruck(9), ENTERED_STONE_TOWER_TEMPLE, has('light_arrows'), TWINMOLD),
                     locationId: 'stone_tower',
                     needs: ['song_elegy', 'hookshot', 'goron_mask', 'zora_mask'],
                     pinId: 'act_r0_36',
@@ -719,9 +733,10 @@ export const walkthrough: Walkthrough = {
                     title: 'Be in town at midnight',
                     text: 'Stock up on arrows, magic and bottled fairies. Then be in South Clock Town at midnight of the third night: the way to the roof opens as it did before. The Song of Double Time gets you there sooner.',
                     /* the tower opens every last night: a done step would show this chapter on the first */
-                    done: thisCycle({
-                        all: [...ALL_REMAINS.map(has), any(CLOCK_TOWER_OPENED, GIANTS_CALLED)],
-                    }),
+                    done: thisCycle(
+                        { all: [...ALL_REMAINS.map(has), any(CLOCK_TOWER_OPENED, GIANTS_CALLED)] },
+                        LAST_FIGHT_WON,
+                    ),
                     locationId: 'south_clock_town',
                     needs: ALL_REMAINS,
                     pinId: 'ex_9',
@@ -730,7 +745,7 @@ export const walkthrough: Walkthrough = {
                     id: 'call_giants',
                     title: 'Call the four you freed',
                     text: 'Glide or climb to the roof as before. Facing the Skull Kid, play the Oath to Order. The four Giants catch the moon, and you are drawn up into it.',
-                    done: thisCycle(GIANTS_CALLED),
+                    done: thisCycle(GIANTS_CALLED, LAST_FIGHT_WON),
                     needs: ['song_oath', ...ALL_REMAINS],
                     locationId: 'south_clock_town',
                     pinId: 'ex_9',
@@ -739,15 +754,15 @@ export const walkthrough: Walkthrough = {
                     id: 'moon_field',
                     title: 'Speak to the lone child',
                     text: 'On the moon, walk to the great tree. The child in Majora’s Mask sits alone at its foot: say you will play. The other four ask for your masks and send you through trials first; you can skip them.',
-                    done: at('majoras_lair'),
+                    done: any(at('majoras_lair'), LAST_FIGHT_WON),
                     locationId: 'the_moon',
                     pinId: 'act_r0_0',
                 },
                 {
-                    /* the game saves nothing after it: no `done` */
                     id: 'last_fight',
                     title: 'End it',
                     text: 'There are three fights in a row. Shoot the flying mask in the back, then finish it with your sword. Arrows and quick cuts stop the dancer that follows. Keep your shield up against the last one’s whips, stun it with a Light Arrow, and strike.',
+                    done: LAST_FIGHT_WON,
                     locationId: 'majoras_lair',
                     needs: ['heros_bow', 'light_arrows'],
                     pinId: 'boss',
@@ -755,7 +770,7 @@ export const walkthrough: Walkthrough = {
             ],
         },
     ],
-};
+});
 
 /** When a chapter may be named: a side quest that begins in it is named with it (MM-95). */
 export function getChapterReveal(id: string): Condition {

@@ -67,24 +67,47 @@
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 59,
-                      "mask": 4
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 59,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 8,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 8,
-                      "mask": 128
-                    }
-                  },
-                  {
-                    "flag": "magic_power"
-                  },
-                  {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -131,41 +154,87 @@
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 59,
-                      "mask": 4
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 59,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 8,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 8,
-                      "mask": 128
-                    }
-                  },
-                  {
-                    "flag": "magic_power"
-                  },
-                  {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 8,
-                      "mask": 128
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 8,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "flag": "magic_power"
-                  },
-                  {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -203,24 +272,47 @@
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 59,
-                      "mask": 4
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 59,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 8,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 8,
-                      "mask": 128
-                    }
-                  },
-                  {
-                    "flag": "magic_power"
-                  },
-                  {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -258,51 +350,120 @@
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 59,
-                      "mask": 4
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 59,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 8,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 8,
-                      "mask": 128
-                    }
-                  },
-                  {
-                    "flag": "magic_power"
-                  },
-                  {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 8,
-                      "mask": 128
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 8,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "flag": "magic_power"
-                  },
-                  {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "flag": "magic_power"
+                    "any": [
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -340,24 +501,47 @@
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 59,
-                      "mask": 4
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 59,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 8,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 8,
-                      "mask": 128
-                    }
-                  },
-                  {
-                    "flag": "magic_power"
-                  },
-                  {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -532,11 +716,49 @@
                 "has": "song_healing"
               },
               {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 1,
-                  "mask": 1
-                }
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 1,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "owls",
+                          "index": 0,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "has": "song_sonata"
+                      },
+                      {
+                        "has": "song_soaring"
+                      },
+                      {
+                        "has": "remains_odolwa"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 20,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "remains_odolwa"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -603,81 +825,239 @@
                 "has": "song_healing"
               },
               {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 1,
-                  "mask": 1
-                }
-              },
-              {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 16,
-                      "mask": 16
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 1,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "owls",
+                          "index": 0,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "has": "song_sonata"
+                      },
+                      {
+                        "has": "song_soaring"
+                      },
+                      {
+                        "has": "remains_odolwa"
+                      }
+                    ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 84,
-                      "mask": 64
-                    }
-                  },
-                  {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 12,
-                      "mask": 8
-                    }
-                  },
-                  {
-                    "has": "song_sonata"
-                  },
-                  {
-                    "has": "remains_odolwa"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 20,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "remains_odolwa"
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 84,
-                      "mask": 64
-                    }
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 16,
+                              "mask": 16
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 84,
+                              "mask": 64
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 12,
+                              "mask": 8
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 18,
+                                  "mask": 1
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 88,
+                                  "mask": 1
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "has": "song_sonata"
+                      },
+                      {
+                        "has": "remains_odolwa"
+                      }
+                    ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 12,
-                      "mask": 8
-                    }
-                  },
-                  {
-                    "has": "song_sonata"
-                  },
-                  {
-                    "has": "remains_odolwa"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 20,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "remains_odolwa"
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 12,
-                      "mask": 8
-                    }
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 84,
+                              "mask": 64
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 12,
+                              "mask": 8
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 18,
+                                  "mask": 1
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 88,
+                                  "mask": 1
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "has": "song_sonata"
+                      },
+                      {
+                        "has": "remains_odolwa"
+                      }
+                    ]
                   },
                   {
-                    "has": "song_sonata"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 20,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "remains_odolwa"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 12,
+                              "mask": 8
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 18,
+                                  "mask": 1
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 88,
+                                  "mask": 1
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "has": "song_sonata"
+                      },
+                      {
+                        "has": "remains_odolwa"
+                      }
+                    ]
                   },
                   {
-                    "has": "remains_odolwa"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 20,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "remains_odolwa"
+                      }
+                    ]
                   }
                 ]
               }
@@ -882,14 +1262,70 @@
                 "has": "remains_odolwa"
               },
               {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 0,
-                  "mask": 32
-                }
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 0,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "owls",
+                          "index": 0,
+                          "mask": 8
+                        }
+                      },
+                      {
+                        "has": "lens_of_truth"
+                      },
+                      {
+                        "has": "goron_mask"
+                      },
+                      {
+                        "has": "remains_goht"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 30,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "remains_goht"
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "has": "lens_of_truth"
+                "any": [
+                  {
+                    "has": "lens_of_truth"
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 30,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "remains_goht"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -1106,11 +1542,49 @@
                 "has": "remains_odolwa"
               },
               {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 0,
-                  "mask": 32
-                }
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 0,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "owls",
+                          "index": 0,
+                          "mask": 8
+                        }
+                      },
+                      {
+                        "has": "lens_of_truth"
+                      },
+                      {
+                        "has": "goron_mask"
+                      },
+                      {
+                        "has": "remains_goht"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 30,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "remains_goht"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -1331,10 +1805,28 @@
               {
                 "any": [
                   {
-                    "flag": "powder_keg_held"
+                    "any": [
+                      {
+                        "flag": "powder_keg_held"
+                      },
+                      {
+                        "has": "song_epona"
+                      }
+                    ]
                   },
                   {
-                    "has": "song_epona"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
                   }
                 ]
               }
@@ -1429,10 +1921,28 @@
                   {
                     "any": [
                       {
-                        "flag": "powder_keg_held"
+                        "any": [
+                          {
+                            "flag": "powder_keg_held"
+                          },
+                          {
+                            "has": "song_epona"
+                          }
+                        ]
                       },
                       {
-                        "has": "song_epona"
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 53,
+                              "mask": 32
+                            }
+                          },
+                          {
+                            "has": "remains_gyorg"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -1600,75 +2110,200 @@
               {
                 "any": [
                   {
-                    "flag": "powder_keg_held"
-                  },
-                  {
-                    "has": "song_epona"
-                  }
-                ]
-              },
-              {
-                "has": "song_epona"
-              },
-              {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 1,
-                  "mask": 8
-                }
-              },
-              {
-                "has": "zora_mask"
-              },
-              {
-                "has": "hookshot"
-              },
-              {
-                "any": [
-                  {
-                    "all": [
+                    "any": [
                       {
-                        "bit": {
-                          "set": "switches",
-                          "index": 281,
-                          "mask": 32
-                        }
+                        "flag": "powder_keg_held"
                       },
                       {
-                        "bit": {
-                          "set": "switches",
-                          "index": 281,
-                          "mask": 64
-                        }
-                      },
-                      {
-                        "bit": {
-                          "set": "switches",
-                          "index": 281,
-                          "mask": 128
-                        }
-                      },
-                      {
-                        "bit": {
-                          "set": "switches",
-                          "index": 282,
-                          "mask": 1
-                        }
+                        "has": "song_epona"
                       }
                     ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 19,
-                      "mask": 64
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "has": "song_epona"
                   },
                   {
-                    "has": "song_bossa_nova"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 1,
+                          "mask": 8
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "owls",
+                          "index": 0,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "zora_mask"
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
                   },
                   {
-                    "has": "remains_gyorg"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "has": "zora_mask"
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "has": "hookshot"
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 281,
+                              "mask": 32
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 281,
+                              "mask": 64
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 281,
+                              "mask": 128
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 282,
+                              "mask": 1
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 19,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "has": "song_bossa_nova"
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
                   }
                 ]
               }
@@ -1797,139 +2432,318 @@
               {
                 "any": [
                   {
-                    "flag": "powder_keg_held"
-                  },
-                  {
-                    "has": "song_epona"
-                  }
-                ]
-              },
-              {
-                "has": "song_epona"
-              },
-              {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 1,
-                  "mask": 8
-                }
-              },
-              {
-                "has": "zora_mask"
-              },
-              {
-                "has": "hookshot"
-              },
-              {
-                "any": [
-                  {
-                    "all": [
+                    "any": [
                       {
-                        "bit": {
-                          "set": "switches",
-                          "index": 281,
-                          "mask": 32
-                        }
+                        "flag": "powder_keg_held"
                       },
                       {
-                        "bit": {
-                          "set": "switches",
-                          "index": 281,
-                          "mask": 64
-                        }
-                      },
-                      {
-                        "bit": {
-                          "set": "switches",
-                          "index": 281,
-                          "mask": 128
-                        }
-                      },
-                      {
-                        "bit": {
-                          "set": "switches",
-                          "index": 282,
-                          "mask": 1
-                        }
+                        "has": "song_epona"
                       }
                     ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 19,
-                      "mask": 64
-                    }
-                  },
-                  {
-                    "has": "song_bossa_nova"
-                  },
-                  {
-                    "has": "remains_gyorg"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "all": [
+                    "has": "song_epona"
+                  },
+                  {
+                    "any": [
                       {
                         "bit": {
-                          "set": "switches",
-                          "index": 297,
-                          "mask": 4
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
                         }
                       },
                       {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
                         "bit": {
-                          "set": "switches",
-                          "index": 297,
+                          "set": "weekEvents",
+                          "index": 1,
                           "mask": 8
                         }
                       },
                       {
                         "bit": {
-                          "set": "switches",
-                          "index": 297,
-                          "mask": 16
+                          "set": "owls",
+                          "index": 0,
+                          "mask": 1
                         }
+                      },
+                      {
+                        "has": "zora_mask"
+                      },
+                      {
+                        "has": "remains_gyorg"
                       }
                     ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 19,
-                      "mask": 64
-                    }
-                  },
-                  {
-                    "has": "song_bossa_nova"
-                  },
-                  {
-                    "has": "remains_gyorg"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 19,
-                      "mask": 64
-                    }
+                    "has": "zora_mask"
                   },
                   {
-                    "has": "song_bossa_nova"
-                  },
-                  {
-                    "has": "remains_gyorg"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "has": "song_bossa_nova"
+                "any": [
+                  {
+                    "has": "hookshot"
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 281,
+                              "mask": 32
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 281,
+                              "mask": 64
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 281,
+                              "mask": 128
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 282,
+                              "mask": 1
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 19,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "has": "song_bossa_nova"
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 297,
+                              "mask": 4
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 297,
+                              "mask": 8
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 297,
+                              "mask": 16
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 19,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "has": "song_bossa_nova"
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 19,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "has": "song_bossa_nova"
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "has": "song_bossa_nova"
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -2020,117 +2834,260 @@
               {
                 "any": [
                   {
-                    "flag": "powder_keg_held"
-                  },
-                  {
-                    "has": "song_epona"
-                  }
-                ]
-              },
-              {
-                "has": "song_epona"
-              },
-              {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 1,
-                  "mask": 8
-                }
-              },
-              {
-                "has": "zora_mask"
-              },
-              {
-                "has": "hookshot"
-              },
-              {
-                "any": [
-                  {
-                    "all": [
+                    "any": [
                       {
-                        "bit": {
-                          "set": "switches",
-                          "index": 281,
-                          "mask": 32
-                        }
+                        "flag": "powder_keg_held"
                       },
                       {
-                        "bit": {
-                          "set": "switches",
-                          "index": 281,
-                          "mask": 64
-                        }
-                      },
-                      {
-                        "bit": {
-                          "set": "switches",
-                          "index": 281,
-                          "mask": 128
-                        }
-                      },
-                      {
-                        "bit": {
-                          "set": "switches",
-                          "index": 282,
-                          "mask": 1
-                        }
+                        "has": "song_epona"
                       }
                     ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 19,
-                      "mask": 64
-                    }
-                  },
-                  {
-                    "has": "song_bossa_nova"
-                  },
-                  {
-                    "has": "remains_gyorg"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "all": [
+                    "has": "song_epona"
+                  },
+                  {
+                    "any": [
                       {
                         "bit": {
-                          "set": "switches",
-                          "index": 297,
-                          "mask": 4
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
                         }
                       },
                       {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
                         "bit": {
-                          "set": "switches",
-                          "index": 297,
+                          "set": "weekEvents",
+                          "index": 1,
                           "mask": 8
                         }
                       },
                       {
                         "bit": {
-                          "set": "switches",
-                          "index": 297,
-                          "mask": 16
+                          "set": "owls",
+                          "index": 0,
+                          "mask": 1
                         }
+                      },
+                      {
+                        "has": "zora_mask"
+                      },
+                      {
+                        "has": "remains_gyorg"
                       }
                     ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 19,
-                      "mask": 64
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "has": "zora_mask"
                   },
                   {
-                    "has": "song_bossa_nova"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "has": "hookshot"
                   },
                   {
-                    "has": "remains_gyorg"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 281,
+                              "mask": 32
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 281,
+                              "mask": 64
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 281,
+                              "mask": 128
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 282,
+                              "mask": 1
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 19,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "has": "song_bossa_nova"
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 297,
+                              "mask": 4
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 297,
+                              "mask": 8
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "switches",
+                              "index": 297,
+                              "mask": 16
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 19,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "has": "song_bossa_nova"
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
                   }
                 ]
               }
@@ -2572,114 +3529,334 @@
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 59,
-                      "mask": 4
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 59,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 8,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 8,
-                      "mask": 128
-                    }
-                  },
-                  {
-                    "flag": "magic_power"
-                  },
-                  {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 8,
-                      "mask": 128
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 8,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "flag": "magic_power"
-                  },
-                  {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "flag": "magic_power"
+                    "any": [
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 73,
-                      "mask": 32
-                    }
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 73,
+                              "mask": 32
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 74,
+                                  "mask": 128
+                                }
+                              },
+                              {
+                                "any": [
+                                  {
+                                    "bit": {
+                                      "set": "weekEvents",
+                                      "index": 74,
+                                      "mask": 64
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "weekEvents",
+                                      "index": 17,
+                                      "mask": 128
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 74,
-                      "mask": 128
-                    }
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 74,
+                              "mask": 128
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 74,
+                                  "mask": 64
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 17,
+                                  "mask": 128
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 74,
-                      "mask": 64
-                    }
-                  },
-                  {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 74,
-                      "mask": 64
-                    }
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 74,
+                              "mask": 64
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 17,
+                              "mask": 128
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 17,
-                      "mask": 128
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 17,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -2768,10 +3945,28 @@
               {
                 "any": [
                   {
-                    "flag": "powder_keg_held"
+                    "any": [
+                      {
+                        "flag": "powder_keg_held"
+                      },
+                      {
+                        "has": "song_epona"
+                      }
+                    ]
                   },
                   {
-                    "has": "song_epona"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 53,
+                          "mask": 32
+                        }
+                      },
+                      {
+                        "has": "remains_gyorg"
+                      }
+                    ]
                   }
                 ]
               }
@@ -2946,65 +4141,190 @@
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 59,
-                      "mask": 4
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 59,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 8,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 8,
-                      "mask": 128
-                    }
-                  },
-                  {
-                    "flag": "magic_power"
-                  },
-                  {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 8,
-                      "mask": 128
-                    }
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 8,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "flag": "magic_power"
-                  },
-                  {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "flag": "magic_power"
+                    "any": [
+                      {
+                        "flag": "magic_power"
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "any": [
                   {
-                    "bit": {
-                      "set": "weekEvents",
-                      "index": 73,
-                      "mask": 32
-                    }
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 73,
+                              "mask": 32
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 74,
+                                  "mask": 128
+                                }
+                              },
+                              {
+                                "any": [
+                                  {
+                                    "bit": {
+                                      "set": "weekEvents",
+                                      "index": 74,
+                                      "mask": 64
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "weekEvents",
+                                      "index": 17,
+                                      "mask": 128
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "has": "ocarina_of_time"
+                      }
+                    ]
                   },
                   {
-                    "has": "ocarina_of_time"
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }

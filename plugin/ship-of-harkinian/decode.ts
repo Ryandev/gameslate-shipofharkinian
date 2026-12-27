@@ -1,10 +1,13 @@
 import type { EnemyActor, GamePhase, GameState, NpcActor } from '@gameslate/sdk';
 import {
     DUNGEON_ITEMS_SET,
+    finishedBytes,
+    FINISHED_SET,
     inRoomCells,
     meterCounters,
     noSaveRead,
     ootDungeonMapHeld,
+    OOT_INF_TABLE_SET,
     OOT_BOSS_KEY_BIT,
     OOT_COMPASS_BIT,
     OOT_DUNGEON_MAP_BIT,
@@ -77,6 +80,10 @@ export interface SohRawSnapshot {
     ganonsTowerItems?: number;
     /** gSaveContext.itemGetInf[4] (u16). */
     itemGetInf?: number[];
+    /** gSaveContext.infTable[30] (u16): whom Link has spoken to, and what he has shown them. */
+    infTable?: number[];
+    /** builds that keep a note of it: Ganon has been beaten on this file */
+    finished?: boolean;
     invUpgrades: number;
     questItems: number;
     dungeonItemsByte: number;
@@ -401,7 +408,9 @@ function buildFlagSets(snap: SohRawSnapshot): Record<string, number[]> {
     if (snap.itemGetInf) {
         sets['itemGetInf'] = shortsToBytes(snap.itemGetInf);
     }
+    if (snap.infTable) sets[OOT_INF_TABLE_SET] = shortsToBytes(snap.infTable);
     sets['eventChkInf'] = shortsToBytes(snap.eventChkInf);
+    sets[FINISHED_SET] = finishedBytes(snap.finished);
     return sets;
 }
 

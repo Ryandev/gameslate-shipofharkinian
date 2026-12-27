@@ -424,6 +424,18 @@ export const ootRoomEnteredBy = (scene: number, room: number): BitCondition =>
 /** OoT's flags of what was given (itemGetInf) and of what has happened (eventChkInf), each by its number. */
 export const ootItemGetInf = (flag: number): BitCondition => chestBit('itemGetInf', 0, flag);
 export const ootEventChkInf = (flag: number): BitCondition => chestBit('eventChkInf', 0, flag);
+/** OoT's flags of whom Link has spoken to and what he has shown them (infTable), by number. */
+export const OOT_INF_TABLE_SET = 'infTable';
+export const ootInfTable = (flag: number): BitCondition => chestBit(OOT_INF_TABLE_SET, 0, flag);
+
+/**
+ * Whether this file has won the last fight, in either game. The games themselves save nothing of it; both ports
+ * note it in the file. A cartridge's reads 0 for good, and rightly: once the credits have run, its file is back
+ * before the last fight (OoT at the foot of the tower, z_sram.c; MM on a new First Day, Sram_SaveSpecialNewDay).
+ */
+export const FINISHED_SET = 'finished';
+export const FINISHED: BitCondition = chestBit(FINISHED_SET, 0, 0);
+export const finishedBytes = (finished: boolean | undefined): number[] => [finished === true ? 1 : 0];
 
 /** Holding a dungeon's Boss Key, Compass or Map, by its bit; OoT keeps all three for good. */
 export const ootDungeonItemHeld = (scene: number, bit: number): BitCondition =>

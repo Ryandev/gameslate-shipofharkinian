@@ -468,6 +468,16 @@
   _(the lead, 2026-12-27: it stayed unticked with Next past it)_
 - **OOT-176** Only a Fire Keese's picture is on fire, in both games: a plain Keese and an Ice Keese have their own skin.
   _(the lead, 2026-12-27: the plain and the burning one had one picture)_
+- **OOT-177** Every step of the walkthrough is ticked by something in the save, or a test names why it can't be: as its thing is done, not
+  on what comes just before, and for good, however much is traded on or burnt since. Ganondorf and the escape go by where Link is
+  until Ganon is beaten, for the game itself takes Link back to the tower; Ganon is ticked for good where the port notes it
+  (Ship of Harkinian). Next goes through the steps in order, and stops there. _(the lead, 2026-12-27: twelve steps stayed open for ever)_
+- **OOT-178** A step whose moment a setting of the port's passes by is ticked by what comes after it: Next never goes back to a step
+  behind the player. With the fish for Jabu-Jabu skipped, being inside him does; with the waterfall open for good, the way into
+  Zora's Domain. _(the lead, 2026-12-27, from a review: both stayed open)_
+- **OOT-179** A step resting on a thing a player can do without, lose or use up (a tunic, a shield) holds no chapter open: the chapter's
+  last step ticks all before it, and the Longshot the Zora Tunic and the Iron Boots, the Megaton Hammer the Goron Tunic.
+  _(the maintainer, 2026-12-27: the Ice Cavern's was the one chapter with no picture, all six medallions won and no Zora Tunic)_
 - **OOT-180** The Map has a "Whole map" beside each place's own: the picture of Hyrule the game's pause menu has, drawn from
   the player's own files as their maps are built and never committed. A texture pack's own picture is used in its place. Where the
   files lack the picture or one of its clouds there is no Whole map, never half of one. _(the maintainer, 2026-12-27, of the trial's pictures: "looks good")_

@@ -63,6 +63,7 @@ SV(eventChkInf, eventChkInf);
 SF(sceneFlagsChest, chest);
 SF(sceneFlagsCollect, collect);
 SV(itemGetInf, itemGetInf);
+SV(infTable, infTable);
 SV(fileNum, fileNum);
 SV(gameMode, gameMode);
 SV(sceneSetupIndex, SCENE_LAYER_NAME);
@@ -115,6 +116,7 @@ P(count_invItems, sizeof(((SaveContext*)0)->inventory.items));
 P(count_gsFlags, sizeof(((SaveContext*)0)->gsFlags) / 4);
 P(count_eventChkInf, sizeof(((SaveContext*)0)->eventChkInf) / 2);
 P(count_itemGetInf, sizeof(((SaveContext*)0)->itemGetInf) / 2);
+P(count_infTable, sizeof(((SaveContext*)0)->infTable) / 2);
 P(count_sceneFlags, sizeof(((SaveContext*)0)->sceneFlags) / sizeof(SavedSceneFlags));
 P(width_shipQuestId, sizeof(((SaveContext*)0)->ship.quest.id));
 P(scene_ganons_tower, SCENE_GANONS_TOWER);
@@ -138,6 +140,9 @@ P(width_kingDodongoHealth, sizeof(((BossDodongo*)0)->health));
 /* SOH_BEATEN_KINDS: SoH's own count of each enemy beaten, one u32 a kind, and each kind's place in it */
 SV(beatenCounts, ship.stats.count);
 P(width_beatenCount, sizeof(((SaveContext*)0)->ship.stats.count[0]));
+/* when SoH saw Ganon beaten, 0 until then */
+SV(ganonBeatenAt, ship.stats.itemTimestamp[TIMESTAMP_DEFEAT_GANON]);
+P(width_ganonBeatenAt, sizeof(((SaveContext*)0)->ship.stats.itemTimestamp[0]));
 P(count_beatenCounts, COUNT_MAX);
 #define BEATEN(kind) P(beaten_##kind, COUNT_ENEMIES_DEFEATED_##kind)
 BEATEN(ANUBIS);

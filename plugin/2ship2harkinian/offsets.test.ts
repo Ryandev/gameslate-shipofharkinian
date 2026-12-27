@@ -60,6 +60,7 @@ describe('MM-147: the offsets of each 2 Ship 2 Harkinian build', () => {
         expect(probe.get('count_invItems')).toBe(48);
         expect(probe.get('count_weekEventReg')).toBe(100);
         expect(probe.get('width_saveType')).toBe(4);
+        expect(probe.get('width_fileCompletedAt')).toBe(8);
         expect(probe.get('hint_poe_sister_meg')).toBe(0x50);
     });
 
@@ -69,6 +70,7 @@ describe('MM-147: the offsets of each 2 Ship 2 Harkinian build', () => {
         const O = b.offsets;
         const endOf = (at: keyof typeof O.save, bytes: number) => O.save[at] + bytes;
         expect(saveHeadBytes).toBeGreaterThanOrEqual(endOf('saveType', 4));
+        expect(saveHeadBytes).toBeGreaterThanOrEqual(endOf('fileCompletedAt', 8));
         const tailEnd = O.save.fileNum + saveTailBytes;
         expect(tailEnd).toBeGreaterThanOrEqual(endOf('cycleSceneFlags', 120 * O.save.cycleSceneStride));
         expect(tailEnd).toBeLessThanOrEqual(probe.get('sizeof_SaveContext') ?? 0);

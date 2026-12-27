@@ -48,12 +48,92 @@
       "reachedWhen": {
         "any": [
           {
-            "flag": "dodongo_opened"
+            "any": [
+              {
+                "flag": "dodongo_opened"
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 4,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 5,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 6,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 7,
+                          "mask": 255
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "all": [
               {
-                "flag": "showed_mido"
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "deku_tree_clear"
@@ -62,18 +142,222 @@
                 "has": "song_lullaby"
               },
               {
-                "has": "song_saria"
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "infTable",
+                          "index": 14,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "has": "gorons_bracelet"
+                      },
+                      {
+                        "has": "silver_gauntlets"
+                      },
+                      {
+                        "has": "golden_gauntlets"
+                      },
+                      {
+                        "any": [
+                          {
+                            "flag": "dodongo_opened"
+                          },
+                          {
+                            "any": [
+                              {
+                                "any": [
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 4,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 5,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 6,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 7,
+                                      "mask": 255
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "flag": "dodongo_opened"
+                      },
+                      {
+                        "any": [
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 4,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 5,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 6,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 7,
+                                  "mask": 255
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "any": [
                   {
-                    "has": "gorons_bracelet"
+                    "has": "song_saria"
                   },
                   {
-                    "has": "silver_gauntlets"
+                    "any": [
+                      {
+                        "flag": "dodongo_opened"
+                      },
+                      {
+                        "any": [
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 4,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 5,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 6,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 7,
+                                  "mask": 255
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "has": "gorons_bracelet"
+                      },
+                      {
+                        "has": "silver_gauntlets"
+                      },
+                      {
+                        "has": "golden_gauntlets"
+                      }
+                    ]
                   },
                   {
-                    "has": "golden_gauntlets"
+                    "any": [
+                      {
+                        "flag": "dodongo_opened"
+                      },
+                      {
+                        "any": [
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 4,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 5,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 6,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 7,
+                                  "mask": 255
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -249,7 +533,47 @@
           {
             "all": [
               {
-                "flag": "showed_mido"
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "deku_tree_clear"
@@ -258,7 +582,47 @@
                 "has": "song_lullaby"
               },
               {
-                "flag": "dodongo_opened"
+                "any": [
+                  {
+                    "flag": "dodongo_opened"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 4,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 5,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 6,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 7,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "dodongo_clear"
@@ -391,7 +755,47 @@
           {
             "all": [
               {
-                "flag": "showed_mido"
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "deku_tree_clear"
@@ -399,10 +803,17 @@
               {
                 "any": [
                   {
-                    "has": "ocarina_fairy"
+                    "any": [
+                      {
+                        "has": "ocarina_fairy"
+                      },
+                      {
+                        "has": "ocarina_time"
+                      }
+                    ]
                   },
                   {
-                    "has": "ocarina_time"
+                    "has": "song_lullaby"
                   }
                 ]
               }
@@ -417,18 +828,208 @@
       "reachedWhen": {
         "any": [
           {
-            "flag": "dodongo_opened"
+            "any": [
+              {
+                "flag": "dodongo_opened"
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 4,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 5,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 6,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 7,
+                          "mask": 255
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "all": [
               {
-                "flag": "showed_mido"
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "deku_tree_clear"
               },
               {
                 "has": "song_lullaby"
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "infTable",
+                          "index": 14,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "has": "gorons_bracelet"
+                      },
+                      {
+                        "has": "silver_gauntlets"
+                      },
+                      {
+                        "has": "golden_gauntlets"
+                      },
+                      {
+                        "any": [
+                          {
+                            "flag": "dodongo_opened"
+                          },
+                          {
+                            "any": [
+                              {
+                                "any": [
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 4,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 5,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 6,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 7,
+                                      "mask": 255
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "flag": "dodongo_opened"
+                      },
+                      {
+                        "any": [
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 4,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 5,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 6,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 7,
+                                  "mask": 255
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -441,18 +1042,208 @@
       "reachedWhen": {
         "any": [
           {
-            "flag": "dodongo_opened"
+            "any": [
+              {
+                "flag": "dodongo_opened"
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 4,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 5,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 6,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 7,
+                          "mask": 255
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "all": [
               {
-                "flag": "showed_mido"
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "deku_tree_clear"
               },
               {
                 "has": "song_lullaby"
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "infTable",
+                          "index": 14,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "has": "gorons_bracelet"
+                      },
+                      {
+                        "has": "silver_gauntlets"
+                      },
+                      {
+                        "has": "golden_gauntlets"
+                      },
+                      {
+                        "any": [
+                          {
+                            "flag": "dodongo_opened"
+                          },
+                          {
+                            "any": [
+                              {
+                                "any": [
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 4,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 5,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 6,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 7,
+                                      "mask": 255
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "flag": "dodongo_opened"
+                      },
+                      {
+                        "any": [
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 4,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 5,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 6,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 7,
+                                  "mask": 255
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -470,7 +1261,47 @@
           {
             "all": [
               {
-                "flag": "showed_mido"
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "deku_tree_clear"
@@ -479,7 +1310,47 @@
                 "has": "song_lullaby"
               },
               {
-                "flag": "dodongo_opened"
+                "any": [
+                  {
+                    "flag": "dodongo_opened"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 4,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 5,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 6,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 7,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "dodongo_clear"
@@ -523,12 +1394,92 @@
       "reachedWhen": {
         "any": [
           {
-            "flag": "dodongo_opened"
+            "any": [
+              {
+                "flag": "dodongo_opened"
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 4,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 5,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 6,
+                          "mask": 255
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "rooms",
+                          "index": 7,
+                          "mask": 255
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "all": [
               {
-                "flag": "showed_mido"
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "deku_tree_clear"
@@ -537,7 +1488,164 @@
                 "has": "song_lullaby"
               },
               {
-                "has": "song_saria"
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "infTable",
+                          "index": 14,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "has": "gorons_bracelet"
+                      },
+                      {
+                        "has": "silver_gauntlets"
+                      },
+                      {
+                        "has": "golden_gauntlets"
+                      },
+                      {
+                        "any": [
+                          {
+                            "flag": "dodongo_opened"
+                          },
+                          {
+                            "any": [
+                              {
+                                "any": [
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 4,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 5,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 6,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 7,
+                                      "mask": 255
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "flag": "dodongo_opened"
+                      },
+                      {
+                        "any": [
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 4,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 5,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 6,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 7,
+                                  "mask": 255
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "has": "song_saria"
+                  },
+                  {
+                    "any": [
+                      {
+                        "flag": "dodongo_opened"
+                      },
+                      {
+                        "any": [
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 4,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 5,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 6,
+                                  "mask": 255
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "rooms",
+                                  "index": 7,
+                                  "mask": 255
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -564,7 +1672,47 @@
           {
             "all": [
               {
-                "flag": "showed_mido"
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "deku_tree_clear"
@@ -573,7 +1721,47 @@
                 "has": "song_lullaby"
               },
               {
-                "flag": "dodongo_opened"
+                "any": [
+                  {
+                    "flag": "dodongo_opened"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 4,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 5,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 6,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 7,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "dodongo_clear"
@@ -603,7 +1791,47 @@
           {
             "all": [
               {
-                "flag": "showed_mido"
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "deku_tree_clear"
@@ -612,10 +1840,135 @@
                 "has": "song_lullaby"
               },
               {
-                "flag": "dodongo_opened"
+                "any": [
+                  {
+                    "flag": "dodongo_opened"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 4,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 5,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 6,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 7,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "dodongo_clear"
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "eventChkInf",
+                          "index": 7,
+                          "mask": 2
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "eventChkInf",
+                          "index": 20,
+                          "mask": 16
+                        }
+                      },
+                      {
+                        "any": [
+                          {
+                            "flag": "king_zora_moved"
+                          },
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "eventChkInf",
+                                  "index": 7,
+                                  "mask": 4
+                                }
+                              },
+                              {
+                                "any": [
+                                  {
+                                    "any": [
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 8,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 9,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 10,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 11,
+                                          "mask": 255
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "has": "boomerang"
+                              },
+                              {
+                                "flag": "jabu_clear"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "flag": "jabu_clear"
+                  }
+                ]
               }
             ]
           }
@@ -641,7 +1994,47 @@
           {
             "all": [
               {
-                "flag": "showed_mido"
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "deku_tree_clear"
@@ -650,7 +2043,47 @@
                 "has": "song_lullaby"
               },
               {
-                "flag": "dodongo_opened"
+                "any": [
+                  {
+                    "flag": "dodongo_opened"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 4,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 5,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 6,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 7,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "dodongo_clear"
@@ -661,7 +2094,14 @@
               {
                 "any": [
                   {
-                    "has": "ocarina_time"
+                    "any": [
+                      {
+                        "has": "ocarina_time"
+                      },
+                      {
+                        "has": "master_sword"
+                      }
+                    ]
                   },
                   {
                     "has": "master_sword"
@@ -737,7 +2177,47 @@
           {
             "all": [
               {
-                "flag": "showed_mido"
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "deku_tree_clear"
@@ -746,7 +2226,47 @@
                 "has": "song_lullaby"
               },
               {
-                "flag": "dodongo_opened"
+                "any": [
+                  {
+                    "flag": "dodongo_opened"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 4,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 5,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 6,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 7,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "dodongo_clear"
@@ -754,10 +2274,159 @@
               {
                 "any": [
                   {
-                    "has": "rutos_letter"
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "eventChkInf",
+                          "index": 7,
+                          "mask": 2
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "eventChkInf",
+                          "index": 20,
+                          "mask": 16
+                        }
+                      },
+                      {
+                        "any": [
+                          {
+                            "flag": "king_zora_moved"
+                          },
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "eventChkInf",
+                                  "index": 7,
+                                  "mask": 4
+                                }
+                              },
+                              {
+                                "any": [
+                                  {
+                                    "any": [
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 8,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 9,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 10,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 11,
+                                          "mask": 255
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "has": "boomerang"
+                              },
+                              {
+                                "flag": "jabu_clear"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "flag": "king_zora_moved"
+                    "flag": "jabu_clear"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "has": "rutos_letter"
+                      },
+                      {
+                        "any": [
+                          {
+                            "flag": "king_zora_moved"
+                          },
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "eventChkInf",
+                                  "index": 7,
+                                  "mask": 4
+                                }
+                              },
+                              {
+                                "any": [
+                                  {
+                                    "any": [
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 8,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 9,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 10,
+                                          "mask": 255
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "rooms",
+                                          "index": 11,
+                                          "mask": 255
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "has": "boomerang"
+                              },
+                              {
+                                "flag": "jabu_clear"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "flag": "jabu_clear"
                   }
                 ]
               }
@@ -930,7 +2599,47 @@
           {
             "all": [
               {
-                "flag": "showed_mido"
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "deku_tree_clear"
@@ -939,7 +2648,47 @@
                 "has": "song_lullaby"
               },
               {
-                "flag": "dodongo_opened"
+                "any": [
+                  {
+                    "flag": "dodongo_opened"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 4,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 5,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 6,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 7,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "dodongo_clear"
@@ -1029,12 +2778,63 @@
       "reachedWhen": {
         "any": [
           {
-            "flag": "ganons_tower_boss_key"
+            "all": [
+              {
+                "flag": "ganons_tower_boss_key"
+              },
+              {
+                "bit": {
+                  "set": "finished",
+                  "index": 0,
+                  "mask": 1
+                }
+              }
+            ]
           },
           {
             "all": [
               {
-                "flag": "showed_mido"
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "deku_tree_clear"
@@ -1043,7 +2843,47 @@
                 "has": "song_lullaby"
               },
               {
-                "flag": "dodongo_opened"
+                "any": [
+                  {
+                    "flag": "dodongo_opened"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 4,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 5,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 6,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 7,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "flag": "dodongo_clear"
@@ -1070,7 +2910,25 @@
                 "has": "medallion_spirit"
               },
               {
-                "has": "light_arrows"
+                "any": [
+                  {
+                    "has": "light_arrows"
+                  },
+                  {
+                    "all": [
+                      {
+                        "flag": "ganons_tower_boss_key"
+                      },
+                      {
+                        "bit": {
+                          "set": "finished",
+                          "index": 0,
+                          "mask": 1
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }

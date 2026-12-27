@@ -32,6 +32,7 @@ save_eventChkInf 3820
 save_sceneFlagsChest 0
 save_sceneFlagsCollect 12
 save_itemGetInf 3848
+save_infTable 3856
 save_fileNum 4976
 save_gameMode 4984
 save_sceneSetupIndex 4988
@@ -76,6 +77,7 @@ count_invItems 24
 count_gsFlags 6
 count_eventChkInf 14
 count_itemGetInf 4
+count_infTable 30
 count_sceneFlags 124
 width_shipQuestId 1
 scene_ganons_tower 10
@@ -92,6 +94,8 @@ enemy_kingDodongoHealth 512
 width_kingDodongoHealth 2
 save_beatenCounts 137324
 width_beatenCount 4
+save_ganonBeatenAt 5976
+width_ganonBeatenAt 4
 count_beatenCounts 106
 beaten_ANUBIS 0
 beaten_ARMOS 1

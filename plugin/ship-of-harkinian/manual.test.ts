@@ -14,14 +14,15 @@ import { maskedOnAFreshSave, saveMeeting as saveOf, summariesEchoingTitles } fro
 import path from 'node:path';
 import { decodeSohSnapshot } from './decode.js';
 import { sohSnapshot } from './fixtures/snapshots.js';
+import { readAndClear } from './fixtures/story.js';
 import { STORY_SECTION_ID, storyEntryId } from '../zelda/manual.js';
 import { walkthrough } from './catalogue/walkthrough.js';
 import pack from './pack.js';
 
 const cat = pack.catalogue;
-/* the decoder's flags, each read unset unless a condition sets it */
+/* the decoder's flags and sets, each read unset unless a condition sets it */
 const FLAGS = Object.keys(decodeSohSnapshot(sohSnapshot()).flags);
-const saveMeeting = (conds: Condition[]) => saveOf(conds, FLAGS);
+const saveMeeting = (conds: Condition[]) => saveOf(conds, FLAGS, readAndClear());
 const section = (id: string) => {
     const s = cat.reference.find(x => x.id === id);
     if (!s) throw new Error(`no Ref section ${id}`);

@@ -26,6 +26,8 @@ export interface Save {
     day?: number;
     night?: boolean;
     human?: boolean;
+    /** the port has seen the last fight won */
+    finished?: boolean;
 }
 
 const idOf = (table: Record<number, string>, id: string): number => {
@@ -65,6 +67,7 @@ function snapshotOf(s: Save): TwoShipRawSnapshot {
         owlActivationFlags: (s.owls ?? []).reduce((acc, b) => acc | (1 << b), 0),
         dungeonItems: [0, 1, 2, 3].map(t => (s.bossKeys?.includes(t) ? 1 : 0)),
         weekEventReg,
+        finished: s.finished === true,
     };
 }
 export const stateOf = (s: Save): GameState => decodeTwoShipSnapshot(snapshotOf(s));
@@ -106,6 +109,7 @@ export const goht = quest('remains_goht');
 export const gyorg = quest('remains_gyorg');
 const twinmold = quest('remains_twinmold');
 const fourRemains = merge(odolwa, goht, gyorg, twinmold);
+const fightWon: Save = merge(fourRemains, { finished: true });
 
 export const fortressBottled: Save = {
     switches: [
@@ -211,13 +215,12 @@ export const ROWS: Row[] = [
         id: 'last_midnight',
         kind: 'cycle',
         on: [merge(fourRemains, week(8, 0x40)), merge(fourRemains, week(25, 0x02))],
-        later: [],
+        later: [fightWon],
     },
-    { id: 'call_giants', kind: 'cycle', on: [week(25, 0x02)], later: [] },
-    { id: 'moon_field', kind: 'place', on: [{ scene: 'majoras_lair' }] },
+    { id: 'call_giants', kind: 'cycle', on: [week(25, 0x02)], later: [fightWon] },
+    { id: 'moon_field', kind: 'place', on: [{ scene: 'majoras_lair' }, fightWon] },
+    { id: 'last_fight', kind: 'kept', on: [fightWon] },
 ];
-/* nothing in the save tells: the game saves nothing after the last fight */
-export const UNTRACKED = ['last_fight'];
 
 /* The story so far at each stage, each on top of the last. */
 export const newGame: Save = {};
@@ -269,6 +272,7 @@ export const allRemains = merge(inverted, item('giants_mask'), twinmold);
 const lastMidnight = merge(allRemains, week(8, 0x40), { day: 3, night: true });
 const onMoon = merge(lastMidnight, week(25, 0x02), { scene: 'the_moon' });
 const lastFight = merge(onMoon, { scene: 'majoras_lair' });
+export const storyDone = merge(lastFight, fightWon);
 
 /* stage, save, what is next, and what is next right after the Song of Time */
 export const STAGES: Array<[string, Save, string, string]> = [
@@ -321,4 +325,4 @@ export const STAGES: Array<[string, Save, string, string]> = [
 
 /* the save with every step before this one done: `on`'s first way to do each */
 export const saveBefore = (id: string): Save =>
-    merge(...ROWS.slice(0, id === 'last_fight' ? undefined : ROWS.findIndex(r => r.id === id)).map(r => r.on[0] ?? {}));
+    merge(...ROWS.slice(0, ROWS.findIndex(r => r.id === id)).map(r => r.on[0] ?? {}));

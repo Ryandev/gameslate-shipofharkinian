@@ -49,6 +49,7 @@ const OOT_READ = (): SohRawSnapshot => ({
     sceneCollect: zeros(SCENES),
     dungeonItems: zeros(20),
     itemGetInf: zeros(4),
+    infTable: zeros(30),
 });
 const MM_READ = (): TwoShipRawSnapshot => ({
     ...mmSnapshot(),

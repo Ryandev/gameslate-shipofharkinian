@@ -2,6 +2,7 @@ import { Bytes, evaluate, type Condition, type GameState } from '@gameslate/sdk'
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import {
+    FINISHED,
     mmChestCollectedBy,
     mmChestSet,
     mmClearSet,
@@ -72,6 +73,8 @@ function memoryOf(build: {
     program?: { buildId: string; notes: Parameters<typeof fakeNotes>[0] };
     stateMain?: { at: number; value: number };
     symbols?: Record<string, bigint>;
+    /** when the port saw the last fight won: a u64, as its low and high halves */
+    wonAt?: readonly [number, number];
     /** every stray-fairy byte (the four temples and Clock Town), as an s8 */
     strayFairies?: number;
     dungeon?: Dungeon;
@@ -103,6 +106,7 @@ function memoryOf(build: {
     /* double defense, between the flags before it and the owl statues, which stay 0 */
     ram[at(build.save) + s.doubleDefense] = 1;
     ram[at(build.save) + s.magicLevel] = 2;
+    build.wonAt?.forEach((half, i) => v.setUint32(at(build.save) + 0x1040 + i * 4, half, le));
     if (build.strayFairies !== undefined)
         for (let slot = 0; slot < 5; slot++)
             v.setInt8(at(build.save) + s.invStrayFairies + slot, build.strayFairies);
@@ -207,8 +211,10 @@ const pc = (
     npcs?: readonly { id: number; params: number }[],
     flags?: SceneFlagWords,
     enemies?: Parameters<typeof memoryOf>[0]['enemies'],
+    wonAt?: readonly [number, number],
 ) =>
     memoryOf({
+        wonAt,
         enemies,
         npcs,
         flags,
@@ -358,6 +364,11 @@ describe("Majora's Mask builds", () => {
             return [state.flags?.smithy_read, state.flagSets?.smithy];
         });
         expect(asked).toEqual([[true, [5]], [false, undefined]]);
+    });
+
+    it('MM-188: the cartridge keeps no note of it, and its file is back before the fight', () => {
+        const state = mmN64Plugin.createSession(n64(MM_N64_SYMBOLS.Play_Main))?.poll();
+        expect(state && evaluate(FINISHED, state)).toBe('unmet');
     });
 
     it('MM-30: reads the rooms entered in each scene and the Dungeon Maps held', () => {
@@ -844,8 +855,9 @@ describe('MM-147: 2 Ship 2 Harkinian 5.0.1', () => {
     const enemies = { head: 'enemyActorFirst', list: [{ id: 0x19, left: 1, noted: 4 }] } as const;
 
     /** Its Linux program, with a save laid out as 5.0.1 lays it out. */
-    const onLinux = () =>
+    const onLinux = (wonAt?: readonly [number, number]) =>
         memoryOf({
+            wonAt,
             bigEndian: false,
             pointerBytes: 8,
             base: PC_BASE,
@@ -871,6 +883,20 @@ describe('MM-147: 2 Ship 2 Harkinian 5.0.1', () => {
         });
         /* after the saved file: 4,064 bytes further on than in 4.0.2 */
         expect(state.flagSets?.[mmChestSet(0x6f)]).toEqual([0b100, 0, 0, 0]);
+    });
+
+    /* a time in milliseconds is a u64: either half alone is a time too */
+    it.each<[readonly [number, number] | undefined, string]>([
+        [undefined, 'unmet'],
+        [[1, 0], 'met'],
+        [[0, 1], 'met'],
+    ])('MM-188: reads whether the last fight was won, here and in 4.0.2: %s', (wonAt, expected) => {
+        const both = [onLinux(wonAt), pc(undefined, undefined, undefined, undefined, undefined, wonAt)];
+        const won = both.map(memory => {
+            const state = twoShipPlugin.createSession(memory)?.poll();
+            return state && evaluate(FINISHED, state);
+        });
+        expect(won).toEqual([expected, expected]);
     });
 
     it('gives an enemy the full health its program noted', () => {

@@ -1,5 +1,5 @@
 import type { Condition } from '@gameslate/sdk';
-import { ROOMS_ENTERED_SET } from '../../zelda/live.js';
+import { FINISHED, ROOMS_ENTERED_SET } from '../../zelda/live.js';
 
 /*
  * When the story's turns are safe to name (the core's spoiler levels, design rule 11): each a
@@ -38,10 +38,15 @@ export const SAGES_AWAKE: Condition = {
 };
 
 /* The escape and the last fight: nothing in the save marks Ganondorf beaten, so these are named
- * only while Link is in the collapsing castle or the arena beyond it (live scene reads). */
+ * only while Link is in the collapsing castle or the arena beyond it (live scene reads). His death leads
+ * to the tower's outside (BossGanon_DeathAndTowerCutscene, z_boss_ganon.c:1543). */
 export const AT_THE_COLLAPSE: Condition = {
-    any: [{ at: 'ganons_tower_collapse' }, { at: 'ganons_castle_collapse' }, { at: 'ganon_boss' }],
+    any: ['ganons_tower_exterior', 'ganons_tower_collapse', 'ganons_castle_collapse', 'ganon_boss'].map(at => ({ at })),
 };
+
+/* SoH notes the end by itself when a timed run's own list of splits is finished too: only with the tower climbed
+ * is it Ganon's */
+export const GANON_BEATEN: Condition = { all: [{ flag: 'ganons_tower_boss_key' }, FINISHED] };
 
 /* A boss is named once Link holds the item its dungeon gives before the boss door (the
  * walkthrough's own order): the save has no "met" flag the reader takes for any of them. */

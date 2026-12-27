@@ -13,6 +13,7 @@ import { GUIDE_REFERENCE, ITEM_GUIDE } from './catalogue/guide-reference.js';
 import { walkthrough } from './catalogue/walkthrough.js';
 import { saveBefore } from './fixtures/story.js';
 import { catalogue } from './pack.js';
+import { FINISHED_SET, finishedBytes } from '../zelda/live.js';
 import { keptBackWaysOut, placesNamedBy } from '../zelda/named-ways.js';
 
 /* an adult in the Water Temple: the child era, Forest and Fire behind them, the shield burnt, items upgraded */
@@ -140,14 +141,17 @@ describe("the OoT guide in Ganon's Castle", () => {
             'hover_boots',
         ],
         flags: { ...adult.flags, ...trials },
+        flagSets: { ...adult.flagSets, [FINISHED_SET]: finishedBytes(false) },
     });
+    /* the tower's boss key is beyond the barrier: no save holds it with a trial to do */
+    const BARRIER_UP = { ganons_tower_barrier_dispelled: false, ganons_tower_boss_key: false };
     const nextIn = (state: GameState) => {
         const next = findNextStep(walkthrough, state, createEvaluationContext(catalogue, state));
         return [next?.chapter.id, next?.step.id];
     };
 
     it('points at the first trial the save has not cleared', () => {
-        const state = endGame({ forest_trial_clear: true, water_trial_clear: true, spirit_trial_clear: false });
+        const state = endGame({ forest_trial_clear: true, water_trial_clear: true, spirit_trial_clear: false, ...BARRIER_UP });
         expect(nextIn(state)).toEqual(['ganons_castle', 'spirit_trial']);
     });
 
@@ -159,12 +163,12 @@ describe("the OoT guide in Ganon's Castle", () => {
             shadow_trial_clear: true,
             fire_trial_clear: true,
             light_trial_clear: false,
-            ganons_tower_barrier_dispelled: false,
+            ...BARRIER_UP,
         });
         expect(nextIn(state)).toEqual(['ganons_castle', 'light_trial']);
     });
 
-    it('offers Ganondorf, which the game never saves, once the tower is climbed', () => {
+    it('offers Ganondorf once the tower is climbed', () => {
         const state = endGame({ ganons_tower_barrier_dispelled: true, ganons_tower_boss_key: true });
         expect(nextIn(state)).toEqual(['ganons_castle', 'ganondorf']);
     });
@@ -219,7 +223,7 @@ describe('OOT-104: the Map names a way out to a place the open step names', () =
     const REGISTRY = path.resolve(__dirname, '../registry/games/ship-of-harkinian/manifest.json');
     const steps = walkthrough.chapters.flatMap(c => c.steps);
 
-    it.each(steps.filter(s => s.done).map(s => s.id))('%s', id => {
+    it.each(steps.map(s => s.id))('%s', id => {
         const state = saveBefore(id);
         const next = findNextStep(walkthrough, state, createEvaluationContext(catalogue, state))?.step;
         expect(next?.id).toBe(id);
@@ -256,6 +260,7 @@ describe('OOT-133: a step names what the player goes to', () => {
         /* and the Requiem's on coming back out of the temple */
         ['requiem', 'desert_colossus', 'ex_2'],
         ['malon_egg', 'hyrule_castle', 'act_r0_14'],
+        ['into_grounds', 'hyrule_castle', 'act_r0_4'],
         ['shadow_trial', 'inside_ganons_castle', 'trial_shadow'],
     ])('%s is at %s', (id, place, pin) => {
         const hit = steps.find(s => s.step.id === id);

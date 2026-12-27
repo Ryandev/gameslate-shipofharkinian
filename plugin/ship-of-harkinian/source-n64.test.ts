@@ -1,9 +1,17 @@
-import { Bytes, evaluate } from '@gameslate/sdk';
+import { Bytes, evaluate, type Condition } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { failReadsInTurn } from '../zelda/failed-reads.js';
-import { ootDungeonMapHeld, ootRoomEnteredBy, WORLD_MAP_READ_FLAG } from '../zelda/live.js';
-import { worldAreaReached } from './foe-records.js';
+import {
+    FINISHED,
+    ootDungeonMapHeld,
+    ootInfTable,
+    ootRoomClearedBy,
+    ootRoomEnteredBy,
+    ootSwitchSetBy,
+    WORLD_MAP_READ_FLAG,
+} from '../zelda/live.js';
+import { FOES_COUNTED_FLAG, worldAreaReached } from './foe-records.js';
 import { OOT_N64_CONTROL as C, OOT_N64_OFFSETS as O, OOT_N64_SYMBOLS as S } from './offsets-n64.js';
 import { ootN64Plugin } from './source-n64.js';
 
@@ -67,13 +75,39 @@ describe('Ocarina of Time on the N64', () => {
         expect(state?.variant).toBe('vanilla');
     });
 
-    it('OOT-28: leaves the rooms entered unknown, so all are drawn, and reads the Dungeon Maps held', () => {
+    it('OOT-177: reads the saved switches, the live ones where Link is, the rooms cleared, and what he has shown people', () => {
+        const c = console64();
+        startGameplay(c, S.Play_Main);
+        const [DEKU_TREE, KOKIRI_FOREST] = [0, 0x55];
+        const scene = (n: number) => c.phys(S.gSaveContext) + O.save.sceneFlags + n * 0x1c;
+        c.v.setUint32(scene(DEKU_TREE) + 0x4, 1 << 5);
+        c.v.setUint32(scene(DEKU_TREE) + 0x8, 1 << 6);
+        c.v.setUint32(scene(KOKIRI_FOREST) + 0x4, 1 << 7);
+        c.v.setUint32(c.phys(PLAY) + 0x1d28, 1 << 8);
+        c.v.setUint32(c.phys(PLAY) + 0x1d3c, 1 << 9);
+        c.v.setUint16(c.phys(S.gSaveContext) + 0xef8 + 7 * 2, 1 << 6);
+        const state = ootN64Plugin.createSession(c.memory)?.poll();
+        if (!state) throw new Error('no state');
+        const set = (of: (flag: number) => Condition, flags: number) =>
+            Array.from({ length: flags }, (_, f) => f).filter(f => evaluate(of(f), state) !== 'unmet');
+        expect(set(f => ootSwitchSetBy(DEKU_TREE, f), 32)).toEqual([5]);
+        expect(set(f => ootRoomClearedBy(DEKU_TREE, f), 32)).toEqual([6]);
+        expect(set(f => ootSwitchSetBy(KOKIRI_FOREST, f), 32)).toEqual([8]);
+        expect(set(f => ootRoomClearedBy(KOKIRI_FOREST, f), 32)).toEqual([9]);
+        expect(set(ootInfTable, 480)).toEqual([0x76]);
+        /* it notes neither the enemies beaten nor the end */
+        expect(state.flags?.[FOES_COUNTED_FLAG]).toBe(false);
+        expect(evaluate(FINISHED, state)).toBe('unmet');
+    });
+
+    it('OOT-28: reads the rooms entered and the Dungeon Maps held', () => {
         const c = console64();
         startGameplay(c, S.Play_Main);
         c.ram[c.phys(S.gSaveContext) + O.save.invDungeonItems + FOREST_TEMPLE] = 0x04;
+        c.v.setUint32(c.phys(S.gSaveContext) + O.save.sceneFlags + FOREST_TEMPLE * 0x1c + 0x14, 1 << 1);
         const state = ootN64Plugin.createSession(c.memory)?.poll();
         if (!state) throw new Error('no state');
-        expect(evaluate(ootRoomEnteredBy(FOREST_TEMPLE, 0), state)).toBe('unknown');
+        expect([1, 2].map(r => evaluate(ootRoomEnteredBy(FOREST_TEMPLE, r), state))).toEqual(['met', 'unmet']);
         const held = [FOREST_TEMPLE, FOREST_TEMPLE + 1].map(s => ootDungeonMapHeld(s));
         expect(held.map(h => h && evaluate(h, state))).toEqual(['met', 'unmet']);
     });
@@ -110,7 +144,7 @@ describe('Ocarina of Time on the N64', () => {
         expect(state?.counters?.['smallKeys']).toBe(keys);
     });
 
-    it('OOT-41: an enemy names the cell of the room its struct holds, which the rooms entered leave unknown', () => {
+    it('OOT-41: an enemy names the cell of the room its struct holds, entered or not', () => {
         const c = console64();
         startGameplay(c, S.Play_Main);
         const enemy = 0x80310000;

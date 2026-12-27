@@ -1,5 +1,7 @@
-import type { Walkthrough } from '@gameslate/sdk';
-import { AT_THE_COLLAPSE, beenInside, bossMet, SAGES_AWAKE, TIME_SKIPPED } from './reveals.js';
+import type { Condition, Walkthrough } from '@gameslate/sdk';
+import { closedByTheirEnds } from '../../zelda/chapter-ends.js';
+import { ootEventChkInf, ootInfTable, ootSwitchSetBy } from '../../zelda/live.js';
+import { AT_THE_COLLAPSE, beenInside, bossMet, GANON_BEATEN, SAGES_AWAKE, TIME_SKIPPED } from './reveals.js';
 
 /* the dungeons each of an adult's chapters goes through, by scene */
 const FIRE_TEMPLE = 4;
@@ -8,14 +10,46 @@ const SPIRIT_TEMPLE = 6;
 const SHADOW_TEMPLE = 7;
 const BOTTOM_OF_THE_WELL = 8;
 const ICE_CAVERN = 9;
+const DEKU_TREE = 0;
+const DODONGOS_CAVERN = 1;
+const JABU_JABU = 2;
+
+/* what the save keeps of the smaller turns (ship 9.1.2's line, the same flags in 9.3.3 and on the cartridge) */
+const BIG_WEB_BROKEN = ootSwitchSetBy(DEKU_TREE, 0x05); // the ground floor's BgYdanSp, params & 0x3F (z_bg_ydan_sp.c:260)
+const GOHMA_MET = ootEventChkInf(0x70); // z_boss_goma.c:935, or timesaver_hook_handlers.cpp:1140 with her scene skipped
+const TALON_HOME = ootEventChkInf(0x14); // he has run off to the ranch (z_en_ta.c:470); 0x13 is only awake
+const LETTER_SHOWN = ootInfTable(0x76); // the guard has read it (z_en_heishi2.c:546, z_actor.c:5951)
+const SKULL_OPEN = ootSwitchSetBy(DODONGOS_CAVERN, 0x1a); // BgDodoago, params & 0x3F, both eyes lit (z_bg_dodoago.c:161)
+const KING_DODONGO_MET = ootEventChkInf(0x71); // z_boss_dodongo.c:605
+const WATERFALL_SUNG_OPEN = ootEventChkInf(0x39); // the lullaby at the waterfall (z_en_okarina_tag.c:249)
+const DOMAIN_ENTERED = ootEventChkInf(0xa4); // by the river's door, its scene skipped or not (z_demo.c:65, 2201)
+const JABU_FED = ootEventChkInf(0x3a); // z_en_jj.c:225
+const BRIDGE_BUILT = ootEventChkInf(0x4d); // z_bg_gjyo_bridge.c:106
+
+/*
+ * A step resting on one moment's flag is ticked by what can only come after it too (OOT-178): a setting of the
+ * port's can pass the moment by. Two do, in 9.1.2 and 9.3.3: "Skip Feeding Jabu-Jabu" opens him with no fish given,
+ * and the Sleeping Waterfall set to "Never" is open with no song played (timesaver_hook_handlers.cpp:959 and 1023;
+ * 9.3.3's 1004 and 1054). Each of these holds what the later ones do.
+ */
+const any = (...of: Condition[]): Condition => ({ any: of });
+const TREE_OPEN = any({ flag: 'showed_mido' }, beenInside(DEKU_TREE));
+const CAVERN_OPEN = any({ flag: 'dodongo_opened' }, beenInside(DODONGOS_CAVERN));
+const BRACELET = ['gorons_bracelet', 'silver_gauntlets', 'golden_gauntlets'].map(has => ({ has }));
+const JABU_OPEN = any(JABU_FED, beenInside(JABU_JABU), { has: 'boomerang' }, { flag: 'jabu_clear' });
+const KING_ZORA_MOVED = any({ flag: 'king_zora_moved' }, JABU_OPEN);
+const BARRIER_DOWN = any({ flag: 'ganons_tower_barrier_dispelled' }, { flag: 'ganons_tower_boss_key' });
+const TRIALS = ['forest', 'water', 'spirit', 'shadow', 'fire', 'light'].map(t => ({ flag: `${t}_trial_clear` }));
 
 /*
  * The story in chapters: enough to get unstuck, not a full route. Our own words, cut from the
  * master in the git-ignored private/oot/master.md and checked with `gameslate-plugin overlap`.
  * A step's pin is a chest pin, `chest_<flag>` on that scene's map: the flag is SoH's own location
- * table's (location_list.cpp) for the vanilla chest. Steps with no state to read have no `done`.
+ * table's (location_list.cpp) for the vanilla chest. Every step has a `done` (OOT-177): what the save doesn't
+ * keep is told in the step that it does. Only Ganondorf and the escape go by the place, as the save sends Link
+ * back before them.
  */
-export const walkthrough: Walkthrough = {
+export const walkthrough: Walkthrough = closedByTheirEnds({
     chapters: [
         {
             id: 'kokiri_forest',
@@ -34,14 +68,14 @@ export const walkthrough: Walkthrough = {
                     title: 'Buy the Deku Shield',
                     text: 'It costs 40 rupees at the shop by the water. Cut grass, check behind houses, hop the stepping stones and open the chests in Mido’s house to raise it, then equip the shield.',
                     /* the shield can burn: once Mido lets you by, it's served its purpose */
-                    done: { any: [{ has: 'deku_shield' }, { flag: 'showed_mido' }] },
+                    done: any({ has: 'deku_shield' }, TREE_OPEN),
                     pinId: 'ex_5',
                 },
                 {
                     id: 'show_mido',
                     title: 'Show Mido you’re ready',
                     text: 'With sword and shield equipped, talk to him where he blocks the path to the Great Deku Tree. Keep the Deku Sticks the withered plants drop on the way.',
-                    done: { flag: 'showed_mido' },
+                    done: TREE_OPEN,
                     needs: ['kokiri_sword', 'deku_shield'],
                     pinId: 'act_r0_17',
                 },
@@ -63,12 +97,14 @@ export const walkthrough: Walkthrough = {
                     id: 'web_drop',
                     title: 'Drop through the web',
                     text: 'Shoot the wall spiders off the vines and climb to the top. Then jump off towards the centre of the big web on the ground floor: it breaks and drops you into the basement.',
+                    done: any(BIG_WEB_BROKEN, GOHMA_MET, { flag: 'deku_tree_clear' }),
                     needs: ['slingshot'],
                 },
                 {
                     id: 'basement',
                     title: 'Find the way down to the boss',
                     text: 'Burn webs with a Deku Stick lit at a torch, shoot the eye over the door, and dive for the switch that stops the spikes. The scrub in the basement tells you the order to hit its three brothers: middle, right, left.',
+                    done: { any: [GOHMA_MET, { flag: 'deku_tree_clear' }] },
                     needs: ['slingshot', 'deku_stick'],
                     pinId: 'ex_2',
                 },
@@ -111,15 +147,16 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'into_grounds',
-                    title: 'Slip into the castle grounds',
-                    text: 'Wake Talon, asleep by the crates, with the hatched Cucco. Climb the crates, drop into the moat and swim to the hole in the castle wall.',
+                    title: 'Wake Talon',
+                    text: 'He sleeps by the crates beside the castle. Show him the hatched Cucco and he runs home, out of your way.',
+                    done: { any: [TALON_HOME, { flag: 'zeldas_letter_obtained' }] },
                     needs: ['cucco_child'],
-                    pinId: 'ex_2',
+                    pinId: 'act_r0_4',
                 },
                 {
                     id: 'zeldas_letter',
                     title: 'Sneak past the guards to Zelda',
-                    text: 'Stay out of each guard’s sight in the courtyard; being spotted sends you back. Zelda is in the garden beyond.',
+                    text: 'Climb the crates Talon slept by, drop into the moat and swim to the hole in the castle wall. Stay out of each guard’s sight in the courtyard; being spotted sends you back. Zelda is in the garden beyond.',
                     done: { flag: 'zeldas_letter_obtained' },
                     locationId: 'castle_courtyard',
                     pinId: 'ex_2',
@@ -143,6 +180,7 @@ export const walkthrough: Walkthrough = {
                     id: 'mountain_gate',
                     title: 'Get past the mountain gate',
                     text: 'Kakariko is east of Castle Town. Show Zelda’s letter to the guard at the village’s Death Mountain path.',
+                    done: { any: [LETTER_SHOWN, ...BRACELET, CAVERN_OPEN] },
                     needs: ['zeldas_letter'],
                     pinId: 'act_r0_7',
                 },
@@ -160,13 +198,7 @@ export const walkthrough: Walkthrough = {
                     id: 'gorons_bracelet',
                     title: 'Cheer up Darunia',
                     text: 'His door is on Goron City’s lowest floor and opens to Zelda’s Lullaby. Play Saria’s Song to him for the Goron’s Bracelet, which lets you pick Bomb Flowers.',
-                    done: {
-                        any: [
-                            { has: 'gorons_bracelet' },
-                            { has: 'silver_gauntlets' },
-                            { has: 'golden_gauntlets' },
-                        ],
-                    },
+                    done: { any: BRACELET },
                     needs: ['song_lullaby', 'song_saria'],
                     locationId: 'goron_city',
                     pinId: 'act_r1_2',
@@ -175,7 +207,7 @@ export const walkthrough: Walkthrough = {
                     id: 'open_cavern',
                     title: 'Blast open Dodongo’s Cavern',
                     text: 'On the trail, pick the Bomb Flower above the sealed cave mouth and drop it beside the rock.',
-                    done: { flag: 'dodongo_opened' },
+                    done: CAVERN_OPEN,
                     needs: ['gorons_bracelet'],
                     locationId: 'death_mountain_trail',
                     pinId: 'ex_4',
@@ -199,6 +231,7 @@ export const walkthrough: Walkthrough = {
                     id: 'skull_eyes',
                     title: 'Light the giant skull’s eyes',
                     text: 'From the bridge over the huge Dodongo skull, drop a bomb into each eye hole. Its jaw opens onto the way down.',
+                    done: any(SKULL_OPEN, KING_DODONGO_MET, { flag: 'dodongo_clear' }),
                     needs: ['bombs'],
                 },
                 {
@@ -221,6 +254,7 @@ export const walkthrough: Walkthrough = {
                     id: 'zora_waterfall',
                     title: 'Open the way to Zora’s Domain',
                     text: 'Follow the river east from Hyrule Field; bombs clear its boulders. At the waterfall, play Zelda’s Lullaby from the platform in front of it.',
+                    done: any(WATERFALL_SUNG_OPEN, DOMAIN_ENTERED, KING_ZORA_MOVED),
                     needs: ['bombs', 'song_lullaby'],
                     locationId: 'zoras_river',
                     pinId: 'ex_3',
@@ -229,7 +263,7 @@ export const walkthrough: Walkthrough = {
                     id: 'rutos_letter',
                     title: 'Find the letter in a bottle',
                     text: 'It lies underwater at Lake Hylia, south of the field: it is too deep for a plain dive, so win the Silver Scale at the diving game above the Domain’s waterfall first. The scale also opens a short cut between the two, under the water.',
-                    done: { any: [{ has: 'rutos_letter' }, { flag: 'king_zora_moved' }] },
+                    done: any({ has: 'rutos_letter' }, KING_ZORA_MOVED),
                     needs: ['silver_scale'],
                     locationId: 'lake_hylia',
                     pinId: 'letter',
@@ -238,7 +272,7 @@ export const walkthrough: Walkthrough = {
                     id: 'king_zora',
                     title: 'Show King Zora the letter',
                     text: 'He moves aside for Zora’s Fountain and you keep the empty bottle.',
-                    done: { flag: 'king_zora_moved' },
+                    done: KING_ZORA_MOVED,
                     needs: ['rutos_letter'],
                     pinId: 'act_r0_1',
                 },
@@ -246,6 +280,7 @@ export const walkthrough: Walkthrough = {
                     id: 'feed_jabu',
                     title: 'Give Lord Jabu-Jabu a fish',
                     text: 'Catch one in the bottle at the shallow pool on the Domain’s lower level, then let it go in front of the great fish at the Fountain.',
+                    done: JABU_OPEN,
                     needs: ['bottle'],
                     locationId: 'zoras_fountain',
                     pinId: 'ex_2',
@@ -353,10 +388,11 @@ export const walkthrough: Walkthrough = {
             locationId: 'fire_temple',
             steps: [
                 {
+                    /* it can be done without, and a Like Like eats it: what the temple gives passes it by (OOT-179) */
                     id: 'goron_tunic',
                     title: 'Get the Goron Tunic',
                     text: 'Goron City is empty but for one rolling Goron: stop him with a bomb. He is Darunia’s son, and gives you the tunic.',
-                    done: { has: 'goron_tunic' },
+                    done: any({ has: 'goron_tunic' }, { has: 'megaton_hammer' }),
                     needs: ['bombs'],
                 },
                 {
@@ -398,7 +434,7 @@ export const walkthrough: Walkthrough = {
                     id: 'iron_boots',
                     title: 'Brave the Ice Cavern',
                     text: 'Cross the ice floes of Zora’s Fountain. Fill a bottle with Blue Fire to melt red ice. Sheik and the Iron Boots wait at the end.',
-                    done: { has: 'iron_boots' },
+                    done: any({ has: 'iron_boots' }, { has: 'longshot' }),
                     pinId: 'chest_2',
                     locationId: 'ice_cavern',
                     needs: ['bottle'],
@@ -407,7 +443,7 @@ export const walkthrough: Walkthrough = {
                     id: 'zora_tunic',
                     title: 'Thaw King Zora',
                     text: 'Pour Blue Fire on his ice and he gives you the Zora Tunic, for breathing underwater.',
-                    done: { has: 'zora_tunic' },
+                    done: any({ has: 'zora_tunic' }, { has: 'longshot' }),
                     locationId: 'zoras_domain',
                     pinId: 'act_r0_1',
                 },
@@ -560,8 +596,9 @@ export const walkthrough: Walkthrough = {
                 },
                 {
                     id: 'rainbow_bridge',
-                    title: 'Stock up, then cross',
-                    text: 'Where Hyrule Castle stood, the Sages build a bridge of light. Bring Blue Potions (hearts and magic at once, sold behind Kakariko’s potion shop) and bottled fairies. Below the hall’s entrance, a hidden room refills hearts and magic.',
+                    title: 'Stock up, then raise the bridge',
+                    text: 'Walk to the edge where Hyrule Castle stood, and the Sages build a bridge of light. Bring Blue Potions (hearts and magic at once, sold behind Kakariko’s potion shop) and bottled fairies. Below the hall’s entrance, a hidden room refills hearts and magic.',
+                    done: { any: [BRIDGE_BUILT, ...TRIALS, BARRIER_DOWN] },
                     locationId: 'outside_ganons_castle',
                     pinId: 'ex_2',
                 },
@@ -569,7 +606,7 @@ export const walkthrough: Walkthrough = {
                     id: 'forest_trial',
                     title: 'Forest trial (green door)',
                     text: 'Light the four torches together (Din’s Fire does it at once) and the one over the door with a Fire Arrow. Then silver rupees between fans that push you about. Every trial ends with a Light Arrow into the orb.',
-                    done: { flag: 'forest_trial_clear' },
+                    done: any({ flag: 'forest_trial_clear' }, BARRIER_DOWN),
                     needs: ['dins_fire', 'fire_arrows', 'light_arrows'],
                     pinId: 'trial_forest',
                 },
@@ -577,7 +614,7 @@ export const walkthrough: Walkthrough = {
                     id: 'water_trial',
                     title: 'Water trial',
                     text: 'Bottle Blue Fire and melt the red ice; leave the chest by the far door shut. Ice blocks slide until they hit something: walk out and back in to reset them and the clock. The Hammer hits the last switch.',
-                    done: { flag: 'water_trial_clear' },
+                    done: any({ flag: 'water_trial_clear' }, BARRIER_DOWN),
                     needs: ['bottle', 'megaton_hammer'],
                     pinId: 'trial_water',
                 },
@@ -585,7 +622,7 @@ export const walkthrough: Walkthrough = {
                     id: 'spirit_trial',
                     title: 'Spirit trial (orange door)',
                     text: 'Silver rupees among spike traps: bomb the Beamos, push the statues. A Bombchu sent up through the gap in the bars hits the switch. Burn the ceiling web with a Fire Arrow and aim the light with the Mirror Shield at the sun just right of your way in.',
-                    done: { flag: 'spirit_trial_clear' },
+                    done: any({ flag: 'spirit_trial_clear' }, BARRIER_DOWN),
                     needs: ['mirror_shield', 'fire_arrows'],
                     pinId: 'trial_spirit',
                 },
@@ -593,7 +630,7 @@ export const walkthrough: Walkthrough = {
                     id: 'shadow_trial',
                     title: 'Shadow trial',
                     text: 'A fall sends you back to the start. A Fire Arrow at a torch raises platforms while it burns; the Lens shows the hidden ones. The Golden Gauntlets’ chest drops when you hit a switch. The Lens finds the switch left of the end door; hammer it.',
-                    done: { flag: 'shadow_trial_clear' },
+                    done: any({ flag: 'shadow_trial_clear' }, BARRIER_DOWN),
                     pinId: 'trial_shadow',
                     needs: ['fire_arrows', 'lens_of_truth', 'megaton_hammer'],
                 },
@@ -601,7 +638,7 @@ export const walkthrough: Walkthrough = {
                     id: 'fire_trial',
                     title: 'Fire trial',
                     text: 'Goron Tunic on. Silver rupees over lava, on platforms that sink under you unless you wear the Hover Boots. Lift the pillar off one with the Golden Gauntlets, then Longshot back to the exit, boots off.',
-                    done: { flag: 'fire_trial_clear' },
+                    done: any({ flag: 'fire_trial_clear' }, BARRIER_DOWN),
                     needs: ['goron_tunic', 'hover_boots', 'golden_gauntlets', 'longshot'],
                     pinId: 'trial_fire',
                 },
@@ -609,7 +646,7 @@ export const walkthrough: Walkthrough = {
                     id: 'light_trial',
                     title: 'Light trial (behind the great pillar)',
                     text: 'Lift the hall’s pillar. Invisible enemies first (Lens), and most chests are traps. Zelda’s Lullaby on the Triforce mark drops a key; then silver rupees among rolling boulders, and a false wall the Lens shows.',
-                    done: { flag: 'light_trial_clear' },
+                    done: any({ flag: 'light_trial_clear' }, BARRIER_DOWN),
                     needs: ['golden_gauntlets', 'lens_of_truth', 'song_lullaby'],
                     pinId: 'trial_light',
                 },
@@ -617,7 +654,7 @@ export const walkthrough: Walkthrough = {
                     id: 'last_barrier',
                     title: 'The last barrier falls',
                     text: 'With all six trials done, the Sages bring down the barrier before the tower.',
-                    done: { flag: 'ganons_tower_barrier_dispelled' },
+                    done: BARRIER_DOWN,
                     pinId: 'ex_2',
                 },
                 {
@@ -632,6 +669,7 @@ export const walkthrough: Walkthrough = {
                     id: 'ganondorf',
                     title: 'Defeat Ganondorf',
                     text: 'Bat his energy back with your sword; when it hits him, a Light Arrow, then a jump attack.',
+                    done: { any: [AT_THE_COLLAPSE, GANON_BEATEN] },
                     needs: ['light_arrows'],
                     locationId: 'ganons_tower',
                     pinId: 'ex_2',
@@ -641,12 +679,14 @@ export const walkthrough: Walkthrough = {
                     revealWhen: AT_THE_COLLAPSE,
                     title: 'Escape with Zelda',
                     text: 'Three minutes before the tower falls. Stay by Zelda, who opens the barred ways; when flames ring her, beat both Stalfos quickly or they rise again.',
+                    done: { any: [{ at: 'ganon_boss' }, GANON_BEATEN] },
                 },
                 {
                     id: 'ganon',
                     revealWhen: AT_THE_COLLAPSE,
                     title: 'Defeat Ganon',
                     text: 'He knocks the Master Sword away: use Biggoron’s Sword or the Hammer. A Light Arrow to the face drops his tail; get behind and hit it. When he falls, fetch the Master Sword. The final blow, with Zelda holding him, needs it.',
+                    done: GANON_BEATEN,
                     needs: ['light_arrows'],
                     locationId: 'ganon_boss',
                     pinId: 'boss',
@@ -654,4 +694,4 @@ export const walkthrough: Walkthrough = {
             ],
         },
     ],
-};
+});

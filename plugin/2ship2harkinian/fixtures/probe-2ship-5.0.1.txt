@@ -37,6 +37,7 @@ save_weekEventReg 3832
 save_regionsVisited 3932
 save_worldMapCloudVisibility 3936
 save_saveType 4148
+save_fileCompletedAt 4160
 save_fileNum 48496
 save_gameMode 48504
 save_magicCapacity 49150
@@ -88,6 +89,7 @@ count_cycleSceneFlags 120
 count_invItems 48
 count_weekEventReg 100
 width_saveType 4
+width_fileCompletedAt 8
 enemy_initAt 352
 enemy_drawAt 376
 enemy_hintId 315

@@ -7,6 +7,7 @@ import {
     EVENT_CHK_INF_WORDS,
     GANONS_TOWER_SCENE,
     GS_FLAG_WORDS,
+    INF_TABLE_WORDS,
     INV_ITEM_SLOTS,
     ITEM_GET_INF_WORDS,
 } from './oot-reader.js';
@@ -53,6 +54,8 @@ describe('OOT-29: the offsets of each Ship of Harkinian version', () => {
         expect(probe.get('count_gsFlags')).toBe(GS_FLAG_WORDS);
         expect(probe.get('count_eventChkInf')).toBe(EVENT_CHK_INF_WORDS);
         expect(probe.get('count_itemGetInf')).toBe(ITEM_GET_INF_WORDS);
+        expect(probe.get('count_infTable')).toBe(INF_TABLE_WORDS);
+        expect(probe.get('width_ganonBeatenAt')).toBe(4);
         expect(probe.get('width_shipQuestId')).toBe(1);
         expect(probe.get('width_kingDodongoHealth')).toBe(2);
         expect(probe.get('scene_ganons_tower')).toBe(GANONS_TOWER_SCENE);

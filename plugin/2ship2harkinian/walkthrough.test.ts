@@ -19,7 +19,6 @@ import { catalogue } from './catalogue.js';
 import {
     ROWS,
     STAGES,
-    UNTRACKED,
     allRemains,
     eggsNeeded,
     fortressBottled,
@@ -38,6 +37,7 @@ import {
     seaDone,
     stateAfterSong,
     stateOf,
+    storyDone,
     swampDone,
     week,
     type Save,
@@ -58,9 +58,10 @@ const statusOf = (id: string, state: GameState) => getStepStatus(stepOf(id), sta
 const nextOf = (state: GameState) => findNextStep(walkthrough, state, ctxOf(state))?.step.id;
 
 describe('MM-41: a step ticks from the save, through the three-day cycle', () => {
-    it('lists every step, tracked or not', () => {
-        expect(ROWS.map(r => r.id)).toEqual(allSteps.filter(s => s.step.done).map(s => s.step.id));
-        expect(allSteps.filter(s => !s.step.done).map(s => s.step.id)).toEqual(UNTRACKED);
+    /* MM-188: a step nothing ticks stays open for ever: fold what it says into the next one that is read */
+    it('MM-188: every step has a condition, and a row here', () => {
+        expect(allSteps.filter(s => !s.step.done).map(s => s.step.id)).toEqual([]);
+        expect(ROWS.map(r => r.id)).toEqual(allSteps.map(s => s.step.id));
     });
 
     it.each(ROWS)('$id ($kind) is open on a new game', ({ id }) => {
@@ -117,6 +118,21 @@ describe('MM-42: Next names the right step', () => {
     ] satisfies Array<[string, Save]>)('the boss key is next with the bow won, %s', (_visit, ladders) =>
         expect(nextOf(stateOf(merge(saveBefore('woodfall_boss_key'), ladders)))).toBe('woodfall_boss_key'),
     );
+
+    it('MM-188: goes on step by step to the end, and once it is won there is nothing next, on that night or any later', () => {
+        /* the last night is a cycle of its own: every one before it has ended in the song */
+        const before = (id: string) => (id === 'last_midnight' ? stateAfterSong : stateOf)(saveBefore(id));
+        expect(ROWS.map(r => nextOf(before(r.id)))).toEqual(ROWS.map(r => r.id));
+        expect(nextOf(stateOf(storyDone))).toBeUndefined();
+        expect(nextOf(stateAfterSong(storyDone))).toBeUndefined();
+        const LAST_NIGHT = ['last_midnight', 'call_giants', 'moon_field', 'last_fight'];
+        const open = (state: GameState) => LAST_NIGHT.filter(id => statusOf(id, state) !== 'done');
+        expect([open(stateOf(storyDone)), open(stateAfterSong(storyDone))]).toEqual([[], []]);
+    });
+
+    it('MM-188: a timed run finished early is not the last fight won', () => {
+        expect(statusOf('last_fight', stateOf(merge(mountainsDone, { finished: true })))).toBe('not_done');
+    });
 
     it('one egg short is not all of them', () => {
         const three = merge(eggsNeeded, { switches: fortressBottled.switches?.slice(1) ?? [] });
