@@ -19,7 +19,7 @@ import { nameFloors, roomFloors } from './floor-names.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
 import { mmEventPins } from './mm-event-pins.js';
-import { meantByStep, mmStepPins, wayBackUnmarked } from './mm-step-pins.js';
+import { meantByStep, mmStepPins, onTheGravestone, wayBackUnmarked } from './mm-step-pins.js';
 import { mmItemPins } from './mm-item-pins.js';
 import { isWalkedExit, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins, mmActorWayPins } from './mm-pins.js';
 import { mmGivenHearts } from './mm-given-hearts.js';
@@ -327,7 +327,11 @@ export function buildLocationMap(
         return buildLayer(ctx, plan, i + 1, nav);
     });
     placeSceneWidePins(ctx, layers);
-    if (game === 'mm') for (const { layer } of layers) layer.landmarks = wayBackUnmarked(spec.id, meantByStep(spec.id, layer.landmarks));
+    if (game === 'mm')
+        for (const { layer } of layers) {
+            const pins = onTheGravestone(spec.id, layer.landmarks, ctx.data.actors);
+            layer.landmarks = wayBackUnmarked(spec.id, meantByStep(spec.id, pins));
+        }
     const location: LocationMeta = {
         name: spec.name,
         act: spec.act,

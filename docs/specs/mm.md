@@ -518,3 +518,6 @@
   off the walls to join Majora until each is beaten. _(the lead, 2026-12-28, from a play test: four more "Majora" sat on Link as the fight began)_
 - **MM-212** The Deku Scrub Playground has a way out on its map, to North Clock Town, at the light that lifts Link out: an actor has it, not the ground.
   _(the lead, 2026-12-28, from a play test: the door in opened the map, and nothing led back)_
+- **MM-213** The pin two steps name in the Goron Graveyard, the ghost's and then the hot water's, is on the gravestone and called "Gravestone and Hot
+  Spring": the ghost is gone once he is laid to rest. A map built before this has the same pin as "Darmani's Ghost", and both steps still mark it.
+  _(the lead, 2026-12-28: the water's step read "Next: Darmani's Ghost")_

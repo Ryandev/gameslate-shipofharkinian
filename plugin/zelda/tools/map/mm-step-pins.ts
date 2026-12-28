@@ -91,6 +91,23 @@ export const MM_ALSO_MEANT: Readonly<Record<string, Readonly<Record<string, Goal
     moon_link_trial: { act_r5_0: LONE_CHILD },
 };
 
+const OBJ_GHAKA = 0x1fb;
+/** The pin of the ghost at the Goron's grave, which two steps name: once he is laid to rest, the stone is what is there. */
+export const GRAVE_PIN = 'act_r0_4';
+
+/**
+ * That pin, on the gravestone and called after it and the spring under it (MM-213), so it is right while the ghost waits
+ * and after. It keeps its id: a map built before this has it under the ghost's name, and the steps find it there too.
+ */
+export function onTheGravestone(placeId: string, pins: readonly MapLandmark[], actors: Places['actors']): MapLandmark[] {
+    if (placeId !== 'goron_graveyard') return [...pins];
+    const stone = [...actors.values()].flat().find(a => (a.id & MM_ACTOR_ID_MASK) === OBJ_GHAKA);
+    guardNotNull(stone, `${placeId} has no gravestone`);
+    return pins.map(pin =>
+        pin.id === GRAVE_PIN ? { ...pin, label: 'Gravestone and Hot Spring', kind: 'poi', world: [stone.x, stone.y, stone.z] } : pin,
+    );
+}
+
 /** The places a step sends Link into while its own place is the one outside, by that outside place (MM-210). */
 export const MM_SENT_INTO: Readonly<Record<string, string>> = {
     moon_deku_trial: 'the_moon',

@@ -2,7 +2,7 @@ import { isPinHidden, placePinMarked, type MapLandmark } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import mmPack from '../../../2ship2harkinian/pack.js';
 import { stateOf } from '../../../2ship2harkinian/fixtures/story.js';
-import { meantByStep, MM_ALSO_MEANT, MM_SENT_INTO, mmStepPins, wayBackUnmarked } from './mm-step-pins.js';
+import { GRAVE_PIN, meantByStep, MM_ALSO_MEANT, MM_SENT_INTO, mmStepPins, onTheGravestone, wayBackUnmarked } from './mm-step-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 const SNOWBALL = 0x81dc;
@@ -81,5 +81,28 @@ describe('MM-210: Next is never the door Link just came in by', () => {
         expect(trials).toHaveLength(4);
         for (const id of trials)
             expect(Object.values(MM_ALSO_MEANT[id] ?? {})).toEqual([{ locationId: 'the_moon', pinId: 'act_r0_0' }]);
+    });
+});
+
+describe('MM-213: the pin at the Goron’s grave is the gravestone’s', () => {
+    const ghost: MapLandmark = { id: GRAVE_PIN, label: "Darmani's Ghost", kind: 'npc', world: [0, 8, 204], spoilerFree: true };
+    const door: MapLandmark = { id: 'ex_1', label: 'Exit to Mountain Village', kind: 'exit', world: [0, 0, 0] };
+    const actors = new Map([[0, [{ ...start, id: 0x81fb, x: 5, y: 6, z: 7 }]]]);
+
+    it('stands on the stone under its name and the spring’s, with the id older maps have it by', () => {
+        expect(onTheGravestone('goron_graveyard', [ghost, door], actors)).toEqual([
+            { id: GRAVE_PIN, label: 'Gravestone and Hot Spring', kind: 'poi', world: [5, 6, 7], spoilerFree: true },
+            door,
+        ]);
+    });
+
+    it('is what both steps there name: the ghost’s, then the water’s', () => {
+        const steps = (mmPack.catalogue.walkthrough?.chapters ?? []).flatMap(c => c.steps).filter(s => s.locationId === 'goron_graveyard');
+        expect(steps.map(s => [s.id, s.pinId])).toEqual([['goron_mask', GRAVE_PIN], ['hot_spring_water', GRAVE_PIN]]);
+    });
+
+    it('leaves the ghost his name in the other places, and stops the build with no stone', () => {
+        expect(onTheGravestone('mountain_village', [ghost], new Map())).toEqual([ghost]);
+        expect(() => onTheGravestone('goron_graveyard', [ghost], new Map())).toThrow('no gravestone');
     });
 });
