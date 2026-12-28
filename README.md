@@ -119,6 +119,13 @@ workflow runs the whole check, then uploads `shipofharkinian-X.Y.Z.zip`, its `.s
 `https://github.com/<owner>/gameslate-shipofharkinian/releases/latest/download/manifest.json`, and
 GameSlate checks that URL for updates.
 
+## Licence
+
+This plugin is free software under the GNU General Public License, version 3 or later (`LICENSE`).
+Releases up to 0.8.43 stay under the MIT licence they came with. GameSlate itself is under the same
+licence, with an added permission that lets a plugin carry any licence
+([PLUGIN-EXCEPTION.md](https://github.com/Ryandev/gameslate/blob/main/PLUGIN-EXCEPTION.md)).
+
 ## Disclaimer
 
 GameSlate is an unofficial, free, open source project. It is not made, endorsed or sponsored by, or
