@@ -157,7 +157,8 @@ describe('every pick is on record as looked at', () => {
 describe('actor tokens are filed under a name some actor is labelled with (OOT-24, MM-22)', () => {
     type LabelOf = (id: number, params: number) => string | null;
     const LAST_ACTOR = 0x2b1;
-    const PARAMS = [0, 1, 2, 4, 0x0f, 0xfe, 0xff, 0xfffe];
+    /* 200 to 203: Majora's four remains */
+    const PARAMS = [0, 1, 2, 4, 0x0f, 200, 201, 202, 203, 0xfe, 0xff, 0xfffe];
     const askedFor = (labelsOf: readonly LabelOf[], pinLabels: readonly ReadonlyMap<number, string>[]) => {
         const labels = pinLabels.flatMap(m => [...m.values()]);
         for (let id = 0; id <= LAST_ACTOR; id++) {

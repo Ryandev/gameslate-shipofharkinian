@@ -482,6 +482,10 @@ export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir:
 
 /** As OOT_TOKENS_DRAWN_WITH, for Majora's Mask (MM-22). */
 export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: string, pick: ModelPick]>> = {
+    odolwas_remains: ['object_boss07', { lists: ['gBossMaskOdolwaDL'] }],
+    gyorgs_remains: ['object_boss07', { lists: ['gBossMaskGyorgDL'] }],
+    gohts_remains: ['object_boss07', { lists: ['gBossMaskGohtDL'] }],
+    twinmolds_remains: ['object_boss07', { lists: ['gBossMaskTwinmoldDL'] }],
     ice_keese: ['object_firefly', { instead: PLAIN_MM_KEESE }],
     keese: ['object_firefly', { instead: PLAIN_MM_KEESE }],
     anjus_mother: [

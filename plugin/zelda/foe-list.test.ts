@@ -104,7 +104,7 @@ describe.each(GAMES)('$ids: the list of enemies', ({ ids, cards, catalogue, toke
             else expect([name, facts?.picture && Object.hasOwn(tokens, facts.picture)]).toEqual([name, true]);
         }
         expect(Object.keys(cards.list.leftOut)).toEqual(
-            cards.game === 'oot' ? [] : ['ReDead / Gibdo', 'Pirate Leader', 'Shabom'],
+            cards.game === 'oot' ? [] : ['ReDead / Gibdo', 'Pirate Leader', 'Shabom', "Odolwa's Remains", "Gyorg's Remains", "Goht's Remains", "Twinmold's Remains"],
         );
     });
 

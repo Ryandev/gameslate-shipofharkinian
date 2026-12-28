@@ -74,6 +74,7 @@ export function mmStepPins(placeId: string, { actors, starts }: Places): MapLand
 const FORTRESS_EGGS: Goal = { locationId: 'pirates_fortress_interior', pinId: 'egg_s16' };
 const KOTAKE: Goal = { locationId: 'magic_hags_potion_shop', pinId: 'act_r0_0' };
 const MIKAU: Goal = { locationId: 'great_bay_coast', pinId: 'act_r0_3' };
+const LONE_CHILD: Goal = { locationId: 'the_moon', pinId: 'act_r0_0' };
 
 /** The pins a map has anyway that a step means as well as the one it names: by place, then by pin. */
 export const MM_ALSO_MEANT: Readonly<Record<string, Readonly<Record<string, Goal>>>> = {
@@ -83,7 +84,33 @@ export const MM_ALSO_MEANT: Readonly<Record<string, Readonly<Record<string, Goal
     woods_of_mystery: { act_r8_0: KOTAKE, act_r6_0: KOTAKE },
     /* the wounded Zora on the second day and the third */
     great_bay_coast: { act_r0_5: MIKAU, act_r0_4: MIKAU },
+    /* the child at the far end of each trial, on the way to the one who sits alone */
+    moon_deku_trial: { act_r1_0: LONE_CHILD },
+    moon_goron_trial: { act_r1_0: LONE_CHILD },
+    moon_zora_trial: { act_r0_0: LONE_CHILD },
+    moon_link_trial: { act_r5_0: LONE_CHILD },
 };
+
+/** The places a step sends Link into while its own place is the one outside, by that outside place (MM-210). */
+export const MM_SENT_INTO: Readonly<Record<string, string>> = {
+    moon_deku_trial: 'the_moon',
+    moon_goron_trial: 'the_moon',
+    moon_zora_trial: 'the_moon',
+    moon_link_trial: 'the_moon',
+    /* the fisherman, who has the seahorse */
+    fishermans_hut: 'great_bay_coast',
+};
+
+/** Their way back out says only its area: a tap still opens the map, but it is never marked as the way to Next, for
+ * Link has just come through it. */
+export function wayBackUnmarked(placeId: string, pins: readonly MapLandmark[]): MapLandmark[] {
+    const outside = Object.hasOwn(MM_SENT_INTO, placeId) ? MM_SENT_INTO[placeId] : undefined;
+    return pins.map(pin => {
+        if (outside === undefined || pin.opensPlace !== outside) return pin;
+        const { opensPlace, ...rest } = pin;
+        return { ...rest, area: opensPlace };
+    });
+}
 
 /** Those pins, marked with the step and drawn as they always are. */
 export function meantByStep(placeId: string, pins: readonly MapLandmark[]): MapLandmark[] {

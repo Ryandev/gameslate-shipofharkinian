@@ -99,6 +99,18 @@ const PIRATE_LEADER = [
 ] as const;
 const KEESE = [{ actor: 'En_Firefly', hurts: ['any'], code: ['EnFirefly_UpdateDamage'] }] as const;
 
+const LIVING_REMAINS = [
+    {
+        actor: 'Boss_07',
+        table: 'sRemainsDamageTable',
+        when: 'once off the wall',
+        hurts: ['sword', 'zoraFins', 'arrow', 'fireArrow', 'iceArrow', 'lightArrow'],
+        harmless: ['hookshot'],
+        pulls: 'it',
+        code: ['Boss07_Remains_Move', 'Boss07_Remains_UpdateDamage'],
+    },
+] as const;
+
 export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
     Gekko: [
         {
@@ -459,6 +471,10 @@ export const MM_FOE_EVIDENCE: FoeEvidenceBook<MmWeapon> = {
             code: ['Boss07_Wrath_UpdateDamage'],
         },
     ],
+    "Odolwa's Remains": LIVING_REMAINS,
+    "Gyorg's Remains": LIVING_REMAINS,
+    "Goht's Remains": LIVING_REMAINS,
+    "Twinmold's Remains": LIVING_REMAINS,
     Snapper: [
         {
             actor: 'En_Kame',

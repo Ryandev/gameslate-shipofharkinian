@@ -1,8 +1,8 @@
-import { isPinHidden } from '@gameslate/sdk';
+import { isPinHidden, placePinMarked, type MapLandmark } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import mmPack from '../../../2ship2harkinian/pack.js';
 import { stateOf } from '../../../2ship2harkinian/fixtures/story.js';
-import { meantByStep, MM_ALSO_MEANT, mmStepPins } from './mm-step-pins.js';
+import { meantByStep, MM_ALSO_MEANT, MM_SENT_INTO, mmStepPins, wayBackUnmarked } from './mm-step-pins.js';
 import type { ActorSpawn } from './scene-commands.js';
 
 const SNOWBALL = 0x81dc;
@@ -55,5 +55,31 @@ describe('MM-206: a mark for a step whose place has no pin', () => {
         );
         const goals = Object.values(MM_ALSO_MEANT).flatMap(pins => Object.values(pins).map(g => `${g.locationId} ${g.pinId}`));
         expect([...goals, 'path_to_goron_village step_frozen_elder', 'clock_tower_rooftop step_first_song_of_time'].filter(g => !named.includes(g))).toEqual([]);
+    });
+});
+
+describe('MM-210: Next is never the door Link just came in by', () => {
+    const exit = (id: string, opensPlace: string): MapLandmark => ({ id, label: id, kind: 'exit', world: [0, 0, 0], opensPlace });
+
+    it.each(Object.entries(MM_SENT_INTO))('%s: the way back to %s opens by a tap and is not marked', (inside, outside) => {
+        const goal = { locationId: outside };
+        const [back, on] = wayBackUnmarked(inside, [exit('back', outside), exit('on', 'south_clock_town')]);
+        if (!back || !on) throw new Error('a pin is gone');
+        /* marked as it was */
+        expect(placePinMarked(exit('back', outside), goal, () => true)).toBe(true);
+        expect(placePinMarked(back, goal, () => true)).toBe(false);
+        expect([back.area, back.opensPlace, on.opensPlace]).toEqual([outside, undefined, 'south_clock_town']);
+    });
+
+    it('leaves every other place’s ways as they are', () => {
+        const pins = [exit('ex_1', 'the_moon')];
+        expect(wayBackUnmarked('termina_field', pins)).toEqual(pins);
+    });
+
+    it('marks the child at the far end of each trial', () => {
+        const trials = Object.keys(MM_SENT_INTO).filter(id => id.endsWith('_trial'));
+        expect(trials).toHaveLength(4);
+        for (const id of trials)
+            expect(Object.values(MM_ALSO_MEANT[id] ?? {})).toEqual([{ locationId: 'the_moon', pinId: 'act_r0_0' }]);
     });
 });

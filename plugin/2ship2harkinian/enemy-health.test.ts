@@ -69,10 +69,11 @@ const SET_IN_INIT: ReadonlyMap<number, string> = new Map([
     [0x0291, 'EnThiefbird_Init'],
 ]);
 
-const listedAs = (id: number, params: number, y = 0): ListedActor => ({
-    actor: { id: `${id}_${params}`, label: 'x', x: 0, y, z: 0, headingDeg: 0 },
+const listedAs = (id: number, params: number, flags = 0): ListedActor => ({
+    actor: { id: `${id}_${params}`, label: 'x', x: 0, y: 0, z: 0, headingDeg: 0 },
     id,
     params,
+    flags,
     at: 0n,
     bytes: new Bytes(new Uint8Array(1)),
 });
@@ -102,16 +103,20 @@ const FIGHTS: [string, number, { fought: number[]; parts: number[] }][] = [
     ['Gyorg', 0x012b, { fought: [0], parts: [35] }],
     ['the two Twinmolds', 0x012a, { fought: [0, 35], parts: [100, 200] }],
     ['Igos du Ikana and his two knights', 0x0115, { fought: [0, 35], parts: [100, 200, 201, 202] }],
-    [
-        'Majora, and the four remains beside the Mask',
-        0x012f,
-        { fought: [0, 10, 20, 30, 200, 201, 202, 203], parts: [11, 21, 100, 101, 150, 180] },
-    ],
+    ['Majora, the four remains not yet off the walls', 0x012f, { fought: [0, 10, 20, 30], parts: [11, 21, 100, 101, 150, 180, 200, 201, 202, 203] }],
 ];
 
 describe('MM-205: one mark for each thing a boss’s fight is with', () => {
     it.each(FIGHTS)('%s', (_, id, { fought, parts }) => {
         const listed = [...fought, ...parts].map(params => listedAs(id, params));
         expect(foughtOnly(listed, MM_FORMS).map(e => e.params)).toEqual(fought);
+    });
+
+    it('MM-211: Majora’s remains are marked once Link can aim at them, and no other part ever is', () => {
+        const AIMED_AT = 1;
+        const flying = [200, 201, 202, 203, 204, 199, 100, 21].map(params => listedAs(0x012f, params, AIMED_AT | 0x30));
+        expect(foughtOnly(flying, MM_FORMS).map(e => e.params)).toEqual([200, 201, 202, 203]);
+        const waiting = [200, 201, 202, 203].map(params => listedAs(0x012f, params, 0x30));
+        expect(foughtOnly(waiting, MM_FORMS)).toEqual([]);
     });
 });

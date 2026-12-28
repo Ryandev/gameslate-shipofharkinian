@@ -82,6 +82,7 @@ export const MM_N64_OFFSETS = {
     actor: {
         id: 0x00,
         room: 0x03,
+        flags: 0x04,
         params: 0x1c,
         worldPos: 0x24, // world.pos
         health: 0xb7, // colChkInfo.health

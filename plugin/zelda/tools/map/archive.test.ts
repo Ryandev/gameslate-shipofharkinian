@@ -60,7 +60,7 @@ import { renderToken } from '../token.js';
 import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon, type Portrait } from '../data/portraits.js';
 import { zeldaExtractor } from '../assets.js';
 import { KEPT_BACK, MM_TOWNS, OOT_TOWNS } from '../../../../tools/zelda-registry/door-places.js';
-import { MM_ALSO_MEANT } from './mm-step-pins.js';
+import { MM_ALSO_MEANT, MM_SENT_INTO } from './mm-step-pins.js';
 import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-files.js';
 import { doorSays, FOUNTAIN_HOLE, NAMED_OTHERWISE } from './door-names.js';
 import type { WayTo } from './exit-pins.js';
@@ -505,6 +505,16 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             ['mountain_village step_frozen_elder_day3'],
         ]);
     });
+
+    it('MM-210: a trial marks a Moon Child, and its way back is by area alone', () => {
+        for (const [id, pins] of Object.entries(MM_ALSO_MEANT).filter(([at]) => at.endsWith('_trial')))
+            for (const pinId of Object.keys(pins)) expect(pinsOf(maps(), id).find(p => p.id === pinId)?.label, id).toBe('Moon Child');
+        for (const [id, outside] of Object.entries(MM_SENT_INTO)) {
+            const ways = pinsOf(maps(), id).filter(p => p.kind === 'exit');
+            expect(ways.some(p => p.area === outside), id).toBe(true);
+            expect(ways.filter(p => p.opensPlace === outside), id).toEqual([]);
+        }
+    }, 300_000);
 
     it('MM-121: the pit in the twisted hallway drops Link back in it', () => {
         const pit = pinsOf(maps(), 'before_clock_town').find(p => p.id === 'ex_3');
@@ -1211,15 +1221,16 @@ const tablePlace = (game: ZeldaGame, entrance: number): string | undefined =>
 /* "wherever Link came from": a grotto, a fountain, a shop two towns share */
 const goesBack = (e: number, game: ZeldaGame): boolean => (game === 'mm' ? e === 0xffff : e >= 0x7ff9 && e <= 0x7fff);
 
-/* a way out that is part of an actor, which no exit list names (MM-181, MM-198) */
+/* a way out that is part of an actor, which no exit list names (MM-181, MM-198, MM-212) */
 const ACTOR_WAY: Readonly<Record<string, string>> = {
     woodfall: 'woodfall_temple',
     zora_cape: 'great_bay_temple',
     great_bay_temple: 'zora_cape',
     stone_tower: 'stone_tower_inverted',
     stone_tower_inverted: 'stone_tower',
+    deku_scrub_playground: 'north_clock_town',
 };
-const ACTOR_WAY_PINS = ['temple_way_in', 'turtle_way_out', 'tower_turns'];
+const ACTOR_WAY_PINS = ['temple_way_in', 'turtle_way_out', 'tower_turns', 'playground_way_out'];
 
 /* the village's own door to the windmill, whose place holds the grave too */
 const WINDMILL = 0x453;
@@ -1230,6 +1241,7 @@ function wayByTable(game: ZeldaGame, { entrance, from, grown }: { entrance: numb
     if (goesBack(entrance, game)) return { backTo: 'came-from' };
     if (place === from) return {};
     if (place === undefined) throw new Error(`entrance 0x${entrance.toString(16)} is in no table`);
+    if (game === 'mm' && MM_SENT_INTO[from] === place) return { area: place };
     const [parted, untold] =
         game === 'oot' ? [OOT_PARTED_PLACES, OOT_UNTOLD_PLACES] : [MM_PARTED_PLACES, MM_UNTOLD_PLACES];
     if (parted.has(place) || (game === 'oot' && (TEMPLE_HANDS.has(entrance) || entrance === WINDMILL))) return { area: place };
@@ -1264,9 +1276,12 @@ describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: every way out of %s says
                 /* a hole in the ground leads to a grotto, one id for many; the Moon's
                  * portals name their exit in the actor, not in the pin's id */
                 if (index === undefined) {
-                    const place = pin.id.startsWith('portal_')
-                        ? 'the_moon'
-                        : ACTOR_WAY_PINS.includes(pin.id)
+                    if (pin.id.startsWith('portal_')) {
+                        /* MM-210: by its area alone, so it is never marked as the way to Next */
+                        if (pin.area !== 'the_moon' || pin.opensPlace !== undefined) wrong.push(`${at}: ${pin.opensPlace}`);
+                        continue;
+                    }
+                    const place = ACTOR_WAY_PINS.includes(pin.id)
                           ? ACTOR_WAY[spec.id]
                           : pin.label === 'Hole to a fairy fountain'
                             ? 'fairys_fountain'
@@ -1413,7 +1428,7 @@ describe('OOT-188: a potion shop', () => {
     });
 });
 
-describe('MM-181, MM-198: the ways out that are part of an actor', () => {
+describe('MM-181, MM-198, MM-212: the ways out that are part of an actor', () => {
     it.skipIf(!ARCHIVES.mm).each(Object.entries(ACTOR_WAY))('%s has one, to %s', { timeout: 300_000 }, (id, to) => {
         const ways = pinsOf(buildAll('mm'), id).filter(p => ACTOR_WAY_PINS.includes(p.id));
         expect(ways.map(p => p.opensPlace)).toEqual([to]);

@@ -10,6 +10,9 @@ const REDEAD =
 const PIRATE_LEADER =
     'Not a fight: if she sees you on her level you are thrown out, Stone Mask or not. From high above, shoot the beehive with an arrow and the bees chase her off.';
 
+const LIVING_REMAINS =
+    'It flies about and shoots at you. Your sword, Zora fins or arrows hurt it, and fire, ice or light arrows twice as much. The hookshot pulls it to you.';
+
 export const MM_FOE_TIPS: Readonly<Record<string, string>> = {
     Gekko: 'Arrows, your sword or a Goron punch hurt it. If it rides a Snapper, flip that with a bomb or a ground pound, then shoot Gekko while it clings to the wall.',
     Octorok:
@@ -88,6 +91,10 @@ export const MM_FOE_TIPS: Readonly<Record<string, string>> = {
     'Bio Deku Baba':
         'Cut it down by hitting the lily pad it hangs from with arrows, the hookshot or Zora fins. A Deku Nut stuns the walking head; then use your sword.',
     Majora: 'Its face is hard: hit the back to stun it, then the back again. In its last form arrows and fins only stun it, so finish with your sword or a bomb.',
+    "Odolwa's Remains": LIVING_REMAINS,
+    "Gyorg's Remains": LIVING_REMAINS,
+    "Goht's Remains": LIVING_REMAINS,
+    "Twinmold's Remains": LIVING_REMAINS,
     Snapper:
         'Its shell stops everything. Flip it with a bomb or a Goron ground pound, then hit the soft side. A launch from the Deku Flower under it finishes it at once.',
     Chuchu: 'Your sword, arrows or a bomb beat it. A Goron punch or a Deku bubble only bounces off, and the hookshot only pulls it to you.',

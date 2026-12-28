@@ -12,6 +12,7 @@
  */
 import { NOT_FOUGHT, type FormOf, type FormRule, type HealthRule } from '../zelda/enemy-health.js';
 import type { ListedActor } from '../zelda/live.js';
+import { MAJORA_REMAINS } from './actors.js';
 
 /** Where 2Ship keeps what only some enemies need. */
 export interface MmEnemyFields {
@@ -69,10 +70,11 @@ const RECORDED_ENEMIES: ReadonlySet<number> = new Set([
     0x0291, // Takkuri
 ]);
 
-/* Majora's Mask, Incarnation and Wrath, and what it is for a frame before the Mask (0); the four remains that fight beside the first are from 200 */
+/* Majora's Mask, Incarnation and Wrath, and what it is for a frame before the Mask (0); the four remains that fight beside the first are MAJORA_REMAINS */
 const MAJORA_FORMS: ReadonlySet<number> = new Set([0, 10, 20, 30]);
-const MAJORA_REMAINS = { first: 200, last: 203 };
-/* (2Ship notes the remains' 5 itself, before their intro has set it) */
+/* ACTOR_FLAG_ATTENTION_ENABLED: Link can aim at it. The remains come in with the Mask and hang on the walls without it, get
+ * it as they fly off to join him (Boss07_Remains_Move) and lose it once beaten. 2Ship notes their 5 itself */
+const CAN_BE_AIMED_AT = 1;
 
 /* actors that are also other things (a boss's insects and shots, a Poe's fires): which params are
  * the ones fought, as each one's own Init tells them apart. This decides the mark as well as the bar. */
@@ -96,11 +98,10 @@ export const MM_FORMS: ReadonlyMap<number, FormRule> = new Map<number, FormRule>
     ],
     [
         0x012f,
-        ({ params }) => {
+        ({ params, flags }) => {
             if (MAJORA_FORMS.has(params)) return BOSS;
-            return params >= MAJORA_REMAINS.first && params <= MAJORA_REMAINS.last
-                ? ONE_OF_SEVERAL
-                : NOT_FOUGHT;
+            const joined = MAJORA_REMAINS.has(params) && ((flags ?? 0) & CAN_BE_AIMED_AT) !== 0;
+            return joined ? ONE_OF_SEVERAL : NOT_FOUGHT;
         },
     ],
     [0x01dd, () => BOSS], // Goht

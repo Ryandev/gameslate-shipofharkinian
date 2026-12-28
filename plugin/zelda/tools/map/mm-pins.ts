@@ -267,18 +267,20 @@ interface ActorWay {
 }
 /*
  * The ways out that are part of an actor, not of the place's own ground: Woodfall Temple rises from the lake with its
- * doors, a turtle carries Link to Great Bay Temple and back, and the Stone Tower turns over (z_dm_char01.c,
- * z_dm_char08.c, z_obj_lightswitch.c and z_obj_wturn.c, 2 Ship 2 Harkinian 4.0.2).
+ * doors, a turtle carries Link to Great Bay Temple and back, the Stone Tower turns over, and light at the end of the Deku
+ * Scrubs' playground lifts him out (z_dm_char01.c, z_dm_char08.c, z_obj_lightswitch.c, z_obj_wturn.c and
+ * z_en_warp_tag.c, 2 Ship 2 Harkinian 4.0.2).
  */
 const ACTOR_WAYS: ReadonlyMap<string, ActorWay> = new Map([
     ['woodfall', { id: 'temple_way_in', actor: 0x0193, params: 2, label: 'Exit to Woodfall Temple', opensPlace: 'woodfall_temple' }],
     ['zora_cape', { id: 'temple_way_in', actor: TURTLE, params: 0, label: 'Exit to Great Bay Temple', opensPlace: 'great_bay_temple' }],
     ['great_bay_temple', { id: 'turtle_way_out', actor: TURTLE, params: 0, label: 'Exit to Zora Cape', opensPlace: 'zora_cape' }],
+    ['deku_scrub_playground', { id: 'playground_way_out', actor: 0x0116, params: 0x83c0, label: 'Exit to North Clock Town', opensPlace: 'north_clock_town' }],
     ['stone_tower', { ...TOWER_EMBLEM, label: 'Exit to Stone Tower (Inverted)', opensPlace: 'stone_tower_inverted' }],
     ['stone_tower_inverted', { ...TOWER_EMBLEM, label: 'Exit to Stone Tower', opensPlace: 'stone_tower' }],
 ]);
 
-/** The way out of a place that no exit of its ground marks (MM-181, MM-198): where the actor that has it is. */
+/** The way out of a place that no exit of its ground marks (MM-181, MM-198, MM-212): where the actor that has it is. */
 export function mmActorWayPins(placeId: string, actors: ReadonlyMap<number, readonly ActorSpawn[]>): MapLandmark[] {
     const way = ACTOR_WAYS.get(placeId);
     if (!way) return [];

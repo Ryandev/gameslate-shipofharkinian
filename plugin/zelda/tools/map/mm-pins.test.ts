@@ -180,6 +180,11 @@ describe('MM-181, MM-198: the ways out that no exit marks', () => {
             { id: 'turtle_way_out', label: 'Exit to Zora Cape', opensPlace: 'zora_cape', world: [10, -20, 30], kind: 'exit', spoilerFree: true, cell: 'room-13' },
         ]));
 
+    it('MM-212: and the light the Deku Scrubs’ playground is left by, no other of its kind', () =>
+        expect(mmActorWayPins('deku_scrub_playground', new Map([[0, [at(0x0116, 0x03c1), at(0x0116, 0x83c0)]]]))).toMatchObject([
+            { id: 'playground_way_out', label: 'Exit to North Clock Town', opensPlace: 'north_clock_town', kind: 'exit' },
+        ]));
+
     it.each([
         ['stone_tower', 'stone_tower_inverted', 'Exit to Stone Tower (Inverted)'],
         ['stone_tower_inverted', 'stone_tower', 'Exit to Stone Tower'],

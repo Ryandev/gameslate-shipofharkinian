@@ -494,7 +494,7 @@
   _(the lead, 2026-12-28, from a play test: in the field, South Clock Town's gate was marked)_
 - **MM-205** The Map marks one thing for each thing the player fights, as OOT-200: Gyorg is one mark and his seaweed none; Twinmold's
   two worms are two, and neither their tails nor the actor that runs the fight; Odolwa's insects, Majora's shots and Igos du Ikana's head
-  are none, while his two knights and Majora's four remains, each beaten by itself, have a mark each.
+  are none, while his two knights and Majora's four remains, each beaten by itself, have a mark each (the remains once they fight, MM-211).
   _(the lead, 2026-12-28, from a play test: Gyorg's fight showed five more of him and Twinmold's showed five worms)_
 - **MM-206** Every step of the main story has a place, with nothing left out: the pirates' four eggs, each marked until it is
   bottled; the Clock Tower's rooftop for the first Song of Time; Kotake, the Goron Elder and the wounded Zora, wherever each is that day. A step
@@ -510,3 +510,11 @@
   Goron and an empty bottle, and that the water is cold after a minute. It stands after the child, not straight after the mask, because of that minute. It
   comes back if the water cools, and never once the song is begun. A step ticked by walking in asks for nothing more there: the next one does.
   _(the maintainer, 2026-12-28, from a play: "I got stuck figuring out where the hot spring water was under the grave, no hint in game or mabel")_
+- **MM-210** Next is never the door Link just came in by. In the Moon's four trials the Moon Child at the far end is marked for "Speak to the lone child",
+  and the way back to the Moon is not; in the Fisherman's hut, which a step on Great Bay Coast sends Link into, the way back is not marked either. A tap on
+  each still opens the map outside. In the Zora trial, one room, the live child stands in for its pin, so nothing may be marked.
+  _(the lead, 2026-12-28, from a play test: each trial began with "Next: Exit to The Moon" beside Link)_
+- **MM-211** The four remains in the last fight are called by their own names, each with its own picture and tip, and are on the Map only from when they fly
+  off the walls to join Majora until each is beaten. _(the lead, 2026-12-28, from a play test: four more "Majora" sat on Link as the fight began)_
+- **MM-212** The Deku Scrub Playground has a way out on its map, to North Clock Town, at the light that lifts Link out: an actor has it, not the ground.
+  _(the lead, 2026-12-28, from a play test: the door in opened the map, and nothing led back)_

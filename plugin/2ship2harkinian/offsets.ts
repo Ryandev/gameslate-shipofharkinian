@@ -70,6 +70,7 @@ export const TWOSHIP_OFFSETS_4_0_2 = {
     actor: {
         id: 0x00,
         room: 0x03,
+        flags: 0x04,
         params: 0x1c,
         worldPos: 0x24,
         health: 0xcb,

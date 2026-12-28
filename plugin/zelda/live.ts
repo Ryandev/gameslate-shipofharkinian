@@ -81,6 +81,8 @@ export interface ActorLayout {
     platform: Platform;
     id: number;
     room: number;
+    /** Actor.flags, for a game whose forms (`FormRule`) are told by them */
+    flags?: number;
     params: number;
     worldPos: number;
     shapeRotY: number;
@@ -185,6 +187,8 @@ export interface ListedActor {
     actor: PlacedActor;
     id: number;
     params: number;
+    /** its Actor.flags, where the layout has them */
+    flags?: number;
     at: bigint;
     bytes: Bytes;
 }
@@ -207,7 +211,8 @@ function readListedActor(
     const actor = actorFromBytes(buf, layout, label, `${walk.idPrefix}${at.toString(16)}`);
     const raw = { label, x: f.f32(layout.worldPos + 0), z: f.f32(layout.worldPos + 8) };
     const keep = actor && !walk.isDuplicate(raw, kept);
-    return { listed: keep ? { actor, id, params, at, bytes: buf } : null, next };
+    const flags = layout.flags === undefined ? {} : { flags: f.u32(layout.flags) };
+    return { listed: keep ? { actor, id, params, ...flags, at, bytes: buf } : null, next };
 }
 
 /* Follows each list's `next` chain from PlayState's actor list heads, sharing one visited set. */

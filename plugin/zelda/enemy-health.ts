@@ -92,7 +92,7 @@ export const NOT_FOUGHT = Symbol('not fought');
 /** What one actor of an id that is several things is: its rule, null for one fought with no count of
  * its health to show, or not fought at all. */
 export type FormRule = (enemy: FormOf) => HealthRule | null | typeof NOT_FOUGHT;
-export type FormOf = Pick<ListedActor, 'params'> & { actor: Pick<ListedActor['actor'], 'y'> };
+export type FormOf = Pick<ListedActor, 'params' | 'flags'> & { actor: Pick<ListedActor['actor'], 'y'> };
 
 /** The live actors the player fights, by the same forms that decide their bars. */
 export const foughtOnly = (

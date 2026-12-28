@@ -1,6 +1,14 @@
 import type { ActorLabel } from '../zelda/live.js';
 import { labelActor, mmKeeseLabel } from '../zelda/live.js';
 
+/** Boss_07's forms that are the bosses' remains, by params (MajoraRemainsType, z_boss_07.h), as the pack calls the items. */
+export const MAJORA_REMAINS: ReadonlyMap<number, string> = new Map([
+    [200, "Odolwa's Remains"],
+    [201, "Gyorg's Remains"],
+    [202, "Goht's Remains"],
+    [203, "Twinmold's Remains"],
+]);
+
 /* Live enemy labels by actor id; a function picks the variant from the actor's params. */
 const MM_ENEMY_LABELS: ReadonlyMap<number, ActorLabel> = new Map<number, ActorLabel>([
     [0x0007, 'Gekko'],
@@ -45,7 +53,7 @@ const MM_ENEMY_LABELS: ReadonlyMap<number, ActorLabel> = new Map<number, ActorLa
     [0x012b, 'Gyorg'],
     [0x012c, 'Wart'],
     [0x012d, 'Bio Deku Baba'],
-    [0x012f, 'Majora'],
+    [0x012f, params => MAJORA_REMAINS.get(params) ?? 'Majora'],
     [0x0144, 'Snapper'],
     [0x01ba, 'Snapper'],
     [0x014a, 'Chuchu'],

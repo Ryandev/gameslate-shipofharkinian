@@ -40,6 +40,9 @@ function picturedIn(portraits: Readonly<Record<string, Portrait>>) {
 const asPictured = picturedIn(MM_PORTRAITS);
 const asPicturedOot = picturedIn(OOT_PORTRAITS);
 
+/** One of the bosses' remains, which fights beside Majora: a list of its own (Boss07_Remains_Draw). */
+const livingRemains = (list: string): ActorObject => ['object_boss07', null, { lists: [list] }];
+
 /* En_Ge3, gGerudoRedHandOnHipWaitAnim: no veil and no swords (EnGe3_OverrideLimbDraw) */
 const AVEIL: ActorObject = [
     'object_geldb',
@@ -255,6 +258,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     gibdo: ['object_rd', null, { skel: 'gGibdoSkel', anim: FACE_UP }],
     gilded_chest: ['object_box', 'gilded'],
     goht: ['object_boss_hakugin', null],
+    gohts_remains: livingRemains('gBossMaskGohtDL'),
     /* EnDeath_Draw */
     gomess: ['object_death', null, { colours: { base: { env: [30, 30, 0] } } }],
     /* object_gm holds no model: En_Gm loads object_in2 */
@@ -269,6 +273,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     guay: ['object_crow', null],
     guru_guru: asPictured('guru_guru'),
     gyorg: ['object_boss03', null, { skel: 'gGyorgSkel' }],
+    gyorgs_remains: livingRemains('gBossMaskGyorgDL'),
     happy_mask_salesman: asPictured('happy_mask_salesman'),
     /* masked, as in the temples: the woods' three wear none (EnPp_OverrideLimbDraw) */
     hiploop: ['object_pp', null, { skel: 'gHiploopSkel' }],
@@ -390,6 +395,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     octorok: ['object_okuta', null],
     /* not his moths' */
     odolwa: ['object_boss01', null, { skel: 'gOdolwaSkel', anim: 'gOdolwaReadyAnim' }],
+    odolwas_remains: livingRemains('gBossMaskOdolwaDL'),
     /* EnPamera_Draw: segment 9 her nose, 0x0a her mouth */
     pamela: [
         'object_pamera',
@@ -480,6 +486,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         },
     ],
     twinmold: ['object_boss02', null, { skel: 'gTwinmoldHeadSkel', anim: 'gTwinmoldHeadFlyAnim' }],
+    twinmolds_remains: livingRemains('gBossMaskTwinmoldDL'),
     /* En_Baisen: the captain has a model of his own, not his guards' */
     viscen: ['object_bai', null, { anim: 'object_bai_Anim_0011C0' }],
     wallmaster: ['object_wallmaster', null],

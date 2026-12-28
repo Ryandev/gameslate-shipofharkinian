@@ -49,6 +49,9 @@ interface SceneFlagWords {
 /** a temple's scene in place of South Clock Town, with its small-key byte */
 type Dungeon = { sceneId: number; slot: number; keysByte: number };
 
+/* ACTOR_FLAG_ATTENTION_ENABLED (z64actor.h) */
+const AIMED_AT = 1;
+
 /** A live enemy: its health as the actor holds it, and as 2Ship noted it when it was set up. */
 interface TestEnemy {
     id: number;
@@ -57,6 +60,8 @@ interface TestEnemy {
     noted?: number;
     hint?: number;
     undrawn?: true;
+    /** Actor.flags */
+    flags?: number;
 }
 
 /** A memory with the save, a PlayState and Link written at a build's offsets. */
@@ -167,6 +172,7 @@ function memoryOf(build: {
         ptr(enemyLink, actor);
         v.setInt16(at(actor) + a.id, e.id, le);
         v.setUint16(at(actor) + a.params, e.params ?? 0, le);
+        v.setUint32(at(actor) + a.flags, e.flags ?? 0, le);
         v.setFloat32(at(actor) + a.worldPos, 10 * i, le);
         ptr(actor + a.update, build.play);
         ram[at(actor) + a.health] = e.left;
@@ -618,7 +624,7 @@ describe('MM-35, MM-36: enemies’ health', () => {
             healthOf([
                 { id: 0x01e6, params: 4, left: 1, noted: 2 }, // an Eeno's snowball
                 { id: 0x01e9, params: 8, left: 1, noted: 3 }, // a dead Hiploop's piece
-                { id: 0x012f, params: 201, left: 3, noted: 5, undrawn: true }, // a beaten remains
+                { id: 0x012f, params: 201, left: 3, noted: 5, flags: AIMED_AT, undrawn: true }, // a beaten remains
                 { id: 0x0115, params: 35, left: 0, noted: 6 }, // a beaten knight of Igos's
                 { id: 0x0208, params: 3, left: 4, noted: 10 }, // a Big Poe's fire
                 { id: 0x012d, params: 2, left: 1, noted: 2 }, // a lily pad with no head left
@@ -675,17 +681,21 @@ describe('MM-35, MM-36: enemies’ health', () => {
             [0x028f, 0],
             [0x012f, 200],
             [0x012f, 203],
-        ].map(([id = 0, params = 0]) => ({ id, params, left: 1, noted: 5 }));
+        ].map(([id = 0, params = 0]) => ({ id, params, left: 1, noted: 5, flags: AIMED_AT }));
         const read = healthOf(hurt, 'bossActorFirst');
         expect(read?.map(({ health, boss }) => ({ health, boss }))).toEqual(
             hurt.map(() => ({ health: { left: 1, full: 5 } })),
         );
-        /* 8 left while their intro plays, of the 5 2Ship notes: not yet the fight's count */
-        expect(
-            healthOf([200, 201].map((params, i) => ({ id: 0x012f, params, left: i ? 5 : 8, noted: 5 })), 'bossActorFirst')?.map(
-                e => e.health,
-            ),
-        ).toEqual([{ left: 8 }, { left: 5, full: 5 }]);
+    });
+
+    it('MM-211: the four remains come in with Majora unmarked, and join him under their own names', () => {
+        const fight = (flags: number) => [
+            { id: 0x012f, params: 10, left: 9, noted: 14, flags: AIMED_AT },
+            ...[200, 201, 202, 203].map(params => ({ id: 0x012f, params, left: 5, noted: 5, flags })),
+        ];
+        const seen = (flags: number) => healthOf(fight(flags), 'bossActorFirst')?.map(e => e.label);
+        expect(seen(0x30)).toEqual(['Majora']);
+        expect(seen(0x30 | AIMED_AT)).toEqual(['Majora', "Odolwa's Remains", "Gyorg's Remains", "Goht's Remains", "Twinmold's Remains"]);
     });
 
     it('drops the sample when any address the health is read from can’t be', () => {
@@ -718,6 +728,16 @@ describe('MM-35, MM-36: enemies’ health', () => {
             ],
         });
         expect(mmN64Plugin.createSession(memory)?.poll()?.enemies?.map(e => e.label)).toEqual(['Gyorg']);
+    });
+
+    it('MM-211: on the cartridge too the remains wait unmarked until they fly', () => {
+        const seen = (flags: number) =>
+            mmN64Plugin
+                .createSession(n64(MM_N64_SYMBOLS.Play_Main, undefined, undefined, undefined, { head: 'bossActorFirst', list: [{ id: 0x012f, params: 202, left: 5, flags }] }))
+                ?.poll()
+                ?.enemies?.map(e => e.label);
+        expect(seen(0x30)).toEqual([]);
+        expect(seen(0x30 | AIMED_AT)).toEqual(["Goht's Remains"]);
     });
 
     it('none on the N64 cartridge, which notes no full health', () => {

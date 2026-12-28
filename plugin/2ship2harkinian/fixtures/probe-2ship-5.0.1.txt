@@ -61,6 +61,7 @@ play_pauseDebug 97002
 play_curRoomNum 107368
 actor_id 0
 actor_room 3
+actor_flags 4
 actor_params 28
 actor_worldPos 36
 actor_health 203

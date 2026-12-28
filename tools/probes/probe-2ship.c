@@ -88,6 +88,7 @@ PS(curRoomNum, roomCtx.curRoom.num);
 
 AC(id, id);
 AC(room, room);
+AC(flags, flags);
 AC(params, params);
 AC(worldPos, world.pos);
 AC(health, colChkInfo.health);

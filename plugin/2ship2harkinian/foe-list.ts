@@ -193,6 +193,8 @@ const IGOS_MET: Condition = {
     any: [{ at: 'igos_du_ikanas_lair' }, { all: [AS_MADE, { has: 'song_elegy' }] }],
 };
 
+const REMAINS_LEFT_OUT = 'beside Majora alone, whose own entry is the fight’s';
+
 export const MM_FOE_LIST: FoeList = {
     areas: AREAS,
     ignored: new Set(),
@@ -214,6 +216,10 @@ export const MM_FOE_LIST: FoeList = {
         'ReDead / Gibdo': 'the Map’s name for one whose mask is on, listed as each of the two',
         'Pirate Leader': 'Aviel, listed by her name',
         Shabom: 'nowhere in the game, though its code is',
+        "Odolwa's Remains": REMAINS_LEFT_OUT,
+        "Gyorg's Remains": REMAINS_LEFT_OUT,
+        "Goht's Remains": REMAINS_LEFT_OUT,
+        "Twinmold's Remains": REMAINS_LEFT_OUT,
     },
 };
 
