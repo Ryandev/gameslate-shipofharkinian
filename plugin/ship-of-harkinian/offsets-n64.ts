@@ -17,6 +17,7 @@ export const OOT_N64_SYMBOLS = {
 /* Named as in SoH's table (offsets.ts) so one reader serves both; decomp names noted where they differ. */
 export const OOT_N64_OFFSETS = {
     save: {
+        entranceIndex: 0x00,
         linkAge: 0x04,
         newf: 0x1c,
         healthCapacity: 0x2e,

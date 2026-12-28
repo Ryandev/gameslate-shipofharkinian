@@ -27,6 +27,7 @@ import {
 import { WORLD_MAP_READ_FLAG } from '../zelda/live.js';
 import { BEATEN_SET, FOES_COUNTED_FLAG, WORLD_AREAS_SET } from './foe-records.js';
 import { BOSS_DUNGEONS, findDungeonScene, HEART_CONTAINER_FLAG, HEARTS_AT_THE_START, lairScene } from './dungeons.js';
+import { escapeFlags } from './escape.js';
 import { OOT_ITEM_IDS, OOT_QUEST_BITS, OOT_SCENE_IDS, OOT_USED_UP } from './ids.js';
 import { inHand } from '../zelda/in-hand.js';
 
@@ -37,6 +38,8 @@ export interface SohRawSnapshot {
     gameMode: number;
     hasValidSave: boolean;
     questId: number;
+    /** gSaveContext.entranceIndex, the way Link last came in by; an older wrapper doesn't send it */
+    entranceIndex?: number;
     linkAge: number;
     sceneNum: number;
     roomId: number | undefined;
@@ -242,6 +245,7 @@ function flagsFor(snap: SohRawSnapshot, items: Set<string>): Record<string, bool
     const isChild = snap.linkAge === LINK_AGE_CHILD;
     const ev = (flagHex: number): boolean => checkEventBit(snap.eventChkInf, flagHex);
     return {
+        ...escapeFlags(OOT_SCENE_IDS[snap.sceneNum], snap.entranceIndex),
         is_child: isChild,
         is_adult: !isChild,
         age_child: isChild,

@@ -595,6 +595,9 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     title: 'Escape with Zelda',
                     text: 'You have three minutes. Only Zelda can open the gates, so don’t lose her. Where fire traps her, the two Stalfos must go down close together.',
                     done: { any: [{ at: 'ganon_boss' }, GANON_BEATEN] },
+                    /* the first way down; the one on each leg after it is marked with it (OOT-203) */
+                    locationId: 'ganons_tower_exterior',
+                    pinId: 'ex_1',
                 },
                 {
                     id: 'ganon',

@@ -1,4 +1,5 @@
 import type { Condition, MapLandmark } from '@gameslate/sdk';
+import { escapeDoor, type EscapeDoor } from '../../../ship-of-harkinian/escape.js';
 import { TIME_SKIPPED } from '../../../ship-of-harkinian/catalogue/reveals.js';
 import { ootCollectedBy } from '../../live.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';
@@ -101,6 +102,11 @@ export const ENTRANCES: Readonly<Record<string, readonly number[]>> = {
     lon_lon_stable: [0x2f9],
     /* the castle, or what stands there when Link is grown: the entrance is the same */
     hyrule_castle: [0x138, 0x23d],
+    /* the climb down as the tower falls, and what waits below: `escapeDoor` says which way each goes */
+    ganons_tower_exterior: [0x1c9, 0x32c, 0x330, 0x334, 0x4ba, 0x51c, 0x524],
+    ganons_castle_collapse: [0x56c],
+    ganons_tower_collapse: [0x134, 0x179, 0x1b5, 0x256, 0x3dc, 0x3e0, 0x3e4, 0x4b6],
+    ganon_boss: [0x517],
 };
 
 /* The doors not named as the map they open (OOT-202): each says which part of it, or keeps a boss or the end back. */
@@ -112,11 +118,6 @@ export const NAMED_ENTRANCES: ReadonlyMap<number, string> = new Map([
     ...[0x40f, 0x40b, 0x301, 0x00c, 0x305, 0x417, 0x08d, 0x413, 0x41f].map(
         (e): [number, string] => [e, 'the boss'],
     ),
-    /* the climb down as the tower falls, and what waits below: it is one way */
-    ...[
-        0x1c9, 0x32c, 0x330, 0x334, 0x4ba, 0x51c, 0x524, 0x56c, 0x134, 0x179, 0x1b5, 0x256, 0x3dc,
-        0x3e0, 0x3e4, 0x4b6, 0x517,
-    ].map((e): [number, string] => [e, 'the next part']),
 ]);
 
 /* the place each of those leads to, as ENTRANCES files the rest */
@@ -132,10 +133,6 @@ export const NAMED_ENTRANCE_PLACES: Readonly<Record<string, readonly number[]>> 
     spirit_temple_boss: [0x08d],
     shadow_temple_boss: [0x413],
     ganondorf_boss: [0x41f],
-    ganons_tower_exterior: [0x1c9, 0x32c, 0x330, 0x334, 0x4ba, 0x51c, 0x524],
-    ganons_castle_collapse: [0x56c],
-    ganons_tower_collapse: [0x134, 0x179, 0x1b5, 0x256, 0x3dc, 0x3e0, 0x3e4, 0x4b6],
-    ganon_boss: [0x517],
 };
 
 /* named only once Link has grown up, as their chapters are (OOT-20, OOT-25) */
@@ -154,6 +151,8 @@ const ADULT_PLACES: ReadonlySet<string> = new Set([
 const DYNAMIC_ENTRANCE_FIRST = 0x7ff9;
 const DYNAMIC_ENTRANCE_LAST = 0x7fff;
 
+const goesBack = (entrance: number): boolean => entrance >= DYNAMIC_ENTRANCE_FIRST && entrance <= DYNAMIC_ENTRANCE_LAST;
+
 const PLACE_NAMES = new Map(OOT_SCENES.map(s => [s.id, s.name]));
 const PLACE_OF = new Map(
     Object.entries(ENTRANCES).flatMap(([id, entrances]) => entrances.map(e => [e, id] as const)),
@@ -167,7 +166,6 @@ export const OOT_PARTED_PLACES: ReadonlySet<string> = new Set(['great_fairys_fou
 export const OOT_UNTOLD_PLACES: ReadonlySet<string> = new Set([
     'lon_lon_buildings',
     'windmill_dampes_grave',
-    'ganons_tower_collapse',
 ]);
 /* the village has one way into that place, the windmill, and it lights; the grave's is on the floor below */
 const WINDMILL = 0x453;
@@ -192,18 +190,30 @@ const LEADS_TO = new Map(
 
 /** The place a tap on an exit of `from` opens, by the game's entrance table (OOT-162). */
 export function ootWayTo(entrance: number, from: string): WayTo {
+    if (goesBack(entrance)) return { backTo: 'came-from' };
     const place = LEADS_TO.get(entrance);
-    /* undefined goes back wherever Link came from */
     if (place === undefined || place === from) return {};
     if (OOT_PARTED_PLACES.has(place) || TEMPLE_HANDS.has(entrance) || entrance === WINDMILL) return { area: place };
     if (OOT_UNTOLD_PLACES.has(place)) return {};
     return { opensPlace: place === CASTLE && ONLY_GROWN.has(from) ? CASTLE_IN_RUINS : place };
 }
 
+const ESCAPE_LABELS: Readonly<Record<EscapeDoor['way'], string>> = { down: 'Way down', 'back up': 'Way back up', out: 'Way out' };
+/* the step's own pin is the first leg's way down */
+const ESCAPE_STEP = { locationId: 'ganons_tower_exterior', pinId: 'ex_1', always: true } as const;
+
+/** A door of the falling tower says which way it goes, and is there only on its own leg (OOT-203). */
+const escapeName = ({ way, leg, hiddenWhen }: EscapeDoor): ExitName => ({
+    label: ESCAPE_LABELS[way],
+    hiddenWhen,
+    ...(way === 'back up' || leg === 0 ? {} : { goal: ESCAPE_STEP }),
+});
+
 /** What an exit leading to this entrance is called. */
 export function ootExitName(entrance: number, from = ''): ExitName {
-    if (entrance >= DYNAMIC_ENTRANCE_FIRST && entrance <= DYNAMIC_ENTRANCE_LAST)
-        return { label: 'Exit (back the way you came)' };
+    if (goesBack(entrance)) return { label: 'Exit (back the way you came)' };
+    const falling = escapeDoor(entrance);
+    if (falling) return escapeName(falling);
     const named = NAMED_ENTRANCES.get(entrance);
     if (named !== undefined) return { label: `Exit to ${named}` };
     const filed = PLACE_OF.get(entrance);

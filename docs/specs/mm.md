@@ -504,3 +504,4 @@
   Milk Bar, Marine Research Lab, Tourist Information). A door that says less or more is listed with why, by a test over every way out: a boss's, which
   never names him; one to a part of a map (Kafei's Hideout); one of several ways in (Stock Pot Inn (Upstairs)). Two places that share
   one card keep names of their own (Dampé's House, Throne Room of Ikana). _(the lead, 2026-12-28, from a play test: "Ghost Hut" opened "Spirit House")_
+- **MM-208** As OOT-204: the grottos' way out leads back by a tap to the map the player tapped in from. _(with OOT-204, 2026-12-28)_

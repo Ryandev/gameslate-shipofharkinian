@@ -177,7 +177,7 @@ export function mmExitLabel(entrance: number): string {
 
 /** The place a tap on an exit opens, by the game's entrance table (MM-163). */
 export function mmWayTo(entrance: number): WayTo {
-    if (entrance === ENTRANCE_RETURN) return {};
+    if (entrance === ENTRANCE_RETURN) return { backTo: 'came-from' };
     const place = MM_ENTRANCE_PLACES[entrance >>> 9];
     if (!place) throw new Error(`entrance 0x${entrance.toString(16)} leads to no scene`);
     if (MM_UNTOLD_PLACES.has(place)) return {};

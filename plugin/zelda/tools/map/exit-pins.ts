@@ -9,12 +9,13 @@ import type { TransitionActor } from './scene-commands.js';
 /**
  * The place whose map a tap on a way out opens (our id, by the game's own tables), or neither where it opens none.
  * `opensPlace` also says this is the way to anything in there, so the app marks it while Next is. `area` says only
- * where it goes, for a door that may not reach the part Next is in.
+ * where it goes, for a door that may not reach the part Next is in. `backTo` is a way out to wherever Link came in from,
+ * which the game keeps no place for: a tap goes back to the map the player tapped in from (OOT-204, MM-208).
  */
-export type WayTo = Pick<MapLandmark, 'opensPlace' | 'area'>;
+export type WayTo = Pick<MapLandmark, 'opensPlace' | 'area' | 'backTo'>;
 
 /** What an exit is called, when that's safe to say (absent: from the start), and when it's not there. */
-export interface ExitName extends WayTo, Pick<MapLandmark, 'revealWhen' | 'hiddenWhen'> {
+export interface ExitName extends WayTo, Pick<MapLandmark, 'revealWhen' | 'hiddenWhen' | 'goal'> {
     label: string;
     /** it leads back into the place itself, where two ways side by side lead apart: a tunnel's two mouths */
     within?: true;

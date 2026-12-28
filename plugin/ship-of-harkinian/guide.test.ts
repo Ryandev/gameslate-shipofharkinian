@@ -244,7 +244,6 @@ describe('OOT-104: the Map names a way out to a place the open step names', () =
 const NO_PIN: Record<string, string> = {
     lullaby: 'Impa comes to Link, by herself',
     goron_tunic: 'the last Goron in the city rolls round it, and never stands where he starts',
-    escape: 'a run down the whole tower behind Zelda, who shows the way',
 };
 
 describe('OOT-133, OOT-201: a step names what the player goes to', () => {

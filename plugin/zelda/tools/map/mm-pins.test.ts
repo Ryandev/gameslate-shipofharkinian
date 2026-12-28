@@ -200,14 +200,14 @@ describe('MM-181, MM-198: the ways out that no exit marks', () => {
 });
 
 describe('MM-163: where a way out leads', () => {
+    it('MM-208: back to the map the player tapped in from, where the game keeps no place', () => expect(mmWayTo(0xffff)).toEqual({ backTo: 'came-from' }));
+
     const entrance = (scene: number, spawn: number) => (scene << 9) | (spawn << 4);
 
     it.each([
         [entrance(0x6c, 3), 'south_clock_town'],
         [entrance(0x5e, 1), 'stock_pot_inn'],
         [entrance(0x1c, 0), 'odolwas_lair'],
-        /* back wherever Link came from */
-        [0xffff, undefined],
         /* a grotto, the ranch's house or barn, one of the Zoras' rooms: the map wouldn't say which */
         [entrance(0x0a, 16), undefined],
         [entrance(0x03, 1), undefined],

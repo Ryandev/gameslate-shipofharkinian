@@ -8,6 +8,7 @@ export const doorSays = (label: string): string => label.replace(/^(?:Exit|Hole)
 
 const KEPT_BACK = 'the way in never names who or what waits there';
 const PART_OF_IT = 'names the part of that map it leads to';
+const WHICH_WAY = 'with three minutes to get out, the way on matters and the name doesn’t';
 const WAY_IN = 'names which of the ways in it is';
 const INSIDE = 'the map is "Inside …", as the game’s title card has it, which no door can say';
 
@@ -29,10 +30,12 @@ export const NAMED_OTHERWISE: Readonly<Record<'oot' | 'mm', Readonly<Record<stri
         "boss > Twinrova's Lair": KEPT_BACK,
         "boss > Bongo Bongo's Lair": KEPT_BACK,
         "boss > Ganondorf's Chamber": KEPT_BACK,
-        "next part > Ganon's Tower Exterior": KEPT_BACK,
-        "next part > Ganon's Tower (Collapsing)": KEPT_BACK,
-        "next part > Ganon's Castle (Collapsing)": KEPT_BACK,
-        "next part > Ganon's Ruins": KEPT_BACK,
+        "Way down > Ganon's Tower Exterior": WHICH_WAY,
+        "Way down > Ganon's Tower (Collapsing)": WHICH_WAY,
+        "Way down > Ganon's Castle (Collapsing)": WHICH_WAY,
+        "Way back up > Ganon's Tower Exterior": WHICH_WAY,
+        "Way back up > Ganon's Tower (Collapsing)": WHICH_WAY,
+        "Way out > Ganon's Ruins": KEPT_BACK,
         "Windmill > Windmill & Dampe's Race": PART_OF_IT,
         "grave under the Graveyard > Windmill & Dampe's Race": PART_OF_IT,
         "Talon's House > Lon Lon Ranch House & Tower": PART_OF_IT,

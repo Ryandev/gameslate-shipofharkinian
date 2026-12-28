@@ -36,8 +36,6 @@ describe('OOT-26: what an exit is called', () => {
         [0x41f, 'Exit to the boss'],
         [0x138, 'Exit to Hyrule Castle'],
         [0x23d, 'Exit to Hyrule Castle'],
-        [0x1c9, 'Exit to the next part'],
-        [0x517, 'Exit to the next part'],
         [0x07e, 'Exit to Guard House'],
         [0x7fff, 'Exit (back the way you came)'],
     ])('%i: %s, from the start', (entrance, label) => {
@@ -203,13 +201,15 @@ describe('OOT-27: a Piece of Heart lying in the open', () => {
 });
 
 describe('OOT-162: where a way out leads', () => {
+    it.each([0x7ff9, 0x7fff])('OOT-204: %i goes back to the map the player tapped in from, for the game keeps no place', entrance =>
+        expect(ootWayTo(entrance, 'bazaar')).toEqual({ backTo: 'came-from' }));
+
     it.each([
         [0x0db, 'kakariko_village'],
         [0x169, 'forest_temple'],
         [0x40f, 'deku_tree_boss'],
         [0x07e, 'market_guard_house'],
         /* back wherever Link came from */
-        [0x7fff, undefined],
         /* OOT-187: each Kokiri's house, and the stable, is a place of its own */
         [0x09c, 'twins_house'],
         [0x0c9, 'kokiri_houses'],
@@ -221,11 +221,10 @@ describe('OOT-162: where a way out leads', () => {
         [0x384, 'potion_shop'],
         [0x3ec, 'potion_shop'],
         [0x2a2, 'market'],
-        /* the ranch's house and tower, the grave's floor of the windmill's place, or the collapse: the map wouldn't
+        /* the ranch's house and tower, or the grave's floor of the windmill's place: the map wouldn't
          * say which the door leads to */
         [0x04f, undefined],
         [0x44f, undefined],
-        [0x134, undefined],
     ])('%i: %s', (entrance, opensPlace) =>
         expect(ootWayTo(entrance, 'hyrule_field')).toEqual(opensPlace === undefined ? {} : { opensPlace }));
 
@@ -282,7 +281,7 @@ describe('OOT-162: where a way out leads', () => {
     it('is known for every entrance with words of its own but those', () => {
         const silent = [...NAMED_ENTRANCES.keys()].filter(e => Object.keys(ootWayTo(e, 'market')).length === 0);
         expect(silent.sort((a, b) => a - b)).toEqual([
-            0x04f, 0x134, 0x179, 0x1b5, 0x256, 0x3dc, 0x3e0, 0x3e4, 0x44f, 0x4b6, 0x5d0,
+            0x04f, 0x44f, 0x5d0,
         ]);
     });
 });

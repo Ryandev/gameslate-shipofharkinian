@@ -51,6 +51,9 @@ import { unmarkedLines } from '../../../testing/plan-walls.js';
 import { getMmEnemyLabel, getMmNpcLabel } from '../../../2ship2harkinian/actors.js';
 import { getOotEnemyLabel, getOotNpcLabel } from '../../../ship-of-harkinian/actors.js';
 import { saveBefore as mmSaveBefore, STAGES, stateOf } from '../../../2ship2harkinian/fixtures/story.js';
+import { decodeSohSnapshot } from '../../../ship-of-harkinian/decode.js';
+import { ESCAPE_PLACES } from '../../../ship-of-harkinian/escape.js';
+import { sohSnapshot } from '../../../ship-of-harkinian/fixtures/snapshots.js';
 import { saveBefore as ootSaveBefore } from '../../../ship-of-harkinian/fixtures/story.js';
 import { ZeldaResources } from '../resources.js';
 import { renderToken } from '../token.js';
@@ -68,7 +71,7 @@ import { ENTRANCES, NAMED_ENTRANCE_PLACES, OOT_PARTED_PLACES, OOT_UNTOLD_PLACES,
 import { ootKeyPins } from './oot-spawn-pins.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import { readSceneData, standInRooms, type SceneData } from './scene-data.js';
-import { getSceneNumber } from './scene-numbers.js';
+import { getSceneNumber, sceneNumbersOf } from './scene-numbers.js';
 
 /*
  * Every location's map built from the player's own archives, checked as the app will use it.
@@ -1224,7 +1227,8 @@ const WINDMILL = 0x453;
 /* what a way out should say by the table: the place it opens, only its area, or neither */
 function wayByTable(game: ZeldaGame, { entrance, from, grown }: { entrance: number; from: string; grown: boolean }): WayTo {
     const place = tablePlace(game, entrance);
-    if (goesBack(entrance, game) || place === from) return {};
+    if (goesBack(entrance, game)) return { backTo: 'came-from' };
+    if (place === from) return {};
     if (place === undefined) throw new Error(`entrance 0x${entrance.toString(16)} is in no table`);
     const [parted, untold] =
         game === 'oot' ? [OOT_PARTED_PLACES, OOT_UNTOLD_PLACES] : [MM_PARTED_PLACES, MM_UNTOLD_PLACES];
@@ -1244,11 +1248,12 @@ describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: every way out of %s says
         for (const spec of game === 'oot' ? OOT_SCENES : MM_SCENES) {
             const exits = readSceneData(base, game, spec.scene)?.exits ?? [];
             /* a step's own mark is on a door inside (OOT-198), no way out */
-            const pins: MapLandmark[] = pinsOf(maps, spec.id).filter(p => p.kind === 'exit' && !p.goal);
+            const pins: MapLandmark[] = pinsOf(maps, spec.id).filter(p => p.kind === 'exit' && !p.id.startsWith('step_'));
             for (const pin of pins) {
                 const at = `${spec.id}: ${pin.id}`;
                 const target = pin.opensPlace ?? pin.area;
                 if (target !== undefined && !maps.get(target)?.location.map?.layers.length) wrong.push(`${at}: ${target} has no map`);
+                if ((pin.backTo === 'came-from') !== (pin.label === 'Exit (back the way you came)')) wrong.push(`${at}: ${pin.label}, back to ${pin.backTo}`);
                 if (target === spec.id) wrong.push(`${at} opens the place it is in`);
                 /* OOT-202, MM-207: on the built maps too, where a pin's words can come from elsewhere */
                 const map = (game === 'oot' ? OOT_SCENES : MM_SCENES).find(s => s.id === target)?.name;
@@ -1274,7 +1279,7 @@ describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: every way out of %s says
                 const grown = spec.id === 'inside_ganons_castle' || pin.id.endsWith('_grown');
                 const expected = wayByTable(game, { entrance, from: spec.id, grown });
                 count[expected.opensPlace ? 'opens' : expected.area ? 'area' : 'nothing']++;
-                if (pin.opensPlace !== expected.opensPlace || pin.area !== expected.area)
+                if (pin.opensPlace !== expected.opensPlace || pin.area !== expected.area || pin.backTo !== expected.backTo)
                     wrong.push(`${at}: ${pin.opensPlace} ${pin.area}, not ${JSON.stringify(expected)}`);
             }
         }
@@ -1282,6 +1287,46 @@ describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: every way out of %s says
         expect(count.opens).toBeGreaterThan(150);
         expect(count.area).toBeGreaterThan(5);
         expect(count.nothing).toBeGreaterThan(0);
+    });
+});
+
+describe.skipIf(!ARCHIVES.oot)('OOT-203: the run down the falling tower, by the doors of the player’s own files', () => {
+    const PLACES = [...ESCAPE_PLACES];
+    const doorsOf = (place: string) => pinsOf(buildAll('oot'), place).filter(p => p.kind === 'exit');
+    const onward = (p: MapLandmark) => p.label !== 'Way back up';
+
+    it('goes down leg after leg to what waits below, one way on each', { timeout: 300_000 }, () => {
+        const exits = new Map(PLACES.map(id => [id, readSceneData(openArchive(ARCHIVES.oot ?? ''), 'oot', OOT_SCENES.find(s => s.id === id)?.scene ?? '')?.exits ?? []]));
+        const been: string[] = [];
+        let entrance = 0x43f;
+        for (let place = 'ganons_tower_exterior'; place !== 'ganon_boss'; ) {
+            been.push(place);
+            const state = decodeSohSnapshot({ ...sohSnapshot(), linkAge: 0, sceneNum: sceneNumbersOf('oot', place)[0] ?? -1, entranceIndex: entrance });
+            const drawn = doorsOf(place).filter(p => !isPinHidden(p, [], state));
+            const [on, ...others] = drawn.filter(onward);
+            if (!on || others.length > 0 || been.length > 9) throw new Error(`leg ${been.length} has ${drawn.map(p => p.id).join(', ')}`);
+            expect(drawn.length, `leg ${been.length}`).toBe(been.length === 1 ? 1 : 2);
+            expect(on.goal !== undefined || on.id === 'ex_1').toBe(true);
+            entrance = exits.get(place)?.[Number(on.id.slice(3)) - 1] ?? 0;
+            place = on.opensPlace ?? '';
+        }
+        expect(been).toHaveLength(9);
+    });
+
+    /* She opens a gate before each way on, and none before a way back */
+    it('goes by the doors Zelda opens the gates to', { timeout: 300_000 }, () => {
+        const GATE = 0x177;
+        const NEAR = 300;
+        for (const place of PLACES) {
+            const data = readSceneData(openArchive(ARCHIVES.oot ?? ''), 'oot', OOT_SCENES.find(s => s.id === place)?.scene ?? '');
+            const gates = [...(data?.actors.values() ?? [])].flat().filter(a => a.id === GATE);
+            const gated = doorsOf(place).filter(({ world: [x, y, z] }) => gates.some(g => Math.hypot(g.x - x, g.y - y, g.z - z) < NEAR));
+            expect(gated.map(p => p.id), place).toEqual(doorsOf(place).filter(onward).map(p => p.id));
+        }
+    });
+
+    it('marks no Zelda in every room at once: she is where the live one is', { timeout: 300_000 }, () => {
+        for (const place of PLACES) expect(pinsOf(buildAll('oot'), place).filter(p => p.label === 'Princess Zelda'), place).toEqual([]);
     });
 });
 

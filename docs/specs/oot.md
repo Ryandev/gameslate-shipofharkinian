@@ -94,7 +94,7 @@
   give), and the Sun's Song's says "the royal family's song". _(the core's SPOILERS-38, 2026-12-23)_
 - **OOT-26** The Map pins every way out of a place, named by where it leads ("Exit to Kokiri Forest"), in
   each spot it is: one on every grotto, one on each of the Lost Woods' wrong turns. A boss's door says "the
-  boss", never which, and the fall of Ganon's Tower "the next part"; the adult temples, the Ice Cavern,
+  boss", never which, and the falling tower's say which way they go (OOT-203); the adult temples, the Ice Cavern,
   Ganon's Castle and his tower are named once Link has grown up, and so is what the castle has become. The Market's shop doors go once it lies in ruins. _(found 2026-12-23: only Majora's Mask had exit pins)_
 - **OOT-27** A Piece of Heart lying in the open is a pin, for either age, and goes once taken, wherever
   Link is; the Tektite Grotto's ticks in the checklist too. One the game lists where Link never meets it
@@ -547,10 +547,15 @@
 - **OOT-200** The Map marks one thing for each thing the player fights: a boss's copies, hands, tentacles, blasts and shots are no
   marks of their own. Phantom Ganon is one among his copies, Volvagia one whichever of its two bodies is out, and of Twinrova only
   who is there to be fought: the two witches, or the one they become. _(the lead, 2026-12-28, from a play test of Majora's Mask, MM-205)_
-- **OOT-201** As MM-206: cutting the web below the Great Deku Tree's hall and the eyes of Dodongo's Cavern's giant skull have a mark while Next is there. Three steps name
-  no pin, each with why in the test: a song that comes by itself, the last Goron of the city, who never stands still, and the run down
-  the falling tower. _(the lead, 2026-12-28, from a play test)_
+- **OOT-201** As MM-206: cutting the web below the Great Deku Tree's hall and the eyes of Dodongo's Cavern's giant skull have a mark while Next is there. Two steps name no pin, each with why
+  in the test: a song that comes by itself, and the last Goron of the city, who never stands still. _(the lead, 2026-12-28, from a play test)_
 - **OOT-202** As MM-207: a door is called what the map it opens is called, by the title card where there is one (Hyrule Castle, Stable). Once Link has
-  grown up the way to the castle says Outside Ganon's Castle, which is what it opens. Listed with why: the bosses' doors and the last climb
-  down; one to a part of a map (the Windmill); the three whose map is "Inside ..."; and a hole to a fairy fountain, which says what kind of hole it is.
+  grown up the way to the castle says Outside Ganon's Castle, which is what it opens. Listed with why: the bosses' doors and the falling tower's; one to a part of a map (the Windmill); the three whose map is "Inside ..."; and a hole to a fairy fountain, which says what kind of hole it is.
   _(the lead, 2026-12-28, from a play test)_
+- **OOT-203** As Ganon's Tower falls, the Map shows which door is the way on. The run is nine legs, room and outer stairs by turns, by the game's
+  entrance table: each shows only its own doors, "Way down" with Next on it and "Way back up", and the last "Way out". A tap on
+  the way down opens the next map, with that leg's doors on it. Without the way Link came in by (a launch wrapper from before this) all are shown, the ways on marked. "Escape
+  with Zelda" has Show on map, on the first door. Zelda runs with Link, so no pin of her stands in every room: only the live one is drawn.
+  _(the lead, 2026-12-28, from a play test: seventeen doors read "Exit to the next part" on a three-minute clock)_
+- **OOT-204** "Exit (back the way you came)", in the shops two towns share, the fairy fountains and the grottos, leads back by a tap to the map the player
+  tapped in from (the core's MAP-553); Link's own way in isn't known, so with no such tap it opens its card. _(the lead, 2026-12-28, from a play test)_

@@ -22,6 +22,7 @@ import { findDungeonScene } from './dungeons.js';
 type Snapshot = Omit<SohRawSnapshot, 'timestamp' | 'frame'>;
 
 type SaveField =
+    | 'entranceIndex'
     | 'linkAge'
     | 'newf'
     | 'healthCapacity'
@@ -404,6 +405,7 @@ function readSaveFields(b: OotBuild, save: Bytes, f: Fields) {
     const O = b.save;
     return {
         gameMode: f.s32(O.gameMode),
+        entranceIndex: f.s32(O.entranceIndex),
         linkAge: f.s32(O.linkAge),
         sceneSetupIndex: f.s32(O.sceneSetupIndex),
         health: f.s16(O.health),

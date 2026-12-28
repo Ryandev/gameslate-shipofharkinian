@@ -45,6 +45,7 @@ const OOT_EN_BOX = 0x000a;
 const OOT_EN_SW = 0x0095;
 const OOT_EN_FIREFLY = 0x0013;
 const OOT_EN_ZF = 0x0025;
+const OOT_EN_ZL3 = 0x0179;
 const OOT_EN_RD = 0x0090;
 const OOT_EN_WF = 0x01af;
 const OOT_EN_AM = 0x0054;
@@ -106,6 +107,9 @@ function classifyOotActor(aid: number, params: number): ActorPin | undefined {
         case OOT_EN_AM:
             /* params 0 is the movable statue; anything else is a hostile Armos */
             return params !== 0 ? enemy('Armos') : undefined;
+        case OOT_EN_ZL3:
+            /* one in each room of the falling tower, for she runs with Link: she is where the live one is (OOT-203) */
+            return undefined;
         default: {
             const byParams = findOotNpcParamLabel(aid, params);
             if (byParams !== undefined) return npc(byParams);
