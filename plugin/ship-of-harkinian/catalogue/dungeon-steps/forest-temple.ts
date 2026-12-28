@@ -28,7 +28,7 @@ export const FOREST_TEMPLE_STEPS: Step[] = [
     },
     {
         id: 'forest_blocks',
-        title: 'Climb the room of the big blocks',
+        title: 'Climb to 2F in the west',
         text: 'Spend a Small Key at the west door of the great hall, on 1F. Go on through to a tall room and climb the ladders. Move the first big block along the yellow marks on the floor, until it drops in place. Climb the ladder it stood in front of, and push the second block until it stops. Go back round, climb over the first block, and push the second on until it drops too. Climb it to the top, on 2F, and spend a key at the north door.',
         done: { any: [opened('blocksTop'), BOW] },
         needs: ['gorons_bracelet'],
@@ -43,7 +43,7 @@ export const FOREST_TEMPLE_STEPS: Step[] = [
     },
     {
         id: 'forest_sisters',
-        title: 'Deal with the paintings on the stairs',
+        title: 'Search the two stairways',
         text: 'Four ghost sisters stole the great hall’s flames, and two hide in paintings on the stairs. Climb the west stairs you came down. Three paintings hang there, and a face shows in one: shoot it with the bow, then the next one she moves to, then the last. She comes out: strike her when she isn’t spinning. Her chest has a Small Key. Do the same on the east stairs, on the far side of the Stalfos’ room: her chest has the Compass. Two of the hall’s torches burn again.',
         done: { any: [{ all: [foundIn(FOREST_TEMPLE, [13]), lit('beth')] }, opened('eastStairsTop')] },
         needs: ['fairy_bow'],
@@ -51,7 +51,7 @@ export const FOREST_TEMPLE_STEPS: Step[] = [
     },
     {
         id: 'forest_boss_key',
-        title: 'Untwist the corridor',
+        title: 'Get the Boss Key',
         text: 'From the top of the west stairs, on 2F, go back through the twisted corridor to the blocks’ room. Turn round and shoot the eye over the door you came by. The corridor is straight now, and the chest on its floor has the Boss Key. Drop down the hole at its far end to 1F and beat the two Bubbles. The south door leads to a ledge over the west courtyard. Take the door on its west side: a Floormaster in there guards a Small Key. The ledge’s south door leads back to the blocks’ room.',
         done: { any: [{ all: [bossKeyOf(FOREST_TEMPLE), foundIn(FOREST_TEMPLE, [2])] }, opened('eastTwistSouth')] },
         needs: ['fairy_bow', 'gorons_bracelet'],
@@ -67,7 +67,7 @@ export const FOREST_TEMPLE_STEPS: Step[] = [
     },
     {
         id: 'forest_amy',
-        title: 'Put the big painting back together',
+        title: 'Search the rooms in the east',
         text: 'Go back north to the corridor, now twisted, and drop down the hole at its end, to 1F. The ceiling here comes down on you: stand under one of its gaps each time, and step on the switch: the south door opens. Shoot the big painting in the next room. It falls as blocks, and you have one minute: push and pull them until they show the whole painting. One block is left over. Then beat the third sister. If the time runs out, shoot the painting again.',
         done: lit('amy'),
         needs: ['fairy_bow'],
@@ -75,7 +75,7 @@ export const FOREST_TEMPLE_STEPS: Step[] = [
     },
     {
         id: 'forest_basement',
-        title: 'Ride the lift and turn the walls',
+        title: 'Open the way to the boss',
         text: 'Leave by the west door, back to the great hall on 1F. The last sister waits in the middle and splits into four: the real one turns once as they form. Beat her, and the lift comes up. Ride it down to B2. The walls here turn when you push their arms: turn them until a gap opens on a side room with a switch. Do the north-west one first: its switch opens the bars in the east. The switch in the east opens the bars in the south, and the switch in the south those in the north, on the way to the boss’s door.',
         done: switchSet(FOREST_TEMPLE, FOREST_LAST_BARS),
         needs: ['fairy_bow'],

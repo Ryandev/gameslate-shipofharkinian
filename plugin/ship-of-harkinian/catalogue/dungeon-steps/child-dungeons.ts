@@ -41,7 +41,7 @@ export const DEKU_TREE_LOWER_STEPS: Step[] = [
     },
     {
         id: 'basement_web',
-        title: 'Burn the last web',
+        title: 'Get down to the lowest floor',
         text: 'Shoot the eggs off the ceiling of this room on B1, or fight what hatches. Burn the web in the east wall with a Deku Stick, and go through behind it: you are back in the basement’s first room, high up. Push the big block into the water, for a way back up. Light a stick at a torch here, run it onto the web in the floor, and drop through to B2. Hit the three scrubs there: middle, right, left. The door opens.',
         done: { any: [GOHMA_MET, DEKU_TREE_CLEAR] },
         needs: ['slingshot', 'deku_stick'],
@@ -60,7 +60,7 @@ export const DODONGO_STEPS: Step[] = [
     },
     {
         id: 'dodongo_stairs',
-        title: 'Bring down the stairs',
+        title: 'Get up to 2F',
         text: 'The switch opened a door in the north-west of the great cave, on 1F. The room behind has rows of Bomb Flowers, with one gap in them. Put the lone Bomb Flower from the south of the room into the gap: they all blow up, and stairs come down. Climb them to 2F and go through the south door. Four statues stand round a column. Only the south one doesn’t wake: pull it away, climb the ladder behind it, and step on the switch. The east door opens, high up in the great cave. Cross the bridge there to the opening in the east wall.',
         done: { any: [roomReached(DODONGOS_CAVERN, DODONGO_TRAPS_ROOM), BOMBS] },
         needs: ['gorons_bracelet'],
@@ -121,7 +121,7 @@ export const JABU_JABU_STEPS: Step[] = [
     },
     {
         id: 'jabu_tentacles',
-        title: 'Cut down the three tentacles',
+        title: 'Clear the blocked doors',
         text: 'All on 1F, from the hall with the forks. Tentacles block some of its doors, and each one’s end hangs in another room. Carry Ruto down the west path and set her on the switch, so that the door stays open. Go in alone, and hit the thin part of the red tentacle with the Boomerang. That frees the doors on the left and right in the north. The right one has the blue tentacle. Then the middle door is free, with the green one. When that is cut, a hole opens in the room of holes, where Ruto fell.',
         done: { any: [switchSet(JABU_JABU, JABU_LAST_TENTACLE), BARINADE_MET] },
         needs: ['boomerang'],
@@ -130,7 +130,7 @@ export const JABU_JABU_STEPS: Step[] = [
     },
     {
         id: 'jabu_octorok',
-        title: 'Bring Ruto to what she lost',
+        title: 'Go on with Ruto',
         text: 'Carry Ruto south to the room of holes on 1F, and drop with her through the hole the green tentacle blocked, in the north-west. You land on a ledge on B1. Go through the west door, and put Ruto up on the round platform. She is carried off, and a big Octorok drops in. Run after it round the ring; the Boomerang stuns it. When it shows its green back, slash that. Then ride the platform up to 1F and take the south door.',
         done: { any: [roomReached(JABU_JABU, JABU_OVER_THE_OCTOROK), BARINADE_MET] },
         needs: ['boomerang'],
@@ -139,7 +139,7 @@ export const JABU_JABU_STEPS: Step[] = [
     },
     {
         id: 'jabu_last_switch',
-        title: 'Open the last door',
+        title: 'Open the way to the boss',
         text: 'In the room above the big Octorok’s, on 1F, two living blocks bar the way: stun each with the Boomerang and climb over it. The east door leads back to the room of the first jellyfish, past the mouth, but high up. Jump the gap to the far side: it sinks and makes a bridge. In this same room, take a crate from the north-west of the room and set it on the switch by the east door. Go through that door, and climb the vines on the wall. Stand back from the glass and throw the Boomerang so that it curves round it, to the switch on the ceiling. The door in the north opens, to the boss.',
         done: { any: [BARINADE_MET, { flag: 'jabu_clear' }] },
         needs: ['boomerang'],

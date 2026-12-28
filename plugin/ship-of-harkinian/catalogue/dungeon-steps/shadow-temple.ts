@@ -20,7 +20,7 @@ export const SHADOW_TEMPLE_STEPS: Step[] = [
     },
     {
         id: 'shadow_scythe_key',
-        title: 'Cross the chasm by the bird statue',
+        title: 'Go on past the bird statue',
         text: 'In the hall of the bird statue, on B1, skulls stand in a ring, and only one is real: the Lens shows which. Push the statue round until its beak points at that one. A wrong guess drops the floor. A gate opens over the chasm in the east: run straight at it in the Hover Boots. Follow the way down to B2, to a room with a great turning Beamos: two bombs destroy it. The Lens shows a false wall in the north. A scythe spins in the room behind: crouch behind your shield when it comes round. Take all five silver rupees; the one high in the north-west corner needs the Longshot. Then the bars in the east open: the chest behind them has a Small Key.',
         done: foundIn(SHADOW_TEMPLE, [2], opened('behindBones')),
         needs: ['hover_boots', 'lens_of_truth', 'longshot', 'bombs'],
@@ -44,7 +44,7 @@ export const SHADOW_TEMPLE_STEPS: Step[] = [
     },
     {
         id: 'shadow_bones_key',
-        title: 'Walk against the wind',
+        title: 'Get through the windy passage',
         text: 'Behind the high door, still on B4, fans blow across a long passage. Wait for the wind to drop, or stand firm in the Iron Boots. Cross the pit with the Longshot: there is a wooden beam above the far side. At the end, drop down to a strip of floor with fans on both sides. The Lens shows a hidden door in the north wall. Put on the Hover Boots and run for it as the fan at your back blows. Two Gibdos wait in the room there. Bomb the pile of bones in the south-east corner: the Lens shows a chest in it, with a Small Key.',
         done: foundIn(SHADOW_TEMPLE, [20], opened('toTheShip')),
         needs: ['hover_boots', 'lens_of_truth', 'longshot', 'bombs'],
@@ -52,7 +52,7 @@ export const SHADOW_TEMPLE_STEPS: Step[] = [
     },
     {
         id: 'shadow_ship_key',
-        title: 'Take the ship across',
+        title: 'Cross to the west side',
         text: 'Spend the Small Key at the north door of the Gibdos’ room, on B4. Pull the big block on your left out of the wall and push it along its groove, to the foot of the ladder. Climb up and jump down onto the ship. Stand on its crest and play Zelda’s Lullaby: it sails west. Two Stalfos drop in on the way. When it stops, it sinks: jump off to the ledge at once. The door at the ledge’s west end leads to a maze of walls that only the Lens shows, with a door in each side. Take the south one. Keep the Lens on: the Floormaster in there can’t be seen without it. Beat it for a Small Key.',
         done: foundIn(SHADOW_TEMPLE, [13], opened('acrossTheStatue')),
         needs: ['lens_of_truth', 'song_lullaby', 'gorons_bracelet'],
@@ -68,7 +68,7 @@ export const SHADOW_TEMPLE_STEPS: Step[] = [
     },
     {
         id: 'shadow_statue',
-        title: 'Bridge the pit by the sunken ship',
+        title: 'Get over the pit',
         text: 'Leave the maze by its east door, back to the ledge on B4 where the ship went down. Look south over the pit: a tall bird statue stands on the other side, with Bomb Flowers at its foot. Shoot one with the bow. They all blow up, and the statue falls across the pit. Walk over it, and spend your last Small Key at the door in the south.',
         done: opened('acrossTheStatue'),
         needs: ['fairy_bow'],

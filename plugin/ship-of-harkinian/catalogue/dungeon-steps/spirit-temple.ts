@@ -25,7 +25,7 @@ export const SPIRIT_CHILD_STEPS: Step[] = [
     },
     {
         id: 'spirit_sun_key',
-        title: 'As a child: let the sunlight in',
+        title: 'As a child: climb to 3F',
         text: 'In the first room on 1F, crawl through the hole in the north wall and spend the Small Key. Shoot the spiders off the wall and climb to 2F. Beat the two Lizalfos, and hit the crystal: a chest drops, with Bombchus. Send one up the west wall to the boulder there. The sun shines in and opens the east door, to the hall of the great statue. Push the small statue at the ledge off it: it lands on the switch below. Go up the stairs in the south-west of the hall, through the door at the top on 3F, and on into the next room west. Take the five silver rupees among the moving traps: one torch lights. Carry its flame with a Deku Stick to the three others: a chest drops, with a Small Key. Then push the sun-faced block west, into the light.',
         done: foundIn(SPIRIT_TEMPLE, [1], opened('childThrone'), HAS_GAUNTLETS),
         needs: ['slingshot', 'deku_stick'],
@@ -45,7 +45,7 @@ export const SPIRIT_CHILD_STEPS: Step[] = [
 export const SPIRIT_ADULT_STEPS: Step[] = [
     {
         id: 'spirit_boulder_key',
-        title: 'As an adult: push the silver block',
+        title: 'As an adult: search the east side',
         text: 'Grown, go to the east side of the entrance hall on 1F and push the big silver block until it falls into the pit. In the room beyond, hit the crystal on the ceiling with the Hookshot. Take the north-east door. Boulders roll round here: take the five silver rupees, the one in the air with the Hookshot. The door in the north opens. Beat the Like Like behind it for the chest with a Small Key.',
         done: foundIn(SPIRIT_TEMPLE, [7], opened('adultClimb'), MIRROR_SHIELD),
         needs: ['silver_gauntlets', 'hookshot'],
@@ -53,7 +53,7 @@ export const SPIRIT_ADULT_STEPS: Step[] = [
     },
     {
         id: 'spirit_hand_key',
-        title: 'Send the sunlight to the right sun',
+        title: 'Climb to the great statue',
         text: 'Back in the room of the ceiling crystal on 1F, spend the Small Key at the locked door in the north, between the two others, and climb the wall to 2F. Look round with the Lens: a Floormaster hides here. A cobra statue holds the sunlight. Turn it until the light falls on the sun straight across from it, on the south wall. The west door opens, to the hall of the great statue. Climb to 3F and jump down to the statue’s near hand. Play Zelda’s Lullaby on the crest: a chest drops onto the other hand. Hook across to it for a Small Key.',
         done: foundIn(SPIRIT_TEMPLE, [2], opened('adultUpper'), MIRROR_SHIELD),
         needs: ['silver_gauntlets', 'hookshot', 'song_lullaby', 'lens_of_truth'],
@@ -78,7 +78,7 @@ export const SPIRIT_ADULT_STEPS: Step[] = [
     },
     {
         id: 'spirit_boss_key',
-        title: 'Climb the moving wall',
+        title: 'Get the Boss Key',
         text: 'Go west to the room of the mummies, on 3F, and spend the Small Key at the southern of its two west doors; you came in by the other. Shoot the spider off the wall that slides from side to side, hook the target high above it, and climb the rest: you are on 4F. Go past the Beamos and through the door. Play Zelda’s Lullaby on the crest to open the north door, and go in. Most doors in there are fakes that fall on you. Bomb the fake one in the north wall, on the west side, and shoot the eye behind it: a platform of ice appears. Hook the target over it, jump to the next platform and step on the switch. The fire round the big chest goes out: the Boss Key.',
         done: bossKeyOf(SPIRIT_TEMPLE),
         needs: ['song_lullaby', 'hookshot', 'bombs', 'fairy_bow'],
@@ -86,7 +86,7 @@ export const SPIRIT_ADULT_STEPS: Step[] = [
     },
     {
         id: 'spirit_face',
-        title: 'Light up the great statue’s face',
+        title: 'Open the way to the boss',
         text: 'From the crest’s room on 4F, take the west door. Flying pots attack in here. A crystal sits behind bars in the south: a spin attack reaches it, and opens the west door. Go through, beat the two Lizalfos, and walk round to the south end of that long room. Bomb the odd piece of its east wall. Turn the first cobra statue so that its light goes through the gap, and the second so that it goes on to the big mirror. Go back to the room of the pots: light falls on the floor. Send it to the sun on the west wall with the Mirror Shield, and the platform sinks into the great hall. Now shine the light on the great statue’s face until it breaks. Behind it is the boss’s door.',
         done: switchSet(SPIRIT_TEMPLE, SPIRIT_FACE_BROKEN),
         needs: ['mirror_shield', 'bombs'],
