@@ -222,7 +222,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     done: { any: [ENTERED_SWAMP, ...SWAMP_KNOWN] },
                     needs: ['kokiri_sword'],
                     pinId: 'ex_2',
-                    locationId: 'south_clock_town',
+                    locationId: 'termina_field',
                 },
                 {
                     id: 'find_koume',

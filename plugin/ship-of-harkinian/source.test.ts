@@ -345,20 +345,20 @@ describe.each([
         ['Ganondorf', { id: 0xe8, params: -1, left: 40 }, 40],
         ['Bongo Bongo', { id: 0xe9, params: -1, left: 36 }, 36],
         ['Ganon', { id: 0x17a, left: 30 }, 30],
-    ])('OOT-38: %s is a boss once hurt, until beaten', (label, enemy, full) => {
+    ])('OOT-38: %s is a boss from the start until beaten', (label, enemy, full) => {
         const at = (left: number) => healthOf([{ ...enemy, left }], 'bossActorHead');
-        expect(at(full)).toEqual([{ label, health: { left: full, full } }]);
+        expect(at(full)).toEqual([{ label, health: { left: full, full }, boss: true }]);
         expect(at(full - 1)).toEqual([{ label, health: { left: full - 1, full }, boss: true }]);
         expect(at(0)).toEqual([{ label }]);
     });
 
-    it('OOT-38: a boss the game has not set up yet, at the default 8, is not hurt', () => {
+    it('OOT-38: a boss the game has not set up yet, at the default 8, is no boss with a bar yet', () => {
         expect(healthOf([{ id: 0x28, left: 8, waiting: true }], 'bossActorHead')).toEqual([{ label: 'Queen Gohma' }]);
     });
 
     it('OOT-38: King Dodongo’s is the count he keeps himself', () => {
         const at = (ownCount: number) => healthOf([{ id: 0x27, left: 99, ownCount }], 'bossActorHead');
-        expect(at(12)).toEqual([{ label: 'King Dodongo', health: { left: 12, full: 12 } }]);
+        expect(at(12)).toEqual([{ label: 'King Dodongo', health: { left: 12, full: 12 }, boss: true }]);
         expect(at(5)).toEqual([{ label: 'King Dodongo', health: { left: 5, full: 12 }, boss: true }]);
         expect(at(0)).toEqual([{ label: 'King Dodongo' }]);
     });

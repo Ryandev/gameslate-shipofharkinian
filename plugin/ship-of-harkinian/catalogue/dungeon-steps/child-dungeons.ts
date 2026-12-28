@@ -37,7 +37,7 @@ export const DEKU_TREE_LOWER_STEPS: Step[] = [
         text: 'You land in water on B1. Climb out in the north, on the low ledge with a floor switch, and step on it: the torch beside it lights. Light a Deku Stick there, run through the shallow water and burn the web over the door in the south. Bounce the scrub’s nuts back: it tells you the order to hit its three brothers: middle, right, left. Shoot the eye over the west door. A spiked log turns over the water in the next room: dive for the switch on the bottom, and the water sinks for a while, so that the raft passes under it. On the far side, move the block under the door and climb up. Then light the two torches with a Deku Stick: the north door opens, to a room with eggs on the ceiling.',
         done: { any: [roomReached(DEKU_TREE, DEKU_TREE_EGGS), GOHMA_MET, DEKU_TREE_CLEAR] },
         needs: ['slingshot', 'deku_stick'],
-        pinId: 'act_r7_5',
+        pinId: 'step_basement',
     },
     {
         id: 'basement_web',
@@ -56,7 +56,7 @@ export const DODONGO_STEPS: Step[] = [
         text: 'Pick a Bomb Flower and blow up the wall at the end of the entrance cave. In the great cave on 1F, hop over the platforms to the east side, and blow up the cracked wall in the south-east. Follow the passage to its end. Push a statue onto the blue switch: the door stays open. Beat the two Lizalfos in the room over the lava. In the next room are three Dodongos: strike their tails. Then light a Deku Stick at the burning torch and run it past the three others, before they go out: the west door opens. You are back in the great cave, on a ledge. Step on the switch there.',
         done: { any: [switchSet(DODONGOS_CAVERN, DODONGO_LEDGE_SWITCH), roomReached(DODONGOS_CAVERN, DODONGO_TRAPS_ROOM), BOMBS] },
         needs: ['gorons_bracelet', 'deku_stick'],
-        pinId: 'act_r4_0',
+        pinId: 'step_dodongo_east',
     },
     {
         id: 'dodongo_stairs',
@@ -64,7 +64,7 @@ export const DODONGO_STEPS: Step[] = [
         text: 'The switch opened a door in the north-west of the great cave, on 1F. The room behind has rows of Bomb Flowers, with one gap in them. Put the lone Bomb Flower from the south of the room into the gap: they all blow up, and stairs come down. Climb them to 2F and go through the south door. Four statues stand round a column. Only the south one doesn’t wake: pull it away, climb the ladder behind it, and step on the switch. The east door opens, high up in the great cave. Cross the bridge there to the opening in the east wall.',
         done: { any: [roomReached(DODONGOS_CAVERN, DODONGO_TRAPS_ROOM), BOMBS] },
         needs: ['gorons_bracelet'],
-        pinId: 'act_r9_3',
+        pinId: 'step_dodongo_stairs',
     },
     {
         id: 'bomb_bag',
@@ -96,7 +96,8 @@ export const DODONGO_STEPS: Step[] = [
         text: 'When he inhales, throw a bomb into his mouth, then slash him while he’s stunned. Stay clear when he rolls.',
         done: DODONGO_CLEAR,
         needs: ['bombs'],
-        pinId: 'ex_2',
+        pinId: 'boss',
+        locationId: 'dodongos_cavern_boss',
     },
 ];
 
@@ -125,7 +126,7 @@ export const JABU_JABU_STEPS: Step[] = [
         text: 'All on 1F, from the hall with the forks. Tentacles block some of its doors, and each one’s end hangs in another room. Carry Ruto down the west path and set her on the switch, so that the door stays open. Go in alone, and hit the thin part of the red tentacle with the Boomerang. That frees the doors on the left and right in the north. The right one has the blue tentacle. Then the middle door is free, with the green one. When that is cut, a hole opens in the room of holes, where Ruto fell.',
         done: { any: [switchSet(JABU_JABU, JABU_LAST_TENTACLE), BARINADE_MET] },
         needs: ['boomerang'],
-        pinId: 'act_r8_0',
+        pinId: 'step_jabu_tentacles',
         locationId: 'jabu_jabu',
     },
     {
@@ -143,7 +144,7 @@ export const JABU_JABU_STEPS: Step[] = [
         text: 'In the room above the big Octorok’s, on 1F, two living blocks bar the way: stun each with the Boomerang and climb over it. The east door leads back to the room of the first jellyfish, past the mouth, but high up. Jump the gap to the far side: it sinks and makes a bridge. In this same room, take a crate from the north-west of the room and set it on the switch by the east door. Go through that door, and climb the vines on the wall. Stand back from the glass and throw the Boomerang so that it curves round it, to the switch on the ceiling. The door in the north opens, to the boss.',
         done: { any: [BARINADE_MET, { flag: 'jabu_clear' }] },
         needs: ['boomerang'],
-        pinId: 'act_r5_1',
+        pinId: 'ex_2',
         locationId: 'jabu_jabu',
     },
     {
@@ -153,7 +154,7 @@ export const JABU_JABU_STEPS: Step[] = [
         text: 'Cut the cords to the ceiling with the Boomerang, then knock out the jellyfish around it, then strike its body while it’s stunned.',
         done: { flag: 'jabu_clear' },
         needs: ['boomerang'],
-        pinId: 'ex_2',
-        locationId: 'jabu_jabu',
+        pinId: 'boss',
+        locationId: 'jabu_jabu_boss',
     },
 ];

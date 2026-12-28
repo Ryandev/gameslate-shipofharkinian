@@ -148,9 +148,10 @@
   (Meg among her copies), has none; a dead one has none; and a failed read drops the sample. _(the
   maintainer, 2026-12-24: "no enemy health bars", the core's #458)_
 - **OOT-38** Each boss with a health count has a bar as any enemy has, full until the first hit (the core's
-  MAP-300: none along the top of the Map), and is marked as the boss from the first hit until it is beaten.
+  MAP-300: none along the top of the Map), and is marked as the boss from the moment the game has set it up until it is beaten: it stands only in its lair, where
+  its pin names it as Link comes in, so the mark gives nothing away.
   Its copies, hands, tentacles and shots have no bar. Barinade's fight keeps no count, so it has none.
-  _(#458, #553)_
+  _(#458, #553; from the start, the lead, 2026-12-28: a play test saw the boss as a nameless enemy beside his own pin until first hurt)_
 - **OOT-39** When any address a sample reads can't be read, or a pointer leads where nothing is mapped, that
   sample is dropped and the app keeps the last one: a room's switches never fall back to the saved ones, a boss's
   bar never blinks off and the phase never flickers. What the game rightly lacks (no gameplay on the file
@@ -359,8 +360,8 @@
   down there with no wall of its own isn't in it, as it would hang by itself. _(with MM-132, 2026-12-26: the hall behind
   the statue in the Spirit Temple was empty; then the walls of a pit in Dodongo's Cavern were gone in Tilt)_
 - **OOT-133** Every step of the walkthrough names a pin on the Map: who or what the player goes to, at the age they are by
-  then, or the way in to it when it lies past a door or moves about inside; a temple's last step names the way to its
-  boss. The pin is on its place's map, drawn, and not yet done when the step is next. A step that is no one place (a
+  then, or the way in to it when it lies past a door or moves about inside; a boss's step names him in his own room
+  (OOT-199). The pin is on its place's map, drawn, and not yet done when the step is next. A step that is no one place (a
   song's scene that comes by itself, a run through a tower) names none, and the test lists it with its reason. _(the
   coordinator, 2026-12-26: the Map is to ring where Next is, and 15 of 64 steps had a pin)_
 - **OOT-134** What a step ends at with no pin of its own gets one: the letter on the bed of Lake Hylia, whose name says
@@ -538,3 +539,9 @@
   the ranch's stable, Goron City, Zora's Domain, Lake Hylia and Gerudo Valley, from their streets. The save keeps no record of the Market itself, so there it
   is the castle's grounds past it that say it. A house whose name holds a name not met yet (Impa's House) needs the core's MAP-572. The windmill,
   whose name tells of a race seven years on, and the well wait as before. _(with MM-203, 2026-12-28)_
+- **OOT-198** A step of a dungeon names an enemy only where the step is to beat it. Eight that named whatever stood in the room beyond name what
+  their text ends at: a door, an opening, a switch, the big painting, the green tentacle, each marked while Next is that step and at no other
+  time; two that open the way to a boss name the way to him. Their place is read from the player's own files, so they come with maps built by this version.
+  _(the lead, 2026-12-28, from a play test: "Get up to 2F" said "Next: Blade Trap")_
+- **OOT-199** A boss's step is in his own room, at him, as MM's are: in the dungeon Next is on the way to him, and once inside on him, never on the
+  door behind Link. _(with OOT-198: in Phantom Ganon's room Next was on the way out)_

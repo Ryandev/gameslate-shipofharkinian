@@ -28,6 +28,7 @@ import { holePins } from './grotto-holes.js';
 import { ootGivenHearts, ootHiddenTokens } from './oot-given-pins.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { navInCells, sceneCrossings, sceneNavs } from './nav.js';
+import { ootStepPins } from './oot-step-pins.js';
 import { ootGoalPins, ootKeyPins, ootPrizePins, ootSideQuestPins } from './oot-spawn-pins.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
 import { ownExitLabel, ownExitWays } from './own-exits.js';
@@ -210,6 +211,7 @@ function roomBoundPins(ctx: Ctx): MapLandmark[] {
               ...ootKeyPins(sceneNum, setups),
               ...ootPrizePins(setups),
               ...ootGoalPins(setups),
+              ...ootStepPins(spec.id, data),
               ...ootSideQuestPins(sceneNum, setups),
           ];
 }

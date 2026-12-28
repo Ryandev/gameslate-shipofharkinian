@@ -90,7 +90,7 @@ export const SPIRIT_ADULT_STEPS: Step[] = [
         text: 'From the crest’s room on 4F, take the west door. Flying pots attack in here. A crystal sits behind bars in the south: a spin attack reaches it, and opens the west door. Go through, beat the two Lizalfos, and walk round to the south end of that long room. Bomb the odd piece of its east wall. Turn the first cobra statue so that its light goes through the gap, and the second so that it goes on to the big mirror. Go back to the room of the pots: light falls on the floor. Send it to the sun on the west wall with the Mirror Shield, and the platform sinks into the great hall. Now shine the light on the great statue’s face until it breaks. Behind it is the boss’s door.',
         done: switchSet(SPIRIT_TEMPLE, SPIRIT_FACE_BROKEN),
         needs: ['mirror_shield', 'bombs'],
-        pinId: 'act_r26_3',
+        pinId: 'ex_2',
     },
     {
         id: 'twinrova',
@@ -99,6 +99,7 @@ export const SPIRIT_ADULT_STEPS: Step[] = [
         text: 'From the platform before the great statue, hook onto the grating behind its broken face, and open the big door. One more suit of armour comes first. Then two witches: catch one’s blast on the Mirror Shield and turn it on the other. Merged, soak up three of one element and release it at her.',
         done: { has: 'medallion_spirit' },
         needs: ['mirror_shield', 'hookshot', 'boss_key'],
-        pinId: 'ex_2',
+        pinId: 'boss',
+        locationId: 'spirit_temple_boss',
     },
 ];

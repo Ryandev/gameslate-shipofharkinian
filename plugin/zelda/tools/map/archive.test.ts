@@ -238,10 +238,10 @@ function spawnOf(game: ZeldaGame, { at, pinId }: { at: string; pinId: string }) 
 }
 
 describe.each([
-    ['OOT-133', 'oot', (id: string) => ootSaveBefore(id)],
-    ['MM-134', 'mm', (id: string) => stateOf(mmSaveBefore(id))],
+    ['OOT-133, OOT-198', 'oot', (id: string) => ootSaveBefore(id)],
+    ['MM-134, MM-204', 'mm', (id: string) => stateOf(mmSaveBefore(id))],
 ] as const)('%s: a step’s pin is on the Map when the step is next', (_id, game, saveBefore) => {
-    it.skipIf(!ARCHIVES[game])(game, () => {
+    it.skipIf(!ARCHIVES[game])(`${game}, and is no enemy the step isn't about`, () => {
         const goals = goalsOf(game);
         expect(goals.length).toBeGreaterThan(55);
         const wrong = goals.flatMap(g => {
@@ -1220,7 +1220,8 @@ describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: every way out of %s says
         const maps = buildAll(game);
         for (const spec of game === 'oot' ? OOT_SCENES : MM_SCENES) {
             const exits = readSceneData(base, game, spec.scene)?.exits ?? [];
-            const pins: MapLandmark[] = pinsOf(maps, spec.id).filter(p => p.kind === 'exit');
+            /* a step's own mark is on a door inside (OOT-198), no way out */
+            const pins: MapLandmark[] = pinsOf(maps, spec.id).filter(p => p.kind === 'exit' && !p.goal);
             for (const pin of pins) {
                 const at = `${spec.id}: ${pin.id}`;
                 const target = pin.opensPlace ?? pin.area;

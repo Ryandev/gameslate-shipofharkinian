@@ -145,7 +145,7 @@
   play at 2 of 8 untouched)_
 - **MM-36** Odolwa, Goht, Gyorg, each Twinmold and Majora's Mask, Incarnation and Wrath have a bar as
   any enemy has, full until the first hit (the core's MAP-300: none along the top of the Map), and are
-  marked as the boss from the first hit until they are beaten. Their insects, tails, trails and shots have
+  marked as the boss from the start of the fight until they are beaten, as OOT-38. Their insects, tails, trails and shots have
   no bar, and the remains beside Majora's Mask have one but are not marked as the boss. _(#458, #553)_
 - **MM-37** A failed read drops the sample, and a program without its symbols is named in the log, as OOT-39 and
   OOT-40. _(gameslate-shipofharkinian#9)_
@@ -489,3 +489,6 @@
   being there does. The Clock Tower's rooftop, the Bombers' Hideout and the Great Fairy's Fountain wait as before, and a test lists
   each with why. _(the maintainer, 2026-12-28: "the town map on MM, doesnt contain links that take you to the buildings room in the central
   town": every shop was a "?" until he had been in it)_
+- **MM-204** "Go south to the swamp" names Termina Field's way south to the swamp, as the steps to the mountains and the coast do: in
+  Clock Town Next is on the way out to the field, and in the field never on the way back into town. No step names an enemy it isn't about, as OOT-198.
+  _(the lead, 2026-12-28, from a play test: in the field, South Clock Town's gate was marked)_

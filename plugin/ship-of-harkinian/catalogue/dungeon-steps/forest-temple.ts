@@ -32,7 +32,7 @@ export const FOREST_TEMPLE_STEPS: Step[] = [
         text: 'Spend a Small Key at the west door of the great hall, on 1F. Go on through to a tall room and climb the ladders. Move the first big block along the yellow marks on the floor, until it drops in place. Climb the ladder it stood in front of, and push the second block until it stops. Go back round, climb over the first block, and push the second on until it drops too. Climb it to the top, on 2F, and spend a key at the north door.',
         done: { any: [opened('blocksTop'), BOW] },
         needs: ['gorons_bracelet'],
-        pinId: 'act_r11_2',
+        pinId: 'step_forest_blocks',
     },
     {
         id: 'fairy_bow',
@@ -63,7 +63,7 @@ export const FOREST_TEMPLE_STEPS: Step[] = [
         text: 'Climb the blocks to 2F again and shoot the same eye: the corridor has to twist again. Cross it, go down the west stairs, through the Stalfos’ room and up the east stairs. Spend a Small Key at the door at the top. In the next corridor, hop over the hole and walk south past the Bubbles with green flames, while the flames are out. Spend the last key at the south door. In this room, an eye is frozen in the west wall. Stand so that the torch in the middle is between you and it, and shoot through the flame: the ice melts, and the corridor behind you twists.',
         done: { any: [opened('eastTwistSouth'), lit('amy')] },
         needs: ['fairy_bow'],
-        pinId: 'act_r20_0',
+        pinId: 'step_forest_twist',
     },
     {
         id: 'forest_amy',
@@ -71,7 +71,7 @@ export const FOREST_TEMPLE_STEPS: Step[] = [
         text: 'Go back north to the corridor, now twisted, and drop down the hole at its end, to 1F. The ceiling here comes down on you: stand under one of its gaps each time, and step on the switch: the south door opens. Shoot the big painting in the next room. It falls as blocks, and you have one minute: push and pull them until they show the whole painting. One block is left over. Then beat the third sister. If the time runs out, shoot the painting again.',
         done: lit('amy'),
         needs: ['fairy_bow'],
-        pinId: 'act_r15_2',
+        pinId: 'step_forest_amy',
     },
     {
         id: 'forest_basement',
@@ -88,6 +88,7 @@ export const FOREST_TEMPLE_STEPS: Step[] = [
         text: 'On B2, turn the walls once more, until the gap is in the north, and open the boss’s door. Only one rider from the paintings is real: shoot that one. On foot, bat his energy ball back with your sword until it hits him. Back at the Temple of Time, Sheik teaches the Prelude of Light, a way back there from anywhere.',
         done: { has: 'medallion_forest' },
         needs: ['fairy_bow', 'boss_key'],
-        pinId: 'ex_2',
+        pinId: 'boss',
+        locationId: 'forest_temple_boss',
     },
 ];

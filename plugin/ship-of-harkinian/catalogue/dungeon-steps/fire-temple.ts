@@ -89,6 +89,7 @@ export const FIRE_TEMPLE_STEPS: Step[] = [
         text: 'From the entrance hall on 1F, take the west door. Cross by the fallen pillar to the big door at the west end. Inside, hop to the island in the middle. When the dragon’s head rises from a lava pit, hit it with the hammer, then slash.',
         done: { has: 'medallion_fire' },
         needs: ['megaton_hammer', 'boss_key', 'goron_tunic'],
-        pinId: 'ex_2',
+        pinId: 'boss',
+        locationId: 'fire_temple_boss',
     },
 ];

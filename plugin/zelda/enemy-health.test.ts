@@ -87,9 +87,9 @@ describe('what an enemy’s health says', () => {
         ['with more left than the full amount', [11, 10, false], { health: { left: 11 } }],
         ['dead', [0, 10, false], {}],
         ['dead, taken below 0', [-2, 10, false], {}],
-        ['a boss before its fight', [10, 10, true], { health: { left: 10, full: 10 } }],
+        ['a boss before its fight', [10, 10, true], { health: { left: 10, full: 10 }, boss: true }],
         ['a boss once hurt', [9, 10, true], { health: { left: 9, full: 10 }, boss: true }],
-        ['a boss with no full amount', [9, undefined, true], { health: { left: 9 } }],
+        ['a boss with no full amount', [9, undefined, true], { health: { left: 9 }, boss: true }],
         ['a beaten boss', [0, 10, true], {}],
     ])('%s', (_, args, expected) => {
         expect(enemyHealth(...args)).toEqual(expected);

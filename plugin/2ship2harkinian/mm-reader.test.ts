@@ -637,9 +637,9 @@ describe('MM-35, MM-36: enemies’ health', () => {
         ['Majora', 0x012f, 10, 14],
         ['Majora', 0x012f, 20, 30],
         ['Majora', 0x012f, 30, 40],
-    ])('MM-36: %s (%i, %i) is a boss once hurt, until beaten', (label, id, params, full) => {
+    ])('MM-36: %s (%i, %i) is a boss from the start until beaten', (label, id, params, full) => {
         const at = (left: number) => healthOf([{ id, params, left, noted: full }], 'bossActorFirst');
-        expect(at(full)).toEqual([{ label, health: { left: full, full } }]);
+        expect(at(full)).toEqual([{ label, health: { left: full, full }, boss: true }]);
         expect(at(full - 1)).toEqual([{ label, health: { left: full - 1, full }, boss: true }]);
         expect(at(0)).toEqual([{ label }]);
     });

@@ -180,7 +180,7 @@ describe('MM-134: a step names what the player goes to', () => {
 
     /* where the player stands when the step opens is the side the way in is drawn on */
     it.each([
-        ['enter_swamp', 'south_clock_town', 'ex_2'],
+        ['enter_swamp', 'termina_field', 'ex_2'],
         ['find_koume', 'southern_swamp', 'ex_8'],
         ['bomb_bag', 'bomb_shop', 'act_r0_0'],
         ['enter_mountains', 'termina_field', 'ex_4'],

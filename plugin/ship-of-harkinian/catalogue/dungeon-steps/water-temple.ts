@@ -88,6 +88,7 @@ export const WATER_TEMPLE_STEPS: Step[] = [
         text: 'Go back past the boulder and jump into the water: the current takes you to the whirlpool room, and the great hall is south of that. The water is in the middle, 2F. Take the west door at that height, ride the jet up and play Zelda’s Lullaby at the crest: the highest, 3F. A stone dragon looks out over the great hall’s north end. Stand on the tower’s north side, Longshot to it and go in. Run up the slope between the blades to the big door. In the fight, Longshot the core out of the water, then strike it. Once it is beaten, Lake Hylia fills again.',
         done: { has: 'medallion_water' },
         needs: ['longshot', 'boss_key', 'song_lullaby', ...DIVING],
-        pinId: 'ex_2',
+        pinId: 'boss',
+        locationId: 'water_temple_boss',
     },
 ];
