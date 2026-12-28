@@ -27,6 +27,8 @@ export interface GameSpec {
     walkthrough: Walkthrough;
     /** places a side quest's row names, and when it does (OOT-172, MM-182): the Map keeps no name back a row has given */
     namedByRows: Readonly<Record<string, Condition>>;
+    /** the shops and houses of a town, and when Link has been on their street (MM-203, OOT-197) */
+    knownByDoor: Readonly<Record<string, Condition>>;
 }
 
 export interface Location {
@@ -57,7 +59,7 @@ export interface HintGraphFile {
 function locations(game: GameSpec): Record<string, Location> {
     const out: Record<string, Location> = {};
     const place = (id: string, name: string, act: string): Location => {
-        const [first, ...more] = [namedByStep(game.walkthrough, name), game.namedByRows[id]].filter(c => c !== undefined);
+        const [first, ...more] = [namedByStep(game.walkthrough, name), game.namedByRows[id], game.knownByDoor[id]].filter(c => c !== undefined);
         const reachedWhen = first && more.length > 0 ? { any: [first, ...more] } : first;
         return { name, act, ...(reachedWhen ? { reachedWhen } : {}) };
     };

@@ -1398,7 +1398,35 @@
     },
     "mountain_smithy": {
       "name": "Mountain Smithy",
-      "act": "Mountain Village"
+      "act": "Mountain Village",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "mountain_village"
+          },
+          {
+            "at": "mountain_smithy"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 64
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "goron_graveyard": {
       "name": "Goron Graveyard",
@@ -1732,7 +1760,17 @@
     },
     "goron_shop": {
       "name": "Goron Shop",
-      "act": "Goron Shrine"
+      "act": "Goron Shrine",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "goron_shrine"
+          },
+          {
+            "at": "goron_shop"
+          }
+        ]
+      }
     },
     "path_to_snowhead": {
       "name": "Path to Snowhead",
@@ -2058,11 +2096,65 @@
     },
     "cucco_shack": {
       "name": "Cucco Shack",
-      "act": "Romani Ranch"
+      "act": "Romani Ranch",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "romani_ranch"
+          },
+          {
+            "at": "cucco_shack"
+          },
+          {
+            "at": "doggy_racetrack"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "has": "song_epona"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "doggy_racetrack": {
       "name": "Doggy Racetrack",
-      "act": "Romani Ranch"
+      "act": "Romani Ranch",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "romani_ranch"
+          },
+          {
+            "at": "cucco_shack"
+          },
+          {
+            "at": "doggy_racetrack"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "has": "song_epona"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "great_bay_coast": {
       "name": "Great Bay Coast",
@@ -2094,6 +2186,37 @@
     "marine_research_lab": {
       "name": "Marine Research Laboratory",
       "act": "Great Bay Coast",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "great_bay_coast"
+          },
+          {
+            "at": "fishermans_hut"
+          },
+          {
+            "at": "marine_research_lab"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
       "objectives": [
         {
           "id": "bossa_nova_learned",
@@ -2113,7 +2236,38 @@
     },
     "fishermans_hut": {
       "name": "Fisherman's Hut",
-      "act": "Great Bay Coast"
+      "act": "Great Bay Coast",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "great_bay_coast"
+          },
+          {
+            "at": "fishermans_hut"
+          },
+          {
+            "at": "marine_research_lab"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "oceanside_spider_house": {
       "name": "Oceanside Spider House",
@@ -3537,7 +3691,159 @@
     },
     "clock_tower_interior": {
       "name": "Clock Tower Interior",
-      "act": "Clock Town"
+      "act": "Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "south_clock_town"
+          },
+          {
+            "at": "north_clock_town"
+          },
+          {
+            "at": "east_clock_town"
+          },
+          {
+            "at": "west_clock_town"
+          },
+          {
+            "at": "laundry_pool"
+          },
+          {
+            "at": "clock_tower_interior"
+          },
+          {
+            "at": "mayors_residence"
+          },
+          {
+            "at": "stock_pot_inn"
+          },
+          {
+            "at": "milk_bar"
+          },
+          {
+            "at": "honey_and_darlings"
+          },
+          {
+            "at": "treasure_chest_shop"
+          },
+          {
+            "at": "town_shooting_gallery"
+          },
+          {
+            "at": "swordsmans_school"
+          },
+          {
+            "at": "post_office"
+          },
+          {
+            "at": "trading_post"
+          },
+          {
+            "at": "bomb_shop"
+          },
+          {
+            "at": "curiosity_shop"
+          },
+          {
+            "at": "lottery_shop"
+          },
+          {
+            "at": "deku_scrub_playground"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "has": "song_healing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "clock_tower_rooftop": {
       "name": "Clock Tower Rooftop",
@@ -3554,47 +3860,1335 @@
     },
     "mayors_residence": {
       "name": "The Mayor's Residence",
-      "act": "East Clock Town"
+      "act": "East Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "south_clock_town"
+          },
+          {
+            "at": "north_clock_town"
+          },
+          {
+            "at": "east_clock_town"
+          },
+          {
+            "at": "west_clock_town"
+          },
+          {
+            "at": "laundry_pool"
+          },
+          {
+            "at": "clock_tower_interior"
+          },
+          {
+            "at": "mayors_residence"
+          },
+          {
+            "at": "stock_pot_inn"
+          },
+          {
+            "at": "milk_bar"
+          },
+          {
+            "at": "honey_and_darlings"
+          },
+          {
+            "at": "treasure_chest_shop"
+          },
+          {
+            "at": "town_shooting_gallery"
+          },
+          {
+            "at": "swordsmans_school"
+          },
+          {
+            "at": "post_office"
+          },
+          {
+            "at": "trading_post"
+          },
+          {
+            "at": "bomb_shop"
+          },
+          {
+            "at": "curiosity_shop"
+          },
+          {
+            "at": "lottery_shop"
+          },
+          {
+            "at": "deku_scrub_playground"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "has": "song_healing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "stock_pot_inn": {
       "name": "Stock Pot Inn",
-      "act": "East Clock Town"
+      "act": "East Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "south_clock_town"
+          },
+          {
+            "at": "north_clock_town"
+          },
+          {
+            "at": "east_clock_town"
+          },
+          {
+            "at": "west_clock_town"
+          },
+          {
+            "at": "laundry_pool"
+          },
+          {
+            "at": "clock_tower_interior"
+          },
+          {
+            "at": "mayors_residence"
+          },
+          {
+            "at": "stock_pot_inn"
+          },
+          {
+            "at": "milk_bar"
+          },
+          {
+            "at": "honey_and_darlings"
+          },
+          {
+            "at": "treasure_chest_shop"
+          },
+          {
+            "at": "town_shooting_gallery"
+          },
+          {
+            "at": "swordsmans_school"
+          },
+          {
+            "at": "post_office"
+          },
+          {
+            "at": "trading_post"
+          },
+          {
+            "at": "bomb_shop"
+          },
+          {
+            "at": "curiosity_shop"
+          },
+          {
+            "at": "lottery_shop"
+          },
+          {
+            "at": "deku_scrub_playground"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "has": "song_healing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "milk_bar": {
       "name": "Milk Bar Latte",
-      "act": "East Clock Town"
+      "act": "East Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "south_clock_town"
+          },
+          {
+            "at": "north_clock_town"
+          },
+          {
+            "at": "east_clock_town"
+          },
+          {
+            "at": "west_clock_town"
+          },
+          {
+            "at": "laundry_pool"
+          },
+          {
+            "at": "clock_tower_interior"
+          },
+          {
+            "at": "mayors_residence"
+          },
+          {
+            "at": "stock_pot_inn"
+          },
+          {
+            "at": "milk_bar"
+          },
+          {
+            "at": "honey_and_darlings"
+          },
+          {
+            "at": "treasure_chest_shop"
+          },
+          {
+            "at": "town_shooting_gallery"
+          },
+          {
+            "at": "swordsmans_school"
+          },
+          {
+            "at": "post_office"
+          },
+          {
+            "at": "trading_post"
+          },
+          {
+            "at": "bomb_shop"
+          },
+          {
+            "at": "curiosity_shop"
+          },
+          {
+            "at": "lottery_shop"
+          },
+          {
+            "at": "deku_scrub_playground"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "has": "song_healing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "honey_and_darlings": {
       "name": "Honey & Darling's Shop",
-      "act": "East Clock Town"
+      "act": "East Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "south_clock_town"
+          },
+          {
+            "at": "north_clock_town"
+          },
+          {
+            "at": "east_clock_town"
+          },
+          {
+            "at": "west_clock_town"
+          },
+          {
+            "at": "laundry_pool"
+          },
+          {
+            "at": "clock_tower_interior"
+          },
+          {
+            "at": "mayors_residence"
+          },
+          {
+            "at": "stock_pot_inn"
+          },
+          {
+            "at": "milk_bar"
+          },
+          {
+            "at": "honey_and_darlings"
+          },
+          {
+            "at": "treasure_chest_shop"
+          },
+          {
+            "at": "town_shooting_gallery"
+          },
+          {
+            "at": "swordsmans_school"
+          },
+          {
+            "at": "post_office"
+          },
+          {
+            "at": "trading_post"
+          },
+          {
+            "at": "bomb_shop"
+          },
+          {
+            "at": "curiosity_shop"
+          },
+          {
+            "at": "lottery_shop"
+          },
+          {
+            "at": "deku_scrub_playground"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "has": "song_healing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "treasure_chest_shop": {
       "name": "Treasure Chest Shop",
-      "act": "East Clock Town"
+      "act": "East Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "south_clock_town"
+          },
+          {
+            "at": "north_clock_town"
+          },
+          {
+            "at": "east_clock_town"
+          },
+          {
+            "at": "west_clock_town"
+          },
+          {
+            "at": "laundry_pool"
+          },
+          {
+            "at": "clock_tower_interior"
+          },
+          {
+            "at": "mayors_residence"
+          },
+          {
+            "at": "stock_pot_inn"
+          },
+          {
+            "at": "milk_bar"
+          },
+          {
+            "at": "honey_and_darlings"
+          },
+          {
+            "at": "treasure_chest_shop"
+          },
+          {
+            "at": "town_shooting_gallery"
+          },
+          {
+            "at": "swordsmans_school"
+          },
+          {
+            "at": "post_office"
+          },
+          {
+            "at": "trading_post"
+          },
+          {
+            "at": "bomb_shop"
+          },
+          {
+            "at": "curiosity_shop"
+          },
+          {
+            "at": "lottery_shop"
+          },
+          {
+            "at": "deku_scrub_playground"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "has": "song_healing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "town_shooting_gallery": {
       "name": "Town Shooting Gallery",
-      "act": "East Clock Town"
+      "act": "East Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "south_clock_town"
+          },
+          {
+            "at": "north_clock_town"
+          },
+          {
+            "at": "east_clock_town"
+          },
+          {
+            "at": "west_clock_town"
+          },
+          {
+            "at": "laundry_pool"
+          },
+          {
+            "at": "clock_tower_interior"
+          },
+          {
+            "at": "mayors_residence"
+          },
+          {
+            "at": "stock_pot_inn"
+          },
+          {
+            "at": "milk_bar"
+          },
+          {
+            "at": "honey_and_darlings"
+          },
+          {
+            "at": "treasure_chest_shop"
+          },
+          {
+            "at": "town_shooting_gallery"
+          },
+          {
+            "at": "swordsmans_school"
+          },
+          {
+            "at": "post_office"
+          },
+          {
+            "at": "trading_post"
+          },
+          {
+            "at": "bomb_shop"
+          },
+          {
+            "at": "curiosity_shop"
+          },
+          {
+            "at": "lottery_shop"
+          },
+          {
+            "at": "deku_scrub_playground"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "has": "song_healing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "swamp_shooting_gallery": {
       "name": "Swamp Shooting Gallery",
-      "act": "Swamp Region"
+      "act": "Swamp Region",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "road_to_southern_swamp"
+          },
+          {
+            "at": "swamp_shooting_gallery"
+          }
+        ]
+      }
     },
     "tourist_information": {
       "name": "Swamp Tourist Information",
-      "act": "Southern Swamp"
+      "act": "Southern Swamp",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "southern_swamp"
+          },
+          {
+            "at": "tourist_information"
+          },
+          {
+            "at": "magic_hags_potion_shop"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "magic_hags_potion_shop": {
       "name": "Magic Hags' Potion Shop",
-      "act": "Southern Swamp"
+      "act": "Southern Swamp",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "southern_swamp"
+          },
+          {
+            "at": "tourist_information"
+          },
+          {
+            "at": "magic_hags_potion_shop"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "swordsmans_school": {
       "name": "Swordsman's School",
-      "act": "West Clock Town"
+      "act": "West Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "south_clock_town"
+          },
+          {
+            "at": "north_clock_town"
+          },
+          {
+            "at": "east_clock_town"
+          },
+          {
+            "at": "west_clock_town"
+          },
+          {
+            "at": "laundry_pool"
+          },
+          {
+            "at": "clock_tower_interior"
+          },
+          {
+            "at": "mayors_residence"
+          },
+          {
+            "at": "stock_pot_inn"
+          },
+          {
+            "at": "milk_bar"
+          },
+          {
+            "at": "honey_and_darlings"
+          },
+          {
+            "at": "treasure_chest_shop"
+          },
+          {
+            "at": "town_shooting_gallery"
+          },
+          {
+            "at": "swordsmans_school"
+          },
+          {
+            "at": "post_office"
+          },
+          {
+            "at": "trading_post"
+          },
+          {
+            "at": "bomb_shop"
+          },
+          {
+            "at": "curiosity_shop"
+          },
+          {
+            "at": "lottery_shop"
+          },
+          {
+            "at": "deku_scrub_playground"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "has": "song_healing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "post_office": {
       "name": "Post Office",
-      "act": "West Clock Town"
+      "act": "West Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "south_clock_town"
+          },
+          {
+            "at": "north_clock_town"
+          },
+          {
+            "at": "east_clock_town"
+          },
+          {
+            "at": "west_clock_town"
+          },
+          {
+            "at": "laundry_pool"
+          },
+          {
+            "at": "clock_tower_interior"
+          },
+          {
+            "at": "mayors_residence"
+          },
+          {
+            "at": "stock_pot_inn"
+          },
+          {
+            "at": "milk_bar"
+          },
+          {
+            "at": "honey_and_darlings"
+          },
+          {
+            "at": "treasure_chest_shop"
+          },
+          {
+            "at": "town_shooting_gallery"
+          },
+          {
+            "at": "swordsmans_school"
+          },
+          {
+            "at": "post_office"
+          },
+          {
+            "at": "trading_post"
+          },
+          {
+            "at": "bomb_shop"
+          },
+          {
+            "at": "curiosity_shop"
+          },
+          {
+            "at": "lottery_shop"
+          },
+          {
+            "at": "deku_scrub_playground"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "has": "song_healing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "trading_post": {
       "name": "Trading Post",
@@ -3604,146 +5198,26 @@
           {
             "any": [
               {
-                "has": "song_healing"
+                "any": [
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "all": [
+                      {
+                        "has": "song_time"
+                      },
+                      {
+                        "not": {
+                          "difficulty": "night_3"
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "all": [
-                  {
-                    "has": "song_time"
-                  },
-                  {
-                    "not": {
-                      "difficulty": "night_3"
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "all": [
-              {
-                "any": [
-                  {
-                    "any": [
-                      {
-                        "bit": {
-                          "set": "weekEvents",
-                          "index": 59,
-                          "mask": 4
-                        }
-                      },
-                      {
-                        "bit": {
-                          "set": "weekEvents",
-                          "index": 8,
-                          "mask": 128
-                        }
-                      },
-                      {
-                        "flag": "magic_power"
-                      },
-                      {
-                        "has": "ocarina_of_time"
-                      }
-                    ]
-                  },
-                  {
-                    "any": [
-                      {
-                        "has": "song_healing"
-                      },
-                      {
-                        "all": [
-                          {
-                            "has": "song_time"
-                          },
-                          {
-                            "not": {
-                              "difficulty": "night_3"
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "any": [
-                  {
-                    "any": [
-                      {
-                        "bit": {
-                          "set": "weekEvents",
-                          "index": 8,
-                          "mask": 128
-                        }
-                      },
-                      {
-                        "flag": "magic_power"
-                      },
-                      {
-                        "has": "ocarina_of_time"
-                      }
-                    ]
-                  },
-                  {
-                    "any": [
-                      {
-                        "has": "song_healing"
-                      },
-                      {
-                        "all": [
-                          {
-                            "has": "song_time"
-                          },
-                          {
-                            "not": {
-                              "difficulty": "night_3"
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "any": [
-                  {
-                    "any": [
-                      {
-                        "flag": "magic_power"
-                      },
-                      {
-                        "has": "ocarina_of_time"
-                      }
-                    ]
-                  },
-                  {
-                    "any": [
-                      {
-                        "has": "song_healing"
-                      },
-                      {
-                        "all": [
-                          {
-                            "has": "song_time"
-                          },
-                          {
-                            "not": {
-                              "difficulty": "night_3"
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "any": [
                   {
                     "any": [
                       {
@@ -3751,10 +5225,193 @@
                           {
                             "bit": {
                               "set": "weekEvents",
-                              "index": 73,
-                              "mask": 32
+                              "index": 59,
+                              "mask": 4
                             }
                           },
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 8,
+                              "mask": 128
+                            }
+                          },
+                          {
+                            "flag": "magic_power"
+                          },
+                          {
+                            "has": "ocarina_of_time"
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "has": "song_healing"
+                          },
+                          {
+                            "all": [
+                              {
+                                "has": "song_time"
+                              },
+                              {
+                                "not": {
+                                  "difficulty": "night_3"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 8,
+                              "mask": 128
+                            }
+                          },
+                          {
+                            "flag": "magic_power"
+                          },
+                          {
+                            "has": "ocarina_of_time"
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "has": "song_healing"
+                          },
+                          {
+                            "all": [
+                              {
+                                "has": "song_time"
+                              },
+                              {
+                                "not": {
+                                  "difficulty": "night_3"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "flag": "magic_power"
+                          },
+                          {
+                            "has": "ocarina_of_time"
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "has": "song_healing"
+                          },
+                          {
+                            "all": [
+                              {
+                                "has": "song_time"
+                              },
+                              {
+                                "not": {
+                                  "difficulty": "night_3"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "any": [
+                              {
+                                "bit": {
+                                  "set": "weekEvents",
+                                  "index": 73,
+                                  "mask": 32
+                                }
+                              },
+                              {
+                                "any": [
+                                  {
+                                    "bit": {
+                                      "set": "weekEvents",
+                                      "index": 74,
+                                      "mask": 128
+                                    }
+                                  },
+                                  {
+                                    "any": [
+                                      {
+                                        "bit": {
+                                          "set": "weekEvents",
+                                          "index": 74,
+                                          "mask": 64
+                                        }
+                                      },
+                                      {
+                                        "bit": {
+                                          "set": "weekEvents",
+                                          "index": 17,
+                                          "mask": 128
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "has": "ocarina_of_time"
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "has": "song_healing"
+                          },
+                          {
+                            "all": [
+                              {
+                                "has": "song_time"
+                              },
+                              {
+                                "not": {
+                                  "difficulty": "night_3"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
                           {
                             "any": [
                               {
@@ -3783,48 +5440,37 @@
                                 ]
                               }
                             ]
+                          },
+                          {
+                            "has": "ocarina_of_time"
                           }
                         ]
                       },
                       {
-                        "has": "ocarina_of_time"
+                        "any": [
+                          {
+                            "has": "song_healing"
+                          },
+                          {
+                            "all": [
+                              {
+                                "has": "song_time"
+                              },
+                              {
+                                "not": {
+                                  "difficulty": "night_3"
+                                }
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   },
                   {
                     "any": [
                       {
-                        "has": "song_healing"
-                      },
-                      {
-                        "all": [
-                          {
-                            "has": "song_time"
-                          },
-                          {
-                            "not": {
-                              "difficulty": "night_3"
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "any": [
-                  {
-                    "any": [
-                      {
                         "any": [
-                          {
-                            "bit": {
-                              "set": "weekEvents",
-                              "index": 74,
-                              "mask": 128
-                            }
-                          },
                           {
                             "any": [
                               {
@@ -3842,37 +5488,33 @@
                                 }
                               }
                             ]
+                          },
+                          {
+                            "has": "ocarina_of_time"
                           }
                         ]
                       },
                       {
-                        "has": "ocarina_of_time"
+                        "any": [
+                          {
+                            "has": "song_healing"
+                          },
+                          {
+                            "all": [
+                              {
+                                "has": "song_time"
+                              },
+                              {
+                                "not": {
+                                  "difficulty": "night_3"
+                                }
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   },
-                  {
-                    "any": [
-                      {
-                        "has": "song_healing"
-                      },
-                      {
-                        "all": [
-                          {
-                            "has": "song_time"
-                          },
-                          {
-                            "not": {
-                              "difficulty": "night_3"
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "any": [
                   {
                     "any": [
                       {
@@ -3880,77 +5522,185 @@
                           {
                             "bit": {
                               "set": "weekEvents",
-                              "index": 74,
-                              "mask": 64
-                            }
-                          },
-                          {
-                            "bit": {
-                              "set": "weekEvents",
                               "index": 17,
                               "mask": 128
                             }
+                          },
+                          {
+                            "has": "ocarina_of_time"
                           }
                         ]
                       },
                       {
-                        "has": "ocarina_of_time"
-                      }
-                    ]
-                  },
-                  {
-                    "any": [
-                      {
-                        "has": "song_healing"
-                      },
-                      {
-                        "all": [
+                        "any": [
                           {
-                            "has": "song_time"
+                            "has": "song_healing"
                           },
                           {
-                            "not": {
-                              "difficulty": "night_3"
-                            }
+                            "all": [
+                              {
+                                "has": "song_time"
+                              },
+                              {
+                                "not": {
+                                  "difficulty": "night_3"
+                                }
+                              }
+                            ]
                           }
                         ]
                       }
                     ]
                   }
                 ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "at": "south_clock_town"
               },
               {
-                "any": [
+                "at": "north_clock_town"
+              },
+              {
+                "at": "east_clock_town"
+              },
+              {
+                "at": "west_clock_town"
+              },
+              {
+                "at": "laundry_pool"
+              },
+              {
+                "at": "clock_tower_interior"
+              },
+              {
+                "at": "mayors_residence"
+              },
+              {
+                "at": "stock_pot_inn"
+              },
+              {
+                "at": "milk_bar"
+              },
+              {
+                "at": "honey_and_darlings"
+              },
+              {
+                "at": "treasure_chest_shop"
+              },
+              {
+                "at": "town_shooting_gallery"
+              },
+              {
+                "at": "swordsmans_school"
+              },
+              {
+                "at": "post_office"
+              },
+              {
+                "at": "trading_post"
+              },
+              {
+                "at": "bomb_shop"
+              },
+              {
+                "at": "curiosity_shop"
+              },
+              {
+                "at": "lottery_shop"
+              },
+              {
+                "at": "deku_scrub_playground"
+              },
+              {
+                "all": [
                   {
-                    "any": [
-                      {
-                        "bit": {
-                          "set": "weekEvents",
-                          "index": 17,
-                          "mask": 128
-                        }
-                      },
-                      {
-                        "has": "ocarina_of_time"
-                      }
-                    ]
+                    "variant": "vanilla"
                   },
                   {
                     "any": [
                       {
-                        "has": "song_healing"
+                        "bit": {
+                          "set": "owls",
+                          "index": 0,
+                          "mask": 16
+                        }
                       },
                       {
-                        "all": [
-                          {
-                            "has": "song_time"
-                          },
-                          {
-                            "not": {
-                              "difficulty": "night_3"
-                            }
-                          }
-                        ]
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 2
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 8
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 16
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 1,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 1,
+                          "mask": 2
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 1,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "has": "song_healing"
                       }
                     ]
                   }
@@ -3969,57 +5719,213 @@
           {
             "any": [
               {
-                "bit": {
-                  "set": "weekEvents",
-                  "index": 30,
-                  "mask": 1
-                }
-              },
-              {
-                "has": "remains_goht"
-              }
-            ]
-          },
-          {
-            "all": [
-              {
-                "any": [
-                  {
-                    "has": "song_healing"
-                  },
-                  {
-                    "all": [
-                      {
-                        "has": "song_time"
-                      },
-                      {
-                        "not": {
-                          "difficulty": "night_3"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "has": "song_healing"
-              },
-              {
                 "any": [
                   {
                     "bit": {
                       "set": "weekEvents",
-                      "index": 20,
+                      "index": 30,
                       "mask": 1
                     }
+                  },
+                  {
+                    "has": "remains_goht"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 20,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "remains_odolwa"
+                      }
+                    ]
                   },
                   {
                     "has": "remains_odolwa"
                   }
                 ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "at": "south_clock_town"
               },
               {
-                "has": "remains_odolwa"
+                "at": "north_clock_town"
+              },
+              {
+                "at": "east_clock_town"
+              },
+              {
+                "at": "west_clock_town"
+              },
+              {
+                "at": "laundry_pool"
+              },
+              {
+                "at": "clock_tower_interior"
+              },
+              {
+                "at": "mayors_residence"
+              },
+              {
+                "at": "stock_pot_inn"
+              },
+              {
+                "at": "milk_bar"
+              },
+              {
+                "at": "honey_and_darlings"
+              },
+              {
+                "at": "treasure_chest_shop"
+              },
+              {
+                "at": "town_shooting_gallery"
+              },
+              {
+                "at": "swordsmans_school"
+              },
+              {
+                "at": "post_office"
+              },
+              {
+                "at": "trading_post"
+              },
+              {
+                "at": "bomb_shop"
+              },
+              {
+                "at": "curiosity_shop"
+              },
+              {
+                "at": "lottery_shop"
+              },
+              {
+                "at": "deku_scrub_playground"
+              },
+              {
+                "all": [
+                  {
+                    "variant": "vanilla"
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "owls",
+                          "index": 0,
+                          "mask": 16
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 2
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 8
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 16
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 1,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 1,
+                          "mask": 2
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 1,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "has": "song_healing"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -4032,25 +5938,485 @@
       "reachedWhen": {
         "any": [
           {
-            "flag": "met_kafei"
+            "any": [
+              {
+                "flag": "met_kafei"
+              },
+              {
+                "bit": {
+                  "set": "weekEvents",
+                  "index": 50,
+                  "mask": 128
+                }
+              }
+            ]
           },
           {
-            "bit": {
-              "set": "weekEvents",
-              "index": 50,
-              "mask": 128
-            }
+            "any": [
+              {
+                "at": "south_clock_town"
+              },
+              {
+                "at": "north_clock_town"
+              },
+              {
+                "at": "east_clock_town"
+              },
+              {
+                "at": "west_clock_town"
+              },
+              {
+                "at": "laundry_pool"
+              },
+              {
+                "at": "clock_tower_interior"
+              },
+              {
+                "at": "mayors_residence"
+              },
+              {
+                "at": "stock_pot_inn"
+              },
+              {
+                "at": "milk_bar"
+              },
+              {
+                "at": "honey_and_darlings"
+              },
+              {
+                "at": "treasure_chest_shop"
+              },
+              {
+                "at": "town_shooting_gallery"
+              },
+              {
+                "at": "swordsmans_school"
+              },
+              {
+                "at": "post_office"
+              },
+              {
+                "at": "trading_post"
+              },
+              {
+                "at": "bomb_shop"
+              },
+              {
+                "at": "curiosity_shop"
+              },
+              {
+                "at": "lottery_shop"
+              },
+              {
+                "at": "deku_scrub_playground"
+              },
+              {
+                "all": [
+                  {
+                    "variant": "vanilla"
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "owls",
+                          "index": 0,
+                          "mask": 16
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 2
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 8
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 16
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 64
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 128
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 1,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 1,
+                          "mask": 2
+                        }
+                      },
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 1,
+                          "mask": 4
+                        }
+                      },
+                      {
+                        "has": "song_healing"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
     },
     "lottery_shop": {
       "name": "Lottery Shop",
-      "act": "West Clock Town"
+      "act": "West Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "south_clock_town"
+          },
+          {
+            "at": "north_clock_town"
+          },
+          {
+            "at": "east_clock_town"
+          },
+          {
+            "at": "west_clock_town"
+          },
+          {
+            "at": "laundry_pool"
+          },
+          {
+            "at": "clock_tower_interior"
+          },
+          {
+            "at": "mayors_residence"
+          },
+          {
+            "at": "stock_pot_inn"
+          },
+          {
+            "at": "milk_bar"
+          },
+          {
+            "at": "honey_and_darlings"
+          },
+          {
+            "at": "treasure_chest_shop"
+          },
+          {
+            "at": "town_shooting_gallery"
+          },
+          {
+            "at": "swordsmans_school"
+          },
+          {
+            "at": "post_office"
+          },
+          {
+            "at": "trading_post"
+          },
+          {
+            "at": "bomb_shop"
+          },
+          {
+            "at": "curiosity_shop"
+          },
+          {
+            "at": "lottery_shop"
+          },
+          {
+            "at": "deku_scrub_playground"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "has": "song_healing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "deku_scrub_playground": {
       "name": "Deku Scrub Playground",
-      "act": "North Clock Town"
+      "act": "North Clock Town",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "south_clock_town"
+          },
+          {
+            "at": "north_clock_town"
+          },
+          {
+            "at": "east_clock_town"
+          },
+          {
+            "at": "west_clock_town"
+          },
+          {
+            "at": "laundry_pool"
+          },
+          {
+            "at": "clock_tower_interior"
+          },
+          {
+            "at": "mayors_residence"
+          },
+          {
+            "at": "stock_pot_inn"
+          },
+          {
+            "at": "milk_bar"
+          },
+          {
+            "at": "honey_and_darlings"
+          },
+          {
+            "at": "treasure_chest_shop"
+          },
+          {
+            "at": "town_shooting_gallery"
+          },
+          {
+            "at": "swordsmans_school"
+          },
+          {
+            "at": "post_office"
+          },
+          {
+            "at": "trading_post"
+          },
+          {
+            "at": "bomb_shop"
+          },
+          {
+            "at": "curiosity_shop"
+          },
+          {
+            "at": "lottery_shop"
+          },
+          {
+            "at": "deku_scrub_playground"
+          },
+          {
+            "all": [
+              {
+                "variant": "vanilla"
+              },
+              {
+                "any": [
+                  {
+                    "bit": {
+                      "set": "owls",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 8
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 16
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 64
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 0,
+                      "mask": 128
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 1
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 2
+                    }
+                  },
+                  {
+                    "bit": {
+                      "set": "worldRegions",
+                      "index": 1,
+                      "mask": 4
+                    }
+                  },
+                  {
+                    "has": "song_healing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "fairy_fountain": {
       "name": "Great Fairy's Fountain",

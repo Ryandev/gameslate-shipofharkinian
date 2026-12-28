@@ -483,3 +483,9 @@
 - **MM-202** The boy in the fox mask is called that on the Map, with no picture of him, until the save says Link has met him as
   Kafei: the Bombers' Notebook has him, or Link has had the Pendant from him. _(the lead, 2026-12-27, from a player's-eye review: the
   Map named him to a player who had never spoken to him)_
+- **MM-203** Once Link has been on a town's streets, the shops and houses with a door there are named on the Map and a tap opens
+  each one's map, on a device that has never seen him inside, at every spoiler level: Clock Town's fourteen from any of its squares, and those of the
+  swamp, the ranch, the mountains, the Gorons' shrine and the coast from theirs. The save says it from then on, and in a randomizer
+  being there does. The Clock Tower's rooftop, the Bombers' Hideout and the Great Fairy's Fountain wait as before, and a test lists
+  each with why. _(the maintainer, 2026-12-28: "the town map on MM, doesnt contain links that take you to the buildings room in the central
+  town": every shop was a "?" until he had been in it)_

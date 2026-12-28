@@ -2529,7 +2529,58 @@
     },
     "back_alley": {
       "name": "Market Back Alley",
-      "act": "Central Hyrule"
+      "act": "Central Hyrule",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "market"
+          },
+          {
+            "at": "back_alley"
+          },
+          {
+            "at": "back_alley_house"
+          },
+          {
+            "at": "dog_lady_house"
+          },
+          {
+            "at": "bombchu_shop"
+          },
+          {
+            "at": "bombchu_bowling"
+          },
+          {
+            "at": "happy_mask_shop"
+          },
+          {
+            "at": "market_potion_shop"
+          },
+          {
+            "at": "treasure_box_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 1,
+              "mask": 128
+            }
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 2,
+              "mask": 32
+            }
+          }
+        ]
+      }
     },
     "temple_of_time_exterior": {
       "name": "Temple of Time Courtyard",
@@ -3208,19 +3259,147 @@
     },
     "links_house": {
       "name": "Link's House",
-      "act": "Kokiri Forest"
+      "act": "Kokiri Forest",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "kokiri_forest"
+          },
+          {
+            "at": "links_house"
+          },
+          {
+            "at": "kokiri_houses"
+          },
+          {
+            "at": "twins_house"
+          },
+          {
+            "at": "midos_house"
+          },
+          {
+            "at": "sarias_house"
+          },
+          {
+            "at": "kokiri_shop"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 16
+            }
+          }
+        ]
+      }
     },
     "kokiri_shop": {
       "name": "Kokiri Shop",
-      "act": "Kokiri Forest"
+      "act": "Kokiri Forest",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "kokiri_forest"
+          },
+          {
+            "at": "links_house"
+          },
+          {
+            "at": "kokiri_houses"
+          },
+          {
+            "at": "twins_house"
+          },
+          {
+            "at": "midos_house"
+          },
+          {
+            "at": "sarias_house"
+          },
+          {
+            "at": "kokiri_shop"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 16
+            }
+          }
+        ]
+      }
     },
     "kokiri_houses": {
       "name": "Know-It-All Brothers' House",
-      "act": "Kokiri Forest"
+      "act": "Kokiri Forest",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "kokiri_forest"
+          },
+          {
+            "at": "links_house"
+          },
+          {
+            "at": "kokiri_houses"
+          },
+          {
+            "at": "twins_house"
+          },
+          {
+            "at": "midos_house"
+          },
+          {
+            "at": "sarias_house"
+          },
+          {
+            "at": "kokiri_shop"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 16
+            }
+          }
+        ]
+      }
     },
     "twins_house": {
       "name": "Twins' House",
-      "act": "Kokiri Forest"
+      "act": "Kokiri Forest",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "kokiri_forest"
+          },
+          {
+            "at": "links_house"
+          },
+          {
+            "at": "kokiri_houses"
+          },
+          {
+            "at": "twins_house"
+          },
+          {
+            "at": "midos_house"
+          },
+          {
+            "at": "sarias_house"
+          },
+          {
+            "at": "kokiri_shop"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 16
+            }
+          }
+        ]
+      }
     },
     "midos_house": {
       "name": "Mido's House",
@@ -3230,89 +3409,93 @@
           {
             "any": [
               {
-                "flag": "showed_mido"
-              },
-              {
                 "any": [
                   {
-                    "any": [
-                      {
-                        "bit": {
-                          "set": "rooms",
-                          "index": 0,
-                          "mask": 255
-                        }
-                      },
-                      {
-                        "bit": {
-                          "set": "rooms",
-                          "index": 1,
-                          "mask": 255
-                        }
-                      },
-                      {
-                        "bit": {
-                          "set": "rooms",
-                          "index": 2,
-                          "mask": 255
-                        }
-                      },
-                      {
-                        "bit": {
-                          "set": "rooms",
-                          "index": 3,
-                          "mask": 255
-                        }
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "all": [
-              {
-                "any": [
-                  {
-                    "has": "kokiri_sword"
+                    "flag": "showed_mido"
                   },
                   {
                     "any": [
                       {
-                        "flag": "showed_mido"
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "has": "kokiri_sword"
                       },
                       {
                         "any": [
                           {
+                            "flag": "showed_mido"
+                          },
+                          {
                             "any": [
                               {
-                                "bit": {
-                                  "set": "rooms",
-                                  "index": 0,
-                                  "mask": 255
-                                }
-                              },
-                              {
-                                "bit": {
-                                  "set": "rooms",
-                                  "index": 1,
-                                  "mask": 255
-                                }
-                              },
-                              {
-                                "bit": {
-                                  "set": "rooms",
-                                  "index": 2,
-                                  "mask": 255
-                                }
-                              },
-                              {
-                                "bit": {
-                                  "set": "rooms",
-                                  "index": 3,
-                                  "mask": 255
-                                }
+                                "any": [
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 0,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 1,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 2,
+                                      "mask": 255
+                                    }
+                                  },
+                                  {
+                                    "bit": {
+                                      "set": "rooms",
+                                      "index": 3,
+                                      "mask": 255
+                                    }
+                                  }
+                                ]
                               }
                             ]
                           }
@@ -3323,73 +3506,782 @@
                 ]
               }
             ]
+          },
+          {
+            "any": [
+              {
+                "at": "kokiri_forest"
+              },
+              {
+                "at": "links_house"
+              },
+              {
+                "at": "kokiri_houses"
+              },
+              {
+                "at": "twins_house"
+              },
+              {
+                "at": "midos_house"
+              },
+              {
+                "at": "sarias_house"
+              },
+              {
+                "at": "kokiri_shop"
+              },
+              {
+                "bit": {
+                  "set": "worldAreas",
+                  "index": 0,
+                  "mask": 16
+                }
+              }
+            ]
           }
         ]
       }
     },
     "sarias_house": {
       "name": "Saria's House",
-      "act": "Kokiri Forest"
+      "act": "Kokiri Forest",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "kokiri_forest"
+          },
+          {
+            "at": "links_house"
+          },
+          {
+            "at": "kokiri_houses"
+          },
+          {
+            "at": "twins_house"
+          },
+          {
+            "at": "midos_house"
+          },
+          {
+            "at": "sarias_house"
+          },
+          {
+            "at": "kokiri_shop"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 16
+            }
+          }
+        ]
+      }
     },
     "kakariko_houses": {
       "name": "Kakariko House",
-      "act": "Kakariko Village"
+      "act": "Kakariko Village",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "kakariko_village"
+          },
+          {
+            "at": "impas_house"
+          },
+          {
+            "at": "kakariko_houses"
+          },
+          {
+            "at": "house_of_skulltula"
+          },
+          {
+            "at": "potion_shop"
+          },
+          {
+            "at": "grannys_potion_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 2
+            }
+          }
+        ]
+      }
     },
     "impas_house": {
       "name": "Impa's House",
-      "act": "Kakariko Village"
+      "act": "Kakariko Village",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "kakariko_village"
+          },
+          {
+            "at": "impas_house"
+          },
+          {
+            "at": "kakariko_houses"
+          },
+          {
+            "at": "house_of_skulltula"
+          },
+          {
+            "at": "potion_shop"
+          },
+          {
+            "at": "grannys_potion_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 2
+            }
+          }
+        ]
+      }
     },
     "house_of_skulltula": {
       "name": "House of Skulltula",
-      "act": "Kakariko Village"
+      "act": "Kakariko Village",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "kakariko_village"
+          },
+          {
+            "at": "impas_house"
+          },
+          {
+            "at": "kakariko_houses"
+          },
+          {
+            "at": "house_of_skulltula"
+          },
+          {
+            "at": "potion_shop"
+          },
+          {
+            "at": "grannys_potion_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 2
+            }
+          }
+        ]
+      }
     },
     "grannys_potion_shop": {
       "name": "Granny's Potion Shop",
-      "act": "Kakariko Village"
+      "act": "Kakariko Village",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "kakariko_village"
+          },
+          {
+            "at": "impas_house"
+          },
+          {
+            "at": "kakariko_houses"
+          },
+          {
+            "at": "house_of_skulltula"
+          },
+          {
+            "at": "potion_shop"
+          },
+          {
+            "at": "grannys_potion_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 2
+            }
+          }
+        ]
+      }
     },
     "gravekeepers_hut": {
       "name": "Dampe's Hut",
-      "act": "Graveyard"
+      "act": "Graveyard",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "graveyard"
+          },
+          {
+            "at": "gravekeepers_hut"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 4
+            }
+          }
+        ]
+      }
     },
     "bazaar": {
       "name": "Bazaar",
-      "act": "Shop"
+      "act": "Shop",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "market"
+          },
+          {
+            "at": "back_alley"
+          },
+          {
+            "at": "back_alley_house"
+          },
+          {
+            "at": "dog_lady_house"
+          },
+          {
+            "at": "bombchu_shop"
+          },
+          {
+            "at": "bombchu_bowling"
+          },
+          {
+            "at": "happy_mask_shop"
+          },
+          {
+            "at": "market_potion_shop"
+          },
+          {
+            "at": "treasure_box_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 1,
+              "mask": 128
+            }
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 2,
+              "mask": 32
+            }
+          },
+          {
+            "at": "kakariko_village"
+          },
+          {
+            "at": "impas_house"
+          },
+          {
+            "at": "kakariko_houses"
+          },
+          {
+            "at": "house_of_skulltula"
+          },
+          {
+            "at": "potion_shop"
+          },
+          {
+            "at": "grannys_potion_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 2
+            }
+          }
+        ]
+      }
     },
     "potion_shop": {
       "name": "Kakariko Potion Shop",
-      "act": "Kakariko Village"
+      "act": "Kakariko Village",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "kakariko_village"
+          },
+          {
+            "at": "impas_house"
+          },
+          {
+            "at": "kakariko_houses"
+          },
+          {
+            "at": "house_of_skulltula"
+          },
+          {
+            "at": "potion_shop"
+          },
+          {
+            "at": "grannys_potion_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 2
+            }
+          }
+        ]
+      }
     },
     "market_potion_shop": {
       "name": "Market Potion Shop",
-      "act": "Market"
+      "act": "Market",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "market"
+          },
+          {
+            "at": "back_alley"
+          },
+          {
+            "at": "back_alley_house"
+          },
+          {
+            "at": "dog_lady_house"
+          },
+          {
+            "at": "bombchu_shop"
+          },
+          {
+            "at": "bombchu_bowling"
+          },
+          {
+            "at": "happy_mask_shop"
+          },
+          {
+            "at": "market_potion_shop"
+          },
+          {
+            "at": "treasure_box_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 1,
+              "mask": 128
+            }
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 2,
+              "mask": 32
+            }
+          }
+        ]
+      }
     },
     "goron_shop": {
       "name": "Goron Shop",
-      "act": "Goron City"
+      "act": "Goron City",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "goron_city"
+          },
+          {
+            "at": "goron_shop"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 2,
+              "mask": 4
+            }
+          }
+        ]
+      }
     },
     "zora_shop": {
       "name": "Zora Shop",
-      "act": "Zora's Domain"
+      "act": "Zora's Domain",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "zoras_domain"
+          },
+          {
+            "at": "zora_shop"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 128
+            }
+          }
+        ]
+      }
     },
     "bombchu_shop": {
       "name": "Bombchu Shop",
-      "act": "Back Alley"
+      "act": "Back Alley",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "market"
+          },
+          {
+            "at": "back_alley"
+          },
+          {
+            "at": "back_alley_house"
+          },
+          {
+            "at": "dog_lady_house"
+          },
+          {
+            "at": "bombchu_shop"
+          },
+          {
+            "at": "bombchu_bowling"
+          },
+          {
+            "at": "happy_mask_shop"
+          },
+          {
+            "at": "market_potion_shop"
+          },
+          {
+            "at": "treasure_box_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 1,
+              "mask": 128
+            }
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 2,
+              "mask": 32
+            }
+          }
+        ]
+      }
     },
     "happy_mask_shop": {
       "name": "Happy Mask Shop",
-      "act": "Market"
+      "act": "Market",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "market"
+          },
+          {
+            "at": "back_alley"
+          },
+          {
+            "at": "back_alley_house"
+          },
+          {
+            "at": "dog_lady_house"
+          },
+          {
+            "at": "bombchu_shop"
+          },
+          {
+            "at": "bombchu_bowling"
+          },
+          {
+            "at": "happy_mask_shop"
+          },
+          {
+            "at": "market_potion_shop"
+          },
+          {
+            "at": "treasure_box_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 1,
+              "mask": 128
+            }
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 2,
+              "mask": 32
+            }
+          }
+        ]
+      }
     },
     "treasure_box_shop": {
       "name": "Treasure Chest Game",
-      "act": "Market"
+      "act": "Market",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "market"
+          },
+          {
+            "at": "back_alley"
+          },
+          {
+            "at": "back_alley_house"
+          },
+          {
+            "at": "dog_lady_house"
+          },
+          {
+            "at": "bombchu_shop"
+          },
+          {
+            "at": "bombchu_bowling"
+          },
+          {
+            "at": "happy_mask_shop"
+          },
+          {
+            "at": "market_potion_shop"
+          },
+          {
+            "at": "treasure_box_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 1,
+              "mask": 128
+            }
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 2,
+              "mask": 32
+            }
+          }
+        ]
+      }
     },
     "bombchu_bowling": {
       "name": "Bombchu Bowling Alley",
-      "act": "Market"
+      "act": "Market",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "market"
+          },
+          {
+            "at": "back_alley"
+          },
+          {
+            "at": "back_alley_house"
+          },
+          {
+            "at": "dog_lady_house"
+          },
+          {
+            "at": "bombchu_shop"
+          },
+          {
+            "at": "bombchu_bowling"
+          },
+          {
+            "at": "happy_mask_shop"
+          },
+          {
+            "at": "market_potion_shop"
+          },
+          {
+            "at": "treasure_box_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 1,
+              "mask": 128
+            }
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 2,
+              "mask": 32
+            }
+          }
+        ]
+      }
     },
     "shooting_gallery": {
       "name": "Shooting Gallery",
-      "act": "Minigame"
+      "act": "Minigame",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "market"
+          },
+          {
+            "at": "back_alley"
+          },
+          {
+            "at": "back_alley_house"
+          },
+          {
+            "at": "dog_lady_house"
+          },
+          {
+            "at": "bombchu_shop"
+          },
+          {
+            "at": "bombchu_bowling"
+          },
+          {
+            "at": "happy_mask_shop"
+          },
+          {
+            "at": "market_potion_shop"
+          },
+          {
+            "at": "treasure_box_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 1,
+              "mask": 128
+            }
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 2,
+              "mask": 32
+            }
+          },
+          {
+            "at": "kakariko_village"
+          },
+          {
+            "at": "impas_house"
+          },
+          {
+            "at": "kakariko_houses"
+          },
+          {
+            "at": "house_of_skulltula"
+          },
+          {
+            "at": "potion_shop"
+          },
+          {
+            "at": "grannys_potion_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 2
+            }
+          }
+        ]
+      }
     },
     "market_guard_house": {
       "name": "Guard House (Poe Collector)",
@@ -3397,11 +4289,113 @@
     },
     "dog_lady_house": {
       "name": "Richard's House",
-      "act": "Back Alley"
+      "act": "Back Alley",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "market"
+          },
+          {
+            "at": "back_alley"
+          },
+          {
+            "at": "back_alley_house"
+          },
+          {
+            "at": "dog_lady_house"
+          },
+          {
+            "at": "bombchu_shop"
+          },
+          {
+            "at": "bombchu_bowling"
+          },
+          {
+            "at": "happy_mask_shop"
+          },
+          {
+            "at": "market_potion_shop"
+          },
+          {
+            "at": "treasure_box_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 1,
+              "mask": 128
+            }
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 2,
+              "mask": 32
+            }
+          }
+        ]
+      }
     },
     "back_alley_house": {
       "name": "Back Alley House",
-      "act": "Central Hyrule"
+      "act": "Central Hyrule",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "market"
+          },
+          {
+            "at": "back_alley"
+          },
+          {
+            "at": "back_alley_house"
+          },
+          {
+            "at": "dog_lady_house"
+          },
+          {
+            "at": "bombchu_shop"
+          },
+          {
+            "at": "bombchu_bowling"
+          },
+          {
+            "at": "happy_mask_shop"
+          },
+          {
+            "at": "market_potion_shop"
+          },
+          {
+            "at": "treasure_box_shop"
+          },
+          {
+            "at": "bazaar"
+          },
+          {
+            "at": "shooting_gallery"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 1,
+              "mask": 128
+            }
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 2,
+              "mask": 32
+            }
+          }
+        ]
+      }
     },
     "lon_lon_buildings": {
       "name": "Lon Lon Ranch House & Tower",
@@ -3409,19 +4403,93 @@
     },
     "lon_lon_stable": {
       "name": "Lon Lon Ranch Stable",
-      "act": "Lon Lon Ranch"
+      "act": "Lon Lon Ranch",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "lon_lon_ranch"
+          },
+          {
+            "at": "lon_lon_stable"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 2,
+              "mask": 8
+            }
+          }
+        ]
+      }
     },
     "lakeside_laboratory": {
       "name": "Lakeside Laboratory",
-      "act": "Lake Hylia"
+      "act": "Lake Hylia",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "lake_hylia"
+          },
+          {
+            "at": "lakeside_laboratory"
+          },
+          {
+            "at": "fishing_pond"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 64
+            }
+          }
+        ]
+      }
     },
     "fishing_pond": {
       "name": "Fishing Pond",
-      "act": "Lake Hylia"
+      "act": "Lake Hylia",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "lake_hylia"
+          },
+          {
+            "at": "lakeside_laboratory"
+          },
+          {
+            "at": "fishing_pond"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 0,
+              "mask": 64
+            }
+          }
+        ]
+      }
     },
     "carpenters_tent": {
       "name": "Carpenters' Tent",
-      "act": "Gerudo Valley"
+      "act": "Gerudo Valley",
+      "reachedWhen": {
+        "any": [
+          {
+            "at": "gerudo_valley"
+          },
+          {
+            "at": "carpenters_tent"
+          },
+          {
+            "bit": {
+              "set": "worldAreas",
+              "index": 1,
+              "mask": 2
+            }
+          }
+        ]
+      }
     },
     "file_select": {
       "name": "File Select",

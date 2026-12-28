@@ -534,3 +534,7 @@
   and spent, and in the Water Temple how high the water is as each step starts and at every change. A dungeon too long for one card is split
   where the game itself keeps what was found: a step is over with its chests opened, a lock turned or the Boss Key held, or by what can only
   come later; one without keys, by a switch or a room the save keeps. The Fire and Water Temples first, then the others. _(the maintainer, 2026-12-27, gameslate-shipofharkinian#17)_
+- **OOT-197** As MM-203: the Kokiri Forest's houses and shop, the Market's and its back alley's, Kakariko's, and those of the graveyard,
+  the ranch's stable, Goron City, Zora's Domain, Lake Hylia and Gerudo Valley, from their streets. The save keeps no record of the Market itself, so there it
+  is the castle's grounds past it that say it. A house whose name holds a name not met yet (Impa's House) needs the core's MAP-572. The windmill,
+  whose name tells of a race seven years on, and the well wait as before. _(with MM-203, 2026-12-28)_

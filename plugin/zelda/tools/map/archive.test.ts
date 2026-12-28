@@ -56,6 +56,7 @@ import { ZeldaResources } from '../resources.js';
 import { renderToken } from '../token.js';
 import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon, type Portrait } from '../data/portraits.js';
 import { zeldaExtractor } from '../assets.js';
+import { KEPT_BACK, MM_TOWNS, OOT_TOWNS } from '../../../../tools/zelda-registry/door-places.js';
 import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-files.js';
 import type { WayTo } from './exit-pins.js';
 import { buildLocationMap } from './location.js';
@@ -1301,6 +1302,29 @@ describe.each(['oot', 'mm'] as const)('OOT-187, MM-198: tapping ways out in %s',
             }
         }
         expect([...maps.keys()].filter(id => !reached.has(id)).sort()).toEqual(Object.keys(places).sort());
+    });
+});
+
+/* the ways from a town to the land round it: a step, the save or a visit names those */
+const ROADS = [
+    'termina_field', 'hyrule_field', 'lost_woods', 'death_mountain_trail', 'graveyard', 'market_entrance', 'hyrule_castle', 'outside_ganons_castle',
+    'temple_of_time_exterior',
+];
+describe.each([
+    ['MM-203', 'mm', 'south_clock_town', MM_TOWNS],
+    ['OOT-197', 'oot', 'market', OOT_TOWNS],
+    ['OOT-197', 'oot', 'kakariko_village', OOT_TOWNS],
+    ['OOT-197', 'oot', 'kokiri_forest', OOT_TOWNS],
+] as const)('%s: every door of a town in %s, %s', (_id, game, street, towns) => {
+    it.skipIf(!ARCHIVES[game])('is open to its street, or on the list of those that aren’t', { timeout: 300_000 }, () => {
+        const town = towns.find(t => t.streets.includes(street));
+        if (!town) throw new Error(`no town has ${street}`);
+        const led = town.streets.flatMap(id =>
+            pinsOf(buildAll(game), id).flatMap(p => (p.kind === 'exit' ? [p.opensPlace ?? p.area ?? `${id}: ${p.id}`] : [])),
+        );
+        const told = [...town.streets, ...town.doors, ...ROADS, ...Object.keys(KEPT_BACK)];
+        expect(led.filter(to => !told.includes(to))).toEqual([]);
+        expect(town.doors.filter(door => !led.includes(door))).toEqual([]);
     });
 });
 

@@ -5,6 +5,7 @@ import { OOT_EXTRA_LOCATIONS, OOT_ITEMS, OOT_SCENES } from '../../plugin/zelda/t
 import { MM_HEADER, OOT_HEADER } from './data/headers.js';
 import { MM_HINTS } from './data/mm-hints.js';
 import { OOT_HINTS } from './data/oot-hints.js';
+import { MM_DOOR_PLACES, OOT_DOOR_PLACES } from './door-places.js';
 import type { GameSpec } from './manifest.js';
 import { MM_ROW_PLACES, OOT_ROW_PLACES } from './row-places.js';
 
@@ -17,6 +18,7 @@ export const OOT: GameSpec = {
     hints: OOT_HINTS,
     walkthrough: ootWalkthrough,
     namedByRows: OOT_ROW_PLACES,
+    knownByDoor: OOT_DOOR_PLACES,
 };
 
 export const MM: GameSpec = {
@@ -28,6 +30,7 @@ export const MM: GameSpec = {
     hints: MM_HINTS,
     walkthrough: mmWalkthrough,
     namedByRows: MM_ROW_PLACES,
+    knownByDoor: MM_DOOR_PLACES,
 };
 
 export const ZELDA_GAMES: readonly GameSpec[] = [OOT, MM];

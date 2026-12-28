@@ -7,7 +7,7 @@ import fs from 'node:fs';
  * device that has seen no place yet (MM-103, OOT-104).
  */
 
-const locationsOf = (manifestPath: string) =>
+export const locationsOf = (manifestPath: string) =>
     GameManifestSchema.parse(JSON.parse(fs.readFileSync(manifestPath, 'utf8'))).locations;
 
 /** The registry's places the step's title or text names. */
