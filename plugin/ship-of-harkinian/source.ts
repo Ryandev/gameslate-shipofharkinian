@@ -17,7 +17,7 @@ export const readerBuild = (b: SohBuild): OotBuild => ({
         beatenKinds: SOH_BEATEN_KINDS.length,
         ganonBeatenAt: b.extras.save.ganonBeatenAt,
     },
-    enemyHealth: { ...b.enemyHealth, healthAt: b.offsets.actor.health },
+    ...(b.enemyHealth ? { enemyHealth: { ...b.enemyHealth, healthAt: b.offsets.actor.health } } : {}),
 });
 
 export const shipOfHarkinianPlugin: GamePlugin = {
@@ -25,7 +25,7 @@ export const shipOfHarkinianPlugin: GamePlugin = {
     stateSchemaVersion: 1,
     capabilities: ['location', 'map_2d', 'objectives', 'inventory', 'stats', 'chat_chips'],
     supportedBuildIds: SOH_BUILDS,
-    executableHints: ['soh.elf'],
+    executableHints: ['soh.elf', 'soh.exe'],
     /* a wrapper from before 0.8.41 sends neither (OOT-177) */
     wrapperMayOmit: { flagSets: [OOT_INF_TABLE_SET, FINISHED_SET] },
 
@@ -33,7 +33,7 @@ export const shipOfHarkinianPlugin: GamePlugin = {
         /* the running program's own id picks the offsets: one that isn't in the table is never read */
         const known = memory.buildId === null ? undefined : SOH_BUILDS.get(memory.buildId);
         if (!known) return null;
-        const globals = findPortGlobals(memory);
+        const globals = findPortGlobals(memory, known.globals);
         if (!globals) return null;
         const { saveAt, playPtrAt } = globals;
         const build = readerBuild(known);

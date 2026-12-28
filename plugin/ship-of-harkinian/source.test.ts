@@ -19,6 +19,7 @@ import {
     SOH_ENEMY_HEALTH_9_1_2,
     SOH_EXTRAS_9_1_2 as X,
     SOH_EXTRAS_9_3_3 as XN,
+    SOH_GLOBALS_9_3_3_WINDOWS as G,
     SOH_OFFSETS_9_1_2 as O,
     SOH_OFFSETS_9_3_3 as N,
     type SohBeatenKind,
@@ -41,6 +42,7 @@ const TOWER = 10;
 
 const SOH_9_1_2 = '0cd3fd52dd8834afa2fee593e555cb3ea893fab2';
 const SOH_9_3_3 = '1bef0c52c153f99b32de4776051d3c9a59beb19b';
+const SOH_9_3_3_WINDOWS = '2def128adc82aa4d87a1dd1c614915ee';
 
 function process64(buildId: string | null = SOH_9_1_2, fullHealth: readonly FakeNote[] = []) {
     const layout = SOH_BUILDS.get(buildId ?? '')?.enemyHealth ?? SOH_ENEMY_HEALTH_9_1_2;
@@ -216,6 +218,7 @@ describe('Ship of Harkinian: each version by its own offsets (OOT-29)', () => {
     it.each([
         ['a version not in the table', 'f'.repeat(40)],
         ['one a digit away', `${SOH_9_3_3.slice(0, -1)}c`],
+        ['a Windows build a digit away', `${SOH_9_3_3_WINDOWS.slice(0, -1)}f`],
         ['a program with no id', null],
     ])('OOT-29: never reads %s', (_, buildId) => {
         const { memory } = process64(buildId);
@@ -557,5 +560,75 @@ describe('OOT-190: how many are left of what is used up', () => {
             return ['bombs', 'bomb_bag', 'bombs_in_hand'].map(id => state?.inventory?.includes(id));
         });
         expect(held).toEqual([[true, true, false], [true, true, true]]);
+    });
+});
+
+describe('Ship of Harkinian 9.3.3 on Windows (OOT-34)', () => {
+    /* soh.exe as Windows loads it: somewhere of its own choosing, its globals where the build keeps
+     * them, and no name to find them by. The Linux process's bytes sit behind both. */
+    function windowsProcess(base: bigint) {
+        const linux = process64(SOH_9_3_3_WINDOWS);
+        const save = base + BigInt(G.gSaveContext);
+        const playPtr = base + BigInt(G.gPlayState);
+        const asked: string[] = [];
+        const memory: GameMemory = {
+            ...linux.memory,
+            moduleBase: base,
+            read: (a, n) => {
+                if (a === playPtr) return linux.memory.read(BASE + BigInt(PLAY_PTR), n);
+                /* the save's 138,496 bytes, and what else the heap holds */
+                const inSave = a >= save && a + BigInt(n) <= save + 138496n;
+                return linux.memory.read(inSave ? a - save + BASE + BigInt(SAVE) : a, n);
+            },
+            resolveSymbol: name => (asked.push(name), null),
+        };
+        return { ...linux, memory, asked };
+    }
+
+    it.each([0x7ff6_1234_0000n, 0x1_4000_0000n])('OOT-34: reads the save and the place Link is in, loaded at %s', base => {
+        const { mem, v, memory, asked } = windowsProcess(base);
+        mem[SAVE + N.save.shipQuestId] = 1;
+        v.setInt16(SAVE + O.save.rupees, 77, true);
+        v.setInt16(PLAY + O.play.sceneNum, 2, true);
+        const state = shipOfHarkinianPlugin.createSession(memory)?.poll();
+        if (!state) throw new Error('no state');
+        expect(state).toMatchObject({ variant: 'master_quest', counters: { rupees: 77 } });
+        /* the scene is PlayState's (Jabu-Jabu's Belly), not the save's (the tower) */
+        expect(state.locationId).toBe('jabu_jabu');
+        expect(asked).toEqual([]);
+    });
+
+    /* Four moments of the run of 2026-12-25 (README, Verification), each held against the game's own
+     * screen: numbers from the program's state, put where the running soh.exe held them. The offsets
+     * are written out, so a change to the table can't move the bytes and the reader together. */
+    it.each([
+        ["Link's House, hurt", 52, 0, [-46, 0, 117.32], 0, 32, 77, 0, 0, 'links_house', 0],
+        ['Kakariko', 82, 0, [-2528.18, 138, 961.29], -20693, 32, 77, 0, 0, 'kakariko_village', 246.3],
+        ["Mido's House, a chest open", 40, 0, [28.57, 0, -55], -14623, 48, 5, 1, 0, 'midos_house', 279.7],
+        ['the Deku Tree, a second room', 0, 9, [-921.3, -1880, -870.17], 19847, 16, 0, 0, 0x201, 'deku_tree', 109],
+    ] as const)('OOT-34: %s, as the running game had it', (...moment) => {
+        const [, scene, room, [x, y, z], facing, hearts, rupees, chests, entered, place, headingDeg] = moment;
+        const { mem, v, memory } = windowsProcess(0x7ff6_b217_0000n);
+        const link = PLAY + 0x22000;
+        v.setInt32(SAVE + 0x4, 1, true); // a child
+        v.setInt16(SAVE + 0x2e, 48, true);
+        v.setInt16(SAVE + 0x30, hearts, true);
+        v.setInt16(SAVE + 0x34, rupees, true);
+        v.setUint32(SAVE + 0xec + scene * 0x1c + 0x14, entered, true);
+        v.setInt16(PLAY + 0x1c0, scene, true);
+        v.setUint32(PLAY + 0x2350, chests, true);
+        mem[PLAY + 0x20e50] = room;
+        v.setBigUint64(PLAY + 0x21f8, BASE + BigInt(link), true);
+        [x, y, z].forEach((at, i) => v.setFloat32(link + 0x24 + 4 * i, at, true));
+        v.setInt16(link + 0xca, facing, true);
+        const state = shipOfHarkinianPlugin.createSession(memory)?.poll();
+        if (!state) throw new Error('no state');
+        expect(state.locationId).toBe(place);
+        expect(state.position).toMatchObject({ x: expect.closeTo(x, 0), z: expect.closeTo(z, 0), roomId: room, headingDeg });
+        expect(state.counters).toMatchObject({ healthPct: Math.round((hearts / 48) * 100), rupees, isAdult: 0 });
+        expect(state.flagSets?.['chests']?.[scene * 4]).toBe(chests);
+        const rooms = Array.from({ length: 32 }, (_, r) => r);
+        const seen = rooms.filter(r => evaluate(ootRoomEnteredBy(scene, r), state) === 'met');
+        expect(seen).toEqual(entered ? [0, 9] : []);
     });
 });

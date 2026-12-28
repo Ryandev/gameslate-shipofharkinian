@@ -1,15 +1,18 @@
 /*
- * Every offset plugin/2ship2harkinian/offsets.ts holds for 2 Ship 2 Harkinian on Linux x64, from 2Ship's own
- * headers at the build's tag (4.0.2 is acfd617, 5.0.1 is 8a24047). Each name is the table's: probe_<table>_<field>. No
+ * Every offset plugin/2ship2harkinian/offsets.ts holds for 2 Ship 2 Harkinian on x64, from 2Ship's own
+ * headers at the build's tag (4.0.2 is acfd617). Each name is the table's: probe_<table>_<field>. No
  * code runs. In a checkout of the tag with its submodules:
  *
  *   clang-18 --target=x86_64-linux-gnu -S -o - -DF3DEX_GBI_2 -DNON_MATCHING -DNON_EQUIVALENT \
  *     -DENABLE_OPENGL -Imm/include -Imm/include/PR -Imm/src -Ilibultraship/include -Imm \
  *     -Imm/2s2h -Imm/assets <this file> | grep -A1 '^probe_'
  *
- * Check sizeof_SaveContext against the program itself.
+ * For the Windows release, built with MSVC, use `--target=x86_64-pc-windows-msvc -nostdlibinc` and
+ * `-isystem` a folder with an empty math.h, stdlib.h and string.h (nothing of theirs is used). The
+ * layout is then clang's word for MSVC's; MSVC's own is in the zip's debug/2ship.pdb, read as
+ * probe-soh.c's header says. The two must agree. Check sizeof_SaveContext against the program itself.
  *
- * The output for a version is plugin/2ship2harkinian/fixtures/probe-2ship-<version>.txt.
+ * The output for 4.0.2 is plugin/2ship2harkinian/fixtures/probe-2ship-4.0.2.txt, and -windows.txt.
  */
 #include "z64play.h"
 #include "z64save.h"

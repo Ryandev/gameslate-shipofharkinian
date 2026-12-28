@@ -28,7 +28,8 @@ import {
     type TwoShipBuild,
 } from './offsets.js';
 
-/* 2 Ship 2 Harkinian on Linux x64: its own symbols say where the save and PlayState are. */
+/* 2 Ship 2 Harkinian on x64: where the save and PlayState are, the Linux program's own symbols say,
+ * and for the Windows one its build does. */
 
 /** What the reader takes of one build. The numbers here are every build's so far; offsets.test.ts holds
  * each of them, and each build's own table, to that build's probe. */
@@ -44,7 +45,7 @@ export const readerBuild = ({ offsets, enemyHealth }: TwoShipBuild): MmBuild => 
     permSceneRooms: TWOSHIP_PERM_SCENE_ROOMS_4_0_2,
     permSceneOwn: TWOSHIP_PERM_SCENE_OWN_4_0_2,
     fileCompletedAt: offsets.save.fileCompletedAt,
-    enemyHealth: { ...enemyHealth, healthAt: offsets.actor.health },
+    ...(enemyHealth ? { enemyHealth: { ...enemyHealth, healthAt: offsets.actor.health } } : {}),
 });
 
 export const twoShipPlugin: GamePlugin = {
@@ -52,7 +53,7 @@ export const twoShipPlugin: GamePlugin = {
     stateSchemaVersion: 1,
     capabilities: ['location', 'map_2d', 'objectives', 'inventory', 'stats', 'chat_chips'],
     supportedBuildIds: TWOSHIP_SUPPORTED_BUILDS,
-    executableHints: ['2s2h.elf'],
+    executableHints: ['2s2h.elf', '2ship.exe'],
     /* a wrapper from before contract 4 sends no chests:<scene> (mmChestSet); one from before
      * 0.6.0 no switches:<scene> or clears:<scene> (the map's doors); one from before 0.8.18 no
      * chests, collect or switches of every scene, and no weekEvents */
@@ -79,7 +80,7 @@ export const twoShipPlugin: GamePlugin = {
         /* the running program's own id says which build it is: one that isn't in the table is never read */
         const known = memory.buildId === null ? undefined : TWOSHIP_SUPPORTED_BUILDS.get(memory.buildId);
         if (!known) return null;
-        const globals = findPortGlobals(memory);
+        const globals = findPortGlobals(memory, known.globals);
         if (!globals) return null;
         const { saveAt, playPtrAt } = globals;
         const build = readerBuild(known);

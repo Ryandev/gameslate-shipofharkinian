@@ -28,8 +28,8 @@ Map, and the side quests. The core records the call in `docs/plugin-architecture
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [The Legend of Zelda: Ocarina of Time](plugin/ship-of-harkinian/README.md) | `0cd3fd52…` (live), `1bef0c52…` (live route), `CZLE.2` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (12), chips, hints, wayfind UI |
-| [The Legend of Zelda: Majora's Mask](plugin/2ship2harkinian/README.md) | `6d7eb103…` (live), `647eaa9b…` (live route), `NZSE.0` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (12), timeline, chips, hints, wayfind UI |
+| [The Legend of Zelda: Ocarina of Time](plugin/ship-of-harkinian/README.md) | `0cd3fd52…` (live), `1bef0c52…` (live route), `2def128a…` (live route), `CZLE.2` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (12), chips, hints, wayfind UI |
+| [The Legend of Zelda: Majora's Mask](plugin/2ship2harkinian/README.md) | `6d7eb103…` (live), `8b97d00a…` (live route), `647eaa9b…` (live route), `4900875e…` (live route), `NZSE.0` (live route) | 3D mesh + 2D · multi-floor | pan/zoom, 2D rotate, 3D tilt | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+HD icons; missions (main+side+collectibles) | ref (12), timeline, chips, hints, wayfind UI |
 
 <!-- gameslate:support-table:end -->
 

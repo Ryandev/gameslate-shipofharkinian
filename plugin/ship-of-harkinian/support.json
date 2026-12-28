@@ -13,6 +13,11 @@
       "verification": "live_route"
     },
     {
+      "id": "2def128adc82aa4d87a1dd1c614915ee",
+      "label": "Ship of Harkinian 9.3.3 (Windows x64)",
+      "verification": "live_route"
+    },
+    {
       "id": "CZLE.2",
       "label": "N64 US 1.2 ROM in emulator",
       "verification": "live_route"

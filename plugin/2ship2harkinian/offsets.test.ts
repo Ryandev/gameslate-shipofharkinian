@@ -4,6 +4,8 @@ import {
     TWOSHIP_CONTROL_4_0_2 as C,
     TWOSHIP_ENEMY_HEALTH_4_0_2,
     TWOSHIP_ENEMY_HEALTH_5_0_1,
+    TWOSHIP_GLOBALS_4_0_2_WINDOWS,
+    TWOSHIP_GLOBALS_5_0_1_WINDOWS,
     TWOSHIP_PERM_SCENE_OWN_4_0_2,
     TWOSHIP_PERM_SCENE_ROOMS_4_0_2,
     TWOSHIP_PLAY_BYTES_4_0_2,
@@ -13,11 +15,13 @@ import {
 import { readerBuild } from './source.js';
 
 /*
- * The offsets against what the compiler said: fixtures/probe-2ship-<version>.txt is the output of tools/probes/probe-2ship.c on that version's own headers, one "<name> <number>" a
+ * The offsets against what the compiler said: fixtures/probe-2ship-<version>.txt (and -windows.txt)
+ * is the output of tools/probes/probe-2ship.c on that version's own headers, one "<name> <number>" a
  * line.
  */
-function probed({ version }: TwoShipBuild): Map<string, number> {
-    const file = new URL(`./fixtures/probe-2ship-${version}.txt`, import.meta.url);
+function probed({ version, os }: TwoShipBuild): Map<string, number> {
+    const suffix = os === 'windows' ? '-windows' : '';
+    const file = new URL(`./fixtures/probe-2ship-${version}${suffix}.txt`, import.meta.url);
     const rows = fs.readFileSync(file, 'utf8').trim().split('\n');
     return new Map(rows.map(r => [r.split(' ')[0] ?? '', Number(r.split(' ')[1])]));
 }
@@ -25,13 +29,14 @@ function probed({ version }: TwoShipBuild): Map<string, number> {
 const named = (table: string, fields: Record<string, number>) =>
     Object.entries(fields).map(([field, at]) => [`${table}_${field}`, at] as const);
 
-describe('MM-147: the offsets of each 2 Ship 2 Harkinian build', () => {
+describe('MM-146, MM-147: the offsets of each 2 Ship 2 Harkinian build', () => {
     const builds = [...TWOSHIP_SUPPORTED_BUILDS.values()];
 
     it.each(builds)('$region: every one is the probe’s for that build', b => {
         const probe = probed(b);
         const O = b.offsets;
-        const H = b.enemyHealth;
+        const H = b.os === 'windows' ? TWOSHIP_ENEMY_HEALTH_4_0_2 : b.enemyHealth;
+        if (!H) throw new Error('a Linux build without its enemies’ health');
         const ours = [
             ...named('save', O.save),
             ...named('play', { ...O.play, ...C.play }),
@@ -79,21 +84,42 @@ describe('MM-147: the offsets of each 2 Ship 2 Harkinian build', () => {
         expect(actor.bytes).toBeLessThanOrEqual(probe.get('sizeof_Actor') ?? 0);
     });
 
-    /* gSaveContext's size in 2s2h.elf's own symbol table */
+    /* gSaveContext's size in 2s2h.elf's own symbol table, and SaveContext's in 2ship.exe's 2ship.pdb */
     it.each(builds)('$region: the probed save is the size of the program’s own', b => {
         expect(probed(b).get('sizeof_SaveContext')).toBe(b.version === '4.0.2' ? 47592 : 51656);
     });
 
+    /* `llvm-pdbutil dump --publics` on the release's 2ship.pdb: both in section 3, which
+     * `llvm-readobj --sections 2ship.exe` puts at 0x127a000, and at 0x1203000 in 5.0.1's */
+    it('each Windows build’s two addresses are its own debug file’s', () => {
+        expect(TWOSHIP_GLOBALS_4_0_2_WINDOWS).toEqual({
+            gSaveContext: 0x127a000 + 1727424,
+            gPlayState: 0x127a000 + 1672224,
+        });
+        expect(TWOSHIP_GLOBALS_5_0_1_WINDOWS).toEqual({
+            gSaveContext: 0x1203000 + 1952736,
+            gPlayState: 0x1203000 + 1897552,
+        });
+        expect(builds.map(b => [b.version, b.os, b.globals])).toEqual([
+            ['4.0.2', 'linux', undefined],
+            ['4.0.2', 'windows', TWOSHIP_GLOBALS_4_0_2_WINDOWS],
+            ['5.0.1', 'linux', undefined],
+            ['5.0.1', 'windows', TWOSHIP_GLOBALS_5_0_1_WINDOWS],
+        ]);
+    });
+
     /* where each elf's own code loads them: `GetInstance` for the notes, the exported name for the id */
     it('each Linux build finds the enemies’ full health where its own program keeps it', () => {
-        expect(builds.map(b => [b.version, b.enemyHealth.notes])).toEqual([
-            ['4.0.2', { instance: 0x27c4f20, maximumHealthId: 0x26f8518 }],
-            ['5.0.1', { instance: 0x1c9d420, maximumHealthId: 0x1bcce48 }],
+        expect(builds.map(b => [b.version, b.os, b.enemyHealth?.notes])).toEqual([
+            ['4.0.2', 'linux', { instance: 0x27c4f20, maximumHealthId: 0x26f8518 }],
+            ['4.0.2', 'windows', undefined],
+            ['5.0.1', 'linux', { instance: 0x1c9d420, maximumHealthId: 0x1bcce48 }],
+            ['5.0.1', 'windows', undefined],
         ]);
         expect(TWOSHIP_ENEMY_HEALTH_5_0_1.initAt).toBe(TWOSHIP_ENEMY_HEALTH_4_0_2.initAt);
     });
 
     it('names its version and system in what the plugin gives the core', () => {
-        for (const b of builds) expect(b.region).toBe(`2s2h-${b.version}-linux-x64`);
+        for (const b of builds) expect(b.region).toBe(`2s2h-${b.version}-${b.os}-x64`);
     });
 });

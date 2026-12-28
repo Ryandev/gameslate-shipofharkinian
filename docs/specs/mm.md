@@ -375,6 +375,10 @@
   2026-12-26)_
 - **MM-145** A player on a version of 2 Ship 2 Harkinian that GameSlate can't read is told which it can: the
   manifest names the version of every build of the port (4.0.2 and 5.0.1). _(the first-run trial, 2026-12-26)_
+- **MM-146** 2 Ship 2 Harkinian 4.0.2 and 5.0.1 for Windows each have an entry of their own, as OOT-34: its build id, its two
+  addresses from where the program is loaded, and offsets checked against what its own compiler wrote. Any other Windows
+  build is never read. An enemy has no health bar on Windows: where those builds keep full health isn't known.
+  _(the maintainer, 2026-12-26: "yes read soh on windows etc", core #719; seen in the running games that day)_
 - **MM-147** 2 Ship 2 Harkinian 5.0.1 for Linux is read as 4.0.2 is, by the offsets checked against its own headers, and
   4.0.2 as before; any other build is never read. _(it is what players have: #13, 2026-12-26)_
 - **MM-148** The scheduled check of OOT-31 asks about 2 Ship 2 Harkinian too, and about any port the plugin comes to read:

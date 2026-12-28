@@ -126,6 +126,10 @@
   keeps its files from 9.3 on: nothing is copied by hand. Of the files there the plugin asks for the archives, the texture packs in `mods` and
   `shipofharkinian.json` by its name, never a save, a log or another settings file. It is offered after the
   `~/Games` folders, and the player is asked first. _(the maintainer, 2026-12-24, core #341: yes, to that folder alone)_
+- **OOT-34** Ship of Harkinian 9.3.3 for Windows has an entry of its own: its build id, its two addresses
+  from where the program is loaded, and offsets checked against what its own compiler wrote. Any other
+  Windows build is never read. An enemy has no health bar there: where that build keeps full health isn't
+  known. _(gameslate-shipofharkinian#11, 2026-12-24; seen in the running game 2026-12-25)_
 - **OOT-35** Every place's plain map (the outline, not the drawn one) shades its floor by its height next to
   Link: lighter above him, darker below, smooth across slopes (the core's MAP-65 and MAP-109 to 114). On a
   dungeon's map each floor and line belongs to the room that draws it, or to each room that draws all of it,

@@ -22,6 +22,8 @@ import {
     TWOSHIP_CONTROL_4_0_2,
     TWOSHIP_ENEMY_HEALTH_4_0_2,
     TWOSHIP_ENEMY_HEALTH_5_0_1,
+    TWOSHIP_GLOBALS_4_0_2_WINDOWS,
+    TWOSHIP_GLOBALS_5_0_1_WINDOWS,
     TWOSHIP_OFFSETS_4_0_2,
     TWOSHIP_OFFSETS_5_0_1,
 } from './offsets.js';
@@ -37,6 +39,7 @@ import { mmN64Plugin } from './source-n64.js';
 
 const RAM_BYTES = 8 * 1024 * 1024;
 const TWOSHIP_4_0_2 = '6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86';
+const TWOSHIP_4_0_2_WINDOWS = '8b97d00ae863054089485cd2c2691d6b';
 
 /** flag words to write: a scene's saved entry, and the live scene's own */
 interface SceneFlagWords {
@@ -887,6 +890,113 @@ describe('MM-37: a failed read', () => {
     });
 });
 
+describe('MM-146: 2 Ship 2 Harkinian 4.0.2 on Windows', () => {
+    /* 2ship.exe as Windows loads it: somewhere of its own choosing, its globals where the build keeps
+     * them, and no name to find them by. The Linux process's bytes sit behind both. */
+    function windowsProcess(base: bigint, inner: GameMemory = pc()) {
+        const save = base + BigInt(TWOSHIP_GLOBALS_4_0_2_WINDOWS.gSaveContext);
+        const playPtr = base + BigInt(TWOSHIP_GLOBALS_4_0_2_WINDOWS.gPlayState);
+        const asked: string[] = [];
+        const memory: GameMemory = {
+            ...inner,
+            buildId: TWOSHIP_4_0_2_WINDOWS,
+            moduleBase: base,
+            read: (a, n) => {
+                if (a === playPtr) return inner.read(BigInt(PC_BASE + 0x100), n);
+                /* the save's 47,592 bytes, and what else the heap holds */
+                const inSave = a >= save && a + BigInt(n) <= save + 47592n;
+                return inner.read(inSave ? a - save + BigInt(PC_BASE + 0x1000) : a, n);
+            },
+            resolveSymbol: name => (asked.push(name), null),
+        };
+        return { memory, asked };
+    }
+
+    it.each([0x7ff6_1234_0000n, 0x1_4000_0000n])('reads the save and the place Link is in on Windows, loaded at %s', base => {
+        const { memory, asked } = windowsProcess(base);
+        const state = twoShipPlugin.createSession(memory)?.poll();
+        if (!state) throw new Error('no state');
+        expect(state).toMatchObject({
+            locationId: 'south_clock_town',
+            difficulty: 'night_2',
+            counters: { rupees: 123 },
+            position: { x: 100, z: -200, roomId: 1 },
+        });
+        /* the save's far end too, past the gap */
+        expect(state.flagSets?.[mmChestSet(0x6f)]).toEqual([0b100, 0, 0, 0]);
+        expect(asked).toEqual([]);
+    });
+
+    /* Four moments of the run of 2026-12-26 (README, Verification), each held against the game's own
+     * screen: numbers from the program's state, put where the running 2ship.exe held them. The offsets
+     * are written out, so a change to the table can't move the bytes and the reader together. */
+    it.each([
+        ['South Clock Town, a new file', 111, 0, [-313.99, 0, -629.94], -2966, 48, 48, 0, 17071, 0, 'south_clock_town', 343.7],
+        ['Woodfall Temple, a chest open', 27, 2, [435.57, -1155, 1890], 16384, 128, 128, 50, 23597, 0x1000000, 'woodfall_temple', 90],
+        ['Woodfall Temple, hurt', 27, 8, [1239.14, -1185, -1646.09], -965, 108, 128, 50, 22952, 0, 'woodfall_temple', 354.7],
+        ['West Clock Town, walked into', 109, 0, [-1055.68, 0, -109.5], -16934, 128, 128, 50, 23384, 0, 'west_clock_town', 267],
+    ] as const)('%s, as the running game had it', (...moment) => {
+        const [, scene, room, [x, y, z], facing, hearts, full, rupees, time, chests, place, headingDeg] = moment;
+        const [save, play, link] = [PC_BASE + 0x1000, PC_BASE + 0x40_0000, PC_BASE + 0x60_0000];
+        const inner = pc();
+        const bytes = (size: number, fill: (v: DataView) => void) => {
+            const out = new Uint8Array(size);
+            fill(new DataView(out.buffer));
+            return out;
+        };
+        const i16 = (n: number) => bytes(2, v => v.setInt16(0, n, true));
+        const i32 = (n: number) => bytes(4, v => v.setInt32(0, n, true));
+        const f32 = (n: number) => bytes(4, v => v.setFloat32(0, n, true));
+        const held: Array<[number, Uint8Array]> = [
+            [save + 0x0c, bytes(2, v => v.setUint16(0, time, true))],
+            [save + 0x10, i32(0)], // by day
+            [save + 0x18, i32(1)], // the first
+            [save + 0x34, i16(full)],
+            [save + 0x36, i16(hearts)],
+            [save + 0x3a, i16(rupees)],
+            [save + 0xb058 + scene * 0x14, i32(0)], // no chest there kept from an earlier visit
+            [play + 0x1c0, i16(scene)],
+            [play + 0x2410, i32(chests)],
+            [play + 0x1a368, new Uint8Array([room])],
+            [link + 0x24, f32(x)],
+            [link + 0x28, f32(y)],
+            [link + 0x2c, f32(z)],
+            [link + 0xd2, i16(facing)],
+        ];
+        const read: GameMemory['read'] = (a, n) => {
+            const got = inner.read(a, n);
+            if (!got) return got;
+            const data = Uint8Array.from(got.data);
+            for (const [at, what] of held)
+                what.forEach((byte, i) => {
+                    const place = at + i - Number(a);
+                    if (place >= 0 && place < n) data[place] = byte;
+                });
+            return new Bytes(data);
+        };
+        const state = twoShipPlugin.createSession(windowsProcess(0x7ff7_3f2e_0000n, { ...inner, read }).memory)?.poll();
+        if (!state) throw new Error('no state');
+        expect(state).toMatchObject({ phase: 'in_stage', locationId: place, difficulty: 'day_1' });
+        expect(state.position).toMatchObject({ x: expect.closeTo(x, 0), z: expect.closeTo(z, 0), roomId: room, headingDeg });
+        expect(state.counters).toMatchObject({
+            rupees,
+            healthPct: Math.round((hearts / full) * 100),
+            clockMinutes: Math.floor((time * 1440) / 65536),
+        });
+        expect(state.flagSets?.[mmChestSet(scene)]).toEqual([0, 0, 0, chests >>> 24]);
+    });
+
+    it('lists an enemy on Windows without its health, whose full amount isn’t found there', () => {
+        const enemies = { head: 'enemyActorFirst', list: [{ id: 0x19, left: 1, noted: 4 }] } as const;
+        const inner = pc(undefined, undefined, undefined, undefined, enemies);
+        const of = (memory: GameMemory) => twoShipPlugin.createSession(memory)?.poll()?.enemies;
+        expect(of(inner)).toMatchObject([{ label: 'Dinolfos', health: { left: 1, full: 4 } }]);
+        const onWindows = of(windowsProcess(0x7ff6_1234_0000n, inner).memory);
+        expect(onWindows).toMatchObject([{ label: 'Dinolfos' }]);
+        expect(onWindows?.[0]).not.toHaveProperty('health');
+    });
+});
+
 describe('MM-147: 2 Ship 2 Harkinian 5.0.1', () => {
     const LINUX = '647eaa9b4de93af76a18450edb66256679dd949a';
     const SAVE = PC_BASE + 0x1000;
@@ -910,8 +1020,30 @@ describe('MM-147: 2 Ship 2 Harkinian 5.0.1', () => {
             enemies,
         });
 
-    it('reads the save, the place and the chests opened there', () => {
-        const state = twoShipPlugin.createSession(onLinux())?.poll();
+    /** The same bytes behind the two addresses its Windows program keeps them at. */
+    const onWindows = (): GameMemory => {
+        const inner = onLinux();
+        const base = 0x7ff6_1234_0000n;
+        const save = base + BigInt(TWOSHIP_GLOBALS_5_0_1_WINDOWS.gSaveContext);
+        const playPtr = base + BigInt(TWOSHIP_GLOBALS_5_0_1_WINDOWS.gPlayState);
+        return {
+            ...inner,
+            buildId: '4900875e9b7c1d4089eb9fdb30518d03',
+            moduleBase: base,
+            read: (a, n) => {
+                if (a === playPtr) return inner.read(BigInt(PLAY_PTR), n);
+                const inSave = a >= save && a + BigInt(n) <= save + 51656n;
+                return inner.read(inSave ? a - save + BigInt(SAVE) : a, n);
+            },
+            resolveSymbol: () => null,
+        };
+    };
+
+    it.each([
+        ['MM-147: on Linux', onLinux],
+        ['MM-146: on Windows', onWindows],
+    ] as const)('%s, reads the save, the place and the chests opened there', (_, memory) => {
+        const state = twoShipPlugin.createSession(memory())?.poll();
         if (!state) throw new Error('no state');
         expect(state).toMatchObject({
             phase: 'in_stage',
@@ -943,9 +1075,16 @@ describe('MM-147: 2 Ship 2 Harkinian 5.0.1', () => {
         expect(enemies).toMatchObject([{ label: 'Dinolfos', health: { left: 1, full: 4 } }]);
     });
 
+    it('MM-146: gives an enemy no health on Windows, where its full amount isn’t found', () => {
+        const enemies = twoShipPlugin.createSession(onWindows())?.poll()?.enemies;
+        expect(enemies).toMatchObject([{ label: 'Dinolfos' }]);
+        expect(enemies?.[0]).not.toHaveProperty('health');
+    });
+
     it.each([
         ['a version not in the table', 'f'.repeat(40)],
         ['a Linux build a digit away', `${TWOSHIP_4_0_2.slice(0, -1)}7`],
+        ['a Windows build a digit away', `${TWOSHIP_4_0_2_WINDOWS.slice(0, -1)}c`],
         ['a program with no id', null],
     ])('never reads %s', (_, buildId) => {
         const memory = pc();

@@ -8,8 +8,18 @@
       "verification": "live_played"
     },
     {
+      "id": "8b97d00ae863054089485cd2c2691d6b",
+      "label": "2 Ship 2 Harkinian 4.0.2 (Windows x64)",
+      "verification": "live_route"
+    },
+    {
       "id": "647eaa9b4de93af76a18450edb66256679dd949a",
       "label": "2 Ship 2 Harkinian 5.0.1 (Linux x64)",
+      "verification": "live_route"
+    },
+    {
+      "id": "4900875e9b7c1d4089eb9fdb30518d03",
+      "label": "2 Ship 2 Harkinian 5.0.1 (Windows x64)",
       "verification": "live_route"
     },
     {

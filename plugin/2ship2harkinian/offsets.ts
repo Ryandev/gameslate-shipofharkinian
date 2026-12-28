@@ -1,8 +1,10 @@
+import type { PinnedGlobals } from '../zelda/sample.js';
+
 /**
  * Struct offsets for 2 Ship 2 Harkinian 4.0.2 (Keiichi Charlie, commit `acfd617`): `offsetof` from
  * tools/probes/probe-2ship.c against its own headers, whose sizeof(SaveContext), 47592, is that of
- * 2s2h.elf's own gSaveContext. The probe's whole output is in fixtures/probe-2ship-4.0.2.txt,
- * which offsets.test.ts holds every table here to.
+ * 2s2h.elf's own gSaveContext. The probe's whole output is in fixtures/probe-2ship-4.0.2.txt (and
+ * -windows.txt), which offsets.test.ts holds every table here to.
  */
 export const TWOSHIP_OFFSETS_4_0_2 = {
     save: {
@@ -81,8 +83,8 @@ export const TWOSHIP_OFFSETS_4_0_2 = {
 } as const;
 
 /*
- * 5.0.1 (Battler Bravo, commit `8a24047`): the same probe against its own headers
- * (fixtures/probe-2ship-5.0.1.txt). Of the 92 numbers five differ, all by one cause:
+ * 5.0.1 (Battler Bravo, commit `8a24047`): the same probe against its own headers, for both targets
+ * (fixtures/probe-2ship-5.0.1.txt and -windows.txt). Of the 97 numbers five differ, all by one cause:
  * its randomizer's part of the save is 4,064 bytes longer (sizeof(SaveContext) 51656), so what the
  * game keeps after the saved file sits that much further on.
  */
@@ -136,33 +138,77 @@ export const TWOSHIP_ENEMY_HEALTH_5_0_1 = {
     notes: { instance: 0x1c9d420, maximumHealthId: 0x1bcce48 },
 } as const;
 
-/** One pinned build, under its id. */
+/*
+ * 2 Ship 2 Harkinian 4.0.2 on Windows x64 (2ship.exe, built with MSVC). It exports neither global, so
+ * they are pinned as distances from where the program is loaded. Each was found twice, in the exe of
+ * the official 2Ship-Keiichi-Charlie-Win64.zip (2026-12-26):
+ * - 2ship.pdb's public symbols, from the same zip (its id and age are the ones 2ship.exe names);
+ * - the exe's code alone: the console's `reload` handler, found by its text "gPlayState == nullptr",
+ *   takes nextEntrance from gSaveContext.save.entrance (offset 0) and puts it in *gPlayState.
+ * Both seen in the running game on Windows 11, 2026-12-26 (README, Verification).
+ */
+export const TWOSHIP_GLOBALS_4_0_2_WINDOWS = { gSaveContext: 0x141fbc0, gPlayState: 0x1412420 } as const;
+
+/* 5.0.1's 2ship.exe, each found the same two ways in its own zip (2Ship-Battler-Bravo-Win64.zip). */
+export const TWOSHIP_GLOBALS_5_0_1_WINDOWS = { gSaveContext: 0x13dfbe0, gPlayState: 0x13d2450 } as const;
+
+/** One pinned build, under its id. A version's Windows build has its Linux one's offsets: MSVC lays every
+ * field read out as Linux's compiler does, by the probe for its target and the type records in the
+ * release's 2ship.pdb. */
 export interface TwoShipBuild {
     version: string;
+    os: 'linux' | 'windows';
     region: string;
     offsets: typeof TWOSHIP_OFFSETS_4_0_2 | typeof TWOSHIP_OFFSETS_5_0_1;
-    enemyHealth: typeof TWOSHIP_ENEMY_HEALTH_4_0_2 | typeof TWOSHIP_ENEMY_HEALTH_5_0_1;
+    /** from the program's load address; absent when the program exports its globals by name */
+    globals?: PinnedGlobals;
+    /** absent where the port's notes of full health haven't been found: no enemy has a bar */
+    enemyHealth?: typeof TWOSHIP_ENEMY_HEALTH_4_0_2 | typeof TWOSHIP_ENEMY_HEALTH_5_0_1;
 }
 
-/* By 2s2h.elf's ELF build id (memory-offsets.md); a build that isn't here is refused. 5.0.1's was read
- * from the official 2Ship-Battler-Bravo-Linux.zip (sha256 6cdd4fe0…; GitHub publishes none for it). */
+/* By 2s2h.elf's ELF build id, or 2ship.exe's PDB GUID (memory-offsets.md); a build that isn't here is
+ * refused. Each was read from the official release: 4.0.2's 2Ship-Keiichi-Charlie-Win64.zip (sha256
+ * 3443d78f…, as GitHub publishes it), and 5.0.1's 2Ship-Battler-Bravo-Linux.zip (6cdd4fe0…) and
+ * -Win64.zip (a46664a0…), as it publishes them too. */
 export const TWOSHIP_SUPPORTED_BUILDS: ReadonlyMap<string, TwoShipBuild> = new Map<string, TwoShipBuild>([
     [
         '6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86',
         {
             version: '4.0.2',
+            os: 'linux',
             region: '2s2h-4.0.2-linux-x64',
             offsets: TWOSHIP_OFFSETS_4_0_2,
             enemyHealth: TWOSHIP_ENEMY_HEALTH_4_0_2,
         },
     ],
     [
+        '8b97d00ae863054089485cd2c2691d6b',
+        {
+            version: '4.0.2',
+            os: 'windows',
+            region: '2s2h-4.0.2-windows-x64',
+            offsets: TWOSHIP_OFFSETS_4_0_2,
+            globals: TWOSHIP_GLOBALS_4_0_2_WINDOWS,
+        },
+    ],
+    [
         '647eaa9b4de93af76a18450edb66256679dd949a',
         {
             version: '5.0.1',
+            os: 'linux',
             region: '2s2h-5.0.1-linux-x64',
             offsets: TWOSHIP_OFFSETS_5_0_1,
             enemyHealth: TWOSHIP_ENEMY_HEALTH_5_0_1,
+        },
+    ],
+    [
+        '4900875e9b7c1d4089eb9fdb30518d03',
+        {
+            version: '5.0.1',
+            os: 'windows',
+            region: '2s2h-5.0.1-windows-x64',
+            offsets: TWOSHIP_OFFSETS_5_0_1,
+            globals: TWOSHIP_GLOBALS_5_0_1_WINDOWS,
         },
     ],
 ]);

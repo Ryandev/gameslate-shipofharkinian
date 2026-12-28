@@ -67,6 +67,12 @@
           "kind": "program"
         },
         {
+          "id": "2def128adc82aa4d87a1dd1c614915ee",
+          "version": "9.3.3",
+          "name": "soh.exe",
+          "kind": "program"
+        },
+        {
           "id": "CZLE.2",
           "name": "THE LEGEND OF ZELDA",
           "kind": "image",
@@ -128,9 +134,21 @@
           "kind": "program"
         },
         {
+          "id": "8b97d00ae863054089485cd2c2691d6b",
+          "version": "4.0.2",
+          "name": "2ship.exe",
+          "kind": "program"
+        },
+        {
           "id": "647eaa9b4de93af76a18450edb66256679dd949a",
           "version": "5.0.1",
           "name": "2s2h.elf",
+          "kind": "program"
+        },
+        {
+          "id": "4900875e9b7c1d4089eb9fdb30518d03",
+          "version": "5.0.1",
+          "name": "2ship.exe",
           "kind": "program"
         },
         {

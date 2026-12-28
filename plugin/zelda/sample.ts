@@ -52,9 +52,19 @@ export function wholeOrFailed<T>(memory: GameMemory, read: (attempt: SampleMemor
 /* what was said, kept across sessions: the core tries again five times a second */
 const said = new Set<string>();
 
-/** Where a port keeps its save and its PlayState pointer, by its own symbols; null, said once in
- * the log, when the program doesn't name one. */
-export function findPortGlobals(memory: GameMemory): { saveAt: bigint; playPtrAt: bigint } | null {
+/** A port's two globals as distances from where the program is loaded, for one that exports neither. */
+export type PinnedGlobals = Readonly<Record<'gSaveContext' | 'gPlayState', number>>;
+
+/** Where a port keeps its save and its PlayState pointer: where the build pins them, else by its own
+ * symbols; null, said once in the log, when the program doesn't name one. */
+export function findPortGlobals(
+    memory: GameMemory,
+    pinned?: PinnedGlobals,
+): { saveAt: bigint; playPtrAt: bigint } | null {
+    if (pinned) {
+        const at = (distance: number) => memory.moduleBase + BigInt(distance);
+        return { saveAt: at(pinned.gSaveContext), playPtrAt: at(pinned.gPlayState) };
+    }
     const saveAt = memory.resolveSymbol('gSaveContext');
     const playPtrAt = memory.resolveSymbol('gPlayState');
     if (saveAt && playPtrAt) return { saveAt, playPtrAt };
