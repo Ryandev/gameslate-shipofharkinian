@@ -1,5 +1,5 @@
 import type { Condition, Walkthrough } from '@gameslate/sdk';
-import { OOT_BOSS_KEY_BIT, ootChestCollectedBy, ootDungeonItemHeld, ootSwitchSetBy } from '../../../zelda/live.js';
+import { OOT_BOSS_KEY_BIT, ootChestCollectedBy, ootDungeonItemHeld, ootRoomEnteredBy, ootSwitchSetBy } from '../../../zelda/live.js';
 
 /*
  * What ticks a dungeon's steps, room by room (OOT-196). A step ends on what it finds, so its pin is still to be
@@ -16,3 +16,7 @@ export const foundIn = (scene: number, chests: readonly number[], ...later: Cond
 
 export const lockOpened = (scene: number, flag: number): Condition => ootSwitchSetBy(scene, flag);
 export const bossKeyOf = (scene: number): Condition => ootDungeonItemHeld(scene, OOT_BOSS_KEY_BIT);
+/** A switch the save keeps (below 0x20), whatever set it: a torch, a fallen statue, a barrier cut down. */
+export const switchSet = ootSwitchSetBy;
+/** A room only reached by what the step says: the save keeps every room entered in a dungeon. */
+export const roomReached = ootRoomEnteredBy;

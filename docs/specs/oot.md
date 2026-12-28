@@ -533,4 +533,4 @@
 - **OOT-196** In a dungeon the steps go room by room, in the order a player takes: which door, what to do there, where each Small Key is got
   and spent, and in the Water Temple how high the water is as each step starts and at every change. A dungeon too long for one card is split
   where the game itself keeps what was found: a step is over with its chests opened, a lock turned or the Boss Key held, or by what can only
-  come later. The Fire and Water Temples first. _(the maintainer, 2026-12-27, gameslate-shipofharkinian#17)_
+  come later; one without keys, by a switch or a room the save keeps. The Fire and Water Temples first, then the others. _(the maintainer, 2026-12-27, gameslate-shipofharkinian#17)_

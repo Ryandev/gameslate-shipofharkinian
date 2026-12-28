@@ -1,6 +1,20 @@
 import { guardNotNull, type Condition } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { FIRE_LOCKS, FIRE_TEMPLE_STEPS } from '../../../ship-of-harkinian/catalogue/dungeon-steps/fire-temple.js';
+import {
+    DODONGO_LEDGE_SWITCH,
+    DODONGO_SKULL_OPEN,
+    JABU_LAST_TENTACLE,
+    JABU_RUTO_SWITCH,
+} from '../../../ship-of-harkinian/catalogue/dungeon-steps/child-dungeons.js';
+import { FOREST_FLAMES, FOREST_LAST_BARS, FOREST_LOCKS, FOREST_TEMPLE_STEPS } from '../../../ship-of-harkinian/catalogue/dungeon-steps/forest-temple.js';
+import { SHADOW_LOCKS, SHADOW_TEMPLE_STEPS } from '../../../ship-of-harkinian/catalogue/dungeon-steps/shadow-temple.js';
+import {
+    SPIRIT_ADULT_STEPS,
+    SPIRIT_CHILD_STEPS,
+    SPIRIT_FACE_BROKEN,
+    SPIRIT_LOCKS,
+} from '../../../ship-of-harkinian/catalogue/dungeon-steps/spirit-temple.js';
 import { PIT_BLOCK_MOVED, WATER_TEMPLE_STEPS } from '../../../ship-of-harkinian/catalogue/dungeon-steps/water-temple.js';
 import { ARCHIVES, closeArchives, openArchive } from './archive-files.js';
 import { readSceneData } from './scene-data.js';
@@ -13,6 +27,7 @@ import { readSceneData } from './scene-data.js';
 afterAll(closeArchives);
 
 const [EN_BOX, EN_DOOR, DOOR_SHUTTER, HROCK, PUSHED_ALONG] = [0x0a, 0x09, 0x2e, 0x41, 0x17d];
+const [SWITCH, SISTERS_TORCH, STONE_FACE, SKULL_JAW, LIVING_SWITCH, TENTACLE] = [0x12a, 0x105, 0x156, 0x3f, 0xe6, 0xde];
 const [KEY_LOCKED_DOOR, KEY_LOCKED_SHUTTER] = [1, 11];
 const [GI_SMALL_KEY, GI_BOSS_KEY] = [0x42, 0x3f];
 
@@ -42,6 +57,8 @@ describe.skipIf(!ARCHIVES.oot)('OOT-196: what a dungeon’s steps are ticked by 
     it.each([
         ['HIDAN_scene', 4, FIRE_TEMPLE_STEPS],
         ['MIZUsin_scene', 5, WATER_TEMPLE_STEPS],
+        ['Bmori1_scene', 3, FOREST_TEMPLE_STEPS],
+        ['jyasinzou_scene', 6, [...SPIRIT_CHILD_STEPS, ...SPIRIT_ADULT_STEPS]],
     ])('%s: every chest with a Small Key is some step’s, and no other chest', (name, scene, steps) => {
         const { chests, locks } = sceneOf(name);
         const keys = numeric([...chests].filter(([, gi]) => gi === GI_SMALL_KEY).map(([flag]) => flag));
@@ -53,6 +70,9 @@ describe.skipIf(!ARCHIVES.oot)('OOT-196: what a dungeon’s steps are ticked by 
     it.each([
         ['HIDAN_scene', FIRE_TEMPLE_STEPS, 'fire_boss_key'],
         ['MIZUsin_scene', WATER_TEMPLE_STEPS, 'water_boss_key'],
+        /* the Forest Temple's is put there by its corridor's own code (BgMoriHineri_SpawnBossKeyChest, 0x27EE: chest 14) */
+        ['HAKAdan_scene', SHADOW_TEMPLE_STEPS, 'shadow_boss_key'],
+        ['jyasinzou_scene', SPIRIT_ADULT_STEPS, 'spirit_boss_key'],
     ])('%s: the Boss Key’s step points at its chest', (name, steps, id) => {
         const flag = [...sceneOf(name).chests].find(([, gi]) => gi === GI_BOSS_KEY)?.[0];
         expect(steps.find(s => s.id === id)?.pinId).toBe(`chest_${flag}`);
@@ -71,5 +91,38 @@ describe.skipIf(!ARCHIVES.oot)('OOT-196: what a dungeon’s steps are ticked by 
     it('the Water Temple’s block is the one pushed along a track, by its two switches', () => {
         const track = sceneOf('MIZUsin_scene').actors.filter(a => a.id === PUSHED_ALONG).map(a => [a.params & 0x3f, (a.params >> 8) & 0x3f]);
         expect(track).toEqual([[...PIT_BLOCK_MOVED]]);
+    });
+
+    it('the Shadow Temple’s keys are its four chests and the one in the pot, for its five locks', () => {
+        const { chests, locks } = sceneOf('HAKAdan_scene');
+        const keys = [...chests].filter(([, gi]) => gi === GI_SMALL_KEY).map(([flag]) => flag);
+        const ticking = SHADOW_TEMPLE_STEPS.flatMap(s => flagsOf(s.done, 'chests')).map(f => f - 7 * 32);
+        expect(numeric(ticking)).toEqual(numeric(keys));
+        expect(numeric(Object.values(SHADOW_LOCKS))).toEqual(numeric(locks));
+        expect(locks).toHaveLength(keys.length + 1);
+    });
+
+    it('the Forest and Spirit Temples’ locks are their locked doors', () => {
+        expect(numeric(Object.values(FOREST_LOCKS))).toEqual(numeric(sceneOf('Bmori1_scene').locks));
+        expect(numeric(Object.values(SPIRIT_LOCKS))).toEqual(numeric(sceneOf('jyasinzou_scene').locks));
+    });
+
+    it('the sisters’ flames, the last bars’ switch and the statue’s face are those the temples have', () => {
+        const forest = sceneOf('Bmori1_scene').actors;
+        const flames = forest.filter(a => a.id === SISTERS_TORCH).map(a => a.params & 0xff);
+        expect(numeric(new Set(flames))).toEqual(numeric(Object.values(FOREST_FLAMES)));
+        expect(forest.filter(a => a.id === SWITCH).map(a => (a.params >> 8) & 0x3f)).toContain(FOREST_LAST_BARS);
+        const faces = sceneOf('jyasinzou_scene').actors.filter(a => a.id === STONE_FACE).map(a => a.params & 0x3f);
+        expect(faces).toEqual([SPIRIT_FACE_BROKEN]);
+    });
+
+    it('the children’s dungeons: the ledge’s switch, the skull’s jaw, the switch that takes two and the third tentacle', () => {
+        const cavern = sceneOf('ddan_scene').actors;
+        expect(cavern.filter(a => a.id === SWITCH).map(a => (a.params >> 8) & 0x3f)).toContain(DODONGO_LEDGE_SWITCH);
+        expect(cavern.filter(a => a.id === SKULL_JAW).map(a => a.params & 0x3f)).toEqual([DODONGO_SKULL_OPEN]);
+        const belly = sceneOf('bdan_scene').actors;
+        expect(belly.filter(a => a.id === LIVING_SWITCH && (a.params & 0xff) === 1).map(a => (a.params >> 8) & 0x3f)).toEqual([JABU_RUTO_SWITCH]);
+        const [green] = belly.filter(a => a.id === TENTACLE && (a.params & 0xff) === 1);
+        expect(green && green.params >> 8).toBe(JABU_LAST_TENTACLE);
     });
 });

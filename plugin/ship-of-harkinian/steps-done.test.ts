@@ -31,6 +31,7 @@ interface Kept {
     infos?: readonly number[];
     switches?: ReadonlyArray<readonly [number, number]>;
     chests?: ReadonlyArray<readonly [number, number]>;
+    rooms?: ReadonlyArray<readonly [number, number]>;
     /** the dungeon whose Boss Key is held */
     bossKey?: number;
     scene?: number;
@@ -38,7 +39,7 @@ interface Kept {
     more?: Partial<SohRawSnapshot>;
 }
 /* a plain child's file with only these set; everything else read, and clear */
-const file = ({ events, infos, switches, chests, bossKey, scene = 0x55, finished, more }: Kept): GameState =>
+const file = ({ events, infos, switches, chests, rooms, bossKey, scene = 0x55, finished, more }: Kept): GameState =>
     decodeSohSnapshot({
         ...sohSnapshot(),
         eventChkInf: u16s(14, events),
@@ -47,7 +48,7 @@ const file = ({ events, infos, switches, chests, bossKey, scene = 0x55, finished
         sceneClear: perScene(),
         sceneChest: perScene(chests),
         dungeonItems: Array.from({ length: 20 }, (_, s) => (s === bossKey ? 1 : 0)),
-        roomsEntered: perScene(),
+        roomsEntered: perScene(rooms),
         sceneNum: scene,
         ganonsTowerItems: 0,
         finished,
@@ -70,7 +71,8 @@ describe('OOT-177: every step is ticked by something', () => {
     });
 });
 
-const [DEKU_TREE, DODONGOS_CAVERN, FIRE_TEMPLE, WATER_TEMPLE] = [0x00, 0x01, 0x04, 0x05];
+const [DEKU_TREE, DODONGOS_CAVERN, JABU_JABU, FOREST_TEMPLE] = [0x00, 0x01, 0x02, 0x03];
+const [FIRE_TEMPLE, WATER_TEMPLE, SPIRIT_TEMPLE, SHADOW_TEMPLE] = [0x04, 0x05, 0x06, 0x07];
 describe('OOT-177: the step ticks as it is done, and not on what comes just before', () => {
     it.each<[string, Kept, Kept, string]>([
         /* the ground floor's web is 5; those of the basement are 6 to 9 */
@@ -100,6 +102,36 @@ describe('OOT-177: the step ticks as it is done, and not on what comes just befo
         ['water_river_key', { chests: [[WATER_TEMPLE, 10]] }, { chests: [[WATER_TEMPLE, 3]] }, 'the key'],
         ['water_gate_key', { chests: [[WATER_TEMPLE, 3]] }, { chests: [[WATER_TEMPLE, 8]] }, 'the key'],
         ['water_boss_key', { bossKey: FIRE_TEMPLE }, { bossKey: WATER_TEMPLE }, 'this temple’s own'],
+        ['basement', { rooms: [[DEKU_TREE, 6]] }, { rooms: [[DEKU_TREE, 7]] }, 'the room of eggs'],
+        ['basement_web', { rooms: [[DEKU_TREE, 7]] }, { events: [0x70] }, 'the boss, not the room before'],
+        ['dodongo_east', { switches: [[DODONGOS_CAVERN, 26]] }, { switches: [[DODONGOS_CAVERN, 25]] }, 'the switch on the ledge'],
+        ['dodongo_stairs', { rooms: [[DODONGOS_CAVERN, 5]] }, { rooms: [[DODONGOS_CAVERN, 9]] }, 'over the bridge'],
+        ['dodongo_mouth', { switches: [[DODONGOS_CAVERN, 0x1a]] }, { events: [0x71] }, 'the boss, not the open mouth'],
+        ['jabu_ruto', { rooms: [[JABU_JABU, 3]] }, { switches: [[JABU_JABU, 28]] }, 'the switch that takes two'],
+        ['jabu_tentacles', { switches: [[JABU_JABU, 11], [JABU_JABU, 12]] }, { switches: [[JABU_JABU, 10]] }, 'the third, not the first two'],
+        ['jabu_octorok', { rooms: [[JABU_JABU, 6]] }, { rooms: [[JABU_JABU, 4]] }, 'the room above'],
+        ['jabu_last_switch', { rooms: [[JABU_JABU, 5]] }, { events: [0x76] }, 'the boss'],
+        ['forest_first_keys', { chests: [[FOREST_TEMPLE, 3], [FOREST_TEMPLE, 0]] }, { chests: [[FOREST_TEMPLE, 3], [FOREST_TEMPLE, 0], [FOREST_TEMPLE, 9]] }, 'three keys'],
+        ['forest_blocks', { switches: [[FOREST_TEMPLE, 1]] }, { switches: [[FOREST_TEMPLE, 2]] }, 'the lock at the top, not the first'],
+        ['forest_sisters', { chests: [[FOREST_TEMPLE, 13]], switches: [[FOREST_TEMPLE, 0x1d]] }, { chests: [[FOREST_TEMPLE, 13]], switches: [[FOREST_TEMPLE, 0x1e]] }, 'both sisters'],
+        ['forest_boss_key', { bossKey: FOREST_TEMPLE }, { bossKey: FOREST_TEMPLE, chests: [[FOREST_TEMPLE, 2]] }, 'both keys'],
+        ['forest_twist', { switches: [[FOREST_TEMPLE, 0]] }, { switches: [[FOREST_TEMPLE, 4]] }, 'the second lock'],
+        ['forest_amy', { switches: [[FOREST_TEMPLE, 0x1e]] }, { switches: [[FOREST_TEMPLE, 0x1f]] }, 'the third flame'],
+        ['forest_basement', { switches: [[FOREST_TEMPLE, 18], [FOREST_TEMPLE, 16]] }, { switches: [[FOREST_TEMPLE, 17]] }, 'the last of three switches'],
+        ['shadow_scythe_key', { chests: [[SHADOW_TEMPLE, 3]] }, { chests: [[SHADOW_TEMPLE, 2]] }, 'the key, not the Compass'],
+        ['shadow_spikes_key', { chests: [[SHADOW_TEMPLE, 5]] }, { chests: [[SHADOW_TEMPLE, 4]] }, 'the key'],
+        ['shadow_pot_key', { switches: [[SHADOW_TEMPLE, 23]] }, { switches: [[SHADOW_TEMPLE, 24]] }, 'the lock its key is for'],
+        ['shadow_bones_key', { chests: [[SHADOW_TEMPLE, 8]] }, { chests: [[SHADOW_TEMPLE, 20]] }, 'the key'],
+        ['shadow_ship_key', { switches: [[SHADOW_TEMPLE, 21]] }, { chests: [[SHADOW_TEMPLE, 13]] }, 'the key'],
+        ['shadow_boss_key', { bossKey: SPIRIT_TEMPLE }, { bossKey: SHADOW_TEMPLE }, 'this temple’s own'],
+        ['shadow_statue', { switches: [[SHADOW_TEMPLE, 16]] }, { switches: [[SHADOW_TEMPLE, 25]] }, 'the lock beyond, not the statue'],
+        ['spirit_bridge_key', { chests: [[SPIRIT_TEMPLE, 8]] }, { chests: [[SPIRIT_TEMPLE, 0]] }, 'the key'],
+        ['spirit_sun_key', { switches: [[SPIRIT_TEMPLE, 30]] }, { chests: [[SPIRIT_TEMPLE, 1]] }, 'the key'],
+        ['spirit_boulder_key', { chests: [[SPIRIT_TEMPLE, 4]] }, { chests: [[SPIRIT_TEMPLE, 7]] }, 'the key, not the Compass'],
+        ['spirit_hand_key', { switches: [[SPIRIT_TEMPLE, 13]] }, { chests: [[SPIRIT_TEMPLE, 2]] }, 'the key'],
+        ['spirit_light_key', { switches: [[SPIRIT_TEMPLE, 27]] }, { chests: [[SPIRIT_TEMPLE, 5]] }, 'the key'],
+        ['spirit_boss_key', { bossKey: SHADOW_TEMPLE }, { bossKey: SPIRIT_TEMPLE }, 'this temple’s own'],
+        ['spirit_face', { bossKey: SPIRIT_TEMPLE }, { switches: [[SPIRIT_TEMPLE, 4]] }, 'the face broken'],
         ['ganondorf', { scene: 0x19, events: [0x78] }, { scene: 0x1a }, 'his room, then the tower outside'],
         ['escape', { scene: 0x0f }, { scene: 0x4f }, 'the castle, then the ruins beyond'],
         ['ganon', { scene: 0x4f }, { finished: true, more: { ganonsTowerItems: 1 } }, 'the last fight'],

@@ -1,7 +1,11 @@
 import type { Condition, Walkthrough } from '@gameslate/sdk';
 import { closedByTheirEnds } from '../../zelda/chapter-ends.js';
 import { ootEventChkInf, ootInfTable, ootSwitchSetBy } from '../../zelda/live.js';
+import { DEKU_TREE_LOWER_STEPS, DODONGO_STEPS, JABU_JABU_STEPS } from './dungeon-steps/child-dungeons.js';
 import { FIRE_TEMPLE_STEPS } from './dungeon-steps/fire-temple.js';
+import { FOREST_TEMPLE_STEPS } from './dungeon-steps/forest-temple.js';
+import { SHADOW_TEMPLE_STEPS } from './dungeon-steps/shadow-temple.js';
+import { SPIRIT_ADULT_STEPS, SPIRIT_CHILD_STEPS } from './dungeon-steps/spirit-temple.js';
 import { WATER_TEMPLE_STEPS } from './dungeon-steps/water-temple.js';
 import { AT_THE_COLLAPSE, beenInside, bossMet, GANON_BEATEN, GREAT_FAIRY_MET, SAGES_AWAKE, TIME_SKIPPED } from './reveals.js';
 
@@ -21,8 +25,6 @@ const BIG_WEB_BROKEN = ootSwitchSetBy(DEKU_TREE, 0x05); // the ground floor's Bg
 const GOHMA_MET = ootEventChkInf(0x70); // z_boss_goma.c:935, or timesaver_hook_handlers.cpp:1140 with her scene skipped
 const TALON_HOME = ootEventChkInf(0x14); // he has run off to the ranch (z_en_ta.c:470); 0x13 is only awake
 const LETTER_SHOWN = ootInfTable(0x76); // the guard has read it (z_en_heishi2.c:546, z_actor.c:5951)
-const SKULL_OPEN = ootSwitchSetBy(DODONGOS_CAVERN, 0x1a); // BgDodoago, params & 0x3F, both eyes lit (z_bg_dodoago.c:161)
-const KING_DODONGO_MET = ootEventChkInf(0x71); // z_boss_dodongo.c:605
 const WATERFALL_SUNG_OPEN = ootEventChkInf(0x39); // the lullaby at the waterfall (z_en_okarina_tag.c:249)
 const DOMAIN_ENTERED = ootEventChkInf(0xa4); // by the river's door, its scene skipped or not (z_demo.c:65, 2201)
 const JABU_FED = ootEventChkInf(0x3a); // z_en_jj.c:225
@@ -103,14 +105,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     done: any(BIG_WEB_BROKEN, GOHMA_MET, { flag: 'deku_tree_clear' }),
                     needs: ['slingshot'],
                 },
-                {
-                    id: 'basement',
-                    title: 'Find the way down to the boss',
-                    text: 'Burn webs with a Deku Stick lit at a torch, shoot the eye over the door, and dive for the switch that stops the spikes. The scrub in the basement tells you the order to hit its three brothers: middle, right, left.',
-                    done: { any: [GOHMA_MET, { flag: 'deku_tree_clear' }] },
-                    needs: ['slingshot', 'deku_stick'],
-                    pinId: 'ex_2',
-                },
+                ...DEKU_TREE_LOWER_STEPS,
                 {
                     id: 'gohma',
                     revealWhen: bossMet('slingshot'),
@@ -223,29 +218,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
             title: 'Inside Dodongo’s Cavern',
             locationId: 'dodongos_cavern',
             steps: [
-                {
-                    id: 'bomb_bag',
-                    title: 'Find the Bomb Bag',
-                    text: 'Bomb Flowers open the way until then. Late on, past the eye switches that put out fire barriers, you come out above the spike-trap room: the chest is on that ledge.',
-                    done: { has: 'bombs' },
-                    pinId: 'chest_4',
-                },
-                {
-                    id: 'skull_eyes',
-                    title: 'Light the giant skull’s eyes',
-                    text: 'From the bridge over the huge Dodongo skull, drop a bomb into each eye hole. Its jaw opens onto the way down.',
-                    done: any(SKULL_OPEN, KING_DODONGO_MET, { flag: 'dodongo_clear' }),
-                    needs: ['bombs'],
-                },
-                {
-                    id: 'king_dodongo',
-                    revealWhen: bossMet('bombs'),
-                    title: 'Defeat King Dodongo',
-                    text: 'When he inhales, throw a bomb into his mouth, then slash him while he’s stunned. Stay clear when he rolls.',
-                    done: { flag: 'dodongo_clear' },
-                    needs: ['bombs'],
-                    pinId: 'ex_2',
-                },
+                ...DODONGO_STEPS,
             ],
         },
         {
@@ -295,24 +268,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     locationId: 'zoras_fountain',
                     pinId: 'ex_2',
                 },
-                {
-                    id: 'boomerang',
-                    title: 'Carry Ruto to the Boomerang',
-                    text: 'Princess Ruto won’t leave without her stone. Carry her through (set her down on switches); the Boomerang cuts tentacles and stuns.',
-                    done: { has: 'boomerang' },
-                    pinId: 'chest_1',
-                    locationId: 'jabu_jabu',
-                },
-                {
-                    id: 'barinade',
-                    revealWhen: bossMet('boomerang'),
-                    title: 'Defeat Barinade',
-                    text: 'Cut the cords to the ceiling with the Boomerang, then knock out the jellyfish around it, then strike its body while it’s stunned.',
-                    done: { flag: 'jabu_clear' },
-                    needs: ['boomerang'],
-                    locationId: 'jabu_jabu',
-                    pinId: 'ex_2',
-                },
+                ...JABU_JABU_STEPS,
             ],
         },
         {
@@ -373,22 +329,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     locationId: 'sacred_forest_meadow',
                     pinId: 'ex_2',
                 },
-                {
-                    id: 'fairy_bow',
-                    title: 'Find the Fairy Bow',
-                    text: 'Four ghost sisters stole the main hall’s flames. The bow’s chest waits past a fight with two Stalfos; shooting the paintings flushes the sisters out.',
-                    done: { has: 'fairy_bow' },
-                    pinId: 'chest_12',
-                },
-                {
-                    id: 'phantom_ganon',
-                    revealWhen: bossMet('fairy_bow'),
-                    title: 'Defeat Phantom Ganon',
-                    text: 'Only one rider from the paintings is real: shoot that one. On foot, bat his energy ball back with your sword until it hits him. Back at the Temple of Time, Sheik teaches the Prelude of Light, a way back there from anywhere.',
-                    done: { has: 'medallion_forest' },
-                    needs: ['fairy_bow'],
-                    pinId: 'ex_2',
-                },
+                ...FOREST_TEMPLE_STEPS,
             ],
         },
         {
@@ -484,11 +425,11 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'lens_of_truth',
                     title: 'Find the Lens of Truth, as a child',
-                    text: 'Play the Song of Storms inside the windmill as a child to drain the well. Fake walls and hidden holes everywhere; the Lens is with the many-handed creature, on the floor you climb down to.',
+                    text: 'Play the Song of Storms inside the windmill as a child to drain the well in Kakariko, and climb in. The wall ahead, by the skeleton, isn’t there: walk through it. The passage behind runs round a middle room full of hidden holes. Follow it to the crest at the north end and play Zelda’s Lullaby: the water sinks. Go back to the pool by the way in, now empty, drop down and crawl through the hole in its side. Behind the door, let one of the white hands grab you: a creature comes up. Slash its head when it bends down. The Lens is in its chest.',
                     done: { has: 'lens_of_truth' },
                     pinId: 'chest_3',
                     locationId: 'bottom_of_the_well',
-                    needs: ['song_storms'],
+                    needs: ['song_storms', 'song_lullaby'],
                 },
                 {
                     id: 'magic_meter',
@@ -512,23 +453,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     pinId: 'ex_3',
                     needs: ['bombs', 'song_lullaby'],
                 },
-                {
-                    id: 'hover_boots',
-                    title: 'Get the Hover Boots',
-                    text: 'Din’s Fire lights the entrance torches. The Lens finds the hidden wall to the boots in the first basement; they carry you across the temple’s gaps.',
-                    done: { has: 'hover_boots' },
-                    pinId: 'chest_7',
-                    needs: ['dins_fire', 'lens_of_truth'],
-                },
-                {
-                    id: 'bongo_bongo',
-                    revealWhen: bossMet('hover_boots'),
-                    title: 'Defeat Bongo Bongo',
-                    text: 'Stun both hands with arrows or the Hookshot, then shoot the eye (Lens on) and slash.',
-                    done: { has: 'medallion_shadow' },
-                    needs: ['lens_of_truth'],
-                    pinId: 'ex_2',
-                },
+                ...SHADOW_TEMPLE_STEPS,
             ],
         },
         {
@@ -554,33 +479,8 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     locationId: 'desert_colossus',
                     pinId: 'ex_2',
                 },
-                {
-                    id: 'silver_gauntlets',
-                    title: 'As a child: the Silver Gauntlets',
-                    text: 'Warp here as a child with the Requiem and take the crawlspace. The gauntlets wait on one of the great statue’s hands.',
-                    done: { any: [{ has: 'silver_gauntlets' }, { has: 'golden_gauntlets' }] },
-                    pinId: 'chest_11',
-                    locationId: 'desert_colossus',
-                    needs: ['song_requiem'],
-                },
-                {
-                    id: 'mirror_shield',
-                    title: 'As an adult: the Mirror Shield',
-                    text: 'Grown, lift the silver blocks and climb to the statue’s other hand.',
-                    done: { has: 'mirror_shield' },
-                    pinId: 'chest_9',
-                    locationId: 'desert_colossus',
-                    needs: ['silver_gauntlets'],
-                },
-                {
-                    id: 'twinrova',
-                    revealWhen: bossMet('mirror_shield'),
-                    title: 'Defeat Twinrova',
-                    text: 'Catch one witch’s blast on the Mirror Shield and turn it on the other. Merged, soak up three of one element and release it at her.',
-                    done: { has: 'medallion_spirit' },
-                    needs: ['mirror_shield'],
-                    pinId: 'ex_2',
-                },
+                ...SPIRIT_CHILD_STEPS,
+                ...SPIRIT_ADULT_STEPS,
             ],
         },
         {
@@ -618,15 +518,15 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'forest_trial',
                     title: 'Forest trial (green door)',
-                    text: 'Light the four torches together (Din’s Fire does it at once) and the one over the door with a Fire Arrow. Then silver rupees between fans that push you about. Every trial ends with a Light Arrow into the orb.',
+                    text: 'Light the four torches together (Din’s Fire does it at once) and the one over the door with a Fire Arrow. In the next room, take five silver rupees between fans that push you about: a floor switch low down by the far door raises a target to hook back up to. Every trial ends with a Light Arrow into the orb.',
                     done: any({ flag: 'forest_trial_clear' }, BARRIER_DOWN),
-                    needs: ['dins_fire', 'fire_arrows', 'light_arrows'],
+                    needs: ['dins_fire', 'fire_arrows', 'hookshot', 'light_arrows'],
                     pinId: 'trial_forest',
                 },
                 {
                     id: 'water_trial',
                     title: 'Water trial',
-                    text: 'Blue Fire is needed twice: refill after the first door. The chest by it is a trap. Ice block stuck? Go out and in, and the room and its clock start afresh. The Hammer hits the last switch.',
+                    text: 'In the first room, break the ice, bottle Blue Fire and melt the red ice on the door. Fill the bottle again before you go on; the chests here are no help. In the next room, push the far ice block south, then west: it fills the hole. Push the near one south, over the first, then east, then north to the wall. Climb it, melt the red ice up there and hammer the switch. Ice block stuck? Go out and in, and the room and its clock start afresh.',
                     done: any({ flag: 'water_trial_clear' }, BARRIER_DOWN),
                     needs: ['bottle', 'megaton_hammer'],
                     pinId: 'trial_water',
@@ -658,7 +558,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'light_trial',
                     title: 'Light trial (behind the great pillar)',
-                    text: 'Lift the hall’s pillar. Invisible enemies first (Lens), and most chests are traps. Zelda’s Lullaby on the Triforce mark drops a key; then silver rupees among rolling boulders, and a false wall the Lens shows.',
+                    text: 'Lift the hall’s pillar and go in behind it. Beat the bats and the spider you can’t see (Lens): the chest in the middle has a Small Key, and most of the others are traps. Spend it at the west door. Zelda’s Lullaby on the crest drops a chest with another, for the next door. Take the five silver rupees among the rolling boulders; the one in the air is by a target for the Longshot. The room after that looks like a dead end: the Lens shows a false wall in the west.',
                     done: any({ flag: 'light_trial_clear' }, BARRIER_DOWN),
                     needs: ['golden_gauntlets', 'lens_of_truth', 'song_lullaby'],
                     pinId: 'trial_light',
