@@ -60,7 +60,7 @@ export const WATER_TEMPLE_STEPS: Step[] = [
     {
         id: 'water_river_key',
         title: 'Follow the river out',
-        text: 'The great hall’s water stays at its highest, 3F. Behind the chest the Longshot was in, the Song of Time moves a blue block off a hole. Drop into the river there. Keep to its edges, and wear the Iron Boots near the whirlpools. At the end, hook the target in the ceiling to land on a small square island. Shoot the eye in the wall, turn round and jump through the gate before it shuts: the chest behind it has a Small Key. Walk on, and you drop in by the dragon statue you know. Longshot to the ledge in the south-east, take its door, cross the gap behind it, and sink through the tunnel to the great hall.',
+        text: 'The great hall’s water stays at its highest, 3F. Behind the chest the Longshot was in, the Song of Time moves a blue block off a hole. Drop into the river there. Keep to its edges, and wear the Iron Boots near the whirlpools. At the end, hook the target in the ceiling to land on a small square island. Shoot the eye in the south wall, turn left and jump through the gate before it shuts: the chest behind it has a Small Key. Walk on, and you drop in by the dragon statue you know. Longshot to the ledge in the south-east, take its door, cross the gap behind it, and sink through the tunnel to the great hall.',
         done: foundIn(WATER_TEMPLE, [3], bossKeyOf(WATER_TEMPLE)),
         needs: [...DIVING, 'song_time', 'longshot', 'fairy_bow'],
         pinId: 'chest_3',

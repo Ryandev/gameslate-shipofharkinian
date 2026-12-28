@@ -34,7 +34,7 @@ export const DEKU_TREE_LOWER_STEPS: Step[] = [
     {
         id: 'basement',
         title: 'Find the way through the basement',
-        text: 'You land in water on B1: climb out, light a Deku Stick at a torch and burn the web over the door in the south. Bounce the scrub’s nuts back: it tells you the order to hit its three brothers: middle, right, left. Shoot the eye over the west door. A spiked log turns over the water in the next room: dive for the switch on the bottom, and the water sinks, so that the raft passes under it. On the far side, move the block under the door and climb up. Then light the two torches with a Deku Stick: the north door opens, to a room with eggs on the ceiling.',
+        text: 'You land in water on B1. Climb out in the north, on the low ledge with a floor switch, and step on it: the torch beside it lights. Light a Deku Stick there, run through the shallow water and burn the web over the door in the south. Bounce the scrub’s nuts back: it tells you the order to hit its three brothers: middle, right, left. Shoot the eye over the west door. A spiked log turns over the water in the next room: dive for the switch on the bottom, and the water sinks for a while, so that the raft passes under it. On the far side, move the block under the door and climb up. Then light the two torches with a Deku Stick: the north door opens, to a room with eggs on the ceiling.',
         done: { any: [roomReached(DEKU_TREE, DEKU_TREE_EGGS), GOHMA_MET, DEKU_TREE_CLEAR] },
         needs: ['slingshot', 'deku_stick'],
         pinId: 'act_r7_5',
@@ -42,7 +42,7 @@ export const DEKU_TREE_LOWER_STEPS: Step[] = [
     {
         id: 'basement_web',
         title: 'Get down to the lowest floor',
-        text: 'Shoot the eggs off the ceiling of this room on B1, or fight what hatches. Burn the web in the east wall with a Deku Stick, and go through behind it: you are back in the basement’s first room, high up. Push the big block into the water, for a way back up. Light a stick at a torch here, run it onto the web in the floor, and drop through to B2. Hit the three scrubs there: middle, right, left. The door opens.',
+        text: 'Shoot the eggs off the ceiling of this room on B1, or fight what hatches. Burn the web in the east wall with a Deku Stick, and go through behind it: you are back in the basement’s first room, high up. The torches here are too tall for a stick. Push the big block into the water and hop over it to the low ledge with the switch. Light a stick at the torch there, run back over the block and burn the web in the floor. Drop through to B2. Hit the three scrubs there: middle, right, left. The door opens.',
         done: { any: [GOHMA_MET, DEKU_TREE_CLEAR] },
         needs: ['slingshot', 'deku_stick'],
         pinId: 'ex_2',

@@ -37,7 +37,7 @@ export const FOREST_TEMPLE_STEPS: Step[] = [
     {
         id: 'fairy_bow',
         title: 'Find the Fairy Bow',
-        text: 'The corridor behind that door, on 2F, twists like a screw: walk on along the wall. If a shadow grows round you, step away: a hand drops from the ceiling. Spend your last Small Key at the door in the east, and go down the stairs. You are in the Stalfos’ room again, one floor higher up. Here two come one after the other, then two together. Beat those two quickly, one right after the other, and the bow’s chest drops.',
+        text: 'The corridor behind that door, on 2F, twists like a screw: walk on along the wall. If a shadow grows round you, step away: a hand drops from the ceiling. Spend your last Small Key at the door in the east, and go down the stairs. You are in the Stalfos’ room again, one floor higher up. Here one comes alone, then two together. Beat those two quickly, one right after the other, and the bow’s chest drops.',
         done: BOW,
         pinId: 'chest_12',
     },

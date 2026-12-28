@@ -2,6 +2,7 @@ import { guardNotNull, type Condition } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { FIRE_LOCKS, FIRE_TEMPLE_STEPS } from '../../../ship-of-harkinian/catalogue/dungeon-steps/fire-temple.js';
 import {
+    DEKU_TREE_LOWER_STEPS,
     DODONGO_LEDGE_SWITCH,
     DODONGO_SKULL_OPEN,
     JABU_LAST_TENTACLE,
@@ -15,6 +16,7 @@ import {
     SPIRIT_FACE_BROKEN,
     SPIRIT_LOCKS,
 } from '../../../ship-of-harkinian/catalogue/dungeon-steps/spirit-temple.js';
+import { walkthrough } from '../../../ship-of-harkinian/catalogue/walkthrough.js';
 import { PIT_BLOCK_MOVED, WATER_TEMPLE_STEPS } from '../../../ship-of-harkinian/catalogue/dungeon-steps/water-temple.js';
 import { ARCHIVES, closeArchives, openArchive } from './archive-files.js';
 import { readSceneData } from './scene-data.js';
@@ -28,8 +30,11 @@ afterAll(closeArchives);
 
 const [EN_BOX, EN_DOOR, DOOR_SHUTTER, HROCK, PUSHED_ALONG] = [0x0a, 0x09, 0x2e, 0x41, 0x17d];
 const [SWITCH, SISTERS_TORCH, STONE_FACE, SKULL_JAW, LIVING_SWITCH, TENTACLE] = [0x12a, 0x105, 0x156, 0x3f, 0xe6, 0xde];
+const [TORCH, BEAMOS, KEESE, FREEZARD, LIKE_LIKE] = [0x5e, 0x8a, 0x13, 0x121, 0xdd];
 const [KEY_LOCKED_DOOR, KEY_LOCKED_SHUTTER] = [1, 11];
-const [GI_SMALL_KEY, GI_BOSS_KEY] = [0x42, 0x3f];
+/* a door that opens, from its back room or its front room, once that room's enemies are beaten (z_door_shutter.c) */
+const [CLEAR_TO_GO_ON, CLEAR_TO_GO_BACK] = [1, 7];
+const [GI_SMALL_KEY, GI_BOSS_KEY, GI_ICE_TRAP] = [0x42, 0x3f, 0x7c];
 
 /** The flags of a set the condition reads, a word a scene. */
 const flagsOf = (c: Condition | undefined, set: string): number[] => {
@@ -49,7 +54,13 @@ const sceneOf = (name: string) => {
         const locked = id === EN_DOOR ? ((params >> 7) & 7) === KEY_LOCKED_DOOR : id === DOOR_SHUTTER && ((params >> 6) & 0xf) === KEY_LOCKED_SHUTTER;
         return locked ? [params & 0x3f] : [];
     });
-    return { actors, chests, locks };
+    const rooms = new Map([...data.actors].map(([room, list]) => [room, list.map(a => ({ id: a.id & 0xfff, params: a.params & 0xffff }))]));
+    const clearedRooms = data.transitionActors.flatMap(({ id, params, front, back }) => {
+        if (id !== DOOR_SHUTTER) return [];
+        const type = (params >> 6) & 0xf;
+        return type === CLEAR_TO_GO_ON ? [back] : type === CLEAR_TO_GO_BACK ? [front] : [];
+    });
+    return { actors, chests, locks, rooms, clearedRooms };
 };
 const numeric = (ns: Iterable<number>) => [...ns].sort((a, b) => a - b);
 
@@ -124,5 +135,39 @@ describe.skipIf(!ARCHIVES.oot)('OOT-196: what a dungeon’s steps are ticked by 
         expect(belly.filter(a => a.id === LIVING_SWITCH && (a.params & 0xff) === 1).map(a => (a.params >> 8) & 0x3f)).toEqual([JABU_RUTO_SWITCH]);
         const [green] = belly.filter(a => a.id === TENTACLE && (a.params & 0xff) === 1);
         expect(green && green.params >> 8).toBe(JABU_LAST_TENTACLE);
+    });
+
+    it('the Deku Tree’s low torch is out until the floor switch beside it is stepped on, as the step says', () => {
+        const { actors } = sceneOf('ydan_scene');
+        const FLOOR_SWITCH = 0;
+        const byASwitch = actors.filter(a => a.id === TORCH && a.params >> 12 === 0).map(a => a.params & 0x3f);
+        expect(byASwitch).toHaveLength(1);
+        expect(actors.filter(a => a.id === SWITCH && (a.params & 7) === FLOOR_SWITCH).map(a => (a.params >> 8) & 0x3f)).toEqual(expect.arrayContaining(byASwitch));
+        expect(DEKU_TREE_LOWER_STEPS.find(s => s.id === 'basement')?.text).toMatch(/floor switch, and step on it: the torch beside it lights/);
+    });
+
+    it.each([
+        ['HAKAdan_scene', KEESE, 'shadow_pot_key', /beat the bats/],
+        ['jyasinzou_scene', BEAMOS, 'mirror_shield', /Bomb the Beamos/],
+        ['ganontika_scene', FREEZARD, 'water_trial', /beat both Freezards/],
+    ])('%s: a door stays barred until its room is cleared, and the step says what to beat (enemy %i)', (name, enemy, id, says) => {
+        const { rooms, clearedRooms } = sceneOf(name);
+        expect(clearedRooms.filter(room => room !== null && rooms.get(room)?.some(a => a.id === enemy))).not.toEqual([]);
+        expect(walkthrough.chapters.flatMap(c => c.steps).find(s => s.id === id)?.text).toMatch(says);
+    });
+
+    it('no Like Like waits by the Spirit Temple’s chest that the new shield opens the way to', () => {
+        const [flag] = flagsOf(SPIRIT_ADULT_STEPS.find(s => s.id === 'spirit_light_key')?.done, 'chests').map(f => f - 6 * 32);
+        const room = [...sceneOf('jyasinzou_scene').rooms.values()].find(list => list.some(a => a.id === EN_BOX && (a.params & 0x1f) === flag));
+        expect(room).toBeDefined();
+        expect(room?.filter(a => a.id === LIKE_LIKE)).toEqual([]);
+    });
+
+    it('half of the Light trial’s chests round its key are ice traps', () => {
+        const { rooms } = sceneOf('ganontika_scene');
+        const chests = [...rooms.values()].map(list => list.filter(a => a.id === EN_BOX).map(a => (a.params >> 5) & 0x7f));
+        const trial = chests.find(items => items.filter(gi => gi === GI_SMALL_KEY).length === 2);
+        /* two keys: the one in the middle, and the one the song brings */
+        expect(trial?.filter(gi => gi === GI_ICE_TRAP)).toHaveLength(((trial?.length ?? 0) - 2) / 2);
     });
 });

@@ -166,6 +166,7 @@ const OOT_REALLY: Readonly<Record<string, readonly string[]>> = {
     bongo_bongo: ['hover_boots', 'lens_of_truth', 'boss_key'],
     spirit_bridge_key: ['song_requiem', 'slingshot', 'deku_stick'],
     spirit_hand_key: ['song_lullaby', 'hookshot'],
+    mirror_shield: ['bombs'],
     spirit_light_key: ['mirror_shield'],
     spirit_boss_key: ['song_lullaby', 'fairy_bow', 'bombs', 'hookshot'],
     spirit_face: ['mirror_shield', 'bombs'],
@@ -175,9 +176,11 @@ const OOT_REALLY: Readonly<Record<string, readonly string[]>> = {
     silver_gauntlets: ['song_requiem'],
     fire_arrows: ['fairy_bow'],
     forest_trial: ['fire_arrows', 'light_arrows'],
-    spirit_trial: ['bombs', 'mirror_shield', 'fire_arrows'],
-    shadow_trial: ['fire_arrows', 'lens_of_truth', 'megaton_hammer'],
-    fire_trial: ['longshot', 'hover_boots', 'goron_tunic'],
+    water_trial: ['megaton_hammer', 'light_arrows'],
+    spirit_trial: ['bombs', 'mirror_shield', 'fire_arrows', 'light_arrows'],
+    shadow_trial: ['fire_arrows', 'lens_of_truth', 'megaton_hammer', 'light_arrows'],
+    fire_trial: ['longshot', 'hover_boots', 'goron_tunic', 'light_arrows'],
+    light_trial: ['golden_gauntlets', 'song_lullaby', 'hookshot', 'light_arrows'],
 };
 
 const GAMES: Array<[string, Walkthrough, typeof mmCatalogue, Words, Reasons, Readonly<Record<string, readonly string[]>>]> = [

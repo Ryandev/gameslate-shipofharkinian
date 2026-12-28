@@ -62,16 +62,16 @@ export const SPIRIT_ADULT_STEPS: Step[] = [
     {
         id: 'mirror_shield',
         title: 'As an adult: the Mirror Shield',
-        text: 'In the hall of the great statue, hook the target on the ceiling by the way in, to get back up to 3F. Spend the Small Key at the door in the south-east. Go east to a room of floating mummies: fire or your sword beats them. The room after it has four statues and a switch. Wake one and lead it onto the switch: the south door opens while it stands there, so run through. Up the stairs, another suit of armour sits on a throne. Beat it as you did the first. The way behind leads out to the great statue’s other hand, and the shield.',
+        text: 'In the hall of the great statue, hook the target on the ceiling by the way in, to get back up to 3F. Spend the Small Key at the door in the south-east. Go east to a room of floating mummies. Only fire beats them: the switch in the east of the room lights some in the middle for a few seconds, so stand where a mummy floats into it. Bomb the Beamos too, and the east door opens. The room after it has four statues and a switch. Wake one and lead it onto the switch: the south door opens while it stands there, so run through. Up the stairs, another suit of armour sits on a throne. Beat it as you did the first. The way behind leads out to the great statue’s other hand, and the shield.',
         done: MIRROR_SHIELD,
-        needs: ['silver_gauntlets', 'hookshot'],
+        needs: ['silver_gauntlets', 'hookshot', 'bombs'],
         pinId: 'chest_9',
         locationId: 'desert_colossus',
     },
     {
         id: 'spirit_light_key',
         title: 'Try the new shield',
-        text: 'Go back down to the room of the four statues, on 3F. Stand where the light falls on the floor, hold up the Mirror Shield, and send the light to the sun on the north wall. The door there opens. Beat the Like Like before it eats your shield. The chest has a Small Key.',
+        text: 'Go back down to the room of the four statues, on 3F. Stand where the light falls on the floor, hold up the Mirror Shield, and send the light to the sun on the north wall. The door there opens, to a chest with a Small Key.',
         done: foundIn(SPIRIT_TEMPLE, [5], opened('adultWall')),
         needs: ['mirror_shield'],
         pinId: 'chest_5',
@@ -79,7 +79,7 @@ export const SPIRIT_ADULT_STEPS: Step[] = [
     {
         id: 'spirit_boss_key',
         title: 'Get the Boss Key',
-        text: 'Go west to the room of the mummies, on 3F, and spend the Small Key at the southern of its two west doors; you came in by the other. Shoot the spider off the wall that slides from side to side, hook the target high above it, and climb the rest: you are on 4F. Go past the Beamos and through the door. Play Zelda’s Lullaby on the crest to open the north door, and go in. Most doors in there are fakes that fall on you. Bomb the fake one in the north wall, on the west side, and shoot the eye behind it: a platform of ice appears. Hook the target over it, jump to the next platform and step on the switch. The fire round the big chest goes out: the Boss Key.',
+        text: 'Go west to the room of the mummies, on 3F, and spend the Small Key at the southern of its two west doors; you came in by the other. Shoot the spider off the wall. Parts of it slide from side to side and throw you off: hook on to a part that stays still, as high as you can reach, and climb the rest to 4F. Go past the Beamos and through the door. Play Zelda’s Lullaby on the crest to open the north door, and go in. Most doors in there are fakes that fall on you. Bomb the fake one in the north wall, on the west side, and shoot the eye behind it: a platform of ice appears. Hook the target over it, jump to the next platform and step on the switch. The fire round the big chest goes out: the Boss Key.',
         done: bossKeyOf(SPIRIT_TEMPLE),
         needs: ['song_lullaby', 'hookshot', 'bombs', 'fairy_bow'],
         pinId: 'chest_10',
