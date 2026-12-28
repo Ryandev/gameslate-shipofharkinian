@@ -41,10 +41,10 @@ describe('MM-83: every thing carried has a slot', () => {
         const canHold = Object.keys(MM_ITEM_IDS).flatMap(code =>
             [0x11, 0x22, 0x23].flatMap(equipsMask => {
                 const invItems = [Number(code), ...new Array<number>(47).fill(NO_ITEM)];
-                return decodeTwoShipSnapshot({ ...mmSnapshot(), ...always, invItems, equipsMask }).inventory ?? [];
+                return decodeTwoShipSnapshot({ ...mmSnapshot(), ...always, invItems, equipsMask, ammo: invItems.map(() => 1) }).inventory ?? [];
             }),
         );
-        expect(canHold).toEqual(expect.arrayContaining(['boss_key', 'compass', 'dungeon_map', 'razor_sword']));
+        expect(canHold).toEqual(expect.arrayContaining(['boss_key', 'compass', 'dungeon_map', 'razor_sword', 'bombs_in_hand', 'bomb_bag']));
         expect([...new Set(canHold)].filter(id => !shown.has(id))).toEqual([]);
     });
 

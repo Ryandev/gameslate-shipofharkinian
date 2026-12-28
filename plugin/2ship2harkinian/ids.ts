@@ -1,5 +1,7 @@
 /* Game enum values → GameState ids (scenes, items, quest status bits, dungeons). */
 
+import type { UsedUp } from '../zelda/in-hand.js';
+
 export const MM_SCENE_IDS: Record<number, string> = {
     0x00: 'southern_swamp',
     0x07: 'grottos',
@@ -238,12 +240,16 @@ export function dungeonIndexForScene(sceneId: number): number {
 }
 
 /** What is used up, with what a step's needs call having some (zelda/in-hand.ts). */
-export const MM_USED_UP = {
-    heros_bow: "Hero's Bow with arrows",
-    bombs: 'Bombs in hand',
-    bombchu: 'Bombchu in hand',
-    deku_stick: 'Deku Sticks in hand',
-    deku_nut: 'Deku Nuts in hand',
-    magic_beans: 'Magic Beans in hand',
-    powder_keg: 'Powder Keg in hand',
+export const MM_USED_UP: UsedUp = {
+    heros_bow: { some: 'Arrows in hand', kept: 'itself' },
+    bombs: {
+        some: 'Bombs in hand',
+        /* not "Bomb Bag" alone: an unfound item's name is kept back wherever it is written, the bag's own step included */
+        kept: { id: 'bomb_bag', label: 'Bomb Bag (any size)', icon: 'bomb_bag' },
+    },
+    bombchu: { some: 'Bombchu in hand' },
+    deku_stick: { some: 'Deku Sticks in hand' },
+    deku_nut: { some: 'Deku Nuts in hand' },
+    magic_beans: { some: 'Magic Beans in hand' },
+    powder_keg: { some: 'Powder Keg in hand' },
 };

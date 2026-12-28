@@ -11,7 +11,7 @@ import type {
 import { readCounter } from '@gameslate/sdk';
 import { chestItemRules } from '../zelda/chests.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';
-import { inHandItems, needsInHand } from '../zelda/in-hand.js';
+import { inHandGrid, inHandItems, needsInHand } from '../zelda/in-hand.js';
 import { OOT_USED_UP } from './ids.js';
 import { DUNGEON_ITEMS_SET, FINISHED_SET, OOT_INF_TABLE_SET, ROOMS_ENTERED_SET, ootItemGetInf } from '../zelda/live.js';
 import { OOT_FOES_REFERENCE } from './foe-list.js';
@@ -232,7 +232,7 @@ export const catalogue: Catalogue = withManual({
         BEATEN_SET,
         WORLD_AREAS_SET,
     ],
-    inventoryLayouts: [...inventoryLayouts, CARRIED_LAYOUT],
+    inventoryLayouts: [...inventoryLayouts, CARRIED_LAYOUT, inHandGrid(OOT_USED_UP)],
     missions: withMissionPictures(missions, SIDE_PICTURES),
     missionSections,
     collectibles,

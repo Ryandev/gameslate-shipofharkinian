@@ -557,8 +557,8 @@ describe('OOT-190: how many are left of what is used up', () => {
             mem[SAVE + O.save.invItems + BOMB_SLOT] = BOMBS;
             mem[SAVE + O.save.invAmmo + BOMB_SLOT] = left;
             const state = shipOfHarkinianPlugin.createSession(memory)?.poll();
-            return ['bombs', 'bombs_in_hand'].map(id => state?.inventory?.includes(id));
+            return ['bombs', 'bomb_bag', 'bombs_in_hand'].map(id => state?.inventory?.includes(id));
         });
-        expect(held).toEqual([[true, false], [true, true]]);
+        expect(held).toEqual([[true, true, false], [true, true, true]]);
     });
 });

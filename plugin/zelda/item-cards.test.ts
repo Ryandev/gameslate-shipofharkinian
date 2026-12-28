@@ -2,11 +2,12 @@ import { slotItemIds, type Catalogue } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import mm from '../2ship2harkinian/pack.js';
 import oot from '../ship-of-harkinian/pack.js';
+import { IN_HAND_GRID } from './in-hand.js';
 
-/* MM-97, OOT-103: what a tapped slot on Items opens, over every slot of both games. */
+/* MM-97, OOT-103: what a tapped slot on Items opens, over every slot of both games that is ever drawn. */
 
 const slotted = (cat: Catalogue): string[] => [
-    ...new Set(cat.inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' ? l.slots.flatMap(slotItemIds) : []))),
+    ...new Set(cat.inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' && l.id !== IN_HAND_GRID ? l.slots.flatMap(slotItemIds) : []))),
 ];
 /* as the core finds a slot's card: the item guide's, else a Ref entry's */
 const cardOf = (cat: Catalogue, item: string) =>

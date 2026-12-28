@@ -386,9 +386,9 @@
   until the player turns it on, and that with no list saved (4.0.2 has none) packs go by name, in any letter case, the last
   winning. _(with OOT-148, 2026-12-26)_
 - **MM-152** A damaged or lying picture in a texture pack is the game's own, as OOT-149. _(with OOT-149, 2026-12-26)_
-- **MM-160** A Piece of Heart somebody gives, or a game is won for, has a mark beside whoever gives it, named for it
-  ("Piece of Heart: The bank"), which ticks as its row on Items' list does and opens from it. It follows the marks of the
-  hearts that lie about, their spoiler rules and switch included. Never one mark on another: two stories at one
+- **MM-160** A Piece of Heart somebody gives, or a game is won for, has a mark beside whoever gives it, named by where that is
+  ("Piece of Heart: Inn restroom"), never by what to do there, which its row on Items' list says. It ticks as that row does and
+  opens from it. It follows the marks of the hearts that lie about, their spoiler rules and switch included. Never one mark on another: two stories at one
   grandmother are two marks. What could be had at several places (a postbox, Keaton's grass) has one, in the place its row
   names. Whoever is there only once a temple is won is marked where they are then: the frogs' choir, and the
   fisherman on his island. The Gossip Stones' has none, for it comes from whichever of
@@ -477,4 +477,9 @@
   town to get bombs")_
 - **MM-201** What is used up (arrows, bombs, Bombchu, Deku Sticks and Nuts, Magic Beans, a Powder Keg) meets a step's need only with
   one or more left. The Song of Time empties them and leaves each its place on the item screen, so the Items page and the Bomb Bag's own
-  step go by the place, as before. _(the lead, 2026-12-27, after MM-200)_
+  step go by the place, as before. What fires or carries it (the bow, a Bomb Bag of any size) is a need of its own before it, still
+  ticked with none left, so an empty quiver never reads as no bow. The Items page has no row for having some. _(the lead, 2026-12-27, after MM-200; the bow and bag, from a
+  player's-eye review)_
+- **MM-202** The boy in the fox mask is called that on the Map, with no picture of him, until the save says Link has met him as
+  Kafei: the Bombers' Notebook has him, or Link has had the Pendant from him. _(the lead, 2026-12-27, from a player's-eye review: the
+  Map named him to a player who had never spoken to him)_

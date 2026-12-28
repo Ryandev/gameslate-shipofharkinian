@@ -4,6 +4,7 @@ import { decodeSohSnapshot, type SohRawSnapshot } from './decode.js';
 import { sohSnapshot } from './fixtures/snapshots.js';
 import { OOT_ITEM_IDS } from './ids.js';
 import { catalogue } from './pack.js';
+import { IN_HAND_GRID } from '../zelda/in-hand.js';
 
 /* OOT-87: what Link carries, as slots that open what each thing does and where it came from. */
 
@@ -31,16 +32,16 @@ const drawn = (grid: string, state: GameState) =>
 
 describe('OOT-87: every thing carried has a slot', () => {
     it('leaves nothing the save can hold to the plain list', () => {
-        const shown = new Set([...slotIds, ...refEntries.flatMap(e => (e.item === undefined ? [] : [e.item]))]);
+        const shown = new Set([...slotIds, ...gridOf(IN_HAND_GRID).slots.flatMap(slotItemIds), ...refEntries.flatMap(e => (e.item === undefined ? [] : [e.item]))]);
         /* in a dungeon, with every quest item, dungeon item and piece of equipment, and each code in turn */
         const always = { sceneNum: 0, questItems: 0x00ffffff, dungeonItemsByte: 0x07, invEquipment: 0xffff };
         const canHold = [
-            ...Object.keys(OOT_ITEM_IDS).map(code => ({ invItems: bag(Number(code)) })),
+            ...Object.keys(OOT_ITEM_IDS).map(code => ({ invItems: bag(Number(code)), ammo: bag().map(() => 1) })),
             ...[0, 1].map(bgsFlag => ({ bgsFlag })),
             ...[1, 2, 3].map(level => ({ invUpgrades: (level << 6) | (Math.min(level, 2) << 9) })),
         ].flatMap(over => save({ ...always, ...over }).inventory ?? []);
         expect(canHold).toEqual(
-            expect.arrayContaining(['boss_key', 'giants_knife', 'claim_check', 'gerudo_mask', 'blue_fire', 'golden_scale']),
+            expect.arrayContaining(['boss_key', 'giants_knife', 'claim_check', 'gerudo_mask', 'blue_fire', 'golden_scale', 'bombs_in_hand', 'bomb_bag']),
         );
         expect([...new Set(canHold)].filter(id => !shown.has(id))).toEqual([]);
     });

@@ -284,4 +284,18 @@ describe("the Bombers' Notebook's people met", () => {
         expect(MM_NOTEBOOK_MET).toHaveLength(20);
         expect(new Set(MM_NOTEBOOK_MET.map(([, i, m]) => i * 256 + m)).size).toBe(20);
     });
+
+    it.each([
+        ['nobody met', [], 'Boy in a Fox Mask'],
+        ['Anju only', [[66, 0x01]], 'Boy in a Fox Mask'],
+        ['the Notebook has him', [[66, 0x02]], 'Kafei'],
+        ['the Pendant had from him, with no Notebook', [[50, 0x80]], 'Kafei'],
+    ] as const)('MM-202: the masked boy, %s', (_, week, label) => {
+        const weekEventReg = Array<number>(100).fill(0);
+        for (const [i, mask] of week) weekEventReg[i] = mask;
+        const npc = { id: 'npc_1', x: 1, y: 2, z: 3 };
+        const npcs = [{ ...npc, label: 'Kafei' }, { ...npc, id: 'npc_2', label: 'Anju' }];
+        const state = decodeTwoShipSnapshot({ ...mmSnapshot(), weekEventReg, npcs });
+        expect(state.npcs?.map(n => n.label)).toEqual([label, 'Anju']);
+    });
 });

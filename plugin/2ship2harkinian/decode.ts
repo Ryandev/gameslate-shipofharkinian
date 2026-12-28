@@ -21,6 +21,7 @@ import {
     zeldaPosition,
     type ZeldaSaveFields,
 } from '../zelda/live.js';
+import { KAFEI, MASKED_BOY } from './actors.js';
 import { MM_SMITHY_READ_FLAG, MM_SMITHY_SET } from './data/smithy.js';
 import { MM_LIFTED_CLOUDS_SET, MM_REGIONS_SET } from './data/world-map-record.js';
 import { MM_ROOMS_READ_FLAG } from './foe-records.js';
@@ -396,6 +397,18 @@ function saveFields(snap: TwoShipRawSnapshot): ZeldaSaveFields {
     };
 }
 
+/* Kafei has said who he is: the Notebook has him, or Link has had the Pendant from him, who may have no Notebook */
+const KAFEI_KNOWN: ReadonlyArray<readonly [index: number, mask: number]> = [
+    ...MM_NOTEBOOK_MET.filter(([id]) => id === 'kafei').map(([, index, mask]) => [index, mask] as const),
+    [50, 0x80], // RECEIVED_PENDANT_OF_MEMORIES
+];
+
+/* The people about, called what the player knows them as (MM-202). */
+function asKnown(npcs: readonly NpcActor[], weekEvents: readonly number[]): NpcActor[] {
+    const known = KAFEI_KNOWN.some(([index, mask]) => ((weekEvents[index] ?? 0) & mask) !== 0);
+    return npcs.map(npc => (npc.label === KAFEI && !known ? { ...npc, label: MASKED_BOY } : npc));
+}
+
 export function decodeTwoShipSnapshot(snap: TwoShipRawSnapshot): GameState {
     const phase = phaseFor(snap);
     const mapHeld = mmDungeonMapHeld(snap.sceneId);
@@ -407,7 +420,7 @@ export function decodeTwoShipSnapshot(snap: TwoShipRawSnapshot): GameState {
         ...(readsPlayersSave(phase) ? cycleFields(snap) : {}),
         position: zeldaPosition(snap.pos, snap.yawU16, snap.roomId, phase),
         ...(snap.enemies !== undefined ? { enemies: inRoomCells(snap.enemies, mapHeld) } : {}),
-        ...(snap.npcs !== undefined ? { npcs: inRoomCells(snap.npcs, mapHeld) } : {}),
+        ...(snap.npcs !== undefined ? { npcs: inRoomCells(asKnown(snap.npcs, snap.weekEventReg), mapHeld) } : {}),
         ...(readsPlayersSave(phase) ? saveFields(snap) : noSaveRead()),
     };
 }

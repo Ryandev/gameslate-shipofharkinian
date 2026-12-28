@@ -45,6 +45,21 @@ const GIVERS: Record<string, { is: readonly [id: number, params: number]; not?: 
     heart_ghost_hut: { is: [0x1de, 0] },
 };
 
+/* the rows named by what to do, whose marks say only where */
+const BY_PLACE: Readonly<Record<string, string>> = {
+    heart_keaton: 'Moving grass',
+    heart_postman: 'Post Office',
+    heart_mayor: "Mayor's office",
+    heart_grandma_short: "Grandmother's room",
+    heart_grandma_long: "Grandmother's room",
+    heart_toilet_hand: 'Inn restroom',
+    heart_frog_choir: 'Village pond',
+    heart_fisherman: "Fisherman's island",
+    heart_marine_lab: 'Laboratory tank',
+    heart_seahorses: 'Pinnacle Rock',
+    heart_evan: "Evan's room",
+};
+
 describe('MM-160: the Pieces of Heart somebody gives', () => {
     it('marks every one of the 52, but the one with no one place: this list only gets shorter', () => {
         expect(PIECES_OF_HEART.filter(e => e.pinId === undefined).map(e => e.id)).toEqual(['heart_gossip_stones']);
@@ -60,7 +75,7 @@ describe('MM-160: the Pieces of Heart somebody gives', () => {
         const pin = mmGivenHearts(row?.locationId ?? '', [rooms]).find(p => p.id === row?.pinId);
         expect(pin).toEqual({
             id,
-            label: `Piece of Heart: ${row?.name}`,
+            label: `Piece of Heart: ${BY_PLACE[id] ?? row?.name}`,
             world: [9, 5, 7],
             kind: 'poi',
             collectedBy: row?.collectedBy,

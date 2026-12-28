@@ -436,7 +436,7 @@
   2026-12-26: a pack of 1024 px pictures ran a map past ten minutes, and it was lost)_
 - **OOT-160** Every Gold Skulltula, Piece of Heart and chest on Items' lists opens the Map on a mark of its own, ticked as its
   row is. A Skulltula that something hides is marked there: soft soil, a tree to roll into, a crate. A heart somebody gives, or
-  a game is won for, is marked beside whoever gives it, as MM-160. The three hearts the pack reads no flag for open on the pond,
+  a game is won for, is marked beside whoever gives it, named by where, as MM-160. The three hearts the pack reads no flag for open on the pond,
   the archery and the dog's owner, with nothing to tick. Only Mido's chests have none, for his house has no map; that list only
   gets shorter. _(the lead, 2026-12-26)_
 - **OOT-161** The holes in the ground are on the Map. Several lead to one same grotto, whose chest is another's for each: that
@@ -528,4 +528,5 @@
   trials that take them, not by the bridge; Din's Fire by the Shadow Temple's end, not by the Hover Boots.
   _(the maintainer, 2026-12-27, as MM-200)_
 - **OOT-190** What is used up meets a step's need only with one or more left, as MM-201: in Ship of Harkinian. On the cartridge nothing
-  has shown where the counts are, so such a need reads as not tracked. _(the lead, 2026-12-27, after OOT-189)_
+  has shown where the counts are, so such a need reads as not tracked. The bow, the slingshot
+  and the Bomb Bag are needs of their own before it, as MM-201. The Items page has no row for having some. _(the lead, 2026-12-27, after OOT-189)_

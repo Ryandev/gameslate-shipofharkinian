@@ -62,6 +62,23 @@ const GIVERS: Record<string, { at: string; is: readonly [number, number]; not?: 
     event_222: { at: 'house_of_skulltula', is: [0x189, 5], not: 0, set: 'eventChkInf', flag: 222 },
 };
 
+/* where, never how: the row says how */
+const NAMED: Readonly<Record<string, string>> = {
+    collect_72_7: 'Dampé’s grave',
+    collect_83_25: 'The graveyard',
+    collect_98_31: 'The great spinning urn',
+    itemGetInf_11: 'A grotto in Hyrule Field',
+    itemGetInf_16: 'Laboratory tank',
+    itemGetInf_18: 'Bombchu Bowling',
+    itemGetInf_21: 'On a roof',
+    itemGetInf_22: 'A stump in the woods',
+    itemGetInf_23: 'The Skull Kids’ stumps',
+    itemGetInf_27: 'Treasure Chest Shop',
+    event_208: 'The frogs’ log',
+    event_214: 'The frogs’ log',
+    event_222: 'House of Skulltula',
+};
+
 describe('OOT-160: the Pieces of Heart somebody gives', () => {
     it('are all those that lie in no place themselves', () => {
         expect([...OOT_GIVEN_HEARTS].sort()).toEqual(Object.keys(GIVERS).sort());
@@ -77,7 +94,7 @@ describe('OOT-160: the Pieces of Heart somebody gives', () => {
         const others = not === undefined ? [] : [spawn(actor, not, 1)];
         const setups = inRoom(...others, spawn(actor, params, 9));
         const pin = ootGivenHearts(at, setups).find(p => p.id === `heart_${track}`);
-        expect(pin).toMatchObject({ label: `Piece of Heart: ${HEART_PLACES.get(track)}`, world: [9, 5, 7], kind: 'poi', cell: 'room-2' });
+        expect(pin).toMatchObject({ label: `Piece of Heart: ${NAMED[track]}`, world: [9, 5, 7], kind: 'poi', cell: 'room-2' });
         expect(findGivenHeartPin(track)).toEqual({ pinId: pin?.id, locationId: at });
         expect(ootGivenHearts('hyrule_field', setups)).toEqual([]);
         if (!pin?.collectedBy) throw new Error('untracked');

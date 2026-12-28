@@ -23,7 +23,7 @@ import { MM_ANY_FOE_MET, MM_FOES_REFERENCE } from './foe-list.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { BOTTLE_SET } from './bottles.js';
-import { inHandItems, needsInHand } from '../zelda/in-hand.js';
+import { inHandItems, inHandGrid, needsInHand } from '../zelda/in-hand.js';
 import { asMade, NOT_MOVED, placesAsMade } from '../zelda/moved.js';
 import { MM_USED_UP } from './ids.js';
 import { STORY_SECTION_ID } from '../zelda/manual.js';
@@ -687,6 +687,7 @@ export const catalogue: Catalogue = withManual({
             hideMissing: true,
         },
         ...GEAR_LAYOUTS,
+        inHandGrid(MM_USED_UP),
         {
             kind: 'slotGrid',
             id: 'masks',

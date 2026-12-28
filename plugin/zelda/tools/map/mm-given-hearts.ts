@@ -15,6 +15,8 @@ interface Giver {
     actor: number;
     /** which of several with that actor id, by its params; the first in the place's list otherwise */
     is?: (params: number) => boolean;
+    /** where that is, for a row named by what to do there: a mark is seen before its row's own reveal (MM-160) */
+    at?: string;
 }
 
 const EN_NB = 0x243;
@@ -22,29 +24,29 @@ const EN_NB = 0x243;
 /* by the row's id in hearts.ts, whose place says which scene */
 const GIVERS: ReadonlyMap<string, Giver> = new Map<string, Giver>([
     ['heart_postbox', { actor: 0x1f2 }], // En_Pst: any of them, so the first of the place's
-    ['heart_keaton', { actor: 0x171 }], // En_Kusa2, the ring of grass he comes out of
+    ['heart_keaton', { at: 'Moving grass', actor: 0x171 }], // En_Kusa2, the ring of grass he comes out of
     ['heart_bank', { actor: 0x177 }], // En_Ginko_Man
     ['heart_rosa_sisters', { actor: 0x27b }], // En_Rz
-    ['heart_postman', { actor: 0x1d5 }], // En_Pm
+    ['heart_postman', { at: 'Post Office', actor: 0x1d5 }], // En_Pm
     ['heart_swordsman', { actor: 0x1ef, is: p => p === 0 }], // En_Kendo_Js; his other one hides on the last night
     ['heart_honey_and_darling', { actor: 0x0b5 }], // En_Fu
     ['heart_town_shooting_gallery', { actor: 0x11d }], // En_Syateki_Man
     ['heart_treasure_chest_shop', { actor: 0x1c1 }], // En_Takaraya: the chest is not there until she starts a game
-    ['heart_mayor', { actor: 0x26f }], // En_Dt
-    ['heart_grandma_short', { actor: EN_NB }],
-    ['heart_grandma_long', { actor: EN_NB }],
-    ['heart_toilet_hand', { actor: 0x27d }], // En_Bjt
+    ['heart_mayor', { at: "Mayor's office", actor: 0x26f }], // En_Dt
+    ['heart_grandma_short', { at: "Grandmother's room", actor: EN_NB }],
+    ['heart_grandma_long', { at: "Grandmother's room", actor: EN_NB }],
+    ['heart_toilet_hand', { at: 'Inn restroom', actor: 0x27d }], // En_Bjt
     ['heart_deku_playground', { actor: 0x1c9 }], // En_Lift_Nuts
     ['heart_scrub_grotto', { actor: 0x24c }], // En_Scopenuts
     ['heart_swamp_shooting_gallery', { actor: 0x11d }],
     ['heart_pictograph_contest', { actor: 0x1c5 }], // En_Shn
     ['heart_boat_archery', { actor: 0x168 }], // En_Dnh
-    ['heart_frog_choir', { actor: 0x022, is: p => (p & 0xff) === 0xf0 }], // En_Minifrog, the one who leads
-    ['heart_fisherman', { actor: 0x292 }], // En_Jgame_Tsn
-    ['heart_marine_lab', { actor: 0x1f1, is: p => p === 0 }], // En_Fish2; its others are what the fish eat
-    ['heart_seahorses', { actor: 0x205 }], // En_Ot
+    ['heart_frog_choir', { at: 'Village pond', actor: 0x022, is: p => (p & 0xff) === 0xf0 }], // En_Minifrog, the one who leads
+    ['heart_fisherman', { at: "Fisherman's island", actor: 0x292 }], // En_Jgame_Tsn
+    ['heart_marine_lab', { at: 'Laboratory tank', actor: 0x1f1, is: p => p === 0 }], // En_Fish2; its others are what the fish eat
+    ['heart_seahorses', { at: 'Pinnacle Rock', actor: 0x205 }], // En_Ot
     ['heart_beavers', { actor: 0x18d, is: p => ((p >> 8) & 0xf) === 0 }], // En_Az, where the two wait to race
-    ['heart_evan', { actor: 0x241 }], // En_Zos
+    ['heart_evan', { at: "Evan's room", actor: 0x241 }], // En_Zos
     ['heart_dog_races', { actor: 0x117 }], // En_Aob_01
     ['heart_ghost_hut', { actor: 0x1de }], // En_Gb2
 ]);
@@ -79,7 +81,7 @@ export function mmGivenHearts(placeId: string, setups: readonly Rooms[]): MapLan
         return [
             {
                 id: pinId,
-                label: `Piece of Heart: ${row.name}`,
+                label: `Piece of Heart: ${giver.at ?? row.name}`,
                 world: [at.spawn.x, at.spawn.y, at.spawn.z],
                 kind: 'poi',
                 collectedBy,

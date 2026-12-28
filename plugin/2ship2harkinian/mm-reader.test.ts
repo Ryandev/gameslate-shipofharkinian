@@ -446,6 +446,12 @@ describe("Majora's Mask builds", () => {
         ]);
     });
 
+    it('MM-202: the boy in the mask is Kafei only once he has said so', () => {
+        const kafei = [{ id: 0x0159, params: 0 }];
+        const live = twoShipPlugin.createSession(pc(undefined, undefined, kafei))?.poll();
+        expect(live?.npcs?.map(npc => npc.label)).toEqual(['Boy in a Fox Mask']);
+    });
+
     const WOODFALL_TEMPLE: Dungeon = { sceneId: 0x1b, slot: 0, keysByte: 0 };
     /* MM-19: the count starts at 0 and has no "none" marker, so a hacked -2 is shown as -2 */
     it.each([
@@ -948,7 +954,7 @@ describe('MM-201: how many are left of what is used up', () => {
 
     it.each(played)('%s: none left is not in hand, and the bag is still held', (_, open) => {
         const [none, some] = [0, 9].map(left => open(left)?.poll()?.inventory);
-        expect([none?.includes('bombs'), none?.includes('bombs_in_hand')]).toEqual([true, false]);
+        expect([none?.includes('bombs'), none?.includes('bomb_bag'), none?.includes('bombs_in_hand')]).toEqual([true, true, false]);
         expect([some?.includes('bombs'), some?.includes('bombs_in_hand')]).toEqual([true, true]);
     });
 });

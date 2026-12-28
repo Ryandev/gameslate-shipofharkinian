@@ -1,4 +1,4 @@
-import { createEvaluationContext, evaluate, type Walkthrough } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate, layoutSlotViews, type Walkthrough } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue as mmCatalogue } from './2ship2harkinian/catalogue.js';
 import { item, merge, stateAfterSong, stateOf, swampDone, type Save } from './2ship2harkinian/fixtures/story.js';
@@ -188,6 +188,33 @@ describe('MM-201, OOT-190: a need is met with one or more left, not by the place
         expect(lackingAt(id, stateAfterSong(all))).toEqual(emptied.map(inHandId));
     });
 
+    it.each([
+        ['Majora’s Mask', mmCatalogue, 'enter_mountains', "Hero's Bow, Arrows in hand, Bomb Bag (any size), Bombs in hand"],
+        ['Ocarina of Time', ootCatalogue, 'web_drop', 'Fairy Slingshot, Deku Seeds in hand'],
+        ['Ocarina of Time', ootCatalogue, 'spirit_trial', 'Bomb Bag (any size), Bombs in hand'],
+    ])('%s: what fires or carries it is a need of its own before it (%#)', (_, catalogue, id, words) => {
+        const needs = catalogue.walkthrough?.chapters.flatMap(c => c.steps).find(s => s.id === id)?.needs;
+        expect(needs?.map(need => catalogue.items.find(i => i.id === need)?.label).join(', ')).toContain(words);
+    });
+
+    it('with none left the bow and the bag still tick, and only the arrows and bombs are missing', () => {
+        const after = stateAfterSong(all);
+        const ctx = createEvaluationContext(mmCatalogue, after);
+        const met = ['heros_bow', 'heros_bow_in_hand', 'bomb_bag', 'bombs_in_hand'].map(has => evaluate({ has }, after, ctx));
+        expect(met).toEqual(['met', 'unmet', 'met', 'unmet']);
+        const empty = stateOf(swampDone);
+        expect(evaluate({ has: 'bomb_bag' }, empty, createEvaluationContext(mmCatalogue, empty))).toBe('unmet');
+    });
+
+    it('the Items page draws no slot for having some of it, with everything held', () => {
+        const state = stateOf(all);
+        expect(state.inventory).toEqual(expect.arrayContaining(['bomb_bag', 'bombs_in_hand', 'heros_bow_in_hand']));
+        const ctx = createEvaluationContext(mmCatalogue, state);
+        const drawn = mmCatalogue.inventoryLayouts.flatMap(l => (l.kind === 'slotGrid' ? layoutSlotViews(l, state, ctx).map(s => s.id) : []));
+        expect(drawn).toEqual(expect.arrayContaining(['heros_bow', 'bombs']));
+        expect(drawn.filter(id => id === 'bomb_bag' || id.endsWith(inHandId('')))).toEqual([]);
+    });
+
     it('the Bomb Bag’s own step gives the price of either bag, and nothing of the thief', () => {
         const text = steps.find(s => s.id === 'bomb_bag')?.text ?? '';
         expect(text).toMatch(/50 rupees.*bigger bag.*90/);
@@ -204,10 +231,12 @@ describe('MM-201, OOT-190: a need is met with one or more left, not by the place
         ['Majora’s Mask', mmCatalogue, MM_USED_UP],
         ['Ocarina of Time', ootCatalogue, OOT_USED_UP],
     ])('%s: every step asks for some of what is used up, and the Items page never does', (_, catalogue, usedUp) => {
-        const needs = new Set(catalogue.walkthrough?.chapters.flatMap(c => c.steps.flatMap(s => s.needs ?? [])));
+        const steps = catalogue.walkthrough?.chapters.flatMap(c => c.steps) ?? [];
+        const needs = new Set(steps.flatMap(s => s.needs ?? []));
         const asked = Object.keys(usedUp).map(inHandId).filter(id => needs.has(id));
         expect(asked.length).toBeGreaterThan(2);
-        expect(Object.keys(usedUp).filter(id => needs.has(id))).toEqual([]);
-        expect(JSON.stringify([catalogue.inventoryLayouts, catalogue.itemGuide, catalogue.collectibles])).not.toContain(inHandId(''));
+        const alone = steps.filter(s => s.needs?.some(id => usedUp[id] && !s.needs?.includes(inHandId(id))));
+        expect(alone.map(s => s.id)).toEqual([]);
+        expect(JSON.stringify([catalogue.itemGuide, catalogue.collectibles])).not.toContain(inHandId(''));
     });
 });

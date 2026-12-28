@@ -76,6 +76,10 @@ const MM_ENEMY_LABELS: ReadonlyMap<number, ActorLabel> = new Map<number, ActorLa
     [0x0291, 'Takkuri'],
 ]);
 
+/** Kafei's label, and what is seen of him until he has said who he is: a boy, in a mask no item is named for here. */
+export const KAFEI = 'Kafei';
+export const MASKED_BOY = 'Boy in a Fox Mask';
+
 export const MM_NPC_LABELS: Record<number, string> = {
     0x0022: 'Frog',
     0x002a: 'Shopkeeper',
@@ -99,7 +103,7 @@ export const MM_NPC_LABELS: Record<number, string> = {
     0x0130: 'Great Fairy',
     0x0135: 'Shopkeeper',
     0x0138: 'Goron',
-    0x0159: 'Kafei',
+    0x0159: KAFEI,
     0x0168: 'Koume',
     0x016a: 'Deku King',
     0x0176: 'Tingle',
