@@ -1,11 +1,11 @@
 import { guardNotNull, type MapLandmark } from '@gameslate/sdk';
-import { DODONGO_LEDGE_SWITCH } from '../../../ship-of-harkinian/catalogue/dungeon-steps/child-dungeons.js';
+import { BIG_WEB_SWITCH, DODONGO_LEDGE_SWITCH, DODONGO_SKULL_OPEN } from '../../../ship-of-harkinian/catalogue/dungeon-steps/child-dungeons.js';
 import { cellId } from '../../live.js';
 import { roundTo } from './affine.js';
 import type { SceneData } from './scene-data.js';
 
 /*
- * The door, switch or picture a step of a dungeon's walk ends at, where the scene has no pin of its own for it
+ * The door, switch, web or picture a step of a dungeon's walk ends at, where the scene has no pin of its own for it
  * (OOT-198). Each is found in the player's own files, by the rooms on its two sides or by what it is, and drawn only
  * while Next is that step.
  */
@@ -28,6 +28,10 @@ type Spot = { step: string; label: string } & (WayBetween | Standing);
 
 const OBJ_SWITCH = 0x12a;
 const SWITCH_FLAG = { mask: 0x3f00, shift: 8 };
+/* the switch a web sets once it is broken, and the skull once both its eyes are lit */
+const OWN_SWITCH = 0x3f;
+const BG_YDAN_SP = 0x0f;
+const BG_DODOAGO = 0x3f;
 const PO_EVENT = 0x93;
 /* the blocks that fall from the painting are each their own; type 4 is the painting itself (z_bg_po_event.c) */
 const PO_EVENT_TYPE = 0x0f00;
@@ -37,7 +41,10 @@ const TENTACLE_KIND = 0xff;
 const GREEN_TENTACLE = 1;
 
 export const OOT_STEP_SPOTS: Readonly<Record<string, readonly Spot[]>> = {
-    deku_tree: [{ step: 'basement', label: 'Door to take', from: 6, into: 7 }],
+    deku_tree: [
+        { step: 'web_drop', label: 'Big web', room: 0, actor: BG_YDAN_SP, mask: OWN_SWITCH, is: BIG_WEB_SWITCH },
+        { step: 'basement', label: 'Door to take', from: 6, into: 7 },
+    ],
     dodongos_cavern: [
         {
             step: 'dodongo_east',
@@ -48,6 +55,7 @@ export const OOT_STEP_SPOTS: Readonly<Record<string, readonly Spot[]>> = {
             is: DODONGO_LEDGE_SWITCH << SWITCH_FLAG.shift,
         },
         { step: 'dodongo_stairs', label: 'Opening high up', from: 0, into: 9 },
+        { step: 'skull_eyes', label: 'Giant skull', room: 0, actor: BG_DODOAGO, mask: OWN_SWITCH, is: DODONGO_SKULL_OPEN },
     ],
     jabu_jabu: [
         { step: 'jabu_tentacles', label: 'Green tentacle', room: 8, actor: BX_TENTACLE, mask: TENTACLE_KIND, is: GREEN_TENTACLE },

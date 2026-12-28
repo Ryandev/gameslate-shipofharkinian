@@ -4,11 +4,11 @@ import { seqlockSample } from '@gameslate/sdk/plugin';
 import type { ActorLayout, Platform } from '../zelda/live.js';
 import { sampleMemory, wholeOrFailed, type SampleMemory } from '../zelda/sample.js';
 import type { ObjectNotesLayout } from '../zelda/enemy-health.js';
-import { withHealth } from '../zelda/enemy-health.js';
+import { foughtOnly, withHealth } from '../zelda/enemy-health.js';
 import { fieldsOf, listEnemies, readNpcs, readPlayerActor, readPtrAt } from '../zelda/live.js';
 import { getOotEnemyLabel, getOotNpcLabel } from './actors.js';
 import type { OotEnemyFields } from './enemy-health.js';
-import { ootHealthRule } from './enemy-health.js';
+import { OOT_FORMS, oneVolvagia, ootHealthRule } from './enemy-health.js';
 import type { SohRawSnapshot } from './decode.js';
 import { decodeSohSnapshot } from './decode.js';
 import { findDungeonScene } from './dungeons.js';
@@ -235,7 +235,8 @@ function readEnemies(
     linkHealthCapacity: number,
 ): Snapshot['enemies'] | null {
     const heads = [b.play.enemyActorHead, b.play.bossActorHead].map(off => play + BigInt(off));
-    const listed = listEnemies(reader, heads, b.actor, getOotEnemyLabel);
+    const live = listEnemies(reader, heads, b.actor, getOotEnemyLabel);
+    const listed = foughtOnly(oneVolvagia(live), OOT_FORMS);
     const health = b.enemyHealth;
     if (!health) return listed.map(e => e.actor);
     return withHealth(reader, listed, {

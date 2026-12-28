@@ -110,7 +110,7 @@ describe('MM-160: on the map', () => {
         };
         const layer = buildLocationMap('mm', place, data)?.location.map?.layers[0];
         return (layer?.landmarks ?? [])
-            .filter(p => p.kind !== 'calibration' && p.kind !== 'exit')
+            .filter(p => p.kind !== 'calibration' && p.kind !== 'exit' && !p.goal)
             .map(p => ({ id: p.id, at: p.world, scale: layer?.affine[0] ?? 0 }));
     };
 
@@ -127,8 +127,10 @@ describe('MM-160: on the map', () => {
 
     it('marks the frogs’ choir where it gathers in spring, on the village’s one map', () => {
         const frogs = [spawn(0x022, 0xf0)];
-        expect(pinsWith('mountain_village', [], frogs).map(p => p.id)).toEqual(['heart_frog_choir']);
-        expect(pinsWith('mountain_village', [])).toEqual([]);
+        /* the elder is in the village's snow on the third day (MM-206) */
+        const elder = { ...spawn(0x1dc, 0), rotY: 1 << 7, rotZ: 0b1100 };
+        expect(pinsWith('mountain_village', [elder], frogs).map(p => p.id)).toEqual(['heart_frog_choir']);
+        expect(pinsWith('mountain_village', [elder])).toEqual([]);
     });
 
     it('marks the fisherman, who is on his island only once the temple is won', () => {

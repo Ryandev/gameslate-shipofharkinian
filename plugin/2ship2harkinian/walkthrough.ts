@@ -71,8 +71,8 @@ const MOONS_TEAR_TAKEN = mmWeekEvent(74, 0x40); // ObjMoonStone
 const TOWN_DEED_TRADED = mmWeekEvent(17, 0x80);
 const GIANTS_CALLED = mmWeekEvent(25, 0x02); // EnTimeTag: the Oath on the roof with all four remains
 const KOUME_FOUND = mmWeekEvent(16, 0x10); // TALKED_KOUME_INJURED
-const KOUME_POTION = mmWeekEvent(84, 0x40); // RECEIVED_RED_POTION_FOR_KOUME
-const KOUME_SAVED = mmWeekEvent(12, 0x08); // SAVED_KOUME
+export const KOUME_POTION = mmWeekEvent(84, 0x40); // RECEIVED_RED_POTION_FOR_KOUME
+export const KOUME_SAVED = mmWeekEvent(12, 0x08); // SAVED_KOUME
 const DEKU_KING_MET = mmWeekEvent(18, 0x01); // EnDnq
 const MONKEY_MET = mmWeekEvent(88, 0x01); // EnMnk, tied up in the king's chamber
 /* the palace is reached by the boat, so the guide is back at it: whoever was there this time needn't heal her */
@@ -190,6 +190,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     }),
                     locationId: 'clock_tower_rooftop',
                     needs: ['ocarina_of_time'],
+                    pinId: 'step_first_song_of_time',
                 },
             ],
         },
@@ -238,6 +239,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     text: 'On the First Day, tell the witch at the potion shop’s counter what happened. On the Second and Third her shop is empty: she is in the Woods of Mystery, and talks to you only as yourself, not in a mask that changes you. The red potion costs nothing, and the first time the bottle is yours too; after that, bring an empty one.',
                     done: thisCycle(any(KOUME_POTION, KOUME_SAVED, PALACE_REACHED), SONATA, ODOLWA),
                     locationId: 'magic_hags_potion_shop',
+                    pinId: 'act_r0_0',
                 },
                 {
                     id: 'save_koume',
@@ -386,6 +388,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     done: any({ flag: 'lullaby_begun' }, has('song_goron_lullaby')),
                     locationId: 'path_to_goron_village',
                     needs: ['goron_mask'],
+                    pinId: 'step_frozen_elder',
                 },
                 {
                     id: 'goron_lullaby',
@@ -487,6 +490,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     text: 'Gulls circle over someone floating off the beach. Swim out, push him ashore, hear his story out, then heal him with your song. His mask lets you swim fast and walk on the seabed.',
                     done: has('zora_mask'),
                     needs: ['song_healing'],
+                    pinId: 'act_r0_3',
                 },
                 {
                     id: 'hookshot',
@@ -504,6 +508,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     done: thisCycle(FORTRESS_EGGS_BOTTLED, EGGS_HATCHED, has('song_bossa_nova'), GYORG),
                     locationId: 'pirates_fortress_interior',
                     needs: ['hookshot', 'zora_mask'],
+                    pinId: 'egg_s16',
                 },
                 {
                     id: 'pinnacle_eggs',

@@ -26,6 +26,8 @@ export interface ActorSpawn {
     z: number;
     /** a few MM actors take a setting from these (a pot's contents, a chest's lasting flag) */
     rotX: number;
+    /** what a large snowball in MM holds; always read from a file, left out of a made-up actor */
+    rotY?: number;
     rotZ: number;
     params: number;
 }
@@ -187,8 +189,8 @@ function readActors(r: Reader): ActorSpawn[] {
         const y = r.i16();
         const z = r.i16();
         const rotX = r.u16();
-        r.skip(2);
-        out.push({ id, x, y, z, rotX, rotZ: r.u16(), params: r.u16() });
+        const rotY = r.u16();
+        out.push({ id, x, y, z, rotX, rotY, rotZ: r.u16(), params: r.u16() });
     }
     return out;
 }

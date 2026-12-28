@@ -3,6 +3,8 @@ import type { ChestItem } from '../zelda/chests.js';
 import { chestItemRules, equipmentItems } from '../zelda/chests.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';
 import { NOT_MOVED } from '../zelda/moved.js';
+import { DAY_PHASES, type Day } from './days.js';
+import { KOUME_POTION, KOUME_SAVED } from './walkthrough.js';
 import { MM_OWL_STATUES } from './data/masks.js';
 
 /* Majora's Mask map pin rules: what each registry pin's status depends on. */
@@ -67,18 +69,19 @@ export const EQUIPMENT = equipmentItems({
 
 /*
  * Woods of Mystery: Koume and the monkeys move room each day (rooms 7 / 3 / 5 on days 1 / 2 / 3);
- * pin ids carry the room as `act_r<room>_`. Kotake isn't in the woods on day 1.
+ * pin ids carry the room as `act_r<room>_`. Kotake is in the woods on days 2 and 3.
  */
 const WOM = 'woods_of_mystery';
-const DAY_PHASES = (day: 1 | 2 | 3) => [
-    { difficulty: `day_${day}` },
-    { difficulty: `night_${day}` },
-];
-const WOM_ROOM_BY_DAY: Array<[1 | 2 | 3, number]> = [
+const WOM_ROOM_BY_DAY: Array<[Day, number]> = [
     [1, 7],
     [2, 3],
     [3, 5],
 ];
+
+const KOTAKE_IN_WOODS = [
+    [2, 'act_r8_0'],
+    [3, 'act_r6_0'],
+] as const;
 
 function woodsOfMysteryRules(): PinRule[] {
     const byRoom = WOM_ROOM_BY_DAY.map(([day, room]) => ({
@@ -93,10 +96,16 @@ function woodsOfMysteryRules(): PinRule[] {
             match: { at: WOM, label: 'Koume' },
             hiddenWhen: { flag: 'saved_koume' },
         },
+        ...KOTAKE_IN_WOODS.map(([day, id]) => ({
+            id: `wom_kotake_day${day}`,
+            match: { at: WOM, ids: [id] },
+            hiddenWhen: { not: { any: DAY_PHASES(day) } },
+        })),
         {
-            id: 'wom_kotake_day1',
-            match: { at: WOM, label: 'Kotake' },
-            hiddenWhen: { any: DAY_PHASES(1) },
+            /* her counter is empty from the second day until she has given the potion (EnTrt) */
+            id: 'kotake_away',
+            match: { at: 'magic_hags_potion_shop', label: 'Kotake' },
+            hiddenWhen: { all: [{ any: [...DAY_PHASES(2), ...DAY_PHASES(3)] }, { not: KOUME_POTION }, { not: KOUME_SAVED }] },
         },
     ];
 }

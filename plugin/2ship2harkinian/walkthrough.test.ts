@@ -166,15 +166,9 @@ describe('MM-40: someone who moves with the day is looked for in each place', ()
 });
 
 /* the steps with nothing to point at, and why */
-const NO_PIN: Record<string, string> = {
-    first_song_of_time: 'a song, played anywhere',
-    koume_potion: 'its giver is in the shop on the first day, in the woods on the others',
-    frozen_elder: 'the elder is somewhere else each day, on two maps',
-    zora_mask: 'the wounded Zora drifts somewhere else each day',
-    fortress_eggs: 'four tanks in four rooms',
-};
+const NO_PIN: Record<string, string> = {};
 
-describe('MM-134: a step names what the player goes to', () => {
+describe('MM-134, MM-206: a step names what the player goes to', () => {
     it('every step names a pin, but for those that are not one place', () =>
         expect(allSteps.filter(s => !s.step.pinId).map(s => s.step.id)).toEqual(Object.keys(NO_PIN)));
 
@@ -205,6 +199,16 @@ describe('MM-135: what stands somewhere else by the day is on the Map only where
         for (const day of [1, 2, 3])
             for (const night of [false, true])
                 expect([day, night, shown('great_bay_coast', id, 'Mikau', day, night)]).toEqual([day, night, day === on]);
+    });
+
+    it.each([
+        ['act_r8_0', 2],
+        ['act_r6_0', 3],
+    ])('Kotake in the woods at %s on day %i alone, and her counter empty until the potion is given', (id, on) => {
+        for (const day of [1, 2, 3]) {
+            expect([day, shown('woods_of_mystery', id, 'Kotake', day)]).toEqual([day, day === on]);
+            expect([day, shown('magic_hags_potion_shop', 'act_r0_0', 'Kotake', day)]).toEqual([day, day === 1]);
+        }
     });
 
     it('the town’s Stray Fairy over the pool by day and in East Clock Town by night', () => {

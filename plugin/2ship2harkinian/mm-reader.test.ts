@@ -594,14 +594,9 @@ describe('MM-35, MM-36: enemies’ health', () => {
                 { id: 0x01e6, params: 2, left: 1, noted: 2 },
                 { id: 0x01e6, params: 2, left: 1, noted: 2, undrawn: true }, // joined up again
                 { id: 0x01e6, params: 1, left: 1, noted: 2 }, // a large Eeno
-                { id: 0x01e6, params: 4, left: 1, noted: 2 }, // an Eeno's snowball
                 { id: 0x01e9, params: 0, left: 1, noted: 3 },
-                { id: 0x01e9, params: 8, left: 1, noted: 3 }, // a dead Hiploop's piece
-                { id: 0x012f, params: 201, left: 3, noted: 5, undrawn: true }, // a beaten remains
                 { id: 0x0208, params: 1, left: 4, noted: 10 },
-                { id: 0x0208, params: 3, left: 4, noted: 10 }, // a Big Poe's fire
                 { id: 0x012d, params: 4, left: 1, noted: 2 },
-                { id: 0x012d, params: 2, left: 1, noted: 2 }, // a lily pad with no head left
             ])?.map(e => e.health),
         ).toEqual([
             { left: 2, full: 3 },
@@ -612,15 +607,23 @@ describe('MM-35, MM-36: enemies’ health', () => {
             { left: 1, full: 2 },
             undefined,
             undefined,
-            undefined,
             { left: 1, full: 3 },
-            undefined,
-            undefined,
             { left: 4, full: 10 },
-            undefined,
             { left: 1, full: 2 },
-            undefined,
         ]);
+    });
+
+    it('MM-205: what an enemy leaves behind or throws isn’t on the Map', () => {
+        expect(
+            healthOf([
+                { id: 0x01e6, params: 4, left: 1, noted: 2 }, // an Eeno's snowball
+                { id: 0x01e9, params: 8, left: 1, noted: 3 }, // a dead Hiploop's piece
+                { id: 0x012f, params: 201, left: 3, noted: 5, undrawn: true }, // a beaten remains
+                { id: 0x0115, params: 35, left: 0, noted: 6 }, // a beaten knight of Igos's
+                { id: 0x0208, params: 3, left: 4, noted: 10 }, // a Big Poe's fire
+                { id: 0x012d, params: 2, left: 1, noted: 2 }, // a lily pad with no head left
+            ]),
+        ).toEqual([]);
     });
 
     it('shows no health for Meg, so nothing tells her from her copies', () => {
@@ -641,10 +644,11 @@ describe('MM-35, MM-36: enemies’ health', () => {
         const at = (left: number) => healthOf([{ id, params, left, noted: full }], 'bossActorFirst');
         expect(at(full)).toEqual([{ label, health: { left: full, full }, boss: true }]);
         expect(at(full - 1)).toEqual([{ label, health: { left: full - 1, full }, boss: true }]);
-        expect(at(0)).toEqual([{ label }]);
+        /* the first Twinmold beaten lies in the room while the other fights on */
+        expect(at(0)).toEqual(label === 'Twinmold' ? [] : [{ label }]);
     });
 
-    it('MM-36: a boss’s insects, trails, tail, seaweed and shots have none', () => {
+    it('MM-36, MM-205: a boss’s insects, trails, tail, seaweed and shots aren’t on the Map', () => {
         const parts = [
             [0x0129, 10],
             [0x0129, 35],
@@ -659,9 +663,7 @@ describe('MM-35, MM-36: enemies’ health', () => {
             [0x0115, 100],
             [0x0115, 200],
         ].map(([id = 0, params = 0]) => ({ id, params, left: 1, noted: 2 }));
-        const read = healthOf(parts, 'bossActorFirst');
-        expect(read).toHaveLength(parts.length);
-        expect(read?.filter(e => e.health ?? e.boss)).toEqual([]);
+        expect(healthOf(parts, 'bossActorFirst')).toEqual([]);
     });
 
     it('MM-36: a smaller fight, and Majora’s remains, have a bar but aren’t the boss', () => {
@@ -705,6 +707,17 @@ describe('MM-35, MM-36: enemies’ health', () => {
         expect(notes.size).toBe(8);
         for (const blocked of notes)
             expect(enemiesOf({ ...memory, read: (a, n) => (a === blocked ? null : memory.read(a, n)) })).toBeUndefined();
+    });
+
+    it('MM-205: on the N64 cartridge, which shows no health, the seaweed isn’t Gyorg either', () => {
+        const memory = n64(MM_N64_SYMBOLS.Play_Main, undefined, undefined, undefined, {
+            head: 'bossActorFirst',
+            list: [
+                { id: 0x012b, left: 10 },
+                { id: 0x012b, params: 35, left: 1 },
+            ],
+        });
+        expect(mmN64Plugin.createSession(memory)?.poll()?.enemies?.map(e => e.label)).toEqual(['Gyorg']);
     });
 
     it('none on the N64 cartridge, which notes no full health', () => {

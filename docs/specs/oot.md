@@ -95,8 +95,7 @@
 - **OOT-26** The Map pins every way out of a place, named by where it leads ("Exit to Kokiri Forest"), in
   each spot it is: one on every grotto, one on each of the Lost Woods' wrong turns. A boss's door says "the
   boss", never which, and the fall of Ganon's Tower "the next part"; the adult temples, the Ice Cavern,
-  Ganon's Castle and his tower are named once Link has grown up; the castle grounds are named as that in
-  both ages. The Market's shop doors go once it lies in ruins. _(found 2026-12-23: only Majora's Mask had exit pins)_
+  Ganon's Castle and his tower are named once Link has grown up, and so is what the castle has become. The Market's shop doors go once it lies in ruins. _(found 2026-12-23: only Majora's Mask had exit pins)_
 - **OOT-27** A Piece of Heart lying in the open is a pin, for either age, and goes once taken, wherever
   Link is; the Tektite Grotto's ticks in the checklist too. One the game lists where Link never meets it
   (Gerudo's Fortress as a child) is none. _(found 2026-12-23, as MM-26)_
@@ -150,7 +149,7 @@
 - **OOT-38** Each boss with a health count has a bar as any enemy has, full until the first hit (the core's
   MAP-300: none along the top of the Map), and is marked as the boss from the moment the game has set it up until it is beaten: it stands only in its lair, where
   its pin names it as Link comes in, so the mark gives nothing away.
-  Its copies, hands, tentacles and shots have no bar. Barinade's fight keeps no count, so it has none.
+  Its copies, hands, tentacles and shots have no bar and no mark (OOT-200). Barinade's fight keeps no count, so it has none.
   _(#458, #553; from the start, the lead, 2026-12-28: a play test saw the boss as a nameless enemy beside his own pin until first hurt)_
 - **OOT-39** When any address a sample reads can't be read, or a pointer leads where nothing is mapped, that
   sample is dropped and the app keeps the last one: a room's switches never fall back to the saved ones, a boss's
@@ -545,3 +544,13 @@
   _(the lead, 2026-12-28, from a play test: "Get up to 2F" said "Next: Blade Trap")_
 - **OOT-199** A boss's step is in his own room, at him, as MM's are: in the dungeon Next is on the way to him, and once inside on him, never on the
   door behind Link. _(with OOT-198: in Phantom Ganon's room Next was on the way out)_
+- **OOT-200** The Map marks one thing for each thing the player fights: a boss's copies, hands, tentacles, blasts and shots are no
+  marks of their own. Phantom Ganon is one among his copies, Volvagia one whichever of its two bodies is out, and of Twinrova only
+  who is there to be fought: the two witches, or the one they become. _(the lead, 2026-12-28, from a play test of Majora's Mask, MM-205)_
+- **OOT-201** As MM-206: cutting the web below the Great Deku Tree's hall and the eyes of Dodongo's Cavern's giant skull have a mark while Next is there. Three steps name
+  no pin, each with why in the test: a song that comes by itself, the last Goron of the city, who never stands still, and the run down
+  the falling tower. _(the lead, 2026-12-28, from a play test)_
+- **OOT-202** As MM-207: a door is called what the map it opens is called, by the title card where there is one (Hyrule Castle, Stable). Once Link has
+  grown up the way to the castle says Outside Ganon's Castle, which is what it opens. Listed with why: the bosses' doors and the last climb
+  down; one to a part of a map (the Windmill); the three whose map is "Inside ..."; and a hole to a fairy fountain, which says what kind of hole it is.
+  _(the lead, 2026-12-28, from a play test)_

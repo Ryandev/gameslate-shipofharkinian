@@ -57,7 +57,9 @@ import { renderToken } from '../token.js';
 import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon, type Portrait } from '../data/portraits.js';
 import { zeldaExtractor } from '../assets.js';
 import { KEPT_BACK, MM_TOWNS, OOT_TOWNS } from '../../../../tools/zelda-registry/door-places.js';
+import { MM_ALSO_MEANT } from './mm-step-pins.js';
 import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-files.js';
+import { doorSays, FOUNTAIN_HOLE, NAMED_OTHERWISE } from './door-names.js';
 import type { WayTo } from './exit-pins.js';
 import { buildLocationMap } from './location.js';
 import type { LocationMap } from './location.js';
@@ -471,13 +473,34 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
         const FIRST_DAWN = 1 << 7;
         const hours = [0, 1, 2, 3, 4, 5].map(i => FIRST_DAWN >> i);
         const sometimes = goalsOf('mm').flatMap(g => {
-            const s = spawnOf('mm', g)?.spawn;
-            if (!s) return [];
-            const days = ((s.rotX & 7) << 7) | (s.rotZ & 0x7f);
+            /* MM-206: with the pins that stand for it where he is on another day */
+            const also = Object.entries(MM_ALSO_MEANT).flatMap(([at, pins]) =>
+                Object.entries(pins).flatMap(([pinId, goal]) => (goal.locationId === g.at && goal.pinId === g.pinId ? [{ ...g, at, pinId }] : [])),
+            );
+            if (!spawnOf('mm', g)) return [];
+            const spawns = [g, ...also].flatMap(p => spawnOf('mm', p)?.spawn ?? []);
+            const days = spawns.reduce((sum, s) => sum | ((s.rotX & 7) << 7) | (s.rotZ & 0x7f), 0);
             const there = hours.map(bit => ((days & bit) === 0 ? '-' : '+')).join('');
             return there === '++++++' ? [] : [`${g.step} ${there}`];
         });
         expect(sometimes).toEqual(['town_fairy +-+-+-', 'eponas_song +---+-', 'garos_mask +-+-+-']);
+    }, 300_000);
+
+    it('MM-206: what a step means besides the pin it names is marked with it, the elder in one place a day', () => {
+        const goalAt = (at: string, id: string) => pinsOf(maps(), at).find(p => p.id === id)?.goal;
+        const also = Object.entries(MM_ALSO_MEANT).flatMap(([at, pins]) => Object.entries(pins).map(([id, goal]) => ({ at, id, goal })));
+        expect(also.map(({ at, id }) => goalAt(at, id))).toEqual(also.map(({ goal }) => ({ ...goal, always: true })));
+        const elder = (day: number) =>
+            ['path_to_goron_village', 'mountain_village'].flatMap(at =>
+                pinsOf(maps(), at)
+                    .filter(p => p.goal?.pinId === 'step_frozen_elder' && !isPinHidden(p, [], stateOf({ day })))
+                    .map(p => `${at} ${p.id}`),
+            );
+        expect([1, 2, 3].map(elder)).toEqual([
+            ['path_to_goron_village step_frozen_elder'],
+            ['path_to_goron_village step_frozen_elder_day2'],
+            ['mountain_village step_frozen_elder_day3'],
+        ]);
     });
 
     it('MM-121: the pit in the twisted hallway drops Link back in it', () => {
@@ -1227,6 +1250,11 @@ describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: every way out of %s says
                 const target = pin.opensPlace ?? pin.area;
                 if (target !== undefined && !maps.get(target)?.location.map?.layers.length) wrong.push(`${at}: ${target} has no map`);
                 if (target === spec.id) wrong.push(`${at} opens the place it is in`);
+                /* OOT-202, MM-207: on the built maps too, where a pin's words can come from elsewhere */
+                const map = (game === 'oot' ? OOT_SCENES : MM_SCENES).find(s => s.id === target)?.name;
+                const pair = `${doorSays(pin.label)} > ${map}`;
+                if (map !== undefined && doorSays(pin.label) !== doorSays(`Exit to ${map}`) && pair !== FOUNTAIN_HOLE && !(pair in NAMED_OTHERWISE[game]))
+                    wrong.push(`${at}: ${pair}`);
                 const index = /^(?:hole_)?ex_(\d+)/.exec(pin.id)?.[1];
                 /* a hole in the ground leads to a grotto, one id for many; the Moon's
                  * portals name their exit in the actor, not in the pin's id */

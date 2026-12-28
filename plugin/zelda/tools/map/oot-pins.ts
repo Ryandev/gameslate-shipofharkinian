@@ -93,24 +93,22 @@ export const ENTRANCES: Readonly<Record<string, readonly number[]>> = {
     ],
     haunted_wasteland: [0x130, 0x365],
     desert_colossus: [0x123, 0x1e1, 0x1e5, 0x1e9],
+    kokiri_houses: [0x0c9],
+    twins_house: [0x09c],
+    midos_house: [0x433],
+    sarias_house: [0x437],
+    market_guard_house: [0x07e],
+    lon_lon_stable: [0x2f9],
+    /* the castle, or what stands there when Link is grown: the entrance is the same */
+    hyrule_castle: [0x138, 0x23d],
 };
 
-/* one of several places a scene holds, or a place whose name would say who waits there */
+/* The doors not named as the map they open (OOT-202): each says which part of it, or keeps a boss or the end back. */
 export const NAMED_ENTRANCES: ReadonlyMap<number, string> = new Map([
-    [0x09c, "the Twins' House"],
-    [0x0c9, "the Know-It-All Brothers' House"],
-    [0x433, "Mido's House"],
-    [0x437, "Saria's House"],
     [0x44f, 'the grave under the Graveyard'],
     [0x453, 'the Windmill'],
-    /* our name for it says who's there years later */
-    [0x07e, 'the guard house'],
     [0x04f, "Talon's House"],
-    [0x2f9, 'the stable'],
     [0x5d0, 'the ranch tower'],
-    /* the castle, or what stands there when Link is grown: the entrance is the same */
-    [0x138, 'the castle grounds'],
-    [0x23d, 'the castle grounds'],
     ...[0x40f, 0x40b, 0x301, 0x00c, 0x305, 0x417, 0x08d, 0x413, 0x41f].map(
         (e): [number, string] => [e, 'the boss'],
     ),
@@ -123,15 +121,8 @@ export const NAMED_ENTRANCES: ReadonlyMap<number, string> = new Map([
 
 /* the place each of those leads to, as ENTRANCES files the rest */
 export const NAMED_ENTRANCE_PLACES: Readonly<Record<string, readonly number[]>> = {
-    kokiri_houses: [0x0c9],
-    twins_house: [0x09c],
-    midos_house: [0x433],
-    sarias_house: [0x437],
     windmill_dampes_grave: [0x44f, 0x453],
-    market_guard_house: [0x07e],
     lon_lon_buildings: [0x04f, 0x5d0],
-    lon_lon_stable: [0x2f9],
-    hyrule_castle: [0x138, 0x23d],
     deku_tree_boss: [0x40f],
     dodongos_cavern_boss: [0x40b],
     jabu_jabu_boss: [0x301],
@@ -190,6 +181,9 @@ const CASTLE = 'hyrule_castle';
 const CASTLE_IN_RUINS = 'outside_ganons_castle';
 const ONLY_GROWN: ReadonlySet<string> = new Set(['inside_ganons_castle', 'ganons_tower']);
 
+/* what the castle has become is named only once Link has grown up */
+const wayToRuins: ExitName = { label: "Exit to Outside Ganon's Castle", revealWhen: TIME_SKIPPED };
+
 const LEADS_TO = new Map(
     [ENTRANCES, NAMED_ENTRANCE_PLACES].flatMap(table =>
         Object.entries(table).flatMap(([id, entrances]) => entrances.map(e => [e, id] as const)),
@@ -207,16 +201,20 @@ export function ootWayTo(entrance: number, from: string): WayTo {
 }
 
 /** What an exit leading to this entrance is called. */
-export function ootExitName(entrance: number): ExitName {
+export function ootExitName(entrance: number, from = ''): ExitName {
     if (entrance >= DYNAMIC_ENTRANCE_FIRST && entrance <= DYNAMIC_ENTRANCE_LAST)
         return { label: 'Exit (back the way you came)' };
     const named = NAMED_ENTRANCES.get(entrance);
     if (named !== undefined) return { label: `Exit to ${named}` };
-    const place = PLACE_OF.get(entrance);
+    const filed = PLACE_OF.get(entrance);
+    return filed === CASTLE && ONLY_GROWN.has(from) ? wayToRuins : exitTo(filed, entrance);
+}
+
+function exitTo(place: string | undefined, entrance: number): ExitName {
     const name = place === undefined ? undefined : PLACE_NAMES.get(place);
     if (place === undefined || name === undefined)
         throw new Error(`entrance 0x${entrance.toString(16)} leads to no place`);
-    /* "Inside the Deku Tree" */
+    /* "Exit to the Deku Tree", the map being "Inside the Deku Tree" as its title card has it */
     const to = name.replace(/^Inside /, '');
     return {
         label: `Exit to ${to}`,
@@ -232,7 +230,7 @@ const MARKET = 'market';
 const RUINED_MARKET_EXITS: ReadonlySet<string> = new Set([
     'Exit to Market Entrance',
     'Exit to Temple of Time Courtyard',
-    'Exit to the castle grounds',
+    'Exit to Hyrule Castle',
 ]);
 
 export function ootExitPins(
@@ -241,7 +239,7 @@ export function ootExitPins(
     { placeId, rooms }: { placeId: string; rooms: WayOutRooms },
 ): MapLandmark[] {
     const nameOf = (entrance: number): ExitName => {
-        const name = { ...ootExitName(entrance), ...ootWayTo(entrance, placeId) };
+        const name = { ...ootExitName(entrance, placeId), ...ootWayTo(entrance, placeId) };
         return placeId === MARKET && !RUINED_MARKET_EXITS.has(name.label)
             ? { ...name, hiddenWhen: { flag: 'is_adult' } }
             : name;
@@ -251,13 +249,14 @@ export function ootExitPins(
 }
 
 /* the market's way to the castle leads to what stands there in Link's own time, so it is a pin for each */
-const castleOfEachAge = (pin: MapLandmark): MapLandmark[] =>
-    pin.opensPlace === CASTLE
-        ? [
-              { ...pin, hiddenWhen: { flag: 'is_adult' } },
-              { ...pin, id: `${pin.id}_grown`, opensPlace: CASTLE_IN_RUINS, hiddenWhen: { not: { flag: 'is_adult' } } },
-          ]
-        : [pin];
+function castleOfEachAge(pin: MapLandmark): MapLandmark[] {
+    if (pin.opensPlace !== CASTLE) return [pin];
+    const { spoilerFree: _, ...rest } = pin;
+    return [
+        { ...pin, hiddenWhen: { flag: 'is_adult' } },
+        { ...rest, ...wayToRuins, id: `${pin.id}_grown`, opensPlace: CASTLE_IN_RUINS, hiddenWhen: { not: { flag: 'is_adult' } } },
+    ];
+}
 
 const OOT_EN_ITEM00 = 0x0015;
 const ITEM00_HEART_PIECE = 6;

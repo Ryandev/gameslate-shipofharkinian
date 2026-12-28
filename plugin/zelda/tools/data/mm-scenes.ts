@@ -302,7 +302,7 @@ const SCENES: readonly SceneSpec[] = [
     },
     {
         id: 'marine_research_lab',
-        name: 'Marine Research Laboratory',
+        name: 'Marine Research Lab',
         act: 'Great Bay Coast',
         scene: 'Z2_LABO',
         objectives: [
@@ -457,7 +457,7 @@ const SCENES: readonly SceneSpec[] = [
     },
     {
         id: 'dampes_house',
-        name: 'Beneath the Graveyard (Day 3)',
+        name: "Dampé's House",
         act: 'Ikana Graveyard',
         scene: 'Z2_DANPEI2TEST',
     },
@@ -469,7 +469,7 @@ const SCENES: readonly SceneSpec[] = [
         objectives: [{ id: 'twinmold', label: "Put Ikana's restless spirits to rest" }],
     },
     { id: 'sakons_hideout', name: "Sakon's Hideout", act: 'Ikana Canyon', scene: 'Z2_SECOM' },
-    { id: 'ghost_hut', name: 'Spirit House', act: 'Ikana Canyon', scene: 'Z2_TOUGITES' },
+    { id: 'ghost_hut', name: 'Ghost Hut', act: 'Ikana Canyon', scene: 'Z2_TOUGITES' },
     {
         id: 'music_box_house',
         name: 'Music Box House',
@@ -602,7 +602,7 @@ const SCENES: readonly SceneSpec[] = [
         scene: 'Z2_SONCHONOIE',
     },
     { id: 'stock_pot_inn', name: 'Stock Pot Inn', act: 'East Clock Town', scene: 'Z2_YADOYA' },
-    { id: 'milk_bar', name: 'Milk Bar Latte', act: 'East Clock Town', scene: 'Z2_MILK_BAR' },
+    { id: 'milk_bar', name: 'Milk Bar', act: 'East Clock Town', scene: 'Z2_MILK_BAR' },
     {
         id: 'honey_and_darlings',
         name: "Honey & Darling's Shop",
@@ -629,7 +629,7 @@ const SCENES: readonly SceneSpec[] = [
     },
     {
         id: 'tourist_information',
-        name: 'Swamp Tourist Information',
+        name: 'Tourist Information',
         act: 'Southern Swamp',
         scene: 'Z2_MAP_SHOP',
     },

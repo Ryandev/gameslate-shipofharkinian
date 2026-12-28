@@ -1,6 +1,8 @@
 import { Bytes } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { mmHealthRule } from './enemy-health.js';
+import { foughtOnly } from '../zelda/enemy-health.js';
+import type { ListedActor } from '../zelda/live.js';
+import { MM_FORMS, mmHealthRule } from './enemy-health.js';
 
 /*
  * 2Ship notes an actor's full health straight after its Init, so the note is right only for one
@@ -67,6 +69,14 @@ const SET_IN_INIT: ReadonlyMap<number, string> = new Map([
     [0x0291, 'EnThiefbird_Init'],
 ]);
 
+const listedAs = (id: number, params: number, y = 0): ListedActor => ({
+    actor: { id: `${id}_${params}`, label: 'x', x: 0, y, z: 0, headingDeg: 0 },
+    id,
+    params,
+    at: 0n,
+    bytes: new Bytes(new Uint8Array(1)),
+});
+
 const ACTOR_IDS = 0x300;
 /* enough to meet a trusted form of every actor */
 const PARAMS = 0x100;
@@ -74,13 +84,34 @@ const PARAMS = 0x100;
 describe('MM-35: the enemies whose full health is the one noted', () => {
     it('are those whose health is set in their Init', () => {
         const noted: number[] = [];
-        const bytes = new Bytes(new Uint8Array(1));
         for (let id = 0; id < ACTOR_IDS; id++) {
             const rules = Array.from({ length: PARAMS }, (_, params) =>
-                mmHealthRule({ id, params, bytes }, { hintId: 0 }),
+                mmHealthRule(listedAs(id, params), { hintId: 0 }),
             );
             if (rules.some(rule => rule?.full === 'recorded')) noted.push(id);
         }
         expect(noted).toEqual([...SET_IN_INIT.keys()]);
+    });
+});
+
+/* every actor of each boss's fight, by its params: the enums of 2Ship's z_boss_01, 02, 03 and 07,
+ * z_boss_hakugin and z_en_knight at 4.0.2 */
+const FIGHTS: [string, number, { fought: number[]; parts: number[] }][] = [
+    ['Odolwa', 0x0129, { fought: [0], parts: [10, 35] }],
+    ['Goht', 0x01dd, { fought: [0], parts: [] }],
+    ['Gyorg', 0x012b, { fought: [0], parts: [35] }],
+    ['the two Twinmolds', 0x012a, { fought: [0, 35], parts: [100, 200] }],
+    ['Igos du Ikana and his two knights', 0x0115, { fought: [0, 35], parts: [100, 200, 201, 202] }],
+    [
+        'Majora, and the four remains beside the Mask',
+        0x012f,
+        { fought: [0, 10, 20, 30, 200, 201, 202, 203], parts: [11, 21, 100, 101, 150, 180] },
+    ],
+];
+
+describe('MM-205: one mark for each thing a boss’s fight is with', () => {
+    it.each(FIGHTS)('%s', (_, id, { fought, parts }) => {
+        const listed = [...fought, ...parts].map(params => listedAs(id, params));
+        expect(foughtOnly(listed, MM_FORMS).map(e => e.params)).toEqual(fought);
     });
 });

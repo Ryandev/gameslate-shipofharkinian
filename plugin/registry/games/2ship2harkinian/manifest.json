@@ -2184,32 +2184,374 @@
       ]
     },
     "marine_research_lab": {
-      "name": "Marine Research Laboratory",
+      "name": "Marine Research Lab",
       "act": "Great Bay Coast",
       "reachedWhen": {
         "any": [
           {
-            "at": "great_bay_coast"
-          },
-          {
-            "at": "fishermans_hut"
-          },
-          {
-            "at": "marine_research_lab"
-          },
-          {
-            "all": [
-              {
-                "variant": "vanilla"
-              },
+            "any": [
               {
                 "any": [
                   {
                     "bit": {
-                      "set": "worldRegions",
-                      "index": 0,
-                      "mask": 1
+                      "set": "weekEvents",
+                      "index": 53,
+                      "mask": 32
                     }
+                  },
+                  {
+                    "has": "remains_gyorg"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "has": "song_healing"
+                      },
+                      {
+                        "all": [
+                          {
+                            "has": "song_time"
+                          },
+                          {
+                            "not": {
+                              "difficulty": "night_3"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "has": "song_healing"
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 20,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "remains_odolwa"
+                      }
+                    ]
+                  },
+                  {
+                    "has": "remains_odolwa"
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "weekEvents",
+                          "index": 30,
+                          "mask": 1
+                        }
+                      },
+                      {
+                        "has": "remains_goht"
+                      }
+                    ]
+                  },
+                  {
+                    "has": "remains_goht"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "flag": "powder_keg_held"
+                          },
+                          {
+                            "has": "song_epona"
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 53,
+                              "mask": 32
+                            }
+                          },
+                          {
+                            "has": "remains_gyorg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "has": "song_epona"
+                      },
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 53,
+                              "mask": 32
+                            }
+                          },
+                          {
+                            "has": "remains_gyorg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 1,
+                              "mask": 8
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "owls",
+                              "index": 0,
+                              "mask": 1
+                            }
+                          },
+                          {
+                            "has": "zora_mask"
+                          },
+                          {
+                            "has": "remains_gyorg"
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 53,
+                              "mask": 32
+                            }
+                          },
+                          {
+                            "has": "remains_gyorg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "has": "zora_mask"
+                      },
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 53,
+                              "mask": 32
+                            }
+                          },
+                          {
+                            "has": "remains_gyorg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "has": "hookshot"
+                      },
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 53,
+                              "mask": 32
+                            }
+                          },
+                          {
+                            "has": "remains_gyorg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "all": [
+                              {
+                                "bit": {
+                                  "set": "switches",
+                                  "index": 281,
+                                  "mask": 32
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "switches",
+                                  "index": 281,
+                                  "mask": 64
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "switches",
+                                  "index": 281,
+                                  "mask": 128
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "switches",
+                                  "index": 282,
+                                  "mask": 1
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 19,
+                              "mask": 64
+                            }
+                          },
+                          {
+                            "has": "song_bossa_nova"
+                          },
+                          {
+                            "has": "remains_gyorg"
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 53,
+                              "mask": 32
+                            }
+                          },
+                          {
+                            "has": "remains_gyorg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "all": [
+                              {
+                                "bit": {
+                                  "set": "switches",
+                                  "index": 297,
+                                  "mask": 4
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "switches",
+                                  "index": 297,
+                                  "mask": 8
+                                }
+                              },
+                              {
+                                "bit": {
+                                  "set": "switches",
+                                  "index": 297,
+                                  "mask": 16
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 19,
+                              "mask": 64
+                            }
+                          },
+                          {
+                            "has": "song_bossa_nova"
+                          },
+                          {
+                            "has": "remains_gyorg"
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "weekEvents",
+                              "index": 53,
+                              "mask": 32
+                            }
+                          },
+                          {
+                            "has": "remains_gyorg"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "at": "great_bay_coast"
+              },
+              {
+                "at": "fishermans_hut"
+              },
+              {
+                "at": "marine_research_lab"
+              },
+              {
+                "all": [
+                  {
+                    "variant": "vanilla"
+                  },
+                  {
+                    "any": [
+                      {
+                        "bit": {
+                          "set": "worldRegions",
+                          "index": 0,
+                          "mask": 1
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -3487,7 +3829,7 @@
       "act": "Ikana Graveyard"
     },
     "dampes_house": {
-      "name": "Beneath the Graveyard (Day 3)",
+      "name": "Dampé's House",
       "act": "Ikana Graveyard"
     },
     "ikana_canyon": {
@@ -3508,7 +3850,7 @@
       "act": "Ikana Canyon"
     },
     "ghost_hut": {
-      "name": "Spirit House",
+      "name": "Ghost Hut",
       "act": "Ikana Canyon"
     },
     "music_box_house": {
@@ -4171,7 +4513,7 @@
       }
     },
     "milk_bar": {
-      "name": "Milk Bar Latte",
+      "name": "Milk Bar",
       "act": "East Clock Town",
       "reachedWhen": {
         "any": [
@@ -4809,7 +5151,7 @@
       }
     },
     "tourist_information": {
-      "name": "Swamp Tourist Information",
+      "name": "Tourist Information",
       "act": "Southern Swamp",
       "reachedWhen": {
         "any": [

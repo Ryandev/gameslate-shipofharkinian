@@ -1,7 +1,7 @@
 import type { Condition, Walkthrough } from '@gameslate/sdk';
 import { closedByTheirEnds } from '../../zelda/chapter-ends.js';
 import { ootEventChkInf, ootInfTable, ootSwitchSetBy } from '../../zelda/live.js';
-import { DEKU_TREE_LOWER_STEPS, DODONGO_STEPS, JABU_JABU_STEPS } from './dungeon-steps/child-dungeons.js';
+import { BIG_WEB_SWITCH, DEKU_TREE_LOWER_STEPS, DODONGO_STEPS, JABU_JABU_STEPS } from './dungeon-steps/child-dungeons.js';
 import { FIRE_TEMPLE_STEPS } from './dungeon-steps/fire-temple.js';
 import { FOREST_TEMPLE_STEPS } from './dungeon-steps/forest-temple.js';
 import { SHADOW_TEMPLE_STEPS } from './dungeon-steps/shadow-temple.js';
@@ -21,7 +21,7 @@ const DODONGOS_CAVERN = 1;
 const JABU_JABU = 2;
 
 /* what the save keeps of the smaller turns (ship 9.1.2's line, the same flags in 9.3.3 and on the cartridge) */
-const BIG_WEB_BROKEN = ootSwitchSetBy(DEKU_TREE, 0x05); // the ground floor's BgYdanSp, params & 0x3F (z_bg_ydan_sp.c:260)
+const BIG_WEB_BROKEN = ootSwitchSetBy(DEKU_TREE, BIG_WEB_SWITCH);
 const GOHMA_MET = ootEventChkInf(0x70); // z_boss_goma.c:935, or timesaver_hook_handlers.cpp:1140 with her scene skipped
 const TALON_HOME = ootEventChkInf(0x14); // he has run off to the ranch (z_en_ta.c:470); 0x13 is only awake
 const LETTER_SHOWN = ootInfTable(0x76); // the guard has read it (z_en_heishi2.c:546, z_actor.c:5951)
@@ -104,6 +104,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     text: 'To get out of the Slingshot’s room, shoot the ladder over the door you came in by: it drops. In the central hall, shoot the wall spiders off the vines and climb to the top. Then jump off towards the centre of the big web on the ground floor: it breaks and drops you into the basement.',
                     done: any(BIG_WEB_BROKEN, GOHMA_MET, { flag: 'deku_tree_clear' }),
                     needs: ['slingshot'],
+                    pinId: 'step_web_drop',
                 },
                 ...DEKU_TREE_LOWER_STEPS,
                 {

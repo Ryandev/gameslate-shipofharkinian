@@ -15,7 +15,7 @@ describe('readSceneCommands', () => {
                 exits: [0x1234, 7],
                 actors: [],
                 transitionActors: [],
-                starts: [{ id: 0, x: 0, y: 0, z: 0, rotX: 0, rotZ: 0, params: 0 }],
+                starts: [{ id: 0, x: 0, y: 0, z: 0, rotX: 0, rotY: 0, rotZ: 0, params: 0 }],
                 spawns: [],
                 mapRooms: [],
                 pictures: [],
@@ -48,7 +48,7 @@ describe('readSceneCommands', () => {
     it("reads a room's actors (the start positions are not actors)", () => {
         const room = roomFile('mm', [{ id: 0x2223, pos: [-5, 10, 300], rotX: 0x4001, rotZ: 0x017f, params: 0xfe01 }]);
         expect(readSceneCommands(room, 'mm').actors).toEqual([
-            { id: 0x2223, x: -5, y: 10, z: 300, rotX: 0x4001, rotZ: 0x017f, params: 0xfe01 },
+            { id: 0x2223, x: -5, y: 10, z: 300, rotX: 0x4001, rotY: 0, rotZ: 0x017f, params: 0xfe01 },
         ]);
     });
 
@@ -61,7 +61,7 @@ describe('readSceneCommands', () => {
         const room = roomFile('oot', [], [], { pictures: ['day', 'night'] });
         expect(readSceneCommands(room, 'oot').pictures).toEqual(['day', 'night']);
         const scene = readSceneCommands(sceneFile({ collision: 'col', rooms: ['r0'], start: [5, -6, 7] }), 'oot');
-        expect(scene.starts).toEqual([{ id: 0, x: 5, y: -6, z: 7, rotX: 0, rotZ: 0, params: 0 }]);
+        expect(scene.starts).toEqual([{ id: 0, x: 5, y: -6, z: 7, rotX: 0, rotY: 0, rotZ: 0, params: 0 }]);
     });
 
     it("MM-69, MM-70: reads which start and room each spawn is, and each room as the game's map has it", () => {

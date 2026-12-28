@@ -2508,8 +2508,176 @@
       "act": "Central Hyrule"
     },
     "hyrule_castle": {
-      "name": "Hyrule Castle Grounds",
-      "act": "Central Hyrule"
+      "name": "Hyrule Castle",
+      "act": "Central Hyrule",
+      "reachedWhen": {
+        "any": [
+          {
+            "has": "medallion_shadow"
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "flag": "showed_mido"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 0,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 1,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 2,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 3,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "flag": "deku_tree_clear"
+              },
+              {
+                "has": "song_lullaby"
+              },
+              {
+                "any": [
+                  {
+                    "flag": "dodongo_opened"
+                  },
+                  {
+                    "any": [
+                      {
+                        "any": [
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 4,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 5,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 6,
+                              "mask": 255
+                            }
+                          },
+                          {
+                            "bit": {
+                              "set": "rooms",
+                              "index": 7,
+                              "mask": 255
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "flag": "dodongo_clear"
+              },
+              {
+                "flag": "jabu_clear"
+              },
+              {
+                "has": "master_sword"
+              },
+              {
+                "has": "medallion_forest"
+              },
+              {
+                "has": "medallion_fire"
+              },
+              {
+                "has": "medallion_water"
+              },
+              {
+                "any": [
+                  {
+                    "has": "song_nocturne"
+                  },
+                  {
+                    "has": "medallion_shadow"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "has": "song_storms"
+                  },
+                  {
+                    "has": "medallion_shadow"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "has": "lens_of_truth"
+                  },
+                  {
+                    "has": "medallion_shadow"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "flag": "magic_acquired"
+                      },
+                      {
+                        "has": "dins_fire"
+                      }
+                    ]
+                  },
+                  {
+                    "has": "medallion_shadow"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "outside_ganons_castle": {
       "name": "Outside Ganon's Castle",
@@ -3254,7 +3422,7 @@
       }
     },
     "fairys_fountain": {
-      "name": "Fairies' Fountain",
+      "name": "Fairy's Fountain",
       "act": "Sanctuary"
     },
     "links_house": {
@@ -4284,7 +4452,7 @@
       }
     },
     "market_guard_house": {
-      "name": "Guard House (Poe Collector)",
+      "name": "Guard House",
       "act": "Market Entrance"
     },
     "dog_lady_house": {
@@ -4402,7 +4570,7 @@
       "act": "Lon Lon Ranch"
     },
     "lon_lon_stable": {
-      "name": "Lon Lon Ranch Stable",
+      "name": "Stable",
       "act": "Lon Lon Ranch",
       "reachedWhen": {
         "any": [

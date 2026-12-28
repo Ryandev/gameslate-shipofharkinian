@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { CatalogueMission, GameState, KnownGoalPins, MapLandmark, RowPin, SpoilerLevel } from '@gameslate/sdk';
 import { evaluate, isPinHidden, rowPinProblems, worldToMapPoint } from '@gameslate/sdk';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { MM_BOMBER_SCHEDULE } from '../../../2ship2harkinian/data/bombers.js';
 import { EVERYONE_MET, momentOf, NOTEBOOK_TIMES, SIDE_QUEST_STATES as MM_STATES } from '../../../2ship2harkinian/fixtures/side-quests.js';
 import mmPack from '../../../2ship2harkinian/pack.js';
@@ -16,6 +16,9 @@ import { VIEW_H, VIEW_W } from './affine.js';
 import { ARCHIVES, closeArchives, openArchive } from './archive-files.js';
 import { buildLocationMap } from './location.js';
 import { readSceneData, type SceneData } from './scene-data.js';
+
+/* the first test of each game builds its maps; not a time budget */
+vi.setConfig({ testTimeout: 300_000 });
 
 /*
  * Every pin a side quest's row or a Notebook event goes to, on the maps built from the player's own archives (local

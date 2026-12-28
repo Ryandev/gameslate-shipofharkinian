@@ -242,14 +242,12 @@ describe('OOT-104: the Map names a way out to a place the open step names', () =
 
 /* the steps with nothing to point at, and why */
 const NO_PIN: Record<string, string> = {
-    web_drop: 'a web in the floor, which has no pin',
     lullaby: 'Impa comes to Link, by herself',
-    skull_eyes: 'two gaps in a bridge, which have no pin',
-    goron_tunic: 'the last Goron in the city rolls round it',
-    escape: 'a run down the whole tower behind Zelda',
+    goron_tunic: 'the last Goron in the city rolls round it, and never stands where he starts',
+    escape: 'a run down the whole tower behind Zelda, who shows the way',
 };
 
-describe('OOT-133: a step names what the player goes to', () => {
+describe('OOT-133, OOT-201: a step names what the player goes to', () => {
     const steps = walkthrough.chapters.flatMap(chapter => chapter.steps.map(s => ({ chapter, step: s })));
 
     it('every step names a pin, but for those that are not one place', () =>

@@ -2,7 +2,7 @@ import type { Bytes } from '@gameslate/sdk';
 import type { GameMemory, PluginSession } from '@gameslate/sdk/plugin';
 import { seqlockSample } from '@gameslate/sdk/plugin';
 import type { ObjectNotesLayout } from '../zelda/enemy-health.js';
-import { withHealth } from '../zelda/enemy-health.js';
+import { foughtOnly, withHealth } from '../zelda/enemy-health.js';
 import type { ActorLayout } from '../zelda/live.js';
 import { sampleMemory, wholeOrFailed, type SampleMemory } from '../zelda/sample.js';
 import {
@@ -19,7 +19,7 @@ import { MM_SMITHY_SCENE } from './data/smithy.js';
 import type { MmSceneFlags, TwoShipRawSnapshot } from './decode.js';
 import { decodeTwoShipSnapshot } from './decode.js';
 import type { MmEnemyFields } from './enemy-health.js';
-import { mmHealthRule } from './enemy-health.js';
+import { MM_FORMS, mmHealthRule } from './enemy-health.js';
 import { dungeonIndexForScene } from './ids.js';
 
 /*
@@ -251,7 +251,7 @@ function readControl(reader: SampleMemory, b: MmBuild, play: bigint, link: bigin
 /** The live enemies, with their health where the build has it; null when it couldn't be read. */
 function readEnemies(reader: SampleMemory, b: MmBuild, play: bigint): Snapshot['enemies'] | null {
     const heads = [b.play.enemyActorFirst, b.play.bossActorFirst].map(off => play + BigInt(off));
-    const listed = listEnemies(reader, heads, b.actor, getMmEnemyLabel);
+    const listed = foughtOnly(listEnemies(reader, heads, b.actor, getMmEnemyLabel), MM_FORMS);
     const health = b.enemyHealth;
     if (!health) return listed.map(e => e.actor);
     return withHealth(reader, listed, { ...health, ruleFor: enemy => mmHealthRule(enemy, health) });

@@ -747,7 +747,7 @@ export const MM_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
         },
     ],
     /* EnGb2_OverrideLimbDraw hides one limb */
-    spirit_house_owner: [
+    ghost_hut_owner: [
         'object_ps',
         null,
         { anim: 'object_ps_Anim_00049C', limbs: { object_ps_DL_001B30: [] } },

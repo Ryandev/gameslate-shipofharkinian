@@ -230,7 +230,7 @@ const SCENES: readonly SceneSpec[] = [
     { id: 'lon_lon_ranch', name: 'Lon Lon Ranch', act: 'Central Hyrule', scene: 'spot20_scene' },
     {
         id: 'hyrule_castle',
-        name: 'Hyrule Castle Grounds',
+        name: 'Hyrule Castle',
         act: 'Central Hyrule',
         scene: 'spot15_scene',
     },
@@ -399,7 +399,7 @@ const SCENES: readonly SceneSpec[] = [
     {
         id: 'fairys_fountain',
         /* the plural: the singular is in "Great Fairy's Fountain", whose doors would wait for this place to be visited */
-        name: "Fairies' Fountain",
+        name: "Fairy's Fountain",
         act: 'Sanctuary',
         scene: 'yousei_izumi_tate_scene',
     },
@@ -465,7 +465,7 @@ const SCENES: readonly SceneSpec[] = [
     },
     {
         id: 'market_guard_house',
-        name: 'Guard House (Poe Collector)',
+        name: 'Guard House',
         act: 'Market Entrance',
         scene: 'miharigoya_scene',
     },
@@ -484,7 +484,7 @@ const SCENES: readonly SceneSpec[] = [
     },
     {
         id: 'lon_lon_stable',
-        name: 'Lon Lon Ranch Stable',
+        name: 'Stable',
         act: 'Lon Lon Ranch',
         scene: 'malon_stable_scene',
     },

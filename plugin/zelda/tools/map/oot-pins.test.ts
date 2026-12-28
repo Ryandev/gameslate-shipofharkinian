@@ -24,7 +24,7 @@ describe('OOT-26: what an exit is called', () => {
         [0x209, 'Exit to Kokiri Forest'],
         [0x437, "Exit to Saria's House"],
         [0x453, 'Exit to the Windmill'],
-        /* a boss's door never names the boss, nor the castle grounds what became of them */
+        /* a boss's door never names the boss */
         [0x40f, 'Exit to the boss'],
         [0x40b, 'Exit to the boss'],
         [0x301, 'Exit to the boss'],
@@ -34,12 +34,11 @@ describe('OOT-26: what an exit is called', () => {
         [0x08d, 'Exit to the boss'],
         [0x413, 'Exit to the boss'],
         [0x41f, 'Exit to the boss'],
-        [0x138, 'Exit to the castle grounds'],
-        [0x23d, 'Exit to the castle grounds'],
+        [0x138, 'Exit to Hyrule Castle'],
+        [0x23d, 'Exit to Hyrule Castle'],
         [0x1c9, 'Exit to the next part'],
         [0x517, 'Exit to the next part'],
-        /* nor the guard house who waits there years later */
-        [0x07e, 'Exit to the guard house'],
+        [0x07e, 'Exit to Guard House'],
         [0x7fff, 'Exit (back the way you came)'],
     ])('%i: %s, from the start', (entrance, label) => {
         expect(ootExitName(entrance)).toEqual({ label });
@@ -60,6 +59,14 @@ describe('OOT-26: what an exit is called', () => {
         if (!name.revealWhen) throw new Error('named from the start');
         expect(evaluate(name.revealWhen, state({}))).toBe('unmet');
         expect(evaluate(name.revealWhen, state({ inventory: ['master_sword'] }))).toBe('met');
+    });
+
+    it('OOT-202: names the castle as what it has become on the way out of Ganon’s', () => {
+        const name = ootExitName(0x23d, 'inside_ganons_castle');
+        expect(name.label).toBe("Exit to Outside Ganon's Castle");
+        expect(ootWayTo(0x23d, 'inside_ganons_castle')).toEqual({ opensPlace: 'outside_ganons_castle' });
+        if (!name.revealWhen) throw new Error('named from the start');
+        expect(evaluate(name.revealWhen, state({}))).toBe('unmet');
     });
 
     it('refuses an entrance to nowhere', () => {
@@ -150,9 +157,9 @@ it("OOT-26: takes the child's shop doors off the Market once it lies in ruins", 
         ootExitPins(col, exits, { placeId, rooms: NO_ROOMS })
             .filter(p => !p.hiddenWhen || evaluate(p.hiddenWhen, state({ flags: { is_adult: isAdult } })) !== 'met')
             .map(p => p.label);
-    const left = ['Exit to Market Entrance', 'Exit to the castle grounds', 'Exit to Temple of Time Courtyard'];
-    expect(shown('market', false)).toEqual([...left, 'Exit to Happy Mask Shop']);
-    expect(shown('market', true)).toEqual(left);
+    const left = (castle: string) => ['Exit to Market Entrance', castle, 'Exit to Temple of Time Courtyard'];
+    expect(shown('market', false)).toEqual([...left('Exit to Hyrule Castle'), 'Exit to Happy Mask Shop']);
+    expect(shown('market', true)).toEqual(left("Exit to Outside Ganon's Castle"));
     expect(shown('back_alley', true)).toHaveLength(4);
 });
 
@@ -268,8 +275,8 @@ describe('OOT-162: where a way out leads', () => {
             ootExitPins(col, [0x138], { placeId: 'market', rooms: NO_ROOMS })
                 .filter(p => p.hiddenWhen && evaluate(p.hiddenWhen, state({ flags: { is_adult: isAdult } })) === 'unmet')
                 .map(p => [p.id, p.label, p.opensPlace]);
-        expect(seen(false)).toEqual([['ex_1', 'Exit to the castle grounds', 'hyrule_castle']]);
-        expect(seen(true)).toEqual([['ex_1_grown', 'Exit to the castle grounds', 'outside_ganons_castle']]);
+        expect(seen(false)).toEqual([['ex_1', 'Exit to Hyrule Castle', 'hyrule_castle']]);
+        expect(seen(true)).toEqual([['ex_1_grown', "Exit to Outside Ganon's Castle", 'outside_ganons_castle']]);
     });
 
     it('is known for every entrance with words of its own but those', () => {

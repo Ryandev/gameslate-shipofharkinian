@@ -146,7 +146,7 @@
 - **MM-36** Odolwa, Goht, Gyorg, each Twinmold and Majora's Mask, Incarnation and Wrath have a bar as
   any enemy has, full until the first hit (the core's MAP-300: none along the top of the Map), and are
   marked as the boss from the start of the fight until they are beaten, as OOT-38. Their insects, tails, trails and shots have
-  no bar, and the remains beside Majora's Mask have one but are not marked as the boss. _(#458, #553)_
+  no bar and no mark at all (MM-205), and the remains beside Majora's Mask have one but are not marked as the boss. _(#458, #553)_
 - **MM-37** A failed read drops the sample, and a program without its symbols is named in the log, as OOT-39 and
   OOT-40. _(gameslate-shipofharkinian#9)_
 - **MM-38** In the four temples, Stone Tower's inverted too, every live enemy and person names the cell of the room
@@ -346,7 +346,7 @@
   _(with OOT-128, 2026-12-26)_
 - **MM-134** Every step of the walkthrough names a pin on the Map, as OOT-133. The way to a new region is the gate or path
   the player leaves by, on the map they stand on, not a pin on the far side. Whoever a step names is there on all three
-  days, or the step's text gives their hours; someone who moves from place to place with the day is named by none.
+  days, or the step's text gives their hours; someone who moves from place to place with the day is marked in each on its day (MM-206).
   _(with OOT-133, 2026-12-26: "Leave by the south gate" named a pin in the Southern Swamp)_
 - **MM-135** The wounded Zora of Great Bay Coast is on the Map only where he drifts that day, and the town's Stray Fairy
   only where it is by the hour: over the Laundry Pool by day, in East Clock Town by night. _(with MM-134, 2026-12-26)_
@@ -492,3 +492,15 @@
 - **MM-204** "Go south to the swamp" names Termina Field's way south to the swamp, as the steps to the mountains and the coast do: in
   Clock Town Next is on the way out to the field, and in the field never on the way back into town. No step names an enemy it isn't about, as OOT-198.
   _(the lead, 2026-12-28, from a play test: in the field, South Clock Town's gate was marked)_
+- **MM-205** The Map marks one thing for each thing the player fights, as OOT-200: Gyorg is one mark and his seaweed none; Twinmold's
+  two worms are two, and neither their tails nor the actor that runs the fight; Odolwa's insects, Majora's shots and Igos du Ikana's head
+  are none, while his two knights and Majora's four remains, each beaten by itself, have a mark each.
+  _(the lead, 2026-12-28, from a play test: Gyorg's fight showed five more of him and Twinmold's showed five worms)_
+- **MM-206** Every step of the main story has a place, with nothing left out: the pirates' four eggs, each marked until it is
+  bottled; the Clock Tower's rooftop for the first Song of Time; Kotake, the Goron Elder and the wounded Zora, wherever each is that day. A step
+  names one pin and Show on map opens that one, so on a day its person is elsewhere the Map marks the right place, but Missions has no button.
+  _(the lead, 2026-12-28, from a play test: "Bottle the pirates' four eggs" marked nothing)_
+- **MM-207** A door is called what the map it opens is called, and both as the game's own title card has it where it has one (Ghost Hut,
+  Milk Bar, Marine Research Lab, Tourist Information). A door that says less or more is listed with why, by a test over every way out: a boss's, which
+  never names him; one to a part of a map (Kafei's Hideout); one of several ways in (Stock Pot Inn (Upstairs)). Two places that share
+  one card keep names of their own (Dampé's House, Throne Room of Ikana). _(the lead, 2026-12-28, from a play test: "Ghost Hut" opened "Spirit House")_

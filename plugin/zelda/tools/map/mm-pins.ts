@@ -1,6 +1,7 @@
-import { guard, type MapLandmark } from '@gameslate/sdk';
+import { guard, guardNotNull, type MapLandmark } from '@gameslate/sdk';
 import { cellId, mmCollectedBy, mmSavedSwitchSetBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
 import type { Collision } from './collision.js';
+import { MM_EXTRA_LOCATIONS, MM_SCENES } from '../data/mm-scenes.js';
 import { exitPins, type WayOutPlace, type WayOutRooms, type WayTo } from './exit-pins.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
 import type { ActorSpawn } from './scene-commands.js';
@@ -9,124 +10,6 @@ import type { ActorSpawn } from './scene-commands.js';
  * Majora's Mask pins read from the scene itself: the exits (collision polygons that load another
  * scene) and the freestanding Pieces of Heart.
  */
-
-/*
- * Where each entrance scene (an MM entrance is scene << 9 | spawn << 4 | layer) leads, in our own
- * words. The scene order is the game's entrance scene table. A temple's lair is "the boss", as in
- * Ocarina of Time: the way in never names a boss its own pin still keeps back (MM-104).
- */
-export const MM_ENTRANCE_SCENE_NAMES: readonly string[] = [
-    "Mayor's Residence",
-    "Majora's Lair",
-    "Magic Hags' Potion Shop",
-    'Romani Ranch Barn',
-    "Honey & Darling's Shop",
-    'Beneath the Graveyard',
-    'Southern Swamp',
-    'Curiosity Shop',
-    '',
-    '',
-    'Hidden Grotto',
-    '',
-    '',
-    '',
-    'Cutscene',
-    '',
-    'Ikana Canyon',
-    "Pirates' Fortress",
-    'Milk Bar',
-    'Stone Tower Temple',
-    'Treasure Chest Shop',
-    'Stone Tower Temple (Inverted)',
-    'Clock Tower Rooftop',
-    'Clock Tower Twisted Hallway',
-    'Woodfall Temple',
-    'Path to Mountain Village',
-    'Ancient Castle of Ikana',
-    'Deku Scrub Playground',
-    'the boss',
-    'Town Shooting Gallery',
-    'Snowhead Temple',
-    'Milk Road',
-    "Pirates' Fortress Interior",
-    'Swamp Shooting Gallery',
-    'Pinnacle Rock',
-    "Great Fairy's Fountain",
-    'Swamp Spider House',
-    'Oceanside Spider House',
-    'Astral Observatory',
-    'Moon (Deku Trial)',
-    'Deku Palace',
-    'Mountain Smithy',
-    'Termina Field',
-    'Post Office',
-    'Marine Research Lab',
-    "Dampé's House",
-    '',
-    'Goron Shrine',
-    'Zora Hall',
-    'Trading Post',
-    'Romani Ranch',
-    'the boss',
-    'Great Bay Coast',
-    'Zora Cape',
-    'Lottery Shop',
-    '',
-    "Pirates' Fortress Moat",
-    "Fisherman's Hut",
-    'Goron Shop',
-    "Deku King's Chamber",
-    'Moon (Goron Trial)',
-    'Road to Southern Swamp',
-    'Doggy Racetrack',
-    'Cucco Shack',
-    'Ikana Graveyard',
-    'the boss',
-    'Southern Swamp',
-    'Woodfall',
-    'Moon (Zora Trial)',
-    'Goron Village',
-    'Great Bay Temple',
-    'Waterfall Rapids',
-    'Beneath the Well',
-    'Zora Hall Stage & Rooms',
-    'Goron Village',
-    'Goron Graveyard',
-    "Sakon's Hideout",
-    'Mountain Village',
-    'Ghost Hut',
-    'Deku Shrine',
-    'Road to Ikana',
-    "Swordsman's School",
-    'Music Box House',
-    "Igos du Ikana's Lair",
-    'Tourist Information',
-    'Stone Tower',
-    'Stone Tower (Inverted)',
-    'Mountain Village',
-    'Path to Snowhead',
-    'Snowhead',
-    'Path to Goron Village',
-    'Path to Goron Village',
-    'the boss',
-    'Secret Shrine',
-    'Stock Pot Inn',
-    'Great Bay Turtle',
-    'Clock Tower Interior',
-    'Woods of Mystery',
-    'Lost Woods',
-    'Moon (Link Trial)',
-    'The Moon',
-    'Bomb Shop',
-    'Chamber of the Four Giants',
-    'Gorman Track',
-    'Goron Racetrack',
-    'East Clock Town',
-    'West Clock Town',
-    'North Clock Town',
-    'South Clock Town',
-    'Laundry Pool',
-];
 
 /**
  * The place (our id) each of those scenes is, '' where the table has none. Which place each number means,
@@ -256,8 +139,12 @@ export const MM_PARTED_PLACES: ReadonlySet<string> = new Set([
 /* and these say nothing of which grotto, building or room the door leads to, as `OOT_UNTOLD_PLACES` */
 export const MM_UNTOLD_PLACES: ReadonlySet<string> = new Set(['grottos', 'ranch_buildings', 'zora_hall_rooms']);
 
-/* single spawns that are a place of their own, as "scene:spawn" */
-const MM_SPAWN_LABELS: ReadonlyMap<string, string> = new Map([
+const PLACE_NAMES = new Map([...MM_SCENES, ...MM_EXTRA_LOCATIONS].map(s => [s.id, s.name]));
+/* a temple's lair is "the boss", as in Ocarina of Time: the way in never names a boss its own pin still keeps back (MM-104) */
+const BOSS_LAIRS: ReadonlySet<string> = new Set(['odolwas_lair', 'gohts_lair', 'gyorgs_lair', 'twinmolds_lair']);
+
+/* single spawns that are a place of their own, or one way in of several, as "scene:spawn" */
+export const MM_SPAWN_LABELS: ReadonlyMap<string, string> = new Map([
     ['10:16', 'Exit to Lone Peak Shrine'],
     ['38:0', "Bombers' Hideout"],
     ['94:1', 'Stock Pot Inn (Upstairs)'],
@@ -265,21 +152,26 @@ const MM_SPAWN_LABELS: ReadonlyMap<string, string> = new Map([
     ['40:5', 'Deku Palace (Upper Ledge)'],
     ['59:1', "Monkey's Cell (Upper)"],
     ['66:4', 'Southern Swamp (Outer Ledge)'],
-    ['3:1', 'Ranch House'],
+    ['3:0', 'Exit to Romani Ranch Barn'],
+    /* as its title card has it */
+    ['3:1', "Exit to Mama's House"],
 ]);
 
 /** An exit back to wherever the player came in from (a grotto's way out). */
 const ENTRANCE_RETURN = 0xffff;
 
-/** What an exit leading to this entrance is called. */
+/** What an exit leading to this entrance is called: the name of the map it opens (MM-207), but for `MM_SPAWN_LABELS` and a boss. */
 export function mmExitLabel(entrance: number): string {
     if (entrance === ENTRANCE_RETURN) return 'Exit (back the way you came)';
     const scene = entrance >>> 9;
     const spawn = (entrance >>> 4) & 0x1f;
     const special = MM_SPAWN_LABELS.get(`${scene}:${spawn}`);
     if (special) return special;
-    const name = MM_ENTRANCE_SCENE_NAMES[scene];
-    if (!name) throw new Error(`entrance 0x${entrance.toString(16)} leads to no scene`);
+    const place = MM_ENTRANCE_PLACES[scene];
+    if (!place) throw new Error(`entrance 0x${entrance.toString(16)} leads to no scene`);
+    if (BOSS_LAIRS.has(place)) return 'Exit to the boss';
+    const name = PLACE_NAMES.get(place);
+    guardNotNull(name, `${place} has no name`);
     return `Exit to ${name}`;
 }
 

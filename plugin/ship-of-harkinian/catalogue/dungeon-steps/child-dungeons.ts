@@ -16,6 +16,8 @@ const BARINADE_MET = ootEventChkInf(0x76); // z_boss_va.c:1047, or timesaver_hoo
 /** The basement's room of hanging eggs, past the spiked log and the torches. */
 export const DEKU_TREE_EGGS = 7;
 /** The switch on the ledge the first round comes out on, and the room over the traps, past the stairs. */
+/** the big web on the Deku Tree's ground floor: BgYdanSp's params & 0x3F (z_bg_ydan_sp.c:260) */
+export const BIG_WEB_SWITCH = 0x05;
 export const DODONGO_LEDGE_SWITCH = 25;
 export const DODONGO_TRAPS_ROOM = 9;
 /** Both eyes lit (BgDodoago, params & 0x3f). */
@@ -80,6 +82,7 @@ export const DODONGO_STEPS: Step[] = [
         text: 'Go on west to the great cave. The switch by the door makes one of the platforms rise all the way to 2F. From the bridge over the huge Dodongo skull, drop a bomb through each gap into the eye hole below. Its jaw opens on 1F, onto the way down.',
         done: { any: [switchSet(DODONGOS_CAVERN, DODONGO_SKULL_OPEN), KING_DODONGO_MET, DODONGO_CLEAR] },
         needs: ['bombs'],
+        pinId: 'step_skull_eyes',
     },
     {
         id: 'dodongo_mouth',

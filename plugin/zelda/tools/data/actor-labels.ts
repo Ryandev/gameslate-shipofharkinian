@@ -308,7 +308,7 @@ export const MM_NPC_ACTOR_LABELS: ReadonlyMap<number, string> = new Map([
     [0x01ca, 'Dampe'],
     [0x01d5, 'Postman'],
     [0x01db, 'Giant'],
-    [0x01de, 'Spirit House Owner'],
+    [0x01de, 'Ghost Hut Owner'],
     [0x01ef, 'Swordsman'],
     [0x01f6, 'Zubora'],
     [0x01f7, "Darmani's Ghost"],

@@ -7,7 +7,7 @@ import { waysOutByExit } from './exit-pins.js';
 import { GROTTOS_LOCATION } from './layers.js';
 import { buildLocationMap } from './location.js';
 import type { LocationMap } from './location.js';
-import { MM_ENTRANCE_SCENE_NAMES } from './mm-pins.js';
+import { MM_ENTRANCE_PLACES } from './mm-pins.js';
 import { OWN_ENTRANCE_SCENE } from './own-exits.js';
 import { readSceneData } from './scene-data.js';
 import type { SceneData } from './scene-data.js';
@@ -188,13 +188,11 @@ describe.skipIf(!ARCHIVES.mm)("MM-70: Majora's Mask's ways between floors", () =
     /* a way out into its own scene is told by the entrance scene's number: a place with one that isn't
      * listed would lose its ways */
     it('knows every place of several floors with a way out back into itself', { timeout: TIMEOUT_MS }, () => {
-        /* "Stone Tower Temple (Inverted)" and "Inverted Stone Tower Temple" are one place */
-        const words = (name = '') => (name.match(/\w+/g) ?? []).sort((a, b) => a.localeCompare(b)).join(' ');
         const specs = new Map(MM_SCENES.map(s => [s.id, s]));
         const own = places('mm').flatMap(({ id, data }) => {
             const spec = specs.get(id);
             const leads = waysOutByExit(data.collision).map(([exit]) => (data.exits[exit - 1] ?? 0) >> 9);
-            const back = leads.find(scene => words(MM_ENTRANCE_SCENE_NAMES[scene]) === words(spec?.name));
+            const back = leads.find(scene => MM_ENTRANCE_PLACES[scene] === id);
             return spec && back !== undefined ? [[spec.scene, back]] : [];
         });
         expect(Object.fromEntries(own)).toEqual(OWN_ENTRANCE_SCENE);

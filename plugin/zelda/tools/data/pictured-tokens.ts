@@ -917,7 +917,7 @@ export const MM_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir: 
     skullfish: ['object_pr', { skel: 'object_pr_Skel_004188', anim: 'object_pr_Anim_004340' }],
     skulltula: ['object_st', { colours: { limbs: { object_st_DL_001A40: { env: [0, 0, 0] } } } }],
     sleeping_scrub: ['object_hintnuts', { anim: 'object_hintnuts_Anim_0024CC' }],
-    spirit_house_owner: ['object_ps', { anim: 'object_ps_Anim_00049C', limbs: { object_ps_DL_001B30: [] } }],
+    ghost_hut_owner: ['object_ps', { anim: 'object_ps_Anim_00049C', limbs: { object_ps_DL_001B30: [] } }],
     stalchild: ['object_skb', { colours: { limbs: { gStalchildHeadDL: { env: [207, 207, 207] } } } }],
     swamp_guide: [
         'object_shn',

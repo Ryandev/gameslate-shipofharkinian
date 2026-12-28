@@ -79,6 +79,7 @@ describe('a location map from a scene', () => {
             ['fairy_s0', 'Stray Fairy', 'poi'],
             ['ex_1', 'Exit to South Clock Town', 'exit'],
             ['heart_c5', 'Piece of Heart', 'poi'],
+            ['step_first_song_of_time', 'Play your song here', 'poi'],
         ]);
         /* by its flag in the rooftop's own scene, 0x19 */
         expect(layer?.landmarks.find(l => l.id === 'heart_c5')?.collectedBy).toEqual({

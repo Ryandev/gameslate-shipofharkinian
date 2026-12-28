@@ -340,7 +340,7 @@ const IKANA: CollectibleEntry[] = [
     }),
     given('ghost_hut', 54, 0x40, {
         scene: 0x51,
-        name: 'Spirit House',
+        name: 'Ghost Hut',
         where: 'Beat all four Poe sisters inside the time limit.',
     }),
     inChest('graveyard', 0, 31, {

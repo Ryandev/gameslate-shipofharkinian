@@ -298,7 +298,8 @@ describe.each([
 
     it('says nothing of an enemy whose count means nothing', () => {
         const none = [0x2d, 0x2f, 0x35, 0x80, 0xb6, 0xba, 0xa2, 0xc7, 0xe0, 0x11d];
-        const read = healthOf(none.map(id => ({ id, left: 3, noted: 5 })));
+        /* Barinade's body is -1 */
+        const read = healthOf(none.map(id => ({ id, params: id === 0xba ? -1 : 0, left: 3, noted: 5 })));
         expect(read).toHaveLength(none.length);
         expect(read?.filter(e => e.health ?? e.boss)).toEqual([]);
     });
@@ -315,7 +316,6 @@ describe.each([
                 { id: 0xc6, params: 2, left: 3 },
                 { id: 0x33, left: 30 }, // Link has 20 hearts
                 { id: 0x2b, params: 7, left: 1, noted: 2 },
-                { id: 0x2b, params: 10, left: 1, noted: 2 }, // a piece of its egg
             ])?.map(e => e.health),
         ).toEqual([
             { left: 3, full: 4 },
@@ -327,7 +327,6 @@ describe.each([
             { left: 3, full: 4 },
             { left: 30, full: 40 },
             { left: 1, full: 2 },
-            undefined,
         ]);
     });
 
@@ -363,20 +362,18 @@ describe.each([
         expect(at(0)).toEqual([{ label: 'King Dodongo' }]);
     });
 
-    it('OOT-38: a boss’s copies, hands, tentacles and shots have none', () => {
+    it('OOT-38, OOT-200: a boss’s copies, hands, tentacles and shots aren’t on the Map', () => {
         const parts: Enemy[] = [
             { id: 0x52, params: 10, left: 5 },
             { id: 0xc4, params: 100, left: 5 },
-            { id: 0xdc, params: 0, left: 5 },
-            { id: 0xdc, params: 1, left: 5 },
+            { id: 0x2b, params: 10, left: 1, noted: 2 }, // a piece of a Gohma Larva
+            { id: 0xba, params: 3, left: 5 },
             { id: 0xdc, params: 0x64, left: 5 },
             { id: 0xe8, params: 0x64, left: 5 },
             { id: 0xe9, params: 0, left: 5 },
             { id: 0xe9, params: 1, left: 5 },
         ];
-        const read = healthOf(parts, 'bossActorHead');
-        expect(read).toHaveLength(parts.length);
-        expect(read?.filter(e => e.health ?? e.boss)).toEqual([]);
+        expect(healthOf(parts, 'bossActorHead')).toEqual([]);
     });
 
     it('drops the sample when any address the health is read from can’t be', () => {

@@ -81,7 +81,24 @@ export interface HealthRule {
     beatenAt?: number;
     /** where the actor keeps its own s16 count, when it isn't colChkInfo.health */
     ownCountAt?: number;
+    /** its actor stays in the room once it is beaten: at 0, or no longer drawn, it isn't listed */
+    leavesActor?: true;
 }
+
+/** An actor the player doesn't fight, though a fought one's id is on it: a tail, a trail, a shot, a
+ * hand of a boss marked at its head, or what runs the fight. It isn't on the Map. */
+export const NOT_FOUGHT = Symbol('not fought');
+
+/** What one actor of an id that is several things is: its rule, null for one fought with no count of
+ * its health to show, or not fought at all. */
+export type FormRule = (enemy: FormOf) => HealthRule | null | typeof NOT_FOUGHT;
+export type FormOf = Pick<ListedActor, 'params'> & { actor: Pick<ListedActor['actor'], 'y'> };
+
+/** The live actors the player fights, by the same forms that decide their bars. */
+export const foughtOnly = (
+    enemies: readonly ListedActor[],
+    forms: ReadonlyMap<number, FormRule>,
+): ListedActor[] => enemies.filter(enemy => forms.get(enemy.id)?.(enemy) !== NOT_FOUGHT);
 
 export interface EnemyHealthReader {
     /** colChkInfo.health in the actor */
@@ -124,9 +141,11 @@ export function withHealth(
         const { actor, at, bytes } = enemy;
         const isSetUp = bytes.readBigUInt64LE(how.initAt) === 0n;
         const rule = isSetUp ? how.ruleFor(enemy) : null;
-        /* the parts of an enemy that joined up again, and Majora's beaten remains, stay in the room
+        /* the parts of an enemy that joined up again stay in the room
          * undrawn with what they had left; a boss out of sight is still being fought */
-        const isParked = bytes.readBigUInt64LE(how.drawAt) === 0n && !rule?.boss;
+        const isDrawn = bytes.readBigUInt64LE(how.drawAt) !== 0n;
+        const isParked = !isDrawn && !rule?.boss;
+        if (rule?.leavesActor && !isDrawn) continue;
         if (!rule || isParked) {
             out.push(actor);
             continue;
@@ -138,6 +157,7 @@ export function withHealth(
         const full = rule.full === 'recorded' ? recorded(at) : rule.full;
         if (left === undefined || full === UNREAD) return null;
         const isBeaten = left <= (rule.beatenAt ?? 0);
+        if (isBeaten && rule.leavesActor) continue;
         const health = enemyHealth(left, full ?? rule.ifUnrecorded, rule.boss === true);
         out.push(isBeaten ? actor : { ...actor, ...health });
     }

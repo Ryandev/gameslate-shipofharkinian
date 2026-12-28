@@ -10,7 +10,7 @@
  * Bombchu, the Big Octo, the Dexihand, and the guards who only throw Link out (the Gerudo Pirates,
  * Aviel, the Deku Guard).
  */
-import type { HealthRule } from '../zelda/enemy-health.js';
+import { NOT_FOUGHT, type FormOf, type FormRule, type HealthRule } from '../zelda/enemy-health.js';
 import type { ListedActor } from '../zelda/live.js';
 
 /** Where 2Ship keeps what only some enemies need. */
@@ -21,6 +21,9 @@ export interface MmEnemyFields {
 
 const RECORDED: HealthRule = { full: 'recorded' };
 const BOSS: HealthRule = { full: 'recorded', boss: true };
+/* of several fought at once, the beaten one's actor waits in the room for the others */
+const ONE_OF_SEVERAL: HealthRule = { ...RECORDED, leavesActor: true };
+const BOSS_OF_SEVERAL: HealthRule = { ...BOSS, leavesActor: true };
 
 const RECORDED_ENEMIES: ReadonlySet<number> = new Set([
     0x0008, // Octorok
@@ -66,40 +69,53 @@ const RECORDED_ENEMIES: ReadonlySet<number> = new Set([
     0x0291, // Takkuri
 ]);
 
-/* Majora's Mask, Incarnation and Wrath; the four remains that fight beside the first are from 200 */
-const MAJORA_FORMS: ReadonlySet<number> = new Set([10, 20, 30]);
+/* Majora's Mask, Incarnation and Wrath, and what it is for a frame before the Mask (0); the four remains that fight beside the first are from 200 */
+const MAJORA_FORMS: ReadonlySet<number> = new Set([0, 10, 20, 30]);
 const MAJORA_REMAINS = { first: 200, last: 203 };
 /* (2Ship notes the remains' 5 itself, before their intro has set it) */
 
 /* actors that are also other things (a boss's insects and shots, a Poe's fires): which params are
- * the ones beaten down, as each one's own Init tells them apart */
-const FORMS: ReadonlyMap<number, (params: number) => HealthRule | null> = new Map([
+ * the ones fought, as each one's own Init tells them apart. This decides the mark as well as the bar. */
+export const MM_FORMS: ReadonlyMap<number, FormRule> = new Map<number, FormRule>([
     /* Igos du Ikana and his knights; 100 is his flying head, from 200 up their trails */
-    [0x0115, params => (params < 100 ? RECORDED : null)],
+    [0x0115, ({ params }) => (params < 100 ? ONE_OF_SEVERAL : NOT_FOUGHT)],
     /* Odolwa; 10 is one of his insects, 35 his trail */
-    [0x0129, params => (params === 10 || params === 35 ? null : BOSS)],
+    [0x0129, ({ params }) => (params === 10 || params === 35 ? NOT_FOUGHT : BOSS)],
     /* Twinmold, the red and the blue; 100 is a tail, 200 what runs the fight */
-    [0x012a, params => (params === 0 || params === 35 ? BOSS : null)],
+    [0x012a, ({ params }) => (params === 0 || params === 35 ? BOSS_OF_SEVERAL : NOT_FOUGHT)],
     /* Gyorg; 35 is seaweed */
-    [0x012b, params => (params === 35 ? null : BOSS)],
-    /* the Bio Deku Baba on its lily pad, with a leaf (0) and without (1), and walking (4) */
-    [0x012d, params => (params === 0 || params === 1 || params === 4 ? RECORDED : null)],
+    [0x012b, ({ params }) => (params === 35 ? NOT_FOUGHT : BOSS)],
+    /* the Bio Deku Baba on its lily pad, with a leaf (0) and without (1), and walking (4); 3 is it
+     * falling off, 2 the empty pad, from 10 up the pieces of a dead one */
+    [
+        0x012d,
+        ({ params }) => {
+            if (params === 0 || params === 1 || params === 4) return RECORDED;
+            return params === 3 ? null : NOT_FOUGHT;
+        },
+    ],
     [
         0x012f,
-        params => {
+        ({ params }) => {
             if (MAJORA_FORMS.has(params)) return BOSS;
             return params >= MAJORA_REMAINS.first && params <= MAJORA_REMAINS.last
-                ? RECORDED
-                : null;
+                ? ONE_OF_SEVERAL
+                : NOT_FOUGHT;
         },
     ],
     [0x01dd, () => BOSS], // Goht
     /* Eeno, small and split; a large one (1) counts no hits, only splits, and 3 and 4 are its snowballs */
-    [0x01e6, params => (params === 0 || params === 2 ? RECORDED : null)],
+    [
+        0x01e6,
+        ({ params }) => {
+            if (params === 0 || params === 2) return RECORDED;
+            return params === 1 ? null : NOT_FOUGHT;
+        },
+    ],
     /* Hiploop; from 7 up are the pieces of a dead one */
-    [0x01e9, params => (params < 7 ? RECORDED : null)],
+    [0x01e9, ({ params }) => (params < 7 ? RECORDED : NOT_FOUGHT)],
     /* Big Poe, in the well and Dampe's; from 2 up are fires */
-    [0x0208, params => (params <= 1 ? RECORDED : null)],
+    [0x0208, ({ params }) => (params <= 1 ? RECORDED : NOT_FOUGHT)],
 ]);
 
 /* set once its object has loaded (func_808A6A78, z_en_st.c), after 2Ship's note */
@@ -118,12 +134,13 @@ const SMALL_FLOORMASTER: HealthRule = { full: 1 };
 
 /** The rule for one live enemy, or null to say nothing of its health. */
 export function mmHealthRule(
-    { id, params, bytes }: Pick<ListedActor, 'id' | 'params' | 'bytes'>,
+    enemy: Pick<ListedActor, 'id' | 'bytes'> & FormOf,
     fields: MmEnemyFields,
 ): HealthRule | null {
+    const { id, params, bytes } = enemy;
     if (RECORDED_ENEMIES.has(id)) return RECORDED;
-    const ofForm = FORMS.get(id);
-    if (ofForm) return ofForm(params);
+    const ofForm = MM_FORMS.get(id)?.(enemy);
+    if (ofForm !== undefined) return ofForm === NOT_FOUGHT ? null : ofForm;
     switch (id) {
         case 0x0007: // Gekko
             if (params === GEKKO_ALONE) return RECORDED;

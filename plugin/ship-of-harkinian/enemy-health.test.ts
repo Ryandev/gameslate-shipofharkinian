@@ -1,6 +1,8 @@
 import { Bytes } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { ootHealthRule } from './enemy-health.js';
+import { foughtOnly } from '../zelda/enemy-health.js';
+import type { ListedActor } from '../zelda/live.js';
+import { OOT_FORMS, oneVolvagia, ootHealthRule } from './enemy-health.js';
 
 /*
  * SoH notes an actor's full health straight after its Init, so the note is right only for one
@@ -54,6 +56,14 @@ const SET_IN_INIT: ReadonlyMap<number, string> = new Map([
     [0x01c0, 'EnCrow_Init'],
 ]);
 
+const listedAs = (id: number, params: number, y = 0): ListedActor => ({
+    actor: { id: `${id}_${params}`, label: 'x', x: 0, y, z: 0, headingDeg: 0 },
+    id,
+    params,
+    at: 0n,
+    bytes: new Bytes(new Uint8Array(1)),
+});
+
 const ACTOR_IDS = 0x300;
 /* enough to meet a trusted form of every actor */
 const PARAMS = 0x100;
@@ -61,13 +71,53 @@ const PARAMS = 0x100;
 describe('OOT-37: the enemies whose full health is the one noted', () => {
     it('are those whose health is set in their Init', () => {
         const noted: number[] = [];
-        const bytes = new Bytes(new Uint8Array(1));
         for (let id = 0; id < ACTOR_IDS; id++) {
             const rules = Array.from({ length: PARAMS }, (_, params) =>
-                ootHealthRule({ id, params, bytes }, { naviEnemyId: 0, kingDodongoHealth: 0 }, 0),
+                ootHealthRule(listedAs(id, params), { naviEnemyId: 0, kingDodongoHealth: 0 }, 0),
             );
             if (rules.some(rule => rule?.full === 'recorded')) noted.push(id);
         }
         expect(noted).toEqual([...SET_IN_INIT.keys()]);
+    });
+});
+
+const HEAD = 0xffff; // -1, read unsigned
+/* every actor of each boss's fight, by its params: the enums of SoH's z_boss_*.c at 9.1.2 */
+const FIGHTS: [string, number, { fought: number[]; parts: number[] }][] = [
+    ['Queen Gohma', 0x28, { fought: [0], parts: [] }],
+    ['her larvae', 0x2b, { fought: [0, 6, 7, 9], parts: [10, 100] }],
+    ['King Dodongo', 0x27, { fought: [0], parts: [] }],
+    ['Barinade', 0xba, { fought: [HEAD], parts: Array.from({ length: 20 }, (_, i) => i) }],
+    ['Phantom Ganon', 0x52, { fought: [1], parts: [10, 11] }],
+    ['Morpha', 0xc4, { fought: [0], parts: [100] }],
+    ['the witches', 0xdc, { fought: [0, 1], parts: [0x64, 0x65, 0x66, 0x67, 0x68, 0x69] }],
+    ['Bongo Bongo', 0xe9, { fought: [HEAD], parts: [0, 1] }],
+    ['Ganondorf', 0xe8, { fought: [0], parts: [0x64, 0xc8, 0x104] }],
+    ['Ganon', 0x17a, { fought: [0], parts: [] }],
+];
+
+describe('OOT-200: one mark for each thing a boss’s fight is with', () => {
+    const marked = (listed: ListedActor[]) => foughtOnly(oneVolvagia(listed), OOT_FORMS);
+
+    it.each(FIGHTS)('%s', (_, id, { fought, parts }) => {
+        const listed = [...fought, ...parts].map(params => listedAs(id, params));
+        expect(marked(listed).map(e => e.params)).toEqual(fought);
+    });
+
+    it('the two witches, then Twinrova, never the one that waits below', () => {
+        const at = (witches: number, twinrova: number) =>
+            marked([listedAs(0xdc, 0, witches), listedAs(0xdc, 1, witches), listedAs(0xdc, 2, twinrova)]).map(
+                e => e.params,
+            );
+        expect(at(400, -2000)).toEqual([0, 1]);
+        expect(at(-2000, 400)).toEqual([2]);
+    });
+
+    it('Volvagia, once, where it is out', () => {
+        const at = (flying: number, inLava: number) =>
+            marked([listedAs(0x96, 0, flying), listedAs(0xa2, 0, inLava)]).map(e => [e.id, e.actor.y]);
+        expect(at(400, -100)).toEqual([[0x96, 400]]);
+        expect(at(-70, 150)).toEqual([[0x96, 150]]);
+        expect(at(-70, -200)).toEqual([[0x96, -70]]);
     });
 });

@@ -19,6 +19,7 @@ import { nameFloors, roomFloors } from './floor-names.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
 import { mmEventPins } from './mm-event-pins.js';
+import { meantByStep, mmStepPins } from './mm-step-pins.js';
 import { mmItemPins } from './mm-item-pins.js';
 import { isWalkedExit, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins, mmActorWayPins } from './mm-pins.js';
 import { mmGivenHearts } from './mm-given-hearts.js';
@@ -205,7 +206,7 @@ function roomBoundPins(ctx: Ctx): MapLandmark[] {
     const setups = setupsOf(ctx);
     const holes = holePins({ game, exits: data.exits, setups });
     return game === 'mm'
-        ? [...holes, ...mmEventPins(spec.id, { actors: data.actors, walks: data.walks })]
+        ? [...holes, ...mmEventPins(spec.id, { actors: data.actors, walks: data.walks }), ...mmStepPins(spec.id, data)]
         : [
               ...holes,
               ...ootKeyPins(sceneNum, setups),
@@ -326,6 +327,7 @@ export function buildLocationMap(
         return buildLayer(ctx, plan, i + 1, nav);
     });
     placeSceneWidePins(ctx, layers);
+    if (game === 'mm') for (const { layer } of layers) layer.landmarks = meantByStep(spec.id, layer.landmarks);
     const location: LocationMeta = {
         name: spec.name,
         act: spec.act,

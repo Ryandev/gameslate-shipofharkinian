@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import sohPack from '../../../ship-of-harkinian/pack.js';
+import { BIG_WEB_SWITCH } from '../../../ship-of-harkinian/catalogue/dungeon-steps/child-dungeons.js';
 import { OOT_STEP_SPOTS, ootStepPins } from './oot-step-pins.js';
 
 const doorAt = (x: number, front: number, back: number) => ({ front, back, id: 0x2e, x, y: 0, z: 0, rotY: 0, params: 0x3f });
@@ -20,13 +21,17 @@ describe('OOT-198: a mark for a step that ends at a door, a switch or a picture'
     });
 
     it('is drawn only while Next is its own step', () => {
-        const [pin] = ootStepPins('deku_tree', { transitionActors: [doorAt(1, 7, 6)], actors: new Map() });
-        expect(pin?.goal).toEqual({ locationId: 'deku_tree', pinId: 'step_basement' });
+        const web = actor(2, 0x0f, 0x1000 | BIG_WEB_SWITCH);
+        const pins = ootStepPins('deku_tree', { transitionActors: [doorAt(1, 7, 6)], actors: new Map([[0, [web]]]) });
+        expect(pins.map(p => p.goal)).toEqual([
+            { locationId: 'deku_tree', pinId: 'step_web_drop' },
+            { locationId: 'deku_tree', pinId: 'step_basement' },
+        ]);
     });
 
     it('fails the build where the scene has no such thing, and makes none for any other place', () => {
         const empty = { transitionActors: [], actors: new Map() };
-        expect(() => ootStepPins('deku_tree', empty)).toThrow('step basement');
+        expect(() => ootStepPins('deku_tree', empty)).toThrow('step web_drop');
         expect(ootStepPins('kakariko', empty)).toEqual([]);
     });
 
