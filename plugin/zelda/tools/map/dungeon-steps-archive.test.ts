@@ -1,0 +1,75 @@
+import { guardNotNull, type Condition } from '@gameslate/sdk';
+import { afterAll, describe, expect, it } from 'vitest';
+import { FIRE_LOCKS, FIRE_TEMPLE_STEPS } from '../../../ship-of-harkinian/catalogue/dungeon-steps/fire-temple.js';
+import { PIT_BLOCK_MOVED, WATER_TEMPLE_STEPS } from '../../../ship-of-harkinian/catalogue/dungeon-steps/water-temple.js';
+import { ARCHIVES, closeArchives, openArchive } from './archive-files.js';
+import { readSceneData } from './scene-data.js';
+
+/*
+ * The chests and the locks a dungeon's steps are ticked by are the dungeon's own, read from the player's archive
+ * (gated on ZELDA_OOT_O2R): each chest holds the key its step is for, and each lock is a locked door's.
+ */
+
+afterAll(closeArchives);
+
+const [EN_BOX, EN_DOOR, DOOR_SHUTTER, HROCK, PUSHED_ALONG] = [0x0a, 0x09, 0x2e, 0x41, 0x17d];
+const [KEY_LOCKED_DOOR, KEY_LOCKED_SHUTTER] = [1, 11];
+const [GI_SMALL_KEY, GI_BOSS_KEY] = [0x42, 0x3f];
+
+/** The flags of a set the condition reads, a word a scene. */
+const flagsOf = (c: Condition | undefined, set: string): number[] => {
+    if (!c) return [];
+    if ('any' in c) return c.any.flatMap(x => flagsOf(x, set));
+    if ('all' in c) return c.all.flatMap(x => flagsOf(x, set));
+    return 'bit' in c && c.bit.set === set ? [c.bit.index * 8 + Math.log2(c.bit.mask)] : [];
+};
+
+const sceneOf = (name: string) => {
+    guardNotNull(ARCHIVES.oot, 'no archive');
+    const data = readSceneData(openArchive(ARCHIVES.oot), 'oot', name);
+    guardNotNull(data, `no ${name}`);
+    const actors = [...data.actors.values()].flat().map(a => ({ id: a.id & 0xfff, params: a.params & 0xffff }));
+    const chests = new Map(actors.filter(a => a.id === EN_BOX).map(a => [a.params & 0x1f, (a.params >> 5) & 0x7f]));
+    const locks = data.transitionActors.flatMap(({ id, params }) => {
+        const locked = id === EN_DOOR ? ((params >> 7) & 7) === KEY_LOCKED_DOOR : id === DOOR_SHUTTER && ((params >> 6) & 0xf) === KEY_LOCKED_SHUTTER;
+        return locked ? [params & 0x3f] : [];
+    });
+    return { actors, chests, locks };
+};
+const numeric = (ns: Iterable<number>) => [...ns].sort((a, b) => a - b);
+
+describe.skipIf(!ARCHIVES.oot)('OOT-196: what a dungeon’s steps are ticked by is the dungeon’s own', () => {
+    it.each([
+        ['HIDAN_scene', 4, FIRE_TEMPLE_STEPS],
+        ['MIZUsin_scene', 5, WATER_TEMPLE_STEPS],
+    ])('%s: every chest with a Small Key is some step’s, and no other chest', (name, scene, steps) => {
+        const { chests, locks } = sceneOf(name);
+        const keys = numeric([...chests].filter(([, gi]) => gi === GI_SMALL_KEY).map(([flag]) => flag));
+        const ticking = steps.flatMap(s => flagsOf(s.done, 'chests')).map(f => f - scene * 32);
+        expect(numeric(new Set(ticking))).toEqual(keys);
+        expect(locks).toHaveLength(keys.length);
+    });
+
+    it.each([
+        ['HIDAN_scene', FIRE_TEMPLE_STEPS, 'fire_boss_key'],
+        ['MIZUsin_scene', WATER_TEMPLE_STEPS, 'water_boss_key'],
+    ])('%s: the Boss Key’s step points at its chest', (name, steps, id) => {
+        const flag = [...sceneOf(name).chests].find(([, gi]) => gi === GI_BOSS_KEY)?.[0];
+        expect(steps.find(s => s.id === id)?.pinId).toBe(`chest_${flag}`);
+    });
+
+    it('the Fire Temple’s locks are its eight locked doors, and its pillar’s switch is the pillar’s', () => {
+        const { actors, locks } = sceneOf('HIDAN_scene');
+        expect(numeric(Object.values(FIRE_LOCKS))).toEqual(numeric(locks));
+        const pillar = actors.filter(a => a.id === HROCK && a.params >> 8 === 0).map(a => a.params & 0x3f);
+        const own: number[] = Object.values(FIRE_LOCKS);
+        const switches = FIRE_TEMPLE_STEPS.flatMap(s => flagsOf(s.done, 'switches')).map(f => f - 4 * 32);
+        expect(switches.filter(f => !own.includes(f)).every(f => pillar.includes(f))).toBe(true);
+        expect(switches.filter(f => !own.includes(f))).toHaveLength(1);
+    });
+
+    it('the Water Temple’s block is the one pushed along a track, by its two switches', () => {
+        const track = sceneOf('MIZUsin_scene').actors.filter(a => a.id === PUSHED_ALONG).map(a => [a.params & 0x3f, (a.params >> 8) & 0x3f]);
+        expect(track).toEqual([[...PIT_BLOCK_MOVED]]);
+    });
+});

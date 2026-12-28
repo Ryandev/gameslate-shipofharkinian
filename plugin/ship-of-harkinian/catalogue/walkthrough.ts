@@ -1,6 +1,8 @@
 import type { Condition, Walkthrough } from '@gameslate/sdk';
 import { closedByTheirEnds } from '../../zelda/chapter-ends.js';
 import { ootEventChkInf, ootInfTable, ootSwitchSetBy } from '../../zelda/live.js';
+import { FIRE_TEMPLE_STEPS } from './dungeon-steps/fire-temple.js';
+import { WATER_TEMPLE_STEPS } from './dungeon-steps/water-temple.js';
 import { AT_THE_COLLAPSE, beenInside, bossMet, GANON_BEATEN, GREAT_FAIRY_MET, SAGES_AWAKE, TIME_SKIPPED } from './reveals.js';
 
 /* the dungeons each of an adult's chapters goes through, by scene */
@@ -43,7 +45,7 @@ const FIRE_ARROW_TRIALS = ['forest', 'spirit', 'shadow'].map(t => ({ flag: `${t}
 const TRIALS = ['forest', 'water', 'spirit', 'shadow', 'fire', 'light'].map(t => ({ flag: `${t}_trial_clear` }));
 
 /*
- * The story in chapters: enough to get unstuck, not a full route. Our own words, cut from the
+ * The story in chapters: enough to get unstuck, and room by room in the dungeons of dungeon-steps/. Our own words, cut from the
  * master in the git-ignored private/oot/master.md and checked with `gameslate-plugin overlap`.
  * A step's pin is a chest pin, `chest_<flag>` on that scene's map: the flag is SoH's own location
  * table's (location_list.cpp) for the vanilla chest. Every step has a `done` (OOT-177): what the save doesn't
@@ -414,22 +416,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     locationId: 'death_mountain_crater',
                     pinId: 'ex_3',
                 },
-                {
-                    id: 'megaton_hammer',
-                    title: 'Free the Gorons, find the Megaton Hammer',
-                    text: 'Gorons are locked in cells all over; each one freed opens something. The hammer is high up past a fire dancer, and it breaks the floor down to the boss.',
-                    done: { has: 'megaton_hammer' },
-                    pinId: 'chest_5',
-                },
-                {
-                    id: 'volvagia',
-                    revealWhen: bossMet('megaton_hammer'),
-                    title: 'Defeat Volvagia',
-                    text: 'When the dragon’s head rises from a lava pit, hit it with the hammer, then slash.',
-                    done: { has: 'medallion_fire' },
-                    needs: ['megaton_hammer'],
-                    pinId: 'ex_2',
-                },
+                ...FIRE_TEMPLE_STEPS,
             ],
         },
         {
@@ -459,29 +446,13 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'water_level',
                     title: 'Sink to the temple in the lake',
-                    text: 'Walk off Lake Hylia’s island in the boots: its door is on the lake’s floor.',
+                    text: 'Walk off Lake Hylia’s island in the Iron Boots: the way in is on the lake’s floor, in the last of its water. Hook the crystal over the gate to open it.',
                     done: { any: [beenInside(WATER_TEMPLE), { has: 'longshot' }] },
-                    needs: ['iron_boots', 'zora_tunic'],
+                    needs: ['iron_boots', 'zora_tunic', 'hookshot'],
                     locationId: 'lake_hylia',
                     pinId: 'ex_3',
                 },
-                {
-                    id: 'longshot',
-                    title: 'Beat your shadow, take the Longshot',
-                    text: 'Three Triforce crests set the water high, middle or low to Zelda’s Lullaby; most rooms need one level in particular. A misty room holds a dark copy of you; the Hammer or Din’s Fire land hits on it. The Longshot is beyond.',
-                    done: { has: 'longshot' },
-                    needs: ['song_lullaby'],
-                    pinId: 'chest_7',
-                },
-                {
-                    id: 'morpha',
-                    revealWhen: bossMet('longshot'),
-                    title: 'Defeat Morpha',
-                    text: 'Longshot its core out of the water, then strike it. The lake fills again after.',
-                    done: { has: 'medallion_water' },
-                    needs: ['longshot'],
-                    pinId: 'ex_2',
-                },
+                ...WATER_TEMPLE_STEPS,
             ],
         },
         {

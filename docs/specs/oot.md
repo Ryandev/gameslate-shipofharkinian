@@ -530,3 +530,7 @@
 - **OOT-190** What is used up meets a step's need only with one or more left, as MM-201: in Ship of Harkinian. On the cartridge nothing
   has shown where the counts are, so such a need reads as not tracked. The bow, the slingshot
   and the Bomb Bag are needs of their own before it, as MM-201. The Items page has no row for having some. _(the lead, 2026-12-27, after OOT-189)_
+- **OOT-196** In a dungeon the steps go room by room, in the order a player takes: which door, what to do there, where each Small Key is got
+  and spent, and in the Water Temple how high the water is as each step starts and at every change. A dungeon too long for one card is split
+  where the game itself keeps what was found: a step is over with its chests opened, a lock turned or the Boss Key held, or by what can only
+  come later. The Fire and Water Temples first. _(the maintainer, 2026-12-27, gameslate-shipofharkinian#17)_

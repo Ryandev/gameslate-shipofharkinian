@@ -1,5 +1,5 @@
 import type { Condition, GameState } from '@gameslate/sdk';
-import { FINISHED_SET, finishedBytes, OOT_INF_TABLE_SET, ROOMS_ENTERED_SET } from '../../zelda/live.js';
+import { DUNGEON_ITEMS_SET, FINISHED_SET, finishedBytes, OOT_INF_TABLE_SET, ROOMS_ENTERED_SET } from '../../zelda/live.js';
 import { saveMeeting } from '../../zelda/story-saves.js';
 import { walkthrough } from '../catalogue/walkthrough.js';
 
@@ -16,6 +16,8 @@ const everyScene = () => Array<number>(SCENES * SCENE_FLAG_BYTES).fill(0);
 export const readAndClear = () => ({
     [ROOMS_ENTERED_SET]: everyScene(),
     switches: everyScene(),
+    chests: everyScene(),
+    [DUNGEON_ITEMS_SET]: Array<number>(20).fill(0),
     eventChkInf: Array<number>(28).fill(0),
     [OOT_INF_TABLE_SET]: Array<number>(60).fill(0),
     [FINISHED_SET]: finishedBytes(false),

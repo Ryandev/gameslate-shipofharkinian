@@ -1,6 +1,6 @@
 import { createEvaluationContext, findNextStep, getStepStatus, walkthroughReach, type Condition, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
-import { FINISHED_SET, OOT_INF_TABLE_SET, ootEventChkInf, ootInfTable, ootSwitchSetBy, ROOMS_ENTERED_SET } from '../zelda/live.js';
+import { FINISHED_SET, OOT_BOSS_KEY_BIT, OOT_INF_TABLE_SET, ootChestCollectedBy, ootDungeonItemHeld, ootEventChkInf, ootInfTable, ootSwitchSetBy, ROOMS_ENTERED_SET } from '../zelda/live.js';
 import { walkthrough } from './catalogue/walkthrough.js';
 import { saveMeeting } from '../zelda/story-saves.js';
 import { readAndClear, saveBefore } from './fixtures/story.js';
@@ -77,6 +77,21 @@ const LOST: Array<[step: string, lost: Mark, by: string, also: Mark[]]> = [
     ['zora_waterfall', WATERFALL, 'feed_jabu', []],
     ['king_zora', { flag: 'king_zora_moved' }, 'boomerang', []],
     ['feed_jabu', FISH, 'barinade', []],
+    ['fire_ground_keys', ootChestCollectedBy(4, 1), 'fire_boulder_keys', [ootSwitchSetBy(4, 24)]],
+    ['fire_boulder_keys', ootChestCollectedBy(4, 8), 'fire_high_keys', [ootSwitchSetBy(4, 26)]],
+    ['fire_high_keys', ootChestCollectedBy(4, 11), 'megaton_hammer', []],
+    ['fire_maze', ootSwitchSetBy(4, 25), 'fire_last_goron', []],
+    ['fire_last_goron', ootChestCollectedBy(4, 9), 'volvagia', []],
+    ['fire_pillar', ootSwitchSetBy(4, 14), 'volvagia', []],
+    ['fire_boss_key', ootDungeonItemHeld(4, OOT_BOSS_KEY_BIT), 'iron_boots', []],
+    ['water_low_key', ootChestCollectedBy(5, 1), 'water_river_key', []],
+    ['water_dragon_key', ootChestCollectedBy(5, 10), 'water_river_key', []],
+    ['water_middle_keys', ootChestCollectedBy(5, 6), 'water_river_key', []],
+    ['water_high', ootSwitchSetBy(5, 11), 'longshot', [ootSwitchSetBy(5, 10)]],
+    ['water_high', ootSwitchSetBy(5, 11), 'water_boss_key', []],
+    ['water_river_key', ootChestCollectedBy(5, 3), 'morpha', []],
+    ['water_gate_key', ootChestCollectedBy(5, 8), 'morpha', []],
+    ['water_boss_key', ootDungeonItemHeld(5, OOT_BOSS_KEY_BIT), 'nocturne', []],
     ['magic_meter', { flag: 'magic_acquired' }, 'hover_boots', []],
     ['rainbow_bridge', ootEventChkInf(0x4d), 'water_trial', []],
     ['forest_trial', { flag: 'forest_trial_clear' }, 'tower', []],

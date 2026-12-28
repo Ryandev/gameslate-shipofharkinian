@@ -30,18 +30,23 @@ interface Kept {
     events?: readonly number[];
     infos?: readonly number[];
     switches?: ReadonlyArray<readonly [number, number]>;
+    chests?: ReadonlyArray<readonly [number, number]>;
+    /** the dungeon whose Boss Key is held */
+    bossKey?: number;
     scene?: number;
     finished?: boolean;
     more?: Partial<SohRawSnapshot>;
 }
 /* a plain child's file with only these set; everything else read, and clear */
-const file = ({ events, infos, switches, scene = 0x55, finished, more }: Kept): GameState =>
+const file = ({ events, infos, switches, chests, bossKey, scene = 0x55, finished, more }: Kept): GameState =>
     decodeSohSnapshot({
         ...sohSnapshot(),
         eventChkInf: u16s(14, events),
         infTable: u16s(30, infos),
         sceneSwitch: perScene(switches),
         sceneClear: perScene(),
+        sceneChest: perScene(chests),
+        dungeonItems: Array.from({ length: 20 }, (_, s) => (s === bossKey ? 1 : 0)),
         roomsEntered: perScene(),
         sceneNum: scene,
         ganonsTowerItems: 0,
@@ -65,7 +70,7 @@ describe('OOT-177: every step is ticked by something', () => {
     });
 });
 
-const [DEKU_TREE, DODONGOS_CAVERN] = [0x00, 0x01];
+const [DEKU_TREE, DODONGOS_CAVERN, FIRE_TEMPLE, WATER_TEMPLE] = [0x00, 0x01, 0x04, 0x05];
 describe('OOT-177: the step ticks as it is done, and not on what comes just before', () => {
     it.each<[string, Kept, Kept, string]>([
         /* the ground floor's web is 5; those of the basement are 6 to 9 */
@@ -77,6 +82,24 @@ describe('OOT-177: the step ticks as it is done, and not on what comes just befo
         ['zora_waterfall', { events: [0x38, 0xa5] }, { events: [0x39] }, 'the waterfall'],
         ['feed_jabu', { events: [0x39, 0x33] }, { events: [0x3a] }, 'the fish'],
         ['rainbow_bridge', { events: [0x4e] }, { events: [0x4d] }, 'the bridge'],
+        /* OOT-196: a dungeon's step rests on every chest it sends the player to, or on what can only come after them */
+        ['fire_ground_keys', { chests: [[FIRE_TEMPLE, 1], [FIRE_TEMPLE, 4], [WATER_TEMPLE, 2]] }, { chests: [[FIRE_TEMPLE, 1], [FIRE_TEMPLE, 4], [FIRE_TEMPLE, 2]] }, 'three keys'],
+        ['fire_ground_keys', { switches: [[FIRE_TEMPLE, 30]] }, { switches: [[FIRE_TEMPLE, 24]] }, 'the lock at the top of the ride, not the one before it'],
+        ['fire_boulder_keys', { chests: [[FIRE_TEMPLE, 8]] }, { chests: [[FIRE_TEMPLE, 8], [FIRE_TEMPLE, 3]] }, 'two keys'],
+        ['fire_boulder_keys', { switches: [[FIRE_TEMPLE, 27]] }, { switches: [[FIRE_TEMPLE, 26]] }, 'the second lock they open'],
+        ['fire_high_keys', { chests: [[FIRE_TEMPLE, 11]] }, { chests: [[FIRE_TEMPLE, 11], [FIRE_TEMPLE, 6]] }, 'two keys'],
+        ['fire_maze', { switches: [[FIRE_TEMPLE, 31]] }, { switches: [[FIRE_TEMPLE, 25]] }, 'the block in the middle'],
+        ['fire_last_goron', { chests: [[FIRE_TEMPLE, 11]] }, { chests: [[FIRE_TEMPLE, 9]] }, 'the key'],
+        ['fire_pillar', { switches: [[FIRE_TEMPLE, 16]] }, { switches: [[FIRE_TEMPLE, 14]] }, 'the pillar down, not the block above it'],
+        ['fire_pillar', { bossKey: WATER_TEMPLE }, { bossKey: FIRE_TEMPLE }, 'the Boss Key'],
+        ['fire_boss_key', { bossKey: WATER_TEMPLE }, { bossKey: FIRE_TEMPLE }, 'this temple’s own'],
+        ['water_low_key', { chests: [[FIRE_TEMPLE, 1]] }, { chests: [[WATER_TEMPLE, 1]] }, 'the key'],
+        ['water_dragon_key', { chests: [[WATER_TEMPLE, 1]] }, { chests: [[WATER_TEMPLE, 10]] }, 'the key'],
+        ['water_middle_keys', { chests: [[WATER_TEMPLE, 6]] }, { chests: [[WATER_TEMPLE, 6], [WATER_TEMPLE, 0]] }, 'two keys'],
+        ['water_high', { switches: [[WATER_TEMPLE, 21]] }, { switches: [[WATER_TEMPLE, 11]] }, 'the block pulled, not the lock'],
+        ['water_river_key', { chests: [[WATER_TEMPLE, 10]] }, { chests: [[WATER_TEMPLE, 3]] }, 'the key'],
+        ['water_gate_key', { chests: [[WATER_TEMPLE, 3]] }, { chests: [[WATER_TEMPLE, 8]] }, 'the key'],
+        ['water_boss_key', { bossKey: FIRE_TEMPLE }, { bossKey: WATER_TEMPLE }, 'this temple’s own'],
         ['ganondorf', { scene: 0x19, events: [0x78] }, { scene: 0x1a }, 'his room, then the tower outside'],
         ['escape', { scene: 0x0f }, { scene: 0x4f }, 'the castle, then the ruins beyond'],
         ['ganon', { scene: 0x4f }, { finished: true, more: { ganonsTowerItems: 1 } }, 'the last fight'],
