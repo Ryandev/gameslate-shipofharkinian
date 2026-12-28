@@ -3,7 +3,8 @@ import type { TwoShipRawSnapshot } from '../decode.js';
 /*
  * What the Song of Time leaves of what the walkthrough reads in a hand-made save:
  * Sram_SaveEndOfCycle in zeldaret/mm's z_sram_NES.c (c632c7af). Every place's count goes to 0 (but the
- * Pictograph Box's), and the place stays. Bottles and trade items, which it also empties, stay: no step reads them. The week events it keeps are `sPersistentCycleWeekEventRegs`, one mask a byte; a
+ * Pictograph Box's), and the place stays. Hot spring water goes, bottles being emptied; what else it takes from the bottles and the trade items
+ * stays here: no step reads it. The week events it keeps are `sPersistentCycleWeekEventRegs`, one mask a byte; a
  * byte not listed is cleared whole.
  */
 const KEPT_WEEK_EVENTS: Readonly<Record<number, number>> = {
@@ -60,6 +61,8 @@ const KEPT_WEEK_EVENTS: Readonly<Record<number, number>> = {
 };
 const BOSS_KEY = 0x01;
 const SOUTH_CLOCK_TOWN = 0x6f;
+const HOT_SPRING_WATER = 0x20;
+const EMPTY_BOTTLE = 0x12;
 
 export const afterSongOfTime = (snap: TwoShipRawSnapshot): TwoShipRawSnapshot => ({
     ...snap,
@@ -70,6 +73,7 @@ export const afterSongOfTime = (snap: TwoShipRawSnapshot): TwoShipRawSnapshot =>
     sceneId: SOUTH_CLOCK_TOWN,
     roomId: 0,
     rupees: 0,
+    ...(snap.invItems ? { invItems: snap.invItems.map(i => (i === HOT_SPRING_WATER ? EMPTY_BOTTLE : i)) } : {}),
     ...(snap.ammo ? { ammo: snap.ammo.map(() => 0) } : {}),
     smallKeys: 0,
     strayFairies: 0,

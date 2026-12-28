@@ -18,12 +18,15 @@ export function itemsGiven(done: Condition | undefined): string[] {
 /** Everyday words for a thing ("a keg"), beside its name in the catalogue. */
 export type Words = ReadonlyArray<readonly [RegExp, string]>;
 
-const plain = (text: string) => text.replaceAll('’', "'");
+/* names count in small letters too: "hot spring water" told in passing hid an errand no step sent anybody on (MM-209) */
+const plain = (text: string) => text.replaceAll('’', "'").toLowerCase();
 
 export function itemsNamed(text: string, items: readonly CatalogueItem[], words: Words): string[] {
     const line = plain(text);
-    const byLabel = items.filter(i => line.includes(plain(i.label))).map(i => i.id);
-    return [...new Set([...byLabel, ...words.filter(([word]) => word.test(line)).map(([, id]) => id)])];
+    const labels = items.map(i => ({ id: i.id, label: plain(i.label) })).filter(i => line.includes(i.label));
+    /* "Hot Spring Water" says nothing of "Spring Water" */
+    const byLabel = labels.filter(i => !labels.some(o => o.id !== i.id && o.label.includes(i.label) && !line.replaceAll(o.label, '').includes(i.label))).map(i => i.id);
+    return [...new Set([...byLabel, ...words.filter(([word]) => word.test(text.replaceAll('’', "'"))).map(([, id]) => id)])];
 }
 
 export interface Reasons {

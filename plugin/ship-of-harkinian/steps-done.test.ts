@@ -73,7 +73,7 @@ describe('OOT-177: every step is ticked by something', () => {
 
 const [DEKU_TREE, DODONGOS_CAVERN, JABU_JABU, FOREST_TEMPLE] = [0x00, 0x01, 0x02, 0x03];
 const [FIRE_TEMPLE, WATER_TEMPLE, SPIRIT_TEMPLE, SHADOW_TEMPLE] = [0x04, 0x05, 0x06, 0x07];
-describe('OOT-177: the step ticks as it is done, and not on what comes just before', () => {
+describe('OOT-177, OOT-205: the step ticks as it is done, and not on what comes just before', () => {
     it.each<[string, Kept, Kept, string]>([
         /* the ground floor's web is 5; those of the basement are 6 to 9 */
         ['web_drop', { switches: [[DEKU_TREE, 6], [DODONGOS_CAVERN, 5]] }, { switches: [[DEKU_TREE, 5]] }, 'the big web'],
@@ -83,6 +83,8 @@ describe('OOT-177: the step ticks as it is done, and not on what comes just befo
         ['skull_eyes', { switches: [[DODONGOS_CAVERN, 0x19], [DEKU_TREE, 0x1a]] }, { switches: [[DODONGOS_CAVERN, 0x1a]] }, 'both eyes'],
         ['zora_waterfall', { events: [0x38, 0xa5] }, { events: [0x39] }, 'the waterfall'],
         ['feed_jabu', { events: [0x39, 0x33] }, { events: [0x3a] }, 'the fish'],
+        /* OOT-205: the song is learnt as the ocarina is caught, before it is played */
+        ['door_of_time', { events: [0x4a], more: { questItems: 1 << 16 } }, { events: [0x4b] }, 'the door, not the song'],
         ['rainbow_bridge', { events: [0x4e] }, { events: [0x4d] }, 'the bridge'],
         /* OOT-196: a dungeon's step rests on every chest it sends the player to, or on what can only come after them */
         ['fire_ground_keys', { chests: [[FIRE_TEMPLE, 1], [FIRE_TEMPLE, 4], [WATER_TEMPLE, 2]] }, { chests: [[FIRE_TEMPLE, 1], [FIRE_TEMPLE, 4], [FIRE_TEMPLE, 2]] }, 'three keys'],

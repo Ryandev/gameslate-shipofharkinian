@@ -505,3 +505,8 @@
   never names him; one to a part of a map (Kafei's Hideout); one of several ways in (Stock Pot Inn (Upstairs)). Two places that share
   one card keep names of their own (Dampé's House, Throne Room of Ikana). _(the lead, 2026-12-28, from a play test: "Ghost Hut" opened "Spirit House")_
 - **MM-208** As OOT-204: the grottos' way out leads back by a tap to the map the player tapped in from. _(with OOT-204, 2026-12-28)_
+- **MM-209** A thing to fetch for a later step is a step of its own, open until it is held, and the step that uses it lists it as missing until then: the hot
+  spring water has "Bottle hot water at the Goron's grave", between the child and his frozen father, saying which grave, how to get up to it, that it takes a
+  Goron and an empty bottle, and that the water is cold after a minute. It stands after the child, not straight after the mask, because of that minute. It
+  comes back if the water cools, and never once the song is begun. A step ticked by walking in asks for nothing more there: the next one does.
+  _(the maintainer, 2026-12-28, from a play: "I got stuck figuring out where the hot spring water was under the grave, no hint in game or mabel")_

@@ -28,6 +28,7 @@ const LETTER_SHOWN = ootInfTable(0x76); // the guard has read it (z_en_heishi2.c
 const WATERFALL_SUNG_OPEN = ootEventChkInf(0x39); // the lullaby at the waterfall (z_en_okarina_tag.c:249)
 const DOMAIN_ENTERED = ootEventChkInf(0xa4); // by the river's door, its scene skipped or not (z_demo.c:65, 2201)
 const JABU_FED = ootEventChkInf(0x3a); // z_en_jj.c:225
+const DOOR_OF_TIME_OPEN = ootEventChkInf(0x4b); // z_demo_kankyo.c:417, or timesaver_hook_handlers.cpp:675; the song itself comes with the ocarina
 const BRIDGE_BUILT = ootEventChkInf(0x4d); // z_bg_gjyo_bridge.c:106
 
 /*
@@ -79,7 +80,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'show_mido',
                     title: 'Show Mido you’re ready',
-                    text: 'With sword and shield equipped, talk to him where he blocks the path to the Great Deku Tree. Keep the Deku Sticks the withered plants drop on the way.',
+                    text: 'With sword and shield equipped, talk to him where he blocks the path to the Great Deku Tree.',
                     done: TREE_OPEN,
                     needs: ['kokiri_sword', 'deku_shield'],
                     pinId: 'act_r0_17',
@@ -94,7 +95,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'slingshot',
                     title: 'Climb to the Fairy Slingshot',
-                    text: 'Climb the central hall and follow the ledge to the second-level door. Bounce the scrub’s nuts back with your shield, then jump across by the platform in the middle (or drop down and climb the vines) to the chest. The platform crumbles under you, so don’t stop on it.',
+                    text: 'Climb the central hall and follow the ledge to the second-level door. Bounce the scrub’s nuts back with your shield, then jump across by the platform in the middle (or drop down and climb the vines) to the chest. The platform crumbles under you, so don’t stop on it. You need a Deku Stick further down: the withered plants on the path outside drop them.',
                     done: { has: 'slingshot' },
                     pinId: 'chest_1',
                 },
@@ -290,8 +291,8 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     id: 'door_of_time',
                     title: 'Open the Door of Time',
                     text: 'In the Temple of Time, play the Song of Time at the altar. The door behind it opens.',
-                    done: { any: [{ has: 'song_time' }, { has: 'master_sword' }] },
-                    needs: ['ocarina_time', 'kokiri_emerald', 'goron_ruby', 'zora_sapphire'],
+                    done: any(DOOR_OF_TIME_OPEN, { has: 'master_sword' }),
+                    needs: ['ocarina_time', 'song_time', 'kokiri_emerald', 'goron_ruby', 'zora_sapphire'],
                     locationId: 'temple_of_time_exterior',
                     pinId: 'ex_2',
                 },
@@ -380,7 +381,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'zora_tunic',
                     title: 'Thaw King Zora',
-                    text: 'Pour Blue Fire on his ice and he gives you the Zora Tunic, for breathing underwater.',
+                    text: 'Pour Blue Fire on his ice and he gives you the Zora Tunic, for breathing underwater. None left? The blue flames in the Ice Cavern fill a bottle again.',
                     done: any({ has: 'zora_tunic' }, { has: 'longshot' }),
                     locationId: 'zoras_domain',
                     pinId: 'act_r0_1',

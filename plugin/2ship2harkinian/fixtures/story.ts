@@ -173,6 +173,12 @@ export const ROWS: Row[] = [
         kind: 'kept',
         on: [week(24, 0x80), quest('song_lullaby_intro'), quest('song_goron_lullaby')],
     },
+    {
+        id: 'hot_spring_water',
+        kind: 'cycle',
+        on: [item('hot_spring_water')],
+        later: [item('fire_arrows'), quest('song_lullaby_intro'), quest('song_goron_lullaby')],
+    },
     { id: 'frozen_elder', kind: 'kept', on: [quest('song_lullaby_intro'), quest('song_goron_lullaby')] },
     { id: 'goron_lullaby', kind: 'kept', on: [quest('song_goron_lullaby')] },
     { id: 'sleeping_giant', kind: 'cycle', on: [week(30, 0x01)], later: [goht] },

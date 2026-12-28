@@ -220,6 +220,42 @@ describe('MM-135: what stands somewhere else by the day is on the Map only where
     });
 });
 
+describe('MM-209: an errand is a step of its own, open until the thing is in hand', () => {
+    const heard = saveBefore('hot_spring_water');
+    const water = item('hot_spring_water');
+    const missing = (save: Save) => (stepOf('frozen_elder').needs ?? []).filter(id => !stateOf(save).inventory?.includes(id));
+
+    it('with the Goron Mask won and the child heard, Next is the water under the grave', () => {
+        expect(stateOf(heard).inventory).toContain('goron_mask');
+        expect(nextOf(stateOf(heard))).toBe('hot_spring_water');
+        expect(missing(heard)).toEqual(['hot_spring_water']);
+    });
+
+    it('with it in the bottle Next is the elder; gone cold, it is the grave again', () => {
+        expect(nextOf(stateOf(merge(heard, water)))).toBe('frozen_elder');
+        expect(missing(merge(heard, water))).toEqual([]);
+        expect(nextOf(stateOf(merge(heard, item('spring_water'))))).toBe('hot_spring_water');
+    });
+
+    it('never comes back once the elder has taught his song, in a later cycle too', () => {
+        const taught = merge(heard, item('bottle'), { quest: ['song_lullaby_intro'] });
+        expect([stateOf(taught), stateAfterSong(taught)].map(nextOf)).toEqual(['goron_lullaby', 'goron_lullaby']);
+    });
+
+    it('says which grave, the way up, the Goron, the empty bottle and the minute, on the Map there', () => {
+        const step = stepOf('hot_spring_water');
+        expect([step.locationId, step.pinId]).toEqual(['goron_graveyard', 'act_r0_4']);
+        expect(['Mountain Village', 'ladder', 'Goron Graveyard', 'as a Goron', 'empty bottle', 'the witch’s potion', 'a minute'].filter(w => !step.text.includes(w))).toEqual([]);
+    });
+
+    it('a step ticked by walking in asks for nothing there: the next one does', () => {
+        const byArrival = allSteps.filter(s => s.step.id.startsWith('enter_')).map(s => s.step);
+        expect(byArrival.map(s => s.id)).toEqual(['enter_swamp', 'enter_mountains', 'enter_coast']);
+        expect(byArrival.filter(s => /Owl Statue/.test(s.text)).map(s => s.id)).toEqual([]);
+        expect(['find_koume', 'lens_of_truth'].filter(id => !stepOf(id).text.includes('Strike the Owl Statue'))).toEqual([]);
+    });
+});
+
 describe('MM-41: a step that is left after the Song of Time asks for no work twice', () => {
     it('goes back into the castle by its front gate, not through the well', () =>
         expect(stepOf('elegy').text).toMatch(/front gate.*floor switch.*sun block/));
@@ -256,7 +292,7 @@ describe('MM-43: a step points at the Map and lists its needs', () => {
 
     it('needs nothing the player could not have by then', () => {
         /* each step's needs are won in an earlier step, come with the game, or are bought */
-        const BOUGHT = ['moons_tear', 'deku_stick', 'powder_keg', 'magic_beans', 'deku_nut']; // where, in step-needs.test.ts
+        const BOUGHT = ['moons_tear', 'deku_stick', 'powder_keg', 'magic_beans', 'deku_nut', 'pictograph_box']; // where, in step-needs.test.ts
         const START = ['kokiri_sword', 'deku_mask', 'boss_key', 'song_oath', ...BOUGHT];
         const won = new Set(START);
         for (const { step } of allSteps) {

@@ -559,3 +559,5 @@
   _(the lead, 2026-12-28, from a play test: seventeen doors read "Exit to the next part" on a three-minute clock)_
 - **OOT-204** "Exit (back the way you came)", in the shops two towns share, the fairy fountains and the grottos, leads back by a tap to the map the player
   tapped in from (the core's MAP-553); Link's own way in isn't known, so with no such tap it opens its card. _(the lead, 2026-12-28, from a play test)_
+- **OOT-205** "Open the Door of Time" is done when the door is open, not when its song is learnt: the song comes with the ocarina, before it is played at the altar.
+  _(with MM-209, 2026-12-28)_

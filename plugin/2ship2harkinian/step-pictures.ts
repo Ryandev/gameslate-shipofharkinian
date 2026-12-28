@@ -35,6 +35,7 @@ export const STEP_PICTURES: Readonly<Record<string, readonly StepPicture[]>> = {
     lens_of_truth: [{ actor: 'kaepora_gaebora' }],
     goron_mask: [{ actor: 'darmanis_ghost' }],
     crying_child: [{ actor: 'goron_elders_son' }],
+    hot_spring_water: [{ item: 'hot_spring_water' }],
     frozen_elder: [{ actor: 'goron_elder' }],
     goron_lullaby: [{ item: 'song_goron_lullaby' }],
     sleeping_giant: [{ actor: 'biggoron' }],

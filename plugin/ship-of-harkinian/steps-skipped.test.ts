@@ -76,6 +76,7 @@ const LOST: Array<[step: string, lost: Mark, by: string, also: Mark[]]> = [
     ['jabu_tentacles', ootSwitchSetBy(2, 10), 'barinade', []],
     ['jabu_octorok', room(2, 4), 'barinade', []],
     ['jabu_last_switch', ootEventChkInf(0x76), 'ocarina_of_time', []],
+    ['door_of_time', ootEventChkInf(0x4b), 'hookshot', []],
     ['forest_first_keys', ootChestCollectedBy(3, 3), 'fairy_bow', []],
     ['forest_blocks', ootSwitchSetBy(3, 2), 'forest_sisters', []],
     ['forest_sisters', ootChestCollectedBy(3, 13), 'forest_twist', [ootSwitchSetBy(3, 0)]],
@@ -133,7 +134,7 @@ const LOST: Array<[step: string, lost: Mark, by: string, also: Mark[]]> = [
 ];
 
 /* a step resting on what Link carries needs no row: no setting takes a thing away */
-const ALSO_BY_HAND = ['fairy_ocarina', 'malon_egg', 'silver_scale', 'rutos_letter', 'ocarina_of_time', 'door_of_time', 'water_level', 'fire_arrows'];
+const ALSO_BY_HAND = ['fairy_ocarina', 'malon_egg', 'silver_scale', 'rutos_letter', 'ocarina_of_time', 'water_level', 'fire_arrows'];
 const restsOnAFlag = (c: Condition | undefined): boolean =>
     !!c && ('any' in c ? c.any.some(restsOnAFlag) : 'all' in c ? c.all.some(restsOnAFlag) : 'flag' in c || 'bit' in c);
 

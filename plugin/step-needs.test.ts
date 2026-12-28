@@ -32,7 +32,7 @@ const MM_WORDS: Words = [
 ];
 const OOT_WORDS: Words = [...WORDS, [/\b([Aa]rrows?|[Bb]ow)\b/, 'fairy_bow'], [/\bmagic\b/, 'magic']];
 
-const USED_UP = ['bombs', 'bombchu', 'deku_stick', 'deku_nut', 'magic_beans', 'powder_keg', 'blue_fire'];
+const USED_UP = ['bombs', 'bombchu', 'deku_stick', 'deku_nut', 'magic_beans', 'powder_keg', 'blue_fire', 'hot_spring_water'];
 
 /* no save says which bottles are empty, so none is ever in a need: the witch’s potion comes in one everybody keeps */
 const BOTTLE = 'the witch’s potion in the swamp comes in one, kept for good';
@@ -47,6 +47,7 @@ const MM: Reasons = {
         powder_keg: 'the step before, and the Bomb Shop after a Song of Time',
         magic_beans: 'the step’s words say who sells them',
         deku_nut: 'the Trading Post',
+        pictograph_box: 'Koume, once healed, at the boat hut',
         song_oath: 'the first boss’s Giant',
     },
     named: {
@@ -54,25 +55,32 @@ const MM: Reasons = {
         'enter_swamp: song_time': 'learnt on the roof, and handy only',
         'koume_potion: bottle': 'given by it',
         'save_koume: bottle': BOTTLE,
+        'monkeys_song: spring_water': 'the pool there fills the bottle',
         'monkeys_song: bottle': BOTTLE,
         'monkeys_song: magic_beans': 'got on the way there, the first one free',
+        'woodfall_boss_key: boss_key': 'given by it',
         'woodfall_boss_fight: deku_nut': 'the other way to stun him',
         'bomb_bag: rupees': 'its price, and no item',
-        'goron_mask: bottle': BOTTLE,
+        'hot_spring_water: bottle': BOTTLE,
+        'snowhead_boss_key: boss_key': 'given by it',
         'powder_keg: powder_keg': 'given by it',
         'fortress_eggs: bottle': BOTTLE,
+        'pinnacle_eggs: seahorse': 'given there, for the picture',
         'pinnacle_eggs: bottle': BOTTLE,
         'eggs_to_lab: bottle': BOTTLE,
+        'great_bay_boss_key: boss_key': 'given by it',
         'garos_mask: rupees': 'the race’s price, and no item',
         'mirror_shield: bottle': BOTTLE,
         'elegy: song_time': 'what may have come before',
+        'stone_tower_boss_key: boss_key': 'given by it',
     },
 };
 const OOT: Reasons = {
     start: [],
     usedUp: USED_UP,
     onTheWay: {
-        deku_stick: 'the withered plants by Mido, as his step says',
+        deku_stick: 'the withered plants on the way to the tree, as the step at the Slingshot says',
+        song_time: 'learnt as the ocarina is caught',
         cucco_child: 'the egg of the step before, by morning',
         zeldas_letter: 'Zelda, in the garden',
         bombs: 'what cut grass, pots and rocks leave, once the bag is held',
@@ -86,7 +94,7 @@ const OOT: Reasons = {
     },
     named: {
         'deku_shield: rupees': 'its price, and no item',
-        'show_mido: deku_stick': 'picked up there, for the tree',
+        'slingshot: deku_stick': 'for further down, and told here while the way back is short',
         'silver_scale: rupees': 'the game’s price, and no item',
         'rutos_letter: bottle': 'given by it',
         'king_zora: bottle': 'given by it',
@@ -95,6 +103,7 @@ const OOT: Reasons = {
         'phantom_ganon: song_prelude': 'given after it',
         'fire_boss_key: boss_key': 'given by it',
         'iron_boots: blue_fire': 'got there',
+        'zora_tunic: bottle': 'Ruto’s letter came in it, kept for good',
         'longshot: dins_fire': 'handy only: the Hammer does it, which every player has',
         'water_boss_key: boss_key': 'given by it',
         'magic_meter: magic': 'given by it',
@@ -102,10 +111,12 @@ const OOT: Reasons = {
         'shadow_boss_key: boss_key': 'given by it',
         'spirit_sun_key: bombchu': 'a chest there has them',
         'spirit_boss_key: boss_key': 'given by it',
+        'rainbow_bridge: bottle': 'handy only: what a fairy or a potion goes in',
         'rainbow_bridge: magic': 'what a potion fills',
         'water_trial: blue_fire': 'got there',
         'spirit_trial: bombchu': 'a chest in the trial has them',
         'shadow_trial: golden_gauntlets': 'given by it',
+        'tower: boss_key': 'given by it',
         'ganon: biggoron_sword': 'the other way is the Hammer, which every player has',
     },
 };
@@ -117,9 +128,12 @@ const MM_REALLY: Readonly<Record<string, readonly string[]>> = {
     woodfall_bow: ['deku_mask', 'deku_stick'],
     enter_mountains: ['heros_bow', 'bombs'],
     goron_mask: ['lens_of_truth', 'song_healing'],
+    hot_spring_water: ['goron_mask', 'lens_of_truth'],
+    frozen_elder: ['goron_mask', 'hot_spring_water'],
     snowhead_fire: ['goron_mask', 'bombs'],
     eponas_song: ['goron_mask', 'powder_keg'],
     fortress_eggs: ['zora_mask', 'hookshot'],
+    pinnacle_eggs: ['zora_mask', 'pictograph_box'],
     mirror_shield: ['gibdo_mask', 'magic_beans', 'deku_nut', 'bombs', 'fire_arrows'],
     elegy: ['mirror_shield', 'fire_arrows', 'powder_keg', 'goron_mask'],
     light_arrows: ['song_elegy', 'mirror_shield', 'bombs', 'goron_mask', 'zora_mask', 'deku_mask'],
@@ -214,6 +228,7 @@ describe('OOT-189, MM-200: the words it looks for', () => {
         ['Pick the Bomb Flower', []],
         ['Set the keg down as a Goron', ['powder_keg', 'goron_mask']],
         ['Show the scrub the Moon’s Tear', ['moons_tear']],
+        ['Pour hot spring water on the ice', ['hot_spring_water']],
         ['A Fire Arrow melts it', ['heros_bow']],
     ])('%s', (text, items) => expect(itemsNamed(text, mmCatalogue.items, MM_WORDS)).toEqual(items));
 });

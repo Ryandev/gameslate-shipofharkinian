@@ -219,16 +219,15 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'enter_swamp',
                     title: 'Go south to the swamp',
-                    text: 'Follow the path south from Clock Town across Termina Field to the Southern Swamp, and strike the Owl Statue there with your sword. Short of time? The Song of Time’s notes in reverse make the clock run slower until you next go back.',
+                    text: 'Follow the path south from Clock Town across Termina Field to the Southern Swamp. Short of time? The Song of Time’s notes in reverse make the clock run slower until you next go back.',
                     done: { any: [ENTERED_SWAMP, ...SWAMP_KNOWN] },
-                    needs: ['kokiri_sword'],
                     pinId: 'ex_2',
                     locationId: 'termina_field',
                 },
                 {
                     id: 'find_koume',
                     title: 'Find the missing boat guide',
-                    text: 'The boat hut is empty. Visit the potion shop deeper in the swamp, then enter the Woods of Mystery beside it and follow the monkey from glade to glade: she lies hurt on the ground. Talk to her.',
+                    text: 'Strike the Owl Statue here with your sword, to be able to come back to it. The boat hut is empty. Visit the potion shop deeper in the swamp, then enter the Woods of Mystery beside it and follow the monkey from glade to glade: she lies hurt on the ground. Talk to her.',
                     done: thisCycle(any(KOUME_FOUND, KOUME_POTION, KOUME_SAVED, PALACE_REACHED), SONATA, ODOLWA),
                     locationId: 'southern_swamp',
                     pinId: 'ex_8',
@@ -349,7 +348,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'enter_mountains',
                     title: 'Break through the ice',
-                    text: 'Leave town by the north gate. Shoot down the icicle that hangs over the ice blocks on the northern path, then bomb the big snowballs in the pass beyond. Strike the Owl Statue in the village. If you have turned back time, your Bomb Bag is empty: the Bomb Shop sells more.',
+                    text: 'Leave town by the north gate. Shoot down the icicle that hangs over the ice blocks on the northern path, then bomb the big snowballs in the pass beyond. If you have turned back time, your Bomb Bag is empty: the Bomb Shop sells more.',
                     done: { any: [ENTERED_MOUNTAIN_VILLAGE, ...MOUNTAINS_KNOWN] },
                     needs: ['heros_bow', 'bombs'],
                     pinId: 'ex_4',
@@ -358,7 +357,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'lens_of_truth',
                     title: 'Cross where only feathers show',
-                    text: 'Take the path right of the smithy to Goron Village. The owl there flies out over the drop, and each feather it leaves marks a step you can’t see. Follow them to the cave on the far side and open its chest.',
+                    text: 'Strike the Owl Statue in Mountain Village, then take the path right of the smithy to Goron Village. The owl there flies out over the drop, and each feather it leaves marks a step you can’t see. Follow them to the cave on the far side and open its chest.',
                     done: has('lens_of_truth'),
                     locationId: 'goron_village',
                     pinId: 'ex_4',
@@ -366,7 +365,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                 {
                     id: 'goron_mask',
                     title: 'Lay the Goron ghost to rest',
-                    text: 'Look through the Lens of Truth outside the cave to see the ghost, and follow it back to Mountain Village. Over the icy pool the Lens shows a ladder up the cliff. Play the ghost your healing song in the grave up there. Then pull the gravestone as a Goron and bottle the hot spring water beneath.',
+                    text: 'Look through the Lens of Truth outside the cave to see the ghost, and follow it back to Mountain Village. Over the icy pool the Lens shows a ladder up the cliff. Play the ghost your healing song in the grave up there: his spirit becomes a mask.',
                     done: has('goron_mask'),
                     locationId: 'goron_graveyard',
                     needs: ['lens_of_truth', 'song_healing'],
@@ -382,12 +381,23 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     pinId: 'act_r0_21',
                 },
                 {
+                    /* after the child, whom the elder asks about before he teaches anything: the water keeps for 60 seconds
+                     * of play (Interface_StartBottleTimer). Fire Arrows thaw him as well */
+                    id: 'hot_spring_water',
+                    title: 'Bottle hot water at the Goron’s grave',
+                    text: 'The child’s father is frozen, and hot water thaws him. In Mountain Village, climb the ladder over the icy pool that only the Lens shows, up to the Goron Graveyard. Pull the gravestone back as a Goron, step into the spring under it and dip an empty bottle: the one the witch’s potion came in will do. It is cold after a minute of play, so go straight on to him. He is closest on the Third Day, in Mountain Village itself.',
+                    done: thisCycle(has('hot_spring_water'), has('fire_arrows'), { flag: 'lullaby_begun' }, has('song_goron_lullaby')),
+                    locationId: 'goron_graveyard',
+                    needs: ['goron_mask', 'lens_of_truth'],
+                    pinId: 'act_r0_4',
+                },
+                {
                     id: 'frozen_elder',
                     title: 'Thaw the child’s father',
-                    text: 'He is frozen in a huge snowball that moves every day: near Goron Village on the first, on the same path towards Mountain Village on the second, in Mountain Village itself on the third. Roll into it or punch it as a Goron, pour hot spring water from under the grave on the ice inside, and talk to him. He teaches you the start of a song. If you heard the child only after thawing him, talk to him again.',
+                    text: 'He is frozen in a huge snowball that moves every day: near Goron Village on the first, on the same path towards Mountain Village on the second, in Mountain Village itself on the third. Roll into it or punch it as a Goron, pour the hot spring water on the ice inside, and talk to him at once: he soon freezes again. He teaches you the start of a song. Water gone cold? The spring in the Goron Graveyard has more.',
                     done: any({ flag: 'lullaby_begun' }, has('song_goron_lullaby')),
                     locationId: 'path_to_goron_village',
-                    needs: ['goron_mask'],
+                    needs: ['goron_mask', 'hot_spring_water'],
                     pinId: 'step_frozen_elder',
                 },
                 {
@@ -516,7 +526,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     text: 'Photograph a pirate and show the picture to the fisherman on the coast: he gives you his seahorse. Let it out at Pinnacle Rock and follow it, or swim from signpost to signpost. In the pit, three of the sea snakes guard an egg each: kill them with the Zora’s electric shield.',
                     done: thisCycle(PINNACLE_EGGS_BOTTLED, EGGS_HATCHED, has('song_bossa_nova'), GYORG),
                     locationId: 'great_bay_coast',
-                    needs: ['zora_mask'],
+                    needs: ['zora_mask', 'pictograph_box'],
                     pinId: 'ex_4',
                 },
                 {
