@@ -1,15 +1,15 @@
 import { Bytes, type PlacedActor } from '@gameslate/sdk';
 import type { GameMemory } from '@gameslate/sdk/plugin';
 import { describe, expect, it } from 'vitest';
-import { enemyHealth, UNREAD, recordedHealthReader, withHealth, type HealthRule } from './enemy-health.js';
+import { enemyHealth, UNREAD, recordedHealthReader, withHealth, type HealthRule, type ObjectNotesLayout } from './enemy-health.js';
 import { fakeNotes, type FakeNote } from './fake-notes.js';
 import type { ListedActor } from './live.js';
 
-const LAYOUT = { instance: 0x2000, maximumHealthId: 0x1000 };
+const LAYOUT: ObjectNotesLayout = { instance: 0x2000, maximumHealthId: 0x1000, library: 'libstdc++' };
 const ACTOR = 0x7f00_1234_5670n;
 
-function memoryOf(notes: readonly FakeNote[], buckets?: number, blocked?: bigint) {
-    const fake = fakeNotes(LAYOUT, notes, buckets);
+function memoryOf(notes: readonly FakeNote[], buckets?: number, blocked?: bigint, layout = LAYOUT) {
+    const fake = fakeNotes(layout, notes, buckets);
     const reads: bigint[] = [];
     const memory: GameMemory = {
         buildId: null,
@@ -33,49 +33,59 @@ const CROWD: FakeNote[] = Array.from({ length: 40 }, (_, i) => ({
     value: i + 1,
 }));
 
-describe('the full health a port noted', () => {
-    it.each([1, 13, 97])('finds each actor’s own, in a map of %i buckets', buckets => {
-        const { memory } = memoryOf(CROWD, buckets);
-        const full = recordedHealthReader(memory, LAYOUT);
+describe.each<[ObjectNotesLayout['library'], number[], number]>([
+    ['libstdc++', [1, 13, 97], 0],
+    ['msvc', [2, 8, 64], 8],
+])('the full health a port built with %s noted', (library, tables, onward) => {
+    const layout = { ...LAYOUT, library };
+    /* the fewest buckets, so the longest chains, and enough of them to have several */
+    const [few = 0, table] = tables;
+    const readerOf = (notes: readonly FakeNote[], buckets?: number, blocked?: bigint) =>
+        recordedHealthReader(memoryOf(notes, buckets, blocked, layout).memory, layout);
+
+    it.each(tables)('finds each actor’s own, in a map of %i buckets', buckets => {
+        const full = readerOf(CROWD, buckets);
         expect(CROWD.map(n => full?.(n.object))).toEqual(CROWD.map(n => n.value));
     });
 
     it('is not known for an actor the port noted nothing of, nor from another kind of note', () => {
         const other: FakeNote = { object: ACTOR - 0x10n, value: 99, noteId: 3 };
-        for (const buckets of [1, 13, 97]) {
-            const full = recordedHealthReader(memoryOf([...CROWD, other], buckets).memory, LAYOUT);
+        for (const buckets of tables) {
+            const full = readerOf([...CROWD, other], buckets);
             expect(full?.(ACTOR + 1n)).toBeUndefined();
             expect(full?.(other.object)).toBeUndefined();
         }
-        expect(recordedHealthReader(memoryOf([]).memory, LAYOUT)?.(ACTOR)).toBeUndefined();
+        expect(readerOf([])?.(ACTOR)).toBeUndefined();
     });
 
     it('is a failed read, never "not known", when any address on the way can’t be read', () => {
-        const wanted = CROWD[20]?.object ?? 0n;
-        const { memory, reads } = memoryOf(CROWD, 5);
-        expect(recordedHealthReader(memory, LAYOUT)?.(wanted)).toBe(21);
-        expect(reads.length).toBeGreaterThan(5);
-        for (const blocked of reads) {
-            const reader = recordedHealthReader(memoryOf(CROWD, 5, blocked).memory, LAYOUT);
-            expect(reader === null || reader(wanted) === UNREAD).toBe(true);
+        for (const { object, value } of CROWD) {
+            const { memory, reads } = memoryOf(CROWD, table, undefined, layout);
+            expect(recordedHealthReader(memory, layout)?.(object)).toBe(value);
+            /* the id, the map, a bucket and a node at least */
+            expect(reads.length).toBeGreaterThanOrEqual(4);
+            for (const blocked of reads) {
+                const full = readerOf(CROWD, table, blocked);
+                expect(full === null || full(object) === UNREAD).toBe(true);
+            }
         }
     });
 
     it('gives up on a chain that never ends', () => {
-        const { memory } = memoryOf([{ object: ACTOR, value: 5 }], 1);
-        /* the only node, made to follow itself */
+        /* one bucket's worth of nodes, the last made to follow itself */
+        const { memory } = memoryOf(CROWD, few, undefined, layout);
         const looped: GameMemory = {
             ...memory,
             read: (at, n) => {
                 const got = memory.read(at, n);
-                if (!got || n !== 0x30) return got;
+                if (!got || at < 0x7100_0000n || at >= 0x7200_0000n || n < 0x28) return got;
                 const view = new Uint8Array(got.length).map((_, i) => got.readUInt8(i));
-                new DataView(view.buffer).setBigUint64(0, at, true);
+                new DataView(view.buffer).setBigUint64(onward, at, true);
                 return new Bytes(view);
             },
         };
-        expect(recordedHealthReader(looped, LAYOUT)?.(ACTOR)).toBe(5);
-        expect(recordedHealthReader(looped, LAYOUT)?.(ACTOR + 1n)).toBe(UNREAD);
+        const full = recordedHealthReader(looped, layout);
+        expect(CROWD.map(n => full?.(n.object)).filter(v => v === UNREAD).length).toBeGreaterThan(CROWD.length - 3);
     });
 });
 

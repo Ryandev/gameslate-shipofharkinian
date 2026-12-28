@@ -128,14 +128,26 @@ export const TWOSHIP_ENEMY_HEALTH_4_0_2 = {
     initAt: 0x160,
     drawAt: 0x178,
     hintId: 0x13b,
-    notes: { instance: 0x27c4f20, maximumHealthId: 0x26f8518 },
+    notes: { instance: 0x27c4f20, maximumHealthId: 0x26f8518, library: 'libstdc++' },
 } as const;
 
 /* 5.0.1's, read the same way on 2026-12-26 from its official 2s2h.elf. The code that makes, fills and
  * searches the notes is 4.0.2's, instruction for instruction, so they are laid out alike. */
 export const TWOSHIP_ENEMY_HEALTH_5_0_1 = {
     ...TWOSHIP_ENEMY_HEALTH_4_0_2,
-    notes: { instance: 0x1c9d420, maximumHealthId: 0x1bcce48 },
+    notes: { instance: 0x1c9d420, maximumHealthId: 0x1bcce48, library: 'libstdc++' },
+} as const;
+
+/* The two 2ship.exe's (2026-12-28): each id by its name in that release's 2ship.pdb, each instance in GetInstance's code.
+ * Their map is MSVC's, as soh.exe's is: the key's hash is the same code in all three, and each .pdb's type records put
+ * the members of the map and its nodes in the same places. */
+export const TWOSHIP_ENEMY_HEALTH_4_0_2_WINDOWS = {
+    ...TWOSHIP_ENEMY_HEALTH_4_0_2,
+    notes: { instance: 0x13f6f20, maximumHealthId: 0x130cf84, library: 'msvc' },
+} as const;
+export const TWOSHIP_ENEMY_HEALTH_5_0_1_WINDOWS = {
+    ...TWOSHIP_ENEMY_HEALTH_4_0_2,
+    notes: { instance: 0x13b6f20, maximumHealthId: 0x1292c54, library: 'msvc' },
 } as const;
 
 /*
@@ -162,8 +174,11 @@ export interface TwoShipBuild {
     offsets: typeof TWOSHIP_OFFSETS_4_0_2 | typeof TWOSHIP_OFFSETS_5_0_1;
     /** from the program's load address; absent when the program exports its globals by name */
     globals?: PinnedGlobals;
-    /** absent where the port's notes of full health haven't been found: no enemy has a bar */
-    enemyHealth?: typeof TWOSHIP_ENEMY_HEALTH_4_0_2 | typeof TWOSHIP_ENEMY_HEALTH_5_0_1;
+    enemyHealth:
+        | typeof TWOSHIP_ENEMY_HEALTH_4_0_2
+        | typeof TWOSHIP_ENEMY_HEALTH_5_0_1
+        | typeof TWOSHIP_ENEMY_HEALTH_4_0_2_WINDOWS
+        | typeof TWOSHIP_ENEMY_HEALTH_5_0_1_WINDOWS;
 }
 
 /* By 2s2h.elf's ELF build id, or 2ship.exe's PDB GUID (memory-offsets.md); a build that isn't here is
@@ -189,6 +204,7 @@ export const TWOSHIP_SUPPORTED_BUILDS: ReadonlyMap<string, TwoShipBuild> = new M
             region: '2s2h-4.0.2-windows-x64',
             offsets: TWOSHIP_OFFSETS_4_0_2,
             globals: TWOSHIP_GLOBALS_4_0_2_WINDOWS,
+            enemyHealth: TWOSHIP_ENEMY_HEALTH_4_0_2_WINDOWS,
         },
     ],
     [
@@ -209,6 +225,7 @@ export const TWOSHIP_SUPPORTED_BUILDS: ReadonlyMap<string, TwoShipBuild> = new M
             region: '2s2h-5.0.1-windows-x64',
             offsets: TWOSHIP_OFFSETS_5_0_1,
             globals: TWOSHIP_GLOBALS_5_0_1_WINDOWS,
+            enemyHealth: TWOSHIP_ENEMY_HEALTH_5_0_1_WINDOWS,
         },
     ],
 ]);

@@ -7,6 +7,8 @@ import { archiveName } from './zelda/tools/assets.js';
 import { ROM_FILE_TYPES } from './zelda/tools/cartridge/rom.js';
 import { SOH_BUILDS } from './ship-of-harkinian/offsets.js';
 import { TWOSHIP_SUPPORTED_BUILDS } from './2ship2harkinian/offsets.js';
+import { shipOfHarkinianPlugin } from './ship-of-harkinian/source.js';
+import { twoShipPlugin } from './2ship2harkinian/source.js';
 import { MOD_ARCHIVE_TYPES } from './zelda/tools/resources.js';
 import { PORT_SETTINGS_FILE } from './zelda/tools/pack/settings.js';
 import type { ZeldaGame } from './zelda/tools/icons.js';
@@ -23,7 +25,9 @@ const manifest = z
         games: z.array(
             z.object({
                 id: z.string(),
-                builds: z.array(z.object({ id: z.string(), kind: z.string(), version: z.string().optional() })),
+                builds: z.array(
+                    z.object({ id: z.string(), kind: z.string(), name: z.string(), version: z.string().optional() }),
+                ),
                 inputs: z
                     .array(
                         z.object({
@@ -131,6 +135,13 @@ describe('plugin manifest', () => {
             expect(b.version, b.id).toMatch(/^\d+\.\d+\.\d+$/);
             expect(read.find(([build]) => build === b.id)?.[1]).toContain(`-${b.version}-`);
         }
+    });
+
+    /* the core looks for a running game by these names, and opens the build by the manifest's */
+    it.each([shipOfHarkinianPlugin, twoShipPlugin])('OOT-34, MM-146: $gameId is looked for by the name of every program it reads', plugin => {
+        const builds = manifest.games.find(g => g.id === plugin.gameId)?.builds ?? [];
+        const names = builds.flatMap(b => (b.kind === 'program' ? [b.name] : []));
+        expect([...new Set(names)].sort()).toEqual([...plugin.executableHints].sort());
     });
 
     /* 5.0.0 came between the two, and isn't read */

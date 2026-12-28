@@ -21,7 +21,9 @@ import { readWeekEventReg } from './mm-reader.js';
 import {
     TWOSHIP_CONTROL_4_0_2,
     TWOSHIP_ENEMY_HEALTH_4_0_2,
+    TWOSHIP_ENEMY_HEALTH_4_0_2_WINDOWS,
     TWOSHIP_ENEMY_HEALTH_5_0_1,
+    TWOSHIP_ENEMY_HEALTH_5_0_1_WINDOWS,
     TWOSHIP_GLOBALS_4_0_2_WINDOWS,
     TWOSHIP_GLOBALS_5_0_1_WINDOWS,
     TWOSHIP_OFFSETS_4_0_2,
@@ -40,6 +42,8 @@ import { mmN64Plugin } from './source-n64.js';
 const RAM_BYTES = 8 * 1024 * 1024;
 const TWOSHIP_4_0_2 = '6d7eb1038a1eab8e024a0fa78c02b9ac4ccdff86';
 const TWOSHIP_4_0_2_WINDOWS = '8b97d00ae863054089485cd2c2691d6b';
+const TWOSHIP_5_0_1 = '647eaa9b4de93af76a18450edb66256679dd949a';
+const TWOSHIP_5_0_1_WINDOWS = '4900875e9b7c1d4089eb9fdb30518d03';
 
 /** flag words to write: a scene's saved entry, and the live scene's own */
 interface SceneFlagWords {
@@ -232,6 +236,51 @@ const pc = (
         ...PC,
     });
 
+type Enemies = Parameters<typeof memoryOf>[0]['enemies'];
+
+/* each Windows 2ship.exe: its save's bytes, and the Linux table its save is laid out by */
+const WINDOWS = {
+    [TWOSHIP_4_0_2_WINDOWS]: {
+        offsets: TWOSHIP_OFFSETS_4_0_2,
+        globals: TWOSHIP_GLOBALS_4_0_2_WINDOWS,
+        notes: TWOSHIP_ENEMY_HEALTH_4_0_2_WINDOWS.notes,
+        saveBytes: 47592n,
+    },
+    [TWOSHIP_5_0_1_WINDOWS]: {
+        offsets: TWOSHIP_OFFSETS_5_0_1,
+        globals: TWOSHIP_GLOBALS_5_0_1_WINDOWS,
+        notes: TWOSHIP_ENEMY_HEALTH_5_0_1_WINDOWS.notes,
+        saveBytes: 51656n,
+    },
+} as const;
+const IMAGE_BYTES = 0x1000_0000n;
+
+/** 2ship.exe as Windows loads it: somewhere of its own choosing, its globals where the build keeps them,
+ * and no name to find them by. `change` may alter the bytes behind it. */
+function windowsProcess(
+    buildId: keyof typeof WINDOWS,
+    { base = 0x7ff6_1234_0000n, enemies, flags, change }: { base?: bigint; enemies?: Enemies; flags?: SceneFlagWords; change?: (m: GameMemory) => GameMemory } = {},
+) {
+    const { offsets, globals, notes, saveBytes } = WINDOWS[buildId];
+    const plain = memoryOf({ ...PC, offsets, enemies, flags, program: { buildId, notes } });
+    const inner = change?.(plain) ?? plain;
+    const save = base + BigInt(globals.gSaveContext);
+    const playPtr = base + BigInt(globals.gPlayState);
+    const asked: string[] = [];
+    const memory: GameMemory = {
+        ...inner,
+        moduleBase: base,
+        read: (a, n) => {
+            if (a === playPtr) return inner.read(BigInt(PC.playPtrAt), n);
+            /* the save, what else the program itself holds, and what the heap does */
+            if (a >= save && a + BigInt(n) <= save + saveBytes) return inner.read(a - save + BigInt(PC.save), n);
+            return inner.read(a >= base && a < base + IMAGE_BYTES ? a - base + inner.moduleBase : a, n);
+        },
+        resolveSymbol: name => (asked.push(name), null),
+    };
+    return { memory, asked };
+}
+
 const N64_BASE = 0x8000_0000;
 const N64 = {
     bigEndian: true,
@@ -316,7 +365,7 @@ describe("Majora's Mask builds", () => {
         [
             '2 Ship 2 Harkinian 5.0.1',
             () => {
-                const program = { buildId: '647eaa9b4de93af76a18450edb66256679dd949a', notes: TWOSHIP_ENEMY_HEALTH_5_0_1.notes };
+                const program = { buildId: TWOSHIP_5_0_1, notes: TWOSHIP_ENEMY_HEALTH_5_0_1.notes };
                 return twoShipPlugin.createSession(memoryOf({ ...PC, offsets: TWOSHIP_OFFSETS_5_0_1, program, words }));
             },
         ],
@@ -548,10 +597,14 @@ describe("Majora's Mask builds", () => {
     );
 });
 
-describe('MM-35, MM-36: enemies’ health', () => {
+describe.each<[string, (enemies: Enemies) => GameMemory]>([
+    ['4.0.2', enemies => pc(undefined, undefined, undefined, undefined, enemies)],
+    ['4.0.2 on Windows', enemies => windowsProcess(TWOSHIP_4_0_2_WINDOWS, { enemies }).memory],
+    ['5.0.1 on Windows', enemies => windowsProcess(TWOSHIP_5_0_1_WINDOWS, { enemies }).memory],
+])('MM-35, MM-36, MM-146: enemies’ health in %s', (_, processWith) => {
     const enemiesOf = (memory: GameMemory) => twoShipPlugin.createSession(memory)?.poll()?.enemies;
     const healthOf = (list: readonly TestEnemy[], head: 'enemyActorFirst' | 'bossActorFirst' = 'enemyActorFirst') =>
-        enemiesOf(pc(undefined, undefined, undefined, undefined, { head, list }))?.map(
+        enemiesOf(processWith({ head, list }))?.map(
             ({ label, health, boss }) => ({ label, health, boss }),
         );
 
@@ -701,6 +754,11 @@ describe('MM-35, MM-36: enemies’ health', () => {
         expect(seen(0x30 | AIMED_AT)).toEqual(['Majora', "Odolwa's Remains", "Gyorg's Remains", "Goht's Remains", "Twinmold's Remains"]);
     });
 
+});
+
+describe('MM-35: enemies’ health, its reads and the cartridge', () => {
+    const enemiesOf = (memory: GameMemory) => twoShipPlugin.createSession(memory)?.poll()?.enemies;
+
     it('drops the sample when any address the health is read from can’t be', () => {
         const memory = pc(undefined, undefined, undefined, undefined, {
             head: 'enemyActorFirst',
@@ -762,6 +820,8 @@ describe('MM-37: a failed read', () => {
     };
     const boss = { head: 'bossActorFirst', list: [{ id: 0x0129, left: 7, noted: 20 }] } as const;
     const onPc = () => pc(undefined, undefined, undefined, flags, boss);
+    const WINDOWS_BASE = 0x7ff6_1234_0000n;
+    const onWindows = () => windowsProcess(TWOSHIP_4_0_2_WINDOWS, { base: WINDOWS_BASE, enemies: boss, flags }).memory;
     const onN64 = () => n64(MM_N64_SYMBOLS.Play_Main, undefined, undefined, flags, boss);
     const PC_PLAY = PC_BASE + 0x40_0000;
     const PC_LINK = PC_BASE + 0x60_0000;
@@ -776,6 +836,17 @@ describe('MM-37: a failed read', () => {
             play: PC_PLAY,
             link: PC_LINK,
             others: [PC_BASE + 0x100, PC_BASE + 0x1000],
+            bossHas: { health: { left: 7, full: 20 }, boss: true },
+        },
+        {
+            build: '2 Ship 2 Harkinian on Windows',
+            plugin: twoShipPlugin,
+            memory: onWindows,
+            offsets: TWOSHIP_OFFSETS_4_0_2,
+            control: TWOSHIP_CONTROL_4_0_2,
+            play: PC_PLAY,
+            link: PC_LINK,
+            others: Object.values(TWOSHIP_GLOBALS_4_0_2_WINDOWS).map(at => Number(WINDOWS_BASE) + at),
             bossHas: { health: { left: 7, full: 20 }, boss: true },
         },
         {
@@ -891,29 +962,8 @@ describe('MM-37: a failed read', () => {
 });
 
 describe('MM-146: 2 Ship 2 Harkinian 4.0.2 on Windows', () => {
-    /* 2ship.exe as Windows loads it: somewhere of its own choosing, its globals where the build keeps
-     * them, and no name to find them by. The Linux process's bytes sit behind both. */
-    function windowsProcess(base: bigint, inner: GameMemory = pc()) {
-        const save = base + BigInt(TWOSHIP_GLOBALS_4_0_2_WINDOWS.gSaveContext);
-        const playPtr = base + BigInt(TWOSHIP_GLOBALS_4_0_2_WINDOWS.gPlayState);
-        const asked: string[] = [];
-        const memory: GameMemory = {
-            ...inner,
-            buildId: TWOSHIP_4_0_2_WINDOWS,
-            moduleBase: base,
-            read: (a, n) => {
-                if (a === playPtr) return inner.read(BigInt(PC_BASE + 0x100), n);
-                /* the save's 47,592 bytes, and what else the heap holds */
-                const inSave = a >= save && a + BigInt(n) <= save + 47592n;
-                return inner.read(inSave ? a - save + BigInt(PC_BASE + 0x1000) : a, n);
-            },
-            resolveSymbol: name => (asked.push(name), null),
-        };
-        return { memory, asked };
-    }
-
     it.each([0x7ff6_1234_0000n, 0x1_4000_0000n])('reads the save and the place Link is in on Windows, loaded at %s', base => {
-        const { memory, asked } = windowsProcess(base);
+        const { memory, asked } = windowsProcess(TWOSHIP_4_0_2_WINDOWS, { base });
         const state = twoShipPlugin.createSession(memory)?.poll();
         if (!state) throw new Error('no state');
         expect(state).toMatchObject({
@@ -938,7 +988,6 @@ describe('MM-146: 2 Ship 2 Harkinian 4.0.2 on Windows', () => {
     ] as const)('%s, as the running game had it', (...moment) => {
         const [, scene, room, [x, y, z], facing, hearts, full, rupees, time, chests, place, headingDeg] = moment;
         const [save, play, link] = [PC_BASE + 0x1000, PC_BASE + 0x40_0000, PC_BASE + 0x60_0000];
-        const inner = pc();
         const bytes = (size: number, fill: (v: DataView) => void) => {
             const out = new Uint8Array(size);
             fill(new DataView(out.buffer));
@@ -963,7 +1012,7 @@ describe('MM-146: 2 Ship 2 Harkinian 4.0.2 on Windows', () => {
             [link + 0x2c, f32(z)],
             [link + 0xd2, i16(facing)],
         ];
-        const read: GameMemory['read'] = (a, n) => {
+        const heldIn = (inner: GameMemory): GameMemory['read'] => (a, n) => {
             const got = inner.read(a, n);
             if (!got) return got;
             const data = Uint8Array.from(got.data);
@@ -974,7 +1023,14 @@ describe('MM-146: 2 Ship 2 Harkinian 4.0.2 on Windows', () => {
                 });
             return new Bytes(data);
         };
-        const state = twoShipPlugin.createSession(windowsProcess(0x7ff7_3f2e_0000n, { ...inner, read }).memory)?.poll();
+        const state = twoShipPlugin
+            .createSession(
+                windowsProcess(TWOSHIP_4_0_2_WINDOWS, {
+                    base: 0x7ff7_3f2e_0000n,
+                    change: inner => ({ ...inner, read: heldIn(inner) }),
+                }).memory,
+            )
+            ?.poll();
         if (!state) throw new Error('no state');
         expect(state).toMatchObject({ phase: 'in_stage', locationId: place, difficulty: 'day_1' });
         expect(state.position).toMatchObject({ x: expect.closeTo(x, 0), z: expect.closeTo(z, 0), roomId: room, headingDeg });
@@ -985,20 +1041,9 @@ describe('MM-146: 2 Ship 2 Harkinian 4.0.2 on Windows', () => {
         });
         expect(state.flagSets?.[mmChestSet(scene)]).toEqual([0, 0, 0, chests >>> 24]);
     });
-
-    it('lists an enemy on Windows without its health, whose full amount isn’t found there', () => {
-        const enemies = { head: 'enemyActorFirst', list: [{ id: 0x19, left: 1, noted: 4 }] } as const;
-        const inner = pc(undefined, undefined, undefined, undefined, enemies);
-        const of = (memory: GameMemory) => twoShipPlugin.createSession(memory)?.poll()?.enemies;
-        expect(of(inner)).toMatchObject([{ label: 'Dinolfos', health: { left: 1, full: 4 } }]);
-        const onWindows = of(windowsProcess(0x7ff6_1234_0000n, inner).memory);
-        expect(onWindows).toMatchObject([{ label: 'Dinolfos' }]);
-        expect(onWindows?.[0]).not.toHaveProperty('health');
-    });
 });
 
 describe('MM-147: 2 Ship 2 Harkinian 5.0.1', () => {
-    const LINUX = '647eaa9b4de93af76a18450edb66256679dd949a';
     const SAVE = PC_BASE + 0x1000;
     const PLAY_PTR = PC_BASE + 0x100;
     const enemies = { head: 'enemyActorFirst', list: [{ id: 0x19, left: 1, noted: 4 }] } as const;
@@ -1016,32 +1061,13 @@ describe('MM-147: 2 Ship 2 Harkinian 5.0.1', () => {
             playPtrAt: PLAY_PTR,
             offsets: TWOSHIP_OFFSETS_5_0_1,
             symbols: { gSaveContext: BigInt(SAVE), gPlayState: BigInt(PLAY_PTR) },
-            program: { buildId: LINUX, notes: TWOSHIP_ENEMY_HEALTH_5_0_1.notes },
+            program: { buildId: TWOSHIP_5_0_1, notes: TWOSHIP_ENEMY_HEALTH_5_0_1.notes },
             enemies,
         });
 
-    /** The same bytes behind the two addresses its Windows program keeps them at. */
-    const onWindows = (): GameMemory => {
-        const inner = onLinux();
-        const base = 0x7ff6_1234_0000n;
-        const save = base + BigInt(TWOSHIP_GLOBALS_5_0_1_WINDOWS.gSaveContext);
-        const playPtr = base + BigInt(TWOSHIP_GLOBALS_5_0_1_WINDOWS.gPlayState);
-        return {
-            ...inner,
-            buildId: '4900875e9b7c1d4089eb9fdb30518d03',
-            moduleBase: base,
-            read: (a, n) => {
-                if (a === playPtr) return inner.read(BigInt(PLAY_PTR), n);
-                const inSave = a >= save && a + BigInt(n) <= save + 51656n;
-                return inner.read(inSave ? a - save + BigInt(SAVE) : a, n);
-            },
-            resolveSymbol: () => null,
-        };
-    };
-
     it.each([
         ['MM-147: on Linux', onLinux],
-        ['MM-146: on Windows', onWindows],
+        ['MM-146: on Windows', () => windowsProcess(TWOSHIP_5_0_1_WINDOWS).memory],
     ] as const)('%s, reads the save, the place and the chests opened there', (_, memory) => {
         const state = twoShipPlugin.createSession(memory())?.poll();
         if (!state) throw new Error('no state');
@@ -1075,12 +1101,6 @@ describe('MM-147: 2 Ship 2 Harkinian 5.0.1', () => {
         expect(enemies).toMatchObject([{ label: 'Dinolfos', health: { left: 1, full: 4 } }]);
     });
 
-    it('MM-146: gives an enemy no health on Windows, where its full amount isn’t found', () => {
-        const enemies = twoShipPlugin.createSession(onWindows())?.poll()?.enemies;
-        expect(enemies).toMatchObject([{ label: 'Dinolfos' }]);
-        expect(enemies?.[0]).not.toHaveProperty('health');
-    });
-
     it.each([
         ['a version not in the table', 'f'.repeat(40)],
         ['a Linux build a digit away', `${TWOSHIP_4_0_2.slice(0, -1)}7`],
@@ -1111,7 +1131,7 @@ describe('MM-201: how many are left of what is used up', () => {
                         ...PC,
                         words: words(left),
                         offsets: TWOSHIP_OFFSETS_5_0_1,
-                        program: { buildId: '647eaa9b4de93af76a18450edb66256679dd949a', notes: TWOSHIP_ENEMY_HEALTH_5_0_1.notes },
+                        program: { buildId: TWOSHIP_5_0_1, notes: TWOSHIP_ENEMY_HEALTH_5_0_1.notes },
                     }),
                 ),
         ],

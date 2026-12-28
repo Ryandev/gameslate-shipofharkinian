@@ -154,11 +154,18 @@ const SOH_ENEMY_FIELDS = {
 } as const;
 export const SOH_ENEMY_HEALTH_9_1_2 = {
     ...SOH_ENEMY_FIELDS,
-    notes: { instance: 0x27fbf60, maximumHealthId: 0x258f1a4 },
+    notes: { instance: 0x27fbf60, maximumHealthId: 0x258f1a4, library: 'libstdc++' },
 } as const;
 export const SOH_ENEMY_HEALTH_9_3_3 = {
     ...SOH_ENEMY_FIELDS,
-    notes: { instance: 0x318eb40, maximumHealthId: 0x2dc10a4 },
+    notes: { instance: 0x318eb40, maximumHealthId: 0x2dc10a4, library: 'libstdc++' },
+} as const;
+/* 9.3.3's soh.exe (2026-12-28): the id by its name in soh.pdb, and by GetActorMaximumHealth's own code, which
+ * also shows how MSVC's map is laid out, hashed and searched; the instance in GetInstance's code. soh.pdb's type records
+ * put every member of the map and its nodes where that code reads them. */
+export const SOH_ENEMY_HEALTH_9_3_3_WINDOWS = {
+    ...SOH_ENEMY_FIELDS,
+    notes: { instance: 0x1cba6b0, maximumHealthId: 0x1870d34, library: 'msvc' },
 } as const;
 
 /*
@@ -183,8 +190,10 @@ export interface SohBuild {
     offsets: typeof SOH_OFFSETS_9_1_2 | typeof SOH_OFFSETS_9_3_3;
     control: typeof SOH_CONTROL_9_1_2;
     extras: typeof SOH_EXTRAS_9_1_2 | typeof SOH_EXTRAS_9_3_3;
-    /** absent where the port's notes of full health haven't been found: no enemy has a bar */
-    enemyHealth?: typeof SOH_ENEMY_HEALTH_9_1_2 | typeof SOH_ENEMY_HEALTH_9_3_3;
+    enemyHealth:
+        | typeof SOH_ENEMY_HEALTH_9_1_2
+        | typeof SOH_ENEMY_HEALTH_9_3_3
+        | typeof SOH_ENEMY_HEALTH_9_3_3_WINDOWS;
 }
 
 /* By soh.elf's ELF build id, or soh.exe's PDB GUID (memory-offsets.md); a build that isn't here is
@@ -229,6 +238,7 @@ export const SOH_BUILDS: ReadonlyMap<string, SohBuild> = new Map<string, SohBuil
             offsets: SOH_OFFSETS_9_3_3,
             control: SOH_CONTROL_9_1_2,
             extras: SOH_EXTRAS_9_3_3,
+            enemyHealth: SOH_ENEMY_HEALTH_9_3_3_WINDOWS,
         },
     ],
 ]);

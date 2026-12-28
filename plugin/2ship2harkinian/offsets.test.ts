@@ -35,8 +35,7 @@ describe('MM-146, MM-147: the offsets of each 2 Ship 2 Harkinian build', () => {
     it.each(builds)('$region: every one is the probe’s for that build', b => {
         const probe = probed(b);
         const O = b.offsets;
-        const H = b.os === 'windows' ? TWOSHIP_ENEMY_HEALTH_4_0_2 : b.enemyHealth;
-        if (!H) throw new Error('a Linux build without its enemies’ health');
+        const H = b.enemyHealth;
         const ours = [
             ...named('save', O.save),
             ...named('play', { ...O.play, ...C.play }),
@@ -108,13 +107,14 @@ describe('MM-146, MM-147: the offsets of each 2 Ship 2 Harkinian build', () => {
         ]);
     });
 
-    /* where each elf's own code loads them: `GetInstance` for the notes, the exported name for the id */
-    it('each Linux build finds the enemies’ full health where its own program keeps it', () => {
-        expect(builds.map(b => [b.version, b.os, b.enemyHealth?.notes])).toEqual([
-            ['4.0.2', 'linux', { instance: 0x27c4f20, maximumHealthId: 0x26f8518 }],
-            ['4.0.2', 'windows', undefined],
-            ['5.0.1', 'linux', { instance: 0x1c9d420, maximumHealthId: 0x1bcce48 }],
-            ['5.0.1', 'windows', undefined],
+    /* where each program's own code loads them: `GetInstance` for the notes, and for the id its name, which
+     * the elf exports and 2ship.pdb puts in section 3 */
+    it('each build finds the enemies’ full health where its own program keeps it', () => {
+        expect(builds.map(b => [b.version, b.os, b.enemyHealth.notes])).toEqual([
+            ['4.0.2', 'linux', { instance: 0x27c4f20, maximumHealthId: 0x26f8518, library: 'libstdc++' }],
+            ['4.0.2', 'windows', { instance: 0x13f6f20, maximumHealthId: 0x127a000 + 601988, library: 'msvc' }],
+            ['5.0.1', 'linux', { instance: 0x1c9d420, maximumHealthId: 0x1bcce48, library: 'libstdc++' }],
+            ['5.0.1', 'windows', { instance: 0x13b6f20, maximumHealthId: 0x1203000 + 588884, library: 'msvc' }],
         ]);
         expect(TWOSHIP_ENEMY_HEALTH_5_0_1.initAt).toBe(TWOSHIP_ENEMY_HEALTH_4_0_2.initAt);
     });

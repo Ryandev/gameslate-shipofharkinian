@@ -37,14 +37,10 @@ describe('OOT-29: the offsets of each Ship of Harkinian version', () => {
             ...named('play', { ...b.offsets.play, ...b.extras.play, ...b.control.play }),
             ...named('actor', b.offsets.actor),
             ...named('player', b.control.player),
-            ...(b.enemyHealth
-                ? ([
-                      ['enemy_initAt', b.enemyHealth.initAt],
-                      ['enemy_drawAt', b.enemyHealth.drawAt],
-                      ['enemy_naviEnemyId', b.enemyHealth.naviEnemyId],
-                      ['enemy_kingDodongoHealth', b.enemyHealth.kingDodongoHealth],
-                  ] as const)
-                : []),
+            ['enemy_initAt', b.enemyHealth.initAt] as const,
+            ['enemy_drawAt', b.enemyHealth.drawAt] as const,
+            ['enemy_naviEnemyId', b.enemyHealth.naviEnemyId] as const,
+            ['enemy_kingDodongoHealth', b.enemyHealth.kingDodongoHealth] as const,
             ['flags1_blocking', b.control.stateFlags1Blocking] as const,
             ['flags3_hookshot', b.control.stateFlags3Blocking] as const,
             ['trans_trigger_start', b.control.transTriggerStart] as const,
@@ -64,7 +60,7 @@ describe('OOT-29: the offsets of each Ship of Harkinian version', () => {
         expect(probe.get('count_infTable')).toBe(INF_TABLE_WORDS);
         expect(probe.get('width_ganonBeatenAt')).toBe(4);
         expect(probe.get('width_shipQuestId')).toBe(1);
-        if (b.enemyHealth) expect(probe.get('width_kingDodongoHealth')).toBe(2);
+        expect(probe.get('width_kingDodongoHealth')).toBe(2);
         expect(probe.get('scene_ganons_tower')).toBe(GANONS_TOWER_SCENE);
         const { saveBytes, playBytes, actor } = readerBuild(b);
         expect(saveBytes).toBeLessThanOrEqual(probe.get('sizeof_SaveContext') ?? 0);
@@ -97,6 +93,10 @@ describe('OOT-29: the offsets of each Ship of Harkinian version', () => {
         });
         const windows = [...SOH_BUILDS.values()].filter(b => b.os === 'windows');
         expect(windows.map(b => b.globals)).toEqual([SOH_GLOBALS_9_3_3_WINDOWS]);
+        /* the id the same way; the instance only in GetInstance's code */
+        expect(windows.map(b => b.enemyHealth.notes)).toEqual([
+            { instance: 0x1cba6b0, maximumHealthId: 0x17b4000 + 773428, library: 'msvc' },
+        ]);
     });
 
     it('OOT-30: a speedrun file is the quest it is played on, by the ids of 9.3.3’s own headers', () => {

@@ -45,7 +45,7 @@ export const readerBuild = ({ offsets, enemyHealth }: TwoShipBuild): MmBuild => 
     permSceneRooms: TWOSHIP_PERM_SCENE_ROOMS_4_0_2,
     permSceneOwn: TWOSHIP_PERM_SCENE_OWN_4_0_2,
     fileCompletedAt: offsets.save.fileCompletedAt,
-    ...(enemyHealth ? { enemyHealth: { ...enemyHealth, healthAt: offsets.actor.health } } : {}),
+    enemyHealth: { ...enemyHealth, healthAt: offsets.actor.health },
 });
 
 export const twoShipPlugin: GamePlugin = {

@@ -19,7 +19,6 @@ import {
     SOH_ENEMY_HEALTH_9_1_2,
     SOH_EXTRAS_9_1_2 as X,
     SOH_EXTRAS_9_3_3 as XN,
-    SOH_GLOBALS_9_3_3_WINDOWS as G,
     SOH_OFFSETS_9_1_2 as O,
     SOH_OFFSETS_9_3_3 as N,
     type SohBeatenKind,
@@ -44,23 +43,40 @@ const SOH_9_1_2 = '0cd3fd52dd8834afa2fee593e555cb3ea893fab2';
 const SOH_9_3_3 = '1bef0c52c153f99b32de4776051d3c9a59beb19b';
 const SOH_9_3_3_WINDOWS = '2def128adc82aa4d87a1dd1c614915ee';
 
-function process64(buildId: string | null = SOH_9_1_2, fullHealth: readonly FakeNote[] = []) {
-    const layout = SOH_BUILDS.get(buildId ?? '')?.enemyHealth ?? SOH_ENEMY_HEALTH_9_1_2;
-    const notes = fakeNotes(layout.notes, fullHealth);
+/** `loadedAt`: where the program itself is in memory */
+function process64(buildId: string | null = SOH_9_1_2, fullHealth: readonly FakeNote[] = [], loadedAt = 0x7ff6_1234_0000n) {
+    const build = SOH_BUILDS.get(buildId ?? '');
+    const notes = fakeNotes((build?.enemyHealth ?? SOH_ENEMY_HEALTH_9_1_2).notes, fullHealth);
     const mem = new Uint8Array(BYTES);
     const v = new DataView(mem.buffer);
     const inside = (a: bigint, n: number) => a >= BASE && a + BigInt(n) <= BASE + BigInt(BYTES);
+    /* a Windows build keeps both in the program itself, and names neither */
+    const [saveAt, playPtrAt] = build?.globals
+        ? [build.globals.gSaveContext, build.globals.gPlayState].map(at => loadedAt + BigInt(at))
+        : [BASE + BigInt(SAVE), BASE + BigInt(PLAY_PTR)];
+    if (saveAt === undefined || playPtrAt === undefined) throw new Error('no addresses');
+    /** where the reader finds what sits at `off` in `mem` */
+    const place = (off: number) =>
+        off < PLAY ? saveAt + BigInt(off - SAVE) : off === PLAY_PTR ? playPtrAt : BASE + BigInt(off);
+    /* the notes' own place in the program, and the heap, where the fake has them */
+    const inFake = (a: bigint) => (a >= loadedAt ? a - loadedAt + notes.moduleBase : a);
+    const isNote = (a: bigint) => notes.read(inFake(a), 1) !== null;
+    const offsetOf = (a: bigint) => {
+        if (a >= saveAt && a < saveAt + BigInt(PLAY - SAVE)) return Number(a - saveAt) + SAVE;
+        return a >= playPtrAt && a < playPtrAt + 8n ? Number(a - playPtrAt) + PLAY_PTR : Number(a - BASE);
+    };
     const memory: GameMemory = {
         buildId,
         commandLine: [],
-        moduleBase: notes.moduleBase,
+        moduleBase: loadedAt,
         read: (a, n) => {
-            const got = inside(a, n) ? mem.slice(Number(a - BASE), Number(a - BASE) + n) : notes.read(a, n);
+            const off = offsetOf(a);
+            const got = isNote(a) ? notes.read(inFake(a), n) : off >= 0 && off + n <= BYTES ? mem.slice(off, off + n) : null;
             return got ? new Bytes(got) : null;
         },
         isValidRange: inside,
         resolveSymbol: name =>
-            name === 'gSaveContext' ? BASE + BigInt(SAVE) : name === 'gPlayState' ? BASE + BigInt(PLAY_PTR) : null,
+            build?.globals ? null : name === 'gSaveContext' ? saveAt : name === 'gPlayState' ? playPtrAt : null,
         refreshMappings: () => undefined,
     };
     mem.set(new TextEncoder().encode('ZELDAZ'), SAVE + O.save.newf);
@@ -71,7 +87,7 @@ function process64(buildId: string | null = SOH_9_1_2, fullHealth: readonly Fake
     v.setInt16(PLAY + O.play.sceneNum, TOWER, true);
     v.setInt8(PLAY + O.play.curRoomNum, 9);
     const sceneWord = (scene: number, field: number) => SAVE + O.save.sceneFlags + scene * O.save.sceneFlagsStride + field;
-    return { v, mem, sceneWord, memory };
+    return { v, mem, sceneWord, memory, place, isNote };
 }
 
 describe('Ship of Harkinian: what keeps enemies away, and the end-game flags', () => {
@@ -235,7 +251,8 @@ const GANON_BEATEN_AT = 0x1758;
 describe.each([
     ['9.1.2', SOH_9_1_2],
     ['9.3.3', SOH_9_3_3],
-])('OOT-37, OOT-38: enemies’ health in %s', (_, buildId) => {
+    ['9.3.3 on Windows', SOH_9_3_3_WINDOWS],
+])('OOT-37, OOT-38, OOT-34: enemies’ health in %s', (_, buildId) => {
     const ACTORS = 0x68000;
     const ACTOR_BYTES = 0x800;
     const NAVI_ID = 0x133;
@@ -380,7 +397,7 @@ describe.each([
     });
 
     it('drops the sample when any address the health is read from can’t be', () => {
-        const { memory } = processWith([
+        const { memory, isNote } = processWith([
             { id: 0x02, left: 4, noted: 10 },
             { id: 0x27, left: 0, ownCount: 5 },
         ]);
@@ -388,14 +405,12 @@ describe.each([
         const read: bigint[] = [];
         const watch: GameMemory = { ...memory, read: (a, n) => (read.push(a), memory.read(a, n)) };
         expect(enemiesOf(watch)?.map(e => e.health?.left)).toEqual([4, 5]);
-        /* SoH's notes are outside the game's own memory here; below them is only the absent Link */
-        const inNotes = (a: bigint) => a > 0x10000n && (a < BASE || a >= BASE + BigInt(BYTES));
         const heads = [O.play.enemyActorHead, O.play.bossActorHead].map(off => BASE + BigInt(PLAY + off));
         const actors = [0, 1].map(i => BASE + BigInt(ACTORS + i * ACTOR_BYTES));
-        const health = new Set(read.filter(a => [own, ...heads, ...actors].includes(a) || inNotes(a)));
-        /* two list heads, two actors, the map's head, the note's id, a bucket, the way in, a node, and
-         * King Dodongo's own */
-        expect(health.size).toBe(10);
+        const health = new Set(read.filter(a => [own, ...heads, ...actors].includes(a) || isNote(a)));
+        /* two list heads, two actors, the map's head, the note's id, a bucket, the way in (Windows' map has
+         * none), a node, and King Dodongo's own */
+        expect(health.size).toBe(buildId === SOH_9_3_3_WINDOWS ? 9 : 10);
         for (const blocked of health)
             expect(enemiesOf({ ...memory, read: (a, n) => (a === blocked ? null : memory.read(a, n)) })).toBeUndefined();
     });
@@ -404,6 +419,7 @@ describe.each([
 describe.each([
     ['9.1.2', SOH_9_1_2, O.save.shipQuestId, X.save.beatenCounts],
     ['9.3.3', SOH_9_3_3, N.save.shipQuestId, XN.save.beatenCounts],
+    ['9.3.3 on Windows', SOH_9_3_3_WINDOWS, N.save.shipQuestId, XN.save.beatenCounts],
 ])('OOT-39, OOT-136: a failed read in %s', (_, buildId, questIdAt, countsAt) => {
     const LINK = 0x68000;
     const actorAt = (i: number) => 0x69000 + i * 0x800;
@@ -445,10 +461,9 @@ describe.each([
         v.setUint32(PLAY + O.play.actorFlagsCollect, 1 << 6, true);
         return p;
     }
-    const at = (off: number) => BASE + BigInt(off);
-
     it('drops that sample, whichever address it is, and the next is whole again', () => {
-        const { whole, addresses, notDropped, notWholeAfter } = failReadsInTurn(shipOfHarkinianPlugin, busy().memory);
+        const { memory, place: at } = busy();
+        const { whole, addresses, notDropped, notWholeAfter } = failReadsInTurn(shipOfHarkinianPlugin, memory);
         const met = (c: ReturnType<typeof ootSwitchSetBy>) => evaluate(c, whole) === 'met';
         /* the live words, not the saved ones nor 0 */
         expect([1, 3].map(f => met(ootSwitchSetBy(FOREST_TEMPLE, f)))).toEqual([false, true]);
@@ -481,7 +496,7 @@ describe.each([
     });
 
     it('reads again when the frame moved on under a failed read', () => {
-        const memory = busy().memory;
+        const { memory, place: at } = busy();
         let frames = 0;
         let failures = 0;
         const read: GameMemory['read'] = (address, n) => {
@@ -495,7 +510,7 @@ describe.each([
     });
 
     it('outside gameplay, too', () => {
-        const { v, memory } = busy();
+        const { v, memory, place: at } = busy();
         v.setBigUint64(PLAY_PTR, 0n, true);
         const { addresses, notDropped } = failReadsInTurn(shipOfHarkinianPlugin, memory);
         expect(addresses).toEqual([PLAY_PTR, SAVE, SAVE + questIdAt, SAVE + countsAt, SAVE + GANON_BEATEN_AT].map(at));
@@ -525,7 +540,13 @@ describe.each([
         expect(whole).toMatchObject({ phase: 'cutscene', position: null, enemies: [], npcs: [] });
         expect(notDropped).toEqual([]);
     });
+});
 
+/* a Windows build is never asked for either */
+describe.each([
+    ['9.1.2', SOH_9_1_2],
+    ['9.3.3', SOH_9_3_3],
+])('OOT-40: %s without its names', (_, buildId) => {
     it.each([
         [['gSaveContext'], `not read: build ${buildId} has no symbol gSaveContext`],
         [['gPlayState'], `not read: build ${buildId} has no symbol gPlayState`],
@@ -564,29 +585,10 @@ describe('OOT-190: how many are left of what is used up', () => {
 });
 
 describe('Ship of Harkinian 9.3.3 on Windows (OOT-34)', () => {
-    /* soh.exe as Windows loads it: somewhere of its own choosing, its globals where the build keeps
-     * them, and no name to find them by. The Linux process's bytes sit behind both. */
-    function windowsProcess(base: bigint) {
-        const linux = process64(SOH_9_3_3_WINDOWS);
-        const save = base + BigInt(G.gSaveContext);
-        const playPtr = base + BigInt(G.gPlayState);
-        const asked: string[] = [];
-        const memory: GameMemory = {
-            ...linux.memory,
-            moduleBase: base,
-            read: (a, n) => {
-                if (a === playPtr) return linux.memory.read(BASE + BigInt(PLAY_PTR), n);
-                /* the save's 138,496 bytes, and what else the heap holds */
-                const inSave = a >= save && a + BigInt(n) <= save + 138496n;
-                return linux.memory.read(inSave ? a - save + BASE + BigInt(SAVE) : a, n);
-            },
-            resolveSymbol: name => (asked.push(name), null),
-        };
-        return { ...linux, memory, asked };
-    }
-
     it.each([0x7ff6_1234_0000n, 0x1_4000_0000n])('OOT-34: reads the save and the place Link is in, loaded at %s', base => {
-        const { mem, v, memory, asked } = windowsProcess(base);
+        const { mem, v, memory: inner } = process64(SOH_9_3_3_WINDOWS, [], base);
+        const asked: string[] = [];
+        const memory: GameMemory = { ...inner, resolveSymbol: name => (asked.push(name), null) };
         mem[SAVE + N.save.shipQuestId] = 1;
         v.setInt16(SAVE + O.save.rupees, 77, true);
         v.setInt16(PLAY + O.play.sceneNum, 2, true);
@@ -608,7 +610,7 @@ describe('Ship of Harkinian 9.3.3 on Windows (OOT-34)', () => {
         ['the Deku Tree, a second room', 0, 9, [-921.3, -1880, -870.17], 19847, 16, 0, 0, 0x201, 'deku_tree', 109],
     ] as const)('OOT-34: %s, as the running game had it', (...moment) => {
         const [, scene, room, [x, y, z], facing, hearts, rupees, chests, entered, place, headingDeg] = moment;
-        const { mem, v, memory } = windowsProcess(0x7ff6_b217_0000n);
+        const { mem, v, memory } = process64(SOH_9_3_3_WINDOWS, [], 0x7ff6_b217_0000n);
         const link = PLAY + 0x22000;
         v.setInt32(SAVE + 0x4, 1, true); // a child
         v.setInt16(SAVE + 0x2e, 48, true);

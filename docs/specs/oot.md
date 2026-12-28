@@ -128,8 +128,8 @@
   `~/Games` folders, and the player is asked first. _(the maintainer, 2026-12-24, core #341: yes, to that folder alone)_
 - **OOT-34** Ship of Harkinian 9.3.3 for Windows has an entry of its own: its build id, its two addresses
   from where the program is loaded, and offsets checked against what its own compiler wrote. Any other
-  Windows build is never read. An enemy has no health bar there: where that build keeps full health isn't
-  known. _(gameslate-shipofharkinian#11, 2026-12-24; seen in the running game 2026-12-25)_
+  Windows build is never read. Enemies have their health there and a boss is
+  marked, as on Linux (OOT-37, OOT-38). _(gameslate-shipofharkinian#11, 2026-12-24; seen in the running game 2026-12-25)_
 - **OOT-35** Every place's plain map (the outline, not the drawn one) shades its floor by its height next to
   Link: lighter above him, darker below, smooth across slopes (the core's MAP-65 and MAP-109 to 114). On a
   dungeon's map each floor and line belongs to the room that draws it, or to each room that draws all of it,

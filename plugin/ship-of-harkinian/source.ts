@@ -17,7 +17,7 @@ export const readerBuild = (b: SohBuild): OotBuild => ({
         beatenKinds: SOH_BEATEN_KINDS.length,
         ganonBeatenAt: b.extras.save.ganonBeatenAt,
     },
-    ...(b.enemyHealth ? { enemyHealth: { ...b.enemyHealth, healthAt: b.offsets.actor.health } } : {}),
+    enemyHealth: { ...b.enemyHealth, healthAt: b.offsets.actor.health },
 });
 
 export const shipOfHarkinianPlugin: GamePlugin = {
