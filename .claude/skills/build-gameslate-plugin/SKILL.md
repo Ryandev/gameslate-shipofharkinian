@@ -10,6 +10,11 @@ network, no Node APIs) and gets only what the core hands it: a game's memory (`G
 state (plus `memory.log?.(...)` for session-deduplicated diagnostic lines), and the player's own files (`InputFile`s) for assets. Work through the steps in order. Don't
 skip verification: a wrong address that looks plausible is worse than no address.
 
+**Before anything else, is it a game we support?** Single player, no anti-cheat, and nothing for playing
+against other people (PvP, ranked or competitive network play). Co-op is fine. Check whether it has
+anti-cheat, in any mode, and whether other people can turn up as opponents, and write down what you
+checked. A plugin never shows a human opponent's position, health or items.
+
 ## Read the file that applies
 
 The pitfalls, and the sections that only some games need, are in the files beside this one.
@@ -134,8 +139,10 @@ went in anyway (gameslate-n64, 2026-12-06). Two traps: when a parent folder has 
   `plugin/check-and-commit.test.ts`: copies of the core's, kept as they are;
 - `eslint.config.mjs`, `tools/lint-caps.mjs` and `lint-caps.json`: the core's type-safety rules
   (no `any`, no `as` outside tests, no `!`, exhaustive switches) and its ratchet. `check` runs
-  `yarn lint:caps`, which lints the tracked files (run `yarn eslint` on a new one yourself) and fails when a top folder's errors or warnings
-  rise above its cap; a new scaffold is at 0/0, so keep it there. After fixing warnings, `yarn
+  `yarn lint:caps`, which lints the tracked files and fails when a top folder's errors or warnings
+  rise above its cap. With new files, run `yarn eslint <folder>` and `yarn build` before the first
+  `check-and-commit`: the caps skip them, and only the build finds an unbounded spread.
+  A new scaffold is at 0/0, so keep it there. After fixing warnings, `yarn
   lint:caps --update` lowers the caps; commit `lint-caps.json` with the fix. Caps never rise. A
   cast goes away through a zod parse or a type guard, never through a different cast. Why: until
   2026-12-11 the template had no lint, and a plugin scaffolded from it shipped `as` casts the
@@ -156,7 +163,8 @@ went in anyway (gameslate-n64, 2026-12-06). Two traps: when a parent folder has 
 - the tests every plugin keeps: `theme.test.ts` (§5, item 20), `manifest.test.ts`,
   `notices.test.ts` (every `/*! Derived from` file is named in `THIRD_PARTY_NOTICES.md`),
   `env-example.test.ts` (every variable the code reads is in `.env.local.example`),
-  `machine-paths.test.ts`, `pin-categories.test.ts`, `sandbox-globals.test.ts` (no
+  `machine-paths.test.ts`, `pin-categories.test.ts`, `next-step.test.ts` (Next names nothing held back),
+  `list-counts.test.ts` (a count is of as many as its list), `sandbox-globals.test.ts` (no
   `TextDecoder` in what `live.ts` and `assets.ts` reach), `decomp-search.test.ts`,
   `tracked-documents.test.ts`, `spec-trace.test.ts` with `docs/specs/README.md`, and
   `tools/verify-specs.test.ts` with `verify/README.md`;
@@ -209,7 +217,7 @@ evaluator in the SDK decides "done", "collected" and "available". Rules:
   of tenths, cut as the game cuts it (30 rooms are 31 tenths, 3.1%; `toFixed` on 3.18 says 3.2), and
   your strip and AI facts draw it through `getCounterView`, never their own `toFixed`. The counter
   row draws it as its card does from ITEMS-38 (a core before then shows the raw 2006 there).
-- Use `format: 'duration'` for times kept in milliseconds (shown as 1'23"456), give an item
+- Use `format: 'duration'` for times kept in milliseconds (shown as 1'23"456), `format: 'playtime'` for time played (8m 31s, then 2h 24m 58s; sdk 0.48.0), give an item
   `count` (a counter id) when the player holds several, and set `hideMissing` on a `counters`
   layout whose counters exist only in some modes (Dr. Mario's other bottles). Needs sdk 0.3.13.
 - The Inventory panel's top row of key and token counts is the catalogue's `counterRow` (sdk
@@ -321,7 +329,8 @@ repo's top-level `README.md` and run:
 gameslate-plugin support plugin --built dist/<id> --write
 ```
 
-Run `yarn support --write` after prettier, not before: prettier breaks the support table
+After changing Ref sections or Items, build, then run `yarn support --write` and update the pack
+README's `panels` line, or the full check refuses the commit. Run it after prettier, not before: prettier breaks the support table
 (2026-12-23).
 
 It cross-checks every per-game `README.md` against the built `GamePack`, `supportedBuildIds`,
@@ -439,7 +448,7 @@ the plugin repos) in the same change as the fix. The next game should not have t
   another section's "Derived from it:" hides the mutation (Conker review, 2026-12-05).
 - **A decomp's copy of a standard library is not the decomp's to license.** DK64's decomp
   (CC0) reconstructs gzip 1.2.4 (GPL) for its boot loader; a header reader written from it
-  carried gzip's flag names and step order into MIT code. Read standard formats from their
+  carried gzip's flag names and step order into our code. Read standard formats from their
   RFC, reuse the repo's licensed inflater, and when an agent has already read the GPL copy, have
   a fresh agent rewrite it from a prose spec. A census of the ROM keeps that spec small: every
   DK64 stream has FLG 0 or FNAME, so accept those and throw on the rest (DK64 review,
@@ -453,8 +462,8 @@ the plugin repos) in the same change as the fix. The next game should not have t
   and plain `yarn check` is its built-in lockfile check: CI stayed green while running no tests.
   Pin `packageManager` and run `yarn run check`.
 
-- **Read the decomp's licence before you port any of its code.** Plugins are MIT. An MIT or CC0
-  decomp may be ported, with its notice in `THIRD_PARTY_NOTICES.md` and a `/*! … */` header on
+- **Read the decomp's licence before you port any of its code.** The plugin has the licence in its
+  `LICENSE` (a new scaffold starts as MIT). An MIT or CC0 decomp may be ported, with its notice in `THIRD_PARTY_NOTICES.md` and a `/*! … */` header on
   each derived file (esbuild keeps `/*!` comments in the bundle; it drops plain ones). A GPL decomp
   (DOOM64-RE) may not be ported at all, however the comments are worded: its addresses and struct
   layouts are facts and may be used, but its code is off limits. For code you need from one, use a
@@ -494,3 +503,5 @@ the plugin repos) in the same change as the fix. The next game should not have t
   (2026-12-24).
 - **Menu labels are game text.** Recipes, READMEs and comments describe a menu item by its place
   ("the title menu's first item", "the save-data menu"), not by quoting it.
+- **Hand back what the work taught,** beside what it made: each thing that went wrong, and the test or
+  line that stops the next game's agent meeting it.

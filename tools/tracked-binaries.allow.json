@@ -1,0 +1,20 @@
+{
+    "allowed": [
+        {
+            "path": "^plugin/zelda/fixtures/layer-test\\.zip$",
+            "why": "a synthetic scene made for map-render.test.ts: no game data"
+        },
+        {
+            "path": "^plugin/zelda/fixtures/o2r-small\\.zip$",
+            "why": "a small made-up archive for o2r.test.ts: no game data"
+        },
+        {
+            "path": "^plugin/zelda/fixtures/o2r-zip64-entry\\.zip$",
+            "why": "a made-up archive with a ZIP64 entry for o2r.test.ts: no game data"
+        },
+        {
+            "path": "^plugin/zelda/fixtures/token-test\\.zip$",
+            "why": "a synthetic object and texture made for token.test.ts: no game data"
+        }
+    ]
+}
