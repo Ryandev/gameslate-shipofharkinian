@@ -555,7 +555,7 @@ export const HOW_TO_PLAY_TEXT: Array<{ id: string } & ControlsText> = [
             { label: 'Guard', detail: `R curls you up against a blow. ${usually('R')}`, buttons: ['R'] },
             { label: 'Roll', detail: 'Hold A to curl up and go; let go to stop.', buttons: ['A'], when: ['held'] },
             { label: 'Spikes', detail: 'Keep rolling: at full speed they come out by themselves, and use magic until you slow down.' },
-            { label: 'Goron Pound', detail: 'With A held to stay curled up, and no spikes out, B jumps and pounds the ground.', buttons: ['B'], with: ['A'], short: 'Pound the ground' },
+            { label: 'Goron Pound', detail: 'Stand still, hold A and wait until he is a ball. Keep holding A, then tap B: he jumps and pounds the ground. Pressed together, B does nothing; nor does it while the spikes are out.', buttons: ['B'], with: ['A'], short: 'Pound, once curled up' },
         ],
     },
     {
