@@ -101,6 +101,8 @@ const OOT_ROWS: Row[] = [
 const MM_ROWS: Row[] = [
     ['gate_flowers', ['deku_mask'], {}, true],
     ['gate_flowers', [], {}, false],
+    /* MM-214: cursed, before the mask */
+    ['gate_flowers', [], { playerForm: 3 }, true],
     ['gate_webs', ['deku_stick'], {}, true],
     ['gate_webs', ['heros_bow', 'fire_arrows'], MAGIC, true],
     ['gate_webs', ['heros_bow', 'fire_arrows'], NO_MAGIC, false],

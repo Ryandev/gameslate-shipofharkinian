@@ -122,7 +122,7 @@ const FORM_GORON = 1;
 const FORM_ZORA = 2;
 const FORM_DEKU = 3;
 const FORM_HUMAN = 4;
-/* A transformation form shows its mask as the equipped item; human shows the B button. */
+/* A transformation form shows its mask as the equipped item, once it is held; human shows the B button. */
 const FORM_MASKS: ReadonlyMap<number, string> = new Map([
     [FORM_DEKU, 'deku_mask'],
     [FORM_GORON, 'goron_mask'],
@@ -171,7 +171,12 @@ function addSwordAndShield(items: Set<string>, equipsMask: number): void {
     if (shield) items.add(shield);
 }
 
-function inventoryFor(snap: TwoShipRawSnapshot, equipped: string | null): Set<string> {
+/*
+ * What Link holds is what the save's places hold. A mask stays in its place while it is worn (zeldaret/mm:
+ * z_player.c changes `playerForm` alone, and only `Inventory_DeleteItem` empties a place), so a form is no sign
+ * of its mask: a cursed Link is a Deku Scrub days before the salesman gives him one (MM-214).
+ */
+function inventoryFor(snap: TwoShipRawSnapshot, onB: string | undefined): Set<string> {
     const items = new Set<string>();
     for (const raw of snap.invItems) {
         const mapped = raw !== EMPTY_ITEM_SLOT ? MM_ITEM_IDS[raw] : undefined;
@@ -181,7 +186,7 @@ function inventoryFor(snap: TwoShipRawSnapshot, equipped: string | null): Set<st
     addSwordAndShield(items, snap.equipsMask);
     for (const [bit, id] of MM_QUEST_BITS) if ((snap.questItems >>> bit) & 1) items.add(id);
     for (const [bit, id] of DUNGEON_ITEM_BITS) if (snap.dungeonItemsByte & bit) items.add(id);
-    if (equipped) items.add(equipped);
+    if (onB) items.add(onB);
     /* on the B button for as long as the mask is worn, and in no slot of the save's */
     if (snap.playerForm === FORM_FIERCE_DEITY) items.add('fierce_deity_sword');
     return items;
@@ -381,8 +386,10 @@ function cycleFields(snap: TwoShipRawSnapshot): Pick<GameState, 'difficulty' | '
 }
 
 function saveFields(snap: TwoShipRawSnapshot): ZeldaSaveFields {
-    const equipped = FORM_MASKS.get(snap.playerForm) ?? MM_ITEM_IDS[snap.equippedBtn0] ?? null;
-    const items = inventoryFor(snap, equipped);
+    const formMask = FORM_MASKS.get(snap.playerForm);
+    const onB = formMask ? undefined : MM_ITEM_IDS[snap.equippedBtn0];
+    const items = inventoryFor(snap, onB);
+    const equipped = formMask && items.has(formMask) ? formMask : (onB ?? null);
     const some = inHand(MM_USED_UP, snap.invItems.map(raw => MM_ITEM_IDS[raw]), snap.ammo);
     const counters = countersFor(snap);
     return {

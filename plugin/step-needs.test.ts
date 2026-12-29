@@ -38,9 +38,10 @@ const USED_UP = ['bombs', 'bombchu', 'deku_stick', 'deku_nut', 'magic_beans', 'p
 const BOTTLE = 'the witch’s potion in the swamp comes in one, kept for good';
 
 const MM: Reasons = {
-    start: ['kokiri_sword', 'deku_mask'],
+    start: ['kokiri_sword'],
     usedUp: USED_UP,
     onTheWay: {
+        deku_mask: 'the salesman, with the Song of Healing',
         moons_tear: 'the step before, outside the Observatory',
         deku_stick: 'Deku Babas, some of them in the temple',
         boss_key: 'the step before',

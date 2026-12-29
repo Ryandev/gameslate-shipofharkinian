@@ -1,4 +1,4 @@
-import { evaluate, getObjectiveStatus, type Condition } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate, getObjectiveStatus, layoutSlotViews, type Condition, type GameState } from '@gameslate/sdk';
 import { describe, expect, it } from 'vitest';
 import {
     mmChestCollectedBy,
@@ -11,17 +11,19 @@ import {
     mmWeekEvent,
 } from '../zelda/live.js';
 import { MM_SCENES } from '../zelda/tools/data/mm-scenes.js';
+import { catalogue } from './catalogue.js';
 import { MM_OWL_STATUES } from './data/masks.js';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from './decode.js';
+import { PIECES_OF_HEART } from './hearts.js';
 import { MM_NOTEBOOK_MET } from './ids.js';
 import { mmSnapshot, woodfallSnapshot } from './fixtures/snapshots.js';
 
 describe('decodeTwoShipSnapshot', () => {
-    it('decodes Deku Link on the first night: place, clock phase, mask and form', () => {
+    it('decodes cursed Link on the first night: place, clock phase and form, with no mask on', () => {
         const state = decodeTwoShipSnapshot(mmSnapshot());
         expect(state.locationId).toBe('south_clock_town');
         expect(state.difficulty).toBe('night_1');
-        expect(state.equipped).toBe('deku_mask');
+        expect(state.equipped).toBeNull();
         expect(state.flags['form_deku']).toBe(true);
         /* a town has no count of its own (MM-57) */
         expect(state.counters).not.toHaveProperty('strayFairies');
@@ -127,7 +129,7 @@ describe('decodeTwoShipSnapshot', () => {
 
 /* gSaveContext.gameMode 1 is the title, 2 the file select; neither save context is the player's file. */
 describe("the player's save", () => {
-    /* Deku Link on the first night, holding Odolwa's Remains (quest bit 0) as well */
+    /* cursed Link on the first night, holding Odolwa's Remains (quest bit 0) as well */
     const withRemains = (over: Partial<TwoShipRawSnapshot> = {}) =>
         decodeTwoShipSnapshot({
             ...mmSnapshot(),
@@ -192,8 +194,9 @@ describe("the player's save", () => {
         ['in a screen transition', { inTransition: true }],
     ])('is read %s', (_, over) => {
         const state = withRemains(over);
-        expect(state.inventory).toContain('deku_mask');
-        expect(state.equipped).toBe('deku_mask');
+        expect(state.inventory).toContain('kokiri_sword');
+        expect(state.inventory).not.toContain('deku_mask');
+        expect(state.equipped).toBeNull();
         expect(state.counters).toHaveProperty('heartContainers');
         expect(state.flags['woodfall_cleared']).toBe(true);
         /* the registry's completedByItems decide it, not the decoder */
@@ -201,6 +204,50 @@ describe("the player's save", () => {
         expect(getObjectiveStatus(odolwa, state, false)).toBe('complete');
         const without = decodeTwoShipSnapshot({ ...mmSnapshot(), ...over });
         expect(getObjectiveStatus(odolwa, without, false)).toBe('incomplete');
+    });
+});
+
+/* a mask's place in the save, and its item id there (z64item.h) */
+const FORMS: ReadonlyArray<[mask: string, playerForm: number, place: number, itemId: number]> = [
+    ['deku_mask', 3, 29, 0x32],
+    ['goron_mask', 1, 35, 0x33],
+    ['zora_mask', 2, 41, 0x34],
+    ['fierce_deity_mask', 0, 47, 0x35],
+];
+describe('MM-214: a mask is held once the save has it, whatever form Link is in', () => {
+    const masksShown = (state: GameState): string[] => {
+        const grid = catalogue.inventoryLayouts.find(l => l.id === 'masks');
+        if (grid?.kind !== 'slotGrid') throw new Error('no Masks grid');
+        return layoutSlotViews(grid, state, createEvaluationContext(catalogue, state)).filter(s => s.status === 'collected').map(s => s.id);
+    };
+    const holdingAt = (place: number, itemId: number) => Array.from({ length: 48 }, (_, i) => (i === place ? itemId : 0xff));
+
+    /* Regression: Items and Ref showed the Deku Mask from the curse on, days before the salesman gives it */
+    it('cursed on the first cycle, Items’ Masks shows none, and Ref has no Masks page', () => {
+        const cursed = decodeTwoShipSnapshot(mmSnapshot());
+        expect([cursed.flags['form_deku'], cursed.flags['first_cycle']]).toEqual([true, true]);
+        expect(masksShown(cursed)).toEqual([]);
+        const page = catalogue.manual?.sections.find(p => p.title === 'Masks');
+        expect(page?.revealWhen && evaluate(page.revealWhen, cursed)).toBe('unmet');
+        const healed = decodeTwoShipSnapshot({ ...mmSnapshot(), playerForm: 4, invItems: holdingAt(29, 0x32) });
+        expect(page?.revealWhen && evaluate(page.revealWhen, healed)).toBe('met');
+    });
+
+    it.each(FORMS)('%s, once given, is held worn or not', (mask, playerForm, place, itemId) => {
+        const invItems = holdingAt(place, itemId);
+        const worn = decodeTwoShipSnapshot({ ...mmSnapshot(), invItems, playerForm });
+        expect([masksShown(worn), worn.equipped]).toEqual([[mask], mask]);
+        const off = decodeTwoShipSnapshot({ ...mmSnapshot(), invItems, playerForm: 4, equippedBtn0: 0x4d });
+        expect([masksShown(off), off.equipped]).toEqual([[mask], 'kokiri_sword']);
+    });
+
+    /* the two Pieces of Heart of Clock Town that a cursed Link can win already */
+    it('asks for Deku Link and not for the mask where the curse will do', () => {
+        const rows = PIECES_OF_HEART.filter(e => ['heart_clock_tower', 'heart_deku_playground'].includes(e.id));
+        expect(rows.map(e => [e.id, e.needs, e.needItems])).toEqual([
+            ['heart_clock_tower', [['Deku Link']], undefined],
+            ['heart_deku_playground', [['Deku Link']], undefined],
+        ]);
     });
 });
 

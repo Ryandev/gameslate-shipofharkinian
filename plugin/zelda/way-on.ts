@@ -23,8 +23,8 @@ export interface Way extends Opener {
 type Opens =
     /** words alone: nothing Link owns decides it */
     | { opens: 'words'; needsText: string }
-    /** all of these, at any age */
-    | { opens: 'all'; needs: readonly [string, ...string[]] }
+    /** all of these, at any age; or while this holds, which does without them */
+    | { opens: 'all'; needs: readonly [string, ...string[]]; orWhile?: Condition }
     /** any one of these; holding them all has to be enough at either age, as the core reads the list so */
     | { opens: 'anyOf'; these: readonly Opener[] }
     | { opens: 'ways'; needsText: string; ways: readonly Way[] };
@@ -60,7 +60,7 @@ function doneOf(card: WayOnCard): Condition | undefined {
         case 'words':
             return undefined;
         case 'all':
-            return { all: card.needs.map(held) };
+            return card.orWhile ? { any: [{ all: card.needs.map(held) }, card.orWhile] } : { all: card.needs.map(held) };
         case 'anyOf':
             return { any: card.these.map(itOpens) };
         case 'ways':

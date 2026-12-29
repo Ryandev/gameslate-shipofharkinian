@@ -1,6 +1,6 @@
 import type { TwoShipRawSnapshot } from '../decode.js';
 
-/* Deku Link on the first cycle's first night in South Clock Town: a base for decoder tests. */
+/* Cursed Link on the first cycle's first night in South Clock Town, a Deku Scrub with no mask: a base for decoder tests. */
 export const mmSnapshot = (): TwoShipRawSnapshot => ({
     timestamp: 0,
     frame: 1200,
@@ -23,8 +23,8 @@ export const mmSnapshot = (): TwoShipRawSnapshot => ({
     magicCapacity: 0x30,
     rupees: 45,
     equipsMask: 0x11,
-    equippedBtn0: 0x32,
-    invItems: [0xff, ...Array<number>(23).fill(0xff), 0x32, ...Array<number>(23).fill(0xff)],
+    equippedBtn0: 0xff,
+    invItems: Array<number>(48).fill(0xff),
     questItems: 0,
     dungeonItemsByte: 0,
     smallKeys: 0,

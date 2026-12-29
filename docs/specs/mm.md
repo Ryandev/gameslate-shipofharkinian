@@ -525,3 +525,7 @@
 - **MM-213** The pin two steps name in the Goron Graveyard, the ghost's and then the hot water's, is on the gravestone and called "Gravestone and Hot
   Spring": the ghost is gone once he is laid to rest. A map built before this has the same pin as "Darmani's Ghost", and both steps still mark it.
   _(the lead, 2026-12-28: the water's step read "Next: Darmani's Ghost")_
+- **MM-214** A mask is held, on Items, in Ref and wherever a need is ticked, once the save has it and never for the form Link is in: from the
+  curse to the Song of Healing he is a Deku Scrub with no Deku Mask. What he can do already is still told: his pad (MM-142), "Open to you" on the big
+  flowers (MM-144), and Clock Town's two Pieces of Heart a Deku Scrub can win ask for Deku Link, not the mask (`decode.test.ts`, `way-on.test.ts`).
+  _(the lead, 2026-12-29: Items showed the Deku Mask from the curse on)_

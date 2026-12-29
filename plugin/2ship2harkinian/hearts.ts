@@ -22,6 +22,7 @@ interface Where {
     name: string;
     where: string;
     needItems?: string[];
+    needs?: string[][];
     revealWhen?: Condition;
 }
 
@@ -54,6 +55,9 @@ const givenBy = (id: string, collectedBy: Condition, at: Where): CollectibleEntr
 const given = (id: string, index: number, mask: number, at: Where): CollectibleEntry =>
     givenBy(id, mmWeekEvent(index, mask), at);
 
+/* what a cursed Link can win already, before he has the mask: so his form is asked for, not the mask (MM-214) */
+const AS_DEKU_LINK = { needs: [['Deku Link']] };
+
 const SOUTH_CLOCK_TOWN = 0x6f;
 const NORTH_CLOCK_TOWN = 0x6e;
 const WEST_CLOCK_TOWN = 0x6d;
@@ -71,7 +75,7 @@ const CLOCK_TOWN: CollectibleEntry[] = [
         scene: SOUTH_CLOCK_TOWN,
         name: "Clock Tower's platform",
         where: "On the ledge partway up the Clock Tower. Give the Business Scrub the Moon's Tear, then fly up from the Deku Flower it leaves.",
-        needItems: ['deku_mask'],
+        ...AS_DEKU_LINK,
     }),
     given('postbox', 81, 0x08, {
         scene: SOUTH_CLOCK_TOWN,
@@ -156,7 +160,7 @@ const CLOCK_TOWN: CollectibleEntry[] = [
         scene: 0x1e,
         name: 'Deku Scrub Playground',
         where: 'Beat its flying game on all three days of one cycle, under the grotto in North Clock Town.',
-        needItems: ['deku_mask'],
+        ...AS_DEKU_LINK,
     }),
 ];
 

@@ -291,7 +291,7 @@ describe('MM-43: a step points at the Map and lists its needs', () => {
     });
 
     it('needs nothing the player could not have by then', () => {
-        /* each step's needs are won in an earlier step, come with the game, or are bought */
+        /* each step's needs are won in an earlier step (the Deku Mask with the Song of Healing), come with the game, or are bought */
         const BOUGHT = ['moons_tear', 'deku_stick', 'powder_keg', 'magic_beans', 'deku_nut', 'pictograph_box']; // where, in step-needs.test.ts
         const START = ['kokiri_sword', 'deku_mask', 'boss_key', 'song_oath', ...BOUGHT];
         const won = new Set(START);

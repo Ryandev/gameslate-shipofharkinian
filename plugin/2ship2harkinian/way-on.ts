@@ -16,13 +16,14 @@ const CANYON = getChapterReveal('to_the_canyon');
 
 const CARDS: readonly WayOnCard[] = [
     {
-        /* z_player.c: five hops on water. While Link is a Deku Scrub the decoder counts the mask as held */
+        /* z_player.c: five hops on water. A cursed Link is a Deku Scrub before he has the mask (MM-214) */
         id: 'gate_flowers',
         title: 'Big flowers and lily pads',
         summary: 'Both are a way on for a Deku Scrub: burrow into the flower, shoot out and glide, or hop over the water from pad to pad.',
         notes: ['You get five hops on water before you sink.'],
         opens: 'all',
         needs: ['deku_mask'],
+        orWhile: { flag: 'form_deku' },
     },
     {
         id: 'gate_locked_doors',
