@@ -7,14 +7,6 @@ import { compileModule, MODULE, shippedProblem } from './build-wasm.mjs';
 
 /* `yarn check` and the release run `build-wasm.mjs --check` on the plugin they built. */
 
-/* whether a script, or a file it imports, imports anything a checkout with no node_modules lacks */
-function needsPackage(file: string): boolean {
-    const imports = fs.readFileSync(file, 'utf8').matchAll(/(?:^import\s+(?:[^'";]*?\sfrom\s+)?|\bimport\()'([^']+)'/gm);
-    return [...imports].some(([, from = '']) =>
-        from.startsWith('.') ? needsPackage(path.join(path.dirname(file), from)) : !from.startsWith('node:'),
-    );
-}
-
 let made: Uint8Array;
 beforeAll(async () => {
     made = await compileModule();
@@ -53,21 +45,14 @@ describe('the WebAssembly module', () => {
         await expect(compileModule(file)).rejects.toThrow(/didn't compile/);
     });
 
-    /* A script that imports a package needs `yarn node` in a workflow: a bare `node` found no compiler on
-     * GitHub's checkout, which passed on every machine of ours and stopped the release of v0.8.34. One
-     * that imports only Node's own and its neighbours (the nightly audit's plan) may run bare. */
+    /* GitHub's checkout has no node_modules: `yarn node` finds the compiler there, a bare `node` doesn't.
+     * It passed on every machine of ours and stopped the release of v0.8.34. */
     it('is checked by the release through yarn, never by a bare node', () => {
         const dir = path.join(import.meta.dirname, '../.github/workflows');
         const calls = fs
             .readdirSync(dir)
             .flatMap(f => fs.readFileSync(path.join(dir, f), 'utf8').match(/(?:yarn )?\bnode tools\/\S+/g) ?? []);
         expect(calls).toContain('yarn node tools/build-wasm.mjs');
-        const bare = calls.filter(c => !c.startsWith('yarn ')).map(c => c.slice('node tools/'.length));
-        expect(bare.filter(script => needsPackage(path.join(import.meta.dirname, script)))).toEqual([]);
-    });
-
-    it('knows a script that needs a package from one that needs none', () => {
-        expect(needsPackage(path.join(import.meta.dirname, 'build-wasm.mjs'))).toBe(true);
-        expect(needsPackage(path.join(import.meta.dirname, 'audit-sync.mjs'))).toBe(false);
+        expect(calls.filter(c => !c.startsWith('yarn '))).toEqual([]);
     });
 });
