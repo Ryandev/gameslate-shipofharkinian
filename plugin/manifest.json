@@ -14,8 +14,8 @@
         {
           "label": "Ship of Harkinian's oot.o2r",
           "folders": [
-            "~/Games/ShipOfHarkinan",
             "~/Games/ShipOfHarkinian",
+            "~/Games/ShipOfHarkinan",
             "~/.local/share/soh"
           ],
           "files": [
@@ -88,8 +88,8 @@
         {
           "label": "2 Ship 2 Harkinian's mm.o2r",
           "folders": [
-            "~/Games/2Ship2Harkinan",
-            "~/Games/2Ship2Harkinian"
+            "~/Games/2Ship2Harkinian",
+            "~/Games/2Ship2Harkinan"
           ],
           "files": [
             "*.o2r",

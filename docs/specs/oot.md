@@ -119,9 +119,9 @@
   places' detailed maps, and last the check notes and the enemies' tips. The Map shows a detailed map as soon as it is
   built, not when the build ends. _(gameslate-shipofharkinian#7, the core's MAP-51, 2026-12-24;
   the pictures moved ahead of the other detailed maps the same day: last, they took nine minutes)_
-- **OOT-33** The maps build from `~/Games/ShipOfHarkinan`, as the plugin first spelt it, or
-  `~/Games/ShipOfHarkinian`: the cog offers each that holds the port's files, and the command line takes
-  the first. _(gameslate-shipofharkinian#7, 2026-12-24)_
+- **OOT-33** The maps build from `~/Games/ShipOfHarkinian`, or `~/Games/ShipOfHarkinan`, as the
+  plugin first spelt it: the cog offers each that holds the port's files, and the command line takes
+  the first, the right spelling when both do. _(gameslate-shipofharkinian#7, 2026-12-24; the order, 2026-12-29)_
 - **OOT-131** The maps build from a new install's own folder too, `~/.local/share/soh`, where Ship of Harkinian's AppImage
   keeps its files from 9.3 on: nothing is copied by hand. Of the files there the plugin asks for the archives, the texture packs in `mods` and
   `shipofharkinian.json` by its name, never a save, a log or another settings file. It is offered after the

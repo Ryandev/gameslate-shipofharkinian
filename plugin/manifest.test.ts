@@ -117,8 +117,8 @@ describe('plugin manifest', () => {
      * player who has both keeps the one their maps came from (the cog offers each). Only Ship of Harkinian's own folder is
      * a game folder: the maintainer's yes (core #341) is for it alone, and 2 Ship 5.0.1 keeps no such folder */
     it.each<[string, ZeldaGame, string[]]>([
-        ['ship-of-harkinian', 'oot', ['~/Games/ShipOfHarkinan', '~/Games/ShipOfHarkinian', '~/.local/share/soh']],
-        ['2ship2harkinian', 'mm', ['~/Games/2Ship2Harkinan', '~/Games/2Ship2Harkinian']],
+        ['ship-of-harkinian', 'oot', ['~/Games/ShipOfHarkinian', '~/Games/ShipOfHarkinan', '~/.local/share/soh']],
+        ['2ship2harkinian', 'mm', ['~/Games/2Ship2Harkinian', '~/Games/2Ship2Harkinan']],
     ])("OOT-33, OOT-131, MM-32: %s builds from the port's folder in either spelling, then a new install's own", (id, game, folders) => {
         const inputs = manifest.games.find(g => g.id === id)?.inputs ?? [];
         expect(inputs.find(l => l.label.includes(archiveName(game)))?.folders).toEqual(folders);

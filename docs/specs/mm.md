@@ -126,9 +126,9 @@
   places' detailed maps, and last the enemies' tips. The Map shows a detailed map as soon as it is
   built, not when the build ends. _(gameslate-shipofharkinian#7, the core's MAP-51, 2026-12-24;
   the pictures moved ahead of the other detailed maps the same day: last, they took nine minutes)_
-- **MM-32** The maps build from `~/Games/2Ship2Harkinan`, as the plugin first spelt it, or
-  `~/Games/2Ship2Harkinian`: the cog offers each that holds the port's files, and the command line takes
-  the first. _(gameslate-shipofharkinian#7, 2026-12-24)_
+- **MM-32** The maps build from `~/Games/2Ship2Harkinian`, or `~/Games/2Ship2Harkinan`, as the
+  plugin first spelt it: the cog offers each that holds the port's files, and the command line takes
+  the first, the right spelling when both do. _(gameslate-shipofharkinian#7, 2026-12-24; the order, 2026-12-29)_
 - **MM-131** Of the settings files in the port's folder the plugin asks for `2ship2harkinian.json` alone, by its name, as
   OOT-131. _(with OOT-131, 2026-12-26)_
 - **MM-33** Every place's plain map shades its floor by its height next to Link, and a temple's leaves out the
