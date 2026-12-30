@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { AssetOutputSchema, PluginManifestSchema } from '@gameslate/sdk';
-import type { AssetExtractor } from '@gameslate/sdk/plugin';
+import { AssetOutputSchema, PluginManifestSchema } from '@mabelguide/sdk';
+import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { inputOf, SOH_TINY, sourceTarGz, TINY_PLACES } from '../fixtures/tarball.js';

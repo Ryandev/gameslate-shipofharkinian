@@ -1,4 +1,4 @@
-import type { Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import type { Condition, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
 import { CARRIED_GUIDE, DUNGEON_FINDS } from './carried.js';
 import { OOT_ANY_FOE_MET } from '../foe-list.js';
 import { GUIDE_REFERENCE, ITEM_GUIDE, usesOf } from './guide-reference.js';

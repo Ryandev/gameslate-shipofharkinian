@@ -6,7 +6,7 @@ import {
     evaluate,
     type Condition,
     type GameState,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue as mmCatalogue } from '../2ship2harkinian/catalogue.js';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from '../2ship2harkinian/decode.js';

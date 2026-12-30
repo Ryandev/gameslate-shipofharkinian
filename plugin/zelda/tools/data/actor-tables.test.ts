@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actorLabelToSlug } from '@gameslate/sdk';
+import { actorLabelToSlug } from '@mabelguide/sdk';
 import { getOotEnemyLabel, getOotNpcLabel } from '../../../ship-of-harkinian/actors.js';
 import { getMmEnemyLabel, getMmNpcLabel } from '../../../2ship2harkinian/actors.js';
 import {

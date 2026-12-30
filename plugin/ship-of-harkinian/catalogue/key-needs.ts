@@ -1,4 +1,4 @@
-import { guardNotNull, type CollectibleEntry } from '@gameslate/sdk';
+import { guardNotNull, type CollectibleEntry } from '@mabelguide/sdk';
 import { OOT_SCENE_IDS } from '../ids.js';
 import { EQUIPMENT } from './chests.js';
 import { items } from './items.js';

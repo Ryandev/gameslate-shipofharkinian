@@ -1,5 +1,5 @@
-import type { Catalogue, Condition, GameState } from '@gameslate/sdk';
-import { GameManifestSchema, createEvaluationContext, namesMatcher, unseenNames } from '@gameslate/sdk';
+import type { Catalogue, Condition, GameState } from '@mabelguide/sdk';
+import { GameManifestSchema, createEvaluationContext, namesMatcher, unseenNames } from '@mabelguide/sdk';
 import fs from 'node:fs';
 
 /*

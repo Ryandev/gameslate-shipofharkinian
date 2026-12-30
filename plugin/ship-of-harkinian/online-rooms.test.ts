@@ -1,4 +1,4 @@
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { classifyActor } from '../zelda/tools/map/room-pins.js';
 import { getOotEnemyLabel, getOotNpcLabel } from './actors.js';

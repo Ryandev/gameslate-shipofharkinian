@@ -1,4 +1,4 @@
-import type { GameState } from '@gameslate/sdk';
+import type { GameState } from '@mabelguide/sdk';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from '../decode.js';
 import { MM_ITEM_IDS, MM_QUEST_BITS, MM_SCENE_IDS } from '../ids.js';
 import { afterSongOfTime } from './cycle.js';

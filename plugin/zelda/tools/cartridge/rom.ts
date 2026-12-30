@@ -1,11 +1,11 @@
-import type { InputFile } from '@gameslate/sdk';
-import { yaz0Decode } from '@gameslate/sdk';
+import type { InputFile } from '@mabelguide/sdk';
+import { yaz0Decode } from '@mabelguide/sdk';
 
 /*
  * A Zelda cartridge dump, read by range. Dumps come in three byte orders, told apart by the first
  * word (0x80371240 in the console's order): .z64 is big-endian, .v64 swaps each 16-bit half, .n64
  * each 32-bit word; reads here are always big-endian. The byte-order and header reading follow
- * gameslate-n64's plugin/rom.ts (same author, MIT), which reads whole ROMs; this one reads
+ * mabelguide-n64's plugin/rom.ts (same author, MIT), which reads whole ROMs; this one reads
  * only the ranges it needs, since a cartridge's icons sit in a few of its 1500 files.
  */
 

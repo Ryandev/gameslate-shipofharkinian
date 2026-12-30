@@ -1,4 +1,4 @@
-import type { ReferenceSection, Walkthrough } from '@gameslate/sdk';
+import type { ReferenceSection, Walkthrough } from '@mabelguide/sdk';
 import { manualSections, reachOf, stageReaches, withPortraits, type Person, type StoryStage } from '../../zelda/manual.js';
 import { OOT_PORTRAITS } from '../../zelda/tools/data/portraits.js';
 import { BACKSTORY_TEXT, HOW_TO_PLAY_TEXT, PEOPLE_TEXT, STORY_TEXT } from './manual-text.js';

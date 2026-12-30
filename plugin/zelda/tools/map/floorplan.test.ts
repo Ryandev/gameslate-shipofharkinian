@@ -1,4 +1,4 @@
-import { FloorplanDrawingSchema, floorplanToSvg } from '@gameslate/sdk';
+import { FloorplanDrawingSchema, floorplanToSvg } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { layerDrawing, loopPath, mix } from './floorplan.js';
 

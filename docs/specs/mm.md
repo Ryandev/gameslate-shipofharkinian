@@ -85,7 +85,7 @@
   and gallery owners one actor plays have a name and a token each, and kinds sharing a name share a token. A tall one is
   drawn from its head, or whole where that looks cut off.
   _(found 2026-12-21 building the pictures: Gorman's token drew nothing, the Salesman's the Deku
-  Mask; gameslate-shipofharkinian#2; the Boe a triangle, the Nejiron a boulder, Romani asleep, #4;
+  Mask; mabelguide-shipofharkinian#2; the Boe a triangle, the Nejiron a boulder, Romani asleep, #4;
   26 names with none, and the Swordsman drawn as Anju's mother, #5)_
 - **MM-149** A picture nearly all black has a pale edge round it, as OOT-146: the Bad Bat's, the Boe's and Gomess's.
   _(with OOT-146, 2026-12-26)_
@@ -120,15 +120,15 @@
   core's MAP-19), as OOT-28: from the rooms the game's own save keeps for its dungeon map. The Song of
   Time hides them again, as it does in the game, and the inverted Stone Tower Temple shares the upright
   one's rooms. _(the maintainer, 2026-12-23: "if the game supports it, we support it too (fog of
-  war)"; gameslate-shipofharkinian#8)_
+  war)"; mabelguide-shipofharkinian#8)_
 - **MM-31** A build of the maps starts with the place Link is in: its plain map, then its detailed one.
   Then come every other place's plain map, all the pictures (items, characters, enemies), the other
   places' detailed maps, and last the enemies' tips. The Map shows a detailed map as soon as it is
-  built, not when the build ends. _(gameslate-shipofharkinian#7, the core's MAP-51, 2026-12-24;
+  built, not when the build ends. _(mabelguide-shipofharkinian#7, the core's MAP-51, 2026-12-24;
   the pictures moved ahead of the other detailed maps the same day: last, they took nine minutes)_
 - **MM-32** The maps build from `~/Games/2Ship2Harkinian`, or `~/Games/2Ship2Harkinan`, as the
   plugin first spelt it: the cog offers each that holds the port's files, and the command line takes
-  the first, the right spelling when both do. _(gameslate-shipofharkinian#7, 2026-12-24; the order, 2026-12-29)_
+  the first, the right spelling when both do. _(mabelguide-shipofharkinian#7, 2026-12-24; the order, 2026-12-29)_
 - **MM-131** Of the settings files in the port's folder the plugin asks for `2ship2harkinian.json` alone, by its name, as
   OOT-131. _(with OOT-131, 2026-12-26)_
 - **MM-33** Every place's plain map shades its floor by its height next to Link, and a temple's leaves out the
@@ -148,7 +148,7 @@
   marked as the boss from the start of the fight until they are beaten, as OOT-38. Their insects, tails, trails and shots have
   no bar and no mark at all (MM-205), and the remains beside Majora's Mask have one but are not marked as the boss. _(#458, #553)_
 - **MM-37** A failed read drops the sample, and a program without its symbols is named in the log, as OOT-39 and
-  OOT-40. _(gameslate-shipofharkinian#9)_
+  OOT-40. _(mabelguide-shipofharkinian#9)_
 - **MM-38** In the four temples, Stone Tower's inverted too, every live enemy and person names the cell of the room
   it is in, as OOT-41. _(the core's #484)_
 - **MM-39** In every place of several floors a way out is drawn on a floor that draws its room, as OOT-42; one whose room
@@ -373,7 +373,7 @@
   any mask of his on. Locked doors never say "Open to you", and a block with a sun on it only for Light Arrows, for not every one
   has a beam to turn on it. What is met first in the mountains, at sea or in Ikana waits for that chapter. _(with OOT-144,
   2026-12-26)_
-- **MM-145** A player on a version of 2 Ship 2 Harkinian that GameSlate can't read is told which it can: the
+- **MM-145** A player on a version of 2 Ship 2 Harkinian that Mabel can't read is told which it can: the
   manifest names the version of every build of the port (4.0.2 and 5.0.1). _(the first-run trial, 2026-12-26)_
 - **MM-146** 2 Ship 2 Harkinian 4.0.2 and 5.0.1 for Windows each have an entry of their own, as OOT-34: its build id, its two
   addresses from where the program is loaded, and offsets checked against what its own compiler wrote. Any other Windows
@@ -535,8 +535,8 @@
   tank for the eggs, the pirates' chest from the coast in and their guarded rooms, the three eggs off Pinnacle Rock, the king's throne, the grave that
   leads to the composer, the roof for the Oath to Order, and the way on through each map between two places. The fairy's step is in the
   fountain, at the Great Fairy, and turning the Stone Tower over is marked on its emblem. Out of the pirates' sewer the moat marks the ledge's door to the yard,
-  not only the way back in under water. Koume, Kotake and Mikau on their other days, the telescope's man and the trials' Moon Children are listed as people who
-  lose the mark while they are live, as OOT-208's carpenters. _(#19, 2026-12-29)_
+  not only the way back in under water. Koume, Kotake and Mikau on their other days, the telescope's man and the trials' Moon Children keep
+  the mark while they are live, as OOT-208's carpenters. _(#19, 2026-12-29)_
 - **MM-216** The chat is told what there is to use in the room Link stands in (core CHAT-20 to CHAT-22): the floor, big, eye and crystal switches, the
   doors a switch or a fight bars, and Snowhead's yellow and green Goron switches with the pillar and blocks they raise, each with its state now and
   what it changes in that room. A door one of those blocks stands in says so, and which pillar sinks it; one with a lock of its own (a

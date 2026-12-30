@@ -4,8 +4,8 @@ import type {
     CatalogueLayout,
     CatalogueSlot,
     Condition,
-} from '@gameslate/sdk';
-import { slotItemIds } from '@gameslate/sdk';
+} from '@mabelguide/sdk';
+import { slotItemIds } from '@mabelguide/sdk';
 import { METER_COUNTERS } from '../../zelda/live.js';
 import { HEARTS_FROM_PIECES } from '../dungeons.js';
 import {

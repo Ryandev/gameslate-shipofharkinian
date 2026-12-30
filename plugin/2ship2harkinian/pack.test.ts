@@ -9,8 +9,8 @@ import {
     isPinCollected,
     isPinHidden,
     spoilerProblems,
-} from '@gameslate/sdk';
-import { TimelineViewSchema, variantShuffling, type GameState } from '@gameslate/sdk';
+} from '@mabelguide/sdk';
+import { TimelineViewSchema, variantShuffling, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { alwaysDrawn } from '../testing/always-drawn.js';
 import { NAMED_FROM_THE_START } from '../testing/named-from-the-start.js';

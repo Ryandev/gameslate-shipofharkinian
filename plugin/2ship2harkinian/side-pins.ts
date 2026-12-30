@@ -1,4 +1,4 @@
-import type { Condition, RowPin } from '@gameslate/sdk';
+import type { Condition, RowPin } from '@mabelguide/sdk';
 import { mmWeekEvent } from '../zelda/live.js';
 import { SWORD_AT_THE_SMITHY } from './data/smithy.js';
 import { allOf, anyOf, notYet, pinAt } from '../zelda/side-row.js';

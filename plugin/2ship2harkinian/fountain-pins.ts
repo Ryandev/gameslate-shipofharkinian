@@ -1,4 +1,4 @@
-import type { CatalogueMission, Condition, RowPin } from '@gameslate/sdk';
+import type { CatalogueMission, Condition, RowPin } from '@mabelguide/sdk';
 import { MOVED, NOT_MOVED, standsIn } from '../zelda/moved.js';
 import { allOf, anyOf, notYet, pinAt } from '../zelda/side-row.js';
 import type { MmGreatFairyMeta } from './data/masks.js';

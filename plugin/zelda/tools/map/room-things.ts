@@ -1,4 +1,4 @@
-import type { Condition, RoomThing } from '@gameslate/sdk';
+import type { Condition, RoomThing } from '@mabelguide/sdk';
 import { clearCondition, DOOR_ACTORS, switchCondition, type DoorScene } from './door-rules.js';
 import { roundTo } from './affine.js';
 import { mmTurnOf, type ActorSpawn, type TransitionActor } from './scene-commands.js';

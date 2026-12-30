@@ -1,4 +1,4 @@
-import { evaluate, isPinHidden, type GameState } from '@gameslate/sdk';
+import { evaluate, isPinHidden, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import pack from '../../../ship-of-harkinian/pack.js';
 import { ootGoalPins, ootKeyPins, ootPrizePins, ootSideQuestPins } from './oot-spawn-pins.js';

@@ -1,4 +1,4 @@
-import type { Catalogue, CatalogueMission, GameState, RowPin, SpoilerLevel } from '@gameslate/sdk';
+import type { Catalogue, CatalogueMission, GameState, RowPin, SpoilerLevel } from '@mabelguide/sdk';
 import {
     createEvaluationContext,
     evaluate,
@@ -13,7 +13,7 @@ import {
     reachedAreas,
     spoilerView,
     unseenNames,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import fs from 'node:fs';
 
 /* For tests: a side quest's Show on map on a save, as the core draws it (OOT-170, MM-180). */

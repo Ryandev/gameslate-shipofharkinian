@@ -1,4 +1,4 @@
-import { guard, type Walkthrough } from '@gameslate/sdk';
+import { guard, type Walkthrough } from '@mabelguide/sdk';
 
 /**
  * A chapter's last step ticks every step before it (OOT-179, MM-196): a tunic never fetched, or eaten by a Like

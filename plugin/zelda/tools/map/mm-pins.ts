@@ -1,4 +1,4 @@
-import { guard, guardNotNull, type MapLandmark } from '@gameslate/sdk';
+import { guard, guardNotNull, type MapLandmark } from '@mabelguide/sdk';
 import { cellId, mmCollectedBy, mmSavedSwitchSetBy, MM_SAVED_COLLECT_FLAGS } from '../../live.js';
 import type { Collision } from './collision.js';
 import { MM_EXTRA_LOCATIONS, MM_SCENES } from '../data/mm-scenes.js';

@@ -8,7 +8,7 @@ import {
     namesMatcher,
     type GameState,
     type ReferenceEntry,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogueOf, holdingEverything, inPlay, MOVED_FILES, PLAIN_FILES, type FileKind } from './testing/file-kinds.js';
 import { drawnText, linesNaming } from './zelda/drawn-text.js';

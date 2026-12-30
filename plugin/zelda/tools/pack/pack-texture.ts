@@ -1,5 +1,5 @@
-import { guard, type InputFile } from '@gameslate/sdk';
-import { wasmModule, type WasmModule } from '@gameslate/sdk/plugin';
+import { guard, type InputFile } from '@mabelguide/sdk';
+import { wasmModule, type WasmModule } from '@mabelguide/sdk/plugin';
 import { DEFLATED, READ_CHUNK_BYTES, STORED, type Entry, type O2rArchive } from '../o2r.js';
 import { decodeOtex, isIntensity, readHeader, type RgbaImage } from '../otex.js';
 import { BILINEAR, coefficients, sizeWithin, type Coefficients } from '../resample.js';

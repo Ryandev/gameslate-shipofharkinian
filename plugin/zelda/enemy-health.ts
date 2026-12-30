@@ -8,8 +8,8 @@
  * The notes sit in ObjectExtension's std::unordered_map<pair<object, note id>, any>. Its layout is
  * the compiler's library's, read from the supported programs' own code (the packs' READMEs, Builds).
  */
-import type { EnemyActor } from '@gameslate/sdk';
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import type { EnemyActor } from '@mabelguide/sdk';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { MIN_HEAP_POINTER, type ListedActor } from './live.js';
 
 /** Where one program keeps its notes: from the start of the program in memory. */

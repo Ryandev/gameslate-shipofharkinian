@@ -1,6 +1,6 @@
-import { isValidAssetOutput } from '@gameslate/sdk';
-import type { AssetDescriptor, InputFile } from '@gameslate/sdk';
-import { currentLocationFirst } from '@gameslate/sdk/assets-core';
+import { isValidAssetOutput } from '@mabelguide/sdk';
+import type { AssetDescriptor, InputFile } from '@mabelguide/sdk';
+import { currentLocationFirst } from '@mabelguide/sdk/assets-core';
 import { zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import assets from '../../assets.js';

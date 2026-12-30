@@ -1,4 +1,4 @@
-import { cellViewFor, type GameState, type MapLandmark, type MapLayer, type SpoilerLevel } from '@gameslate/sdk';
+import { cellViewFor, type GameState, type MapLandmark, type MapLayer, type SpoilerLevel } from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { DUNGEON_ITEMS_SET, ROOMS_ENTERED_SET } from '../../live.js';
 import { MM_SCENES } from '../data/mm-scenes.js';

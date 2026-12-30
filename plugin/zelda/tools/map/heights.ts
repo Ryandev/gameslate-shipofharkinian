@@ -1,4 +1,4 @@
-import { encodeHeights, type FloorplanDrawingOutput } from '@gameslate/sdk';
+import { encodeHeights, type FloorplanDrawingOutput } from '@mabelguide/sdk';
 import { toU, toV } from './affine.js';
 import type { Affine } from './affine.js';
 import type { Vec3 } from './collision.js';

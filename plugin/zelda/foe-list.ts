@@ -5,7 +5,7 @@ import {
     type ActorFilter,
     type Catalogue,
     type Condition,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { OFF_THE_TITLE } from './moved.js';
 
 /*

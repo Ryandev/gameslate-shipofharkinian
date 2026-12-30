@@ -1,4 +1,4 @@
-import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import type { ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
 import { PAUSE_SCREEN_ORDER } from './items.js';
 import { SKULLTULA_REWARDS } from './missions.js';
 import { GREAT_FAIRY_MET, TIME_SKIPPED } from './reveals.js';
@@ -6,7 +6,7 @@ import { GREAT_FAIRY_MET, TIME_SKIPPED } from './reveals.js';
 /*
  * The guide's Reference: what each item does and where it is, and the secrets worth finding.
  * Our own words, cut from the git-ignored private/oot/master.md and checked with
- * `gameslate-plugin overlap`. Where an item comes from is SoH's own location table
+ * `mabel-plugin overlap`. Where an item comes from is SoH's own location table
  * (location_list.cpp, the vanilla item of each check); a chest's pin is `chest_<flag>` on the
  * map of the scene that table names (the Spirit Temple's hand chests are Desert Colossus's).
  */
@@ -75,7 +75,7 @@ const equipment: ReferenceEntry[] = [
     item('golden_scale', 'Golden Scale', 'Dive deeper still.', 'As an adult, land a fish of 13 pounds or more at the Lake Hylia fishing pond, heavier than your record. A light 13 can just miss; 14 always wins.', at('lake_hylia', 'ex_6')),
 ];
 
-/* our own words, checked with `gameslate-plugin overlap` against private/oot/sources (2026-12-16) */
+/* our own words, checked with `mabel-plugin overlap` against private/oot/sources (2026-12-16) */
 const SKULLTULA_NEEDS =
     'Bombs for the walls, bugs from a bottle to draw them out of the soil, and the Boomerang or Hookshot for a token out of reach.';
 const FROGS_SUMMARY = 'An audience for your ocarina songs.';

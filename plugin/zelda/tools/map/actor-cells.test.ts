@@ -1,4 +1,4 @@
-import { actorsInDrawnCells, type EnemyActor, type GameState, type MapLayer, type PlacedActor } from '@gameslate/sdk';
+import { actorsInDrawnCells, type EnemyActor, type GameState, type MapLayer, type PlacedActor } from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { decodeTwoShipSnapshot } from '../../../2ship2harkinian/decode.js';
 import { mmSnapshot } from '../../../2ship2harkinian/fixtures/snapshots.js';

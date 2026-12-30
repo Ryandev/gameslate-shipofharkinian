@@ -1,4 +1,4 @@
-import type { MapLandmark } from '@gameslate/sdk';
+import type { MapLandmark } from '@mabelguide/sdk';
 import type { ZeldaGame } from '../icons.js';
 import {
     MM_CHEST_GI_LABELS,

@@ -1,10 +1,10 @@
-import type { CatalogueItem, ReferenceSection } from '@gameslate/sdk';
+import type { CatalogueItem, ReferenceSection } from '@mabelguide/sdk';
 import { wayOnSection, type WayOnCard } from '../zelda/way-on.js';
 import { ENTERED_IKANA_GRAVEYARD, getChapterReveal } from './walkthrough.js';
 
 /*
  * What stands in Link's way in Majora's Mask (MM-144), in the order most players meet it: our own words, checked with
- * `gameslate-plugin overlap`. What each takes is zeldaret/mm's, by the actor named beside it: facts, none of its words.
+ * `mabel-plugin overlap`. What each takes is zeldaret/mm's, by the actor named beside it: facts, none of its words.
  */
 
 const MAGIC = { flag: 'magic_power' };

@@ -1,4 +1,4 @@
-import { extent } from '@gameslate/sdk';
+import { extent } from '@mabelguide/sdk';
 import type { Collision, CollisionPoly, Vec3 } from './map/collision.js';
 import { exitIndexOf } from './map/collision.js';
 import { boxOf, cornersOf, floorPolys, placeOf, type Box, type Triangle } from './map/floors.js';

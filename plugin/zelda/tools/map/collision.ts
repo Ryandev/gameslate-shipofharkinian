@@ -1,5 +1,5 @@
 import { Reader } from './reader.js';
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 
 /*
  * A scene's collision header (O2R "LOCO"), as the ports' resource factories read it: after the

@@ -1,4 +1,4 @@
-import { guard, guardNotNull, type MapLandmark } from '@gameslate/sdk';
+import { guard, guardNotNull, type MapLandmark } from '@mabelguide/sdk';
 import { DAY_PHASES, type Day } from '../../../2ship2harkinian/days.js';
 import { cellId } from '../../live.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';

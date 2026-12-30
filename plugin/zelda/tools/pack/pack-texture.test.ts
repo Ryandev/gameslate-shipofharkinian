@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { constants, crc32, deflateRawSync } from 'node:zlib';
-import { ASSET_LIMITS, inputReadBudget } from '@gameslate/sdk/host';
-import { wasmModule } from '@gameslate/sdk/plugin';
+import { ASSET_LIMITS, inputReadBudget } from '@mabelguide/sdk/host';
+import { wasmModule } from '@mabelguide/sdk/plugin';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { packInputs } from '../../../testing/pack-inputs.js';
 import { otex, packZip, plainOtex, type Member } from '../../../testing/pack-zip.js';

@@ -1,4 +1,4 @@
-import type { Condition, ReferenceEntry, ReferenceRow, ReferenceSection } from '@gameslate/sdk';
+import type { Condition, ReferenceEntry, ReferenceRow, ReferenceSection } from '@mabelguide/sdk';
 import { portraitIcon } from './tools/data/portraits.js';
 
 /*

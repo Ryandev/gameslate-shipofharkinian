@@ -17,7 +17,7 @@ picture's frame, cells and ids are in `maps.md`; the 256 MB an asset may write i
 
 - **A whole room in pure green, yellow or blue is stand-in shapes:** the game shows a painted picture
   there. Lay that picture over the room through the camera it was painted from (Ocarina of Time's
-  Link's House, `room-paint.ts` in gameslate-shipofharkinian).
+  Link's House, `room-paint.ts` in mabelguide-shipofharkinian).
 - **Before leaving out a floor, look for it in the boss's and other objects' files,** not only the room's.
 
 - **Try one place of each kind on the Map before painting them all.** Where the route line is the map, a
@@ -26,9 +26,13 @@ picture's frame, cells and ids are in `maps.md`; the 256 MB an asset may write i
   pixels: maps built before the update then put the player in the wrong place, and every distance is
   wrong (Chrono Cross, core #829).
 
-- **A 2D game may have drawn the map already.** Look for its own map object before you draw from collision or
-  scenery: Hollow Knight's holds a finished drawing of nearly every room and where it goes, and outlines
-  alone read as bare (2026-12-29).
+- **Draw the real place, not the game's map screen** (the maintainer, 2026-12-30: "the game not the map from
+  the game"). Use the game's map object for where a room goes, its floor and its name, and at most as a
+  zoomed-out or second view: Hollow Knight's drawings read as an outline until its rooms were rendered.
+  Offer Render only where the game's own graphics draw the place well; else the game has Outline alone, and
+  plain shapes are never called Render (Metroid Prime's were).
+- **Before saying rooms can't be laid out, try the game's own arrow numbers and doors:** each names the room and
+  spot it leads to. Work out each room's walls before merging rooms, or the shared edge is lost (2026-12-30).
 - **A hand-drawn map is out of scale on purpose.** Measure, room by room, how much of the floor the player can
   stand on is on the drawing. Open an area under a set share in Outline (`opensAs: 'outline'`, sdk 0.55.0), by
   area, never by room: the look must not change at a door. Never bend a room to fit.
@@ -44,8 +48,10 @@ picture's frame, cells and ids are in `maps.md`; the 256 MB an asset may write i
 - **Apply a piece's bones before you place it,** or its parts land around the wrong origin.
 - **Paint no lines into the picture:** the app draws them. Keep a full tile grid out of an outline's
   strokes too, and take shadows and drop lines from the side two tiles share.
-- **Brighten with one curve for the whole map, near-black left alone:** a curve a room shows at the
-  joins, and lifted black turns empty space into ground.
+- **The game's own pixels, with the app's light lift and nothing else** (MAP-216): not smoothed,
+  not repainted. Every drawing brief says so. Where the pack paints the picture it lifts it itself:
+  one curve for the whole map, near-black left alone, for a curve a room shows at the joins and lifted black turns
+  empty space into ground.
 - **Look at a new picture with fog on, and on the Whole map.** Rooms been in were darker than the app's grey for the
   rest, so the map read backwards. Choose each area's ground by how light it is against that grey, not by one
   lift for all.
@@ -58,13 +64,13 @@ picture's frame, cells and ids are in `maps.md`; the 256 MB an asset may write i
 - **Measure every room before you fix one:** the share of its walkable ground whose top surface is
   missing, untextured, black or plain grey. A contact sheet hides a room that is half missing. Write
   the test with the game's first drawn map, gated on the player's files, and have it list the rooms
-  over the limit (`plugin/zelda/tools/scenery-archive.test.ts`, gameslate-shipofharkinian).
+  over the limit (`plugin/zelda/tools/scenery-archive.test.ts`, mabelguide-shipofharkinian).
 - **Check the height painted, not only that something is.** At every pin, path point and enemy, compare
   the painted ground's height with the floor it stands on: the highest ground that faces up is often a
   roof, and every test passed while roofs and snow covered rooms people walk through
   (TimeSplitters 2, Sonic Unleashed). Paint the floors that can be stepped to from known places; one
   never reached is painted only where it is the only one (`plugin/sonic-unleashed/tools/drawn/stood.ts`,
-  gameslate-xbox360).
+  mabelguide-xbox360).
 - **Put every pin through the layer's own `affine` and look for paint there, on every map.** Compare the
   maps where many miss with their Outline: a miss on both is an old fault or something in the air, a
   miss on the picture alone means it is out of line.

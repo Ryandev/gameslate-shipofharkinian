@@ -1,4 +1,4 @@
-import { RoomThingSchema } from '@gameslate/sdk';
+import { RoomThingSchema } from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { mmRoomClearedBy, mmSwitchSetBy, ootSwitchSetBy } from '../../live.js';
 import { MASTER_QUEST, MASTER_QUEST_DUNGEONS } from '../../../ship-of-harkinian/catalogue/master-quest.js';

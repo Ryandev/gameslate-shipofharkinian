@@ -1,4 +1,4 @@
-import type { Condition, PinRule, ReferenceEntry } from '@gameslate/sdk';
+import type { Condition, PinRule, ReferenceEntry } from '@mabelguide/sdk';
 import { asMade, NOT_MOVED } from '../../zelda/moved.js';
 
 /*

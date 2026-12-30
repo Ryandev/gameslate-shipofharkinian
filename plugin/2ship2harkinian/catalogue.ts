@@ -9,7 +9,7 @@ import type {
     Condition,
     ReferenceEntry,
     ReferenceSection,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import {
     MM_BOSS_REMAINS,
     MM_GREAT_FAIRY_FOUNTAINS,

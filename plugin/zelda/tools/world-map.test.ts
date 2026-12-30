@@ -1,4 +1,4 @@
-import { cellViewFor, createEvaluationContext, evaluate, isFloorWithheld, pinStandsOn, reachedAreas, SharedLayerSchema, worldToMapPoint, type Catalogue, type GameState, type MapLayer } from '@gameslate/sdk';
+import { cellViewFor, createEvaluationContext, evaluate, isFloorWithheld, pinStandsOn, reachedAreas, SharedLayerSchema, worldToMapPoint, type Catalogue, type GameState, type MapLayer } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { decodeTwoShipSnapshot } from '../../2ship2harkinian/decode.js';
 import { mmSnapshot } from '../../2ship2harkinian/fixtures/snapshots.js';

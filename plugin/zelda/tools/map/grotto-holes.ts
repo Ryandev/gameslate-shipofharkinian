@@ -1,5 +1,5 @@
-import { guardNotNull } from '@gameslate/sdk';
-import type { Condition, MapLandmark } from '@gameslate/sdk';
+import { guardNotNull } from '@mabelguide/sdk';
+import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import { mmChestCollectedBy, ootChestCollectedBy } from '../../live.js';
 import type { ZeldaGame } from '../icons.js';
 import { MM_CHEST_GI_LABELS, OOT_CHEST_GI_LABELS } from '../data/actor-labels.js';

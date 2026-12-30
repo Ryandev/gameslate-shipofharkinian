@@ -1,7 +1,7 @@
 import { computeAffine } from './affine.js';
 import type { Affine } from './affine.js';
 import type { Extent, RoomGeom, RoomWater, SceneGeom } from './geometry.js';
-import { extent } from '@gameslate/sdk';
+import { extent } from '@mabelguide/sdk';
 
 /* A scene's rooms split into floor layers by their median height. */
 

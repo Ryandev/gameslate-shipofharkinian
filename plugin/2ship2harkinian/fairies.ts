@@ -1,4 +1,4 @@
-import type { CatalogueCounter, CollectibleSet } from '@gameslate/sdk';
+import type { CatalogueCounter, CollectibleSet } from '@mabelguide/sdk';
 import { mmChestCollectedBy, mmCollectedBy, mmSavedSwitchSetBy } from '../zelda/live.js';
 import { asMade } from '../zelda/moved.js';
 import { fairiesHeldCounter, fairiesHereCounter, MM_TEMPLES, templeRows, type Find, type Temple } from './temples.js';

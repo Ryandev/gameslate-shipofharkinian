@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { InputFile } from '@gameslate/sdk';
+import type { InputFile } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { O2rArchive, readChunked } from './o2r.js';
 
@@ -62,7 +62,7 @@ describe('O2rArchive', () => {
             'plain bytes '.repeat(3),
         );
         expect(new TextDecoder().decode(archive.read('textures/deflated'))).toBe(
-            'GameSlate synthetic resource '.repeat(40),
+            'Mabel synthetic resource '.repeat(40),
         );
         expect(archive.read('missing')).toBeUndefined();
         expect(archive.has('alt/textures/stored')).toBe(true);

@@ -1,4 +1,4 @@
-import { guard } from '@gameslate/sdk';
+import { guard } from '@mabelguide/sdk';
 import { Reader } from './reader.js';
 
 /* A Majora's Mask scene's walks, which its people follow by the clock (the ports' SOH_Path resource: PathData). */

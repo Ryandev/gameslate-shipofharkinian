@@ -1,4 +1,4 @@
-import type { EnemyActor, GamePhase, GameState, NpcActor } from '@gameslate/sdk';
+import type { EnemyActor, GamePhase, GameState, NpcActor } from '@mabelguide/sdk';
 import {
     DUNGEON_ITEMS_SET,
     finishedBytes,

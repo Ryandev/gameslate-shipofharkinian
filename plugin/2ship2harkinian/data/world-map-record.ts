@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 
 /*
  * What the save keeps of its world map (z64save.h): `regionsVisited`, a bit for each region, set as one of its scenes

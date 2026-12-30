@@ -1,11 +1,11 @@
-import type { GameState, ReferenceEntry } from '@gameslate/sdk';
+import type { GameState, ReferenceEntry } from '@mabelguide/sdk';
 import {
     GameManifestSchema,
     createEvaluationContext,
     findNextStep,
     getReferenceEntryStatus,
     getStepStatus,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';

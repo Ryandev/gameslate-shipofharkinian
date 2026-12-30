@@ -1,4 +1,4 @@
-import type { CollectibleEntry, Condition } from '@gameslate/sdk';
+import type { CollectibleEntry, Condition } from '@mabelguide/sdk';
 
 /*
  * The four temples, for the lists Items opens on what each holds. A boss's room is a place of its

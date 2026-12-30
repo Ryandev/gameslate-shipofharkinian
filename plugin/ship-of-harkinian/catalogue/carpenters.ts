@@ -1,4 +1,4 @@
-import type { PinRule } from '@gameslate/sdk';
+import type { PinRule } from '@mabelguide/sdk';
 import { ootEventChkInf } from '../../zelda/live.js';
 
 /* each carpenter's pin in the Thieves' Hideout, and which of the four he is: the last two bits of his params, and the

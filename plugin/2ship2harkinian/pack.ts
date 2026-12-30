@@ -4,8 +4,8 @@ import type {
     PackTheme,
     StatusStripView,
     TimelineView,
-} from '@gameslate/sdk';
-import { readCounter } from '@gameslate/sdk';
+} from '@mabelguide/sdk';
+import { readCounter } from '@mabelguide/sdk';
 import { catalogue } from './catalogue.js';
 import { isEntryKnown, veil } from './notebook.js';
 import type { MmCyclePhase, MmOwnedCounts } from './schedule.js';

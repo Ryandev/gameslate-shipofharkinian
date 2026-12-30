@@ -1,4 +1,4 @@
-import { createEvaluationContext, evaluate, findNextStep, spoilerView, walkthroughReach, type GameState } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate, findNextStep, spoilerView, walkthroughReach, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { MM_ACTOR_OBJECTS } from '../zelda/tools/data/actor-tables.js';
 import { MM_ICON_RESOURCES, MM_TINTED_ICONS } from '../zelda/tools/data/icon-tables.js';

@@ -1,5 +1,5 @@
-import type { AssetList, AssetOutput, InputFile, InputPick } from '@gameslate/sdk';
-import type { AssetExtractor } from '@gameslate/sdk/plugin';
+import type { AssetList, AssetOutput, InputFile, InputPick } from '@mabelguide/sdk';
+import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { decodeUtf8 } from '../../../shared/utf8.js';
 import { findArchive } from '../assets.js';
 import { fitIcon, tintIcon, type ZeldaGame } from '../icons.js';

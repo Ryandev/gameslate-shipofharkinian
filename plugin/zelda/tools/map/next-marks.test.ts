@@ -1,4 +1,4 @@
-import type { MapLandmark } from '@gameslate/sdk';
+import type { MapLandmark } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import sohPack from '../../../ship-of-harkinian/pack.js';
 import { wayThrough, type StepInside } from './next-marks.js';

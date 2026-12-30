@@ -1,4 +1,4 @@
-import { append } from '@gameslate/sdk';
+import { append } from '@mabelguide/sdk';
 import type { ZeldaGame } from '../icons.js';
 import { Reader } from './reader.js';
 

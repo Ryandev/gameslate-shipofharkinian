@@ -1,6 +1,6 @@
 {
   "game": "2ship2harkinian",
-  "gameslate": "${GAMESLATE}",
+  "mabel": "${MABEL}",
   "emulator": {
     "command": ["${GOPHER64}", "${N64_ROMS}/Legend of Zelda, The - Majora's Mask (U) [!].z64"]
   },

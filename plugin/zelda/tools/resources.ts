@@ -1,4 +1,4 @@
-import type { InputFile } from '@gameslate/sdk';
+import type { InputFile } from '@mabelguide/sdk';
 import { lusCrc64Halves } from './lus-crc64.js';
 import { O2rArchive } from './o2r.js';
 import { decodeOtex, isIntensity, readOtexSize, type RgbaImage } from './otex.js';

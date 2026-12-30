@@ -1,4 +1,4 @@
-import type { RoomThingKind } from '@gameslate/sdk';
+import type { RoomThingKind } from '@mabelguide/sdk';
 
 /*
  * What there is to use in a room, for the chat (core CHAT-20 to CHAT-22): the words for each kind.

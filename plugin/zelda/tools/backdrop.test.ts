@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AssetOutput } from '@gameslate/sdk';
+import type { AssetOutput } from '@mabelguide/sdk';
 import { layerTask, locationMap, wholeBatches, zeldaExtractor } from './assets.js';
 import { drawnArchive, drawnResources, level, type DrawnScene, type Place } from './fixture-drawn.js';
 import { jpegOf } from './fixture-jpeg.js';

@@ -1,4 +1,4 @@
-import type { ManualSection } from '@gameslate/sdk';
+import type { ManualSection } from '@mabelguide/sdk';
 
 /*
  * Ref's On screen page, for both games (OOT-143, MM-143): what the game draws over play, numbered on a picture the

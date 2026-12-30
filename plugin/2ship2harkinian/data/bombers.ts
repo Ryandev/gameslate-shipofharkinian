@@ -1,6 +1,6 @@
 /* Hand-written Majora's Mask reference data (names, places, timings), shared by the catalogue and the schedule. */
 
-import { guard, type Condition } from '@gameslate/sdk';
+import { guard, type Condition } from '@mabelguide/sdk';
 import { mmWeekEvent } from '../../zelda/live.js';
 import { GILDED_ON_THE_WAY, IN_TIME_FOR_BOTH, SMITHY_DOABLE, SMITHY_LEFT, SWORD } from './smithy.js';
 

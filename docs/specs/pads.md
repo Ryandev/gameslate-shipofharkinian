@@ -12,5 +12,5 @@ core's.
   words on one pad. _(the maintainer, 2026-12-25, core #537)_
 - **PAD-03** Each button's first line says where it usually is on a modern pad, as the port sets it up before the player
   changes anything: A at the bottom and B on the right of the face buttons, Z and R the triggers, L the left bumper, the
-  C buttons the right stick. "Usually", as a player can change it and GameSlate doesn't read what they chose. _(the lead,
+  C buttons the right stick. "Usually", as a player can change it and Mabel doesn't read what they chose. _(the lead,
   2026-12-26)_

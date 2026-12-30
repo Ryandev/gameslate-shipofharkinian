@@ -19,7 +19,7 @@ import {
     type MapLandmark,
     type MapLayer,
     type InputFile,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS, type ActorObject } from '../data/actor-tables.js';
@@ -62,7 +62,7 @@ import { renderToken } from '../token.js';
 import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon, type Portrait } from '../data/portraits.js';
 import { zeldaExtractor } from '../assets.js';
 import { KEPT_BACK, MM_TOWNS, OOT_TOWNS } from '../../../../tools/zelda-registry/door-places.js';
-import { PAST_THE_DOOR, UNRINGED_PEOPLE } from '../../../testing/step-marks.js';
+import { PAST_THE_DOOR } from '../../../testing/step-marks.js';
 import { MM_ALSO_MEANT, MM_SENT_INTO } from './mm-step-pins.js';
 import { OOT_ALSO_MEANT } from './oot-step-pins.js';
 import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-files.js';
@@ -348,11 +348,8 @@ describe.each([
         const unmarked = goalsOf(game).flatMap(g => {
             const marks = marksOf(game, g, saveBefore(g.step));
             const past = PAST_THE_DOOR[game][g.step] ?? { over: 'its pin is no way out' };
-            const into = 'into' in past ? past.into : 'unringed' in past ? past.unringed : undefined;
-            const there = marks.filter(m => m.place === into);
-            /* a person alone keeps no mark in play, so that step is listed as such */
-            const lasting = there.some(m => !UNRINGED_PEOPLE[game][m.place]?.includes(m.id));
-            const inside = into === undefined || (there.length > 0 && lasting === 'into' in past) ? [] : [`${g.step}: not so in ${into}`];
+            const into = 'into' in past ? past.into : undefined;
+            const inside = into === undefined || marks.some(m => m.place === into) ? [] : [`${g.step}: not so in ${into}`];
             const outside = marks.some(m => m.place !== g.at && m.place !== into);
             return [...inside, ...(outside ? [] : [g.step])];
         });

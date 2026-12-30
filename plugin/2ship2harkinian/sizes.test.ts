@@ -1,4 +1,4 @@
-import { collectibleRowStatus, findCounterChecklist, type GameState } from '@gameslate/sdk';
+import { collectibleRowStatus, findCounterChecklist, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from './catalogue.js';
 import { decodeTwoShipSnapshot } from './decode.js';

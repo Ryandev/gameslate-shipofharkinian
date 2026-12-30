@@ -14,7 +14,7 @@ import {
     type GameState,
     type SpoilerFacts,
     type SpoilerView,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { alwaysDrawn } from '../testing/always-drawn.js';
 import { NAMED_FROM_THE_START } from '../testing/named-from-the-start.js';

@@ -1,4 +1,4 @@
-import { evaluate, type Catalogue, type GameState } from '@gameslate/sdk';
+import { evaluate, type Catalogue, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { anyFound, foundOnes, withManual, type ManualPage } from './manual-pages.js';
 import { emptySave } from './story-saves.js';

@@ -1,5 +1,5 @@
-import type { InputFile } from '@gameslate/sdk';
-import { ASSET_LIMITS, assetWasmFunctions, BytesInputSet, WasmInstances } from '@gameslate/sdk/host';
+import type { InputFile } from '@mabelguide/sdk';
+import { ASSET_LIMITS, assetWasmFunctions, BytesInputSet, WasmInstances } from '@mabelguide/sdk/host';
 import { compileModule, MODULE } from '../../tools/build-wasm.mjs';
 
 /*

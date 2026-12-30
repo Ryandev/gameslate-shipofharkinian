@@ -1,4 +1,4 @@
-import { isPinHidden, type MapLandmark } from '@gameslate/sdk';
+import { isPinHidden, type MapLandmark } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { decodeSohSnapshot } from '../decode.js';
 import { sohSnapshot } from '../fixtures/snapshots.js';

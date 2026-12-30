@@ -1,6 +1,6 @@
 {
   "game": "ship-of-harkinian",
-  "gameslate": "${GAMESLATE}",
+  "mabel": "${MABEL}",
   "emulator": {
     "command": [
       "${GOPHER64}",

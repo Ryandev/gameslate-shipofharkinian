@@ -1,4 +1,4 @@
-import type { Condition, MapLandmark } from '@gameslate/sdk';
+import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import { mmWeekEvent } from '../zelda/live.js';
 import type { BossLair } from '../zelda/tools/map/boss-pins.js';
 import { PIN_CATEGORIES } from './pin-categories.js';

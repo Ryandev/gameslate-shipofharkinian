@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { AssetExtractor } from '@gameslate/sdk/plugin';
-import type { AssetOutput, InputFile } from '@gameslate/sdk';
+import type { AssetExtractor } from '@mabelguide/sdk/plugin';
+import type { AssetOutput, InputFile } from '@mabelguide/sdk';
 import { OOT_ICON_SYMBOLS, OOT_TINTED_ICONS } from '../../zelda/tools/data/icon-tables.js';
 import { openCartridge } from '../../zelda/tools/cartridge/rom.js';
 import {

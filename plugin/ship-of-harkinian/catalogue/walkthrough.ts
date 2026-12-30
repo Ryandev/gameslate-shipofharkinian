@@ -1,4 +1,4 @@
-import type { Condition, Walkthrough } from '@gameslate/sdk';
+import type { Condition, Walkthrough } from '@mabelguide/sdk';
 import { closedByTheirEnds } from '../../zelda/chapter-ends.js';
 import { ootEventChkInf, ootInfTable, ootSwitchSetBy } from '../../zelda/live.js';
 import { BIG_WEB_SWITCH, DEKU_TREE_LOWER_STEPS, DODONGO_STEPS, JABU_JABU_STEPS } from './dungeon-steps/child-dungeons.js';
@@ -50,7 +50,7 @@ const TRIALS = ['forest', 'water', 'spirit', 'shadow', 'fire', 'light'].map(t =>
 
 /*
  * The story in chapters: enough to get unstuck, and room by room in the dungeons of dungeon-steps/. Our own words, cut from the
- * master in the git-ignored private/oot/master.md and checked with `gameslate-plugin overlap`.
+ * master in the git-ignored private/oot/master.md and checked with `mabel-plugin overlap`.
  * A step's pin is a chest pin, `chest_<flag>` on that scene's map: the flag is SoH's own location
  * table's (location_list.cpp) for the vanilla chest. Every step has a `done` (OOT-177): what the save doesn't
  * keep is told in the step that it does. Only Ganondorf and the escape go by the place, as the save sends Link

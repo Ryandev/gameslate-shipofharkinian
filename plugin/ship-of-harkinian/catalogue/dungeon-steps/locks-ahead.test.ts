@@ -1,4 +1,4 @@
-import { createEvaluationContext, evaluate } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { ootSwitchSetBy } from '../../../zelda/live.js';
 import { decodeSohSnapshot, type SohRawSnapshot } from '../../decode.js';

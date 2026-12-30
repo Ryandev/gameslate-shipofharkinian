@@ -1,4 +1,4 @@
-import type { Condition, MapLandmark } from '@gameslate/sdk';
+import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import { cellId, mmSavedSwitchSetBy } from '../../live.js';
 import { NOT_MOVED } from '../../moved.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';

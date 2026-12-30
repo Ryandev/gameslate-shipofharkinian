@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import { OOT_BOSS_KEY_BIT, ootDungeonItemHeld } from '../zelda/live.js';
 import { anyFoeMet, foesReference, type FoeArea, type FoeBoss, type FoeList } from '../zelda/foe-list.js';
 import { NOT_MOVED } from '../zelda/moved.js';

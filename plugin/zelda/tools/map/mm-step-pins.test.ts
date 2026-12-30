@@ -1,4 +1,4 @@
-import { isPinHidden, placePinMarked, type MapLandmark } from '@gameslate/sdk';
+import { isPinHidden, placePinMarked, type MapLandmark } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import mmPack from '../../../2ship2harkinian/pack.js';
 import { stateOf } from '../../../2ship2harkinian/fixtures/story.js';

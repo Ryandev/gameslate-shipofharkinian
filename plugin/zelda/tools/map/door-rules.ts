@@ -1,4 +1,4 @@
-import type { Condition, NavLink } from '@gameslate/sdk';
+import type { Condition, NavLink } from '@mabelguide/sdk';
 import type { ZeldaGame } from '../icons.js';
 import {
     mmRoomClearedBy,

@@ -1,4 +1,4 @@
-import { createEvaluationContext, layoutSlotViews, slotItemIds, type GameState } from '@gameslate/sdk';
+import { createEvaluationContext, layoutSlotViews, slotItemIds, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from './catalogue.js';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from './decode.js';

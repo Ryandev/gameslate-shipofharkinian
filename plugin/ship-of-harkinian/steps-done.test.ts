@@ -1,4 +1,4 @@
-import { createEvaluationContext, findNextStep, getStepStatus, type GameState } from '@gameslate/sdk';
+import { createEvaluationContext, findNextStep, getStepStatus, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { walkthrough } from './catalogue/walkthrough.js';
 import { decodeSohSnapshot, type SohRawSnapshot } from './decode.js';

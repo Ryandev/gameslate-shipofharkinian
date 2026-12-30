@@ -1,4 +1,4 @@
-import { isValidAssetOutput, type InputFile } from '@gameslate/sdk';
+import { isValidAssetOutput, type InputFile } from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { ON_SCREEN_PICTURE, WIDE } from '../on-screen-page.js';
 import { scenesOf, zeldaExtractor } from './assets.js';

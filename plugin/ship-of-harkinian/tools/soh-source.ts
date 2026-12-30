@@ -5,7 +5,7 @@
  * no licence, so the files and what's built from them stay on the player's PC
  * (data-licensing.md).
  */
-import type { InputFile } from '@gameslate/sdk';
+import type { InputFile } from '@mabelguide/sdk';
 import { Gunzip } from 'fflate/browser';
 import { TarReader } from './tar.js';
 

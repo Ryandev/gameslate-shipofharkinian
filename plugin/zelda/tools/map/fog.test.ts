@@ -1,5 +1,5 @@
-import type { GameState } from '@gameslate/sdk';
-import { cellViewFor, decodeHeights, FloorplanDrawingSchema, MapLayerSchema } from '@gameslate/sdk';
+import type { GameState } from '@mabelguide/sdk';
+import { cellViewFor, decodeHeights, FloorplanDrawingSchema, MapLayerSchema } from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { DUNGEON_ITEMS_SET, ROOMS_ENTERED_SET } from '../../live.js';
 import { MM_SCENES } from '../data/mm-scenes.js';

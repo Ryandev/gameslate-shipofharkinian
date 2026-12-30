@@ -1,4 +1,4 @@
-import type { AssetOutput, Condition, MapLandmark, SharedLayer } from '@gameslate/sdk';
+import type { AssetOutput, Condition, MapLandmark, SharedLayer } from '@mabelguide/sdk';
 import { WORLD_MAP_READ_FLAG } from '../live.js';
 import { canvasOf, cellId, WHOLE_MAP } from './world-map-picture.js';
 import type { WorldArea, WorldMapSpec } from './world-map-spec.js';

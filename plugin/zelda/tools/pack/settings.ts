@@ -1,4 +1,4 @@
-import type { InputFile } from '@gameslate/sdk';
+import type { InputFile } from '@mabelguide/sdk';
 import { decodeUtf8 } from '../../../shared/utf8.js';
 import type { ZeldaGame } from '../icons.js';
 

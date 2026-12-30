@@ -1,4 +1,4 @@
-import { encodeHeights, type FloorplanDrawingOutput, type FloorplanLayer } from '@gameslate/sdk';
+import { encodeHeights, type FloorplanDrawingOutput, type FloorplanLayer } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { unmarkedLines } from './plan-walls.js';
 

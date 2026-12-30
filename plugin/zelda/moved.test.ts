@@ -16,7 +16,7 @@ import {
     type GameState,
     type PinRule,
     type ReferenceEntry,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import {
     catalogueOf,

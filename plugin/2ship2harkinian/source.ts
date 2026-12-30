@@ -1,4 +1,4 @@
-import type { GamePlugin } from '@gameslate/sdk/plugin';
+import type { GamePlugin } from '@mabelguide/sdk/plugin';
 import {
     MIN_HEAP_POINTER,
     MM_CHESTS_SET,

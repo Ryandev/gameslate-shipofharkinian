@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { evaluate } from '@gameslate/sdk';
+import { evaluate } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { MASTER_QUEST, MASTER_QUEST_DUNGEONS } from '../../catalogue/master-quest.js';
 import { decodeSohSnapshot } from '../../decode.js';

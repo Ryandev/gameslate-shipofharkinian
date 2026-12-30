@@ -1,4 +1,4 @@
-import type { CatalogueItem, Condition, PinRule } from '@gameslate/sdk';
+import type { CatalogueItem, Condition, PinRule } from '@mabelguide/sdk';
 
 /*
  * Pin rules shared by the Zelda packs (OoT, MM): a big-item chest is collected once the item is

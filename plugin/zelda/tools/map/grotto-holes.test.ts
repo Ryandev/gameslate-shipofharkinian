@@ -1,4 +1,4 @@
-import { evaluate, type GameState } from '@gameslate/sdk';
+import { evaluate, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { CHEST_PLACES } from '../../../ship-of-harkinian/tools/data/check-names.js';
 import { OOT_SCENES } from '../data/oot-scenes.js';

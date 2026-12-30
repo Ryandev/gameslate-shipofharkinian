@@ -7,8 +7,8 @@ import type {
     GamePack,
     GameState,
     PackTheme,
-} from '@gameslate/sdk';
-import { readCounter } from '@gameslate/sdk';
+} from '@mabelguide/sdk';
+import { readCounter } from '@mabelguide/sdk';
 import { chestItemRules } from '../zelda/chests.js';
 import { OOT_ROOM_THINGS } from '../zelda/room-things.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';

@@ -85,7 +85,7 @@
   face has the textures its actor's code gives it, eyes open unless that has them shut. A tall one is drawn from its
   head, or whole where that looks cut off, and Bongo Bongo from below, where his eye is. _(found 2026-12-23 fixing MM-22: Medigoron's token drew nothing,
   the Flare Dancer's a piece of Volvagia, the Lizalfos's a Dinolfos;
-  gameslate-shipofharkinian#3; 27 names had none, and Malon and Ruto slept, #4)_
+  mabelguide-shipofharkinian#3; 27 names had none, and Malon and Ruto slept, #4)_
 - **OOT-146** A picture of a model that is nearly all black, as Dark Link's, has a pale edge round it, so it shows on
   Ref's dark tiles and on a dark Map. Which do is measured on the picture (how much of it is light enough to be told from
   the dark), never listed by name; every other picture is as it was. _(the lead, 2026-12-26)_
@@ -105,23 +105,23 @@
   (the Deku Tree to the Ice Cavern); holding the dungeon's Map draws every room, as it shows them in the
   game. A room that can't be read is drawn, and where rooms lie over one another the shared part is drawn
   with either. _(the maintainer, 2026-12-23: "if the game supports it, we support it too (fog of
-  war)"; gameslate-shipofharkinian#8)_
+  war)"; mabelguide-shipofharkinian#8)_
 - **OOT-29** Ship of Harkinian 9.1.2 and 9.3.3 on Linux are both read, each by the offsets checked against
   its own source; any other version is never read, not even with the nearest one's offsets.
-  _(the maintainer, 2026-12-23: gameslate-shipofharkinian#6)_
+  _(the maintainer, 2026-12-23: mabelguide-shipofharkinian#6)_
 - **OOT-30** A speedrun file (new in Ship of Harkinian 9.3) reads as the quest it is played on, the plain game
   or Master Quest, not as an unsupported one. _(found 2026-12-23 comparing 9.3.3 with 9.1.2)_
 - **OOT-31** A scheduled check opens one issue on this repo when Ship of Harkinian publishes a version
   newer than those the pack supports, and none for one it has already reported.
-  _(the maintainer, 2026-12-23: gameslate-shipofharkinian#6)_
+  _(the maintainer, 2026-12-23: mabelguide-shipofharkinian#6)_
 - **OOT-32** A build of the maps starts with the place Link is in: its plain map, then its detailed one.
   Then come every other place's plain map, all the pictures (items, characters, enemies), the other
   places' detailed maps, and last the check notes and the enemies' tips. The Map shows a detailed map as soon as it is
-  built, not when the build ends. _(gameslate-shipofharkinian#7, the core's MAP-51, 2026-12-24;
+  built, not when the build ends. _(mabelguide-shipofharkinian#7, the core's MAP-51, 2026-12-24;
   the pictures moved ahead of the other detailed maps the same day: last, they took nine minutes)_
 - **OOT-33** The maps build from `~/Games/ShipOfHarkinian`, or `~/Games/ShipOfHarkinan`, as the
   plugin first spelt it: the cog offers each that holds the port's files, and the command line takes
-  the first, the right spelling when both do. _(gameslate-shipofharkinian#7, 2026-12-24; the order, 2026-12-29)_
+  the first, the right spelling when both do. _(mabelguide-shipofharkinian#7, 2026-12-24; the order, 2026-12-29)_
 - **OOT-131** The maps build from a new install's own folder too, `~/.local/share/soh`, where Ship of Harkinian's AppImage
   keeps its files from 9.3 on: nothing is copied by hand. Of the files there the plugin asks for the archives, the texture packs in `mods` and
   `shipofharkinian.json` by its name, never a save, a log or another settings file. It is offered after the
@@ -129,7 +129,7 @@
 - **OOT-34** Ship of Harkinian 9.3.3 for Windows has an entry of its own: its build id, its two addresses
   from where the program is loaded, and offsets checked against what its own compiler wrote. Any other
   Windows build is never read. Enemies have their health there and a boss is
-  marked, as on Linux (OOT-37, OOT-38). _(gameslate-shipofharkinian#11, 2026-12-24; seen in the running game 2026-12-25)_
+  marked, as on Linux (OOT-37, OOT-38). _(mabelguide-shipofharkinian#11, 2026-12-24; seen in the running game 2026-12-25)_
 - **OOT-35** Every place's plain map (the outline, not the drawn one) shades its floor by its height next to
   Link: lighter above him, darker below, smooth across slopes (the core's MAP-65 and MAP-109 to 114). On a
   dungeon's map each floor and line belongs to the room that draws it, or to each room that draws all of it,
@@ -419,7 +419,7 @@
   water never say it: a room, a key or the depth decides those. At every spoiler setting below "Everything" no card
   names a thing not found or a place, and the three met only once grown wait for the Master Sword. The
   page is the same in a randomizer, which moves no obstacle. _(the lead, 2026-12-26)_
-- **OOT-145** A player on a version of Ship of Harkinian that GameSlate can't read is told which it can: the
+- **OOT-145** A player on a version of Ship of Harkinian that Mabel can't read is told which it can: the
   manifest names the version of every build of the port (9.1.2 and 9.3.3). _(the first-run trial, 2026-12-26)_
 - **OOT-147** The chat's question for a dungeon's stone or medallion says the task in plain words. It names no Sage, no item
   not yet held, and no boss outside the boss's own lair: a child in Death Mountain Crater was offered "Awaken the Fire
@@ -537,7 +537,7 @@
 - **OOT-196** In a dungeon the steps go room by room, in the order a player takes: which door, what to do there, where each Small Key is got
   and spent, and in the Water Temple how high the water is as each step starts and at every change. A dungeon too long for one card is split
   where the game itself keeps what was found: a step is over with its chests opened, a lock turned or the Boss Key held, or by what can only
-  come later; one without keys, by a switch or a room the save keeps. The Fire and Water Temples first, then the others, the Ice Cavern last. _(the maintainer, 2026-12-27, gameslate-shipofharkinian#17)_
+  come later; one without keys, by a switch or a room the save keeps. The Fire and Water Temples first, then the others, the Ice Cavern last. _(the maintainer, 2026-12-27, mabelguide-shipofharkinian#17)_
 - **OOT-197** As MM-203: the Kokiri Forest's houses and shop, the Market's and its back alley's, Kakariko's, and those of the graveyard,
   the ranch's stable, Goron City, Zora's Domain, Lake Hylia and Gerudo Valley, from their streets. The save keeps no record of the Market itself, so there it
   is the castle's grounds past it that say it. A house whose name holds a name not met yet (Impa's House) needs the core's MAP-572. The windmill,
@@ -575,14 +575,14 @@
   the Requiem, Dampé's race and the windmill from the streets before them. The Deku Shield's step is in the shop and Zelda's letter's in her courtyard. The
   Goron with the tunic is called "Rolling Goron", so he alone has the mark. Every step whose pin is a way out says in one table what is
   marked past it, or why nothing is (`plugin/testing/step-marks.ts`), and a test over every step holds it on the built maps. The people meant though the step's own pin
-  is another, here the carpenters, have the mark only while their room isn't live: the app doesn't hand it on to them yet. They are listed there as that,
-  not as marked. A second test takes each door the step's places have on to a map it marks, and asks that the mark there leads on and not back. _(#19, 2026-12-29)_
+  is another, here the carpenters, keep the mark while they are live: the app hands their pin's ring on to them (the core's MAP-597; an older app shows
+  them by name alone). A second test takes each door the step's places have on to a map it marks, and asks that the mark there leads on and not back. _(#19, 2026-12-29)_
 - **OOT-209** A step of the five temples that goes by a locked door names the Small Key in its needs, or how many where it takes two; one whose key the same
   step finds first names none. It is ticked with a key in hand for each of the step's doors still shut, and stays so once they are open; its words say
   either. A key counts for the first door still shut in the walkthrough's order, and a later step's need reads as not tracked until there is one for it
   too, so a key found ticks one need at most and the chat is told of one thing gained. In another
   place it is ticked only when they are, and else reads as not tracked, as in Master Quest and a randomizer: the keys of a dungeon are read inside it. The Items page
-  has no row for it. _(gameslate-shipofharkinian#17, 2026-12-30)_
+  has no row for it. _(mabelguide-shipofharkinian#17, 2026-12-30)_
 - **OOT-210** As MM-216: the floor, rusty, eye and crystal switches of the room Link stands in, and the doors a switch or a fight bars, none of it in a dungeon Master
   Quest lays out anew while Master Quest is played. One whose flag the
   save doesn't keep (0x20 and up) says its state isn't read. _(core #1153, 2026-12-30)_

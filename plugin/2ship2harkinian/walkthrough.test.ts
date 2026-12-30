@@ -9,7 +9,7 @@ import {
     walkthroughReach,
     type Condition,
     type GameState,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';

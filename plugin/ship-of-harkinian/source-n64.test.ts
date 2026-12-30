@@ -1,5 +1,5 @@
-import { Bytes, evaluate, type Condition } from '@gameslate/sdk';
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import { Bytes, evaluate, type Condition } from '@mabelguide/sdk';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { failReadsInTurn } from '../zelda/failed-reads.js';
 import {

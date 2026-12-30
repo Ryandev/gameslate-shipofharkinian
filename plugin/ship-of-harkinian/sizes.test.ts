@@ -1,4 +1,4 @@
-import { collectibleRowStatus, evaluate, findCounterChecklist, getCounterView, type GameState } from '@gameslate/sdk';
+import { collectibleRowStatus, evaluate, findCounterChecklist, getCounterView, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { decodeSohSnapshot, type SohRawSnapshot } from './decode.js';
 import { sohSnapshot } from './fixtures/snapshots.js';

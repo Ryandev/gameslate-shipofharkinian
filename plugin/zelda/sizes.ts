@@ -1,4 +1,4 @@
-import type { CollectibleEntry, Condition } from '@gameslate/sdk';
+import type { CollectibleEntry, Condition } from '@mabelguide/sdk';
 import { anywhere, OFF_THE_TITLE } from './moved.js';
 
 /*

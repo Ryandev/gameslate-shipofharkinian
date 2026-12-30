@@ -1,4 +1,4 @@
-import type { AssetExtractor } from '@gameslate/sdk/plugin';
+import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import type { ZeldaExtractor } from '../assets.js';
 import { startAfresh } from './pack-texture.js';
 

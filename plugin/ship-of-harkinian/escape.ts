@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 
 /*
  * The run down the falling tower (OOT-203): from room to outer stairs and back, one leg after another. Each scene holds

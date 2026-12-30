@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { InputFile } from '@gameslate/sdk';
+import type { InputFile } from '@mabelguide/sdk';
 import { cartridgeFile, findFileTable, openCartridge } from './rom.js';
 
 /* A hand-made cartridge (big-endian): the header's build id, a file table at 0x1000 whose first

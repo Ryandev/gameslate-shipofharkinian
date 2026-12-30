@@ -1,4 +1,4 @@
-import type { AssetExtractor, PluginAssetsModule } from '@gameslate/sdk/plugin';
+import type { AssetExtractor, PluginAssetsModule } from '@mabelguide/sdk/plugin';
 import { MM_FOE_LIST } from './2ship2harkinian/foe-list.js';
 import { MM_FOE_TIPS } from './2ship2harkinian/foes.js';
 import { MM_WORLD_MAP } from './2ship2harkinian/world-map.js';

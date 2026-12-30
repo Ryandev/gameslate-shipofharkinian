@@ -5,7 +5,7 @@
  * Python version's optional downscale is left to the caller.
  */
 
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 
 export interface RgbaImage {
     width: number;

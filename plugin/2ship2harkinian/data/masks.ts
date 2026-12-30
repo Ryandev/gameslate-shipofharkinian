@@ -1,6 +1,6 @@
 /* Hand-written Majora's Mask reference data (names, places, timings), shared by the catalogue and the schedule. */
 
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import { mmWeekEvent } from '../../zelda/live.js';
 
 export const MM_TRANSFORMATION_MASKS = [

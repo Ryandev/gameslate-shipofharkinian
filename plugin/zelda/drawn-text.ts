@@ -1,4 +1,4 @@
-import type { Catalogue, Condition, ConditionResult, GameState, ManualSection, ReferenceEntry, SpoilerLevel } from '@gameslate/sdk';
+import type { Catalogue, Condition, ConditionResult, GameState, ManualSection, ReferenceEntry, SpoilerLevel } from '@mabelguide/sdk';
 import {
     createEvaluationContext,
     evaluate,
@@ -12,7 +12,7 @@ import {
     spoilerView,
     unseenNames,
     walkthroughReach,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 
 /*
  * For tests: every line of text a pack's pages draw by name on a save at a spoiler level, as the

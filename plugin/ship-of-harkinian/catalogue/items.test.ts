@@ -1,8 +1,8 @@
 import sohPack from '../pack.js';
 import { OOT_ICON_SYMBOLS, OOT_TINTED_ICONS } from '../../zelda/tools/data/icon-tables.js';
 import { GUIDE_REFERENCE, ITEM_GUIDE } from './guide-reference.js';
-import type { CatalogueLayout, GameState, ReferenceEntry } from '@gameslate/sdk';
-import { createEvaluationContext, findCounterChecklist, layoutSlotViews, slotItemIds } from '@gameslate/sdk';
+import type { CatalogueLayout, GameState, ReferenceEntry } from '@mabelguide/sdk';
+import { createEvaluationContext, findCounterChecklist, layoutSlotViews, slotItemIds } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from '../pack.js';
 import { inventoryLayouts } from './items.js';

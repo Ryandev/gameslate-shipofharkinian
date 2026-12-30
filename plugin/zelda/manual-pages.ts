@@ -1,4 +1,4 @@
-import type { Catalogue, Condition, Manual, ManualSection, ReferenceEntry } from '@gameslate/sdk';
+import type { Catalogue, Condition, Manual, ManualSection, ReferenceEntry } from '@mabelguide/sdk';
 
 /*
  * Ref page by page, as the core draws a game's manual (its docs/specs/ref-manual.md). Shared by both games; each

@@ -5,7 +5,7 @@
  * downloader used.
  */
 import { decodeUtf8 } from '../../shared/utf8.js';
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 
 const BLOCK_BYTES = 512;
 const PAX_HEADER = 'x';

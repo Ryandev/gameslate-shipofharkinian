@@ -1,7 +1,7 @@
 import { combinerCycles, type CombinerCycles, type Rgba } from './combiner.js';
 import type { ZeldaResources } from './resources.js';
 import type { Batch, SceneTriangle, SceneVertex } from './scene.js';
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 
 /*
  * A layer's display lists walked into triangle batches, as render_layer_task's walk_dl does: raw

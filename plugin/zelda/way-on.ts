@@ -1,4 +1,4 @@
-import type { CatalogueItem, Condition, ReferenceEntry, ReferenceRow, ReferenceSection } from '@gameslate/sdk';
+import type { CatalogueItem, Condition, ReferenceEntry, ReferenceRow, ReferenceSection } from '@mabelguide/sdk';
 
 /*
  * Ref's "The way on" (OOT-144, MM-144): a card for each kind of obstacle, for both games. The core calls a card open when

@@ -1,4 +1,4 @@
-import { guardNotNull, type Condition } from '@gameslate/sdk';
+import { guardNotNull, type Condition } from '@mabelguide/sdk';
 import { MM_BOMBER_SCHEDULE } from '../../plugin/2ship2harkinian/data/bombers.js';
 import { GREAT_FAIRY_MET } from '../../plugin/ship-of-harkinian/catalogue/reveals.js';
 import { CARD_WON } from '../../plugin/ship-of-harkinian/catalogue/side-pins.js';

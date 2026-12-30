@@ -7,7 +7,7 @@ import {
     type GameState,
     type ReferenceEntry,
     type ReferenceSection,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from '../2ship2harkinian/decode.js';
 import { mmSnapshot } from '../2ship2harkinian/fixtures/snapshots.js';
 import mm from '../2ship2harkinian/pack.js';

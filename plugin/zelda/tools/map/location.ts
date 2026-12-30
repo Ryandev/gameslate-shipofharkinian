@@ -1,4 +1,4 @@
-import type { FloorplanDrawingOutput, LocationMetaSchema, MapLandmark, MapLayer } from '@gameslate/sdk';
+import type { FloorplanDrawingOutput, LocationMetaSchema, MapLandmark, MapLayer } from '@mabelguide/sdk';
 import type { z } from 'zod';
 import { cellId } from '../../live.js';
 import type { ZeldaGame } from '../icons.js';

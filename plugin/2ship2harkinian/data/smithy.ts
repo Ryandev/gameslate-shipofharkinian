@@ -1,5 +1,5 @@
 import type { BitCondition } from '../../zelda/live.js';
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import type { MmScheduleEntry } from './bombers.js';
 
 /*

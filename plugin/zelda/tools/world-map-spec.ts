@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 
 /*
  * A game's own world map, as the maker of the Whole map takes it (world-map.ts): where its code draws each

@@ -1,4 +1,4 @@
-import { createEvaluationContext, findNextStep, getStepStatus, walkthroughReach, type Condition, type GameState } from '@gameslate/sdk';
+import { createEvaluationContext, findNextStep, getStepStatus, walkthroughReach, type Condition, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { FINISHED_SET, OOT_BOSS_KEY_BIT, OOT_INF_TABLE_SET, ootChestCollectedBy, ootDungeonItemHeld, ootEventChkInf, ootInfTable, ootSwitchSetBy, ROOMS_ENTERED_SET } from '../zelda/live.js';
 import { walkthrough } from './catalogue/walkthrough.js';

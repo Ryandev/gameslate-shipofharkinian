@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ReferenceSectionSchema } from '@gameslate/sdk';
+import { ReferenceSectionSchema } from '@mabelguide/sdk';
 import { MM_ICON_RESOURCES, MM_TINTED_ICONS } from '../zelda/tools/data/icon-tables.js';
 import { catalogue } from './catalogue.js';
 import { MM_GREAT_FAIRY_FOUNTAINS } from './data/masks.js';

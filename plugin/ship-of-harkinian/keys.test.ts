@@ -4,7 +4,7 @@ import {
     getCounterView,
     layoutCounterIds,
     type GameState,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { decodeSohSnapshot, type SohRawSnapshot } from './decode.js';
 import { sohSnapshot } from './fixtures/snapshots.js';

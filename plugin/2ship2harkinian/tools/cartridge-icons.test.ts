@@ -1,6 +1,6 @@
 import { gzipSync } from 'fflate';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AssetOutput, InputFile } from '@gameslate/sdk';
+import type { AssetOutput, InputFile } from '@mabelguide/sdk';
 import { tarMember } from '../../ship-of-harkinian/fixtures/tarball.js';
 import { buildCartridgeIcons, scanCartridges } from '../../zelda/tools/cartridge/icons.js';
 import { MM_CARTRIDGE, MM_LAYOUT, read2ShipTarball, TWOSHIP_SOURCE_INPUT } from './cartridge-icons.js';

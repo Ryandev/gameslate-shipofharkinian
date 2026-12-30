@@ -5,8 +5,8 @@ import {
     type AssetOutput,
     type InputFile,
     type InputPick,
-} from '@gameslate/sdk';
-import type { AssetExtractor } from '@gameslate/sdk/plugin';
+} from '@mabelguide/sdk';
+import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { foeActors, type FoeList, type FoePlaces } from '../foe-list.js';
 import { foeScenes, readFoePlaces } from './foe-places.js';
 import type { ZeldaExtractor } from './assets.js';
