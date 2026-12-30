@@ -20,7 +20,7 @@ export interface ChestItem {
 const NAMED_FROM_THE_START = new Set(['boss_key', 'dungeon_map', 'compass']);
 /* Met whether or not a save is read: on the title screen and file select no counter is, and one that isn't
  * read is unknown, not nought. No place has this id. (The schema refuses an empty `all`.) */
-const ALWAYS: Condition = { not: { at: 'nowhere' } };
+export const ALWAYS: Condition = { not: { at: 'nowhere' } };
 
 /** Catalogue entries for equipment the chest rules reference, so the contract check sees them. `named`: the
  * others whose name a game says from its first minutes. */

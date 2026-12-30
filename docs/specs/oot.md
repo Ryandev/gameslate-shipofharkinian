@@ -266,7 +266,7 @@
   coordinator, 2026-12-26)_
 - **OOT-88** With none held, the Small Keys, Boss Key, Dungeon Map and Compass cards, and the counts of keys
   found, say so ("No", "0") at the middle spoiler level: none is a "?". The names Boss Key, Dungeon Map and Compass
-  are kept back nowhere else at that level either, the title screen and file select included. _(the maintainer's session,
+  are kept back nowhere else at that level either, the title screen and file select included: their entries on Ref say so themselves, as the core names nothing unread on a title (its SPOILERS-84). _(the maintainer's session,
   2026-12-25)_
 - **OOT-89** What a row of the Hearts, Small Keys, Boss Keys, Dungeon Maps and Compasses lists says it takes is
   everything the way there takes from the dungeon's door on, what is found further in too, and a boss's takes all that

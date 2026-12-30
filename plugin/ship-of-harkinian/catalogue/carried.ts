@@ -1,4 +1,5 @@
 import type { CatalogueLayout, CatalogueSlot, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import { ALWAYS } from '../../zelda/chests.js';
 import { at, item } from './guide-reference.js';
 import { TRADE_SEQUENCE } from './items.js';
 
@@ -104,18 +105,21 @@ export const DUNGEON_FINDS: ReferenceSection = {
             id: 'dungeon_boss_key',
             title: 'Boss Key',
             item: 'boss_key',
+            revealWhen: ALWAYS,
             summary: 'Opens the big door to that dungeon’s boss.',
         },
         {
             id: 'dungeon_dungeon_map',
             title: 'Dungeon Map',
             item: 'dungeon_map',
+            revealWhen: ALWAYS,
             summary: 'Draws the rooms you have not been in yet on the game’s own map.',
         },
         {
             id: 'dungeon_compass',
             title: 'Compass',
             item: 'compass',
+            revealWhen: ALWAYS,
             summary: 'Marks the chests and the boss’s room on the game’s own map.',
         },
     ],
