@@ -2,7 +2,7 @@ import { guard, guardNotNull, type MapLandmark } from '@gameslate/sdk';
 import { DAY_PHASES, type Day } from '../../../2ship2harkinian/days.js';
 import { cellId } from '../../live.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
-import type { AlsoMeant, Goal } from './next-marks.js';
+import type { AlsoMeant, Goal, StepInside } from './next-marks.js';
 import type { ActorSpawn } from './scene-commands.js';
 import type { SceneData } from './scene-data.js';
 
@@ -46,20 +46,94 @@ function frozenElder(actors: Places['actors']): MapLandmark[] {
     );
 }
 
-/** The song is played anywhere: it is marked where Link gets his ocarina back, and so first can. */
-function firstSong(placeId: string, starts: Places['starts']): MapLandmark[] {
+const ROOFTOP: Goal = { locationId: 'south_clock_town', pinId: 'ex_9' };
+
+/** A song on the roof is played anywhere: it is marked where Link gets his ocarina back, and so first can. */
+function songsOnTheRoof(placeId: string, starts: Places['starts']): MapLandmark[] {
     const at = starts[0];
     guardNotNull(at, () => `${placeId} has nowhere Link comes in`);
-    const pinId = 'step_first_song_of_time';
+    const first = 'step_first_song_of_time';
+    const mark = { label: 'Play your song here', kind: 'poi', world: [at.x, at.y, at.z] } satisfies Omit<MapLandmark, 'id'>;
     return [
-        {
-            id: pinId,
-            label: 'Play your song here',
-            kind: 'poi',
-            world: [at.x, at.y, at.z],
-            goal: { locationId: placeId, pinId },
-        },
+        { ...mark, id: first, goal: { locationId: placeId, pinId: first } },
+        { ...mark, id: 'step_call_giants', goal: ROOFTOP },
     ];
+}
+
+/** What a step sends Link to inside another place than its own, where the map has no pin for it, by the actor there. */
+interface Spot {
+    id: string;
+    label: string;
+    actor: number;
+    /** the bits of its params that tell it from its like, and what they are */
+    mask: number;
+    is: number;
+    goal: Goal;
+}
+
+const OBJ_MOON_STONE = 0x283;
+const EN_MNK = 0x19e;
+/* its kind (z_en_mnk.h): the one tied up in the cell */
+const MONKEY_KIND = { mask: 0x780, shift: 7 };
+const TIED_UP = 5;
+const EN_ZORAEGG = 0x1f5;
+/* not an egg but the spot over the tank where a bottle is emptied (z_en_zoraegg.c, type 1) */
+const EGG_KIND = 0x1f;
+const OVER_THE_TANK = 1;
+const EN_KNIGHT = 0x115;
+const PARAMS = 0xffff;
+const KING = 0;
+
+const SPOTS: Readonly<Record<string, readonly Spot[]>> = {
+    termina_field: [
+        {
+            id: 'step_moons_tear',
+            label: 'Moon’s Tear',
+            actor: OBJ_MOON_STONE,
+            mask: 0,
+            is: 0,
+            goal: { locationId: 'astral_observatory', pinId: 'ex_2' },
+        },
+    ],
+    deku_kings_chamber: [
+        {
+            id: 'step_monkeys_song',
+            label: 'Monkey’s Cell',
+            actor: EN_MNK,
+            mask: MONKEY_KIND.mask,
+            is: TIED_UP << MONKEY_KIND.shift,
+            goal: { locationId: 'deku_palace', pinId: 'ex_3' },
+        },
+    ],
+    marine_research_lab: [
+        {
+            id: 'step_eggs_to_lab',
+            label: 'Tank',
+            actor: EN_ZORAEGG,
+            mask: EGG_KIND,
+            is: OVER_THE_TANK,
+            goal: { locationId: 'great_bay_coast', pinId: 'ex_8' },
+        },
+    ],
+    igos_du_ikanas_lair: [
+        {
+            id: 'step_elegy',
+            label: 'Throne',
+            actor: EN_KNIGHT,
+            mask: PARAMS,
+            is: KING,
+            goal: { locationId: 'ancient_castle_of_ikana', pinId: 'ex_7' },
+        },
+    ],
+};
+
+function markAt(placeId: string, { id, label, actor, mask, is, goal }: Spot, actors: Places['actors']): MapLandmark {
+    const [found] = [...actors].flatMap(([room, list]) =>
+        list.filter(a => (a.id & MM_ACTOR_ID_MASK) === actor && (a.params & mask) === is).map(a => ({ room, a })),
+    );
+    guardNotNull(found, () => `${placeId} has nothing for its mark ${id}`);
+    const { room, a } = found;
+    return { id, label, kind: 'poi', world: [a.x, a.y, a.z], cell: cellId([room]), goal };
 }
 
 const LONE_CHILD: Goal = { locationId: 'the_moon', pinId: 'act_r0_0' };
@@ -87,7 +161,9 @@ function trialDoor(doors: Places['transitionActors']): MapLandmark[] {
 /** The marks a place has only for a step. */
 export function mmStepPins(placeId: string, { actors, starts, transitionActors }: Places): MapLandmark[] {
     if (placeId === 'moon_link_trial') return trialDoor(transitionActors);
-    if (placeId === 'clock_tower_rooftop') return firstSong(placeId, starts);
+    if (placeId === 'clock_tower_rooftop') return songsOnTheRoof(placeId, starts);
+    const spots = Object.hasOwn(SPOTS, placeId) ? SPOTS[placeId] : undefined;
+    if (spots) return spots.map(spot => markAt(placeId, spot, actors));
     if (placeId !== 'path_to_goron_village' && placeId !== 'mountain_village') return [];
     const pins = frozenElder(actors);
     guard(pins.length > 0, () => `${placeId} has no snowball with the Goron Elder in it`);
@@ -97,14 +173,42 @@ export function mmStepPins(placeId: string, { actors, starts, transitionActors }
 const FORTRESS_EGGS: Goal = { locationId: 'pirates_fortress_interior', pinId: 'egg_s16' };
 const KOTAKE: Goal = { locationId: 'magic_hags_potion_shop', pinId: 'act_r0_0' };
 const MIKAU: Goal = { locationId: 'great_bay_coast', pinId: 'act_r0_3' };
+const KOUME_IN_WOODS: Goal = { locationId: 'southern_swamp', pinId: 'ex_8' };
+const PINNACLE_EGGS: Goal = { locationId: 'great_bay_coast', pinId: 'ex_4' };
+const PIRATES_CHEST: Goal = { locationId: 'pirates_fortress_interior', pinId: 'chest_2' };
+const COMPOSER: Goal = { locationId: 'beneath_the_graveyard', pinId: 'act_r2_0' };
 
 export const MM_ALSO_MEANT: AlsoMeant = {
     /* the other three of the pirates' eggs; the one beside their chest is the step's own */
     pirates_fortress_interior: { egg_s13: FORTRESS_EGGS, egg_s14: FORTRESS_EGGS, egg_s15: FORTRESS_EGGS },
     /* Kotake on the second day and the third */
-    woods_of_mystery: { act_r8_0: KOTAKE, act_r6_0: KOTAKE },
-    /* the wounded Zora on the second day and the third */
-    great_bay_coast: { act_r0_5: MIKAU, act_r0_4: MIKAU },
+    /* and Koume, hurt in another glade each day */
+    woods_of_mystery: {
+        act_r8_0: KOTAKE,
+        act_r6_0: KOTAKE,
+        act_r7_1: KOUME_IN_WOODS,
+        act_r3_1: KOUME_IN_WOODS,
+        act_r5_1: KOUME_IN_WOODS,
+    },
+    /* the wounded Zora on the second day and the third; and the way to the pirates' chest, map by map: under the sea,
+     * then the opening high up in the main building, over their leader's hall */
+    great_bay_coast: { act_r0_5: MIKAU, act_r0_4: MIKAU, ex_6: PIRATES_CHEST },
+    pirates_fortress_moat: { ex_3: PIRATES_CHEST },
+    /* and the door to each guarded room with an egg behind it */
+    pirates_fortress: { ex_3: PIRATES_CHEST, ex_4: FORTRESS_EGGS, ex_6: FORTRESS_EGGS, ex_8: FORTRESS_EGGS },
+    /* the way on, where a step takes in two maps */
+    clock_tower_interior: { ex_2: { locationId: 'before_clock_town', pinId: 'ex_2' } },
+    road_to_southern_swamp: { ex_2: { locationId: 'termina_field', pinId: 'ex_2' } },
+    path_to_mountain_village: { ex_2: { locationId: 'termina_field', pinId: 'ex_4' } },
+    deku_palace: { ex_2: { locationId: 'tourist_information', pinId: 'act_r0_0' } },
+    /* what is behind the door a step names */
+    north_clock_town: { ex_4: { locationId: 'fairy_fountain', pinId: 'act_r0_1' } },
+    astral_observatory: { act_r1_0: { locationId: 'east_clock_town', pinId: 'ex_3' } },
+    grottos: { chest_1: { locationId: 'goron_village', pinId: 'ex_4' } },
+    pinnacle_rock: { egg_s10: PINNACLE_EGGS, egg_s11: PINNACLE_EGGS, egg_s12: PINNACLE_EGGS },
+    /* the grave that leads to the composer: the other's tunnel doesn't join his */
+    ikana_graveyard: { ex_4: COMPOSER },
+    road_to_ikana: { ex_3: COMPOSER },
     /* the child at the far end of each trial, on the way to the one who sits alone */
     moon_deku_trial: { act_r1_0: LONE_CHILD },
     moon_goron_trial: { act_r1_0: LONE_CHILD },
@@ -137,7 +241,14 @@ export const MM_SENT_INTO: Readonly<Record<string, string>> = {
     moon_link_trial: 'the_moon',
     /* the fisherman, who has the seahorse */
     fishermans_hut: 'great_bay_coast',
+    /* the cave with the Lens of Truth's chest */
+    grottos: 'goron_village',
 };
+
+/** The steps whose own place is behind a door of the place Link comes through (MM-215). */
+export const MM_STEPS_INSIDE: readonly StepInside[] = [
+    { goal: { locationId: 'fairy_fountain', pinId: 'act_r0_1' }, through: 'north_clock_town' },
+];
 
 /** Their way back out says only its area: a tap still opens the map, but it is never marked as the way to Next, for
  * Link has just come through it. */

@@ -551,8 +551,8 @@
 - **OOT-200** The Map marks one thing for each thing the player fights: a boss's copies, hands, tentacles, blasts and shots are no
   marks of their own. Phantom Ganon is one among his copies, Volvagia one whichever of its two bodies is out, and of Twinrova only
   who is there to be fought: the two witches, or the one they become. _(the lead, 2026-12-28, from a play test of Majora's Mask, MM-205)_
-- **OOT-201** As MM-206: cutting the web below the Great Deku Tree's hall and the eyes of Dodongo's Cavern's giant skull have a mark while Next is there. Two steps name no pin, each with why
-  in the test: a song that comes by itself, and the last Goron of the city, who never stands still. _(the lead, 2026-12-28, from a play test)_
+- **OOT-201** As MM-206: cutting the web below the Great Deku Tree's hall and the eyes of Dodongo's Cavern's giant skull have a mark while Next is there. One step names no pin, with why
+  in the test: a song that comes by itself. The last Goron of the city never stands still, so the mark is on the live one (OOT-208). _(the lead, 2026-12-28, from a play test)_
 - **OOT-202** As MM-207: a door is called what the map it opens is called, by the title card where there is one (Hyrule Castle, Stable). Once Link has
   grown up the way to the castle says Outside Ganon's Castle, which is what it opens. Listed with why: the bosses' doors and the falling tower's; one to a part of a map (the Windmill); the three whose map is "Inside ..."; and a hole to a fairy fountain, which says what kind of hole it is.
   _(the lead, 2026-12-28, from a play test)_
@@ -570,3 +570,8 @@
   _(#19, 2026-12-29: inside the temple nothing was marked)_
 - **OOT-207** In one of Ship of Harkinian's online rooms the other people's Links are in the list of the game's people, as an actor the game itself
   never uses (`En_OE2`). They have no name, no pin and no health bar, whichever list they are in. _(#19, 2026-12-29)_
+- **OOT-208** Wherever a step sends Link, the Map marks what Next asks for there too: the pedestal in the Temple of Time, the crest in a Great Fairy's
+  fountain, the carpenters still in their cells and the fortress's doors to them, the hands of the Spirit Temple's statue, the way back out for
+  the Requiem, Dampé's race and the windmill from the streets before them. The Deku Shield's step is in the shop and Zelda's letter's in her courtyard. The
+  Goron with the tunic is called "Rolling Goron", so he alone has the mark. Every step whose pin is a way out says in one table what is
+  marked past it, or why nothing is (`plugin/testing/step-marks.ts`), and a test over every step holds it on the built maps. _(#19, 2026-12-29)_

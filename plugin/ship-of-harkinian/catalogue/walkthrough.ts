@@ -75,7 +75,8 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     text: 'It costs 40 rupees at the shop by the water. Cut grass, check behind houses, hop the stepping stones and open the chests in Mido’s house to raise it, then equip the shield.',
                     /* the shield can burn: once Mido lets you by, it's served its purpose */
                     done: any({ has: 'deku_shield' }, TREE_OPEN),
-                    pinId: 'ex_5',
+                    locationId: 'kokiri_shop',
+                    pinId: 'act_r0_0',
                 },
                 {
                     id: 'show_mido',
@@ -159,8 +160,8 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     title: 'Sneak past the guards to Zelda',
                     text: 'Climb the crates Talon slept by, drop into the moat and swim to the hole in the castle wall. Stay out of each guard’s sight in the courtyard; being spotted sends you back. Zelda is in the garden beyond.',
                     done: { flag: 'zeldas_letter_obtained' },
-                    locationId: 'castle_courtyard',
-                    pinId: 'ex_2',
+                    locationId: 'castle_courtyard_zelda',
+                    pinId: 'act_r0_6',
                 },
                 {
                     id: 'lullaby',
@@ -348,6 +349,8 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     text: 'The last Goron rolling round the city is Darunia’s son. Stop him with a bomb and he gives you the tunic.',
                     done: any({ has: 'goron_tunic' }, { has: 'megaton_hammer' }),
                     needs: ['bombs'],
+                    locationId: 'goron_city',
+                    pinId: 'act_r3_rolling_goron',
                 },
                 {
                     id: 'bolero',

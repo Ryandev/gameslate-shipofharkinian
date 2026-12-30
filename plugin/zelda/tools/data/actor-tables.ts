@@ -983,6 +983,7 @@ export const OOT_ACTOR_OBJECTS: Readonly<Record<string, ActorObject>> = {
     gohma_larva: ['object_gol', null, { colours: { base: { env: [0, 255, 170] } } }],
     /* standing, as when spoken to (func_80A454CC, En_Go2) */
     goron: ['object_oF1d_map', null, { anim: 'gGoronAnim_0021D0', eyes: 'gGoronCsEyeOpenTex' }],
+    rolling_goron: ['object_oF1d_map', null, { anim: 'gGoronAnim_0021D0', eyes: 'gGoronCsEyeOpenTex' }],
     graveyard_boy: ['object_cs', null],
     /* as she waits, not falling back into the fountain */
     great_fairy: [

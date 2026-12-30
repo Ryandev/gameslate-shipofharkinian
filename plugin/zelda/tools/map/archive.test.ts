@@ -62,7 +62,9 @@ import { renderToken } from '../token.js';
 import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon, type Portrait } from '../data/portraits.js';
 import { zeldaExtractor } from '../assets.js';
 import { KEPT_BACK, MM_TOWNS, OOT_TOWNS } from '../../../../tools/zelda-registry/door-places.js';
+import { PAST_THE_DOOR } from '../../../testing/step-marks.js';
 import { MM_ALSO_MEANT, MM_SENT_INTO } from './mm-step-pins.js';
+import { OOT_ALSO_MEANT } from './oot-step-pins.js';
 import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-files.js';
 import { doorSays, FOUNTAIN_HOLE, NAMED_OTHERWISE } from './door-names.js';
 import type { WayTo } from './exit-pins.js';
@@ -257,6 +259,56 @@ describe.each([
         });
         expect(wrong).toEqual([]);
     }, 300_000); /* builds every map; not a time budget */
+});
+
+/* every pin a map marks while the step is next, as the app does it (its MAP-388, 427, 573), by map */
+function marksOf(game: ZeldaGame, goal: { at: string; pinId: string }, save: GameState) {
+    const { pinRules = [] } = catalogueOf(game);
+    const maps = buildAll(game);
+    const next = { locationId: goal.at, pinId: goal.pinId };
+    const own = pinsOf(maps, goal.at).find(p => p.id === goal.pinId);
+    const leadsTo = own?.kind === 'exit' ? own.opensPlace : undefined;
+    return [...maps.keys()].flatMap(place => {
+        const marked = (p: MapLandmark) =>
+            (place === goal.at && p.id === goal.pinId) ||
+            goalPinMarked(p, next) ||
+            (!(p.kind === 'exit' && place === leadsTo) && placePinMarked(p, next, () => true));
+        return pinsOf(maps, place)
+            .filter(p => marked(p) && !isPinHidden(p, pinRules, { ...save, locationId: place }))
+            .map(p => ({ place, id: p.id }));
+    });
+}
+/* the steps no other map marks anything for, and why */
+const NO_WAY_MARKED: Readonly<Record<ZeldaGame, Readonly<Record<string, string>>>> = {
+    oot: {},
+    mm: { last_fight: 'the child on the Moon takes Link there, and talking to him is the step before' },
+};
+
+describe.each([
+    ['OOT-208', 'oot', (id: string) => ootSaveBefore(id)],
+    ['MM-215', 'mm', (id: string) => stateOf(mmSaveBefore(id))],
+] as const)('%s: the Map marks what Next asks for wherever the step sends Link', (_id, game, saveBefore) => {
+    it.skipIf(!ARCHIVES[game])(`${game}: past the way in, and on the way to it from the next map out`, () => {
+        const unmarked = goalsOf(game).flatMap(g => {
+            const places = new Set(marksOf(game, g, saveBefore(g.step)).map(m => m.place));
+            const past = PAST_THE_DOOR[game][g.step];
+            const inside = past && 'into' in past && !places.has(past.into) ? [`${g.step}: nothing marked in ${past.into}`] : [];
+            const outside = [...places].some(p => p !== g.at && !(past && 'into' in past && p === past.into));
+            return [...inside, ...(outside ? [] : [g.step])];
+        });
+        expect(unmarked).toEqual(Object.keys(NO_WAY_MARKED[game]));
+    }, 300_000); /* builds every map; not a time budget */
+
+    it.skipIf(!ARCHIVES[game])(`${game}: each pin meant by a step is on its map`, () => {
+        const also = game === 'oot' ? OOT_ALSO_MEANT : MM_ALSO_MEANT;
+        const lost = Object.entries(also).flatMap(([place, pins]) => {
+            const onMap = new Map(pinsOf(buildAll(game), place).map(p => [p.id, p.goal]));
+            return Object.entries(pins).flatMap(([id, goal]) =>
+                JSON.stringify(onMap.get(id)) === JSON.stringify({ ...goal, always: true }) ? [] : [`${place} ${id}`],
+            );
+        });
+        expect(lost).toEqual([]);
+    }, 300_000);
 });
 
 /* the core rings the live actor named as the pin is, where live people stand in for the pins (its MAP-388) */

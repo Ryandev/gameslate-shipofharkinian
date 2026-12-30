@@ -19,7 +19,7 @@ import { nameFloors, roomFloors } from './floor-names.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
 import { mmEventPins } from './mm-event-pins.js';
-import { MM_ALSO_MEANT, mmStepPins, onTheGravestone, wayBackUnmarked } from './mm-step-pins.js';
+import { MM_ALSO_MEANT, MM_STEPS_INSIDE, mmStepPins, onTheGravestone, wayBackUnmarked } from './mm-step-pins.js';
 import { meantByStep, wayThrough } from './next-marks.js';
 import { mmItemPins } from './mm-item-pins.js';
 import { isWalkedExit, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins, mmActorWayPins } from './mm-pins.js';
@@ -30,7 +30,7 @@ import { holePins } from './grotto-holes.js';
 import { ootGivenHearts, ootHiddenTokens } from './oot-given-pins.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { navInCells, sceneCrossings, sceneNavs } from './nav.js';
-import { OOT_STEPS_INSIDE, ootStepPins } from './oot-step-pins.js';
+import { OOT_ALSO_MEANT, OOT_STEPS_INSIDE, ootStepPins, rollingGoron } from './oot-step-pins.js';
 import { ootGoalPins, ootKeyPins, ootPrizePins, ootSideQuestPins } from './oot-spawn-pins.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
 import { ownExitLabel, ownExitWays } from './own-exits.js';
@@ -214,6 +214,7 @@ function roomBoundPins(ctx: Ctx): MapLandmark[] {
               ...ootPrizePins(setups),
               ...ootGoalPins(setups),
               ...ootStepPins(spec.id, data),
+              ...rollingGoron(spec.id, data),
               ...ootSideQuestPins(sceneNum, setups),
           ];
 }
@@ -293,8 +294,9 @@ function namedLayers({ game, spec, data, scene }: Omit<Ctx, 'crossings'>, byExte
 
 /* a floor's pins, those that stand for what a step names marked with it */
 function markedForSteps({ game, spec, data }: Ctx, pins: readonly MapLandmark[]): MapLandmark[] {
-    if (game === 'oot') return wayThrough(OOT_STEPS_INSIDE, spec.id, pins);
-    return wayBackUnmarked(spec.id, meantByStep(MM_ALSO_MEANT, spec.id, onTheGravestone(spec.id, pins, data.actors)));
+    if (game === 'oot') return wayThrough(OOT_STEPS_INSIDE, spec.id, meantByStep(OOT_ALSO_MEANT, spec.id, pins));
+    const meant = meantByStep(MM_ALSO_MEANT, spec.id, onTheGravestone(spec.id, pins, data.actors));
+    return wayThrough(MM_STEPS_INSIDE, spec.id, wayBackUnmarked(spec.id, meant));
 }
 
 /** Undefined when the scene has no floor to draw. */

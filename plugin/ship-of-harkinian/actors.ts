@@ -68,16 +68,19 @@ const OOT_ENEMY_LABELS: ReadonlyMap<number, ActorLabel> = new Map<number, ActorL
     [0x01c0, 'Guay'],
 ]);
 
-/* En_Go2's GoronType is params & 0x1F (z_en_go2.h); one type is Biggoron. */
+/* En_Go2's GoronType is params & 0x1F (z_en_go2.h). */
 const GORON_TYPE_MASK = 0x1f;
 const GORON_DMT_BIGGORON = 2;
+/* the one with the Goron Tunic: a step names him, so he is told from the other Gorons (OOT-208) */
+const GORON_CITY_LINK = 1;
+const GORONS: Readonly<Record<number, string>> = { [GORON_DMT_BIGGORON]: 'Biggoron', [GORON_CITY_LINK]: 'Rolling Goron' };
 
 /* NPC actors that play several characters, told apart by params. Used by the map pins too. */
 const OOT_NPC_PARAM_LABELS = new Map<number, (params: number) => string>([
     /* En_Ssh: the cursed family in the House of Skulltula, params 0 the father and 1-5 the sons,
      * each freed at params * 10 Gold Skulltula tokens (z_en_ssh.c, ENSSH_FATHER) */
     [0x0188, params => (params === 0 ? 'Cursed Rich Man' : 'Cursed Son')],
-    [0x01ae, params => ((params & GORON_TYPE_MASK) === GORON_DMT_BIGGORON ? 'Biggoron' : 'Goron')],
+    [0x01ae, params => GORONS[params & GORON_TYPE_MASK] ?? 'Goron'],
 ]);
 
 export function findOotNpcParamLabel(actorId: number, params: number): string | undefined {

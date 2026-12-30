@@ -2,7 +2,7 @@ import { guardNotNull, type MapLandmark } from '@gameslate/sdk';
 import { BIG_WEB_SWITCH, DODONGO_LEDGE_SWITCH, DODONGO_SKULL_OPEN } from '../../../ship-of-harkinian/catalogue/dungeon-steps/child-dungeons.js';
 import { cellId } from '../../live.js';
 import { roundTo } from './affine.js';
-import type { StepInside } from './next-marks.js';
+import type { AlsoMeant, Goal, StepInside } from './next-marks.js';
 import type { SceneData } from './scene-data.js';
 
 /*
@@ -11,7 +11,7 @@ import type { SceneData } from './scene-data.js';
  * while Next is that step.
  */
 
-type Spots = Pick<SceneData, 'transitionActors' | 'actors'>;
+type Spots = Pick<SceneData, 'transitionActors' | 'actors' | 'otherSetupActors'>;
 
 /** The way from one room into another: `from` is the side the player comes from, whose cell it goes by. */
 interface WayBetween {
@@ -25,7 +25,8 @@ interface Standing {
     mask: number;
     is: number;
 }
-type Spot = { step: string; label: string } & (WayBetween | Standing);
+/** `goal`: the pin of the step's own place, for a mark inside the place that step sends Link into. */
+type Spot = { step: string; label: string; goal?: Goal } & (WayBetween | Standing);
 
 const OBJ_SWITCH = 0x12a;
 const SWITCH_FLAG = { mask: 0x3f00, shift: 8 };
@@ -44,6 +45,16 @@ const GREEN_TENTACLE = 1;
 const EN_OKARINA_TAG = 0x12e;
 const TAG_TYPE = { mask: 0xfc00, shift: 10 };
 const OPENS_DOOR_OF_TIME = 4;
+const BG_TOKI_SWD = 0x6c;
+const ANY = { mask: 0, is: 0 };
+/* at the crest in a Great Fairy's fountain: its type, and the song it listens for, Zelda's Lullaby */
+const FOUNTAIN_CREST = {
+    label: 'Play Zelda’s Lullaby here',
+    room: 0,
+    actor: EN_OKARINA_TAG,
+    mask: 0xffc0,
+    is: (7 << TAG_TYPE.shift) | (2 << 6),
+};
 
 export const OOT_STEP_SPOTS: Readonly<Record<string, readonly Spot[]>> = {
     deku_tree: [
@@ -80,6 +91,19 @@ export const OOT_STEP_SPOTS: Readonly<Record<string, readonly Spot[]>> = {
             mask: TAG_TYPE.mask,
             is: OPENS_DOOR_OF_TIME << TAG_TYPE.shift,
         },
+        {
+            step: 'master_sword',
+            label: 'Master Sword',
+            room: 0,
+            actor: BG_TOKI_SWD,
+            ...ANY,
+            goal: { locationId: 'temple_of_time_exterior', pinId: 'ex_2' },
+        },
+    ],
+    /* two of the fountains are this one scene, so each step has a mark of its own at the crest */
+    great_fairys_fountain: [
+        { step: 'magic_meter', ...FOUNTAIN_CREST, goal: { locationId: 'death_mountain_trail', pinId: 'ex_5' } },
+        { step: 'dins_fire', ...FOUNTAIN_CREST, goal: { locationId: 'hyrule_castle', pinId: 'ex_3' } },
     ],
 };
 
@@ -103,11 +127,71 @@ export const ootStepPins = (placeId: string, data: Spots): MapLandmark[] =>
             kind: 'from' in spot ? 'exit' : 'poi',
             world: [roundTo(at.x, 1), roundTo(at.y, 1), roundTo(at.z, 1)],
             cell: cellId(['from' in spot ? spot.from : spot.room]),
-            goal: { locationId: placeId, pinId },
+            goal: spot.goal ?? { locationId: placeId, pinId },
         };
     });
 
-/** The steps whose own place is behind a door of the place Link comes through (OOT-206). */
+/** The Goron the Goron Tunic's step names: no other is called so, on the Map or live. */
+export const ROLLING_GORON: Goal = { locationId: 'goron_city', pinId: 'act_r3_rolling_goron' };
+const EN_GO2 = 0x1ae;
+const GORON_KIND = 0x1f;
+const DARUNIAS_SON = 1;
+
+/**
+ * He is there for Link grown up alone, in another setup of the city, and rolls round it. The pin is where he sets off, and
+ * the live Goron of its name has the mark once Link is in the city: the app tells the pin's room by its id (OOT-135).
+ */
+export function rollingGoron(placeId: string, { otherSetupActors }: Spots): MapLandmark[] {
+    if (placeId !== ROLLING_GORON.locationId) return [];
+    return [...otherSetupActors].flatMap(([room, list]) => {
+        const at = list.find(a => a.id === EN_GO2 && (a.params & GORON_KIND) === DARUNIAS_SON);
+        if (!at) return [];
+        const pinId = `act_r${room}_rolling_goron`;
+        return [
+            {
+                id: pinId,
+                label: 'Rolling Goron',
+                kind: 'npc',
+                world: [at.x, at.y, at.z],
+                cell: cellId([room]),
+                goal: { locationId: placeId, pinId },
+            },
+        ];
+    });
+}
+
+const CARPENTERS: Goal = { locationId: 'gerudo_valley', pinId: 'ex_4' };
+const HOOKSHOT: Goal = { locationId: 'windmill_dampes_grave', pinId: 'chest_0' };
+
+/** The pins a map has anyway that a step means as well as the one it names: by place, then by pin. */
+export const OOT_ALSO_MEANT: AlsoMeant = {
+    /* the race under the grave, from the graveyard and from the village before it; and the windmill */
+    graveyard: { ex_4: HOOKSHOT },
+    kakariko_village: { ex_3: HOOKSHOT, ex_9: { locationId: 'windmill_dampes_grave', pinId: 'act_r6_4' } },
+    /* the four in their cells, and each door of the fortress that leads into a room with one (the hideout's entrances) */
+    thieves_hideout: { act_r1_8: CARPENTERS, act_r2_5: CARPENTERS, act_r4_8: CARPENTERS, act_r5_6: CARPENTERS },
+    gerudos_fortress: {
+        ex_2: CARPENTERS,
+        ex_3: CARPENTERS,
+        ex_6: CARPENTERS,
+        ex_7: CARPENTERS,
+        ex_8: CARPENTERS,
+        ex_9: CARPENTERS,
+        ex_14: CARPENTERS,
+    },
+    /* back out for the Requiem, and the way to each of the great statue's hands, by the chest on it */
+    spirit_temple: {
+        ex_1: { locationId: 'desert_colossus', pinId: 'ex_2' },
+        ex_3: { locationId: 'desert_colossus', pinId: 'chest_11' },
+        ex_4: { locationId: 'desert_colossus', pinId: 'chest_9' },
+    },
+    /* back in from the hand, with the shield */
+    desert_colossus: { ex_4: { locationId: 'spirit_temple', pinId: 'chest_5' } },
+};
+
+/** The steps whose own place is behind a door of the place Link comes through (OOT-206, OOT-208). */
 export const OOT_STEPS_INSIDE: readonly StepInside[] = [
     { goal: { locationId: 'temple_of_time', pinId: 'step_door_of_time' }, through: 'temple_of_time_exterior' },
+    { goal: { locationId: 'kokiri_shop', pinId: 'act_r0_0' }, through: 'kokiri_forest' },
+    { goal: { locationId: 'castle_courtyard_zelda', pinId: 'act_r0_6' }, through: 'castle_courtyard' },
 ];

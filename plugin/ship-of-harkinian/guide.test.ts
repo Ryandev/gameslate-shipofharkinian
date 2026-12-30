@@ -243,7 +243,6 @@ describe('OOT-104: the Map names a way out to a place the open step names', () =
 /* the steps with nothing to point at, and why */
 const NO_PIN: Record<string, string> = {
     lullaby: 'Impa comes to Link, by herself',
-    goron_tunic: 'the last Goron in the city rolls round it, and never stands where he starts',
 };
 
 describe('OOT-133, OOT-201: a step names what the player goes to', () => {
@@ -258,6 +257,8 @@ describe('OOT-133, OOT-201: a step names what the player goes to', () => {
         /* and the Requiem's on coming back out of the temple */
         ['requiem', 'desert_colossus', 'ex_2'],
         ['malon_egg', 'hyrule_castle', 'act_r0_14'],
+        /* he rolls round the city: the live Goron of that name has the mark (OOT-208) */
+        ['goron_tunic', 'goron_city', 'act_r3_rolling_goron'],
         ['into_grounds', 'hyrule_castle', 'act_r0_4'],
         ['shadow_trial', 'inside_ganons_castle', 'trial_shadow'],
     ])('%s is at %s', (id, place, pin) => {

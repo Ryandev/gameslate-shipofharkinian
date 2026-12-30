@@ -30,6 +30,7 @@ import { HEARTS_SET } from './catalogue/hearts.js';
 import { KEY_SETS } from './catalogue/keys.js';
 import { asMade, howMany } from '../zelda/moved.js';
 import { SIZE_SETS } from './catalogue/sizes.js';
+import { FREED_CARPENTERS } from './catalogue/carpenters.js';
 import { AS_BUILT, MASTER_QUEST_PIN_RULES } from './catalogue/master-quest.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 
@@ -241,7 +242,7 @@ export const catalogue: Catalogue = withManual({
     walkthrough: withStepPictures(needsInHand(walkthrough, OOT_USED_UP), STEP_PICTURES),
     chips,
     pinCategories: [{ id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' }],
-    pinRules: [...MASTER_QUEST_PIN_RULES, ...chestItemRules(CHEST_ITEMS, AS_BUILT), ...ZELDA_ICON_RULES],
+    pinRules: [...MASTER_QUEST_PIN_RULES, ...FREED_CARPENTERS, ...chestItemRules(CHEST_ITEMS, AS_BUILT), ...ZELDA_ICON_RULES],
 }, { logo: 'game_logo', sections: PAGES });
 
 const WALLET_CAPACITY = [99, 200, 500];

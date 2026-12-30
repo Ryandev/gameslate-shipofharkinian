@@ -31,8 +31,9 @@ describe('MM-206: a mark for a step whose place has no pin', () => {
             expect(p.goal).toEqual({ locationId: 'path_to_goron_village', pinId: 'step_frozen_elder' });
     });
 
-    it('is where Link gets the ocarina back, for the song he first plays there', () => {
-        const [pin, ...more] = from('clock_tower_rooftop');
+    it('is where Link gets the ocarina back, for each song he plays there', () => {
+        const [pin, oath, ...more] = from('clock_tower_rooftop');
+        expect([oath?.id, oath?.world, oath?.goal]).toEqual(['step_call_giants', [1, 2, 3], { locationId: 'south_clock_town', pinId: 'ex_9' }]);
         expect([pin?.world, pin?.goal, more]).toEqual([[1, 2, 3], { locationId: 'clock_tower_rooftop', pinId: 'step_first_song_of_time' }, []]);
     });
 

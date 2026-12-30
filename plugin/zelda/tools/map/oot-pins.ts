@@ -171,8 +171,8 @@ export const OOT_UNTOLD_PLACES: ReadonlySet<string> = new Set([
 const WINDMILL = 0x453;
 
 /* The temple's hands, both ways: they stand on ledges Link can't climb to from the sand, and the way in at their feet
- * is no way to them. */
-export const TEMPLE_HANDS: ReadonlySet<number> = new Set([0x3f0, 0x3f4, 0x1e1, 0x1e5]);
+ * is no way to them. A step that needs one of these ways names it (`OOT_ALSO_MEANT`). */
+export const TEMPLE_HANDS: ReadonlySet<number> = new Set([0x3f0, 0x3f4, 0x1e1, 0x1e5, 0x1e9]);
 
 /* the castle, to a child; to Link grown up the same entrance is what stands there instead */
 const CASTLE = 'hyrule_castle';

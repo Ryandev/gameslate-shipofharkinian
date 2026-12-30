@@ -252,6 +252,7 @@ export const OOT_TOKENS_DRAWN_WITH: Readonly<Record<string, readonly [objectDir:
     gibdo: ['object_rd', { skel: 'gGibdoSkel', anim: 'gGibdoRedeadDamageAnim' }],
     gohma_larva: ['object_gol', { colours: { base: { env: [0, 255, 170] } } }],
     goron: ['object_oF1d_map', { anim: 'gGoronAnim_0021D0', eyes: 'gGoronCsEyeOpenTex' }],
+    rolling_goron: ['object_oF1d_map', { anim: 'gGoronAnim_0021D0', eyes: 'gGoronCsEyeOpenTex' }],
     great_fairy: [
         'object_dy_obj',
         {
@@ -1051,6 +1052,7 @@ export const OOT_GUESSED_FACES: Readonly<Record<string, readonly string[]>> = {
     ganon: ['gGanonEyeOpenTex'],
     gerudo_guard: ['gGerudoWhiteEyeOpenTex'],
     goron: ['gGoronCsMouthNeutralTex'],
+    rolling_goron: ['gGoronCsMouthNeutralTex'],
     graveyard_boy: ['gGraveyardKidEyesOpenTex'],
     kaepora_gaebora: ['gObjOwlEyeOpenTex'],
     king_zora: ['gKzEyeOpenTex'],

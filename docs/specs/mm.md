@@ -531,3 +531,7 @@
   curse to the Song of Healing he is a Deku Scrub with no Deku Mask. What he can do already is still told: his pad (MM-142), "Open to you" on the big
   flowers (MM-144), and Clock Town's two Pieces of Heart a Deku Scrub can win ask for Deku Link, not the mask (`decode.test.ts`, `way-on.test.ts`).
   _(the lead, 2026-12-29: Items showed the Deku Mask from the curse on)_
+- **MM-215** As OOT-208, over every step: Koume in the woods, the monkey's cell, the Moon's Tear, the telescope's man, the cave with the Lens of Truth, the
+  tank for the eggs, the pirates' chest from the coast in and their guarded rooms, the three eggs off Pinnacle Rock, the king's throne, the grave that
+  leads to the composer, the roof for the Oath to Order, and the way on through each map between two places. The fairy's step is in the
+  fountain, at the Great Fairy, and turning the Stone Tower over is marked on its emblem. _(#19, 2026-12-29)_

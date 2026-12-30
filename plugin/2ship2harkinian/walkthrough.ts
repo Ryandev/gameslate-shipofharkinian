@@ -123,8 +123,8 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     title: 'Take the fairy home',
                     text: 'Carry it to the cave above the slope in North Clock Town and walk up to the fountain. You get magic, and with it a bubble to blow: hold B, then let go.',
                     done: any({ flag: 'magic_power' }, OCARINA),
-                    locationId: 'north_clock_town',
-                    pinId: 'ex_4',
+                    locationId: 'fairy_fountain',
+                    pinId: 'act_r0_1',
                 },
                 {
                     id: 'bombers_code',
@@ -707,7 +707,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     done: thisCycle(TOWER_TURNED, TWINMOLD),
                     locationId: 'stone_tower',
                     needs: ['light_arrows', 'song_elegy'],
-                    pinId: 'ex_2',
+                    pinId: 'tower_turns',
                 },
                 {
                     id: 'stone_tower_boss_key',
