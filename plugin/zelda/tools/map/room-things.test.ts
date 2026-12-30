@@ -38,12 +38,18 @@ describe("MM-216: MM's Goron switches (Bg_Hakugin_Switch)", () => {
     it('a yellow switch raises its pillar and blocks, and the pillar sinks the blocks', () => {
         const [sw, pillar, block] = things('mm', [goron(1, 5, 0, false), goron(1, 5), goron(2, 5), goron(3, 6)]);
         const set = mmSwitchSetBy(SCENE, 5);
-        expect(sw).toMatchObject({ kind: 'yellow_goron_switch', usedWhen: set, changes: [pillar?.id, block?.id] });
+        expect(sw).toMatchObject({ kind: 'yellow_pillar_switch', usedWhen: set, changes: [pillar?.id, block?.id] });
         expect(pillar).toMatchObject({ kind: 'yellow_pillar', usedWhen: set, changes: [block?.id] });
         /* it is pounded on its top, 120 over its own place while it is raised */
         expect([pillar?.world[1], block?.world[1]]).toEqual([121, 1]);
         expect(block).toMatchObject({ kind: 'yellow_block', usedWhen: set });
         expect(block).not.toHaveProperty('changes');
+    });
+
+    it('a yellow switch with no pillar of its flag here is not said to raise one', () => {
+        const [sw] = things('mm', [goron(1, 5, 0, false), goron(1, 6)]);
+        expect(sw?.kind).toBe('yellow_goron_switch');
+        expect(MM_ROOM_THINGS.find(k => k.id === sw?.kind)).not.toHaveProperty('does');
     });
 
     it('a green switch raises the green block of its own flag', () => {
@@ -56,6 +62,22 @@ describe("MM-216: MM's Goron switches (Bg_Hakugin_Switch)", () => {
         const doors = [shutter(0, 0, { x: 1040 })];
         const [near, far] = things('mm', [goron(2, 5, 1000), goron(2, 5, 500)], doors);
         expect([near?.kind, far?.kind]).toEqual(['yellow_door_block', 'yellow_block']);
+    });
+
+    it('the door a yellow block stands in names it, and the pillar that sinks it', () => {
+        const doors = [shutter(0, 0, { x: 1040 }), shutter(0, 0, { x: 3000 })];
+        const all = things('mm', [goron(1, 5), goron(2, 5, 1000), goron(2, 6, 500)], doors);
+        const [pillar, block] = all;
+        const barred = all.filter(t => t.barredBy);
+        expect(barred).toEqual([
+            { id: 'door_0_r4', kind: 'door', room: ROOM, world: [1040, 0, 0], barredBy: [{ thing: block?.id, until: [pillar?.id] }] },
+        ]);
+    });
+
+    it('a door with a bar of its own keeps it, and one no pillar here clears says only what bars it', () => {
+        const all = things('mm', [goron(2, 5, 1000)], [shutter(2, 9, { x: 1040 })]);
+        expect(all.map(t => t.kind)).toEqual(['yellow_door_block', 'switch_door']);
+        expect(all[1]).toMatchObject({ usedWhen: mmSwitchSetBy(SCENE, 9), barredBy: [{ thing: all[0]?.id }] });
     });
 
     it('one of a row the game has none of stops the build', () => {
@@ -127,7 +149,8 @@ describe.each(['mm', 'oot'] as const)('MM-216, OOT-210: every place of the archi
                 expect(roomOf.size, spec.id).toBe(all.length);
                 for (const t of all) {
                     expect(kinds, `${spec.id} ${t.id}`).toContain(t.kind);
-                    for (const id of t.changes ?? []) expect(roomOf.get(id), `${spec.id} ${t.id}`).toBe(t.room);
+                    const named = [...(t.changes ?? []), ...(t.barredBy ?? []).flatMap(b => [b.thing, ...(b.until ?? [])])];
+                    for (const id of named) expect(roomOf.get(id), `${spec.id} ${t.id}`).toBe(t.room);
                 }
                 seen += all.length;
             }
@@ -145,11 +168,16 @@ describe.each(['mm', 'oot'] as const)('MM-216, OOT-210: every place of the archi
         const kindOf = new Map(here.map(t => [t.id, t.kind]));
         const says = here.map(t => [t.kind, (t.changes ?? []).map(id => kindOf.get(id)).sort()]);
         expect(says).toEqual([
-            ['yellow_goron_switch', ['yellow_door_block', 'yellow_pillar']],
+            ['yellow_pillar_switch', ['yellow_door_block', 'yellow_pillar']],
             ['yellow_pillar', ['yellow_door_block']],
             ['yellow_door_block', []],
             ['green_block', []],
             ['green_goron_switch', ['green_block']],
+            ['door', []],
+        ]);
+        const bars = here.flatMap(t => t.barredBy ?? []);
+        expect(bars.map(b => [kindOf.get(b.thing), b.until?.map(id => kindOf.get(id))])).toEqual([
+            ['yellow_door_block', ['yellow_pillar']],
         ]);
     });
 });

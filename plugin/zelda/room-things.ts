@@ -26,6 +26,8 @@ const COMMON: RoomThingKind[] = [
         workedBy: 'hitting it, with a sword or from afar',
         states: { used: 'on', unused: 'off' },
     },
+    /* only one something stands in is placed: its state is whether that is in the way */
+    { id: 'door', name: 'Door' },
     {
         id: 'switch_door',
         name: 'Barred door',
@@ -76,6 +78,14 @@ export const MM_ROOM_THINGS: RoomThingKind[] = [
     },
     {
         id: 'yellow_goron_switch',
+        name: 'Yellow floor switch',
+        workedBy: GORON_POUND,
+        states: PRESSED,
+        reference: HOW_TO_POUND,
+    },
+    /* the same switch in a room with a yellow pillar of its flag: elsewhere it works something else */
+    {
+        id: 'yellow_pillar_switch',
         name: 'Yellow floor switch',
         workedBy: GORON_POUND,
         does: 'Raises the yellow pillars and blocks that go with it.',
