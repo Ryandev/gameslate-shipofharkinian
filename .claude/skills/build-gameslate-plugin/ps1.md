@@ -74,3 +74,53 @@ Read for a PS1 game. Its build ids are in `addresses.md`.
 - **Give each step its own place.** Without a `locationId` the app draws the player's own place on every step.
 - **A field with no name keeps the last one in the game's menu.** Name it after the field beside it, or the Map
   says "Field 189" over a house the player spends an hour in.
+- **A person's name comes from the script they run when talked to, read from the running game.** Xenogears keeps
+  the field's lines and script unpacked in memory, the same bytes as the disc's, so no name need be committed.
+  Take a name only from that slot: in a scene's slot an actor often says someone else's lines. Two names, or none,
+  is a plain word ("Someone to talk to"), and whoever says nothing is no person: they were chests, save points and
+  scenery, and a third of the marks. Key what was read to the bytes in memory, not the field number, which changes first.
+- **Try a line that ends before the next one starts.** A search for the end of a name ran on into the next line and
+  took its name; a hand-made field with two lines showed it, the disc's names all looked right.
+- **A fight on a ground of its own still has a place: where it began.** The Map draws no enemy without a place, and no
+  bar along its top, so names and HP sat in Items as bare tiles. Final Fantasy VII keeps the spot the player left the
+  field or the World Map from; the enemies go in a ring round him, each with its name, bar and card, and the README says
+  the ring is ours (2026-12-29). Before a README or a message says what the app draws, read the core's spec for it as it
+  is now and look at it in the app: "a boss has a bar of its own" had been written of a bar the core had dropped.
+- **Run a new rule over the recordings before its tests are called done.** A game cuts a fraction short where
+  `Math.floor` rounds down, so every spot left of the middle failed a check that made-up whole numbers passed (Final
+  Fantasy VII, 2026-12-29).
+- **A script that sets a bit and looks at the same bit again is a chest;** one that only sets it is a scene
+  (Final Fantasy VII, 2026-12-29).
+- **A mark needs every order that writes its bit, in every place, clears included, and what each setter gives.** The rule
+  above reads one place. Elsewhere in Final Fantasy VII a coupon's bit was turned over when it was handed in, two chests
+  were filled again, and another way through the last cave set a lost weapon's bit while giving something else, so a
+  quest that was lost read as done. A disc test lists every writer (set, clear, toggle, whole byte or word) and fails on
+  one that isn't beside the same gift; each exception is one order, named with its reason (2026-12-29).
+- **Two places spelt alike become one name to the spoiler rule.** Mending "Nothern" joined two gates; take the names
+  again after a spelling is mended (2026-12-29).
+- **A quest in Missions and its line in Reference share one gate and one tick, from one table.** Held back in one and
+  open in the other, the name is out. A quest named after its prize alone ("Mime") makes that word a secret in every
+  text: name the place too ("The Mime cave") (2026-12-29).
+- **Blank a rip's unreadable sectors by region before calling a disc unproven:** two good copies of one disc can differ
+  only in sectors no file uses, so compare the files' bytes, not the whole image (Silent Hill, 2026-12-29).
+- **Room scripts give more than the things lying about** (Resident Evil 2, 2026-12-29). What is handed over comes by a "give" or
+  "rewrite" step with a mark of its own; skip scripts nothing starts, filler after the last one, and an end inside a branch. Hold the reader
+  with a disc test that each script ends exactly where the next begins.
+- **A mark no script sets may be set by the program itself,** as an item is used: look for its number there before calling it unused.
+- **Read the game's own routine that draws its map first, then compare dot by dot with its screen.** Guesses from the tables alone put
+  rooms on the wrong page; the routine settled it (Resident Evil 2, 2026-12-29).
+- **A save put together by hand needs the room's height as well as its spot,** and is best entered at a door's own landing place, read from the
+  neighbour's file: at the wrong height the game moved the player to the far end of the room, and nothing there answered (2026-12-29).
+- **A place on a world map is read off its scripts, not placed by eye** (Final Fantasy VII, 2026-12-30). Each town's script names the
+  ground that runs it and the field it opens. Check both ways: every script has its ground, and next to no such ground lacks a script. Saves
+  made out on the world map are a second witness: they stand beside a way in.
+- **Before "the game keeps no list of towns visited", read what the towns' own scripts set on walking in.** One town that sets nothing is
+  proof; then a name waits for the story's number, and the README says it never means "visited".
+- **Low field numbers may not be places.** Final Fantasy VII's 1 to 64 are the World Map by the disc's own file names; an exit to one had
+  read "To Field 15".
+- **A floor whose name says its place gets `levels`,** or the Map says the place again in the line under it: "Junkyard, 3" stood over
+  "Junkyard" with every test green, and only a picture showed it (Legend of Mana, 2026-12-30).
+- **The app gives room to the first `placeNames` first.** Put a name's second place after all the others, or a town goes missing beside
+  a mountain named twice (Final Fantasy VII, 2026-12-30).
+- **Read a room's own messages before writing its step.** They settle what a thing is: two of our words for a machine and a hut were wrong, and so
+  was how a disk is freed, until the room file's text was read (Resident Evil 2, 2026-12-30).

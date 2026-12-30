@@ -31,6 +31,13 @@ Read before you name anything the player may not have met: missions, checklist r
     A boss the game keeps no "met" flag for waits on its own clear flag, not on its country's or
     chapter's opening, which names it before the player meets it: the "?" and its Reveal serve
     the player stuck in the fight (gameslate-xbox360 SU-22, 2026-12-21).
+    A counter at 0 gives its name away too: Hollow Knight's first screen said "Essence 0", "Lifeblood 0"
+    and "Grubs freed 0" before the player had met any of them. Leave it out of the state until it applies,
+    and have a test list everything a new save shows, whole (2026-12-29).
+    Headings and place names do the same, and so does a state that looks like a later one: Majora's Mask showed the
+    Deku Mask from the curse on, and Castlevania's opening, played as Richter, opened the ending of his own game.
+    A side quest not met yet carries `when` as well as `availableWhen`, or its tab is offered with nothing in it
+    (MISSIONS-41).
   - A pin's `area` (the location id it is in or leads to): its label is held back until the
     player has been there. `contextRevealWhen` holds back what a chest holds apart from the pin.
     `storyLayer` on a pin, matched by a pin rule's `match.storyLayer` with `hiddenWhen` on the
@@ -170,3 +177,19 @@ Read before you name anything the player may not have met: missions, checklist r
   Send a "was read" flag and hide the floor on it (`revealWhen`), or an update shows the whole world (2026-12-27).
 - **Ids reach the page.** Give cells and goal pins ids that name nothing, and that don't move when a step is put
   before them (a short hash, not a position): a Reveal is kept by id, so a moved one uncovers another place.
+- **The app holds back an unvisited place by its whole name only.** "Shevat's Three Rocks" and the pin
+  "Taura's House" showed in the first hours, for the places are "Sky City Shevat" and "Taura's House &
+  Mahanon". A quest or Ref entry that shortens a place's name takes a `revealWhen`, and a pin an `area`. Test it
+  as Xenogears' XG-28 does: decode the first minutes and match what Ref and Side Quests draw against a list of
+  late names (gameslate-ps1, 2026-12-29).
+- **A quest told as two, left and done, gives both the same `revealWhen`,** or the done one's title names the other
+  before its time; and a section of quests all held back takes one too, or a new game shows a page of "?" (2026-12-29).
+- **A pin that names a thing not carried yet is a "?",** though Ref names the same thing: nineteen herbs and boxes of bullets on one floor of
+  Resident Evil 2. Give what spoils nothing a `revealWhen` that always holds, and its label to `spoilerProblems` as `allowedNames` (2026-12-29).
+- **A pin that opens a place carries its name:** give a dungeon's door `revealWhen` he has been in, or a new game's map names them all.
+- **A group with nothing in it outside a dungeon needs a `revealWhen` that always holds** and a `when` on each slot: gated on
+  the dungeon, it leaves a "?" with a Reveal on the page all game.
+- **An unnamed mark still gives a place away:** a boss not met hides its mark as well as its name (`hiddenWhen` beside
+  `revealWhen`), or a diamond on the unseen part of a dungeon says which room is his (A Link to the Past, 2026-12-30).
+- **A place told of in a flashback isn't reached by it.** Final Fantasy VII's World Map named Nibelheim as the player left Midgar, for its
+  fields are "reached" from Kalm's story on. Hold each name on a world map against the step that first sends the player there (2026-12-30).

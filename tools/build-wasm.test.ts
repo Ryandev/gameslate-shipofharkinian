@@ -53,6 +53,8 @@ describe('the WebAssembly module', () => {
             .readdirSync(dir)
             .flatMap(f => fs.readFileSync(path.join(dir, f), 'utf8').match(/(?:yarn )?\bnode tools\/\S+/g) ?? []);
         expect(calls).toContain('yarn node tools/build-wasm.mjs');
-        expect(calls.filter(c => !c.startsWith('yarn '))).toEqual([]);
+        /* imports node's own modules only, so it needs no yarn; the same line in every plugin repo's audit */
+        const NEEDS_NO_PACKAGES = 'node tools/audit-sync.mjs';
+        expect(calls.filter(c => !c.startsWith('yarn ') && c !== NEEDS_NO_PACKAGES)).toEqual([]);
     });
 });

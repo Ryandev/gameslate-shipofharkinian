@@ -78,7 +78,8 @@ Read when the game has checklists, pins, collectibles, item grids or mission ste
   list is the `actorNotes` file with each actor's `name` and the game's own record of meeting it
   (`seenWhen`), drawn as a Ref section by `actorNotes.reference` (QUEST-09, QUEST-10).
   A game that keeps no record of meeting an enemy (Doom) leaves `seenWhen` out, so the list
-  waits for the Everything level: never make one up from a session's sightings. Where the game's
+  waits for the Everything level, as does one whose `seenWhen` can't be read at the moment (a title
+  screen, a load): never make one up from a session's sightings. Where the game's
   own manual lists every enemy, set `namesSafe` on `actorNotes.reference` (sdk 0.22.0, QUEST-14):
   the list names them at every level and only `where` (places, lines up to 400 characters, drawn
   first) waits behind a Reveal; a `tip` (a sentence, drawn last) is no spoiler. Put neither in
@@ -541,3 +542,16 @@ and a common word that is also an item's name ("Cucco") holds back whoever has i
 - **A category that ticks needs a `doneWord`,** or its ticked rows say "Opened", the default, of a bone that was found (2026-12-27).
 - **A boss's pin has a plain label ("Boss"), and the name goes in `holds` with `holdsRevealWhen`.** A goal's copy of a
   pin carries no `collectedBy`, `context` or `holds`, or one beating ticks two (2026-12-27).
+- **A step held by a key goes back when the game takes the key:** pair the key with the mark its use sets, and have the test's walk drop each key as it is used (Silent Hill, 2026-12-29).
+- **Several stories in one walkthrough** (Resident Evil 2, 2026-12-29): a shared step is one step, and each step that isn't takes
+  `when: { variant }` (as does a chapter; `minSdk` the version with MISSIONS-67), never a `done` that another story meets: that ticks what the
+  player never did. Unread, nobody's steps show, so the decoder gives the variant as soon as a game is loaded. Test each story apart,
+  `playAsNext(catalogue, { variant })`. What a story can go on without goes in `optional` chapters: a skipped step in a main one holds Next there.
+- **Compare a mark with its script by the item as well as the number:** games use one number for different things in different stories.
+- **A guide may tie a prize to a place the game doesn't** (Twilight Princess, 2026-12-29): both ours gave each howling
+  stone its own skill, but the code teaches the next of one list, whichever is met. Read who gives it before a row says where.
+- **Rows that name places are for the original game only:** give them `when` the original, and in any other a row that
+  ticks without a place. The app holds a walkthrough back in a shuffled game, not a list's `where` or a side quest.
+- **The app heads a list by `locationId`'s own name, over `locationName`,** and a row with neither by its own name.
+  A thing in a nameless hole goes under the place above it, without the hole's pin; a list with no places needs one heading.
+- **The first actor of a name in a room may stand there for a film:** name its layer, and look at the spot.

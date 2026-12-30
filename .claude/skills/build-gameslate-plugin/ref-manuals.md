@@ -205,6 +205,7 @@ Read when you write a walkthrough, a Ref manual or hint text.
     shows as 196.0%, while `include/game.h`'s comment beside the ending names reads the other
     way. Derive the text's figure from the constant in code (`roomsToTenthsOfPercent(1847)`), so
     a test holds it.
+  - **A tip found in one guide only waits for the game's code or a second guide** before it is written (Silent Hill, 2026-12-29).
   - **A walkthrough step's title is a name `spoilerProblems` guards,** and Next shows it before its
     own `revealWhen` is met: `next-step.test.ts` (every scaffold) plays the guide as Next. A boss step titled with
     the bare boss name ("Olrox") makes its own zone's name ("Olrox’s Quarters") in a chapter
@@ -426,8 +427,9 @@ Read when you write a walkthrough, a Ref manual or hint text.
   button as the starting spoiler level draws it, not `pins` alone (The Wind Waker's Hero's Charm, 2026-12-27).
 - **What a side quest needs next is what the giver's own code counts** (three goods in the shop, pendants handed
   over in all), not a guide's order of trades: the save often holds just that (2026-12-27).
-- **Enemies' tips in a built file reach a player only after Build in the cog:** the release note says so. Every
-  `seenWhen` in it is met or unmet at the title too, since the app draws one it can't read as met (2026-12-27).
+- **Enemies' tips in a built file reach a player only after Build in the cog:** the release note says so. An
+  enemy whose `seenWhen` can't be read (the title, a load) is not named below Everything and is counted Not
+  tracked (QUEST-10, 2026-12-29).
 - **Write guide text from the game's code or from what the player sees, never down a guide's page.** Reworded line
   by line it shares no run of words and still copies the source's order of facts, which `overlap` can't see. Then
   set the finished passage beside each source and compare the order of its facts. Five games had it, two of them
@@ -437,3 +439,14 @@ Read when you write a walkthrough, a Ref manual or hint text.
   only), or the two files import each other and one reads it before it exists (Demon's Souls, 2026-12-27).
 - **When a tip or a page's name changes, search the other tabs for the old words:** a boss's short tip on its card,
   "see People" in Side Quests after the page became Characters (2026-12-27).
+- **`overlap` at 0 doesn't clear a reworded sentence:** `--paraphrase` lists the ones to read beside their source
+  (2026-12-29).
+- **An entry with no `summary` is drawn with its notes open.** Where the notes are the answer or tell who a fight is with, give it a summary that
+  is a nudge, and test that every such entry has one (Resident Evil 2, 2026-12-29).
+- **An entry for one thing in several makes needs `done` over all of them:** an `item` ticks for the first alone. And give no tick to what is used up.
+- **`overlap` can't see a translated guide.** Look for odd details no direction needs (a colour, a state of repair, how things are stacked), and
+  write Missions before opening any guide. Resident Evil 2's draft followed an Italian one in twelve notes and every overlap mode passed (2026-12-29).
+- **An entry known only by `item` goes back to "?" once a better thing takes its slot** (the first sword, the bow). Give it a `done`
+  that lists what follows (A Link to the Past, 2026-12-30).
+- **Correct a fact with the source closed.** Note the bare fact, shut the guide, then write: text written before any guide was
+  opened took over two of its sentences while its facts were being checked (A Link to the Past, 2026-12-30).
