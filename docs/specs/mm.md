@@ -534,4 +534,6 @@
 - **MM-215** As OOT-208, over every step: Koume in the woods, the monkey's cell, the Moon's Tear, the telescope's man, the cave with the Lens of Truth, the
   tank for the eggs, the pirates' chest from the coast in and their guarded rooms, the three eggs off Pinnacle Rock, the king's throne, the grave that
   leads to the composer, the roof for the Oath to Order, and the way on through each map between two places. The fairy's step is in the
-  fountain, at the Great Fairy, and turning the Stone Tower over is marked on its emblem. _(#19, 2026-12-29)_
+  fountain, at the Great Fairy, and turning the Stone Tower over is marked on its emblem. Out of the pirates' sewer the moat marks the ledge's door to the yard,
+  not only the way back in under water. Koume, Kotake and Mikau on their other days, the telescope's man and the trials' Moon Children are listed as people who
+  lose the mark while they are live, as OOT-208's carpenters. _(#19, 2026-12-29)_

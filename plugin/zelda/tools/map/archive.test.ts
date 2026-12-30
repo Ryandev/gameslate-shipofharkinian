@@ -62,7 +62,7 @@ import { renderToken } from '../token.js';
 import { MM_PORTRAITS, OOT_PORTRAITS, portraitIcon, type Portrait } from '../data/portraits.js';
 import { zeldaExtractor } from '../assets.js';
 import { KEPT_BACK, MM_TOWNS, OOT_TOWNS } from '../../../../tools/zelda-registry/door-places.js';
-import { PAST_THE_DOOR } from '../../../testing/step-marks.js';
+import { PAST_THE_DOOR, UNRINGED_PEOPLE } from '../../../testing/step-marks.js';
 import { MM_ALSO_MEANT, MM_SENT_INTO } from './mm-step-pins.js';
 import { OOT_ALSO_MEANT } from './oot-step-pins.js';
 import { ARCHIVES, archiveInput, closeArchives, openArchive } from './archive-files.js';
@@ -278,6 +278,62 @@ function marksOf(game: ZeldaGame, goal: { at: string; pinId: string }, save: Gam
             .map(p => ({ place, id: p.id }));
     });
 }
+/* the number of the start an entrance puts Link at: in MM the entrance says it, in OoT the game's table does */
+let ootTable: Map<number, number> | undefined;
+const startOf = (game: ZeldaGame, entrance: number): number | undefined =>
+    game === 'mm' ? (entrance >> 4) & 0x1f : (ootTable ??= ootSpawns()).get(entrance);
+/* a place's ways out by the ground: the pin, where it leads and at which start */
+function waysOut(game: ZeldaGame, place: string) {
+    const spec = (game === 'oot' ? OOT_SCENES : MM_SCENES).find(s => s.id === place);
+    const data = spec && readSceneData(openArchive(ARCHIVES[game] ?? ''), game, spec.scene);
+    if (!data) throw new Error(`no scene for ${place}`);
+    const ways = pinsOf(buildAll(game), place).flatMap(pin => {
+        const entrance = data.exits[Number(/^ex_(\d+)/.exec(pin.id)?.[1] ?? 0) - 1];
+        const to = pin.opensPlace ?? pin.area;
+        return pin.kind === 'exit' && entrance !== undefined && to ? [{ pin, to, start: startOf(game, entrance) }] : [];
+    });
+    return { ways, starts: data.spawns.map(s => data.starts[s.start]) };
+}
+/* the doors a step's marked places have on to another map it marks, where every mark is another door back */
+function sentBack(game: ZeldaGame, goal: { at: string }, marks: ReadonlyArray<{ place: string; id: string }>): string[] {
+    const places = [...new Set(marks.map(m => m.place))];
+    return places.filter(on => on !== goal.at).flatMap(on => {
+        const there = waysOut(game, on);
+        const marked = marks.filter(m => m.place === on).map(m => m.id);
+        return places.filter(p => p !== on).flatMap(from => {
+            const back = there.ways.filter(w => w.to === from);
+            if (marked.some(id => !back.some(w => w.pin.id === id))) return [];
+            return waysOut(game, from).ways.filter(w => w.to === on).flatMap(({ pin, start }) => {
+                const at = start === undefined ? undefined : there.starts[start];
+                if (!at) return [];
+                const away = (w: (typeof back)[number]) =>
+                    Math.hypot(w.pin.world[0] - at.x, w.pin.world[1] - at.y, w.pin.world[2] - at.z);
+                const [door] = [...back].sort((a, b) => away(a) - away(b));
+                return door && marked.includes(door.pin.id) ? [] : [`${from} ${pin.id} to ${on}`];
+            });
+        });
+    });
+}
+/* where the marked door is another than the one Link came out of, and why it still leads him on */
+const MARKS_ACROSS: Readonly<Record<ZeldaGame, Readonly<Record<string, readonly string[]>>>> = {
+    oot: {
+        'the doors of the fortress all stand round one yard and its roofs': [3, 4, 9, 10, 11, 12].map(
+            n => `thieves_hideout ex_${n} to gerudos_fortress`,
+        ),
+        'inside the temple from its feet or a hand, to the hand or the door the step is about': [2, 3, 4].map(
+            n => `desert_colossus ex_${n} to spirit_temple`,
+        ),
+        'on a hand of the statue, over the sand: the way in at its feet is below': [3, 4].map(
+            n => `spirit_temple ex_${n} to desert_colossus`,
+        ),
+    },
+    mm: {
+        'the yard is one open place, and the door the step is about is across it': [1, 2, 3, 4, 5, 6, 7, 8].map(
+            n => `pirates_fortress_interior ex_${n} to pirates_fortress`,
+        ),
+        'the other grave: only the one marked leads to the composer': ['beneath_the_graveyard ex_1 to ikana_graveyard'],
+    },
+};
 /* the steps no other map marks anything for, and why */
 const NO_WAY_MARKED: Readonly<Record<ZeldaGame, Readonly<Record<string, string>>>> = {
     oot: {},
@@ -290,14 +346,31 @@ describe.each([
 ] as const)('%s: the Map marks what Next asks for wherever the step sends Link', (_id, game, saveBefore) => {
     it.skipIf(!ARCHIVES[game])(`${game}: past the way in, and on the way to it from the next map out`, () => {
         const unmarked = goalsOf(game).flatMap(g => {
-            const places = new Set(marksOf(game, g, saveBefore(g.step)).map(m => m.place));
-            const past = PAST_THE_DOOR[game][g.step];
-            const inside = past && 'into' in past && !places.has(past.into) ? [`${g.step}: nothing marked in ${past.into}`] : [];
-            const outside = [...places].some(p => p !== g.at && !(past && 'into' in past && p === past.into));
+            const marks = marksOf(game, g, saveBefore(g.step));
+            const past = PAST_THE_DOOR[game][g.step] ?? { over: 'its pin is no way out' };
+            const into = 'into' in past ? past.into : 'unringed' in past ? past.unringed : undefined;
+            const there = marks.filter(m => m.place === into);
+            /* a person alone keeps no mark in play, so that step is listed as such */
+            const lasting = there.some(m => !UNRINGED_PEOPLE[game][m.place]?.includes(m.id));
+            const inside = into === undefined || (there.length > 0 && lasting === 'into' in past) ? [] : [`${g.step}: not so in ${into}`];
+            const outside = marks.some(m => m.place !== g.at && m.place !== into);
             return [...inside, ...(outside ? [] : [g.step])];
         });
         expect(unmarked).toEqual(Object.keys(NO_WAY_MARKED[game]));
     }, 300_000); /* builds every map; not a time budget */
+
+    /* Coming out of one of a place's doors on to a map whose marks are all other doors of that place, Link may be sent
+     * back the way he came. Each such door is found, and looked at: the list says why the mark leads on from there. */
+    it.skipIf(!ARCHIVES[game] || (game === 'oot' && !process.env['SOH_SOURCE']))(
+        `${game}: from each start a step’s places bring Link to, the mark leads on`,
+        () => {
+            const seen = goalsOf(game).flatMap(g => sentBack(game, g, marksOf(game, g, saveBefore(g.step))));
+            const known = MARKS_ACROSS[game];
+            const found = [...new Set(seen)].sort();
+            expect(found).toEqual(Object.values(known).flat().sort());
+        },
+        300_000,
+    );
 
     it.skipIf(!ARCHIVES[game])(`${game}: each pin meant by a step is on its map`, () => {
         const also = game === 'oot' ? OOT_ALSO_MEANT : MM_ALSO_MEANT;

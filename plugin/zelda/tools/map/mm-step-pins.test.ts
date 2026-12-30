@@ -33,7 +33,7 @@ describe('MM-206: a mark for a step whose place has no pin', () => {
 
     it('is where Link gets the ocarina back, for each song he plays there', () => {
         const [pin, oath, ...more] = from('clock_tower_rooftop');
-        expect([oath?.id, oath?.world, oath?.goal]).toEqual(['step_call_giants', [1, 2, 3], { locationId: 'south_clock_town', pinId: 'ex_9' }]);
+        expect([oath?.id, oath?.world, oath?.goal]).toEqual(['step_call_giants', [1, 2, 3], { locationId: 'clock_tower_rooftop', pinId: 'step_call_giants' }]);
         expect([pin?.world, pin?.goal, more]).toEqual([[1, 2, 3], { locationId: 'clock_tower_rooftop', pinId: 'step_first_song_of_time' }, []]);
     });
 
@@ -49,6 +49,12 @@ describe('MM-206: a mark for a step whose place has no pin', () => {
             undefined,
             undefined,
         ]);
+    });
+
+    it('MM-215: at the moat, the way in under water and the ledge’s door to the yard are both on the way to the chest', () => {
+        const pin = (id: string) => ({ id, label: id, world: [0, 0, 0] as [number, number, number] });
+        const marked = meantByStep(MM_ALSO_MEANT, 'pirates_fortress_moat', ['ex_1', 'ex_2', 'ex_3', 'ex_4', 'ex_6'].map(pin));
+        expect(marked.filter(p => p.goal).map(p => p.id)).toEqual(['ex_2', 'ex_3']);
     });
 
     it('stands only for pins that steps name', () => {

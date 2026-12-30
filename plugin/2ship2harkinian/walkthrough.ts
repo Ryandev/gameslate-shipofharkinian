@@ -772,8 +772,8 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     text: 'Glide or climb to the roof as before. Facing the Skull Kid, play the Oath to Order. The four Giants catch the moon, and you are drawn up into it.',
                     done: thisCycle(GIANTS_CALLED, LAST_FIGHT_WON),
                     needs: ['song_oath', ...ALL_REMAINS],
-                    locationId: 'south_clock_town',
-                    pinId: 'ex_9',
+                    locationId: 'clock_tower_rooftop',
+                    pinId: 'step_call_giants',
                 },
                 {
                     id: 'moon_field',

@@ -46,18 +46,19 @@ function frozenElder(actors: Places['actors']): MapLandmark[] {
     );
 }
 
-const ROOFTOP: Goal = { locationId: 'south_clock_town', pinId: 'ex_9' };
+const CALL_GIANTS: Goal = { locationId: 'clock_tower_rooftop', pinId: 'step_call_giants' };
 
 /** A song on the roof is played anywhere: it is marked where Link gets his ocarina back, and so first can. */
 function songsOnTheRoof(placeId: string, starts: Places['starts']): MapLandmark[] {
     const at = starts[0];
     guardNotNull(at, () => `${placeId} has nowhere Link comes in`);
-    const first = 'step_first_song_of_time';
-    const mark = { label: 'Play your song here', kind: 'poi', world: [at.x, at.y, at.z] } satisfies Omit<MapLandmark, 'id'>;
-    return [
-        { ...mark, id: first, goal: { locationId: placeId, pinId: first } },
-        { ...mark, id: 'step_call_giants', goal: ROOFTOP },
-    ];
+    return ['step_first_song_of_time', CALL_GIANTS.pinId].map(id => ({
+        id,
+        label: 'Play your song here',
+        kind: 'poi',
+        world: [at.x, at.y, at.z],
+        goal: { locationId: placeId, pinId: id },
+    }));
 }
 
 /** What a step sends Link to inside another place than its own, where the map has no pin for it, by the actor there. */
@@ -193,7 +194,8 @@ export const MM_ALSO_MEANT: AlsoMeant = {
     /* the wounded Zora on the second day and the third; and the way to the pirates' chest, map by map: under the sea,
      * then the opening high up in the main building, over their leader's hall */
     great_bay_coast: { act_r0_5: MIKAU, act_r0_4: MIKAU, ex_6: PIRATES_CHEST },
-    pirates_fortress_moat: { ex_3: PIRATES_CHEST },
+    /* the way in under water, and past it the door to the yard: the sewer comes out on the ledge that one stands on */
+    pirates_fortress_moat: { ex_3: PIRATES_CHEST, ex_2: PIRATES_CHEST },
     /* and the door to each guarded room with an egg behind it */
     pirates_fortress: { ex_3: PIRATES_CHEST, ex_4: FORTRESS_EGGS, ex_6: FORTRESS_EGGS, ex_8: FORTRESS_EGGS },
     /* the way on, where a step takes in two maps */
@@ -248,6 +250,7 @@ export const MM_SENT_INTO: Readonly<Record<string, string>> = {
 /** The steps whose own place is behind a door of the place Link comes through (MM-215). */
 export const MM_STEPS_INSIDE: readonly StepInside[] = [
     { goal: { locationId: 'fairy_fountain', pinId: 'act_r0_1' }, through: 'north_clock_town' },
+    { goal: CALL_GIANTS, through: 'south_clock_town' },
 ];
 
 /** Their way back out says only its area: a tap still opens the map, but it is never marked as the way to Next, for
