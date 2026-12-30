@@ -575,8 +575,8 @@
   the Requiem, Dampé's race and the windmill from the streets before them. The Deku Shield's step is in the shop and Zelda's letter's in her courtyard. The
   Goron with the tunic is called "Rolling Goron", so he alone has the mark. Every step whose pin is a way out says in one table what is
   marked past it, or why nothing is (`plugin/testing/step-marks.ts`), and a test over every step holds it on the built maps. The people meant though the step's own pin
-  is another, here the carpenters, have the mark only while their room isn't live: the app doesn't hand it on to them yet. They are listed there as that,
-  not as marked. A second test takes each door the step's places have on to a map it marks, and asks that the mark there leads on and not back. _(#19, 2026-12-29)_
+  is another, here the carpenters, keep the mark while they are live: the app hands their pin's ring on to them (the core's MAP-597; an older app shows
+  them by name alone). A second test takes each door the step's places have on to a map it marks, and asks that the mark there leads on and not back. _(#19, 2026-12-29)_
 - **OOT-209** A step of the five temples that goes by a locked door names the Small Key in its needs, or how many where it takes two; one whose key the same
   step finds first names none. It is ticked with a key in hand for each of the step's doors still shut, and stays so once they are open; its words say
   either. A key counts for the first door still shut in the walkthrough's order, and a later step's need reads as not tracked until there is one for it
