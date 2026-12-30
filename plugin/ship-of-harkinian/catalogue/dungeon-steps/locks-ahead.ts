@@ -10,7 +10,11 @@ import { WATER_LOCKS, WATER_TEMPLE } from './water-temple.js';
 /*
  * A locked way takes a Small Key, so the step that goes by it names one in its needs (OOT-209). A key is spent at its
  * door, so counting keys alone would say one is missing from then on: the need is met with a key for each of the
- * step's doors still shut, and stays met once they are open.
+ * step's doors still shut, and stays met once they are open. The label is true of both, for the chat reads it as a thing held.
+ *
+ * One key opens one door, so it counts for the first door shut in the walkthrough's order: a later step's need is unread
+ * while the keys may go on the doors before it, neither ticked nor missing. So one key found ticks one need at most,
+ * and the chat is told of one thing gained, not one for each step ahead.
  */
 
 interface LocksAhead {
@@ -18,7 +22,7 @@ interface LocksAhead {
     locks: readonly number[];
 }
 
-/** The locks each step opens with keys the steps before it found. One opened with a key found on the way there is no need. */
+/** The locks each step opens with keys the steps before it found, each temple's in the walkthrough's order. One opened with a key found on the way there is no need. */
 export const LOCKS_AHEAD: Readonly<Record<string, LocksAhead>> = {
     forest_blocks: { scene: FOREST_TEMPLE, locks: [FOREST_LOCKS.hallWest, FOREST_LOCKS.blocksTop] },
     fairy_bow: { scene: FOREST_TEMPLE, locks: [FOREST_LOCKS.twistEast] },
@@ -42,7 +46,7 @@ export const LOCKS_AHEAD: Readonly<Record<string, LocksAhead>> = {
     spirit_boss_key: { scene: SPIRIT_TEMPLE, locks: [SPIRIT_LOCKS.adultWall] },
 };
 
-/** The locks opened with a key the same step finds first. */
+/** The locks opened with a key the same step finds first, after its own above. */
 export const LOCKS_ON_THE_WAY: ReadonlyArray<LocksAhead & { step: string }> = [
     { step: 'fire_ground_keys', scene: FIRE_TEMPLE, locks: [FIRE_LOCKS.entranceEast] },
     { step: 'shadow_pot_key', scene: SHADOW_TEMPLE, locks: [SHADOW_LOCKS.spikesLedge] },
@@ -53,7 +57,7 @@ const steps = Object.keys(LOCKS_AHEAD);
 
 /* not "Small Key" alone: an unfound item's name is kept back wherever it is written, the steps' words included */
 const labelOf = ({ locks }: LocksAhead) =>
-    locks.length === 1 ? 'Small Key for the locked door' : `${locks.length} Small Keys for the locked doors`;
+    locks.length === 1 ? 'Locked door open, or a Small Key for it' : `${locks.length} locked doors open, or a Small Key for each`;
 
 export const LOCK_ITEMS: CatalogueItem[] = Object.entries(LOCKS_AHEAD).map(([step, ahead]) => ({
     id: keysForStep(step),
@@ -87,6 +91,14 @@ interface KeysRead {
     switches: readonly number[] | undefined;
 }
 
+/** The locks a player comes to before `step`'s own, in its temple. */
+function locksBefore(step: string, scene: number): number[] {
+    const order = steps.filter(s => LOCKS_AHEAD[s]?.scene === scene);
+    const earlier = order.slice(0, order.indexOf(step));
+    const onTheWay = LOCKS_ON_THE_WAY.filter(l => l.scene === scene && (earlier.includes(l.step) || !order.includes(l.step)));
+    return [...earlier.flatMap(s => LOCKS_AHEAD[s]?.locks ?? []), ...onTheWay.flatMap(l => l.locks)];
+}
+
 /** The steps whose doors can be passed. The keys in hand are read in their own dungeon only: elsewhere a door still shut is unread. */
 export function keysAhead({ scene, keys, switches }: KeysRead): Required<Pick<GameState, 'inventory' | 'inventoryUnread'>> {
     if (switches === undefined) return { inventory: [], inventoryUnread: steps.map(keysForStep) };
@@ -97,8 +109,11 @@ export function keysAhead({ scene, keys, switches }: KeysRead): Required<Pick<Ga
     const met = (step: string): boolean | undefined => {
         const ahead = LOCKS_AHEAD[step];
         const shut = ahead?.locks.filter(lock => isShut(ahead.scene, lock)).length ?? 0;
-        if (shut === 0) return true;
-        return ahead?.scene === scene ? keys >= shut : undefined;
+        if (!ahead || shut === 0) return true;
+        if (ahead.scene !== scene) return undefined;
+        if (keys < shut) return false;
+        const shutBefore = locksBefore(step, scene).filter(lock => isShut(scene, lock)).length;
+        return keys >= shutBefore + shut ? true : undefined;
     };
     return {
         inventory: steps.filter(step => met(step) === true).map(keysForStep),

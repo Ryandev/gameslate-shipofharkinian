@@ -1640,8 +1640,14 @@ describe.each(['oot', 'mm'] as const)('OOT-162, MM-163: %s names one place by se
         for (const { id } of specs) {
             const exits = scenes.get(id)?.exits ?? [];
             const arrivals = new Map<string, Array<{ pin: string; room: number | undefined }>>();
-            for (const { id: pin, opensPlace } of pinsOf(maps, id)) {
+            for (const { id: pin, opensPlace, label, hiddenWhen } of pinsOf(maps, id)) {
                 const index = /^(?:hole_)?ex_(\d+)/.exec(pin)?.[1];
+                /* the falling tower's legs don't join inside: each of its doors says which way it goes, on its own leg only (OOT-203) */
+                if (game === 'oot' && ESCAPE_PLACES.has(id) && ESCAPE_PLACES.has(opensPlace ?? '')) {
+                    expect(label, `${id} ${pin}`).toMatch(/^Way (down|back up)$/);
+                    expect(hiddenWhen, `${id} ${pin}`).toBeDefined();
+                    continue;
+                }
                 const to = opensPlace === undefined || opensPlace === id ? undefined : scenes.get(opensPlace);
                 if (opensPlace === undefined || index === undefined || !to) continue;
                 const room = roomOf(exits[Number(index) - 1] ?? -1, to);

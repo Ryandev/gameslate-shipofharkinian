@@ -452,8 +452,8 @@
   open; so do the Desert Colossus and the Spirit Temple, by the way in and by each hand; the Thieves' Hideout and the Great
   Fairy's Fountains, whose map is plainly that place; and the windmill from the village, whose one way back lights. These say
   none: one back wherever Link came from; a way back into the same place; a hole in the ground, for the grottos are one map and
-  nothing on it would say which, but for a fairy fountain's (OOT-187); the ranch's house and tower, for the same reason; Dampé's grave from the
-  graveyard, for the map opens on the windmill's floor; and Ganon's Tower as it falls. The Market's way to the castle is
+  nothing on it would say which, but for a fairy fountain's (OOT-187); the ranch's house and tower, for the same reason; and Dampé's grave from the
+  graveyard, for the map opens on the windmill's floor. Ganon's Tower as it falls is OOT-203's. The Market's way to the castle is
   two, the child's to Hyrule Castle and the grown Link's to what stands there then, each only in its own time. Where the
   place's parts don't join (the hideout, a fountain, the temple by a hand, the windmill) the door says only where it goes, and
   isn't marked as the way to what Next is after, which it may never reach; it is a "?" until the place is reached. Of the rest,
@@ -578,6 +578,8 @@
   is another, here the carpenters, have the mark only while their room isn't live: the app doesn't hand it on to them yet. They are listed there as that,
   not as marked. A second test takes each door the step's places have on to a map it marks, and asks that the mark there leads on and not back. _(#19, 2026-12-29)_
 - **OOT-209** A step of the five temples that goes by a locked door names the Small Key in its needs, or how many where it takes two; one whose key the same
-  step finds first names none. It is ticked with a key in hand for each of the step's doors still shut, and stays so once they are open. In another
+  step finds first names none. It is ticked with a key in hand for each of the step's doors still shut, and stays so once they are open; its words say
+  either. A key counts for the first door still shut in the walkthrough's order, and a later step's need reads as not tracked until there is one for it
+  too, so a key found ticks one need at most and the chat is told of one thing gained. In another
   place it is ticked only when they are, and else reads as not tracked, as in Master Quest and a randomizer: the keys of a dungeon are read inside it. The Items page
   has no row for it. _(gameslate-shipofharkinian#17, 2026-12-30)_
