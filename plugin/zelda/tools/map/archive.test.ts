@@ -3,6 +3,7 @@ import path from 'node:path';
 import {
     createEvaluationContext,
     findNextStep,
+    goalPinMarked,
     isPinCollected,
     isPinHidden,
     isValidAssetOutput,
@@ -10,6 +11,7 @@ import {
     NavGraphSchema,
     navGraphProblems,
     navLinkCellProblems,
+    placePinMarked,
     signedTriangleArea2D,
     worldToMapPoint,
     type CollectibleEntry,
@@ -404,6 +406,18 @@ describe.skipIf(!ARCHIVES.oot)("Ocarina of Time's maps from the oot.o2r in ZELDA
         );
     });
 
+    it('OOT-206: the altar is in the Temple of Time, and the way to it is marked from the market', () => {
+        const altar = { locationId: 'temple_of_time', pinId: 'step_door_of_time' };
+        expect(pinsOf(maps(), 'temple_of_time').find(p => p.id === altar.pinId)?.label).toBe('Altar');
+        const marked = [...maps().keys()].flatMap(id =>
+            pinsOf(maps(), id)
+                .filter(p => goalPinMarked(p, altar) || placePinMarked(p, altar, () => true))
+                .map(p => `${id} ${p.id}`),
+        );
+        expect(marked).toEqual(expect.arrayContaining(['market ex_3', 'temple_of_time_exterior ex_2', 'temple_of_time step_door_of_time']));
+        expect(marked).toHaveLength(3);
+    });
+
     it('OOT-81 to OOT-87: a list’s row or a slot names a pin its map has', () => {
         const { collectibles = [], itemGuide = [], reference } = sohPack.catalogue;
         const rows = [...collectibles.flatMap(s => s.entries ?? []), ...itemGuide, ...reference.flatMap(s => s.entries)]
@@ -515,6 +529,14 @@ describe.skipIf(!ARCHIVES.mm)("Majora's Mask's maps from the mm.o2r in ZELDA_MM_
             expect(ways.filter(p => p.opensPlace === outside), id).toEqual([]);
         }
     }, 300_000);
+
+    it('MM-210: Link’s trial marks the way up to the child, on the floor Link starts on', () => {
+        const [first] = readSceneData(openArchive(ARCHIVES.mm ?? ''), 'mm', MM_SCENES.find(s => s.id === 'moon_link_trial')?.scene ?? '')?.spawns ?? [];
+        const floor = layersOf(maps(), 'moon_link_trial').find(l => first && l.rooms.includes(first.room));
+        expect(floor?.landmarks.filter(p => p.goal).map(p => [p.id, p.goal])).toEqual([
+            ['step_trial_door', { locationId: 'the_moon', pinId: 'act_r0_0' }],
+        ]);
+    });
 
     it('MM-121: the pit in the twisted hallway drops Link back in it', () => {
         const pit = pinsOf(maps(), 'before_clock_town').find(p => p.id === 'ex_3');

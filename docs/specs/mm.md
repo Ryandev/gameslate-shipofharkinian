@@ -516,7 +516,9 @@
   _(the maintainer, 2026-12-28, from a play: "I got stuck figuring out where the hot spring water was under the grave, no hint in game or mabel")_
 - **MM-210** Next is never the door Link just came in by. In the Moon's four trials the Moon Child at the far end is marked for "Speak to the lone child",
   and the way back to the Moon is not; in the Fisherman's hut, which a step on Great Bay Coast sends Link into, the way back is not marked either. A tap on
-  each still opens the map outside. In the Zora trial, one room, the live child stands in for its pin, so nothing may be marked.
+  each still opens the map outside. In Link's trial, of two
+  floors, the door up to the child's is marked on the floor Link starts on (#19). In the room a child is in, the live one stands in for its pin and
+  the app marks no live person for it, so there, and in all of the Zora trial, which is one room, nothing may be marked.
   _(the lead, 2026-12-28, from a play test: each trial began with "Next: Exit to The Moon" beside Link)_
 - **MM-211** The four remains in the last fight are called by their own names, each with its own picture and tip, and are on the Map only from when they fly
   off the walls to join Majora until each is beaten. _(the lead, 2026-12-28, from a play test: four more "Majora" sat on Link as the fight began)_

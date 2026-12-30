@@ -10,7 +10,7 @@
 
 Map 23 of 31, Items 7 of 8, Missions 4 of 6, Manual 11 of 14, Chat 2 of 3
 
-Not in this game: Rivals and other players (Its races are single events, and there are no other players); Level and experience (There are no levels or experience); Optional bosses (Every boss is part of the story); Timeline or best results (The game has no timetable of events)
+Not in this game: Rivals and other players (Its races are single events, and the people of an online room are never shown); Level and experience (There are no levels or experience); Optional bosses (Every boss is part of the story); Timeline or best results (The game has no timetable of events)
 
 <!-- gameslate:game-support:end -->
 
@@ -96,7 +96,8 @@ Not in this game: Rivals and other players (Its races are single events, and the
 - **Not shown:** a chest's pin names its contents only for the items in `OOT_CHEST_GI_LABELS` (`zelda/tools/data/actor-labels.ts`); others (hearts, most ammo) read "Chest", with the check notes' title on the card.
 - **Not shown:** an actor within 22 px of the floorplan's edge gets no pin (`PIN_MARGIN`, `zelda/tools/map/room-pins.ts`).
 - **Not shown:** when two chest or Gold Skulltula actors on one map share a flag (one chest placed in two rooms; a chest or token of a night or adult setup takes no second pin for a flag already pinned), the second pin's card has no check-notes title or "Needs:" line: notes are keyed by `chest_<flag>` / `gs_<byte>_<mask>`, and the second pin's id gets its actor's suffix to stay unique (`trackedPin`, `zelda/tools/map/room-pins.ts`). It is still tracked by the same flag.
-- **Not shown:** other players aren't on the map, and there are no timelines (front matter: `rivalsOrPlayers: none`, `timelines: false`).
+- **Not shown:** the other people in an online room. Ship of Harkinian 9.3.3 can join one (Network, Anchor): several people, each playing their own game, see each other's Links and may share what they find, or fight. Their Links are never on the Map: no name, no pin, no health bar (OOT-207).
+- **Not shown:** there are no timelines (front matter: `rivalsOrPlayers: none`, `timelines: false`).
 - **Not shown:** a door to a room with no floor of its own has no link, on its floor or between floors: a room with no floor out of the water isn't an area (the Water Temple's rooms 1, 2 and 18). Scene exits have no link (the scene beyond is another location's map); such a leg is drawn straight (`sceneNavs`, `zelda/tools/map/nav.ts`).
 - **Not shown:** which ways up a route leaves out: up a hole with nothing to climb (the Forest Temple's from room 21 to 19, the Fire Temple's pillar shaft from 2 to 10, the Spirit Temple's from 5 to 25 once its lift is down), and every ladder, vine, hookshot target and lift inside one room, since a room is one area on one floor. A climb back up a hole is a `walk` link, as the sdk has no kind for a climb. No door between two rooms is child- or adult-only in the scenes' data (the child night, adult day and adult night setups differ only in doors within one room or out of the scene), so no route asks for an age but by the Spirit Temple's lift (next).
 - **Not shown:** at the spoiler levels "Only what I've found" and "What's left, not what it is", a boss's step, and the stone or medallion whose row names it, wait for the dungeon's item (the Slingshot for Queen Gohma, the Hover Boots for Bongo Bongo): the reader takes no "boss met" flag, so a player who reaches the boss another way sees a "?" until then (`QUEST_ITEM_REVEALS`, `catalogue/reveals.ts`). The escape and the last fight are named only while Link is in the collapsing castle or its arena: nothing in the save marks Ganondorf beaten (`AT_THE_COLLAPSE`).

@@ -2,6 +2,7 @@ import { guardNotNull, type MapLandmark } from '@gameslate/sdk';
 import { BIG_WEB_SWITCH, DODONGO_LEDGE_SWITCH, DODONGO_SKULL_OPEN } from '../../../ship-of-harkinian/catalogue/dungeon-steps/child-dungeons.js';
 import { cellId } from '../../live.js';
 import { roundTo } from './affine.js';
+import type { StepInside } from './next-marks.js';
 import type { SceneData } from './scene-data.js';
 
 /*
@@ -39,6 +40,10 @@ const PAINTING_WHOLE = 0x0400;
 const BX_TENTACLE = 0xde;
 const TENTACLE_KIND = 0xff;
 const GREEN_TENTACLE = 1;
+/* the spot an ocarina is heard at: its type says what the song does there (z_en_okarina_tag.c) */
+const EN_OKARINA_TAG = 0x12e;
+const TAG_TYPE = { mask: 0xfc00, shift: 10 };
+const OPENS_DOOR_OF_TIME = 4;
 
 export const OOT_STEP_SPOTS: Readonly<Record<string, readonly Spot[]>> = {
     deku_tree: [
@@ -66,6 +71,16 @@ export const OOT_STEP_SPOTS: Readonly<Record<string, readonly Spot[]>> = {
         { step: 'forest_amy', label: 'Big painting', room: 16, actor: PO_EVENT, mask: PO_EVENT_TYPE, is: PAINTING_WHOLE },
     ],
     shadow_temple: [{ step: 'shadow_pot_key', label: 'Locked door', from: 11, into: 18 }],
+    temple_of_time: [
+        {
+            step: 'door_of_time',
+            label: 'Altar',
+            room: 1,
+            actor: EN_OKARINA_TAG,
+            mask: TAG_TYPE.mask,
+            is: OPENS_DOOR_OF_TIME << TAG_TYPE.shift,
+        },
+    ],
 };
 
 const placeOf = (spot: Spot, { transitionActors, actors }: Spots) =>
@@ -91,3 +106,8 @@ export const ootStepPins = (placeId: string, data: Spots): MapLandmark[] =>
             goal: { locationId: placeId, pinId },
         };
     });
+
+/** The steps whose own place is behind a door of the place Link comes through (OOT-206). */
+export const OOT_STEPS_INSIDE: readonly StepInside[] = [
+    { goal: { locationId: 'temple_of_time', pinId: 'step_door_of_time' }, through: 'temple_of_time_exterior' },
+];

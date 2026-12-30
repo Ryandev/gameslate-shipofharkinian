@@ -2,6 +2,7 @@ import { guard, guardNotNull, type MapLandmark } from '@gameslate/sdk';
 import { DAY_PHASES, type Day } from '../../../2ship2harkinian/days.js';
 import { cellId } from '../../live.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';
+import type { AlsoMeant, Goal } from './next-marks.js';
 import type { ActorSpawn } from './scene-commands.js';
 import type { SceneData } from './scene-data.js';
 
@@ -11,8 +12,7 @@ import type { SceneData } from './scene-data.js';
  * the others stand for it, and are marked with it.
  */
 
-type Places = Pick<SceneData, 'actors' | 'starts'>;
-type Goal = NonNullable<MapLandmark['goal']>;
+type Places = Pick<SceneData, 'actors' | 'starts' | 'transitionActors'>;
 
 const OBJ_SNOWBALL = 0x1dc;
 /* what is inside goes by the turn it stands at, in whole degrees above the low seven bits (z_obj_snowball.c) */
@@ -62,8 +62,31 @@ function firstSong(placeId: string, starts: Places['starts']): MapLandmark[] {
     ];
 }
 
+const LONE_CHILD: Goal = { locationId: 'the_moon', pinId: 'act_r0_0' };
+/* the last room on the floor Link comes in on, and the one above it: the child is up there */
+const TRIAL_ROOM_BELOW = 2;
+const TRIAL_ROOM_ABOVE = 7;
+
+/** The way up to the child at the end of Link's trial, on the floor Link starts on. */
+function trialDoor(doors: Places['transitionActors']): MapLandmark[] {
+    const beside = (d: (typeof doors)[number], room: number) => d.front === room || d.back === room;
+    const door = doors.find(d => beside(d, TRIAL_ROOM_BELOW) && beside(d, TRIAL_ROOM_ABOVE));
+    guardNotNull(door, "Link's trial has no door up to its second floor");
+    return [
+        {
+            id: 'step_trial_door',
+            label: 'Door to take',
+            kind: 'exit',
+            world: [door.x, door.y, door.z],
+            cell: cellId([TRIAL_ROOM_BELOW]),
+            goal: LONE_CHILD,
+        },
+    ];
+}
+
 /** The marks a place has only for a step. */
-export function mmStepPins(placeId: string, { actors, starts }: Places): MapLandmark[] {
+export function mmStepPins(placeId: string, { actors, starts, transitionActors }: Places): MapLandmark[] {
+    if (placeId === 'moon_link_trial') return trialDoor(transitionActors);
     if (placeId === 'clock_tower_rooftop') return firstSong(placeId, starts);
     if (placeId !== 'path_to_goron_village' && placeId !== 'mountain_village') return [];
     const pins = frozenElder(actors);
@@ -74,10 +97,8 @@ export function mmStepPins(placeId: string, { actors, starts }: Places): MapLand
 const FORTRESS_EGGS: Goal = { locationId: 'pirates_fortress_interior', pinId: 'egg_s16' };
 const KOTAKE: Goal = { locationId: 'magic_hags_potion_shop', pinId: 'act_r0_0' };
 const MIKAU: Goal = { locationId: 'great_bay_coast', pinId: 'act_r0_3' };
-const LONE_CHILD: Goal = { locationId: 'the_moon', pinId: 'act_r0_0' };
 
-/** The pins a map has anyway that a step means as well as the one it names: by place, then by pin. */
-export const MM_ALSO_MEANT: Readonly<Record<string, Readonly<Record<string, Goal>>>> = {
+export const MM_ALSO_MEANT: AlsoMeant = {
     /* the other three of the pirates' eggs; the one beside their chest is the step's own */
     pirates_fortress_interior: { egg_s13: FORTRESS_EGGS, egg_s14: FORTRESS_EGGS, egg_s15: FORTRESS_EGGS },
     /* Kotake on the second day and the third */
@@ -126,14 +147,5 @@ export function wayBackUnmarked(placeId: string, pins: readonly MapLandmark[]): 
         if (outside === undefined || pin.opensPlace !== outside) return pin;
         const { opensPlace, ...rest } = pin;
         return { ...rest, area: opensPlace };
-    });
-}
-
-/** Those pins, marked with the step and drawn as they always are. */
-export function meantByStep(placeId: string, pins: readonly MapLandmark[]): MapLandmark[] {
-    const also = Object.hasOwn(MM_ALSO_MEANT, placeId) ? MM_ALSO_MEANT[placeId] : undefined;
-    return pins.map(pin => {
-        const goal = also && Object.hasOwn(also, pin.id) ? also[pin.id] : undefined;
-        return goal ? { ...pin, goal: { ...goal, always: true } } : pin;
     });
 }

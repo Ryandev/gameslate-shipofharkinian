@@ -308,7 +308,7 @@
   },
   "pictures": [],
   "notInGameReasons": {
-    "map.rivals": "Its races are single events, and there are no other players",
+    "map.rivals": "Its races are single events, and the people of an online room are never shown",
     "items.level": "There are no levels or experience",
     "missions.optionalBosses": "Every boss is part of the story",
     "missions.timeline": "The game has no timetable of events"

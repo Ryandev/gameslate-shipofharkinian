@@ -565,3 +565,8 @@
   tapped in from (the core's MAP-553); Link's own way in isn't known, so with no such tap it opens its card. _(the lead, 2026-12-28, from a play test)_
 - **OOT-205** "Open the Door of Time" is done when the door is open, not when its song is learnt: the song comes with the ocarina, before it is played at the altar.
   _(with MM-209, 2026-12-28)_
+- **OOT-206** "Open the Door of Time" is a step in the Temple of Time, at its altar: marked there while Link is inside, as the temple's door while he is
+  outside it, and as the way to that door from the market. A step inside a building keeps its mark one map further out (`next-marks.ts`).
+  _(#19, 2026-12-29: inside the temple nothing was marked)_
+- **OOT-207** In one of Ship of Harkinian's online rooms the other people's Links are in the list of the game's people, as an actor the game itself
+  never uses (`En_OE2`). They have no name, no pin and no health bar, whichever list they are in. _(#19, 2026-12-29)_

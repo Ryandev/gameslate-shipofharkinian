@@ -495,6 +495,20 @@ describe.each([
         expect(notWholeAfter).toEqual([]);
     });
 
+    it('OOT-207: another person’s Link among the people, or put among the enemies, is no one on the Map', () => {
+        const { v, memory } = busy();
+        const EN_OE2 = 0x4f;
+        const seen = () => {
+            const state = shipOfHarkinianPlugin.createSession(memory)?.poll();
+            return [state?.npcs?.length, state?.enemies?.length];
+        };
+        expect(seen()).toEqual([3, 2]);
+        v.setUint16(actorAt(2) + O.actor.id, EN_OE2, true);
+        expect(seen()).toEqual([2, 2]);
+        v.setUint16(actorAt(0) + O.actor.id, EN_OE2, true);
+        expect(seen()).toEqual([2, 1]);
+    });
+
     it('reads again when the frame moved on under a failed read', () => {
         const { memory, place: at } = busy();
         let frames = 0;

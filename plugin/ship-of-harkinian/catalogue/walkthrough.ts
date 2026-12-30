@@ -293,8 +293,8 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
                     text: 'In the Temple of Time, play the Song of Time at the altar. The door behind it opens.',
                     done: any(DOOR_OF_TIME_OPEN, { has: 'master_sword' }),
                     needs: ['ocarina_time', 'song_time', 'kokiri_emerald', 'goron_ruby', 'zora_sapphire'],
-                    locationId: 'temple_of_time_exterior',
-                    pinId: 'ex_2',
+                    locationId: 'temple_of_time',
+                    pinId: 'step_door_of_time',
                 },
                 {
                     id: 'master_sword',

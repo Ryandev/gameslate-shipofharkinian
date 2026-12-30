@@ -19,7 +19,8 @@ import { nameFloors, roomFloors } from './floor-names.js';
 import { planLayers, roomsByHeight } from './layers.js';
 import type { LayerPlan } from './layers.js';
 import { mmEventPins } from './mm-event-pins.js';
-import { meantByStep, mmStepPins, onTheGravestone, wayBackUnmarked } from './mm-step-pins.js';
+import { MM_ALSO_MEANT, mmStepPins, onTheGravestone, wayBackUnmarked } from './mm-step-pins.js';
+import { meantByStep, wayThrough } from './next-marks.js';
 import { mmItemPins } from './mm-item-pins.js';
 import { isWalkedExit, mmExitPins, mmGibdoPins, mmHeartPieces, mmPortalPins, mmActorWayPins } from './mm-pins.js';
 import { mmGivenHearts } from './mm-given-hearts.js';
@@ -29,7 +30,7 @@ import { holePins } from './grotto-holes.js';
 import { ootGivenHearts, ootHiddenTokens } from './oot-given-pins.js';
 import { ootExitPins, ootHeartPieces } from './oot-pins.js';
 import { navInCells, sceneCrossings, sceneNavs } from './nav.js';
-import { ootStepPins } from './oot-step-pins.js';
+import { OOT_STEPS_INSIDE, ootStepPins } from './oot-step-pins.js';
 import { ootGoalPins, ootKeyPins, ootPrizePins, ootSideQuestPins } from './oot-spawn-pins.js';
 import type { LayerNav, PlacedCrossing } from './nav.js';
 import { ownExitLabel, ownExitWays } from './own-exits.js';
@@ -290,6 +291,12 @@ function namedLayers({ game, spec, data, scene }: Omit<Ctx, 'crossings'>, byExte
     return floors ? nameFloors(plans, floors) : plans;
 }
 
+/* a floor's pins, those that stand for what a step names marked with it */
+function markedForSteps({ game, spec, data }: Ctx, pins: readonly MapLandmark[]): MapLandmark[] {
+    if (game === 'oot') return wayThrough(OOT_STEPS_INSIDE, spec.id, pins);
+    return wayBackUnmarked(spec.id, meantByStep(MM_ALSO_MEANT, spec.id, onTheGravestone(spec.id, pins, data.actors)));
+}
+
 /** Undefined when the scene has no floor to draw. */
 export function buildLocationMap(
     game: ZeldaGame,
@@ -327,11 +334,7 @@ export function buildLocationMap(
         return buildLayer(ctx, plan, i + 1, nav);
     });
     placeSceneWidePins(ctx, layers);
-    if (game === 'mm')
-        for (const { layer } of layers) {
-            const pins = onTheGravestone(spec.id, layer.landmarks, ctx.data.actors);
-            layer.landmarks = wayBackUnmarked(spec.id, meantByStep(spec.id, pins));
-        }
+    for (const { layer } of layers) layer.landmarks = markedForSteps(ctx, layer.landmarks);
     const location: LocationMeta = {
         name: spec.name,
         act: spec.act,
