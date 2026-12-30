@@ -79,6 +79,19 @@ export const MM_ROOM_THINGS: RoomThingKind[] = [
         states: PRESSED,
     },
     {
+        id: 'held_big_floor_switch',
+        name: 'Big floor switch that comes back up',
+        workedBy: 'a Goron standing on it',
+        note: 'It counts only while that weight is on it.',
+        states: PRESSED,
+    },
+    {
+        id: 'ceiling_switch',
+        name: 'Floor switch on the ceiling',
+        note: 'It hangs upside down here, so nobody can stand on it this way up.',
+        states: PRESSED,
+    },
+    {
         id: 'yellow_goron_switch',
         name: 'Yellow floor switch',
         workedBy: GORON_POUND,

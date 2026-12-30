@@ -540,5 +540,6 @@
 - **MM-216** The chat is told what there is to use in the room Link stands in (core CHAT-20 to CHAT-22): the floor, big, eye and crystal switches, the
   doors a switch or a fight bars, and Snowhead's yellow and green Goron switches with the pillar and blocks they raise, each with its state now and
   what it changes in that room. A door one of those blocks stands in says so, and which pillar sinks it; one with a lock of its own (a
-  key, hearts, the clock) isn't among them, as "nothing stands in it" would read as open. A pillar and a block rise and sink, so no height is said. The built map holds ids and places only; the words are the pack's. A switch only the Lens of Truth shows waits until it
+  key, hearts, the clock) isn't among them, as "nothing stands in it" would read as open. A pillar and a block rise and sink, so no height is said. Stone Tower's floor switches that hang from
+  the ceiling say nobody can stand on them this way up. The built map holds ids and places only; the words are the pack's. A switch only the Lens of Truth shows waits until it
   has been worked. Nothing of it is drawn on the Map. _(core #1153, 2026-12-30: asked about a green switch in Snowhead, the AI made up a button)_

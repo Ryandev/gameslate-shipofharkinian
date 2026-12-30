@@ -125,6 +125,7 @@ describe('MM-216, OOT-210: switches both games have (Obj_Switch)', () => {
         ['mm', 2, 8, 'frozen_eye_switch'],
         ['mm', 4, 0, 'crystal_switch'],
         ['mm', 5, 0, 'big_floor_switch'],
+        ['mm', 5, 2, 'held_big_floor_switch'],
         ['oot', 1, 0, 'rusty_floor_switch'],
         ['oot', 3, 4, 'crystal_switch'],
     ] as const)('%s type %i, subtype %i: %s', (game, type, subtype, kind) => {
@@ -140,6 +141,16 @@ describe('MM-216, OOT-210: switches both games have (Obj_Switch)', () => {
         const [sw] = things('oot', [spawn(OOT_SWITCH, objSwitch(0, 0x25))]);
         expect(sw?.kind).toBe('floor_switch');
         expect(sw).not.toHaveProperty('usedWhen');
+    });
+
+    it('a floor switch that hangs upside down is one on the ceiling, which nothing is said to work', () => {
+        const hung = (type: number, over: Partial<ActorSpawn> = {}) =>
+            things('mm', [{ ...spawn(MM_SWITCH, objSwitch(type, 3)), rotX: 180 << 7, ...over }]).map(t => t.kind);
+        expect([hung(0), hung(5)]).toEqual([['ceiling_switch'], ['ceiling_switch']]);
+        /* a crystal can be hit either way up; the id's bit says the word is no turn */
+        expect(hung(3)).toEqual(['crystal_switch']);
+        expect(hung(0, { id: MM_SWITCH | 0x4000 })).toEqual(['floor_switch']);
+        expect(MM_ROOM_THINGS.find(k => k.id === 'ceiling_switch')).not.toHaveProperty('workedBy');
     });
 
     it('one that clears its flag while pressed is used while the flag is clear', () => {
@@ -160,6 +171,14 @@ describe('MM-216, OOT-210: barred doors', () => {
         expect(rest.map(t => t.kind)).toEqual(['switch_door', 'clear_door']);
         expect(sw?.changes).toEqual([rest[0]?.id]);
         expect(rest[1]?.usedWhen).toEqual(mmRoomClearedBy(SCENE, ROOM));
+    });
+
+    it('a switch the player can’t see, or reach, is not said to open a door', () => {
+        const doorBy = (over: Partial<ActorSpawn>) =>
+            things('mm', [{ ...spawn(MM_SWITCH, 9 << 8), ...over }], [shutter(2, 9)])[1]?.kind;
+        expect(doorBy({})).toBe('switch_door');
+        expect(doorBy({ params: (9 << 8) | 8 })).toBe('barred_door');
+        expect(doorBy({ rotX: 180 << 7 })).toBe('barred_door');
     });
 
     it('from its front, one of types 7 and 6 waits for that room’s fight', () => {

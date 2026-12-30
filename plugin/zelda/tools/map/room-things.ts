@@ -1,7 +1,7 @@
 import type { Condition, RoomThing } from '@gameslate/sdk';
 import { clearCondition, DOOR_ACTORS, switchCondition, type DoorScene } from './door-rules.js';
 import { roundTo } from './affine.js';
-import type { ActorSpawn, TransitionActor } from './scene-commands.js';
+import { mmTurnOf, type ActorSpawn, type TransitionActor } from './scene-commands.js';
 
 /*
  * The switches of each room and what they raise or open, for the chat (core CHAT-20): ids only, whose
@@ -14,6 +14,8 @@ import type { ActorSpawn, TransitionActor } from './scene-commands.js';
  *   floor switch (DynaPolyActor_IsHeavySwitchPressed: a Goron). Subtypes 2 and 3 of a floor switch
  *   hold only while something is on it, 3 with the flag the other way round. MM's bit 3 hides the
  *   switch until the Lens of Truth shows it.
+ *   Stone Tower is built both ways up, so some floor switches hang from the ceiling (turned 180 about x),
+ *   where nobody can stand on them.
  * - MM's Bg_Hakugin_Switch (z_bg_hakugin_switch.c), Snowhead's Goron switches: bits 0-2 are its row,
  *   bit 4 is set for what is a pillar's size, the switch flag is bits 8-14. Without bit 4 it is a
  *   yellow switch. With it, row 0 is a yellow switch and row 4 a green one (up while the flag is
@@ -54,11 +56,18 @@ interface Found {
     inverted?: boolean;
     /** only the Lens of Truth shows it */
     isHidden?: boolean;
+    /** a floor switch hanging from the ceiling */
+    isOverhead?: boolean;
 }
 
 const FLOOR_KINDS: Record<number, string> = { [HELD]: 'held_floor_switch', [HELD_INVERTED]: 'held_floor_switch' };
 
-function objSwitch(s: DoorScene, params: number): Found | undefined {
+/* MM keeps a turn in whole degrees unless the id's bit says the word is a setting */
+const ROT_X_IS_A_SETTING = 0x4000;
+const isUpsideDown = (a: ActorSpawn) => (a.id & ROT_X_IS_A_SETTING) === 0 && mmTurnOf(a.rotX) === 180;
+
+function objSwitch(s: DoorScene, a: ActorSpawn): Found | undefined {
+    const { params } = a;
     const type = params & 7;
     const subtype = (params >> 4) & 7;
     const isFrozen = ((params >> 7) & 1) === 1;
@@ -68,9 +77,10 @@ function objSwitch(s: DoorScene, params: number): Found | undefined {
         2: isFrozen ? 'frozen_eye_switch' : 'eye_switch',
         3: 'crystal_switch',
         4: 'crystal_switch',
-        5: s.game === 'mm' ? 'big_floor_switch' : undefined,
+        5: s.game === 'mm' ? (subtype === HELD ? 'held_big_floor_switch' : 'big_floor_switch') : undefined,
     };
-    const kind = kinds[type];
+    const isOverhead = s.game === 'mm' && (type === 0 || type === 5) && isUpsideDown(a);
+    const kind = isOverhead ? 'ceiling_switch' : kinds[type];
     if (kind === undefined) return undefined;
     return {
         kind,
@@ -78,6 +88,7 @@ function objSwitch(s: DoorScene, params: number): Found | undefined {
         part: 'works',
         inverted: (type === 0 || type === 5) && subtype === HELD_INVERTED,
         isHidden: s.game === 'mm' && ((params >> 3) & 1) === 1,
+        isOverhead,
     };
 }
 
@@ -98,7 +109,7 @@ function goronSwitch(params: number): Found {
 
 function found(s: DoorScene, a: ActorSpawn): Found | undefined {
     const id = a.id & ACTOR_ID_MASK;
-    if (id === OBJ_SWITCH[s.game]) return objSwitch(s, a.params);
+    if (id === OBJ_SWITCH[s.game]) return objSwitch(s, a);
     if (s.game === 'mm' && id === MM_BG_HAKUGIN_SWITCH) return goronSwitch(a.params);
     return undefined;
 }
@@ -110,6 +121,8 @@ interface Placed {
     thing: RoomThing;
     flag?: number;
     part: Found['part'];
+    /** a switch the player can't see yet, or can't reach this way up */
+    isOutOfReach?: boolean;
     /** the door it stands in while it is up, by its place in the scene's list */
     inDoor?: number;
 }
@@ -148,7 +161,7 @@ function switchesIn(s: DoorScene, room: number, actors: readonly ActorSpawn[]): 
             /* known once it has been worked */
             ...(it.isHidden && usedWhen ? { revealWhen: usedWhen } : {}),
         };
-        return [{ thing, flag: it.flag, part: it.part, ...(inDoor >= 0 ? { inDoor } : {}) }];
+        return [{ thing, flag: it.flag, part: it.part, isOutOfReach: it.isHidden || it.isOverhead, ...(inDoor >= 0 ? { inDoor } : {}) }];
     });
 }
 
@@ -241,9 +254,10 @@ function withPillarSwitches(all: readonly Placed[]): Placed[] {
 }
 
 /* A door's flag is often set by something else than a switch (the Gibdos beneath the well, a web, a guard), or
- * from another room: only a switch in this room is said to open it. */
+ * from another room: only a switch in this room is said to open it, and none the player can't see (the Lens of
+ * Truth) or reach. */
 function withSwitchDoors(all: readonly Placed[]): Placed[] {
-    const worked = new Set(all.filter(p => p.part === 'works').map(p => p.flag));
+    const worked = new Set(all.filter(p => p.part === 'works' && !p.isOutOfReach).map(p => p.flag));
     return all.map(p =>
         p.thing.kind === 'barred_door' && worked.has(p.flag) ? { ...p, thing: { ...p.thing, kind: 'switch_door' } } : p,
     );
