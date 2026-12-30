@@ -110,7 +110,8 @@ export function switchCondition(s: DoorScene, flag: number): Condition | undefin
     return mmSwitchSetBy(s.sceneNum, flag);
 }
 
-const clearCondition = (s: DoorScene, room: number): Condition =>
+/** A room's enemies all beaten, as a condition. */
+export const clearCondition = (s: DoorScene, room: number): Condition =>
     s.game === 'oot' ? ootRoomClearedBy(s.sceneNum, room) : mmRoomClearedBy(s.sceneNum, room);
 
 /** What a locked door needs: unlocked once (its switch flag), or the key. */

@@ -25,6 +25,7 @@ import { chips, EQUIPMENT, pinRules } from './pins.js';
 import { BOTTLE_SET } from './bottles.js';
 import { ALWAYS } from '../zelda/chests.js';
 import { inHandItems, inHandGrid, needsInHand } from '../zelda/in-hand.js';
+import { MM_ROOM_THINGS } from '../zelda/room-things.js';
 import { asMade, NOT_MOVED, placesAsMade } from '../zelda/moved.js';
 import { MM_USED_UP } from './ids.js';
 import { STORY_SECTION_ID } from '../zelda/manual.js';
@@ -749,6 +750,7 @@ export const catalogue: Catalogue = withManual({
         WAY_ON,
         ...mmManual({ main: missions.filter(m => m.group === 'main'), giantsMet: GIANTS_MET }),
     ],
+    roomThings: MM_ROOM_THINGS,
     itemGuide: [...maskSheets, ...remainsSheets, ...itemSheets],
     chips,
     pinCategories: [{ id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' }],

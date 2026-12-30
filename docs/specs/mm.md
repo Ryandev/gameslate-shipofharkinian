@@ -537,3 +537,7 @@
   fountain, at the Great Fairy, and turning the Stone Tower over is marked on its emblem. Out of the pirates' sewer the moat marks the ledge's door to the yard,
   not only the way back in under water. Koume, Kotake and Mikau on their other days, the telescope's man and the trials' Moon Children are listed as people who
   lose the mark while they are live, as OOT-208's carpenters. _(#19, 2026-12-29)_
+- **MM-216** The chat is told what there is to use in the room Link stands in (core CHAT-20 to CHAT-22): the floor, big, eye and crystal switches, the
+  doors a switch or a fight bars, and Snowhead's yellow and green Goron switches with the pillar and blocks they raise, each with its state now and
+  what it changes in that room. The built map holds ids and places only; the words are the pack's. A switch only the Lens of Truth shows waits until it
+  has been worked. Nothing of it is drawn on the Map. _(core #1153, 2026-12-30: asked about a green switch in Snowhead, the AI made up a button)_

@@ -129,6 +129,7 @@ Not in this game: Rivals and other players (Its races are single events, and the
 - **Not supported:** randomizer files (the maintainer, 2026-12-12). One is told as a randomizer (OOT-90), and the walkthrough is hidden. A pin ticks by its own flag alone (OOT-53, OOT-91), the lists, the item sheets and Ref give no place, so Ref leaves out the songs and whatever else it would place (OOT-86, OOT-92), and Gold Skulltulas counts the spiders beaten (OOT-93). A Boss Rush steps back the same way, and isn't called shuffled (`isMoved`, `decode.ts`; `zelda/moved.ts`). Not watched in play.
 - **Not supported:** builds other than Ship of Harkinian 9.1.2 on Linux, 9.3.3 on Linux and Windows (all x64), and the N64 US 1.2 ROM (`CZLE.2`): US 1.0/1.1 ROMs are not yet probed.
 - **Not supported:** on Windows, any build but 9.3.3: it is refused before anything is read (OOT-34). GameSlate opens a PC game there only when its own list holds that exact program and this plugin's exact code (the core's WINGAME-01, 02), so it takes a GameSlate whose list has this program, with this plugin as it came: a build of the plugin put in by hand gets nothing. Under Wine or Proton on Linux it is untried.
+- **Not supported:** in the chat, of what there is to use in a room it knows the switches and the doors a switch or a fight bars (OOT-210). Torches, pushed blocks and what a switch does in another room aren't told, and a map built before this has none of it.
 
 ## Verification
 

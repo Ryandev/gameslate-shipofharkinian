@@ -10,6 +10,7 @@ import type {
 } from '@gameslate/sdk';
 import { readCounter } from '@gameslate/sdk';
 import { chestItemRules } from '../zelda/chests.js';
+import { OOT_ROOM_THINGS } from '../zelda/room-things.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';
 import { inHandGrid, inHandItems, needsInHand } from '../zelda/in-hand.js';
 import { LOCK_ITEMS, LOCKS_GRID, needsKeys } from './catalogue/dungeon-steps/locks-ahead.js';
@@ -239,6 +240,7 @@ export const catalogue: Catalogue = withManual({
     missionSections,
     collectibles,
     reference,
+    roomThings: OOT_ROOM_THINGS,
     itemGuide: ITEM_SHEETS,
     walkthrough: withStepPictures(needsKeys(needsInHand(walkthrough, OOT_USED_UP)), STEP_PICTURES),
     chips,

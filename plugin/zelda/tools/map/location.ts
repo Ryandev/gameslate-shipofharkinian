@@ -35,6 +35,7 @@ import { ootGoalPins, ootKeyPins, ootPrizePins, ootSideQuestPins } from './oot-s
 import type { LayerNav, PlacedCrossing } from './nav.js';
 import { ownExitLabel, ownExitWays } from './own-exits.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
+import { roomThings } from './room-things.js';
 import { getSceneNumber } from './scene-numbers.js';
 import { standInRooms } from './scene-data.js';
 import type { SceneData } from './scene-data.js';
@@ -151,6 +152,11 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
         hidesRooms: fog !== undefined,
         inBounds: (wx, wz, margin) => inBounds(affine, wx, wz, margin),
     });
+    const things = roomThings(
+        { game: ctx.game, sceneNum: ctx.sceneNum, sceneKey: ctx.spec.scene, doors: ctx.data.transitionActors },
+        ctx.data.actors,
+        plan.rooms,
+    );
     const layer: MapLayer = {
         id: plan.id,
         name: plan.name,
@@ -163,6 +169,7 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
         headingSign: HEADING_SIGN,
         landmarks: [...calibrationLandmarks(triple), ...pins.map(p => pinOnLayer(p, fog))],
         ...(fog ? { exploredWhen: fog.exploredWhen } : {}),
+        ...(things.length > 0 ? { things } : {}),
     };
     return { plan, layer, drawing, affine, nav: fog ? navInCells(nav) : nav, fog };
 }
