@@ -235,6 +235,7 @@ describe('OOT-162: where a way out leads', () => {
         /* the temple's hands, from the sand and from inside */
         [0x3f0, 'desert_colossus', 'spirit_temple'],
         [0x1e1, 'spirit_temple', 'desert_colossus'],
+        [0x1e9, 'spirit_temple', 'desert_colossus'],
     ])('%i from %s: %s, in parts that a door may not reach, so only its area', (entrance, from, area) =>
         expect(ootWayTo(entrance, from)).toEqual({ area }));
 
