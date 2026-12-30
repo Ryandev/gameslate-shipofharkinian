@@ -46,6 +46,7 @@ const EN_OKARINA_TAG = 0x12e;
 const TAG_TYPE = { mask: 0xfc00, shift: 10 };
 const OPENS_DOOR_OF_TIME = 4;
 const BG_TOKI_SWD = 0x6c;
+const BG_ICE_SHUTTER = 0x1c8;
 const ANY = { mask: 0, is: 0 };
 /* at the crest in a Great Fairy's fountain: its type, and the song it listens for, Zelda's Lullaby */
 const FOUNTAIN_CREST = {
@@ -81,6 +82,7 @@ export const OOT_STEP_SPOTS: Readonly<Record<string, readonly Spot[]>> = {
         { step: 'forest_twist', label: 'Locked door', from: 20, into: 14 },
         { step: 'forest_amy', label: 'Big painting', room: 16, actor: PO_EVENT, mask: PO_EVENT_TYPE, is: PAINTING_WHOLE },
     ],
+    ice_cavern: [{ step: 'ice_block', label: 'Bars to raise', room: 5, actor: BG_ICE_SHUTTER, ...ANY }],
     shadow_temple: [{ step: 'shadow_pot_key', label: 'Locked door', from: 11, into: 18 }],
     temple_of_time: [
         {

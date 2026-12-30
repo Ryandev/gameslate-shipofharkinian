@@ -3,7 +3,7 @@ import { bossKeyOf, foundIn, lockOpened, switchSet, type Step } from './ticks.js
 
 /* The Forest Temple, room by room (OOT-196): five Small Keys for five locks. */
 
-const FOREST_TEMPLE = 3;
+export const FOREST_TEMPLE = 3;
 const BOW = { has: 'fairy_bow' };
 
 /** The locks by their switch, in the order the way comes to them (Bmori1's doors). */

@@ -7,7 +7,7 @@ import { bossKeyOf, foundIn, lockOpened, type Step } from './ticks.js';
  * on (HIDAN's doors, ENDOOR_PARAMS_LOCKED).
  */
 
-const FIRE_TEMPLE = 4;
+export const FIRE_TEMPLE = 4;
 const HAMMER = { has: 'megaton_hammer' };
 
 /** The locks by their switch, in the order the way comes to them. */

@@ -40,7 +40,8 @@ export function inHand(
         : { inventory: [...kept, ...placed.filter(p => (ammo[p.slot] ?? 0) > 0).map(p => p.id)], inventoryUnread: [] };
 }
 
-const NEVER: Condition = { all: [{ counter: 'rupees', gte: 1 }, { counter: 'rupees', lte: 0 }] };
+/** Met in no save, for a grid that is there and never drawn. */
+export const NEVER: Condition = { all: [{ counter: 'rupees', gte: 1 }, { counter: 'rupees', lte: 0 }] };
 
 export const IN_HAND_GRID = 'in_hand';
 

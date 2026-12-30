@@ -9,6 +9,7 @@ import {
     JABU_RUTO_SWITCH,
 } from '../../../ship-of-harkinian/catalogue/dungeon-steps/child-dungeons.js';
 import { FOREST_FLAMES, FOREST_LAST_BARS, FOREST_LOCKS, FOREST_TEMPLE_STEPS } from '../../../ship-of-harkinian/catalogue/dungeon-steps/forest-temple.js';
+import { ICE_BLADE_RUPEES, ICE_CAVERN_STEPS, ICE_SWITCHES } from '../../../ship-of-harkinian/catalogue/dungeon-steps/ice-cavern.js';
 import { SHADOW_LOCKS, SHADOW_TEMPLE_STEPS } from '../../../ship-of-harkinian/catalogue/dungeon-steps/shadow-temple.js';
 import {
     SPIRIT_ADULT_STEPS,
@@ -17,7 +18,7 @@ import {
     SPIRIT_LOCKS,
 } from '../../../ship-of-harkinian/catalogue/dungeon-steps/spirit-temple.js';
 import { walkthrough } from '../../../ship-of-harkinian/catalogue/walkthrough.js';
-import { PIT_BLOCK_MOVED, WATER_TEMPLE_STEPS } from '../../../ship-of-harkinian/catalogue/dungeon-steps/water-temple.js';
+import { PIT_BLOCK_MOVED, WATER_LOCKS, WATER_TEMPLE_STEPS } from '../../../ship-of-harkinian/catalogue/dungeon-steps/water-temple.js';
 import { ARCHIVES, closeArchives, openArchive } from './archive-files.js';
 import { readSceneData } from './scene-data.js';
 
@@ -113,7 +114,8 @@ describe.skipIf(!ARCHIVES.oot)('OOT-196: what a dungeon’s steps are ticked by 
         expect(locks).toHaveLength(keys.length + 1);
     });
 
-    it('the Forest and Spirit Temples’ locks are their locked doors', () => {
+    it('the Forest, Water and Spirit Temples’ locks are their locked doors', () => {
+        expect(numeric(Object.values(WATER_LOCKS))).toEqual(numeric(sceneOf('MIZUsin_scene').locks));
         expect(numeric(Object.values(FOREST_LOCKS))).toEqual(numeric(sceneOf('Bmori1_scene').locks));
         expect(numeric(Object.values(SPIRIT_LOCKS))).toEqual(numeric(sceneOf('jyasinzou_scene').locks));
     });
@@ -154,6 +156,28 @@ describe.skipIf(!ARCHIVES.oot)('OOT-196: what a dungeon’s steps are ticked by 
         const { rooms, clearedRooms } = sceneOf(name);
         expect(clearedRooms.filter(room => room !== null && rooms.get(room)?.some(a => a.id === enemy))).not.toEqual([]);
         expect(walkthrough.chapters.flatMap(c => c.steps).find(s => s.id === id)?.text).toMatch(says);
+    });
+
+    it('the Ice Cavern: its red ice, silver rupees and bars are the ones its steps go by', () => {
+        const [RED_ICE, SILVER_RUPEE, BARS, FREEZARD_HERE, WOLFOS, BLUE_FLAMES] = [0xef, 0x117, 0x1c8, FREEZARD, 0x1af, 0xf0];
+        const { rooms, chests, clearedRooms } = sceneOf('ice_doukutu_scene');
+        const inRoom = (room: number, id: number) => (rooms.get(room) ?? []).filter(a => a.id === id).map(a => a.params);
+        /* a wall of it is type 3; its switch is the low six bits (z_bg_ice_shelter.c) */
+        const walls = inRoom(3, RED_ICE).filter(p => ((p >> 8) & 7) === 3).map(p => p & 0x3f);
+        expect(walls).toContain(ICE_SWITCHES.westWall);
+        expect(walls).toHaveLength(2);
+        /* five of type 1 to take, and the switch they set between them (z_en_g_switch.c) */
+        const taken = (room: number) => inRoom(room, SILVER_RUPEE).filter(p => p >> 12 === 1).map(p => p & 0x3f);
+        expect([taken(3), taken(5)]).toEqual([Array(5).fill(ICE_BLADE_RUPEES), Array(5).fill(ICE_SWITCHES.blockRupees)]);
+        /* bars of type 1 go by a switch, the others by their room's enemies (z_bg_ice_shutter.c) */
+        expect([1, 3, 5].map(room => inRoom(room, BARS))).toEqual([[0x100], [(ICE_BLADE_RUPEES << 8) | 1], [(ICE_SWITCHES.blockRupees << 8) | 1]]);
+        expect(inRoom(1, FREEZARD_HERE).length).toBeGreaterThan(2);
+        expect([5, 9, 11].map(room => inRoom(room, BLUE_FLAMES).length)).toEqual([1, 1, 1]);
+        /* the last room: one White Wolfos, the way back barred until it is beaten, and the boots' chest (GetItemID 0x2e) */
+        expect(inRoom(7, WOLFOS).map(p => p & 0xff)).toEqual([1]);
+        expect(clearedRooms).toEqual([7]);
+        expect(chests.get(2)).toBe(0x2e);
+        expect(ICE_CAVERN_STEPS.at(-1)?.pinId).toBe('chest_2');
     });
 
     it('no Like Like waits by the Spirit Temple’s chest that the new shield opens the way to', () => {

@@ -9,9 +9,12 @@ import { bossKeyOf, foundIn, type Step } from './ticks.js';
  * (z_sram.c, sceneFlags[SCENE_WATER_TEMPLE].swch).
  */
 
-const WATER_TEMPLE = 5;
+export const WATER_TEMPLE = 5;
 const LONGSHOT = { has: 'longshot' };
 const DIVING = ['iron_boots', 'zora_tunic'];
+
+/** The locks by their switch: the great hall's four, the one among the falling blocks, and the one beside the Boss Key's chest. */
+export const WATER_LOCKS = { towerFoot: 6, hallWestMiddle: 21, hallWestTop: 5, fallingBlocks: 2, hallNorth: 1, besideBossKey: 9 } as const;
 
 /** The big block of the southern pit, as ObjMakeoshihiki keeps it (sFlags): pulled to the crossing, then pushed into its place, one switch each. */
 export const PIT_BLOCK_MOVED = [0x0b, 0x0a] as const;

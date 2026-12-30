@@ -93,6 +93,8 @@ function emittableItemIds(): Set<string> {
     held(decodeSohSnapshot(snapshot({ sceneNum: 0, dungeonItemsByte: 0x07 }))).forEach(id =>
         ids.add(id),
     );
+    /* the locked ways behind him: every switch of every scene set */
+    held(decodeSohSnapshot(snapshot({ sceneSwitch: Array<number>(101).fill(0xffffffff) }))).forEach(id => ids.add(id));
     return ids;
 }
 

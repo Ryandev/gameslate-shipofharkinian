@@ -3,7 +3,7 @@ import { bossKeyOf, foundIn, lockOpened, switchSet, type Step } from './ticks.js
 
 /* The Spirit Temple, room by room (OOT-196): two Small Keys as a child, three as an adult, for five locks. */
 
-const SPIRIT_TEMPLE = 6;
+export const SPIRIT_TEMPLE = 6;
 const HAS_GAUNTLETS = { any: [{ has: 'silver_gauntlets' }, { has: 'golden_gauntlets' }] };
 const MIRROR_SHIELD = { has: 'mirror_shield' };
 

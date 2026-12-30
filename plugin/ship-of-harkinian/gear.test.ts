@@ -32,7 +32,7 @@ const drawn = (grid: string, state: GameState) =>
 
 describe('OOT-87: every thing carried has a slot', () => {
     it('leaves nothing the save can hold to the plain list', () => {
-        const shown = new Set([...slotIds, ...gridOf(IN_HAND_GRID).slots.flatMap(slotItemIds), ...refEntries.flatMap(e => (e.item === undefined ? [] : [e.item]))]);
+        const shown = new Set([...slotIds, ...[IN_HAND_GRID, 'locks_ahead'].flatMap(id => gridOf(id).slots.flatMap(slotItemIds)), ...refEntries.flatMap(e => (e.item === undefined ? [] : [e.item]))]);
         /* in a dungeon, with every quest item, dungeon item and piece of equipment, and each code in turn */
         const always = { sceneNum: 0, questItems: 0x00ffffff, dungeonItemsByte: 0x07, invEquipment: 0xffff };
         const canHold = [

@@ -3,7 +3,7 @@ import { bossKeyOf, foundIn, lockOpened, type Step } from './ticks.js';
 
 /* The Shadow Temple, room by room (OOT-196): five Small Keys, one of them in a pot, for five locks. */
 
-const SHADOW_TEMPLE = 7;
+export const SHADOW_TEMPLE = 7;
 
 /** The locks by their switch, in the order the way comes to them (HAKAdan's doors). */
 export const SHADOW_LOCKS = { behindBones: 22, cavernNorth: 23, spikesLedge: 24, toTheShip: 21, acrossTheStatue: 25 } as const;

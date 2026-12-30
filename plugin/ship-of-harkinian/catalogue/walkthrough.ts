@@ -4,6 +4,7 @@ import { ootEventChkInf, ootInfTable, ootSwitchSetBy } from '../../zelda/live.js
 import { BIG_WEB_SWITCH, DEKU_TREE_LOWER_STEPS, DODONGO_STEPS, JABU_JABU_STEPS } from './dungeon-steps/child-dungeons.js';
 import { FIRE_TEMPLE_STEPS } from './dungeon-steps/fire-temple.js';
 import { FOREST_TEMPLE_STEPS } from './dungeon-steps/forest-temple.js';
+import { ICE_CAVERN_STEPS } from './dungeon-steps/ice-cavern.js';
 import { SHADOW_TEMPLE_STEPS } from './dungeon-steps/shadow-temple.js';
 import { SPIRIT_ADULT_STEPS, SPIRIT_CHILD_STEPS } from './dungeon-steps/spirit-temple.js';
 import { WATER_TEMPLE_STEPS } from './dungeon-steps/water-temple.js';
@@ -372,15 +373,7 @@ export const walkthrough: Walkthrough = closedByTheirEnds({
             title: 'The Ice Cavern and the Water Temple',
             locationId: 'water_temple',
             steps: [
-                {
-                    id: 'iron_boots',
-                    title: 'Brave the Ice Cavern',
-                    text: 'Cross the ice floes of Zora’s Fountain. Fill a bottle with Blue Fire to melt red ice. Sheik and the Iron Boots wait at the end.',
-                    done: any({ has: 'iron_boots' }, { has: 'longshot' }),
-                    pinId: 'chest_2',
-                    locationId: 'ice_cavern',
-                    needs: ['bottle'],
-                },
+                ...ICE_CAVERN_STEPS,
                 {
                     id: 'zora_tunic',
                     title: 'Thaw King Zora',

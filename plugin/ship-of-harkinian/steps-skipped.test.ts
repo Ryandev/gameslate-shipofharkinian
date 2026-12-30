@@ -114,6 +114,8 @@ const LOST: Array<[step: string, lost: Mark, by: string, also: Mark[]]> = [
     ['fire_last_goron', ootChestCollectedBy(4, 9), 'volvagia', []],
     ['fire_pillar', ootSwitchSetBy(4, 14), 'volvagia', []],
     ['fire_boss_key', ootDungeonItemHeld(4, OOT_BOSS_KEY_BIT), 'iron_boots', []],
+    ['ice_blue_fire', ootChestCollectedBy(9, 0), 'iron_boots', []],
+    ['ice_block', ootSwitchSetBy(9, 9), 'zora_tunic', []],
     ['water_low_key', ootChestCollectedBy(5, 1), 'water_river_key', []],
     ['water_dragon_key', ootChestCollectedBy(5, 10), 'water_river_key', []],
     ['water_middle_keys', ootChestCollectedBy(5, 6), 'water_river_key', []],

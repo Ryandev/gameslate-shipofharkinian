@@ -30,6 +30,7 @@ import { BOSS_DUNGEONS, findDungeonScene, HEART_CONTAINER_FLAG, HEARTS_AT_THE_ST
 import { escapeFlags } from './escape.js';
 import { OOT_ITEM_IDS, OOT_QUEST_BITS, OOT_SCENE_IDS, OOT_USED_UP } from './ids.js';
 import { inHand } from '../zelda/in-hand.js';
+import { keysAhead } from './catalogue/dungeon-steps/locks-ahead.js';
 
 /* What the memory source reads each tick, already split into plain fields (see source.ts). */
 export interface SohRawSnapshot {
@@ -431,11 +432,16 @@ function saveFields(snap: SohRawSnapshot): ZeldaSaveFields {
     const items = inventoryFor(snap, equipped);
     const some = inHand(OOT_USED_UP, snap.invItems.map(raw => OOT_ITEM_IDS[raw]), snap.ammo);
     const counters = countersFor(snap);
+    const flagSets = buildFlagSets(snap);
+    /* Master Quest's doors are others, so what is known of the plain game's says nothing there */
+    const switches = questFields(snap.questId).difficulty === 'normal' ? flagSets['switches'] : undefined;
+    const keys = keysAhead({ scene: snap.sceneNum, keys: snap.smallKeys, switches });
+    const unread = [...some.inventoryUnread, ...keys.inventoryUnread];
     return {
         counters,
-        flagSets: buildFlagSets(snap),
-        inventory: [...items, ...some.inventory],
-        ...(some.inventoryUnread.length > 0 ? { inventoryUnread: some.inventoryUnread } : {}),
+        flagSets,
+        inventory: [...items, ...some.inventory, ...keys.inventory],
+        ...(unread.length > 0 ? { inventoryUnread: unread } : {}),
         equipped,
         /* the stones and medallions are the registry's completedByItems: the sdk decides */
         objectives: {},

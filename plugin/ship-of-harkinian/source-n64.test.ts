@@ -216,6 +216,6 @@ describe('OOT-190: the cartridge, where nothing has shown where the counts are',
         c.ram.fill(0xff, items, items + 24);
         c.ram[items + 2] = 0x02;
         const state = ootN64Plugin.createSession(c.memory)?.poll();
-        expect([state?.inventory?.includes('bombs'), state?.inventory?.includes('bomb_bag'), state?.inventory?.includes('bombs_in_hand'), state?.inventoryUnread]).toEqual([true, true, false, ['bombs_in_hand']]);
+        expect([state?.inventory?.includes('bombs'), state?.inventory?.includes('bomb_bag'), state?.inventory?.includes('bombs_in_hand'), state?.inventoryUnread?.filter(id => id.endsWith('_in_hand'))]).toEqual([true, true, false, ['bombs_in_hand']]);
     });
 });

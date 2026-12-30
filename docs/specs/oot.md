@@ -537,7 +537,7 @@
 - **OOT-196** In a dungeon the steps go room by room, in the order a player takes: which door, what to do there, where each Small Key is got
   and spent, and in the Water Temple how high the water is as each step starts and at every change. A dungeon too long for one card is split
   where the game itself keeps what was found: a step is over with its chests opened, a lock turned or the Boss Key held, or by what can only
-  come later; one without keys, by a switch or a room the save keeps. The Fire and Water Temples first, then the others. _(the maintainer, 2026-12-27, gameslate-shipofharkinian#17)_
+  come later; one without keys, by a switch or a room the save keeps. The Fire and Water Temples first, then the others, the Ice Cavern last. _(the maintainer, 2026-12-27, gameslate-shipofharkinian#17)_
 - **OOT-197** As MM-203: the Kokiri Forest's houses and shop, the Market's and its back alley's, Kakariko's, and those of the graveyard,
   the ranch's stable, Goron City, Zora's Domain, Lake Hylia and Gerudo Valley, from their streets. The save keeps no record of the Market itself, so there it
   is the castle's grounds past it that say it. A house whose name holds a name not met yet (Impa's House) needs the core's MAP-572. The windmill,
@@ -577,3 +577,7 @@
   marked past it, or why nothing is (`plugin/testing/step-marks.ts`), and a test over every step holds it on the built maps. The people meant though the step's own pin
   is another, here the carpenters, have the mark only while their room isn't live: the app doesn't hand it on to them yet. They are listed there as that,
   not as marked. A second test takes each door the step's places have on to a map it marks, and asks that the mark there leads on and not back. _(#19, 2026-12-29)_
+- **OOT-209** A step of the five temples that goes by a locked door names the Small Key in its needs, or how many where it takes two; one whose key the same
+  step finds first names none. It is ticked with a key in hand for each of the step's doors still shut, and stays so once they are open. In another
+  place it is ticked only when they are, and else reads as not tracked, as in Master Quest and a randomizer: the keys of a dungeon are read inside it. The Items page
+  has no row for it. _(gameslate-shipofharkinian#17, 2026-12-30)_

@@ -103,7 +103,8 @@ const OOT: Reasons = {
         'forest_boss_key: boss_key': 'given by it',
         'phantom_ganon: song_prelude': 'given after it',
         'fire_boss_key: boss_key': 'given by it',
-        'iron_boots: blue_fire': 'got there',
+        'ice_blue_fire: dungeon_map': 'given by it',
+        'ice_blue_fire: blue_fire': 'given by it',
         'zora_tunic: bottle': 'Ruto’s letter came in it, kept for good',
         'longshot: dins_fire': 'handy only: the Hammer does it, which every player has',
         'water_boss_key: boss_key': 'given by it',
@@ -141,6 +142,8 @@ const MM_REALLY: Readonly<Record<string, readonly string[]>> = {
 };
 const OOT_REALLY: Readonly<Record<string, readonly string[]>> = {
     rutos_letter: ['silver_scale'],
+    ice_blue_fire: ['bottle'],
+    ice_block: ['blue_fire'],
     zora_tunic: ['blue_fire'],
     fire_ground_keys: ['bombs', 'goron_tunic'],
     fire_boulder_keys: ['hookshot'],
