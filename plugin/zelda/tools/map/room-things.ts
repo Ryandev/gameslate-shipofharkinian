@@ -1,7 +1,7 @@
 import type { Condition, RoomThing } from '@gameslate/sdk';
 import { clearCondition, DOOR_ACTORS, switchCondition, type DoorScene } from './door-rules.js';
 import { roundTo } from './affine.js';
-import { MM_ACTOR_ID_MASK, type ActorSpawn, type TransitionActor } from './scene-commands.js';
+import type { ActorSpawn, TransitionActor } from './scene-commands.js';
 
 /*
  * The switches of each room and what they raise or open, for the chat (core CHAT-20): ids only, whose
@@ -20,22 +20,29 @@ import { MM_ACTOR_ID_MASK, type ActorSpawn, type TransitionActor } from './scene
  *   clear, and pounding sets it); row 1 the yellow pillar (up while it is set, and pounding clears it);
  *   row 2 a yellow block (up while it is set; bit 0 of its settings lets no pound reach it); row 3 the
  *   green block (up while it is set, for 480 frames, 24 s at 20 a second; pounding clears the flag).
- *   All are 180 high (1800 at a scale of 0.1) and stand 60 into the ground when a pillar is raised
- *   (row 1's -60), so its top, where it is pounded, is 120 above its own place.
- * - A yellow block beside a door stands in it while it is raised, whatever the door itself asks for: the
- *   door names it, and the pillar of its flag, which sinks it.
- * - A door barred by a switch or by a fight, from the room it is barred from (door-rules.ts).
+ *   All are 180 high (1800 at a scale of 0.1). A pillar and a block move, so no height is said of one (the
+ *   pack's `moves`).
+ * - A yellow block beside a door on its own level stands in it while it is raised, whatever the door itself
+ *   asks for: the door names it, and the pillar of its flag, which sinks it. A door with a lock of its own
+ *   (a key, the boss key, hearts, the clock) isn't placed for it: that nothing stands in it would read as open.
+ * - A door barred until a switch flag is set or a fight is won, from the room it is barred from (door-rules.ts).
+ *
+ * The room files are the plain game's, so a dungeon Master Quest lays out anew has none of it there.
  */
 
 const OBJ_SWITCH = { oot: 0x012a, mm: 0x0093 } as const;
 const MM_BG_HAKUGIN_SWITCH = 0x01e4;
-const OOT_ACTOR_ID_MASK = 0x1fff;
+const ACTOR_ID_MASK = 0x1fff;
 const HELD = 2;
 const HELD_INVERTED = 3;
 /** a block this near a door (world units, on the ground) stands in its way */
 const AT_DOOR = 150;
+/** the height of a block: a door further up or down than this is another floor's */
+const BLOCK_HEIGHT = 180;
+/* the most the sdk takes of each */
 const MAX_CHANGES = 8;
-const RAISED_PILLAR_TOP = 180 - 60;
+const MAX_BARS = 4;
+const MAX_MOVERS = 4;
 
 /** What a thing is, and what its flag does with the others of the room that share it. */
 interface Found {
@@ -45,8 +52,6 @@ interface Found {
     part: 'works' | 'undoes' | 'follows';
     /** used while the flag is clear */
     inverted?: boolean;
-    /** how far over its own place it is used */
-    above?: number;
     /** only the Lens of Truth shows it */
     isHidden?: boolean;
 }
@@ -76,9 +81,9 @@ function objSwitch(s: DoorScene, params: number): Found | undefined {
     };
 }
 
-const GORON_ROWS: Record<number, Pick<Found, 'kind' | 'part' | 'above'>> = {
+const GORON_ROWS: Record<number, Pick<Found, 'kind' | 'part'>> = {
     0: { kind: 'yellow_goron_switch', part: 'works' },
-    1: { kind: 'yellow_pillar', part: 'undoes', above: RAISED_PILLAR_TOP },
+    1: { kind: 'yellow_pillar', part: 'undoes' },
     2: { kind: 'yellow_block', part: 'follows' },
     3: { kind: 'green_block', part: 'follows' },
     4: { kind: 'green_goron_switch', part: 'works' },
@@ -92,7 +97,7 @@ function goronSwitch(params: number): Found {
 }
 
 function found(s: DoorScene, a: ActorSpawn): Found | undefined {
-    const id = a.id & (s.game === 'mm' ? MM_ACTOR_ID_MASK : OOT_ACTOR_ID_MASK);
+    const id = a.id & ACTOR_ID_MASK;
     if (id === OBJ_SWITCH[s.game]) return objSwitch(s, a.params);
     if (s.game === 'mm' && id === MM_BG_HAKUGIN_SWITCH) return goronSwitch(a.params);
     return undefined;
@@ -110,11 +115,20 @@ interface Placed {
 }
 
 /* the room's nearest door the block stands at, by its place in the scene's list; -1 for none */
-function doorBeside(a: Place, doors: readonly TransitionActor[], room: number): number {
+function doorBeside(a: Place, s: DoorScene, room: number): number {
     const off = (d: TransitionActor) => Math.hypot(d.x - a.x, d.z - a.z);
-    const near = doors.filter(d => (d.front === room || d.back === room) && off(d) < AT_DOOR);
+    const { doorShutter, enDoor } = DOOR_ACTORS[s.game];
+    /* the list also holds what only changes rooms (Snowhead's 0x100, an ice wall) */
+    const isDoor = (d: TransitionActor) => [doorShutter, enDoor].some(id => id === (d.id & ACTOR_ID_MASK));
+    const near = s.doors.filter(
+        d =>
+            isDoor(d) &&
+            (d.front === room || d.back === room) &&
+            off(d) < AT_DOOR &&
+            Math.abs(d.y - a.y) < BLOCK_HEIGHT,
+    );
     const [nearest] = near.sort((p, q) => off(p) - off(q));
-    return nearest ? doors.indexOf(nearest) : -1;
+    return nearest ? s.doors.indexOf(nearest) : -1;
 }
 
 function switchesIn(s: DoorScene, room: number, actors: readonly ActorSpawn[]): Placed[] {
@@ -123,13 +137,13 @@ function switchesIn(s: DoorScene, room: number, actors: readonly ActorSpawn[]): 
         if (!it) return [];
         const set = switchCondition(s, it.flag);
         const usedWhen: Condition | undefined = set && it.inverted ? { not: set } : set;
-        const inDoor = it.kind === 'yellow_block' ? doorBeside(a, s.doors, room) : -1;
+        const inDoor = it.kind === 'yellow_block' ? doorBeside(a, s, room) : -1;
         const kind = inDoor >= 0 ? 'yellow_door_block' : it.kind;
         const thing: RoomThing = {
             id: `sw_r${room}_${i}`,
             kind,
             room,
-            world: worldOf({ ...a, y: a.y + (it.above ?? 0) }),
+            world: worldOf(a),
             ...(usedWhen ? { usedWhen } : {}),
             /* known once it has been worked */
             ...(it.isHidden && usedWhen ? { revealWhen: usedWhen } : {}),
@@ -140,20 +154,47 @@ function switchesIn(s: DoorScene, room: number, actors: readonly ActorSpawn[]): 
 
 const doorId = (index: number, room: number) => `door_${index}_r${room}`;
 
-/* a shutter is barred only from its back room into its front one (door-rules.ts) */
-function barredDoorsIn(s: DoorScene, room: number): Placed[] {
+/* What a door asks for from this room besides what stands in it (door-rules.ts): `other` is a lock of its
+ * own, or no way through at all. */
+type Ask = { kind: 'free' } | { kind: 'clear' } | { kind: 'switch'; flag: number } | { kind: 'other' };
+
+function shutterAsk(mm: boolean, type: number, flag: number, isBack: boolean): Ask {
+    /* the front room's type is swapped: 7, and MM's 6, wait there for that room's fight */
+    if (!isBack && (type === 7 || (mm && type === 6))) return { kind: 'clear' };
+    if (!isBack && type <= 3) return { kind: 'free' };
+    if (type === 0) return { kind: 'free' };
+    if (type === 1) return { kind: 'clear' };
+    return type === 2 || type === 7 ? { kind: 'switch', flag } : { kind: 'other' };
+}
+
+function askOf(s: DoorScene, d: TransitionActor, room: number): Ask {
     const mm = s.game === 'mm';
+    const id = d.id & ACTOR_ID_MASK;
+    const flag = d.params & (mm ? 0x7f : 0x3f);
+    if (id === DOOR_ACTORS[s.game].doorShutter)
+        return shutterAsk(mm, mm ? (d.params >> 7) & 0x7 : (d.params >> 6) & 0xf, flag, d.back === room);
+    /* OoT's 0, 2 and 7 just open; MM's go by the clock */
+    const opens = id === DOOR_ACTORS[s.game].enDoor && !mm && [0, 2, 7].includes((d.params >> 7) & 0x7);
+    return { kind: opens ? 'free' : 'other' };
+}
+
+const barredKind = (s: DoorScene, room: number, ask: Ask): Pick<RoomThing, 'kind' | 'usedWhen'> | undefined => {
+    if (ask.kind === 'clear') return { kind: 'clear_door', usedWhen: clearCondition(s, room) };
+    if (ask.kind !== 'switch') return undefined;
+    const usedWhen = switchCondition(s, ask.flag);
+    return { kind: 'barred_door', ...(usedWhen ? { usedWhen } : {}) };
+};
+
+/* the doors of a room that a switch or a fight bars from it */
+function barredDoorsIn(s: DoorScene, room: number): Placed[] {
     return s.doors.flatMap((d, i): Placed[] => {
-        if (d.back !== room || d.front === null || d.front === room) return [];
-        if ((d.id & OOT_ACTOR_ID_MASK) !== DOOR_ACTORS[s.game].doorShutter) return [];
-        const type = mm ? (d.params >> 7) & 0x7 : (d.params >> 6) & 0xf;
-        const flag = d.params & (mm ? 0x7f : 0x3f);
-        const base = { id: doorId(i, room), room, world: worldOf(d) };
-        if (type === 1)
-            return [{ thing: { ...base, kind: 'clear_door', usedWhen: clearCondition(s, room) }, part: 'follows' }];
-        if (type !== 2 && type !== 7) return [];
-        const usedWhen = switchCondition(s, flag);
-        return [{ thing: { ...base, kind: 'switch_door', ...(usedWhen ? { usedWhen } : {}) }, flag, part: 'follows' }];
+        if (d.back === null || d.front === null || d.front === d.back) return [];
+        if (d.back !== room && d.front !== room) return [];
+        const ask = askOf(s, d, room);
+        const barred = barredKind(s, room, ask);
+        if (!barred) return [];
+        const thing = { id: doorId(i, room), room, world: worldOf(d), ...barred };
+        return [{ thing, part: 'follows', ...(ask.kind === 'switch' ? { flag: ask.flag } : {}) }];
     });
 }
 
@@ -174,13 +215,16 @@ function withBlockedDoors(s: DoorScene, room: number, all: readonly Placed[]): P
     for (const block of all) {
         const { inDoor } = block;
         const door = inDoor === undefined ? undefined : s.doors[inDoor];
-        if (inDoor === undefined || !door) continue;
-        const until = all.filter(o => o.part === 'undoes' && o.flag === block.flag).map(o => o.thing.id);
+        if (inDoor === undefined || !door || askOf(s, door, room).kind === 'other') continue;
+        const until = all
+            .filter(o => o.part === 'undoes' && o.flag === block.flag)
+            .map(o => o.thing.id)
+            .slice(0, MAX_MOVERS);
         const bar = { thing: block.thing.id, ...(until.length > 0 ? { until } : {}) };
         const id = doorId(inDoor, room);
         const at = out.findIndex(p => p.thing.id === id);
         const placed: Placed = out[at] ?? { thing: { id, kind: 'door', room, world: worldOf(door) }, part: 'follows' };
-        const thing = { ...placed.thing, barredBy: [...(placed.thing.barredBy ?? []), bar] };
+        const thing = { ...placed.thing, barredBy: [...(placed.thing.barredBy ?? []), bar].slice(0, MAX_BARS) };
         out.splice(at < 0 ? out.length : at, 1, { ...placed, thing });
     }
     return out;
@@ -196,20 +240,27 @@ function withPillarSwitches(all: readonly Placed[]): Placed[] {
     );
 }
 
-/** The things to use in each of these rooms. */
+/* A door's flag is often set by something else than a switch (the Gibdos beneath the well, a web, a guard), or
+ * from another room: only a switch in this room is said to open it. */
+function withSwitchDoors(all: readonly Placed[]): Placed[] {
+    const worked = new Set(all.filter(p => p.part === 'works').map(p => p.flag));
+    return all.map(p =>
+        p.thing.kind === 'barred_door' && worked.has(p.flag) ? { ...p, thing: { ...p.thing, kind: 'switch_door' } } : p,
+    );
+}
+
+/** The things to use in each of these rooms; `when` holds for them all (the plain game's layout). */
 export function roomThings(
     s: DoorScene,
     actors: ReadonlyMap<number, readonly ActorSpawn[]>,
-    rooms: readonly number[],
+    { rooms, when }: { rooms: readonly number[]; when?: Condition },
 ): RoomThing[] {
     return rooms.flatMap(room => {
-        const all = withBlockedDoors(s, room, [
-            ...withPillarSwitches(switchesIn(s, room, actors.get(room) ?? [])),
-            ...barredDoorsIn(s, room),
-        ]);
+        const switches = withPillarSwitches(switchesIn(s, room, actors.get(room) ?? []));
+        const all = withBlockedDoors(s, room, withSwitchDoors([...switches, ...barredDoorsIn(s, room)]));
         return all.map(p => {
             const changes = changedBy(p, all);
-            return { ...p.thing, ...(changes.length > 0 ? { changes } : {}) };
+            return { ...p.thing, ...(when ? { when } : {}), ...(changes.length > 0 ? { changes } : {}) };
         });
     });
 }

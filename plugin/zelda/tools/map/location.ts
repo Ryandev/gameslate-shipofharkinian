@@ -35,6 +35,7 @@ import { ootGoalPins, ootKeyPins, ootPrizePins, ootSideQuestPins } from './oot-s
 import type { LayerNav, PlacedCrossing } from './nav.js';
 import { ownExitLabel, ownExitWays } from './own-exits.js';
 import { PIN_MARGIN, roomPins } from './room-pins.js';
+import { MASTER_QUEST, MASTER_QUEST_DUNGEONS } from '../../../ship-of-harkinian/catalogue/master-quest.js';
 import { roomThings } from './room-things.js';
 import { getSceneNumber } from './scene-numbers.js';
 import { standInRooms } from './scene-data.js';
@@ -119,6 +120,9 @@ function withHeights(
     });
 }
 
+/* the room files are the plain game's: what stands in a dungeon Master Quest lays out anew isn't there then */
+const isLaidOutAnew = ({ game, spec }: Ctx) => game === 'oot' && MASTER_QUEST_DUNGEONS.some(id => id === spec.id);
+
 function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav): BuiltLayer {
     const affine = plan.ownAffine ?? ctx.sceneAffine;
     const loopsOf = (r: number) => ctx.scene.rooms.get(r)?.loops ?? [];
@@ -155,7 +159,7 @@ function buildLayer(ctx: Ctx, plan: LayerPlan, priority: number, nav: LayerNav):
     const things = roomThings(
         { game: ctx.game, sceneNum: ctx.sceneNum, sceneKey: ctx.spec.scene, doors: ctx.data.transitionActors },
         ctx.data.actors,
-        plan.rooms,
+        { rooms: plan.rooms, ...(isLaidOutAnew(ctx) ? { when: { not: MASTER_QUEST } } : {}) },
     );
     const layer: MapLayer = {
         id: plan.id,

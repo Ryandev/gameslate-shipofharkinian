@@ -28,10 +28,12 @@ const COMMON: RoomThingKind[] = [
     },
     /* only one something stands in is placed: its state is whether that is in the way */
     { id: 'door', name: 'Door' },
+    /* its flag is set by something the room's list doesn't hold, so nothing is said of what */
+    { id: 'barred_door', name: 'Barred door', states: OPEN },
     {
         id: 'switch_door',
         name: 'Barred door',
-        workedBy: 'the switch that opens it',
+        workedBy: 'the switch in this room that opens it',
         states: OPEN,
     },
     {
@@ -104,6 +106,7 @@ export const MM_ROOM_THINGS: RoomThingKind[] = [
     },
     {
         id: 'yellow_pillar',
+        moves: true,
         name: 'Yellow pillar',
         workedBy: 'a Goron Pound on its top while it is raised',
         does: 'Sinks, and every yellow block raised with it sinks too.',
@@ -112,18 +115,21 @@ export const MM_ROOM_THINGS: RoomThingKind[] = [
     },
     {
         id: 'yellow_block',
+        moves: true,
         name: 'Yellow block',
         note: 'Pounding it does nothing: it rises with the yellow switch, and sinks when the yellow pillar is pounded down.',
         states: RAISED,
     },
     {
         id: 'yellow_door_block',
+        moves: true,
         name: 'Yellow block at a door',
         note: 'While it is raised it bars the door beside it, so sink it before you head for that door: pound the yellow pillar down. Pounding the block itself does nothing.',
         states: RAISED,
     },
     {
         id: 'green_block',
+        moves: true,
         name: 'Green block',
         does: 'A step up to a high ledge while it is raised.',
         note: 'It sinks by itself about 24 seconds after the green switch, and at once if pounded, so don’t pound it. If a yellow block still bars the door you want, sink that first. Climb it with no mask on: a Goron can’t climb.',

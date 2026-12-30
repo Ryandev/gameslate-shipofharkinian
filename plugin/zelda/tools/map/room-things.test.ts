@@ -1,5 +1,7 @@
+import { RoomThingSchema } from '@gameslate/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { mmRoomClearedBy, mmSwitchSetBy, ootSwitchSetBy } from '../../live.js';
+import { MASTER_QUEST, MASTER_QUEST_DUNGEONS } from '../../../ship-of-harkinian/catalogue/master-quest.js';
 import { MM_ROOM_THINGS, OOT_ROOM_THINGS } from '../../room-things.js';
 import type { ZeldaGame } from '../icons.js';
 import { ARCHIVES, closeArchives, openArchive } from './archive-files.js';
@@ -21,7 +23,7 @@ const spawn = (id: number, params: number, x = 0): ActorSpawn => ({ id, x, y: 1,
 const goron = (row: number, flag: number, x = 0, isPillarSized = true) =>
     spawn(GORON_SWITCH, row | (isPillarSized ? 0x10 : 0) | (flag << 8), x);
 const things = (game: ZeldaGame, actors: ActorSpawn[], doors: TransitionActor[] = []) =>
-    roomThings({ game, sceneNum: SCENE, sceneKey: 'made_up', doors }, new Map([[ROOM, actors]]), [ROOM]);
+    roomThings({ game, sceneNum: SCENE, sceneKey: 'made_up', doors }, new Map([[ROOM, actors]]), { rooms: [ROOM] });
 const shutter = (type: number, flag: number, over: Partial<TransitionActor> = {}): TransitionActor => ({
     front: 1,
     back: ROOM,
@@ -40,8 +42,10 @@ describe("MM-216: MM's Goron switches (Bg_Hakugin_Switch)", () => {
         const set = mmSwitchSetBy(SCENE, 5);
         expect(sw).toMatchObject({ kind: 'yellow_pillar_switch', usedWhen: set, changes: [pillar?.id, block?.id] });
         expect(pillar).toMatchObject({ kind: 'yellow_pillar', usedWhen: set, changes: [block?.id] });
-        /* it is pounded on its top, 120 over its own place while it is raised */
-        expect([pillar?.world[1], block?.world[1]]).toEqual([121, 1]);
+        /* they rise and sink: each at its own place, and the pack says so, so no height is said of it */
+        expect([pillar?.world[1], block?.world[1]]).toEqual([1, 1]);
+        const moving = MM_ROOM_THINGS.filter(k => k.moves).map(k => k.id);
+        expect(moving).toEqual(['yellow_pillar', 'yellow_block', 'yellow_door_block', 'green_block']);
         expect(block).toMatchObject({ kind: 'yellow_block', usedWhen: set });
         expect(block).not.toHaveProperty('changes');
     });
@@ -76,8 +80,35 @@ describe("MM-216: MM's Goron switches (Bg_Hakugin_Switch)", () => {
 
     it('a door with a bar of its own keeps it, and one no pillar here clears says only what bars it', () => {
         const all = things('mm', [goron(2, 5, 1000)], [shutter(2, 9, { x: 1040 })]);
-        expect(all.map(t => t.kind)).toEqual(['yellow_door_block', 'switch_door']);
+        expect(all.map(t => t.kind)).toEqual(['yellow_door_block', 'barred_door']);
         expect(all[1]).toMatchObject({ usedWhen: mmSwitchSetBy(SCENE, 9), barredBy: [{ thing: all[0]?.id }] });
+    });
+
+    it('a door on another floor, or what only changes rooms, is not the one it stands in', () => {
+        const kindBeside = (over: Partial<TransitionActor>) =>
+            things('mm', [goron(2, 5, 1000)], [shutter(0, 0, { x: 1040, ...over })]).map(t => t.kind);
+        expect(kindBeside({ y: 170 })).toEqual(['yellow_door_block', 'door']);
+        expect(kindBeside({ y: 600 })).toEqual(['yellow_block']);
+        expect(kindBeside({ id: 0x100 })).toEqual(['yellow_block']);
+    });
+
+    it.each([
+        ['a small key', shutter(4, 9)],
+        ['the boss key', shutter(5, 9)],
+        ['hearts', shutter(6, 9)],
+        ['no way through from here', shutter(3, 9)],
+        ['the clock', shutter(0, 0, { id: DOOR_ACTORS.mm.enDoor })],
+    ])('a door with a lock of its own (%s) is not said to be free of what stands in it', (_name, door) => {
+        const all = things('mm', [goron(2, 5, 1000)], [{ ...door, x: 1040 }]);
+        expect(all.map(t => t.kind)).toEqual(['yellow_door_block']);
+    });
+
+    it('a door names four things that stand in it, each with four that move it, the most the sdk takes', () => {
+        const pillars = Array.from({ length: 6 }, () => goron(1, 5));
+        const blocks = Array.from({ length: 6 }, () => goron(2, 5, 1000));
+        const bars = things('mm', [...pillars, ...blocks], [shutter(0, 0, { x: 1040 })]).find(t => t.barredBy);
+        expect(bars?.barredBy?.map(b => b.until?.length)).toEqual([4, 4, 4, 4]);
+        expect(RoomThingSchema.safeParse(bars).success).toBe(true);
     });
 
     it('one of a row the game has none of stops the build', () => {
@@ -130,6 +161,29 @@ describe('MM-216, OOT-210: barred doors', () => {
         expect(sw?.changes).toEqual([rest[0]?.id]);
         expect(rest[1]?.usedWhen).toEqual(mmRoomClearedBy(SCENE, ROOM));
     });
+
+    it('from its front, one of types 7 and 6 waits for that room’s fight', () => {
+        const front = (type: number, over: Partial<TransitionActor> = {}) =>
+            things('mm', [], [shutter(type, 9, { front: ROOM, back: 1, ...over })]);
+        for (const type of [6, 7])
+            expect(front(type)).toEqual([
+                expect.objectContaining({ kind: 'clear_door', usedWhen: mmRoomClearedBy(SCENE, ROOM) }),
+            ]);
+        for (const type of [0, 1, 2, 3, 4, 5]) expect(front(type), `type ${type}`).toEqual([]);
+        /* and from its back 7 waits for its switch, 6 for hearts, which isn't placed */
+        expect(things('mm', [], [shutter(7, 9), shutter(6, 9)]).map(t => t.kind)).toEqual(['barred_door']);
+    });
+
+    it('a door no switch of this room opens says nothing of what does', () => {
+        const [door] = things('mm', [spawn(MM_SWITCH, 8 << 8)], [shutter(2, 9)]).slice(1);
+        expect(door).toMatchObject({ kind: 'barred_door', usedWhen: mmSwitchSetBy(SCENE, 9) });
+        for (const kinds of [MM_ROOM_THINGS, OOT_ROOM_THINGS])
+            expect(kinds.find(k => k.id === 'barred_door')).toEqual({
+                id: 'barred_door',
+                name: 'Barred door',
+                states: { used: 'open', unused: 'shut' },
+            });
+    });
 });
 
 afterAll(closeArchives);
@@ -140,13 +194,18 @@ describe.each(['mm', 'oot'] as const)('MM-216, OOT-210: every place of the archi
         () => {
             const base = openArchive(file ?? '');
             const kinds = new Set((game === 'mm' ? MM_ROOM_THINGS : OOT_ROOM_THINGS).map(k => k.id));
-            let seen = 0;
+            let [seen, plainOnly] = [0, 0];
             for (const spec of game === 'mm' ? MM_SCENES : OOT_SCENES) {
                 const data = readSceneData(base, game, spec.scene);
                 const layers = (data && buildLocationMap(game, spec, data))?.layers ?? [];
                 const all = layers.flatMap(l => l.layer.things ?? []);
                 const roomOf = new Map(all.map(t => [t.id, t.room]));
                 expect(roomOf.size, spec.id).toBe(all.length);
+                /* the room files are the plain game's: a dungeon Master Quest lays out anew has none of it */
+                const isPlainOnly = game === 'oot' && MASTER_QUEST_DUNGEONS.some(id => id === spec.id);
+                const whens = all.map(t => t.when);
+                expect(whens, spec.id).toEqual(whens.map(() => (isPlainOnly ? { not: MASTER_QUEST } : undefined)));
+                if (isPlainOnly) plainOnly += all.length;
                 for (const t of all) {
                     expect(kinds, `${spec.id} ${t.id}`).toContain(t.kind);
                     const named = [...(t.changes ?? []), ...(t.barredBy ?? []).flatMap(b => [b.thing, ...(b.until ?? [])])];
@@ -155,6 +214,7 @@ describe.each(['mm', 'oot'] as const)('MM-216, OOT-210: every place of the archi
                 seen += all.length;
             }
             expect(seen).toBeGreaterThan(0);
+            expect(plainOnly > 0).toBe(game === 'oot');
         },
         300_000,
     );

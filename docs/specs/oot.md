@@ -583,5 +583,6 @@
   too, so a key found ticks one need at most and the chat is told of one thing gained. In another
   place it is ticked only when they are, and else reads as not tracked, as in Master Quest and a randomizer: the keys of a dungeon are read inside it. The Items page
   has no row for it. _(gameslate-shipofharkinian#17, 2026-12-30)_
-- **OOT-210** As MM-216: the floor, rusty, eye and crystal switches of the room Link stands in, and the doors a switch or a fight bars. One whose flag the
+- **OOT-210** As MM-216: the floor, rusty, eye and crystal switches of the room Link stands in, and the doors a switch or a fight bars, none of it in a dungeon Master
+  Quest lays out anew while Master Quest is played. One whose flag the
   save doesn't keep (0x20 and up) says its state isn't read. _(core #1153, 2026-12-30)_
