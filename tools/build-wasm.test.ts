@@ -53,8 +53,19 @@ describe('the WebAssembly module', () => {
             .readdirSync(dir)
             .flatMap(f => fs.readFileSync(path.join(dir, f), 'utf8').match(/(?:yarn )?\bnode tools\/\S+/g) ?? []);
         expect(calls).toContain('yarn node tools/build-wasm.mjs');
-        /* imports node's own modules only, so it needs no yarn; the same line in every plugin repo's audit */
-        const NEEDS_NO_PACKAGES = 'node tools/audit-sync.mjs';
-        expect(calls.filter(c => !c.startsWith('yarn ') && c !== NEEDS_NO_PACKAGES)).toEqual([]);
+        /* these import node's own modules and each other only, so they need no yarn; the same lines in every plugin repo */
+        const NEEDS_NO_PACKAGES = ['audit-sync.mjs', 'release-page.mjs'];
+        const files = new Set(NEEDS_NO_PACKAGES);
+        const packages: string[] = [];
+        for (const file of files) {
+            const source = fs.readFileSync(path.join(import.meta.dirname, file), 'utf8');
+            for (const [, from = ''] of source.matchAll(/^(?:import|\}).* from '([^']+)';/gm)) {
+                if (from.startsWith('./')) files.add(from.slice(2));
+                else if (!from.startsWith('node:')) packages.push(`${file}: ${from}`);
+            }
+        }
+        expect(files).toContain('release-private.mjs');
+        expect(packages).toEqual([]);
+        expect(calls.filter(c => !c.startsWith('yarn ') && !NEEDS_NO_PACKAGES.includes(path.basename(c)))).toEqual([]);
     });
 });
