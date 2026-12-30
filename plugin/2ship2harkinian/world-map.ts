@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import type { Cloud, Spot, WorldArea, WorldFog, WorldMapSpec, WorldName } from '../zelda/tools/world-map-spec.js';
 import { isMmRegion, MM_REGIONS, mmCloudsLifted, mmRegionVisited, type MmRegion } from './data/world-map-record.js';
 

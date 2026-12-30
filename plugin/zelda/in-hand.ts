@@ -1,4 +1,4 @@
-import { guardNotNull, type CatalogueItem, type CatalogueLayout, type Condition, type GameState, type Walkthrough } from '@gameslate/sdk';
+import { guardNotNull, type CatalogueItem, type CatalogueLayout, type Condition, type GameState, type Walkthrough } from '@mabelguide/sdk';
 
 /*
  * A thing that is used up keeps its place on the item screen with none left (after Majora's Song of Time, always), so

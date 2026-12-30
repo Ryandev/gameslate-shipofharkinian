@@ -1,4 +1,4 @@
-import type { MapLandmark } from '@gameslate/sdk';
+import type { MapLandmark } from '@mabelguide/sdk';
 import { gsCollectedBy, ootCollectedBy, ootEventChkInf, ootItemGetInf } from '../../live.js';
 import type { BitCondition } from '../../live.js';
 import { onePinEach } from './oot-spawn-pins.js';

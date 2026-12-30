@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AssetExtractor } from '@gameslate/sdk/plugin';
+import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { MM_FOE_LIST } from '../../2ship2harkinian/foe-list.js';
 import { FOE_NOTES, foeNotesJson, withFoeNotes, type FoeCards } from './foe-notes-asset.js';
 

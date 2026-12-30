@@ -1,4 +1,4 @@
-import { guardNotNull, type MapLandmark } from '@gameslate/sdk';
+import { guardNotNull, type MapLandmark } from '@mabelguide/sdk';
 import { MM_BOSS_LAIRS, mmBossStatus } from '../../../2ship2harkinian/boss-pins.js';
 import { getMmEnemyLabel } from '../../../2ship2harkinian/actors.js';
 import { getOotEnemyLabel } from '../../../ship-of-harkinian/actors.js';

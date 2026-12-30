@@ -1,6 +1,6 @@
-import type { Bytes } from '@gameslate/sdk';
-import type { GameMemory, PluginSession } from '@gameslate/sdk/plugin';
-import { seqlockSample } from '@gameslate/sdk/plugin';
+import type { Bytes } from '@mabelguide/sdk';
+import type { GameMemory, PluginSession } from '@mabelguide/sdk/plugin';
+import { seqlockSample } from '@mabelguide/sdk/plugin';
 import type { ActorLayout, Platform } from '../zelda/live.js';
 import { sampleMemory, wholeOrFailed, type SampleMemory } from '../zelda/sample.js';
 import type { ObjectNotesLayout } from '../zelda/enemy-health.js';

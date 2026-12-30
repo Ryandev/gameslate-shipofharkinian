@@ -1,5 +1,5 @@
-import type { InputFile } from '@gameslate/sdk';
-import type { AssetExtractor } from '@gameslate/sdk/plugin';
+import type { InputFile } from '@mabelguide/sdk';
+import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import {
     buildCartridgeIcons as buildIcons,
     scanCartridges,

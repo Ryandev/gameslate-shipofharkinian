@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import { ootEventChkInf } from '../../../zelda/live.js';
 import { bossMet } from '../reveals.js';
 import { roomReached, switchSet, type Step } from './ticks.js';

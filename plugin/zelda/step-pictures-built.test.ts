@@ -1,4 +1,4 @@
-import type { AssetOutput } from '@gameslate/sdk';
+import type { AssetOutput } from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import mmPack from '../2ship2harkinian/pack.js';
 import { NOTEBOOK_PICTURES } from '../2ship2harkinian/side-pictures.js';

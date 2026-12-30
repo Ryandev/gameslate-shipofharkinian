@@ -1,4 +1,4 @@
-import type { CatalogueLayout, CatalogueSlot, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import type { CatalogueLayout, CatalogueSlot, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
 import { ALWAYS } from '../../zelda/chests.js';
 import { at, item } from './guide-reference.js';
 import { TRADE_SEQUENCE } from './items.js';

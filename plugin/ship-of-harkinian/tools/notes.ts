@@ -4,7 +4,7 @@
  * the core's sandbox. Ported from the retired tools/oot_check_notes.py, byte-identical to its
  * output until contract 4 keyed the location notes by pin id (the soh-tiny golden).
  */
-import { PinNotesFileSchema } from '@gameslate/sdk';
+import { PinNotesFileSchema } from '@mabelguide/sdk';
 import { pyJsonDumps } from '../../shared/py.js';
 import { decodeUtf8 } from '../../shared/utf8.js';
 import { OOT_SCENE_KEYS } from '../../zelda/tools/data/scene-keys.js';

@@ -1,4 +1,4 @@
-import { evaluate, type Condition, type GameState } from '@gameslate/sdk';
+import { evaluate, type Condition, type GameState } from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { MM_BOSS_LAIRS } from '../../../2ship2harkinian/boss-pins.js';
 import { decodeTwoShipSnapshot } from '../../../2ship2harkinian/decode.js';

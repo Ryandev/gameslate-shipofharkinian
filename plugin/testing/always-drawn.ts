@@ -1,4 +1,4 @@
-import type { Catalogue, ReferenceEntry } from '@gameslate/sdk';
+import type { Catalogue, ReferenceEntry } from '@mabelguide/sdk';
 
 /* what the thing's own slot opens, there only while its `when` asks that it is found (`foundOnes`) */
 function onlyOnceFound({ when, done }: ReferenceEntry): boolean {

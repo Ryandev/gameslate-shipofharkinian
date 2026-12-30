@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * The plugin's WebAssembly, built from its source in tools/wasm/ (AssemblyScript) into plugin/wasm/,
- * which is git-ignored: `gameslate-plugin build` copies it into the bundle and pins its sha256 in
+ * which is git-ignored: `mabel-plugin build` copies it into the bundle and pins its sha256 in
  * the manifest.
  *
  *   yarn build:wasm                          build it (`yarn build` and `yarn check` do)

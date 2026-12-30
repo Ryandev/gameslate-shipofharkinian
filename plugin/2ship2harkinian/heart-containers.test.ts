@@ -4,7 +4,7 @@ import {
     findCounterChecklist,
     getCounterView,
     type GameState,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from './catalogue.js';
 import { decodeTwoShipSnapshot, type TwoShipRawSnapshot } from './decode.js';

@@ -1,5 +1,5 @@
-import { Bytes, evaluate } from '@gameslate/sdk';
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import { Bytes, evaluate } from '@mabelguide/sdk';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import {
     FINISHED,

@@ -1,4 +1,4 @@
-import { guardNotNull, type NavGraph, type NavLink } from '@gameslate/sdk';
+import { guardNotNull, type NavGraph, type NavLink } from '@mabelguide/sdk';
 import { cellId } from '../../live.js';
 import type { RoomGeom } from './geometry.js';
 import { doorPlan, doorYaw } from './door-rules.js';

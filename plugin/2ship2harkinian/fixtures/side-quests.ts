@@ -1,4 +1,4 @@
-import type { GameState } from '@gameslate/sdk';
+import type { GameState } from '@mabelguide/sdk';
 import { decodeTwoShipSnapshot } from '../decode.js';
 import { fairiesOf } from '../fairies.js';
 import { MM_TEMPLES, type Find, type Temple } from '../temples.js';

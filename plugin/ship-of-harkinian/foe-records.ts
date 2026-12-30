@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import { SOH_BEATEN_KINDS, type SohBeatenKind } from './offsets.js';
 
 /*

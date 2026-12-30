@@ -1,4 +1,4 @@
-import { guard, type InputFile } from '@gameslate/sdk';
+import { guard, type InputFile } from '@mabelguide/sdk';
 /* the pure build: the package's Node entry pulls in worker_threads, which the sandbox lacks */
 import { inflateSync } from 'fflate/browser';
 

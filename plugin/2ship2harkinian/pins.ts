@@ -1,4 +1,4 @@
-import type { CatalogueChip, Condition, PinRule } from '@gameslate/sdk';
+import type { CatalogueChip, Condition, PinRule } from '@mabelguide/sdk';
 import type { ChestItem } from '../zelda/chests.js';
 import { chestItemRules, equipmentItems } from '../zelda/chests.js';
 import { ZELDA_ICON_RULES } from '../zelda/icons.js';

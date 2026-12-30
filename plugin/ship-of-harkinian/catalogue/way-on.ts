@@ -5,7 +5,7 @@ import { TIME_SKIPPED } from './reveals.js';
 
 /*
  * What stands in Link's way in Ocarina of Time (OOT-144), in the order most players meet it: our own words, checked with
- * `gameslate-plugin overlap`. What each takes is zeldaret/oot's, by the actor named beside it: facts, none of its words.
+ * `mabel-plugin overlap`. What each takes is zeldaret/oot's, by the actor named beside it: facts, none of its words.
  */
 
 const MAGIC = { flag: 'magic_acquired' };

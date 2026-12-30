@@ -1,4 +1,4 @@
-import { findCounterChecklist, getCounterView, layoutCounterIds, type GameState } from '@gameslate/sdk';
+import { findCounterChecklist, getCounterView, layoutCounterIds, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from './catalogue.js';
 import { decodeTwoShipSnapshot } from './decode.js';

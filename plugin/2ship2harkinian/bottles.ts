@@ -1,4 +1,4 @@
-import type { CollectibleEntry, CollectibleSet } from '@gameslate/sdk';
+import type { CollectibleEntry, CollectibleSet } from '@mabelguide/sdk';
 import { mmLastingChestCollectedBy, mmWeekEvent } from '../zelda/live.js';
 import { asMade, howMany } from '../zelda/moved.js';
 

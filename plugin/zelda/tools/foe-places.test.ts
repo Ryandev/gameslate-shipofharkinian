@@ -1,4 +1,4 @@
-import { ActorNotesFileSchema, actorLabelToSlug, type InputFile } from '@gameslate/sdk';
+import { ActorNotesFileSchema, actorLabelToSlug, type InputFile } from '@mabelguide/sdk';
 import { zipSync } from 'fflate';
 import { afterAll, describe, expect, it } from 'vitest';
 import { MM_FOE_LIST } from '../../2ship2harkinian/foe-list.js';

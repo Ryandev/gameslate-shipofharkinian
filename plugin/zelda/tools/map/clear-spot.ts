@@ -1,4 +1,4 @@
-import type { MapLandmark } from '@gameslate/sdk';
+import type { MapLandmark } from '@mabelguide/sdk';
 import { inBounds, roundTo, toU, toV } from './affine.js';
 import type { Affine } from './affine.js';
 

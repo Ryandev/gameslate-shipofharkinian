@@ -1,5 +1,5 @@
-import { Bytes, type PlacedActor } from '@gameslate/sdk';
-import type { GameMemory } from '@gameslate/sdk/plugin';
+import { Bytes, type PlacedActor } from '@mabelguide/sdk';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
 import { describe, expect, it } from 'vitest';
 import { enemyHealth, UNREAD, recordedHealthReader, withHealth, type HealthRule, type ObjectNotesLayout } from './enemy-health.js';
 import { fakeNotes, type FakeNote } from './fake-notes.js';

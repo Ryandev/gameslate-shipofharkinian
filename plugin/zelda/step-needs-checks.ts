@@ -1,4 +1,4 @@
-import type { CatalogueItem, Condition, Walkthrough } from '@gameslate/sdk';
+import type { CatalogueItem, Condition, Walkthrough } from '@mabelguide/sdk';
 
 /*
  * For tests (OOT-189, MM-200): what a walkthrough's steps ask for, read from their words and their `needs`, so an

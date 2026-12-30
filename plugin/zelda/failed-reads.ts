@@ -1,5 +1,5 @@
-import type { GameMemory, GamePlugin } from '@gameslate/sdk/plugin';
-import type { GameState } from '@gameslate/sdk';
+import type { GameMemory, GamePlugin } from '@mabelguide/sdk/plugin';
+import type { GameState } from '@mabelguide/sdk';
 
 /*
  * For tests: every address one sample reads, and which of them, unreadable for that one sample,

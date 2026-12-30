@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { createEvaluationContext, namesMatcher, reachedAreas, unseenNames, type Catalogue, type GameState } from '@gameslate/sdk';
+import { createEvaluationContext, namesMatcher, reachedAreas, unseenNames, type Catalogue, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue as mmCatalogue } from '../../plugin/2ship2harkinian/catalogue.js';
 import { newGame, saveBefore as mmSaveBefore, stateOf } from '../../plugin/2ship2harkinian/fixtures/story.js';

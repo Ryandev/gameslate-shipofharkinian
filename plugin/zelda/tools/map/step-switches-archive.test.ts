@@ -1,4 +1,4 @@
-import { createEvaluationContext, getStepStatus, guardNotNull } from '@gameslate/sdk';
+import { createEvaluationContext, getStepStatus, guardNotNull } from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { walkthrough } from '../../../ship-of-harkinian/catalogue/walkthrough.js';
 import { saveBefore } from '../../../ship-of-harkinian/fixtures/story.js';

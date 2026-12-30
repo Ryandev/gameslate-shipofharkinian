@@ -1,4 +1,4 @@
-import type { Condition, Walkthrough } from '@gameslate/sdk';
+import type { Condition, Walkthrough } from '@mabelguide/sdk';
 import type { ExtraLocationSpec, ItemSpec, SceneSpec } from '../../plugin/zelda/tools/data/specs.js';
 import { toHintNode } from './hints.js';
 import type { HintNode, HintSpec } from './hints.js';

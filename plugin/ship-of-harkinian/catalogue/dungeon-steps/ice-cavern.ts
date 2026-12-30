@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import { foundIn, switchSet, type Step } from './ticks.js';
 
 /*

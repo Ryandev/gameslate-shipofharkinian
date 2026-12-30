@@ -1,6 +1,6 @@
 import type { ActorObject } from './data/actor-tables.js';
 import type { O2rArchive } from './o2r.js';
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 
 /*
  * An actor's model in its idle pose, as triangles: render_actor_token_task's first half in

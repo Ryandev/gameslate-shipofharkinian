@@ -1,5 +1,5 @@
 import type { ZeldaGame } from './zelda/tools/icons.js';
-import { evaluate } from '@gameslate/sdk';
+import { evaluate } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import mmPack from './2ship2harkinian/pack.js';
 import sohPack from './ship-of-harkinian/pack.js';

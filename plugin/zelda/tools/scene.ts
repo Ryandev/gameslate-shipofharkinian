@@ -1,6 +1,6 @@
 import type { Mix } from './combiner.js';
 import type { O2rArchive } from './o2r.js';
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 import type { Vec3 } from './map/collision.js';
 
 /*

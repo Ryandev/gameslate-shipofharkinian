@@ -1,5 +1,5 @@
-import type { Condition, NavLink } from '@gameslate/sdk';
-import { NavGraphSchema, navGraphProblems } from '@gameslate/sdk';
+import type { Condition, NavLink } from '@mabelguide/sdk';
+import { NavGraphSchema, navGraphProblems } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import type { RoomGeom } from './geometry.js';
 import { sceneNavs } from './nav.js';

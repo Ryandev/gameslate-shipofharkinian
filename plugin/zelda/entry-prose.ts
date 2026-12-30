@@ -1,4 +1,4 @@
-import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import type { ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
 
 /*
  * For tests: the prose of a guide entry that lists rewards by count ("Rewards: a wallet at 10",

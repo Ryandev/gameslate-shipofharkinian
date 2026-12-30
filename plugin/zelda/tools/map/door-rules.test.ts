@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { mmRoomClearedBy, mmSwitchSetBy, ootRoomClearedBy, ootSwitchSetBy } from '../../live.js';
 import type { ZeldaGame } from '../icons.js';

@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { SpoilerLevel } from '@gameslate/sdk';
+import type { SpoilerLevel } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { drawnSideQuests, goesTo, mentions, sideQuests, wordsOf } from '../../zelda/side-row-checks.js';
 import { holding, SIDE_QUEST_STATES } from '../fixtures/side-quests.js';

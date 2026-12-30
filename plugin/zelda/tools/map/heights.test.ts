@@ -4,7 +4,7 @@ import {
     isValidAssetOutput,
     type GameState,
     type SpoilerLevel,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { unmarkedLines } from '../../../testing/plan-walls.js';
 import { describe, expect, it } from 'vitest';
 import { ROOMS_ENTERED_SET } from '../../live.js';

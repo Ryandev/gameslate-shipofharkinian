@@ -3,7 +3,7 @@ import {
     HintGraphSchema,
     objectivesById,
     variantShuffling,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { decodeTwoShipSnapshot } from '../../plugin/2ship2harkinian/decode.js';
 import { mmSnapshot, woodfallSnapshot } from '../../plugin/2ship2harkinian/fixtures/snapshots.js';

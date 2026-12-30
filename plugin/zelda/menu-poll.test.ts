@@ -1,4 +1,4 @@
-import { type GamePlugin } from '@gameslate/sdk/plugin';
+import { type GamePlugin } from '@mabelguide/sdk/plugin';
 import { gameMemoryOf, type FakeProcess } from './fake-process.js';
 import { describe, expect, it } from 'vitest';
 import { twoShipPlugin } from '../2ship2harkinian/source.js';

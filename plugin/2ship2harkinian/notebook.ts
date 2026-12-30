@@ -1,4 +1,4 @@
-import { evaluate, type GameState } from '@gameslate/sdk';
+import { evaluate, type GameState } from '@mabelguide/sdk';
 import { MM_MASK_GUIDE } from './data/masks.js';
 import { MM_OCARINA_SONGS } from './data/songs.js';
 import type { EvaluatedMmScheduleEntry } from './schedule.js';

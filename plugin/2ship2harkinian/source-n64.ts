@@ -1,4 +1,4 @@
-import type { GamePlugin } from '@gameslate/sdk/plugin';
+import type { GamePlugin } from '@mabelguide/sdk/plugin';
 import { N64, readPtrAt } from '../zelda/live.js';
 import { createMmSession, type MmBuild } from './mm-reader.js';
 import {

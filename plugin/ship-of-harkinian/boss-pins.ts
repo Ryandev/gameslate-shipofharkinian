@@ -1,4 +1,4 @@
-import type { Condition, MapLandmark } from '@gameslate/sdk';
+import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import { ootEventChkInf, ootRoomClearedBy } from '../zelda/live.js';
 import { NOT_MOVED } from '../zelda/moved.js';
 import type { BossLair } from '../zelda/tools/map/boss-pins.js';

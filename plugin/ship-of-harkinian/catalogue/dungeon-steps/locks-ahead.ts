@@ -1,4 +1,4 @@
-import type { CatalogueItem, CatalogueLayout, GameState, Walkthrough } from '@gameslate/sdk';
+import type { CatalogueItem, CatalogueLayout, GameState, Walkthrough } from '@mabelguide/sdk';
 import { NEVER } from '../../../zelda/in-hand.js';
 import { ootSwitchSetBy } from '../../../zelda/live.js';
 import { FIRE_LOCKS, FIRE_TEMPLE } from './fire-temple.js';

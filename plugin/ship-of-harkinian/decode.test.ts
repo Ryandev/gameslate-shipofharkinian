@@ -1,4 +1,4 @@
-import { evaluate, getObjectiveStatus } from '@gameslate/sdk';
+import { evaluate, getObjectiveStatus } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { BOTTLES } from './pack.js';
 import { decodeSohSnapshot, type SohRawSnapshot } from './decode.js';

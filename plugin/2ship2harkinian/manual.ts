@@ -1,4 +1,4 @@
-import type { CatalogueItem, CatalogueMission, Condition, ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import type { CatalogueItem, CatalogueMission, Condition, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
 import { manualSections, reachOf, stageReaches, withPortraits, type Person, type StoryStage } from '../zelda/manual.js';
 import { MM_PORTRAITS } from '../zelda/tools/data/portraits.js';
 import { BACKSTORY_TEXT, HOW_TO_PLAY_TEXT, ITEM_TEXT, PEOPLE_TEXT, STORY_TEXT } from './data/manual-text.js';

@@ -1,4 +1,4 @@
-import type { Condition, MapLandmark } from '@gameslate/sdk';
+import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import { escapeDoor, type EscapeDoor } from '../../../ship-of-harkinian/escape.js';
 import { TIME_SKIPPED } from '../../../ship-of-harkinian/catalogue/reveals.js';
 import { ootCollectedBy } from '../../live.js';

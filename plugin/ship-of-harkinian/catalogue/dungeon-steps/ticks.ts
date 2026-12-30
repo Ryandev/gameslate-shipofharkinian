@@ -1,4 +1,4 @@
-import type { Condition, Walkthrough } from '@gameslate/sdk';
+import type { Condition, Walkthrough } from '@mabelguide/sdk';
 import { OOT_BOSS_KEY_BIT, ootChestCollectedBy, ootDungeonItemHeld, ootRoomEnteredBy, ootSwitchSetBy } from '../../../zelda/live.js';
 
 /*

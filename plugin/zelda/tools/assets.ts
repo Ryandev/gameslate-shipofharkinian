@@ -1,5 +1,5 @@
-import type { AssetList, AssetOutput, InputFile, InputPick } from '@gameslate/sdk';
-import type { AssetExtractor } from '@gameslate/sdk/plugin';
+import type { AssetList, AssetOutput, InputFile, InputPick } from '@mabelguide/sdk';
+import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS } from './data/actor-tables.js';
 import { MM_SCENES } from './data/mm-scenes.js';
 import { OOT_SCENES } from './data/oot-scenes.js';

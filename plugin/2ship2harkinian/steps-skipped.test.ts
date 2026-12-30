@@ -1,4 +1,4 @@
-import { createEvaluationContext, findNextStep, getStepStatus, type GameState } from '@gameslate/sdk';
+import { createEvaluationContext, findNextStep, getStepStatus, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from './catalogue.js';
 import { eggsNeeded, fortressBottled, item, merge, quest, ROWS, saveBefore, stateAfterSong, stateOf, week, type Save } from './fixtures/story.js';

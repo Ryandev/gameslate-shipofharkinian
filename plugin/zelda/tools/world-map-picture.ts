@@ -1,4 +1,4 @@
-import { append, guardNotNull, type AssetOutput } from '@gameslate/sdk';
+import { append, guardNotNull, type AssetOutput } from '@mabelguide/sdk';
 import { VIEW_W } from './map/affine.js';
 import type { RgbaImage } from './otex.js';
 import { LANCZOS, resample } from './resample.js';

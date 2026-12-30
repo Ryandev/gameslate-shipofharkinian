@@ -1,5 +1,5 @@
-import type { AssetList, AssetOutput, InputFile, InputPick } from '@gameslate/sdk';
-import type { AssetExtractor } from '@gameslate/sdk/plugin';
+import type { AssetList, AssetOutput, InputFile, InputPick } from '@mabelguide/sdk';
+import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import type { CheckPlaces, LocMap } from './build.js';
 import { checkNotesJson, OOT_LOC_MAP, readSohSource } from './notes.js';
 import { readSohTarball, SOH_SOURCE_INPUT } from './soh-source.js';
@@ -26,7 +26,7 @@ export function withCheckNotes(
             const list = extractor.listAssets(inputs, pick);
             /* a core older than sdk 0.3.19 downloads nothing: the pins keep their plain labels */
             if (!findSource(inputs))
-                return { ...list, notes: [...list.notes, "no Ship of Harkinian source: this GameSlate doesn't download it, so pins keep their plain labels"] };
+                return { ...list, notes: [...list.notes, "no Ship of Harkinian source: this Mabel doesn't download it, so pins keep their plain labels"] };
             const notes = { id: CHECK_NOTES, label: 'Check notes (from Ship of Harkinian’s source)' };
             return { ...list, assets: [...list.assets, notes] };
         },

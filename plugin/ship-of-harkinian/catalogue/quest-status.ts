@@ -1,4 +1,4 @@
-import type { ReferenceEntry, ReferenceSection } from '@gameslate/sdk';
+import type { ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
 import { at, item } from './guide-reference.js';
 import { SKULLTULA_REWARDS } from './missions.js';
 import { onceSaid } from '../../zelda/manual-pages.js';

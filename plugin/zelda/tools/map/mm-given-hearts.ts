@@ -1,5 +1,5 @@
-import { guardNotNull } from '@gameslate/sdk';
-import type { MapLandmark } from '@gameslate/sdk';
+import { guardNotNull } from '@mabelguide/sdk';
+import type { MapLandmark } from '@mabelguide/sdk';
 import { PIECES_OF_HEART } from '../../../2ship2harkinian/hearts.js';
 import { cellId } from '../../live.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';

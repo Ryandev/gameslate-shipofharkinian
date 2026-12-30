@@ -1,4 +1,4 @@
-import { createEvaluationContext, evaluate, referenceFound, spoilerView, type Condition, type GameState, type ReferenceEntry } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate, referenceFound, spoilerView, type Condition, type GameState, type ReferenceEntry } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { MM_PORTRAITS } from '../zelda/tools/data/portraits.js';
 import { maskedOnAFreshSave, saveMeeting as saveOf, summariesEchoingTitles } from '../zelda/story-saves.js';

@@ -1,4 +1,4 @@
-import type { Condition, GameState } from '@gameslate/sdk';
+import type { Condition, GameState } from '@mabelguide/sdk';
 import { DUNGEON_ITEMS_SET, FINISHED_SET, finishedBytes, OOT_INF_TABLE_SET, ROOMS_ENTERED_SET } from '../../zelda/live.js';
 import { saveMeeting } from '../../zelda/story-saves.js';
 import { walkthrough } from '../catalogue/walkthrough.js';

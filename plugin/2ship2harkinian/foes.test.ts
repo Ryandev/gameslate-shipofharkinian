@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { actorLabelToSlug, CatalogueSchema } from '@gameslate/sdk';
+import { actorLabelToSlug, CatalogueSchema } from '@mabelguide/sdk';
 import assets from '../assets.js';
 import { evidenceFaults, FoeSource, strongClaimFaults, weaponsClaimed, weaponsNamed } from '../zelda/foe-tables.js';
 import { tipFaults, labelsOf } from '../zelda/foe-tips-check.js';

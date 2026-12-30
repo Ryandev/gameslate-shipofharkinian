@@ -21,7 +21,7 @@ import {
     pySplit,
     pyStrip,
 } from '../../shared/py-text.js';
-import { append } from '@gameslate/sdk';
+import { append } from '@mabelguide/sdk';
 
 /** Stands for a token data/names.ts doesn't name: an alternative that holds it is never shown. */
 export const UNNAMED = '?';

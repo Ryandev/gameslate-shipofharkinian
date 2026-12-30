@@ -1,4 +1,4 @@
-import type { Condition, RowPin } from '@gameslate/sdk';
+import type { Condition, RowPin } from '@mabelguide/sdk';
 import { ootEventChkInf } from '../../zelda/live.js';
 import { heldOrRecorded, NOT_MOVED } from '../../zelda/moved.js';
 import { allOf, anyOf, notYet, pinAt } from '../../zelda/side-row.js';

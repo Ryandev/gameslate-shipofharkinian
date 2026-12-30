@@ -1,4 +1,4 @@
-import type { CollectibleEntry, CollectibleSet, Condition } from '@gameslate/sdk';
+import type { CollectibleEntry, CollectibleSet, Condition } from '@mabelguide/sdk';
 import { ootEventChkInf, ootItemGetInf } from '../../zelda/live.js';
 import { anySize, eitherOrder, sizeRow, type Giver, type Size, type Told } from '../../zelda/sizes.js';
 import { MASTER_QUEST, PLAIN_QUEST } from './master-quest.js';

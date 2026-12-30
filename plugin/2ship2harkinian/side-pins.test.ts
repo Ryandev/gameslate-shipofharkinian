@@ -1,6 +1,6 @@
 import path from 'node:path';
-import type { SpoilerLevel } from '@gameslate/sdk';
-import { createEvaluationContext, findRowPin } from '@gameslate/sdk';
+import type { SpoilerLevel } from '@mabelguide/sdk';
+import { createEvaluationContext, findRowPin } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { drawnSideQuests, goesTo, mentions, nameOf, sideQuests, wordsOf } from '../zelda/side-row-checks.js';
 import { EVERYONE_MET, momentOf, NOTEBOOK_LOST, NOTEBOOK_TIMES, SIDE_QUEST_STATES, type Moment } from './fixtures/side-quests.js';

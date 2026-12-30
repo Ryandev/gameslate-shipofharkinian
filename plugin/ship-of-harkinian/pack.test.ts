@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { GameState } from '@gameslate/sdk';
+import type { GameState } from '@mabelguide/sdk';
 import type { SohRawSnapshot } from './decode.js';
 import { decodeSohSnapshot } from './decode.js';
 import { OOT_ITEM_IDS } from './ids.js';
@@ -14,7 +14,7 @@ import {
     isPinHidden,
     spoilerProblems,
     variantShuffling,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { referenceDrawn } from '../testing/file-kinds.js';
 import { alwaysDrawn } from '../testing/always-drawn.js';

@@ -1,4 +1,4 @@
-import type { PinRule } from '@gameslate/sdk';
+import type { PinRule } from '@mabelguide/sdk';
 
 /* Map pin icons shared by the Zelda packs; icons come from the PC's local-assets extraction. */
 export const ZELDA_ICON_RULES: PinRule[] = [

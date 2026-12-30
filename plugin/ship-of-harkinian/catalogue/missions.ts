@@ -1,4 +1,4 @@
-import type { CatalogueMission, Condition, MissionSection } from '@gameslate/sdk';
+import type { CatalogueMission, Condition, MissionSection } from '@mabelguide/sdk';
 import { ootChestCollectedBy, ootEventChkInf } from '../../zelda/live.js';
 import { heldOrRecorded, NOT_MOVED } from '../../zelda/moved.js';
 import { BONUS_MASKS, MASK_SHOP, SPELLS, TRADE_SEQUENCE } from './items.js';

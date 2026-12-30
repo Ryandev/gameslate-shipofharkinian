@@ -1,8 +1,8 @@
-import type { ReferenceEntry } from '@gameslate/sdk';
+import type { ReferenceEntry } from '@mabelguide/sdk';
 import type { ControlsText } from '../../zelda/manual.js';
 import { usually } from '../../zelda/modern-pad.js';
 
-/* The Ref page's manual sections (backstory, the story so far, people, items, how to play), in our own words, cut from the git-ignored private/mm/master.md and checked with `gameslate-plugin overlap`. Wiring (reveals) is in manual.ts. */
+/* The Ref page's manual sections (backstory, the story so far, people, items, how to play), in our own words, cut from the git-ignored private/mm/master.md and checked with `mabel-plugin overlap`. Wiring (reveals) is in manual.ts. */
 export interface ManualText {
     title: string;
     summary: string;

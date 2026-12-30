@@ -19,7 +19,7 @@ import {
     type MapLandmark,
     type MapLayer,
     type InputFile,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { MM_ACTOR_OBJECTS, OOT_ACTOR_OBJECTS, type ActorObject } from '../data/actor-tables.js';

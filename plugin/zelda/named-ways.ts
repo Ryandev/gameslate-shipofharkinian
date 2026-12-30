@@ -1,5 +1,5 @@
-import type { Catalogue, GameState, WalkthroughStep } from '@gameslate/sdk';
-import { createEvaluationContext, GameManifestSchema, namesMatcher, reachedAreas, unseenNames } from '@gameslate/sdk';
+import type { Catalogue, GameState, WalkthroughStep } from '@mabelguide/sdk';
+import { createEvaluationContext, GameManifestSchema, namesMatcher, reachedAreas, unseenNames } from '@mabelguide/sdk';
 import fs from 'node:fs';
 
 /*

@@ -1,4 +1,4 @@
-import type { CollectibleEntry, Condition, ReferenceEntry } from '@gameslate/sdk';
+import type { CollectibleEntry, Condition, ReferenceEntry } from '@mabelguide/sdk';
 
 /*
  * A file whose things aren't where the game put them (a randomizer's, OoT's Boss Rush): the decoders say so with

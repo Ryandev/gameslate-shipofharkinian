@@ -1,4 +1,4 @@
-import type { InputFile } from '@gameslate/sdk';
+import type { InputFile } from '@mabelguide/sdk';
 import { zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import type { ZeldaGame } from '../icons.js';

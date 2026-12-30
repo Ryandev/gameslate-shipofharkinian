@@ -1,4 +1,4 @@
-import type { InputFile } from '@gameslate/sdk';
+import type { InputFile } from '@mabelguide/sdk';
 import { Gunzip } from 'fflate/browser';
 import { TarReader } from '../../ship-of-harkinian/tools/tar.js';
 import type { CartridgeGame } from '../../zelda/tools/cartridge/icons.js';

@@ -1,4 +1,4 @@
-import type { Condition, RowPin } from '@gameslate/sdk';
+import type { Condition, RowPin } from '@mabelguide/sdk';
 
 /*
  * A side row's Show on map (OOT-170, MM-180): `pins` are tried in order and the first whose `when` is met is

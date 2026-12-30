@@ -1,4 +1,4 @@
-import type { FloorplanDrawingOutput, FloorplanLayer } from '@gameslate/sdk';
+import type { FloorplanDrawingOutput, FloorplanLayer } from '@mabelguide/sdk';
 import { roundTo, toU, toV, VIEW_H, VIEW_W } from './affine.js';
 import type { Affine } from './affine.js';
 import type { CellShape, FogShapes } from './fog.js';

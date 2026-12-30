@@ -1,4 +1,4 @@
-import { createEvaluationContext, evaluate, getObjectiveStatus, layoutSlotViews, type Condition, type GameState } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate, getObjectiveStatus, layoutSlotViews, type Condition, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import {
     mmChestCollectedBy,

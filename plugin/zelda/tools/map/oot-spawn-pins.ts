@@ -1,4 +1,4 @@
-import { guardNotNull, type Condition, type MapLandmark } from '@gameslate/sdk';
+import { guardNotNull, type Condition, type MapLandmark } from '@mabelguide/sdk';
 import { SAGES_AWAKE, TIME_SKIPPED } from '../../../ship-of-harkinian/catalogue/reveals.js';
 import { RUNNING_MAN_THERE } from '../../../ship-of-harkinian/catalogue/side-pins.js';
 import { cellId, ootChestCollectedBy, ootCollectedBy, ootEventChkInf, ootItemGetInf } from '../../live.js';

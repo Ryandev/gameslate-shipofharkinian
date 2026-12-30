@@ -1,5 +1,5 @@
-import type { MapLandmark } from '@gameslate/sdk';
-import { guard, guardNotNull } from '@gameslate/sdk';
+import type { MapLandmark } from '@mabelguide/sdk';
+import { guard, guardNotNull } from '@mabelguide/sdk';
 import { BARN_DEFENDED, LETTER_TO_POST, PENDANT_TO_GIVE } from '../../../2ship2harkinian/side-pins.js';
 import { cellId } from '../../live.js';
 import { MM_ACTOR_ID_MASK } from './scene-commands.js';

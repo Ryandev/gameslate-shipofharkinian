@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import { DUNGEON_ITEMS_SET, mmWeekEvent, ROOMS_ENTERED_SET } from '../zelda/live.js';
 import { anyFoeMet, foesReference, reached, type FoeArea, type FoeBoss, type FoeList } from '../zelda/foe-list.js';
 import { mmBossStatus } from './boss-pins.js';

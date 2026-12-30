@@ -1,4 +1,4 @@
-import { slotItemIds, type Catalogue } from '@gameslate/sdk';
+import { slotItemIds, type Catalogue } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import mm from '../2ship2harkinian/pack.js';
 import oot from '../ship-of-harkinian/pack.js';

@@ -1,4 +1,4 @@
-import type { CatalogueMission, StepShow } from '@gameslate/sdk';
+import type { CatalogueMission, StepShow } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import mmPack from '../2ship2harkinian/pack.js';
 import { MM_BOMBER_SCHEDULE } from '../2ship2harkinian/data/bombers.js';

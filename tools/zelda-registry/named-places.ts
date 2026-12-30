@@ -1,5 +1,5 @@
-import { namesMatcher } from '@gameslate/sdk';
-import type { Condition, Walkthrough, WalkthroughStep } from '@gameslate/sdk';
+import { namesMatcher } from '@mabelguide/sdk';
+import type { Condition, Walkthrough, WalkthroughStep } from '@mabelguide/sdk';
 
 /*
  * The places the walkthrough has named by now (MM-103, OOT-104). The Map keeps back a way out's

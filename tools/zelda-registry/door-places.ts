@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import { MM_WORLD_MAP } from '../../plugin/2ship2harkinian/world-map.js';
 import { OOT_WORLD_MAP } from '../../plugin/ship-of-harkinian/world-map.js';
 import type { WorldMapSpec } from '../../plugin/zelda/tools/world-map-spec.js';

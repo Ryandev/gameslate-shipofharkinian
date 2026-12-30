@@ -11,7 +11,7 @@
  * MEMORY_PAGES (build-wasm.mjs).
  */
 
-@external("gameslate", "input_read")
+@external("mabel", "input_read")
 declare function input_read(handle: i32, offset: i64, length: i32, ptr: i32): void;
 
 /* unpack()'s answers (PACK_FAULTS in pack-texture.ts) */

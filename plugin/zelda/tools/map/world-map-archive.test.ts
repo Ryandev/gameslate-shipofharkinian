@@ -1,4 +1,4 @@
-import { isValidAssetOutput, LocationMetaSchema, type Condition } from '@gameslate/sdk';
+import { isValidAssetOutput, LocationMetaSchema, type Condition } from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { MM_NOT_ON_WORLD_MAP, MM_WORLD_MAP } from '../../../2ship2harkinian/world-map.js';
 import { OOT_NOT_ON_WORLD_MAP, OOT_WORLD_MAP } from '../../../ship-of-harkinian/world-map.js';

@@ -1,9 +1,9 @@
 /*
  * Builds check-notes.json from the parsed SoH source: per-location chest/Gold Skulltula notes, by
  * the id the map extractor gives their pins (zelda/tools/map/room-pins.ts), and the collectible
- * sets (Gold Skulltulas, Pieces of Heart, chests) in the @gameslate/sdk shape.
+ * sets (Gold Skulltulas, Pieces of Heart, chests) in the @mabelguide/sdk shape.
  */
-import { guardNotNull, type Condition, type PinNote } from '@gameslate/sdk';
+import { guardNotNull, type Condition, type PinNote } from '@mabelguide/sdk';
 import type { Location, SceneInfo } from './parse.js';
 import { KEY_CHEST_NEEDS } from '../catalogue/key-needs.js';
 import { MASTER_QUEST } from '../catalogue/master-quest.js';
@@ -300,7 +300,7 @@ function bit(set: string, flagBit: number, byteOffset = 0): BitCondition {
 }
 
 /**
- * The @gameslate/sdk condition matching the OoT decoder's v2 flag sets: gs = gsFlags bytes;
+ * The @mabelguide/sdk condition matching the OoT decoder's v2 flag sets: gs = gsFlags bytes;
  * chests/collect = SavedSceneFlags words flattened 4 bytes per scene; itemGetInf and eventChkInf =
  * u16 words as little-endian bytes. undefined = not tracked.
  */

@@ -1,4 +1,4 @@
-import { yaz0Decode } from '@gameslate/sdk';
+import { yaz0Decode } from '@mabelguide/sdk';
 
 /*
  * A yar archive, how Majora's Mask stores its icon files on the cartridge: a table of big-endian

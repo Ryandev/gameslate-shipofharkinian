@@ -36,7 +36,7 @@ describe('the WebAssembly module', () => {
 
     it('asks for its memory and the one read asset code has, and no more', async () => {
         const imports = WebAssembly.Module.imports(await WebAssembly.compile(made.slice()));
-        expect(imports.map(i => `${i.module}.${i.name}`).sort()).toEqual(['env.memory', 'gameslate.input_read']);
+        expect(imports.map(i => `${i.module}.${i.name}`).sort()).toEqual(['env.memory', 'mabel.input_read']);
     });
 
     it('says why source that does not compile does not', async () => {

@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import { FINISHED, ROOMS_ENTERED_SET } from '../../zelda/live.js';
 
 /*

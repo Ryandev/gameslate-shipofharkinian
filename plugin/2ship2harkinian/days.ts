@@ -1,4 +1,4 @@
-import type { Condition } from '@gameslate/sdk';
+import type { Condition } from '@mabelguide/sdk';
 
 /** One of the three days. */
 export type Day = 1 | 2 | 3;

@@ -6,7 +6,7 @@ import {
     type AssetOutput,
     type GameState,
     type SpoilerLevel,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { MM_BOSS_LAIRS, mmBossStatus } from '../2ship2harkinian/boss-pins.js';
 import assets from '../assets.js';

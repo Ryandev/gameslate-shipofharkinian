@@ -7,7 +7,7 @@ import {
     type Condition,
     type GameState,
     type ReferenceEntry,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { OOT_PORTRAITS } from '../zelda/tools/data/portraits.js';
 import { maskedOnAFreshSave, saveMeeting as saveOf, summariesEchoingTitles } from '../zelda/story-saves.js';

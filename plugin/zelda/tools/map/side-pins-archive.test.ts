@@ -1,6 +1,6 @@
 import path from 'node:path';
-import type { CatalogueMission, GameState, KnownGoalPins, MapLandmark, RowPin, SpoilerLevel } from '@gameslate/sdk';
-import { evaluate, isPinHidden, rowPinProblems, worldToMapPoint } from '@gameslate/sdk';
+import type { CatalogueMission, GameState, KnownGoalPins, MapLandmark, RowPin, SpoilerLevel } from '@mabelguide/sdk';
+import { evaluate, isPinHidden, rowPinProblems, worldToMapPoint } from '@mabelguide/sdk';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { MM_BOMBER_SCHEDULE } from '../../../2ship2harkinian/data/bombers.js';
 import { EVERYONE_MET, momentOf, NOTEBOOK_TIMES, SIDE_QUEST_STATES as MM_STATES } from '../../../2ship2harkinian/fixtures/side-quests.js';

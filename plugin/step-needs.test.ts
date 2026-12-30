@@ -1,4 +1,4 @@
-import { createEvaluationContext, evaluate, layoutSlotViews, type Walkthrough } from '@gameslate/sdk';
+import { createEvaluationContext, evaluate, layoutSlotViews, type Walkthrough } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { catalogue as mmCatalogue } from './2ship2harkinian/catalogue.js';
 import { item, merge, stateAfterSong, stateOf, swampDone, type Save } from './2ship2harkinian/fixtures/story.js';

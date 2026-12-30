@@ -1,6 +1,6 @@
 /* Hand-written Majora's Mask reference data (names, places, timings), shared by the catalogue and the schedule. */
 
-import type { Condition, ReferenceEntry } from '@gameslate/sdk';
+import type { Condition, ReferenceEntry } from '@mabelguide/sdk';
 import { THREE_DAYS_TEXT } from './manual-text.js';
 
 export type MmNote = 'A' | 'up' | 'down' | 'left' | 'right';

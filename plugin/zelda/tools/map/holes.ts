@@ -1,5 +1,5 @@
-import { extent } from '@gameslate/sdk';
-import type { Condition } from '@gameslate/sdk';
+import { extent } from '@mabelguide/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import { LABELS, switchCondition } from './door-rules.js';
 import type { Crossing, DoorScene } from './door-rules.js';
 import type { Collision } from './collision.js';

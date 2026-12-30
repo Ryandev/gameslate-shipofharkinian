@@ -1,4 +1,4 @@
-import { guardNotNull, type Condition } from '@gameslate/sdk';
+import { guardNotNull, type Condition } from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { FIRE_LOCKS, FIRE_TEMPLE_STEPS } from '../../../ship-of-harkinian/catalogue/dungeon-steps/fire-temple.js';
 import {

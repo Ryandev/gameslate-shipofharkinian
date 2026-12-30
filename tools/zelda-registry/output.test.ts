@@ -10,7 +10,7 @@ import {
     variantShuffling,
     type GameState,
     type MapLandmark,
-} from '@gameslate/sdk';
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import mmPack from '../../plugin/2ship2harkinian/pack.js';
 import { decodeTwoShipSnapshot } from '../../plugin/2ship2harkinian/decode.js';

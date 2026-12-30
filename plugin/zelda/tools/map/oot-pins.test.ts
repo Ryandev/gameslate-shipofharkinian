@@ -1,4 +1,4 @@
-import { evaluate, namesMatcher, type GameState } from '@gameslate/sdk';
+import { evaluate, namesMatcher, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import type { Collision } from './collision.js';
 import { mmExitPins } from './mm-pins.js';

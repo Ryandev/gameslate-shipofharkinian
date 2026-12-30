@@ -13,8 +13,8 @@ import type {
     NpcActor,
     PlacedActor,
     Position3D,
-} from '@gameslate/sdk';
-import { guard } from '@gameslate/sdk';
+} from '@mabelguide/sdk';
+import { guard } from '@mabelguide/sdk';
 import type { SampleMemory } from './sample.js';
 
 /** An actor label, or a function choosing one from the actor's params (null = don't show). */

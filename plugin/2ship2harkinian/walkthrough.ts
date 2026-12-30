@@ -1,10 +1,10 @@
-import { guard, type Condition, type Walkthrough } from '@gameslate/sdk';
+import { guard, type Condition, type Walkthrough } from '@mabelguide/sdk';
 import { closedByTheirEnds } from '../zelda/chapter-ends.js';
 import { DUNGEON_ITEMS_SET, FINISHED, mmSavedSwitchSetBy, mmWeekEvent } from '../zelda/live.js';
 
 /*
  * Majora's Mask in chapters (MM-40 to MM-45): enough to get unstuck, not a full route. Our own
- * words, checked with `gameslate-plugin overlap`. Masks, Stray Fairies and the Notebook are left
+ * words, checked with `mabel-plugin overlap`. Masks, Stray Fairies and the Notebook are left
  * out: none of them is needed to finish.
  *
  * The Song of Time wipes much of the save, so a step's `done` is one of two kinds:

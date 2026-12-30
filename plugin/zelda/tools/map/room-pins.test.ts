@@ -1,4 +1,4 @@
-import { isPinCollected, type GameState } from '@gameslate/sdk';
+import { isPinCollected, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { DUNGEON_ITEMS_SET } from '../../live.js';
 import { classifyActor, roomPins } from './room-pins.js';

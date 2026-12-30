@@ -1,4 +1,4 @@
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { foughtOnly } from '../zelda/enemy-health.js';
 import type { ListedActor } from '../zelda/live.js';

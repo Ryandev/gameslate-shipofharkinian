@@ -1,4 +1,4 @@
-import type { GameState } from '@gameslate/sdk';
+import type { GameState } from '@mabelguide/sdk';
 import { decodeSohSnapshot, type SohRawSnapshot } from '../decode.js';
 import { sohSnapshot } from './snapshots.js';
 

@@ -1,4 +1,4 @@
-import type { CollectibleEntry, CollectibleSet } from '@gameslate/sdk';
+import type { CollectibleEntry, CollectibleSet } from '@mabelguide/sdk';
 import { ootCollectedBy } from '../../zelda/live.js';
 import { HEART_CONTAINER_FLAG, HEARTS_AT_THE_START, HEARTS_FROM_PIECES, lairScene } from '../dungeons.js';
 import { heartsFromPiecesRows } from '../../zelda/hearts-from-pieces.js';

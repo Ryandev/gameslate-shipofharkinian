@@ -1,8 +1,8 @@
 {
-  "name": "gameslate-shipofharkinian",
+  "name": "mabelguide-shipofharkinian",
   "version": "0.8.53",
   "private": true,
-  "description": "GameSlate plugin for Ocarina of Time and Majora's Mask: Ship of Harkinian, 2 Ship 2 Harkinian and the N64 cartridges in an emulator.",
+  "description": "Mabel plugin for Ocarina of Time and Majora's Mask: Ship of Harkinian, 2 Ship 2 Harkinian and the N64 cartridges in an emulator.",
   "type": "module",
   "license": "GPL-3.0-or-later",
   "scripts": {
@@ -10,9 +10,9 @@
     "lint:caps": "node tools/lint-caps.mjs",
     "test": "yarn build:wasm && vitest run",
     "build:wasm": "node tools/build-wasm.mjs",
-    "build": "yarn build:wasm && gameslate-plugin build plugin --out dist/shipofharkinian --tested-with 2.3.0",
-    "validate": "gameslate-plugin validate dist/shipofharkinian",
-    "support": "gameslate-plugin support plugin --built dist/shipofharkinian",
+    "build": "yarn build:wasm && mabel-plugin build plugin --out dist/shipofharkinian --tested-with 2.3.0",
+    "validate": "mabel-plugin validate dist/shipofharkinian",
+    "support": "mabel-plugin support plugin --built dist/shipofharkinian",
     "check": "node tools/wait-for-quiet.mjs -- yarn run check:run",
     "check:run": "yarn typecheck && yarn lint:caps && yarn test && yarn build && node tools/build-wasm.mjs --check dist/shipofharkinian && yarn validate && yarn support",
     "audit:deps": "node tools/audit-deps.mjs",
@@ -23,7 +23,7 @@
     "postinstall": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
-    "@gameslate/sdk": "^0.56.0",
+    "@mabelguide/sdk": "^0.58.0",
     "fflate": "0.8.4",
     "zod": "^3.24.1"
   },

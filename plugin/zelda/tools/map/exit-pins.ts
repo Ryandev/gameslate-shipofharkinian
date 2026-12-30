@@ -1,4 +1,4 @@
-import { append, type MapLandmark } from '@gameslate/sdk';
+import { append, type MapLandmark } from '@mabelguide/sdk';
 import { cellId } from '../../live.js';
 import { roundTo } from './affine.js';
 import type { Collision, Vec3 } from './collision.js';

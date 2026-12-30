@@ -1,4 +1,4 @@
-import type { MapLandmark } from '@gameslate/sdk';
+import type { MapLandmark } from '@mabelguide/sdk';
 
 /*
  * What a map marks for a step that names another pin than its own. A step names one pin in one place, and the app

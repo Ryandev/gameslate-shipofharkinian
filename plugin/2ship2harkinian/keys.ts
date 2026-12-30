@@ -1,4 +1,4 @@
-import type { CollectibleSet, Condition } from '@gameslate/sdk';
+import type { CollectibleSet, Condition } from '@mabelguide/sdk';
 import { MM_COMPASS_BIT, MM_DUNGEON_MAP_BIT, mmChestCollectedBy, mmDungeonItemHeld } from '../zelda/live.js';
 import { asMade } from '../zelda/moved.js';
 import { MM_TEMPLES, templeRows, type Find, type Temple } from './temples.js';

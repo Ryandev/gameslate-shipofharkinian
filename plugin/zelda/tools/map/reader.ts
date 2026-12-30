@@ -1,4 +1,4 @@
-import { Bytes } from '@gameslate/sdk';
+import { Bytes } from '@mabelguide/sdk';
 
 /* A cursor over a resource's little-endian fields; reading past the end throws (RangeError). */
 export class Reader {

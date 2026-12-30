@@ -1,4 +1,4 @@
-import type { GamePlugin } from '@gameslate/sdk/plugin';
+import type { GamePlugin } from '@mabelguide/sdk/plugin';
 import { FINISHED_SET, MIN_HEAP_POINTER, OOT_INF_TABLE_SET, PC_X64, readPtrAt } from '../zelda/live.js';
 import { findPortGlobals } from '../zelda/sample.js';
 import { createOotSession, type OotBuild } from './oot-reader.js';

@@ -1,4 +1,4 @@
-import { guardNotNull, type MapLandmark } from '@gameslate/sdk';
+import { guardNotNull, type MapLandmark } from '@mabelguide/sdk';
 import { BIG_WEB_SWITCH, DODONGO_LEDGE_SWITCH, DODONGO_SKULL_OPEN } from '../../../ship-of-harkinian/catalogue/dungeon-steps/child-dungeons.js';
 import { cellId } from '../../live.js';
 import { roundTo } from './affine.js';

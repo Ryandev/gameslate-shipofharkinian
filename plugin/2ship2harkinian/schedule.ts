@@ -1,5 +1,5 @@
-import type { GameState } from '@gameslate/sdk';
-import { evaluate, guardNotNull, readCounter } from '@gameslate/sdk';
+import type { GameState } from '@mabelguide/sdk';
+import { evaluate, guardNotNull, readCounter } from '@mabelguide/sdk';
 import type {
     EvaluatedMmScheduleEntry,
     MmCyclePhase,

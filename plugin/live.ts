@@ -1,4 +1,4 @@
-import type { PluginModule } from '@gameslate/sdk/plugin';
+import type { PluginModule } from '@mabelguide/sdk/plugin';
 import twoShipPack from './2ship2harkinian/pack.js';
 import shipOfHarkinianPack from './ship-of-harkinian/pack.js';
 import { twoShipPlugin } from './2ship2harkinian/source.js';

@@ -1,4 +1,4 @@
-import { guardNotNull } from '@gameslate/sdk';
+import { guardNotNull } from '@mabelguide/sdk';
 import { afterAll, describe, expect, it } from 'vitest';
 import { walkthrough } from '../../../2ship2harkinian/walkthrough.js';
 import { ARCHIVES, closeArchives, openArchive } from './archive-files.js';

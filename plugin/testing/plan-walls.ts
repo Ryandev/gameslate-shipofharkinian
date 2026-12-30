@@ -1,4 +1,4 @@
-import { decodeHeights, type FloorplanDrawingOutput } from '@gameslate/sdk';
+import { decodeHeights, type FloorplanDrawingOutput } from '@mabelguide/sdk';
 
 /*
  * For a pack's tests, and to copy into another plugin: names nothing of a game.

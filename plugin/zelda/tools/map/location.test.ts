@@ -1,5 +1,5 @@
-import type { InputFile } from '@gameslate/sdk';
-import { LocationMetaSchema, NavGraphSchema } from '@gameslate/sdk';
+import type { InputFile } from '@mabelguide/sdk';
+import { LocationMetaSchema, NavGraphSchema } from '@mabelguide/sdk';
 import { mmSwitchSetBy } from '../../live.js';
 import { zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';

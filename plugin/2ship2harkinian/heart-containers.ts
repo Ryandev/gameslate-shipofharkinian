@@ -1,4 +1,4 @@
-import type { CollectibleEntry, CollectibleSet } from '@gameslate/sdk';
+import type { CollectibleEntry, CollectibleSet } from '@mabelguide/sdk';
 import { mmCollectedBy } from '../zelda/live.js';
 import { heartsFromPiecesRows } from '../zelda/hearts-from-pieces.js';
 import { anywhere, asMade } from '../zelda/moved.js';

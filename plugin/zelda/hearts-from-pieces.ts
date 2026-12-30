@@ -1,4 +1,4 @@
-import type { CollectibleEntry, Condition } from '@gameslate/sdk';
+import type { CollectibleEntry, Condition } from '@mabelguide/sdk';
 
 /*
  * The hearts made from Pieces of Heart, in both games: how many so far, and how many are still to come, so that the

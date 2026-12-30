@@ -1,8 +1,8 @@
-import type { MapLandmark } from '@gameslate/sdk';
+import type { MapLandmark } from '@mabelguide/sdk';
 import { inBounds, roundTo, toU, toV } from './affine.js';
 import type { Affine } from './affine.js';
 import type { RoomEntry } from './layers.js';
-import { append } from '@gameslate/sdk';
+import { append } from '@mabelguide/sdk';
 
 /*
  * Every layer carries three calibration landmarks spread as widely as possible over the canvas,
