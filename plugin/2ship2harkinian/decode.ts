@@ -26,6 +26,7 @@ import { MM_SMITHY_READ_FLAG, MM_SMITHY_SET } from './data/smithy.js';
 import { MM_LIFTED_CLOUDS_SET, MM_REGIONS_SET } from './data/world-map-record.js';
 import { MM_ROOMS_READ_FLAG } from './foe-records.js';
 import { countHeartsFromPieces } from './heart-containers.js';
+import { FAIRIES_THIS_CYCLE, LAST_FIGHT_NOTED_FLAG, RETURNS_TO_FIRST_DAY } from './data/run-record.js';
 import { keysFound } from './keys.js';
 import { fairiesHeldCounter, fairiesHereCounter, MM_TEMPLES } from './temples.js';
 import { dungeonIndexForScene, MM_ITEM_IDS, MM_NOTEBOOK_MET, MM_QUEST_BITS, MM_SCENE_IDS, MM_USED_UP } from './ids.js';
@@ -94,6 +95,9 @@ export interface TwoShipRawSnapshot {
     liftedClouds?: number;
     /** builds that keep a note of it: the last fight has been won on this file */
     finished?: boolean;
+    /** playerData.threeDayResetCount: one for each Song of Time, and one as the last fight's credits begin a new
+     * First Day (Sram_SaveEndOfCycle, which both call, and a moon crash too with 2 Ship's option to save on one); an older wrapper doesn't send it */
+    returnsToFirstDay?: number;
     /** each temple's Boss Key, Compass and Map bits */
     dungeonItems?: number[];
     /** in gameplay: the scene's live switch words (actorCtx.sceneFlags.switches) */
@@ -221,6 +225,8 @@ function flagsFor(snap: TwoShipRawSnapshot, items: Set<string>): Record<string, 
         has_compass: (snap.dungeonItemsByte & 0x02) !== 0,
         has_dungeon_map: (snap.dungeonItemsByte & 0x04) !== 0,
         double_magic: snap.magicLevel >= DOUBLE_MAGIC_LEVEL,
+        /* absent, so unknown, where the game keeps no note of it: a cartridge */
+        ...(snap.finished === undefined ? {} : { [LAST_FIGHT_NOTED_FLAG]: snap.finished }),
         has_great_fairys_sword: items.has('great_fairys_sword'),
         double_defense: snap.doubleDefense !== 0,
         ...Object.fromEntries(MM_NOTEBOOK_MET.map(([id, index, mask]) => [`met_${id}`, week(index, mask)])),
@@ -234,6 +240,7 @@ function fairyCounters(fairies: TwoShipRawSnapshot['dungeonFairies']): Record<st
         fairiesSnowhead: fairies[1],
         fairiesGreatBay: fairies[2],
         fairiesStoneTower: fairies[3],
+        [FAIRIES_THIS_CYCLE]: fairies[0] + fairies[1] + fairies[2] + fairies[3],
     };
 }
 
@@ -308,6 +315,7 @@ function countersFor(snap: TwoShipRawSnapshot): Record<string, number> {
         walletTier: (upg >>> 12) & 0x03,
         ...fairyCounters(snap.dungeonFairies),
         ...skulltulaCounters(snap),
+        ...(snap.returnsToFirstDay === undefined ? {} : { [RETURNS_TO_FIRST_DAY]: snap.returnsToFirstDay }),
         ...(snap.timeU16 !== undefined
             ? { clockMinutes: Math.floor(((snap.timeU16 & 0xffff) * MINUTES_PER_DAY) / U16_RANGE) }
             : {}),

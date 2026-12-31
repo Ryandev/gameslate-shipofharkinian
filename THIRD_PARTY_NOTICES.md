@@ -13,6 +13,8 @@ taken, no code:
 
 - `plugin/2ship2harkinian/bottles.ts`, `fairies.ts`, `heart-containers.ts`, `hearts.ts`, `keys.ts`,
   `sizes.ts` and `skulltulas.ts`: who or what gives each thing, and the flag kept for it.
+- `plugin/2ship2harkinian/achievements.ts` and `achievements-notebook.ts`: the Bombers' Notebook's marks, when the Bombers hand
+  it over, and what the Song of Time keeps and counts.
 - `plugin/2ship2harkinian/enemy-health.ts` and `offsets.ts`: struct offsets and where each enemy's
   health is set.
 - `plugin/2ship2harkinian/foes.ts` and `foe-evidence.ts` (a test's): what each enemy's damage table,
@@ -21,6 +23,15 @@ taken, no code:
   downloads.
 - `plugin/zelda/tools/map/enemy-gone.ts`, `holes.ts` and `mm-collectibles.ts`: what each actor's
   parameters mean.
+
+## RetroAchievements: titles and descriptions
+
+https://retroachievements.org (its terms, "Achievement Data": "Achievement titles, descriptions, and related metadata may be
+referenced or reused by third parties"; read 2026-12-31):
+
+- `plugin/2ship2harkinian/achievements.ts`: the titles and descriptions of Majora's Mask's list, word for word, which are
+  marked easy to miss, and its order, as taken on 2026-12-31. How each is followed is this repo's own: the logic that decides
+  an achievement and the notes about the game's memory weren't opened, and none of it is here.
 
 ## python-pillow/Pillow
 

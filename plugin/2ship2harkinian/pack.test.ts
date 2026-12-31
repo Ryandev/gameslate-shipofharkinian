@@ -56,6 +56,7 @@ function snapshot(overrides: Partial<TwoShipRawSnapshot> = {}): TwoShipRawSnapsh
         owlActivationFlags: 0,
         skullTokenCount: 0,
         dungeonFairies: [0, 0, 0, 0],
+        returnsToFirstDay: 0,
         questItems: 0,
         dungeonItemsByte: 0,
         smallKeys: 0,

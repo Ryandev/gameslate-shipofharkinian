@@ -94,6 +94,8 @@ function memoryOf(build: {
     npcs?: readonly { id: number; params: number }[];
     flags?: SceneFlagWords;
     enemies?: { head: 'enemyActorFirst' | 'bossActorFirst'; list: readonly TestEnemy[] };
+    /** playerData.threeDayResetCount, a u16 by the probe's number, not the table's; what follows it is filled */
+    returns?: number;
     /** u32s to write into the save, by their offset */
     words?: Readonly<Record<number, number>>;
 }): GameMemory {
@@ -130,6 +132,10 @@ function memoryOf(build: {
     ram[at(build.save) + s.weekEventReg + 55] = 0x80;
     ram[at(build.save) + s.weekEventReg + 66] = 0x01;
     ram[at(build.save) + s.weekEventReg + 68] = 0x04;
+    if (build.returns !== undefined) {
+        v.setUint16(at(build.save) + 0x2a, build.returns, le);
+        v.setUint32(at(build.save) + 0x2c, 0xffffffff, le);
+    }
     for (const [offset, word] of Object.entries(build.words ?? {})) v.setUint32(at(build.save) + Number(offset), word, le);
     ptr(build.playPtrAt, build.play);
     if (build.stateMain)
@@ -378,6 +384,25 @@ describe("Majora's Mask builds", () => {
         expect(regions.filter(r => evaluate(mmRegionVisited(r), state) !== 'unmet')).toEqual(['stone_tower']);
         const clouds = Array.from({ length: 15 }, (__, bit) => bit);
         expect(clouds.filter(bit => evaluate(mmCloudsLifted(1 << bit), state) !== 'unmet')).toEqual([8]);
+    });
+
+    /* 0x0201: either byte alone, or the two turned round, is another number */
+    it.each([
+        ['2 Ship 2 Harkinian 4.0.2', false, () => twoShipPlugin.createSession(memoryOf({ ...PC, returns: 0x201, strayFairies: 7 }))],
+        [
+            '2 Ship 2 Harkinian 5.0.1',
+            false,
+            () => {
+                const program = { buildId: TWOSHIP_5_0_1, notes: TWOSHIP_ENEMY_HEALTH_5_0_1.notes };
+                return twoShipPlugin.createSession(memoryOf({ ...PC, offsets: TWOSHIP_OFFSETS_5_0_1, program, returns: 0x201, strayFairies: 7 }));
+            },
+        ],
+        ['the N64 cartridge', undefined, () => mmN64Plugin.createSession(memoryOf({ ...N64, stateMain: { at: MM_N64_OFFSETS.play.stateMain, value: MM_N64_SYMBOLS.Play_Main }, returns: 0x201, strayFairies: 7 }))],
+    ])('MM-218: %s: reads the returns to the First Day, the fairies of the cycle, and the win only where it is noted', (_, won, session) => {
+        const state = session()?.poll();
+        /* the four temples' alone: Clock Town's 7 are a fifth count */
+        expect(state?.counters).toMatchObject({ returnsToFirstDay: 0x201, fairiesThisCycle: 28 });
+        expect(state?.flags?.['last_fight_noted']).toBe(won);
     });
 
     /* the saved words of two scenes, and the live ones of the scene Link is in, each its own bit */

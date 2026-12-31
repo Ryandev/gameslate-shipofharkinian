@@ -543,3 +543,15 @@
   key, hearts, the clock) isn't among them, as "nothing stands in it" would read as open. A pillar and a block rise and sink, so no height is said. Stone Tower's floor switches that hang from
   the ceiling say nobody can stand on them this way up. The built map holds ids and places only; the words are the pack's. A switch only the Lens of Truth shows waits until it
   has been worked. Nothing of it is drawn on the Map. _(core #1153, 2026-12-30: asked about a green switch in Snowhead, the AI made up a button)_
+- **MM-217** The game's achievements are listed with RetroAchievements' own titles and descriptions, credited and dated, each with what the app
+  needs to draw it: its kind, the pin or the enemy it is about, whether it is easy to miss, and for one that can't be followed, why. A title that names nothing ahead is marked
+  safe to show early. The two smaller sets of the same game are left out. Not in the pack yet: it waits for the app's own list (core
+  `docs/specs/achievements.md`, #1172). _(the maintainer, 2026-12-31, agreeing the feature; the lead's brief, the same day)_
+- **MM-218** An achievement is followed only where the save shows all of what it asks and keeps it through the Song of Time: 69 of the 96, by the marks
+  the checklists tick by. The Fierce Deity's Mask isn't one: the song takes it back until the last fight is won. The one count that the song empties is the 60 Stray Fairies of one cycle, and it says "this cycle". The Notebook's is of its 55 marks, each
+  named once its person is in it. Beating the game with the Song of Time played once at most reads the save's own count of returns to the First Day, which the
+  win adds one to, and so does a moon crash with 2 Ship's option to save on one, which its note says. Where the save can't tell which came first (a Heart Container or another song after the win), the row goes back and its note says so; a cartridge keeps no
+  note of the win, and there nothing is said once the four remains are held. _(the lead's calls, 2026-12-31)_
+- **MM-219** Three chances can be lost for good, and the save says when each is near: no Heart Container (in a boss's room, until one is taken), the Song of Time
+  played once (from the first to the second), and the Bombers' Notebook won in another round (the guard has the code and Link, no longer cursed, has yet to walk out).
+  The powder keg in spring has no warning: its words don't say whether one bought before counts. _(the lead's calls, 2026-12-31)_

@@ -16,6 +16,7 @@ import {
     readPtrAt,
 } from '../zelda/live.js';
 import { findPortGlobals } from '../zelda/sample.js';
+import { FAIRIES_THIS_CYCLE, RETURNS_TO_FIRST_DAY } from './data/run-record.js';
 import { MM_SMITHY_SET } from './data/smithy.js';
 import { MM_LIFTED_CLOUDS_SET, MM_REGIONS_SET } from './data/world-map-record.js';
 import { createMmSession, type MmBuild } from './mm-reader.js';
@@ -58,7 +59,7 @@ export const twoShipPlugin: GamePlugin = {
      * 0.6.0 no switches:<scene> or clears:<scene> (the map's doors); one from before 0.8.18 no
      * chests, collect or switches of every scene, and no weekEvents */
     wrapperMayOmit: {
-        counters: ['clockMinutes'],
+        counters: ['clockMinutes', FAIRIES_THIS_CYCLE, RETURNS_TO_FIRST_DAY],
         flagSets: [
             'owls',
             MM_CHESTS_SET,
