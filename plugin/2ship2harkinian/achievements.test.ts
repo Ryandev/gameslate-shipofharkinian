@@ -135,12 +135,12 @@ describe('MM-217: the list', () => {
         }
     });
 
-    it('MM-217: 70 can be followed, and the other 26 each say why not', () => {
-        expect(followed).toHaveLength(70);
+    it('MM-217: 69 can be followed, and the other 27 each say why not', () => {
+        expect(followed).toHaveLength(69);
         expect(MM_ACHIEVEMENTS.filter(a => (a.follow === undefined) !== (a.whyNot !== undefined))).toEqual([]);
         const why = new Map<string, number>();
         for (const a of MM_ACHIEVEMENTS) if (a.whyNot) why.set(a.whyNot, (why.get(a.whyNot) ?? 0) + 1);
-        expect([...why.values()].sort((a, b) => a - b)).toEqual([5, 8, 13]);
+        expect([...why.values()].sort((a, b) => a - b)).toEqual([1, 5, 8, 13]);
         expect(why.get('Going back in time clears it.')).toBe(8);
     });
 
@@ -261,7 +261,7 @@ describe('MM-218: what the save shows', () => {
     const MASKS = [
         'postmans_hat', 'all_night_mask', 'blast_mask', 'stone_mask', 'great_fairys_mask', 'keaton_mask', 'bremen_mask', 'bunny_hood', 'don_geros_mask',
         'mask_of_scents', 'romanis_mask', 'circus_leaders_mask', 'kafeis_mask', 'couples_mask', 'mask_of_truth', 'kamaros_mask', 'gibdo_mask', 'garos_mask',
-        'captains_hat', 'giants_mask', 'deku_mask', 'goron_mask', 'zora_mask', 'fierce_deity_mask',
+        'captains_hat', 'giants_mask', 'deku_mask', 'goron_mask', 'zora_mask',
     ];
 
     /* each mark alone in an otherwise new file, and every achievement it meets; kept by the song unless it says so */
@@ -280,6 +280,7 @@ describe('MM-218: what the save shows', () => {
         ['Deku Nuts', item('deku_nut'), [55571]],
         ['a powder keg, which is about spring', item('powder_keg'), []],
         ...MASKS.map((id, i) => [id, item(id), [55486 + i]] as const),
+        ['the Fierce Deity’s Mask, which may be taken back', item('fierce_deity_mask'), []],
         ['a bottle from nobody known', item('bottle'), []],
         ['Kotake’s bottle', week(12, 0x10), [55510]],
         ['Epona’s Song', quest('song_epona'), [55522]],
@@ -328,6 +329,15 @@ describe('MM-218: what the save shows', () => {
         for (const left of SONGS) expect(countMet(55527, stateOf({ quest: SONGS.filter(s => s !== left) })), left).toBe(9);
         expect(metIds(stateOf({ quest: SONGS }))).toEqual([55522, 55527]);
         expect(answersTo(55527, stateOf({}))).toHaveLength(10);
+    });
+
+    it('MM-218: the song takes the Fierce Deity’s Mask back until the last fight is won, so it isn’t followed', () => {
+        const held = item('fierce_deity_mask');
+        const fromTheMoon: Save = { ...held, ...week(84, 0x20) };
+        expect(stateOf(fromTheMoon).inventory).toContain('fierce_deity_mask');
+        expect(afterSong(fromTheMoon).inventory).not.toContain('fierce_deity_mask');
+        expect(afterSong(held).inventory).toContain('fierce_deity_mask');
+        expect(get(55509)).toMatchObject({ whyNot: expect.stringMatching(/takes it back/) });
     });
 
     it.each<[string, Save['fairies'], number]>([
@@ -433,7 +443,7 @@ describe('MM-218: what the save shows', () => {
 
     it('MM-218: a win stays through later songs, but the one-song run can’t be told from a later song', () => {
         expect(wins(afterSong(won({ returns: 2 })))).toEqual([55554, 55573]);
-        expect(get(55572).note).toMatch(/doesn’t keep which came first/);
+        expect(get(55572).note).toMatch(/moon crash.*doesn’t keep which came first/);
         expect(get(55573).note).toMatch(/doesn’t keep which came first/);
     });
 

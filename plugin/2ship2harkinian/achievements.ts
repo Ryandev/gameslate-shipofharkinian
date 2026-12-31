@@ -18,7 +18,8 @@ import { GIANTS_CALLED } from './walkthrough.js';
  * - The titles and descriptions are RetroAchievements', word for word, as of CREDIT's date. Nothing else of theirs is:
  *   neither the logic that decides one nor the notes about the game's memory was opened (data-licensing.md).
  * - Each `follow` was written from the description and what this pack already reads.
- * - Followed is only what the Song of Time keeps: a mark it clears would tick and then untick. The one exception is the
+ * - Followed is only what the Song of Time keeps: a mark it clears, or may take back,
+ *   would tick and then untick. The one exception is the
  *   60 Stray Fairies of one cycle, whose count is about the cycle.
  * - `safe` is about the title, the one part a player sees early: it names no person, place, item or turn ahead.
  */
@@ -74,6 +75,7 @@ export interface MmAchievement {
 export const MM_ACHIEVEMENT_CREDIT = { from: 'RetroAchievements', taken: '2026-12-31' } as const;
 
 const CLEARED = 'Going back in time clears it.';
+const TAKEN_BACK = 'Going back in time before the last fight is won takes it back.';
 const NOT_HOW = 'The save doesn’t keep how it was done.';
 const NOT_READ = 'Mabel doesn’t read this.';
 const SMALLER_PRIZE = 'A smaller prize may count too: this looks for the Piece of Heart, which the save keeps.';
@@ -203,8 +205,9 @@ const FIRST_CONTAINER: AchievementClosing = {
 };
 
 /*
- * Sram_SaveEndOfCycle counts a return for the Song of Time and for the new day after the last fight alike. So a win on
- * one song reads 1 until the credits end and 2 from then on, and a second song before the win reads 2 while they run:
+ * Sram_SaveEndOfCycle counts a return for the Song of Time and for the new day after the last fight alike, and in 2 Ship
+ * for a moon crash with its "Save on Moon Crash" on (MoonCrashSave.cpp: off by default, on in a glitchless randomizer
+ * file), which the count can't tell from a song. With that off, a win on one song reads 1 until the credits end and 2 from then on, and a second song before the win reads 2 while they run:
  * the Giants' call tells those two apart, as the new day clears it.
  */
 const WON_ON_ONE_SONG: Condition = {
@@ -310,7 +313,7 @@ export const MM_ACHIEVEMENTS: readonly MmAchievement[] = [
     { id: 'ra_55508', title: 'Spirit of Mikau', description: 'Obtain the Zora Mask.', group: MASKS,
         ...mask('zora_mask') },
     { id: 'ra_55509', title: 'Ultimate Power', description: "Obtain the Fierce Deity's Mask.", group: MASKS, safe: true,
-        ...mask('fierce_deity_mask'), note: 'Leaving the moon before the last fight is won takes it back.' },
+        whyNot: TAKEN_BACK, place: at(MM_MASK_GUIDE['fierce_deity_mask']?.at ?? {}) },
     { id: 'ra_55510', title: "Witch's Brew", description: 'Obtain a bottle from the Old Hag.', group: ITEMS, safe: true,
         ...row(BOTTLE_SET.entries, 'bottle_kotake', 'The bottle Kotake gives') },
     { id: 'ra_55511', title: 'Pest Control', description: 'Help clean Stock Pot Inn by catching a bug in the kitchen.', group: CARRIED, safe: true,
@@ -417,7 +420,7 @@ export const MM_ACHIEVEMENTS: readonly MmAchievement[] = [
         ...heart('moon_goron', 'The trial’s Piece of Heart') },
     { id: 'ra_55572', title: 'The Three-Day Challenge', description: 'Beat the game without playing the Song of Time more than once - attempts must include the Prologue.', group: CHALLENGES, safe: true, easyToMiss: true,
         follow: once('The last fight won, with the Song of Time played once at most', WON_ON_ONE_SONG), closes: SECOND_SONG,
-        note: 'The new day after the win counts as one more return. Another Song of Time or another win after it hides this again: the save doesn’t keep which came first.' },
+        note: 'The new day after the win counts as one more return, and so does a moon crash with 2 Ship’s option to save on one: the chance may then read as gone after one song. Another Song of Time or another win after it hides this again: the save doesn’t keep which came first.' },
     { id: 'ra_55573', title: 'A Curse Released', description: 'Beat the game without collecting any Heart Containers.', group: CHALLENGES, safe: true, easyToMiss: true,
         follow: once('The last fight won, with no Heart Container taken from a boss', { all: [WON, NO_CONTAINER] }), closes: FIRST_CONTAINER,
         note: 'A container taken after the win hides this again: the save doesn’t keep which came first.' },

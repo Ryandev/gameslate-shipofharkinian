@@ -96,7 +96,7 @@ export interface TwoShipRawSnapshot {
     /** builds that keep a note of it: the last fight has been won on this file */
     finished?: boolean;
     /** playerData.threeDayResetCount: one for each Song of Time, and one as the last fight's credits begin a new
-     * First Day (Sram_SaveEndOfCycle, which both call); an older wrapper doesn't send it */
+     * First Day (Sram_SaveEndOfCycle, which both call, and a moon crash too with 2 Ship's option to save on one); an older wrapper doesn't send it */
     returnsToFirstDay?: number;
     /** each temple's Boss Key, Compass and Map bits */
     dungeonItems?: number[];
