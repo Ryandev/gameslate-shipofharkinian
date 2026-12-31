@@ -34,6 +34,7 @@ import { onScreenPage } from '../zelda/on-screen-page.js';
 import { MM_SMITHY_SET } from './data/smithy.js';
 import { MM_LIFTED_CLOUDS_SET, MM_REGIONS_SET } from './data/world-map-record.js';
 import { MM_ON_SCREEN } from './data/on-screen.js';
+import { FAIRIES_THIS_CYCLE, RETURNS_TO_FIRST_DAY, TEMPLE_FAIRIES } from './data/run-record.js';
 import { FAIRY_COUNTERS, FAIRY_SETS } from './fairies.js';
 import { HEARTS_FROM_PIECES, HEARTS_SET } from './heart-containers.js';
 import { PIECES_OF_HEART } from './hearts.js';
@@ -296,6 +297,9 @@ export const counters: CatalogueCounter[] = [
     /* the temple the player is in, whichever it is: a chip's count, on no card */
     { id: 'strayFairies', label: 'Stray Fairies', max: 15 },
     ...FAIRY_COUNTERS,
+    /* on no card: the achievements read both */
+    { id: FAIRIES_THIS_CYCLE, label: 'Stray Fairies this cycle', max: TEMPLE_FAIRIES },
+    { id: RETURNS_TO_FIRST_DAY, label: 'Returns to the First Day' },
     /* what a door takes, on no card of its own: a chip and the map's doors read it */
     { id: 'smallKeys', label: 'Small Keys', icon: 'small_key', role: 'keys' },
     ...TEMPLE_CARDS.flatMap(({ here, held, list, ...shown }) => [

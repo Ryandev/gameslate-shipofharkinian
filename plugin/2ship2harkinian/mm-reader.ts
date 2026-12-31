@@ -38,6 +38,7 @@ type SaveField =
     | 'day'
     | 'playerForm'
     | 'newf'
+    | 'resetCount'
     | 'healthCapacity'
     | 'health'
     | 'magicLevel'
@@ -444,6 +445,7 @@ function readSaveFields(b: MmBuild, s: Save) {
         magicCapacity: t.s16(s.inTail(b.save.magicCapacity)),
         doubleDefense: head.readUInt8(b.save.doubleDefense),
         rupees: h.s16(b.save.rupees),
+        returnsToFirstDay: h.u16(b.save.resetCount),
         equipsMask: h.u16(b.save.equipsMask),
         equippedBtn0: equippedButton(b, head, playerForm),
         invItems: Array.from({ length: INV_ITEM_SLOTS }, (_, i) =>

@@ -15,7 +15,7 @@ export const missionStages = (main: readonly CatalogueMission[]): StoryStage[] =
     main.map(m => ({ id: m.id, closedBy: m.done }));
 
 /* The notebook's own names; a title an always-drawn text also holds is written in full. */
-const NOTEBOOK_TITLES: Readonly<Record<string, string>> = {
+export const NOTEBOOK_TITLES: Readonly<Record<string, string>> = {
     bombers: 'The Bombers gang',
     anju: 'Anju',
     kafei: 'Kafei',

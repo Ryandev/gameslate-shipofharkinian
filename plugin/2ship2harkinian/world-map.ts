@@ -1,6 +1,6 @@
 import type { Condition } from '@mabelguide/sdk';
 import type { Cloud, Spot, WorldArea, WorldFog, WorldMapSpec, WorldName } from '../zelda/tools/world-map-spec.js';
-import { isMmRegion, MM_REGIONS, mmCloudsLifted, mmRegionVisited, type MmRegion } from './data/world-map-record.js';
+import { isMmRegion, MM_REGIONS, MM_TINGLE_MAPS, mmCloudsLifted, mmRegionVisited, type MmRegion } from './data/world-map-record.js';
 
 /*
  * Termina as the pause menu draws it: where the game's code draws each cloud, region and owl statue
@@ -42,12 +42,12 @@ const fogOf = (mask: number, under: readonly MmRegion[], clouds: ReadonlyArray<r
 });
 
 const fog: WorldFog[] = [
-    fogOf(0x3, ['clock_town'], [['ClockTownCloud1', -41, 11], ['ClockTownCloud2', 9, 22]]),
-    fogOf(0x1c, ['woodfall', 'deku_palace'], [['WoodfallCloud1', 43, -16], ['WoodfallCloud2', -21, -16], ['WoodfallCloud3', -37, -16]]),
-    fogOf(0xe0, ['snowhead', 'goron_village'], [['SnowheadCloud1', 43, 59], ['SnowheadCloud2', -69, 24], ['SnowheadCloud3', -69, 59]]),
-    fogOf(0x100, ['romani_ranch'], [['RomaniRanchCloud', -32, -11]]),
-    fogOf(0x1e00, ['great_bay', 'zora_hall'], [['GreatBayCloud1', -109, -5], ['GreatBayCloud2', -45, -5], ['GreatBayCloud3', -109, 59], ['GreatBayCloud4', -45, 59]]),
-    fogOf(0x6000, ['ikana_graveyard', 'ikana_canyon', 'stone_tower'], [['StoneTowerCloud1', 59, 39], ['StoneTowerCloud2', -5, 31]]),
+    fogOf(MM_TINGLE_MAPS.clock_town, ['clock_town'], [['ClockTownCloud1', -41, 11], ['ClockTownCloud2', 9, 22]]),
+    fogOf(MM_TINGLE_MAPS.woodfall, ['woodfall', 'deku_palace'], [['WoodfallCloud1', 43, -16], ['WoodfallCloud2', -21, -16], ['WoodfallCloud3', -37, -16]]),
+    fogOf(MM_TINGLE_MAPS.snowhead, ['snowhead', 'goron_village'], [['SnowheadCloud1', 43, 59], ['SnowheadCloud2', -69, 24], ['SnowheadCloud3', -69, 59]]),
+    fogOf(MM_TINGLE_MAPS.romani_ranch, ['romani_ranch'], [['RomaniRanchCloud', -32, -11]]),
+    fogOf(MM_TINGLE_MAPS.great_bay, ['great_bay', 'zora_hall'], [['GreatBayCloud1', -109, -5], ['GreatBayCloud2', -45, -5], ['GreatBayCloud3', -109, 59], ['GreatBayCloud4', -45, 59]]),
+    fogOf(MM_TINGLE_MAPS.stone_tower, ['ikana_graveyard', 'ikana_canyon', 'stone_tower'], [['StoneTowerCloud1', 59, 39], ['StoneTowerCloud2', -5, 31]]),
 ];
 
 const owlStruck = (bit: number): Condition => ({ bit: { set: 'owls', index: bit >> 3, mask: 1 << (bit & 7) } });

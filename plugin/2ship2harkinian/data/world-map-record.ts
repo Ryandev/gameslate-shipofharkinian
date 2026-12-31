@@ -30,6 +30,16 @@ export const mmRegionVisited = (region: MmRegion): Condition => {
     return { bit: { set: MM_REGIONS_SET, index: bit >> 3, mask: 1 << (bit & 7) } };
 };
 
+/** The clouds each of Tingle's six maps lifts, by the region it is sold as. */
+export const MM_TINGLE_MAPS = {
+    clock_town: 0x3,
+    woodfall: 0x1c,
+    snowhead: 0xe0,
+    romani_ranch: 0x100,
+    great_bay: 0x1e00,
+    stone_tower: 0x6000,
+} as const;
+
 /** Any of the clouds in `mask` lifted: Tingle's maps each lift all of a region's at once. */
 export const mmCloudsLifted = (mask: number): Condition => ({
     any: [0, 1]
